@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/sentry
 
 **did the error start before the deploy or after it?** a sentry bot can line up a release's deployment time with the first recorded event in production.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/sentry#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/sentry#how-made)
 
 you get the issue id and the evidence in your dusk chat. use that timeline to pick the next investigation before handing over on call.
 
@@ -30,6 +30,8 @@ composio, the connection service behind dusk bot's apps, lists **212 Sentry acti
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add organization member via email, and waits for your **Allow** unless you set a daily amount.
 
+see also: [supabase](https://dusk.bot/integrations/supabase)
+
 ## connect Sentry
 
 1. open **Connected apps** in the sidebar.
@@ -38,6 +40,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 4. ask in plain words. reading and drafting happen freely; sending asks you first.
 
 **use the project slug the on-call team recognizes.** in connected apps, give your triage bot the sentry reads above. tell it your organization slug, production environment name and handoff time zone. try a known issue id before scheduling a digest.
+
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## routines to copy
 
@@ -66,6 +70,8 @@ on wednesdays at 11, read the browser tag values for <issue id> in production. l
 ```
 
 wednesdays at 11:00 · a browser to test first, with the tag evidence
+
+see also: [sentry error digest](https://dusk.bot/routines/sentry-error-digest)
 
 ## what it asks you first
 
@@ -118,11 +124,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
-- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
 - [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

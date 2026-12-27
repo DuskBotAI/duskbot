@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/update-spreadsheet-values
 
 **fix the opening hours without retyping the weekly sheet.** give the bot the spreadsheet, tab and replacement values.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values#how-made)
 
 it can update a known block while leaving the rest alone. but the write stretches to fit incoming data. ask for old values, replacements and their row and column counts before it writes.
 
@@ -61,25 +61,14 @@ visitor hours, b4:c6: proposed change
 three rows, two columns, literal text. clara must review before the write. no extra rows.
 ```
 
+see also: [sort a range in google sheets](https://dusk.bot/integrations/google-sheets/sort-range), [set data validation in google sheets](https://dusk.bot/integrations/google-sheets/set-data-validation-rule)
+
 ## set it up
 
 1. **connect the spreadsheet.** allow read and write for the required actions. give the bot the source folder too.
 2. **confirm the actual tab.** paste the file link and ask for tab names before reading the cells.
 3. **preview both sides.** state the range, row count, column count and literal-text choice. ask before overwriting.
 4. **open one saved update.** compare it with the sheet. pause the routine when the seasonal schedule ends.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `range` | yes | The A1 notation of the range to update values in (e.g., 'Sheet1!A1:C2', 'MySheet!C:C', or 'A1:D5'). |
-| `values` | yes | The data to write. |
-| `spreadsheet_id` | yes | The unique identifier of the Google Spreadsheet to update. |
-| `value_input_option` | yes | How the input data should be interpreted. |
-| `major_dimension` | no | The major dimension of the values. |
-| `auto_expand_sheet` | no | If True (default), automatically expands the sheet's dimensions (adds columns/rows) when the target range exceeds the current grid limits. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_VALUES_UPDATE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -127,22 +116,6 @@ no cells changed.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. pick a small block with no formulas
-2. ask the bot to read its current values
-3. give replacements with matching rows and columns
-4. review the preview before any write
-
-read the cells you are about to replace. a neat preview cannot tell you what you forgot was there.
-
-## before the cells change
-
-- the tab name matches the actual file
-- the data fits exactly three rows and two columns
-- the destination contains no formulas to preserve
-- literal text is the intended format
-
 ## mistakes people make
 
 **trusting b4:c6 to contain any amount of data**
@@ -172,11 +145,11 @@ inspect nearby cells too. existing cells can still be overwritten.
 
 ## read next
 
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**match google sheets rows by a unique number before updating them** known records update. new ones add rows.](https://dusk.bot/integrations/google-sheets/upsert-rows)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

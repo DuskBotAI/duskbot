@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/file-organizer
 
 **an ai file organizer can sort documents by their contents and show you where each one belongs.** give a local dusk bot one project folder.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/file-organizer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/use-cases/file-organizer#how-made)
 
 ask for the old path, proposed path and reason for each move. open your backup, then approve specific moves. leave anything the bot can't identify where it is.
 
@@ -51,6 +51,8 @@ collision: references/cedar-logo.png already exists
 no files moved. confirm the backup and choose which moves to apply.
 ```
 
+see also: [obsidian](https://dusk.bot/integrations/obsidian), [add table in excel](https://dusk.bot/integrations/excel/add-table), [search workbook files in excel](https://dusk.bot/integrations/excel/search-drive-files), [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort)
+
 ## give it one folder with rules you understand
 
 **give every destination a job.** name a project folder and explain what belongs under receipts, references and working. an old draft might still be a useful reference. "make it neat" leaves those choices to the bot.
@@ -76,16 +78,6 @@ for collected web material, [web scraping](https://dusk.bot/use-cases/web-scrapi
 - **keep a working backup.** open a few files in a separate copy before approving moves or renames.
 - **make the schedule inspection only.** on ask for approval, let the bot propose named operations for you to choose.
 - **keep originals safe at the destination.** stop if a path changed or a file already exists. never overwrite, delete or deduplicate.
-
-## try it in 2 minutes
-
-1. make a separate copy of one folder and open a few files in it
-2. give a local bot that project folder
-3. ask for a move plan with no changes
-4. compare one proposed move with the actual file
-5. copy the exact moves you approve from the plan into a reply. the bot works from that reply and lists only completed moves.
-
-ask for the current path, new path and reason. you should be able to follow the move without guessing.
 
 ## what it looks like
 
@@ -119,13 +111,6 @@ keep them. deciding whether they are duplicates is a separate job.
 
 compare the paths again and stop at any mismatch.
 
-## before allowing a move
-
-- the backup opens correctly
-- the current and destination paths match the plan
-- the destination does not already hold a file
-- unclear and app-managed files remain outside the move list
-
 ## questions
 
 ### can it organise one folder without touching everything?
@@ -153,11 +138,11 @@ compare the paths again and stop at any mismatch.
 
 ## read next
 
-- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
+- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
+- [**move the exact drive file into its agreed folder** the right file, moved to the agreed folder.](https://dusk.bot/integrations/google-drive/move-file)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

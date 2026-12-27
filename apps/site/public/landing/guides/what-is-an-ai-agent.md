@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/what-is-an-ai-agent
 
 **an ai agent does the steps you would otherwise do yourself.** give it a goal and suitable tools.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/what-is-an-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/guides/what-is-an-ai-agent#how-made)
 
 it can read the material, act, see what happened and choose the next step. a chatbot tells you how to rename 200 files. an agent renames them. that's the whole difference, and also the risk.
 
@@ -47,6 +47,8 @@ dusk has no model of its own. it runs vendors' official command-line apps where 
 
 drop files into chat or use **attach files**. results appear there and live in the bot's folder or your chosen project folder. [2] start with a folder. don't hand it your inbox on day one.
 
+see also: [claude code for non-developers](https://dusk.bot/guides/claude-code-for-non-developers), [agent memory](https://dusk.bot/glossary/agent-memory)
+
 ## access is one choice; repetition is another
 
 **a useful first job can live inside one folder.** add an app when the task needs it, then look at the actions its connection gives the bot.
@@ -62,8 +64,6 @@ in dusk, a routine repeats a job you describe once. local routines stop when the
 keep the job small and the access narrow. when a run goes well, give it the next useful task.
 
 before trying accounts or computer control, read the [safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer).
-
-your first agent job should be small enough that you can spot a wrong answer.
 
 ## try it in 2 minutes
 
@@ -90,23 +90,6 @@ the agent groups the three notes by subject and names their sources. one unreada
 
 an illustration with made-up names and numbers.
 
-## a first job you can review in minutes
-
-- the material is small and you know where it came from
-- the result has a clear shape
-- original files stay untouched
-- missing inputs must appear as gaps
-
-## mistakes people make
-
-**asking it to organise your whole life**
-
-choose one folder and one finished result.
-
-**trusting the answer because tools ran**
-
-compare the sources it used with the material you gave it.
-
 ## questions
 
 ### what are people actually using ai agents for?
@@ -129,11 +112,11 @@ compare the sources it used with the material you gave it.
 
 ## read next
 
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
-- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

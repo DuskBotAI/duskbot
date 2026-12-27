@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/decline-calendar-event
 
 **free the calendar slot without making up an excuse.** the bot finds the outlook invitation and declines with your words, optionally proposing another time.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/decline-calendar-event#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/decline-calendar-event#how-made)
 
 outlook emails the organiser by default. dusk classes this as a write, so sending approval does not hold it. tell the bot to ask before declining.
 
@@ -19,6 +19,8 @@ outlook emails the organiser by default. dusk classes this as a write, so sendin
 choose whether outlook should email the organiser; it sends a response by default. a proposed slot still needs a separate availability lookup, such as [find meeting times](https://dusk.bot/integrations/outlook/find-meeting-times), and the other person's agreement.
 
 the decline needs the event's own id. the bot gets it by running [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events) for the title or organiser first.
+
+see also: [create calendar event in outlook](https://dusk.bot/integrations/outlook/create-calendar-event)
 
 ## a routine to copy
 
@@ -48,6 +50,8 @@ decline proposal
 email the organiser only after you agree. invitation unchanged.
 ```
 
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+
 ## good jobs for it
 
 - decline a supplier demo you have decided to skip
@@ -74,17 +78,6 @@ the permissions Outlook asks for to run it: `Calendars.ReadWrite`.
 - **use the date and organiser to pick an occurrence.** repeating titles can hide different meetings.
 - **give both ends of the new slot.** look up availability separately; a proposed time reserves nothing.
 - **outlook accepted the request. the organiser still has to read it.** success says nothing about their agreement.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `event_id` | yes | The unique identifier of the calendar event to decline. |
-| `comment` | no | Optional text message to include in the response to the event organizer explaining the decline. |
-| `send_response` | no | If true, a decline response is sent to the organizer; if false, no response is sent. |
-| `proposed_new_time` | no | A time period with start and end times. |
-
-from composio's catalog for Outlook (action `OUTLOOK_DECLINE_EVENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Outlook
 
@@ -119,22 +112,6 @@ your team's sync is untouched.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect outlook with calendar lookup and decline allowed
-2. ask for one invitation's title, organiser and exact date
-3. choose the response wording and whether to notify the organiser
-4. ask the bot to wait for your agreement before declining
-
-want a quiet decline? ask for no response. outlook tells the organiser by default.
-
-## quick checklist
-
-- the date and organiser match the invitation
-- you chose whether to email a response
-- the reason contains no invented details
-- any proposed time has a start, end and separate availability lookup
-
 ## mistakes people make
 
 **assuming sending approval covers declines**
@@ -168,11 +145,11 @@ match the date and organiser to the occurrence you want to decline.
 
 ## read next
 
-- [**find the outlook appointment you can only partly remember** the right meeting from the clues you have.](https://dusk.bot/integrations/outlook/search-calendar-events)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
-- [**find outlook meeting options that fit your attendees** find a time with the right people free.](https://dusk.bot/integrations/outlook/find-meeting-times)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
+- [**ask ai to reply to a specific outlook email** a reply tied to the message you meant.](https://dusk.bot/integrations/outlook/reply-to-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

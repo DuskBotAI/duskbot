@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/batch-modify-gmail-messages
 
 **clear the delivery notices without losing the customer replies beside them.** the bot finds individual gmail messages and adds or removes labels.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages#how-made)
 
 that can archive mail or mark it read. one request covers up to 1,000 messages. filing skips sending approval, so tell it to show the matches and ask before changing them.
 
@@ -19,6 +19,8 @@ that can archive mail or mark it read. one request covers up to 1,000 messages. 
 the bot searches first and looks up custom labels by name. gmail's success response means it accepted the request. have the bot read back the saved labels to see which changes stuck.
 
 **find the messages first.** this change needs message ids, so the bot runs a [search of your mail](https://dusk.bot/integrations/gmail/fetch-emails) before touching labels. one request covers up to 1,000 messages. for a single stray email, [moving it to trash](https://dusk.bot/integrations/gmail/move-to-trash) is the simpler tool.
+
+see also: [restore trashed message in gmail](https://dusk.bot/integrations/gmail/untrash-message), [move message to folder in outlook](https://dusk.bot/integrations/outlook/move-message-to-folder)
 
 ## when you would use it
 
@@ -58,17 +60,6 @@ remove inbox from these messages?
 2. try a small group first. ask for the matching messages without any changes.
 3. name the exact label to add or remove. keep the preview-and-agree step in the routine.
 4. inspect the labels after it finishes. **Pause** stops future runs if the search catches too much.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `messageIds` | yes | List of message IDs to modify. |
-| `userId` | no | User's email address or 'me' for the authenticated user. |
-| `addLabelIds` | no | List of label IDs to add to the messages. |
-| `removeLabelIds` | no | List of label IDs to remove from the messages. |
-
-from composio's catalog for Gmail (action `GMAIL_BATCH_MODIFY_MESSAGES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -115,22 +106,6 @@ labels read back afterwards to confirm the change.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect gmail and allow search plus label changes
-2. ask for five newsletter matches, without changing them
-3. read the list, then ask it to mark only those messages read
-4. ask it to read back their saved labels
-
-archive a handful first. a bad search hurts more at 1,000 messages.
-
-## quick checklist
-
-- the account and date window match the job
-- every selected message belongs in this group
-- the requested change names the label to add or remove
-- the saved labels show the filing worked
-
 ## mistakes people make
 
 **filing whole conversations from one matching message**
@@ -164,11 +139,11 @@ have the bot inspect the labels after the batch.
 
 ## read next
 
-- [**find gmail messages from a half-remembered detail** the message behind the detail you remember.](https://dusk.bot/integrations/gmail/fetch-emails)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)
-- [**get the gmail attachment you actually need** the file from the email you meant.](https://dusk.bot/integrations/gmail/get-gmail-attachment)
+- [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
+- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
+- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive/find-file
 
 **stop opening five files called final.** a bot searches drive by name, type, date or folder and returns names, dates and links.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive/find-file#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive/find-file#how-made)
 
 it can cover my drive and shared drives your connected account can open. give it the clues you remember and get a shortlist, with the files left where they are.
 
@@ -63,6 +63,8 @@ workshop-press-certificate-copy.pdf: changed friday; viewing link
 two candidates to open for a validity review.
 ```
 
+see also: [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+
 ## what can go wrong
 
 - **choose a version by what is inside it.** a filename alone cannot tell you which contract is current or approved.
@@ -75,19 +77,6 @@ dusk bot counts **Find file** as a read: it looks and changes nothing. a bot you
 
 the permissions Google Drive asks for to run it: `drive`, `drive.appdata`, `drive.file`, `drive.meet.readonly`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `q` | no | $51 |
-| `fields` | no | Selector specifying which fields to include in a partial response. |
-| `spaces` | no | A comma-separated list of spaces to query. |
-| `corpora` | no | Specifies which collections of files to search. |
-| `driveId` | no | ID of the shared drive to search. |
-| `orderBy` | no | Comma-separated sort keys. |
-
-from composio's catalog for Google Drive (action `GOOGLEDRIVE_FIND_FILE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Drive
 
 - [export workspace file](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
@@ -98,15 +87,6 @@ from composio's catalog for Google Drive (action `GOOGLEDRIVE_FIND_FILE`, read 1
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
 
-paste the folder link when two folders share a name. it saves a round of guessing.
-
-## try it in 2 minutes
-
-1. connect drive with read only
-2. paste a folder link
-3. ask for pdfs changed since a date you choose
-4. open a result and read the contents you need
-
 ## mistakes people make
 
 **searching all drive for "contract"**
@@ -116,6 +96,8 @@ start with the client folder and file type.
 **choosing the newest filename**
 
 use the modification date and the contents. filenames can mislead.
+
+paste the folder link when two folders share a name. it saves a round of guessing.
 
 ## questions
 
@@ -136,11 +118,11 @@ use the modification date and the contents. filenames can mislead.
 
 ## read next
 
-- [**get a portable copy of a google workspace file** a portable copy, with its format chosen.](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [**give a named person google drive access with ai** the named recipient, with the intended role.](https://dusk.bot/integrations/google-drive/create-permission)
-- [**move the exact drive file into its agreed folder** the right file, moved to the agreed folder.](https://dusk.bot/integrations/google-drive/move-file)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

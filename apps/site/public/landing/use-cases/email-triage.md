@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/email-triage
 
 hand one bot your inbox and one job: put what needs you on top, file the rest, draft the replies. you send the routine once and it runs every morning.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/email-triage#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/email-triage#how-made)
 
 it never sends anything unless you tap allow, so the worst case is a draft you delete. most people get their mornings back within a week.
 
@@ -49,6 +49,12 @@ filed: 22 under read later, 9 under receipts.
 not sure: 1 email from an address i don't know, left in the inbox.
 ```
 
+see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email), [ecommerce](https://dusk.bot/for/ecommerce)
+
+![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
+
+a bot's morning inbox summary, in the app. the shop and its orders are demo data.
+
 ## one bot, one job
 
 **an inbox bot that does nothing else gets good fast.** it learns your clients, your sign-off, which senders are noise.
@@ -87,8 +93,6 @@ the routine tells it to leave anything it's unsure about in the inbox and say so
 - start on **Ask for approval** and loosen up once a week of runs look right
 - ⌘. stops it mid-run if something looks wrong
 
-if a real person ends up in read later, say "that's a client" in the chat. it won't happen twice.
-
 ## mistakes people make
 
 **one bot for inbox, calendar and files**
@@ -103,22 +107,7 @@ labels only. archiving hides mistakes from you.
 
 tell it to leave anything unclear in the inbox and flag it.
 
-## what it could save you
-
-roughly 1.5 hours a week, if your mornings look like most
-
-```
-20 minutes triaging each morning
-- 3 minutes reading the bot's list
-= 17 minutes a day
-x 5 workdays = 85 minutes a week
-```
-
-a rough estimate. it assumes:
-
-- your inbox sort takes about 20 minutes now
-- you still read and send replies yourself
-- week one, spent correcting it, isn't counted
+if a real person ends up in read later, say "that's a client" in the chat. it won't happen twice.
 
 ## questions
 

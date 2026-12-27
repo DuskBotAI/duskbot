@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/get-spreadsheet-values
 
 **get the figures for your decision without digging through the workbook.** name the file, tab and cells.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values#how-made)
 
 the bot can read displayed figures, raw calculated values or formulas from that range. dusk labels this lookup as a write, so allow read and write and limit the bot to this retrieval action.
 
@@ -50,6 +50,8 @@ difference: 85
 blank delivery cost excluded. no cells changed.
 ```
 
+see also: [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows), [weekly receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep)
+
 ## good jobs for it
 
 - read a quoted price table without editing its source
@@ -77,19 +79,6 @@ the permissions Google Sheets asks for to run it: `drive`, `drive.readonly`, `dr
 - **copy the tab name from the sheet.** a spelling mismatch can stop the lookup.
 - **huge ranges can fail.** ask the bot to read a few hundred rows at a time.
 - **use calculated values to do the maths.** formulas show the workings; readable dates save you from puzzling over raw date numbers.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `range` | yes | The A1 notation or R1C1 notation of the range to retrieve values from. |
-| `spreadsheet_id` | yes | The unique identifier of the Google Spreadsheet from which to retrieve values. |
-| `end_row` | no | 1-based row number to stop reading at (inclusive). |
-| `start_row` | no | 1-based row number to start reading from (inclusive). |
-| `major_dimension` | no | The major dimension for results. |
-| `value_render_option` | no | How values should be rendered in the output. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_VALUES_GET`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Google Sheets
 
@@ -122,15 +111,6 @@ total of the four filled cells: 2940
 ```
 
 an illustration with made-up names and numbers.
-
-## try it in 2 minutes
-
-1. paste the spreadsheet link
-2. name one tab and a small range
-3. ask for raw figures or formulas
-4. compare one returned cell with the sheet
-
-include the column headings. 180 means little until you know what it pays for.
 
 ## mistakes people make
 
@@ -165,11 +145,11 @@ ask for rows in chunks, such as 1 to 500 then 501 to 1000. one giant read can fa
 
 ## read next
 
-- [**show the google sheets rows that match your question** the rows your next meeting needs.](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [**sort a google sheets range without splitting records** sort records with all their columns.](https://dusk.bot/integrations/google-sheets/sort-range)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

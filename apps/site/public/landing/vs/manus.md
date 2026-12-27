@@ -6,11 +6,11 @@ url: https://dusk.bot/vs/manus
 
 # manus vs dusk bot: a task service or bots you keep
 
-**want a finished deck or a colleague for the next brief too?** manus produces research, websites and slides in its cloud computers. [1] dusk bots keep lasting jobs, chats and memory.
+**want a finished deck or a colleague for the next brief too?** manus produces research, websites and slides in its cloud computers. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/vs/manus#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/vs/manus#how-made)
 
-manus bundles models into credit plans; dusk separates hosting from your ai bill. [2] [5] choose the handoff you want, then try the same small brief before paying for more.
+dusk bots keep lasting jobs, chats and memory. manus bundles models into credit plans; dusk separates hosting from your ai bill. [2] [5] choose the handoff you want, then try the same small brief before paying for more.
 
 ## the short version
 
@@ -28,14 +28,16 @@ manus bundles models into credit plans; dusk separates hosting from your ai bill
 
 **$20 buys different things here.** these are monthly usd figures as of 12 november 2026. manus credits cover work inside its service; dusk cloud buys the machine, with ai billed separately.
 
-|  | Manus | dusk bot |
+|  | dusk bot | Manus |
 | --- | --- | --- |
-| main arrangement | cloud agent for research and other finished work | named bots with separate jobs, chats and memory [1] [4] |
-| starting a conversation | use the web without an install, or link telegram | desktop app, plus an iphone app or android browser paired to your computer or cloud [3] [6] [7] |
-| free option | 300 credits a day; manus 2.0 lite; 3 tasks at once; 2 automations | every app feature for personal use on your computer; ai billed separately [2] [5] |
-| monthly paid starting point | pro $20/month: 4,000 monthly credits, 20 tasks at once, 20 automations | cloud plus $20/month for the computer; ai provider bills the thinking [2] [8] [5] |
-| ai arrangement | models in the plan; pro lists manus flex for your own keys | sign in to your ai, add an api key or run a local model [2] [6] |
-| repeated work | automation allowances in plans; telegram post describes recurring summaries | scheduled routines with pause and run history; local host must stay awake, cloud runs on time [2] [3] [9] |
+| main arrangement [1] [4] | named bots with separate jobs, chats and memory | cloud agent for research and other finished work |
+| starting a conversation [3] [6] [7] | desktop app, plus an iphone app or android browser paired to your computer or cloud | use the web without an install, or link telegram |
+| free option [2] [5] | every app feature for personal use on your computer; ai billed separately | 300 credits a day; manus 2.0 lite; 3 tasks at once; 2 automations |
+| monthly paid starting point [2] [8] [5] | cloud plus $20/month for the computer; ai provider bills the thinking | pro $20/month: 4,000 monthly credits, 20 tasks at once, 20 automations |
+| ai arrangement [2] [6] | sign in to your ai, add an api key or run a local model | models in the plan; pro lists manus flex for your own keys |
+| repeated work [2] [3] [9] | scheduled routines with pause and run history; local host must stay awake, cloud runs on time | automation allowances in plans; telegram post describes recurring summaries |
+
+see also: [lindy vs dusk bot](https://dusk.bot/vs/lindy), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 ## a finished task or a lasting role
 
@@ -68,14 +70,6 @@ for dusk, start with attachments. inspect notes under memory, or turn off let th
 **we make dusk bot. we haven't run the same brief through both.** this compares manus's product and pricing as of 12 november 2026 with dusk docs.
 
 we cannot price an identical report in manus credits or name a winner for research accuracy and finished files.
-
-bring the same files and questions to each trial. a different brief cannot settle the comparison.
-
-## try it in 2 minutes
-
-1. choose two short proposals and a requirement list
-2. ask for a comparison with evidence beside each claim
-3. trace two claims to the files and note actual usage before expanding the task
 
 ## pick the handoff that fits
 
@@ -127,11 +121,11 @@ require a separate list of requirements the files do not answer.
 
 ## read next
 
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
 - [**genspark alternatives for people who want ongoing bots** a workspace and a bot team do different jobs.](https://dusk.bot/alternatives/genspark)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

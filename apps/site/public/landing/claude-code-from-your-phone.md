@@ -8,7 +8,7 @@ url: https://dusk.bot/claude-code-from-your-phone
 
 **yes, you can run claude code from your phone, three ways.** remote control reaches claude code on your own computer.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/claude-code-from-your-phone#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/claude-code-from-your-phone#how-made)
 
 anthropic cloud sessions run elsewhere, so the laptop can sleep. dusk lets you text a named bot that uses claude code, on iphone or android. as of 12 november 2026, all three exist. pick by where the work lives.
 
@@ -18,10 +18,12 @@ anthropic cloud sessions run elsewhere, so the laptop can sleep. dusk lets you t
 
 | option | where the session lives | what the phone reaches |
 | --- | --- | --- |
-| anthropic remote control | your machine, with the claude process running | claude.ai/code or the claude ios/android app connects to that local session [1] |
-| anthropic cloud sessions | anthropic cloud infrastructure | start in the mobile code tab or steer the session from another device [2] |
-| dusk paired with your computer | the computer running dusk bot | a chat with your bot while that computer is on and dusk is running [3] [4] |
-| dusk paired with dusk cloud | your hosted dusk computer | your bots with your own computer off [3] [5] |
+| anthropic remote control [1] | your machine, with the claude process running | claude.ai/code or the claude ios/android app connects to that local session |
+| anthropic cloud sessions [2] | anthropic cloud infrastructure | start in the mobile code tab or steer the session from another device |
+| dusk paired with your computer [3] [4] | the computer running dusk bot | a chat with your bot while that computer is on and dusk is running |
+| dusk paired with dusk cloud [3] [5] | your hosted dusk computer | your bots with your own computer off |
+
+see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
 
 ## remote control still needs the machine at your desk
 
@@ -69,6 +71,8 @@ dusk is free for personal use on your own computer. a bot can use your claude si
 
 want the phone to work with your laptop off? dusk cloud plus is $20 a month or $200 a year. [5]
 
+see also: [personal ai agent](https://dusk.bot/personal-ai-agent)
+
 ## pair once, then text it from the couch
 
 **scan the code and send your first message from the phone.** alternatives include a six-digit code, the nearby wi-fi list or tailscale. wi-fi and tailscale pairing need no account. secure pairing asks you to sign in by email. [3]
@@ -93,18 +97,6 @@ read the preview before allowing a command or file change. [8] if the phone make
 2. scan its phone-pairing code
 3. ask the bot a short question from your phone
 4. see which computer you paired with and leave it awake
-
-before packing the laptop, ask which computer is actually doing the work.
-
-## mistakes people make
-
-**assuming the phone keeps a local session running**
-
-leave the host powered on with the right app running.
-
-**looking for the dusk android app on google play**
-
-it is not there yet. download the .apk from the download page.
 
 ## which route fits the job?
 
@@ -151,11 +143,11 @@ it is not there yet. download the .apk from the download page.
 
 ## read next
 
-- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
+- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

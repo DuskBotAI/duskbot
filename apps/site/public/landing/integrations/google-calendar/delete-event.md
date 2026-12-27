@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/delete-event
 
 **free the slot without wiping the whole series.** a bot can delete a google calendar event, including one occurrence of a repeating meeting.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/delete-event#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/delete-event#how-made)
 
 name the calendar and date so it finds the right one. deletion counts as a calendar change, so put the confirmation step in your request rather than relying on sending approval.
 
@@ -51,22 +51,14 @@ friday 10:00: one standalone event.
 waiting for your deletion and notification choices.
 ```
 
+see also: [search calendar events in outlook](https://dusk.bot/integrations/outlook/search-calendar-events), [ai executive assistant](https://dusk.bot/ai-executive-assistant)
+
 ## set it up
 
 1. connect the calendar; allow **read and write** only when you need cancellations
 2. ask the bot to show the title, calendar, date and whether it repeats
 3. write the ask-first rule in the routine; sending approval does not hold this change
 4. open your calendar and confirm that only the chosen event disappeared
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `event_id` | yes | Unique identifier of the event to delete. |
-| `calendar_id` | no | Identifier of the Google Calendar (e.g., email address, specific ID, or 'primary' for the authenticated user's main calendar) from which the event will be deleted. |
-| `send_updates` | no | Options for who should receive notifications about event changes. |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_DELETE_EVENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -91,15 +83,6 @@ the permissions Google Calendar asks for to run it: `calendar`, `calendar.app.cr
 - [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
-
-say "only this occurrence" when you mean one meeting in a repeating series.
-
-## try it in 2 minutes
-
-1. find one event without changing it
-2. read its date, calendar and series
-3. choose who gets a cancellation notice
-4. confirm only that event
 
 ## what it looks like
 
@@ -153,11 +136,11 @@ a not-found reply can mean the event sits on another calendar. name the calendar
 
 ## read next
 
-- [**find the calendar event behind a half-remembered name** find the appointment by what you recall.](https://dusk.bot/integrations/google-calendar/find-event)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

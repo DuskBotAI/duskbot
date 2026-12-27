@@ -6,11 +6,11 @@ url: https://dusk.bot/for/real-estate-agents
 
 # an ai agent for listing drafts and showing prep
 
-**arrive at the showing with the address, the questions and the follow-up already in hand.** use verified property notes for listing drafts, gmail threads for promises and google calendar for showing prep.
+**arrive at the showing with the address, the questions and the follow-up already in hand.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/for/real-estate-agents#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/real-estate-agents#how-made)
 
-these routines work with files and supported apps; they assume no listing-service or property-software connection. you review property claims before publishing and keep client commitments with you.
+use verified property notes for listing drafts, gmail threads for promises and google calendar for showing prep. these routines work with files and supported apps; they assume no listing-service or property-software connection. you review property claims before publishing and keep client commitments with you.
 
 ## less desk chasing between showings
 
@@ -48,6 +48,8 @@ every evening at 6, read tomorrow's showings in the google calendar named in you
 
 **see the diary gaps before you leave.** this reads events rather than calculating a route. use [google calendar](https://dusk.bot/integrations/google-calendar) as read only.
 
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up), [small business owners](https://dusk.bot/for/small-business-owners)
+
 ## make every property claim traceable
 
 **keep the attractive detail you can back up.** keep one current fact sheet per property. separate verified details from seller suggestions and things still to measure. ask for uncertain phrases as questions.
@@ -69,15 +71,6 @@ keep lead handling about stated requests and property needs. don't ask it to gue
 - if you later allow calendar writes, add 'ask me before changing anything'
 
 moving an appointment doesn't automatically get sending approval. professional use needs a work license; see [pricing](https://dusk.bot/pricing).
-
-## try it in 2 minutes
-
-1. attach one current property fact sheet
-2. ask for a short listing draft using only those facts
-3. ask which attractive claims lack evidence
-4. compare the draft with your fact sheet before publishing
-
-send the bot the questions from the viewing while you're still outside the property.
 
 ## before a client sees it
 
@@ -126,11 +119,11 @@ record what you agreed after the call so the follow-up has a source.
 
 ## read next
 
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
-- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

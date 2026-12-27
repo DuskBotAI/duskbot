@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/claude-code-telegram-discord-slack
 
 # claude code from telegram, discord or slack
 
-**text your bot from the couch without turning slack into a remote terminal.** a custom bridge needs someone to handle who can direct it, how approvals return and which computer stays on.
+**text your bot from the couch without turning slack into a remote terminal.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-code-telegram-discord-slack#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-code-telegram-discord-slack#how-made)
 
-anthropic’s remote control and dusk’s own chats offer other routes. [1] [2] most people asking for this just want to text their bot from the couch. that part needs no bridge.
+a custom bridge needs someone to handle who can direct it, how approvals return and which computer stays on. anthropic’s remote control and dusk’s own chats offer other routes. [1] [2] most people asking for this just want to text their bot from the couch. that part needs no bridge.
 
 ## what do you want the chat app to do?
 
@@ -40,6 +40,8 @@ if you can’t answer those five questions, don’t build it.
 
 the computer must stay on with claude running. this route does not use telegram, discord or slack. the [phone guide](https://dusk.bot/claude-code-from-your-phone) compares where the session lives.
 
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+
 ## dusk gives each bot its own conversation
 
 **want claude code in your pocket? text the bot from your phone.** pair once by scanning a code. paired with your computer, it works while that computer is on. paired with dusk cloud, it works with the laptop shut. [3]
@@ -58,6 +60,8 @@ reading jobs can stay read only. other app edits do not automatically ask; tell 
 
 discord’s action list covers account and server membership, with no message-posting action as of 12 november 2026. the [discord connection](https://dusk.bot/integrations/discord) handles different jobs from slack. [6]
 
+see also: [add list item in slack](https://dusk.bot/integrations/slack/create-slack-list-item)
+
 ## choose the route you can keep running
 
 **use the smallest route that answers the actual need.** remote control suits a window into your running local session. dusk suits its own bot conversations and app connections.
@@ -65,8 +69,6 @@ discord’s action list covers account and server membership, with no message-po
 a custom bridge makes sense when that chat entry point matters enough to maintain it. decide who will fix it after a broken connection.
 
 use the [computer safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) to limit what the session can reach. if the yes/no prompt doesn’t reach you, the bridge is broken. fix that first.
-
-before building a bridge, ask if you only wanted the finished report in slack.
 
 ## try it in 2 minutes
 
@@ -83,16 +85,6 @@ before building a bridge, ask if you only wanted the finished report in slack.
 | separate bot conversations | dusk’s own chat |
 | control through a specific team chat | a custom bridge you can maintain |
 | a report in slack | slack sending, separate from session control |
-
-## mistakes people make
-
-**treating a post action as session control**
-
-verify the incoming-instruction route separately.
-
-**letting every channel member direct the bot**
-
-define the people allowed to give instructions before connecting it.
 
 ## questions
 
@@ -121,11 +113,11 @@ define the people allowed to give instructions before connecting it.
 
 ## read next
 
-- [**what this discord connection can actually do** know the account and where invites lead.](https://dusk.bot/integrations/discord)
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
+- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
+- [**read a stretch of slack channel history with ai** the announcements you missed, in order.](https://dusk.bot/integrations/slack/fetch-conversation-history)
+- [**catch up on unread slack posts without posting a reply** a private catch-up from unread posts.](https://dusk.bot/integrations/slack/list-unread-channel-messages)
+- [**queue a slack message for later** choose the time before it is queued.](https://dusk.bot/integrations/slack/schedule-message)
+- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

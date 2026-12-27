@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/friday-wins-summary
 
 **friday is a bad time to reconstruct monday from memory.** ask a bot to read what you completed in one todoist project this week.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/friday-wins-summary#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/friday-wins-summary#how-made)
 
 it groups the finished tasks into a short wins note and puts the original titles underneath. you can see what you did without turning a ticked box into a claim about results.
 
@@ -32,6 +32,8 @@ friday at 4 pm, covering completions since the previous friday cutoff
 
 todoist read only for tasks completed in the chosen project during a date window [3]. enter your own todoist project name.
 
+see also: [todoist](https://dusk.bot/integrations/todoist), [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft), [todoist evening plan](https://dusk.bot/routines/todoist-evening-plan)
+
 ## what comes back
 
 an example, not a real run
@@ -53,6 +55,8 @@ left out: two routine supply runs.
 - **choose the audience before the wording.** ask for first person if you keep a personal work journal.
 - **define housekeeping in your own terms.** leave out routine supply runs unless deliveries are the work you report on.
 - **give a long handoff room.** ask for one win with its supporting tasks if that project dominated your week.
+
+see also: [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
 
 ## when it goes wrong
 
@@ -83,9 +87,6 @@ if most of your work never reaches todoist, write the recap yourself. use the co
 
 ## read next
 
-- [**pick tomorrow’s first todoist task tonight** one first move for tomorrow morning.](https://dusk.bot/routines/todoist-evening-plan)
-- [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
-- [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 - [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 

@@ -8,7 +8,7 @@ url: https://dusk.bot/for/ecommerce
 
 **answer "where's my order?" with the right order open.** a store bot reads shopify records and customer email, then prepares replies from the details it finds.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/for/ecommerce#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/ecommerce#how-made)
 
 it can also review abandoned checkouts and suggest product copy. shopify needs your own composio project key and sign-in configuration; managed sign-in isn't available. start with store access read only.
 
@@ -21,6 +21,10 @@ it can also review abandoned checkouts and suggest product copy. shopify needs y
 | before a product launch | **write from the actual specifications.** keep missing dimensions and materials as questions. |
 | late afternoon | **finish the replies that need you.** read open customer threads and choose which drafts to send. |
 | end of week | **notice the repeated questions.** choose which product descriptions need clearer answers. |
+
+![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
+
+a bot's morning inbox summary, in the app. the shop and its orders are demo data.
 
 ## the routines
 
@@ -48,6 +52,8 @@ every thursday at 3, read the product-review list and specification files in our
 
 **keep a small, current review list.** use the folder as the recurring input, so each run checks products that need attention.
 
+see also: [shopify low-stock alert](https://dusk.bot/routines/shopify-low-stock-alert), [email triage](https://dusk.bot/use-cases/email-triage)
+
 ## shopify has an extra setup step
 
 **get shopify connected before promising yourself a monday report.** it needs your own composio project key and sign-in configuration. follow the [shopify setup](https://dusk.bot/integrations/shopify).
@@ -65,15 +71,6 @@ put your refund and replacement policy in a readable file. requests outside it c
 **keep the busywork moving while store changes stay with you.** read-only shopify access covers these jobs and blocks store edits. if a later job needs writes, include "ask me before you change anything". app edits don't all ask automatically.
 
 running a shop is work use and needs a license. cloud pro includes one for one person. [3] see [pricing](https://dusk.bot/pricing). your ai provider bills usage separately.
-
-## try it in 2 minutes
-
-1. attach one product specification file
-2. ask for a clearer description from that file alone
-3. match each size, material and claim to the file
-4. keep the proposed copy in chat until you choose to publish
-
-use the order number. two customers with the same name should never get each other's reply.
 
 ## before sending a customer reply
 
@@ -120,11 +117,11 @@ maintain a current review list and skip products without new notes.
 
 ## read next
 
-- [**a shopify assistant for stock and fulfilment exceptions** review stock before changing the store.](https://dusk.bot/integrations/shopify)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

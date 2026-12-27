@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/jira/add-comment
 
 **give the next person enough detail to repeat your test.** a bot turns your notes into a jira comment with steps, links and a clear result.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/jira/add-comment#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/jira/add-comment#how-made)
 
 it finds the issue from the project and problem you name. posting counts as a send and asks first by default. read the wording and audience before you approve.
 
@@ -25,12 +25,16 @@ it finds the issue from the project and problem you name. posting counts as a se
 
 you can limit a comment to a project role or group. check the actual names first. group restrictions need an administrator to enable them. if the audience can't be confirmed, stop.
 
+see also: [product managers](https://dusk.bot/for/product-managers)
+
 ## step by step
 
 1. connect jira with read and write access so the bot can add comments.
 2. set **sending on your behalf** to **ask every time**. try one comment on an issue you can inspect.
 3. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
 4. read the issue, audience and links before **allow**. schedule the weekly review once that looks right.
+
+see also: [add an issue comment in github](https://dusk.bot/integrations/github/create-an-issue-comment)
 
 ## send this to your bot
 
@@ -70,32 +74,11 @@ dusk bot counts **Add Comment** as a send: it reaches people or moves money, so 
 
 the permissions Jira asks for to run it: `write:jira-work`, `read:comment:jira`, `read:comment.property:jira`, `read:group:jira`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `comment` | yes | The comment text. |
-| `issue_id_or_key` | yes | The ID or key of the issue to add the comment to. |
-| `visibility_type` | no | Specifies the type of visibility restriction for the comment. |
-| `visibility_value` | no | Name of the group or role that can view the comment (required if visibility_type is set). |
-| `additional_properties` | no | Additional properties to include in the comment request body. |
-
-from composio's catalog for Jira (action `JIRA_ADD_COMMENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Jira
 
 - [assign an issue](https://dusk.bot/integrations/jira/assign-issue)
 
 [everything a bot can do in Jira](https://dusk.bot/integrations/jira)
-
-"tested on my phone" leaves everyone guessing. name the device, steps and result.
-
-## try it in 2 minutes
-
-1. name one issue and the test result
-2. ask for a comment draft without posting
-3. read who can see the comment and open its evidence links
-4. approve only the comment you read
 
 ## before you post
 
@@ -137,11 +120,11 @@ confirm the project role or group. stop if it can't apply the restriction.
 
 ## read next
 
-- [**give a jira issue to the teammate you name** an owner chosen by your routing rule.](https://dusk.bot/integrations/jira/assign-issue)
-- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a youtube assistant for the work around your videos** turn comments into a useful review list.](https://dusk.bot/integrations/youtube)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

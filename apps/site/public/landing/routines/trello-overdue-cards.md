@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/trello-overdue-cards
 
 **bring the overdue card to standup with the name of someone who can explain it.** this routine reads one trello board before the meeting.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/trello-overdue-cards#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/trello-overdue-cards#how-made)
 
 it skips finished due dates, archived cards and the lists your team treats as done. cards with no member get their own spot in dusk chat.
 
@@ -32,6 +32,8 @@ weekdays at 9:15am, with overdue measured at run time in your team’s time zone
 
 trello read only, the board link, its list names and card fields including due status and members. replace the board link and finished list names with yours.
 
+see also: [trello](https://dusk.bot/integrations/trello)
+
 ## what comes back
 
 an example, not a real run
@@ -52,6 +54,8 @@ felix wood · proof the care label · artwork · due tue 17:00 · trello.com/c/v
 - **a finished card sticks around.** the team may move it without marking its due date complete. compare the list name with the routine’s exclusions.
 - **tomorrow’s work shows up today.** ask for the full due time and time zone. compare timestamps before shortening them for the digest.
 - **the list misses an old card.** reading only recently edited cards drops untouched work. use the board’s open cards without a recent-activity cutoff. [1]
+
+see also: [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap)
 
 ## a late card is a question for the meeting
 
@@ -77,11 +81,11 @@ if your board barely uses due dates, dusk bot will miss most of your stuck work 
 
 ## read next
 
-- [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
-- [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

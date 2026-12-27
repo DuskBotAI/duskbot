@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/openclaw-no-setup
 
 # openclaw setup without the terminal
 
-**get to your first reply without opening a terminal.** openclaw's desktop apps install the pieces for you. [1] you still choose an ai and keep its computer running. [2] dusk bot offers named bots and optional hosting later. [3] [4] try the app and sign-in first, then decide who handles upkeep.
+**get to your first reply without opening a terminal.** openclaw's desktop apps install the pieces for you. [1] you still choose an ai and keep its computer running. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-no-setup#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-no-setup#how-made)
 
-we haven't timed first replies in either.
+dusk bot offers named bots and optional hosting later. [3] [4] try the app and sign-in first, then decide who handles upkeep. we haven't timed first replies in either.
 
 ## the short version
 
@@ -24,19 +24,21 @@ we haven't timed first replies in either.
 - **you want a named bot with a clear job.** add separate jobs when the first one works.
 - **you want hosting as a later option.** move chats, memory and routines to a dusk cloud computer.
 
+see also: [claude code for non-developers](https://dusk.bot/guides/claude-code-for-non-developers)
+
 ## what happens before and after hello
 
 **the desktop installer gets you past the terminal.** the machine still needs upkeep. these setup paths reflect sources checked 12 november 2026. openclaw's time estimate is its own; we haven't timed it.
 
-|  | openclaw | dusk bot |
+|  | dusk bot | openclaw |
 | --- | --- | --- |
-| what you install | a desktop app that installs everything, or the terminal package | the desktop app; it runs the ai vendors' own command-line apps [1] [3] [8] |
-| supported computers | macos 15+; windows 10/11, marked beta; linux appimage or .deb | macos 12+; windows 10/11 64-bit; ubuntu 24.04 beta [2] [3] |
-| before the first reply | install, run onboarding and connect a model provider | download, sign in to your ai, and create a bot [1] [5] [3] [6] |
-| published setup time | about 5 minutes, according to its getting-started docs | no measured dusk first-reply time in this comparison [1] [3] |
-| where the assistant runs | your computer or your server; no hosted tier from the project | your computer, your own server or dusk cloud [2] [4] |
-| what happens overnight | scheduled jobs run through its scheduler on your chosen machine | local routines stop during sleep or while the app is closed; dusk cloud runs them on time [7] [9] |
-| what you pay | free mit software; model usage paid to your provider | free personal desktop use; ai usage billed separately by your provider [2] [10] |
+| what you install [1] [3] [8] | the desktop app; it runs the ai vendors' own command-line apps | a desktop app that installs everything, or the terminal package |
+| supported computers [2] [3] | macos 12+; windows 10/11 64-bit; ubuntu 24.04 beta | macos 15+; windows 10/11, marked beta; linux appimage or .deb |
+| before the first reply [1] [5] [3] [6] | download, sign in to your ai, and create a bot | install, run onboarding and connect a model provider |
+| published setup time [1] [3] | no measured dusk first-reply time in this comparison | about 5 minutes, according to its getting-started docs |
+| where the assistant runs [2] [4] | your computer, your own server or dusk cloud | your computer or your server; no hosted tier from the project |
+| what happens overnight [7] [9] | local routines stop during sleep or while the app is closed; dusk cloud runs them on time | scheduled jobs run through its scheduler on your chosen machine |
+| what you pay [2] [10] | free personal desktop use; ai usage billed separately by your provider | free mit software; model usage paid to your provider |
 
 ## get one reply before connecting your working life
 
@@ -72,14 +74,12 @@ dusk hosting doesn't include ai usage. when the plan runs out, the bot tells you
 
 we did not install both on identical computers or time the same first task. openclaw's five-minute estimate belongs to its docs. a quick install says nothing about answer quality.
 
-## try it in 2 minutes
+## before calling setup finished
 
-1. find the installer for your operating system
-2. choose one ai provider
-3. ask one question before adding apps
-4. write down who keeps the host awake
-
-the useful setup time includes the evening spent fixing it next month.
+- one reply came back from the ai you chose
+- you know where the assistant runs
+- someone owns updates and backups
+- you know what happens when that machine sleeps
 
 ## mistakes people make
 
@@ -90,13 +90,6 @@ use the current desktop installer if it supports your machine.
 **buying hosting before testing one reply**
 
 confirm the app and ai sign-in first.
-
-## before calling setup finished
-
-- one reply came back from the ai you chose
-- you know where the assistant runs
-- someone owns updates and backups
-- you know what happens when that machine sleeps
 
 ## questions
 
@@ -127,11 +120,11 @@ confirm the app and ai sign-in first.
 
 ## read next
 
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
 - [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
+- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

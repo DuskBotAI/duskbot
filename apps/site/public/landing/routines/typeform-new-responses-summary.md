@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/typeform-new-responses-summary
 
 **“nobody asked for it” and “nobody answered the question” are different findings.** this daily routine reads yesterday’s completed typeform submissions.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/typeform-new-responses-summary#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/typeform-new-responses-summary#how-made)
 
 it counts choices on one question and groups the reasons people gave on another. the summary in chat shows how many people answered each question, so a blank field stays visible.
 
@@ -55,6 +55,8 @@ example: a later start would leave time to get home after a night shift.
 - **a renamed question changes the meaning.** inspect the current form field and reset the question you want before comparing days.
 - **a blank looks like a refusal.** if only weekend visitors saw the question, weekday visitors had no chance to answer it. read the form logic before interpreting blanks.
 
+see also: [typeform](https://dusk.bot/integrations/typeform), [client onboarding](https://dusk.bot/use-cases/client-onboarding)
+
 ## use a count you can explain
 
 **put an answer beside the number of people who could have given it.** four requests for a late start mean something different among five answers than among fifty. ask for the missing-answer count even when the total looks tidy.
@@ -79,8 +81,6 @@ if you need the exact wording of a complaint, read that submission in typeform. 
 
 ## read next
 
-- [**turn typeform answers into a useful intake brief** a skipped question can be the right answer.](https://dusk.bot/integrations/typeform)
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/insert-row-database
 
 **get the approved purchase out of your notes and into the tracker.** a bot adds a notion database row with table properties and a short page body.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/insert-row-database#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/insert-row-database#how-made)
 
 missing fields can stay empty. share the database with the connection first, and use a database with one data source. put any approval step in the request.
 
@@ -19,6 +19,8 @@ missing fields can stay empty. share the database with the connection first, and
 keep entries short. long text can lose its ending, and extra blocks arrive after the page exists. open the body to see the whole note. this inserts a new row rather than updating an old one.
 
 before adding, [query the database](https://dusk.bot/integrations/notion/query-database-with-filter) for a match. if rows may already exist, [upsert them](https://dusk.bot/integrations/notion/upsert-database-rows) instead.
+
+see also: [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 ## when you would use it
 
@@ -54,24 +56,14 @@ cost: missing, left empty
 confirm this preview to create the row.
 ```
 
+see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+
 ## set it up
 
 1. connect notion and share the intended database with the connection
 2. allow **read and write**, limited to inspection and insertion
 3. match one short entry to the actual columns before inserting
 4. open the saved row and its body; pause if anything went missing
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `database_id` | yes | Identifier (UUID) of the Notion database where the new page (row) will be inserted. |
-| `icon` | no | Emoji to be used as the page icon. |
-| `cover` | no | URL of an external image to set as the page cover. |
-| `properties` | no | $52 |
-| `child_blocks` | no | A list of `NotionRichText` objects defining content blocks (e.g., paragraphs, headings, media) to append to the new page's body. |
-
-from composio's catalog for Notion (action `NOTION_INSERT_ROW_DATABASE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -95,15 +87,6 @@ dusk bot counts **Insert row database** as a change: it alters something in Noti
 - [update page properties](https://dusk.bot/integrations/notion/update-page)
 
 [everything a bot can do in Notion](https://dusk.bot/integrations/notion)
-
-## try it in 2 minutes
-
-1. share one notion database with the connection
-2. ask the bot to read its columns
-3. preview one short row with missing fields empty
-4. confirm, then inspect the row and body
-
-an empty cost is more useful than a confident guess.
 
 ## what it looks like
 
@@ -157,11 +140,11 @@ this action needs a single-source database. use a different table or a different
 
 ## read next
 
-- [**put a notion page under its new parent** move the page, with a clear destination.](https://dusk.bot/integrations/notion/move-page)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
+- [**ask ai to read a notion page for you** page text, with its gaps made visible.](https://dusk.bot/integrations/notion/get-page-markdown)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

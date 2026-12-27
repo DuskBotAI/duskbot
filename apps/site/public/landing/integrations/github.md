@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github
 
 **walk into standup knowing why the pull request stalled.** connect github to a dusk bot for issue context, changed files and release outlines.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/github#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github#how-made)
 
 choose claude, chatgpt or another ai. a read-only bot brings the findings here. add labels, assignments or comments later, once you want it to act on the queue as well as read it.
 
@@ -29,7 +29,9 @@ choose claude, chatgpt or another ai. a read-only bot brings the findings here. 
 
 composio, the connection service behind dusk bot's apps, lists **905 GitHub actions** (version 20261104_00, read 12 november 2026 [5]). dusk bot treats 474 as reads, 13 as sends and 418 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add email for auth user, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create an issue comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
 
 ## more things a bot can do in GitHub
 
@@ -80,6 +82,8 @@ every thursday at 3, read commits in amberquay/widget since monday. draft a rele
 
 thursdays at 15:00 · an unpublished release outline
 
+see also: [supabase](https://dusk.bot/integrations/supabase), [gitlab](https://dusk.bot/integrations/gitlab)
+
 ## what it asks you first
 
 **let the bot read the queue before you let it run the queue.** comments count as sends and ask for **allow** or **deny** by default. a daily amount permits some sends on its own.
@@ -128,15 +132,6 @@ the bot points to the latest review asking for a failing test to be fixed. ruth 
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect github to a review bot with read only
-2. paste the repository link
-3. ask for one issue and its earlier discussion
-4. open the source issue or review before making the report repeat
-
-before chasing the reviewer, find out whether the author still owes a fix.
-
 ## mistakes people make
 
 **treating a diff summary as a passing test**
@@ -171,11 +166,11 @@ keep the review job read only.
 
 ## read next
 
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/figma
 
 **the handoff shouldn't start with a hunt through comments.** a dusk bot can read figma files, comments, components and variables.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/figma#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/figma#how-made)
 
 ask for the decisions still open or a handoff inventory, using the ai you choose. it gathers the context. it can't redraw every screen or turn the design into a finished product for you.
 
@@ -68,6 +68,8 @@ on the first tuesday each month at 9, read local variables and version history f
 
 first tuesday of the month at 09:00 · a dated design reference tied to the file version
 
+see also: [miro](https://dusk.bot/integrations/miro)
+
 ## what it asks you first
 
 **keep the agenda in dusk until you want to post a comment.** comments count as sends and stop at **allow** or **deny** by default. a daily sending amount lets them go out within that limit.
@@ -82,6 +84,8 @@ variable edits don't ask first. leave them disabled for reviews. for an editing 
 - **read only means no comments or variable edits.** gathering a handoff doesn't need permission to maintain the design.
 - **there's no figma event trigger.** schedule these reads. local reviews stop while the computer sleeps.
 
+see also: [find designs in canva](https://dusk.bot/integrations/canva/list-user-designs)
+
 ## turn the inventory into a decision list
 
 **hand the developer the question that is blocking the build.** put frame references beside each open decision. components tell you what's in the file; a person decides which should ship.
@@ -94,14 +98,12 @@ if a decision becomes [linear work](https://dusk.bot/integrations/linear), revie
 
 for exports and campaign assets, look at the [canva actions](https://dusk.bot/integrations/canva). they cover different work and have different limits.
 
-## try it in 2 minutes
+## before the developer starts
 
-1. connect figma as read only
-2. paste one file link and name a frame
-3. ask which comments need a decision
-4. open the source comments in the file
-
-ask 'what needs a person?' before asking for a longer inventory.
+- the brief names the file and frames
+- open decisions stay separate from corrections
+- components and styles come from the current file
+- code claims have their own evidence
 
 ## mistakes people make
 
@@ -112,13 +114,6 @@ name the screens that matter. don't make the bot guess the scope.
 **giving a reviewer permission to edit variables**
 
 allow only reading actions until a separate job needs changes.
-
-## before the developer starts
-
-- the brief names the file and frames
-- open decisions stay separate from corrections
-- components and styles come from the current file
-- code claims have their own evidence
 
 ## questions
 
@@ -143,11 +138,11 @@ allow only reading actions until a separate job needs changes.
 
 ## read next
 
-- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
+- [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
+- [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
+- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

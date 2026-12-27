@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/grok-bot
 
 # which grok bot alternative fits the job?
 
-**if you already pay for an ai, dusk bot lets you use it for personal jobs without another subscription.** openclaw suits people who want their assistant in existing chats.
+**if you already pay for an ai, dusk bot lets you use it for personal jobs without another subscription.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
 
-hermes can make its own skills. poke works like a text contact. keep grok bot if your bots need the same signed-in browser after you close your laptop. [2] [9] [13] [15] [19] [21]
+openclaw suits people who want their assistant in existing chats. hermes can make its own skills. poke works like a text contact. keep grok bot if your bots need the same signed-in browser after you close your laptop. [2] [9] [13] [15] [19] [21]
 
 ## the short version
 
@@ -28,18 +28,24 @@ hermes can make its own skills. poke works like a text contact. keep grok bot if
 
 **start with the row that made you look elsewhere.** grok bot facts are from 20 november 2026. openclaw, hermes and poke facts are from 12 november. prices below use monthly billing.
 
-|  | Grok Bot | OpenClaw | Hermes Agent | Poke | dusk bot |
+|  | dusk bot | Grok Bot | OpenClaw | Hermes Agent | Poke |
 | --- | --- | --- | --- | --- | --- |
-| what it is | a team of bots with group chat and voice calls | an open-source assistant in your chat apps | an agent that builds reusable skills | a personal assistant you text like a contact | teammates with separate jobs, chats and memory [1] [9] [13] [15] [22] |
-| where it runs | a dedicated cloud machine your bots share | your laptop or server | your hardware or nous portal | poke’s cloud | your computer, your server or dusk cloud [2] [9] [13] [16] [20] |
-| with your computer off | cloud work continues | yes on a running server | yes on a server or nous cloud | yes | yes on dusk cloud or a running server [3] [9] [13] [16] [20] |
-| which ai and who pays | service picks the model within your plan | choose a provider and pay it, or run locally | connect a provider, run locally or pay nous | the plan covers ai | pick the ai per bot. your provider bills you [3] [10] [14] [17] [21] [22] |
-| entry price and paid options | premium $30, super $100, ultra $200 | free mit software, hosting costs extra if rented | free mit software, paid nous hosting from $20 | free tier, pro $19, ultra $199 | personal desktop $0, cloud plus $20, pro with work license $50 [4] [9] [13] [17] [20] [21] |
-| usage limits | weekly steps and tokens, then prepaid credits or legacy on-demand charges | depends on the model connection | depends on provider or nous tier | ultra allows paid usage beyond credits | your ai plan can run out. wait or switch models [5] [10] [13] [14] [17] [22] |
-| scheduled jobs | timed or event-based routines, five minutes minimum between scheduled runs | recurring jobs, webhooks and chat delivery | describe a schedule to its gateway | reminders and scheduled tasks | ask for a routine and review its next runs [6] [11] [13] [15] [23] |
-| computer use | watch the cloud desktop or take the controls | browse, work on files and run commands | a terminal for each subagent | sources cover app connections only | watch a bot’s desktop and take over when needed [2] [9] [13] [15] [24] |
-| memory | ask in chat to read or change a bot’s notes | separate workspaces and sessions per agent | persistent memory | no memory details in the sources below | edit a bot’s markdown notes directly [7] [12] [13] [15] [25] |
-| getting your setup out | download files. template copies omit history and memory | workspaces live on your host. export format unclear | can run locally. export format unclear | no export details in the sources below | export a password-protected backup. sign-ins and keys stay behind [7] [9] [12] [13] [15] [26] |
+| what it is [1] [9] [13] [15] [22] | teammates with separate jobs, chats and memory | a team of bots with group chat and voice calls | an open-source assistant in your chat apps | an agent that builds reusable skills | a personal assistant you text like a contact |
+| where it runs [2] [9] [13] [16] [20] | your computer, your server or dusk cloud | a dedicated cloud machine your bots share | your laptop or server | your hardware or nous portal | poke’s cloud |
+| with your computer off [3] [9] [13] [16] [20] | yes on dusk cloud or a running server | cloud work continues | yes on a running server | yes on a server or nous cloud | yes |
+| which ai and who pays [3] [10] [14] [17] [21] [22] | pick the ai per bot. your provider bills you | service picks the model within your plan | choose a provider and pay it, or run locally | connect a provider, run locally or pay nous | the plan covers ai |
+| entry price and paid options [4] [9] [13] [17] [20] [21] | personal desktop $0, cloud plus $20, pro with work license $50 | premium $30, super $100, ultra $200 | free mit software, hosting costs extra if rented | free mit software, paid nous hosting from $20 | free tier, pro $19, ultra $199 |
+| usage limits [5] [10] [13] [14] [17] [22] | your ai plan can run out. wait or switch models | weekly steps and tokens, then prepaid credits or legacy on-demand charges | depends on the model connection | depends on provider or nous tier | ultra allows paid usage beyond credits |
+| scheduled jobs [6] [11] [13] [15] [23] | ask for a routine and review its next runs | timed or event-based routines, five minutes minimum between scheduled runs | recurring jobs, webhooks and chat delivery | describe a schedule to its gateway | reminders and scheduled tasks |
+| computer use [2] [9] [13] [15] [24] | watch a bot’s desktop and take over when needed | watch the cloud desktop or take the controls | browse, work on files and run commands | a terminal for each subagent | sources cover app connections only |
+| memory [7] [12] [13] [15] [25] | edit a bot’s markdown notes directly | ask in chat to read or change a bot’s notes | separate workspaces and sessions per agent | persistent memory | no memory details in the sources below |
+| getting your setup out [7] [9] [12] [13] [15] [26] | export a password-protected backup. sign-ins and keys stay behind | download files. template copies omit history and memory | workspaces live on your host. export format unclear | can run locally. export format unclear | no export details in the sources below |
+
+see also: [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot), [grok tasks and automations](https://dusk.bot/guides/grok-tasks)
+
+![The Bring in from other apps screen in dusk bot's settings, with three steps: copy the prompt, paste it into Grok Bot, ChatGPT, Claude or Gemini, and save the file it makes.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
+
+settings, general, start import: copy a prompt, paste it into your old app, bring back one file.
 
 ## when the shared computer earns its price
 
@@ -102,11 +108,11 @@ if you need to choose the model doing that work, consider openclaw, hermes or du
 
 ## read next
 
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
 - [**how much does grok bot cost?** find the plan and the cost after the pool.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how to export your grok bot setup** keep the setup and switch each schedule once.](https://dusk.bot/guides/move-from-grok-bot)
 - [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 - [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
 - [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

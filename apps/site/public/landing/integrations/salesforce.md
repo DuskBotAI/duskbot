@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/salesforce
 
 # a salesforce assistant that checks the record first
 
-**find the deal with no next step on monday, before it slips at quarter end.** a dusk bot can search salesforce opportunities, leads and follow-up tasks with read-only access.
+**find the deal with no next step on monday, before it slips at quarter end.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/salesforce#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/salesforce#how-made)
 
-get the owner, close date and missing next step together in chat. creating tasks or changing deals needs write access. start with the review; let the owner answer the gap.
+a dusk bot can search salesforce opportunities, leads and follow-up tasks with read-only access. get the owner, close date and missing next step together in chat. creating tasks or changing deals needs write access. start with the review; let the owner answer the gap.
 
 ## what a bot can do in Salesforce
 
@@ -33,7 +33,9 @@ get the owner, close date and missing next step together in chat. creating tasks
 
 composio, the connection service behind dusk bot's apps, lists **327 Salesforce actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 175 as reads, 10 as sends and 142 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create campaign record, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send email, and waits for your **Allow** unless you set a daily amount.
+
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
 
 ## connect Salesforce
 
@@ -76,6 +78,8 @@ every friday at 10, find my salesforce tasks due this week. compare their saved 
 
 fridays at 10:00 · unfinished follow-ups and unclear links in your chat
 
+see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals)
+
 ## what it asks you first
 
 **keep the review read only until you want record changes.** that blocks task creation and opportunity edits. if you later allow writes, put "ask me before you change anything" in the job. the sending setting does not hold record changes.
@@ -100,15 +104,6 @@ use [lead research](https://dusk.bot/use-cases/lead-research) for a separate com
 **bring the customer thread into the deal review when it matters.** connect [gmail](https://dusk.bot/integrations/gmail) separately and name the threads to read. salesforce access alone does not include that inbox.
 
 keep the crm finding beside the email evidence. missing correspondence belongs in the questions for the owner.
-
-an empty next-step field is a question for the owner.
-
-## try it in 2 minutes
-
-1. connect salesforce with only the needed read actions
-2. name one opportunity
-3. ask for its saved next step and follow-up tasks
-4. open the deal record beside the answer
 
 ## what it looks like
 
@@ -168,11 +163,11 @@ use the exact search and get actions listed above.
 
 ## read next
 
-- [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
-- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

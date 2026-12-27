@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/hermes-agent
 
 # hermes agent alternatives when upkeep is the question
 
-**keep hermes if you want to change the code.
+**keep hermes if you want to change the code. pick dusk if you want to brief a teammate.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/alternatives/hermes-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/hermes-agent#how-made)
 
-pick dusk if you want to brief a teammate.** hermes has mit-licensed code, persistent memory, self-created skills and configurable subagents. it already has desktop apps and cloud hosting on paid nous portal plans. dusk gives named bots separate jobs in an app. compare the ai sign-in rules before comparing monthly bills. [1] [2] [3]
+hermes has mit-licensed code, persistent memory, self-created skills and configurable subagents. it already has desktop apps and cloud hosting on paid nous portal plans. dusk gives named bots separate jobs in an app. compare the ai sign-in rules before comparing monthly bills. [1] [2] [3]
 
 ## the short version
 
@@ -28,17 +28,19 @@ pick dusk if you want to brief a teammate.** hermes has mit-licensed code, persi
 
 **you can buy hosting on either side.** tiers and sign-in limits below are as of 12 november 2026. read the current provider terms before choosing a connection.
 
-|  | Hermes Agent | dusk bot |
+|  | dusk bot | Hermes Agent |
 | --- | --- | --- |
-| code and license | mit-licensed open source | source-available under polyform noncommercial; free personal use, work license required [4] [5] |
-| installation choices | macos 12+ and windows desktop apps; linux terminal install | macos 12+, windows 10/11 64-bit and ubuntu 24.04 beta desktop app [1] [3] |
-| local or hosted | your computer or server; paid nous portal tiers include a cloud agent | your computer, your server or your own dusk cloud computer, not shared [1] [6] |
-| provider connections | nous portal, api providers, custom model servers and local models; some provider sign-ins | sign in to an ai app, add an api key or choose ollama or lm studio [2] [3] |
-| chat interfaces | desktop, terminal, telegram, discord, slack, whatsapp, signal and email; android via a termux package | desktop app plus iphone and android phone apps; separate bots can join a group [1] [7] [8] |
-| paid hosting entry | nous portal plus $20 monthly, including a cloud agent with 4 gb ram and 25 gb disk | dusk cloud plus $20 monthly: 2 vcpu, 4 gb ram, 20 gb disk; ai usage separate [1] [6] [9] |
-| repeated jobs | built-in scheduler; describe the timing in plain words; gateway runs the job | chat-created routines with edit, pause, undo and run history [1] [10] |
-| parallel helpers | isolated subagents with their own conversation and terminal; desktop supports model choices per subagent | bots with their own ai and permissions can hand work over by mentions in a group [1] [8] |
-| safety controls | command approval, dm pairing and container isolation; five sandbox backends | approval levels per bot; sends wait for your allow unless you set a daily amount [13] [14] |
+| code and license [4] [5] | source-available under polyform noncommercial; free personal use, work license required | mit-licensed open source |
+| installation choices [1] [3] | macos 12+, windows 10/11 64-bit and ubuntu 24.04 beta desktop app | macos 12+ and windows desktop apps; linux terminal install |
+| local or hosted [1] [6] | your computer, your server or your own dusk cloud computer, not shared | your computer or server; paid nous portal tiers include a cloud agent |
+| provider connections [2] [3] | sign in to an ai app, add an api key or choose ollama or lm studio | nous portal, api providers, custom model servers and local models; some provider sign-ins |
+| chat interfaces [1] [7] [8] | desktop app plus iphone and android phone apps; separate bots can join a group | desktop, terminal, telegram, discord, slack, whatsapp, signal and email; android via a termux package |
+| paid hosting entry [1] [6] [9] | dusk cloud plus $20 monthly: 2 vcpu, 4 gb ram, 20 gb disk; ai usage separate | nous portal plus $20 monthly, including a cloud agent with 4 gb ram and 25 gb disk |
+| repeated jobs [1] [10] | chat-created routines with edit, pause, undo and run history | built-in scheduler; describe the timing in plain words; gateway runs the job |
+| parallel helpers [1] [8] | bots with their own ai and permissions can hand work over by mentions in a group | isolated subagents with their own conversation and terminal; desktop supports model choices per subagent |
+| safety controls [13] [14] | approval levels per bot; sends wait for your allow unless you set a daily amount | command approval, dm pairing and container isolation; five sandbox backends |
+
+see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
 
 ## keep hermes if the code matters
 
@@ -82,13 +84,6 @@ run both side by side for a week. switch the hermes job off once the dusk routin
 
 we did not run matching jobs, measure minimum hardware or test isolation strength. use this comparison to choose a trial, then judge the result yourself.
 
-## try it in 2 minutes
-
-1. write the one hermes feature you cannot lose
-2. read the billing rules for your exact model connection
-3. choose who should look after the machine
-4. try one small job before moving recurring work
-
 ## which one fits
 
 | your requirement | better starting point |
@@ -97,8 +92,6 @@ we did not run matching jobs, measure minimum hardware or test isolation strengt
 | isolated subagents with configurable models | hermes agent |
 | named bots in a shared conversation | dusk bot |
 | hosting without running your own server | compare nous portal and dusk cloud |
-
-pick for the job and upkeep, not the screenshot.
 
 ## mistakes people make
 
@@ -149,11 +142,11 @@ read the connection's usage rules, especially claude max extra usage.
 
 ## read next
 
-- [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 - [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**using the ai you already sign in to for automation** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
+- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/expense-reports
 
 **the station receipt and the card slip can be the same train fare.** give a bot the receipts for one trip and the relevant card lines.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/expense-reports#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/expense-reports#how-made)
 
 ask for a draft expense report that ties each claim to its evidence. you get missing receipts and ambiguous matches back before they reach the expense approver.
 
@@ -40,6 +40,8 @@ row 14 | rail fare | £23.60 | rail-ticket.pdf | depot visit
 possible second copy | card-slip.jpg | same fare and time, no extra claim
 row 17 | £8.40 | no receipt match | ask traveller
 ```
+
+see also: [weekly receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep), [google sheets](https://dusk.bot/integrations/google-sheets)
 
 ## give each purchase a trail
 
@@ -83,12 +85,6 @@ the rail fare appears once with both files beside it. the smaller charge stays u
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. pick a trip with a receipt and its card slip
-2. save both in the folder for that trip id
-3. ask how many distinct purchases the evidence supports
-
 ## mistakes people make
 
 **claiming the whole restaurant bill after splitting it**
@@ -98,21 +94,6 @@ use the amount the traveller actually paid. keep the itemized bill for context.
 **pairing by amount alone**
 
 two identical fares can be separate journeys. look at dates, ticket references and payment evidence.
-
-## what it could save you
-
-around 15 minutes per trip with this workload
-
-```
-10 purchases × 3 minutes collating evidence = 30 minutes
-30 minutes - 15 minutes preparing files and reviewing matches = 15 minutes
-```
-
-a rough estimate. it assumes:
-
-- use a recent trip with ten purchases
-- include photographing, filing and correcting receipts in the comparison
-- count filing and approval time if either method changes it
 
 ## questions
 
@@ -132,11 +113,11 @@ give that decision to your approver. the draft shows what you spent and where th
 
 ## read next
 
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
 - [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
 - [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
+- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+- [**make a pdf of the google sheets tab you chose** a pdf from the tab you actually need.](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

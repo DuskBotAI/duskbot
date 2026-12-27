@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-group-chat
 
 **get a draft and a second pair of eyes in the same thread.** dusk puts several bots in one group, each with its own job, ai and permissions.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
 
 they hand work over with @mentions. choose everyone, mentioned bots only, or a leader. give the room a clear finish: a draft, a decision list or a reviewed handoff.
 
@@ -18,9 +18,13 @@ they hand work over with @mentions. choose everyone, mentioned bots only, or a l
 
 | setting | how it works | when to try it |
 | --- | --- | --- |
-| **everyone responds** | the bots all respond | separate first reactions to a short question [1] |
-| **only when mentioned** | bots answer when mentioned | you choose the order of a review [1] |
-| **leader** | one lead bot hands out tasks | a shared brief needs several contributions [1] |
+| **everyone responds** [1] | the bots all respond | separate first reactions to a short question |
+| **only when mentioned** [1] | bots answer when mentioned | you choose the order of a review |
+| **leader** [1] | one lead bot hands out tasks | a shared brief needs several contributions |
+
+![A group chat in dusk bot called Shop standup, where four bots, Nova, Quill, Rivet and Echo, each post one short update.](https://dusk.bot/art/shots/room.webp?v=8235bd3c)
+
+one question, and each bot in the group answers for its own job. demo data.
 
 ## give the room an ending
 
@@ -81,15 +85,6 @@ you still decide whether the result is usable. the [ai teammates guide](https://
 3. pin one short brief
 4. ask the writer for a draft, then mention the editor
 
-if you cannot explain why a bot is in the room, take it out and see whether the work gets clearer.
-
-## quick checklist
-
-- every participant has a different job
-- the room has one clear result to produce
-- you chose who answers
-- you know group chats don't feed any bot's memory
-
 ## mistakes people make
 
 **making every bot answer every message**
@@ -103,6 +98,8 @@ tell the bot that should keep it directly, or add it to the group instructions.
 **treating the lead as a permission shortcut**
 
 each bot keeps its own limits. give access only where the job needs it.
+
+see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## questions
 
@@ -131,11 +128,11 @@ each bot keeps its own limits. give access only where the job needs it.
 
 ## read next
 
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
+- [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

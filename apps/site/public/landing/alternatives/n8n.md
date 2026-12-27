@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/n8n
 
 **if you enjoy drawing the steps, keep n8n.** its visual canvas gives you the sequence to build and inspect.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/alternatives/n8n#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/n8n#how-made)
 
 if you would rather describe the job, dusk gives you a bot to steer and a result to review. both can run on servers. choose how much process you want to build and maintain yourself.
 
@@ -30,15 +30,17 @@ if you would rather describe the job, dusk gives you a bot to steer and a result
 
 **n8n starter is 20 eur a month, with the year paid up front.** prices are as of 12 november 2026. executions measure workflow runs; your finished job can take more than one.
 
-|  | n8n | dusk bot |
+|  | dusk bot | n8n |
 | --- | --- | --- |
-| how you define work | visual canvas for workflows and ai agents | give a bot a job in plain words; ask it for routines [1] [9] [7] |
-| places to run | n8n cloud or your own server; community edition can be self-hosted | local computer, a server you maintain, or dusk cloud [2] [4] |
-| getting it running | cloud trial; self-host install script requires docker | download the desktop app and sign in to an ai [1] [3] |
-| cloud entry price | starter 20 eur/month billed annually, with 2,500 executions | dusk cloud plus $20/month or $200/year; ai usage separate [2] [4] |
-| larger plan | pro 50 eur/month billed annually, with 10,000 executions | dusk cloud pro $50/month or $500/year; for heavy workloads [2] [4] |
-| what the meter counts | workflow executions, rather than each step or each user | cloud hosting has its own price; the ai provider bills usage [2] [5] |
-| free use and license | free self-hosted community edition; fair-code sustainable use license, not osi open source | free personal use locally; source-available, with a work license required for work [1] [5] [6] |
+| how you define work [1] [9] [7] | give a bot a job in plain words; ask it for routines | visual canvas for workflows and ai agents |
+| places to run [2] [4] | local computer, a server you maintain, or dusk cloud | n8n cloud or your own server; community edition can be self-hosted |
+| getting it running [1] [3] | download the desktop app and sign in to an ai | cloud trial; self-host install script requires docker |
+| cloud entry price [2] [4] | dusk cloud plus $20/month or $200/year; ai usage separate | starter 20 eur/month billed annually, with 2,500 executions |
+| larger plan [2] [4] | dusk cloud pro $50/month or $500/year; for heavy workloads | pro 50 eur/month billed annually, with 10,000 executions |
+| what the meter counts [2] [5] | cloud hosting has its own price; the ai provider bills usage | workflow executions, rather than each step or each user |
+| free use and license [1] [5] [6] | free personal use locally; source-available, with a work license required for work | free self-hosted community edition; fair-code sustainable use license, not osi open source |
+
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [personal ai agent](https://dusk.bot/personal-ai-agent)
 
 ## first decide who should spell out the steps
 
@@ -73,13 +75,6 @@ start connected apps read only. for later edits, write "ask me before you change
 
 we didn't build the same workflow in both. use the comparison to choose the kind of setup you want, then test your actual job.
 
-## try it in 2 minutes
-
-1. write one repeated job in a single sentence
-2. list the steps you must control exactly
-3. list the parts that need judgement
-4. choose a canvas or bot trial around that split
-
 ## which one fits
 
 | you want to | try |
@@ -88,8 +83,6 @@ we didn't build the same workflow in both. use the comparison to choose the kind
 | give a bot a job and steer its work | dusk bot |
 | self-host the community workflow platform | n8n |
 | start locally with separate bot memories | dusk bot |
-
-if you enjoy drawing the steps, n8n may be the right answer. that control is the point.
 
 ## mistakes people make
 
@@ -130,11 +123,11 @@ the machine still needs to stay awake. include hosting and upkeep in your choice
 
 ## read next
 
-- [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
+- [**relevance ai alternatives for a smaller job** a workforce, or a few focused bots.](https://dusk.bot/alternatives/relevance-ai)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

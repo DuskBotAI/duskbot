@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-cowork-windows
 
 **yes, cowork works on windows. the mac-only guides are old.** as of 12 november 2026, anthropic lists claude desktop for windows, macos and linux beta on all paid plans.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-cowork-windows#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-cowork-windows#how-made)
 
 cowork and chat are also coming together under claude. you can try it on your current machine. read where new tasks run before handing over files that must stay local. [1] [2]
 
@@ -42,6 +42,8 @@ cowork comes with paid pro, max, ultra, team and enterprise plans at no extra pr
 
 match the feature you need to your plan and platform, then download the app. [4]
 
+see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork), [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork)
+
 ## dusk bot has its own system requirements
 
 **dusk gives windows and ubuntu users another way to text their bots.** it's a separate app with its own requirements: [5]
@@ -66,15 +68,6 @@ for occasional file work, try your existing machine first. for work while travel
 2. match your claude plan to its supported platforms
 3. read where new tasks run
 4. try a small file task before buying different hardware
-
-don't buy hardware to fix a limitation that an old tutorial invented for you.
-
-## before choosing a machine
-
-- the operating system and distribution match support
-- the plan includes the feature you need
-- task location fits your file requirements
-- you found the hardware needs separately
 
 ## mistakes people make
 
@@ -118,11 +111,11 @@ match the named distribution and keep the beta label visible.
 
 ## read next
 
-- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
+- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

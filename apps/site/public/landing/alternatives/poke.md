@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/poke
 
 **poke suits an assistant beside your contacts.** it works in imessage and other chat apps without an install.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/poke#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/poke#how-made)
 
 dusk bot suits separate bots in their own app, with an ai you choose per bot. poke bundles models; dusk separates ai and hosting bills. as of 12 november 2026, poke says it is joining cognition. existing users can continue as before. [1] [2] [3] [4]
 
@@ -28,21 +28,23 @@ dusk bot suits separate bots in their own app, with an ai you choose per bot. po
 
 **nobody can tell you what a poke credit buys.** poke doesn't publish it. prices as of 12 november 2026.
 
-|  | Poke | dusk bot |
+|  | dusk bot | Poke |
 | --- | --- | --- |
-| where you text | apple messages, telegram, whatsapp or rcs | desktop app, iphone app or paired android browser [1] [5] [6] |
-| getting started | sign up, then text; no installation | download the app and sign in to your chosen ai [1] [5] |
-| which ai pays attention | models come with the plan; pro and ultra do not name their frontier models | choose an ai per bot; your provider bills it [2] [5] [3] |
-| free starting point | free tier without a card | free personal use on your computer; no dusk account or card [2] [3] |
-| paid tiers | pro $19/month; ultra $199/month, then pay as you go beyond credits | optional cloud hosting at $20 or $50/month; ai costs extra [2] [7] [3] |
-| computer off | always-on agent in poke's cloud | paired computer must be on, or use dusk cloud [4] [6] [7] |
-| background work | reminders and scheduled tasks; pro adds real-time background automations | ask for routines in chat; check their schedule card and run history [8] [9] |
+| where you text [1] [5] [6] | desktop app, iphone app or paired android browser | apple messages, telegram, whatsapp or rcs |
+| getting started [1] [5] | download the app and sign in to your chosen ai | sign up, then text; no installation |
+| which ai pays attention [2] [5] [3] | choose an ai per bot; your provider bills it | models come with the plan; pro and ultra do not name their frontier models |
+| free starting point [2] [3] | free personal use on your computer; no dusk account or card | free tier without a card |
+| paid tiers [2] [7] [3] | optional cloud hosting at $20 or $50/month; ai costs extra | pro $19/month; ultra $199/month, then pay as you go beyond credits |
+| computer off [4] [6] [7] | paired computer must be on, or use dusk cloud | always-on agent in poke's cloud |
+| background work [8] [9] | ask for routines in chat; check their schedule card and run history | reminders and scheduled tasks; pro adds real-time background automations |
 
 ## the familiar contact is a good reason to stay
 
 **another app can be one app too many.** poke works in messaging services you already use, including apple messages. [1] if texting a familiar contact solves it, stay there. the [texting-assistant comparison](https://dusk.bot/alternatives/ai-assistant-you-text) covers more choices.
 
 dusk gives each bot a name, job, chats and memory. [5] keep your personal helper apart from your work bot, and choose the ai for each. that organisation is the reason to switch; we haven't compared reply quality.
+
+see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
 
 ## the phone works only if its host does
 
@@ -75,14 +77,6 @@ choose the [personal agent](https://dusk.bot/personal-ai-agent) whose bill you c
 
 poke doesn't name its models or publish a usable credit-to-task rate. we cannot price an identical job or rank delivery reliability.
 
-if one contact in messages solves the problem, a team of bots may be more than you need.
-
-## try it in 2 minutes
-
-1. write down whether the assistant must live in imessage
-2. if trying dusk, make one bot with one job
-3. pair your phone and try a message with the laptop shut
-
 ## choose the conversation first
 
 | your priority | better starting point |
@@ -101,6 +95,8 @@ open the dusk iphone app or the paired android browser to continue the conversat
 **buying a tier from the price alone**
 
 watch credits and actual usage on the jobs you intend to repeat.
+
+see also: [genspark alternatives](https://dusk.bot/alternatives/genspark)
 
 ## questions
 
@@ -130,11 +126,11 @@ watch credits and actual usage on the jobs you intend to repeat.
 
 ## read next
 
-- [**poke vs dusk bot: where you text your assistant** a familiar contact or named bot roles.](https://dusk.bot/vs/poke)
-- [**a personal ai agent that fits your actual day** choose around a job, not a promise.](https://dusk.bot/personal-ai-agent)
-- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**a whatsapp business bot for replies and reminders** customer replies ready for your handover.](https://dusk.bot/integrations/whatsapp)
 - [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
 - [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
+- [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
+- [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

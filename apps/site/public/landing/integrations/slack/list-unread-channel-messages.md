@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/list-unread-channel-messages
 
 **catch up privately before you jump into the channel.** the bot reads unread slack posts and tells you what needs attention here.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/list-unread-channel-messages#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/list-unread-channel-messages#how-made)
 
 unread follows your connected account's reading position. read only is enough. this list leaves out thread replies, and starts at the oldest posts if slack has no saved reading position.
 
@@ -17,6 +17,8 @@ unread follows your connected account's reading position. read only is enough. t
 **get back from lunch knowing what needs you.** unread follows your slack account's reading position, rather than the bot's memory. name the channel and let the bot find it. your connected account must belong to that channel, private channel or group dm.
 
 have the bot continue through to the newest post. thread replies need a separate read; someone may already have answered the question there.
+
+see also: [create slack canvas in slack](https://dusk.bot/integrations/slack/create-slack-canvas), [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## when you would use it
 
@@ -57,17 +59,6 @@ thread replies still to read.
 3. try one catch-up and open the threads behind questions that need you
 4. read the next run on the schedule card; pause lunchtime catch-ups during leave
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `channel` | yes | The ID of the channel to fetch unread messages from. |
-| `limit` | no | Maximum number of unread messages to return (1-1000). |
-| `cursor` | no | Pagination cursor from response_metadata.next_cursor of a previous response. |
-| `include_all_metadata` | no | Return all metadata associated with messages. |
-
-from composio's catalog for Slack (action `SLACK_LIST_UNREAD_CHANNEL_MESSAGES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## how dusk bot handles it
 
 dusk bot counts **List unread channel messages** as a read: it looks and changes nothing. a bot you allow only to read can use it.
@@ -94,15 +85,6 @@ the permissions Slack asks for to run it: `channels:read`, `groups:read`, `im:re
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
-the channel asks the question. the thread may already have the answer.
-
-## try it in 2 minutes
-
-1. connect slack with read only
-2. name one channel you belong to
-3. ask for unread posts grouped by what needs you
-4. read threads before acting on open questions
-
 ## mistakes people make
 
 **calling a channel question unanswered**
@@ -112,6 +94,8 @@ read its thread before chasing someone.
 **using the wrong connected account**
 
 connect the account whose unread dots you want
+
+the channel asks the question. the thread may already have the answer.
 
 ## questions
 
@@ -132,11 +116,11 @@ connect the account whose unread dots you want
 
 ## read next
 
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**send a slack message or thread reply with ai** the right words in the right channel.](https://dusk.bot/integrations/slack/send-message)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

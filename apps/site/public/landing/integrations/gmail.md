@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail
 
 connect gmail once and a bot reads your mail, files it and writes replies in your voice. it drafts on its own. it never sends unless you tap allow.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/gmail#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail#how-made)
 
 you pick the ai behind it: claude, chatgpt, gemini, whatever you already use. a routine can hand you the three emails that matter before your coffee's done.
 
@@ -29,7 +29,9 @@ you pick the ai behind it: claude, chatgpt, gemini, whatever you already use. a 
 
 composio, the connection service behind dusk bot's apps, lists **63 Gmail actions** (version 20261105_00, read 12 november 2026 [5]). dusk bot treats 25 as reads, 8 as sends and 30 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like modify email labels, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send email, and waits for your **Allow** unless you set a daily amount.
+
+see also: [real estate agents](https://dusk.bot/for/real-estate-agents), [ai executive assistant](https://dusk.bot/ai-executive-assistant), [claude code for email](https://dusk.bot/guides/claude-code-for-email)
 
 ## more things a bot can do in Gmail
 
@@ -86,6 +88,10 @@ every friday at 4, find this week's receipts and invoices in gmail, add the labe
 
 fridays at 16:00 · labelled emails and a table in your chat
 
+![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
+
+a bot's morning inbox summary, in the app. the shop and its orders are demo data.
+
 ## what it asks you first
 
 **reading and drafting just happen. sending waits for you.** anything that leaves your outbox (send, reply, forward) stops at a card with **Allow** and **Deny**, in the app, on your phone or in a call.
@@ -118,31 +124,7 @@ what you say to the bot goes from your machine to that ai, on your plan with the
 
 those become notes you can read and edit under the bot's **Memory**. a week of small fixes ("shorter", "skip newsletters") and most people stop editing the drafts at all.
 
-## try it in 2 minutes
-
-1. open **Connected apps** and sign in to gmail on google's page
-2. make a bot and give it one job: your inbox
-3. send it the morning brief routine below
-4. read tomorrow's brief and tell it what to cut
-
-start read only for a day. if the brief is right, then let it label and draft.
-
-## what it could save you
-
-about 1 hour 40 minutes a week, if your inbox looks like the example
-
-```
-25 minutes sorting mail each morning
-- 5 minutes reading the bot's brief
-= 20 minutes saved a day
-x 5 workdays = 100 minutes a week
-```
-
-a rough estimate. it assumes:
-
-- your morning sort takes about 25 minutes now
-- you still read every draft before it goes
-- the first week of corrections isn't counted
+see also: [recruiters](https://dusk.bot/for/recruiters)
 
 ## what it looks like
 
@@ -217,7 +199,7 @@ the app is free for personal use on your own computer. the ai is billed by your 
 - [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
 - [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

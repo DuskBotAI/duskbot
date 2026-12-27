@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive/export-google-workspace-file
 
 **take a copy without sharing the live original.** a bot can export google docs, sheets, slides and other supported workspace files into a format you choose.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive/export-google-workspace-file#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive/export-google-workspace-file#how-made)
 
 give it the file link and say 'pdf' or 'word'. google caps exported content at 10 mb. dusk requires read and write access for this export.
 
@@ -73,15 +73,6 @@ dusk bot counts **Export Google Workspace file** as a change: it alters somethin
 
 the permissions Google Drive asks for to run it: `drive`, `drive.file`, `drive.meet.readonly`, `drive.readonly`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `fileId` | yes | The ID of the Google Workspace file to export. |
-| `mimeType` | yes | The MIME type of the format requested for this export. |
-
-from composio's catalog for Google Drive (action `GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Drive
 
 - [find file](https://dusk.bot/integrations/google-drive/find-file)
@@ -92,15 +83,6 @@ from composio's catalog for Google Drive (action `GOOGLEDRIVE_EXPORT_GOOGLE_WORK
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
 
-## try it in 2 minutes
-
-1. connect drive and allow workspace export
-2. paste one google doc link
-3. ask for a pdf copy
-4. open it and look for missing pages or broken layout
-
-say what the recipient needs to do: read a pdf, or edit a word file.
-
 ## mistakes people make
 
 **asking it to convert an uploaded pdf**
@@ -110,6 +92,8 @@ start from a supported google workspace original.
 **sending the copy without opening it**
 
 open the copy and look at its layout before passing it on.
+
+say what the recipient needs to do: read a pdf, or edit a word file.
 
 ## questions
 
@@ -130,11 +114,11 @@ open the copy and look at its layout before passing it on.
 
 ## read next
 
-- [**find a drive file from more than its filename** narrow the search before choosing a file.](https://dusk.bot/integrations/google-drive/find-file)
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [**give a named person google drive access with ai** the named recipient, with the intended role.](https://dusk.bot/integrations/google-drive/create-permission)
-- [**move the exact drive file into its agreed folder** the right file, moved to the agreed folder.](https://dusk.bot/integrations/google-drive/move-file)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

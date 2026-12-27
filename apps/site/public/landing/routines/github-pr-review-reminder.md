@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/github-pr-review-reminder
 
 **find the pull requests where someone is waiting for you personally.** a weekday reminder reads the current reviewer list in one github repository.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/github-pr-review-reminder#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/github-pr-review-reminder#how-made)
 
 it brings open requests with your handle to dusk chat, with the oldest pull request first. that gives you a review queue without another round of pings for the authors.
 
@@ -29,6 +29,8 @@ weekdays at 10 am, just before your review block
 **needs**
 
 github read only for open pull requests, their details and requested reviewers [3]. enter your repository and reviewer handle in the message.
+
+see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [github](https://dusk.bot/integrations/github)
 
 ## what comes back
 
@@ -76,11 +78,11 @@ if you need a second pair of eyes immediately, ask a teammate directly. a mornin
 
 ## read next
 
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**see what is holding up open gitlab merge requests** see which change needs another pair of eyes.](https://dusk.bot/routines/gitlab-merge-request-digest)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
 - [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
+- [**read one github pull request before the next decision** start with the exact pull request.](https://dusk.bot/integrations/github/get-a-pull-request)
+- [**get a github issue list with the filters you mean** the queue, narrowed to your question.](https://dusk.bot/integrations/github/list-repository-issues)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

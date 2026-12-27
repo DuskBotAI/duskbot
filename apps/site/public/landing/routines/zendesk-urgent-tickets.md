@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/zendesk-urgent-tickets
 
 **put unassigned urgent tickets at the top of the shift handoff.** an incoming lead needs to see which customer problems still have nobody on them.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/zendesk-urgent-tickets#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/zendesk-urgent-tickets#how-made)
 
 this routine searches one zendesk group for new and open tickets with urgent priority. the bot returns ticket numbers and assignees in dusk chat so the lead can divide the work.
 
@@ -31,6 +31,8 @@ at the weekday 3pm shift change in the support group’s time zone
 **needs**
 
 a read-only zendesk connection with ticket search and access to the handoff group. put your shift’s group name in the message.
+
+see also: [zendesk](https://dusk.bot/integrations/zendesk), [unanswered intercom conversations](https://dusk.bot/routines/intercom-unanswered-conversations)
 
 ## what comes back
 
@@ -60,6 +62,8 @@ assigned: #754 · open · replacement stuck at dispatch · ellen frost · opened
 
 for a deadline that expires before shift change, use your live escalation process. dusk bot’s handoff is the wrong place to wait for that alarm.
 
+see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
+
 ## questions
 
 ### will a solved urgent ticket stay on the list?
@@ -78,11 +82,11 @@ for a deadline that expires before shift change, use your live escalation proces
 
 ## read next
 
-- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
-- [**see why an urgent zendesk ticket keeps changing hands** follow the ticket through each handoff.](https://dusk.bot/integrations/zendesk)
-- [**find intercom customers still waiting for a human reply** a private note leaves the customer waiting.](https://dusk.bot/routines/intercom-unanswered-conversations)
 - [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

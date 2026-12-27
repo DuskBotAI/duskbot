@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github/create-an-issue
 
 **a useful bug report saves the next person a round of questions.** give your bot the repository and what you saw.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/github/create-an-issue#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/create-an-issue#how-made)
 
 it can file an issue with a title, body, labels and assignees. the repository must allow issues. creation is a write, so say "show me before you file it" when you want a review.
 
@@ -53,6 +53,8 @@ actual: the room field is blank.
 search found no matching report. waiting before creation.
 ```
 
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage), [github issue triage](https://dusk.bot/routines/github-issue-triage)
+
 ## good jobs for it
 
 - **save the demo failure.** turn your customer demonstration notes into steps someone can follow.
@@ -80,19 +82,6 @@ the permissions GitHub asks for to run it: `public_repo`, `repo`.
 - **creation doesn't pause by itself.** keep an ask-first line in the routine if you want to review it.
 - **the issue starts the investigation.** your evidence gives a developer somewhere to begin; filing alone neither reproduces nor fixes the bug.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `repo` | yes | The name of the repository, without the `.git` extension (case-insensitive). |
-| `owner` | yes | The GitHub account owner of the repository (case-insensitive). |
-| `title` | yes | The title for the new issue. |
-| `body` | no | The detailed textual contents of the new issue. |
-| `labels` | no | Array of label names to associate with this issue (generally case-insensitive). |
-| `assignees` | no | GitHub login names for users to assign to this issue. |
-
-from composio's catalog for GitHub (action `GITHUB_CREATE_AN_ISSUE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in GitHub
 
 - [add labels to an issue](https://dusk.bot/integrations/github/add-labels-to-an-issue)
@@ -103,15 +92,6 @@ from composio's catalog for GitHub (action `GITHUB_CREATE_AN_ISSUE`, read 12 nov
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
-
-a screenshot and three honest steps beat a confident paragraph about a cause nobody tried to reproduce.
-
-## try it in 2 minutes
-
-1. give the repository owner and name
-2. describe one actual failure and its steps
-3. ask for an issue proposal without filing
-4. look for an existing report before confirming
 
 ## quick checklist
 
@@ -149,11 +129,11 @@ open the issue. labels and assignments can disappear without stopping creation.
 
 ## read next
 
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

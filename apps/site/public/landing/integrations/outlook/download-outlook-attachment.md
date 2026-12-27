@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/download-outlook-attachment
 
 **get the delivery note out of the email before the van arrives.** a bot can find an outlook message, list its attachments and download the file you name.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/download-outlook-attachment#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/download-outlook-attachment#how-made)
 
 give the copy a filename you will recognise next week. read-only outlook access is enough. this action needs an actual attached file; cloud links and embedded items need a different route.
 
@@ -19,6 +19,8 @@ give the copy a filename you will recognise next week. read-only outlook access 
 it finds the message, often with [query emails](https://dusk.bot/integrations/outlook/query-emails) on the right folder, lists what's attached and saves the chosen file under a name you'll recognise. if two files look alike, ask it to show the choices before downloading.
 
 file saved? [move message to folder](https://dusk.bot/integrations/outlook/move-message-to-folder) can then file the email where it belongs.
+
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## a routine to copy
 
@@ -46,6 +48,8 @@ coldbrook fittings
 cloud link skipped: not an attached file.
 ```
 
+see also: [get an attachment in gmail](https://dusk.bot/integrations/gmail/get-gmail-attachment)
+
 ## good jobs for it
 
 - **delivery paperwork:** get the supplier's attached note before a shipment arrives.
@@ -71,16 +75,6 @@ the permissions Outlook asks for to run it: `Mail.Read`.
 - **a cloud link isn't a file attachment.** links and embedded items can't download through this action.
 - **similar names can hide different files.** match the filename to its sender and subject before downloading.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `file_name` | yes | The desired filename for the downloaded attachment. |
-| `message_id` | yes | The unique identifier of the email message that contains the attachment to be downloaded. |
-| `attachment_id` | yes | The Microsoft Graph API attachment identifier (NOT the filename). |
-
-from composio's catalog for Outlook (action `OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Outlook
 
 - [create an email draft](https://dusk.bot/integrations/outlook/create-email-draft)
@@ -93,15 +87,6 @@ from composio's catalog for Outlook (action `OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT
 - [send email](https://dusk.bot/integrations/outlook/send-email)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
-
-## try it in 2 minutes
-
-1. name one email and the attachment you want
-2. ask the bot to list its attachments
-3. choose the file and a useful saved name
-4. open the downloaded copy
-
-the sender and subject often matter more than "final.pdf".
 
 ## what it looks like
 
@@ -154,11 +139,11 @@ embedded images are not attached files. ask for real attachments only.
 
 ## read next
 
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**find outlook meeting options that fit your attendees** find a time with the right people free.](https://dusk.bot/integrations/outlook/find-meeting-times)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

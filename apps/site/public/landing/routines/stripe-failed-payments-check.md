@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/stripe-failed-payments-check
 
 **look up the payment again before chasing the customer.** yesterday’s failure can belong to an order that went through on a later attempt.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/stripe-failed-payments-check#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/stripe-failed-payments-check#how-made)
 
 this morning routine matches stripe failure events to their current payment intents. the list in dusk chat keeps only payments that still need attention and flags any status it couldn’t confirm.
 
@@ -32,6 +32,8 @@ daily at 09:00 utc, covering midnight to midnight the day before
 
 read-only stripe access to events and payment intents in the intended live account
 
+see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
+
 ## what comes back
 
 an example, not a real run
@@ -49,10 +51,14 @@ one later success omitted.
 - **narrow by currency.** keep the original currency beside every amount. never add pounds and dollars into a single total.
 - **keep distinct attempts visible.** ask for the number of failure events beside each intent if repeated retries matter.
 
+see also: [expense reports](https://dusk.bot/use-cases/expense-reports)
+
 ## when it goes wrong
 
 - **a payment shows up twice.** compare intent ids first. the same customer can place two separate orders for the same amount.
 - **a test decline makes the queue.** confirm which stripe account the bot can read. rerun for the same date using live data.
+
+see also: [shopify low-stock alert](https://dusk.bot/routines/shopify-low-stock-alert)
 
 ## what to do with a payment on the list
 
@@ -80,9 +86,9 @@ if you need to collect money automatically, dusk bot’s read-only morning list 
 
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
-- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
-- [**open the stripe invoice behind a billing question** the individual bill behind the question.](https://dusk.bot/integrations/stripe/retrieve-invoice)
 - [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

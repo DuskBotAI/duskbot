@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/mailchimp-campaign-report
 
 **give a newsletter time to collect clicks before you judge it.** each morning, a bot reads mailchimp campaigns sent two calendar days ago to the audience you choose.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/mailchimp-campaign-report#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/mailchimp-campaign-report#how-made)
 
 you get delivery and engagement figures side by side in chat. each line names the metric so repeat clicks never masquerade as extra readers.
 
@@ -31,6 +31,8 @@ never change an audience, resend a campaign or look up individual subscribers. s
 **needs**
 
 mailchimp read access to the campaign list and campaign reports for the chosen audience [3]. put your audience name in the message.
+
+see also: [mailchimp](https://dusk.bot/integrations/mailchimp)
 
 ## what comes back
 
@@ -60,6 +62,8 @@ unique opens 88 · unique clicks 19
 
 for a single newsletter you only review once, opening its mailchimp report directly is simpler.
 
+see also: [friday wins summary](https://dusk.bot/routines/friday-wins-summary)
+
 ## questions
 
 ### are these the final campaign numbers?
@@ -78,9 +82,7 @@ for a single newsletter you only review once, opening its mailchimp report direc
 
 ## read next
 
-- [**a mailchimp bot for the moments before and after a send** find the error before launch morning.](https://dusk.bot/integrations/mailchimp)
 - [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
-- [**remember what you finished before friday slips away** keep the evidence underneath each win.](https://dusk.bot/routines/friday-wins-summary)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

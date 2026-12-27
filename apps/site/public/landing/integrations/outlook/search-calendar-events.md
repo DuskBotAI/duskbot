@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/search-calendar-events
 
 **you remember the venue, not which saturday you booked it.** a bot searches your outlook primary calendar and returns matching appointments.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/search-calendar-events#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/search-calendar-events#how-made)
 
 work and school accounts use microsoft search. personal accounts need start and end dates when that search is unavailable. give a short topic or attendee clue and get the dates back in chat.
 
@@ -19,6 +19,8 @@ work and school accounts use microsoft search. personal accounts need start and 
 for personal accounts without microsoft search, give both ends of a date window. every word must match somewhere in the event’s title, preview, location or people. one or two words usually beat a long description.
 
 found the right one? [decline calendar event](https://dusk.bot/integrations/outlook/decline-calendar-event) can turn it down using the event the search returned.
+
+see also: [create event in google calendar](https://dusk.bot/integrations/google-calendar/create-event), [delete event in google calendar](https://dusk.bot/integrations/google-calendar/delete-event)
 
 ## a routine to copy
 
@@ -79,19 +81,6 @@ the permissions Outlook asks for to run it: `Calendars.Read`, `Calendars.ReadWri
 - **extra words can hide the meeting.** every term must match in a personal-account scan.
 - **use another route for shared and secondary calendars.** this action reaches the primary calendar only.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `size` | no | Maximum results per work or school Microsoft Search page. |
-| `query` | no | The search query string to find calendar events. |
-| `from_index` | no | The zero-based starting index for pagination. |
-| `page_token` | no | Opaque continuation token for a personal-account fallback result. |
-| `end_datetime` | no | End of the ISO 8601 calendar window for the personal Microsoft account fallback. |
-| `start_datetime` | no | Start of the ISO 8601 calendar window for the personal Microsoft account fallback. |
-
-from composio's catalog for Outlook (action `OUTLOOK_SEARCH_EVENTS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Outlook
 
 - [decline a calendar invitation](https://dusk.bot/integrations/outlook/decline-calendar-event)
@@ -124,15 +113,6 @@ no events changed.
 ```
 
 an illustration with made-up names and numbers.
-
-## try it in 2 minutes
-
-1. connect outlook with read only
-2. choose the account whose primary calendar holds the appointment
-3. give a topic plus start and end dates
-4. ask whether the whole search finished
-
-if the meeting lives on a shared calendar, say that first. this search will not reach it.
 
 ## mistakes people make
 
@@ -171,11 +151,11 @@ each batch scans a set of events, so it can return few hits. keep going to the e
 
 ## read next
 
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
-- [**find outlook meeting options that fit your attendees** find a time with the right people free.](https://dusk.bot/integrations/outlook/find-meeting-times)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

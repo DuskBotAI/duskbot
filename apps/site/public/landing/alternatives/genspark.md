@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/genspark
 
 **keep genspark if its editors are what save you the afternoon.** it brings slides, sheets, documents and media tools together with claw, an assistant in chat apps.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/genspark#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/genspark#how-made)
 
 dusk fits ongoing jobs with separate memory and ai choices. both offer local and hosted routes. choose around the work you keep doing, then add up the computer and ai bills. [1] [2] [3] [4]
 
@@ -28,16 +28,18 @@ dusk fits ongoing jobs with separate memory and ai choices. both offer local and
 
 **claw’s cheap computer still needs credits to do the work.** prices are as of 12 november 2026. the cloud starting rate is promotional; read the current offer before paying.
 
-|  | genspark and claw | dusk bot |
+|  | dusk bot | genspark and claw |
 | --- | --- | --- |
-| product scope | ai workspace for agents, slides, sheets, docs and media; claw is its chat assistant | app for a small team of bots with separate jobs, chats and memory [1] [3] |
-| places to run | dedicated always-on cloud computer, or local mode in the desktop app | your computer, your own server or dusk cloud [1] [5] |
-| models and payment | 70+ models through shared genspark credits; claw can switch models | pick an ai per bot; sign-in, api key and local-model routes; provider bills usage [2] [3] [4] |
-| workspace starting tiers | free: 100 credits daily; plus from $24.99 monthly with 10,000 monthly credits | free for personal desktop use; work use requires a work license [2] [4] [6] |
-| cloud fee | claw cloud computer from $9.99 monthly, promotional; work also uses shared credits | dusk cloud plus $20 or pro $50 monthly; ai charged separately [2] [5] [4] [12] |
-| where you message | claw supports whatsapp, slack, teams, telegram and more, with its own email address | dusk chats in the desktop app, iphone app or paired android browser [1] [3] [7] |
-| scheduled work | scheduled tasks, background monitoring and heartbeat check-ins; runs use credits | routines set in chat, with schedule and next-run cards [1] [8] |
-| local files | local mode can access the file system; help centre suggests choosing a workspace folder | attach files or give a bot a project folder for its work [1] [9] |
+| product scope [1] [3] | app for a small team of bots with separate jobs, chats and memory | ai workspace for agents, slides, sheets, docs and media; claw is its chat assistant |
+| places to run [1] [5] | your computer, your own server or dusk cloud | dedicated always-on cloud computer, or local mode in the desktop app |
+| models and payment [2] [3] [4] | pick an ai per bot; sign-in, api key and local-model routes; provider bills usage | 70+ models through shared genspark credits; claw can switch models |
+| workspace starting tiers [2] [4] [6] | free for personal desktop use; work use requires a work license | free: 100 credits daily; plus from $24.99 monthly with 10,000 monthly credits |
+| cloud fee [2] [5] [4] [12] | dusk cloud plus $20 or pro $50 monthly; ai charged separately | claw cloud computer from $9.99 monthly, promotional; work also uses shared credits |
+| where you message [1] [3] [7] | dusk chats in the desktop app, iphone app or paired android browser | claw supports whatsapp, slack, teams, telegram and more, with its own email address |
+| scheduled work [1] [8] | routines set in chat, with schedule and next-run cards | scheduled tasks, background monitoring and heartbeat check-ins; runs use credits |
+| local files [1] [9] | attach files or give a bot a project folder for its work | local mode can access the file system; help centre suggests choosing a workspace folder |
+
+see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 ## what would you miss if you left?
 
@@ -46,6 +48,8 @@ dusk fits ongoing jobs with separate memory and ai choices. both offer local and
 dusk is for work that stays with a bot: its job, conversations and memory. change the ai later without starting over. [10]
 
 try attaching two planning notes and asking where their dates conflict. you get a file review in chat. [9] [ai teammates](https://dusk.bot/ai-teammates) explains how to keep that role going.
+
+see also: [poke alternatives](https://dusk.bot/alternatives/poke)
 
 ## try local mode before paying for another cloud
 
@@ -73,14 +77,14 @@ put both totals into the [agent cost guide](https://dusk.bot/guides/how-much-doe
 
 70+ models tells you the menu, not which one will fix your deck. shared credits and the promotional computer rate also need a real workload before you can price them. renewal pricing remains unknown.
 
-## try it in 2 minutes
+## what would make switching worthwhile?
 
-1. name the genspark tool you use most
-2. choose one small task with files you can inspect
-3. try that same task with one dusk bot
-4. compare corrections needed and the separate bills
-
-cancel around a job you can replace, not around a cheaper number on a pricing card.
+| your main need | look first at |
+| --- | --- |
+| slides, sheets and media editors together | genspark’s workspace |
+| claw in whatsapp, slack or other chat apps | genspark claw |
+| separate bot roles and an ai choice for each | dusk bot |
+| avoiding a cloud computer subscription | claw local mode or dusk on your computer |
 
 ## mistakes people make
 
@@ -91,15 +95,6 @@ that is a promotional computer rate. claw work consumes credits too.
 **replacing editors with a chat and hoping it feels the same**
 
 test your actual creation task. keep genspark if its workspace is what helps.
-
-## what would make switching worthwhile?
-
-| your main need | look first at |
-| --- | --- |
-| slides, sheets and media editors together | genspark’s workspace |
-| claw in whatsapp, slack or other chat apps | genspark claw |
-| separate bot roles and an ai choice for each | dusk bot |
-| avoiding a cloud computer subscription | claw local mode or dusk on your computer |
 
 ## questions
 
@@ -132,11 +127,11 @@ test your actual creation task. keep genspark if its workspace is what helps.
 
 ## read next
 
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
 - [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
+- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
+- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

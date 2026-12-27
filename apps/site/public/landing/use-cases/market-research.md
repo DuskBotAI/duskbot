@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/market-research
 
 **get a sourced brief in chat every other monday instead of losing an afternoon to tabs.** give the bot a narrow market question and a browser.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/market-research#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/market-research#how-made)
 
 ask for links, dates and a short supporting passage beside each finding. you can follow the evidence back before acting. keep unread pages and unknowns visible, so a confident report does not quietly turn guesses into your next business decision.
 
@@ -48,6 +48,8 @@ a studio blog says a shared naming rule fixed its problem. neither source discus
 ask customers: what happened the last time a client opened the wrong version?
 ```
 
+see also: [reddit mentions watch](https://dusk.bot/routines/reddit-mentions-watch), [new typeform responses](https://dusk.bot/routines/typeform-new-responses-summary)
+
 ## make the question small enough to answer
 
 **give it a decision you need to make.** are you choosing interviewees, a feature or a message to test? name the buyer and problem behind that decision. “research construction” can eat an afternoon and still leave you guessing.
@@ -77,6 +79,8 @@ private revenue, market-wide satisfaction and demand for an untested idea can st
 - **report access gaps.** stop at restrictions rather than trying to work around them.
 - **read the inconvenient evidence.** review contrary findings before spending money.
 
+see also: [youtube](https://dusk.bot/integrations/youtube)
+
 ## what it looks like
 
 an invented research handoff
@@ -94,22 +98,6 @@ the monday brief separates the original incident from articles repeating it. sor
 ```
 
 an illustration with made-up names and numbers.
-
-## try it in 2 minutes
-
-1. write one buyer-and-problem question
-2. give the bot two sources you can inspect
-3. ask for one finding with a passage and date
-4. open the source and read the passage in context
-
-ask what would change your mind before asking the bot to build a case.
-
-## before a finding changes your plans
-
-- the source opens and supports the passage
-- the date fits the decision
-- repeated articles are not mistaken for separate evidence
-- contrary evidence and unknowns remain visible
 
 ## mistakes people make
 
@@ -143,11 +131,11 @@ put it in the access gaps and leave its claims unconfirmed.
 
 ## read next
 
-- [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
+- [**a reddit bot that reads the thread before you reply** bring the question back with its context.](https://dusk.bot/integrations/reddit)
+- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
+- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

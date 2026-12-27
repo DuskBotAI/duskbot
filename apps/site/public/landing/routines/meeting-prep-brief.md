@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/meeting-prep-brief
 
 **stop opening old email threads as the call starts.** every weekday at 8, the bot can read today’s outside meetings and recent email with the attendees.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/routines/meeting-prep-brief#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/meeting-prep-brief#how-made)
 
 it returns the last exchange, open promises and useful questions in chat. roles come from those records, not guessed biographies. missing context should appear as a gap you can fix.
 
@@ -36,6 +36,8 @@ weekdays at 8:00; today’s meetings on the work calendar you name
 
 google calendar and gmail, or outlook calendar and mail; read only for the chosen work accounts
 
+see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant), [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep)
+
 ## what comes back
 
 an example, not a real run
@@ -49,6 +51,8 @@ open promise: no coverage answer found in the messages read.
 question: which weekend hours matter?
 sources: today’s event and the latest northstar works email thread.
 ```
+
+see also: [real estate agents](https://dusk.bot/for/real-estate-agents)
 
 ## make it yours
 
@@ -72,37 +76,6 @@ sources: today’s event and the latest northstar works email thread.
 [google calendar](https://dusk.bot/integrations/google-calendar) and gmail work together here. [outlook](https://dusk.bot/integrations/outlook) can provide both work calendar and mail instead. keep each connection read only.
 
 read the schedule card’s next runs after sending the request. for a whole-day overview, use [daily briefing](https://dusk.bot/use-cases/daily-briefing).
-
-## try it in 2 minutes
-
-1. connect work calendar and mail with read only
-2. tell the bot your internal email domains
-3. ask for a brief on one outside meeting today
-4. find its open promise in the cited email
-
-refresh the brief when the calendar changes after the morning run.
-
-## what it could save you
-
-roughly 35 minutes a week under these assumptions
-
-```
-10 outside meetings a week
-x 5 minutes finding context
-= 50 minutes
-
-10 briefs x 1.5 minutes to review
-= 15 minutes
-
-50 - 15 = 35 minutes a week
-```
-
-a rough estimate. it assumes:
-
-- you currently spend five minutes finding context per outside meeting
-- you have ten such meetings a week
-- each brief takes you 90 seconds to review
-- this is a rough estimate, not a measured result; setup and corrections add time
 
 ## what it looks like
 
@@ -157,11 +130,11 @@ limit the routine to the chosen work accounts.
 
 ## read next
 
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

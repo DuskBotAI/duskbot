@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/fetch-conversation-history
 
 **come back from holiday knowing what the team announced.** name a slack channel or direct conversation and the dates you missed.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/slack/fetch-conversation-history#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/fetch-conversation-history#how-made)
 
 a bot reads the main timeline your account can access and brings back a recap. thread replies need their own read, so ask it to flag those. read only access keeps the catch-up from changing slack.
 
@@ -45,6 +45,8 @@ harborflint dispatch timeline
 open that thread before treating the window as final.
 ```
 
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [create slack canvas in slack](https://dusk.bot/integrations/slack/create-slack-canvas)
+
 ## good jobs for it
 
 - **catch the announcements you missed on holiday.** keep the summary within those dates.
@@ -71,19 +73,6 @@ the permissions Slack asks for to run it: `channels:history`, `groups:history`, 
 - **busy channels need several batches.** keep reading until the whole week is covered.
 - **keep going while slack says more history remains.** it can return fewer messages than requested before reaching the end.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `channel` | yes | The ID of the public channel, private channel, direct message, or multi-person direct message to fetch history from. |
-| `limit` | no | Maximum number of messages to request in this single Slack API call (1-1000). |
-| `cursor` | no | Pagination cursor from `response_metadata.next_cursor` of a previous response. |
-| `latest` | no | End of the time range of messages to include in results. |
-| `oldest` | no | Start of the time range of messages to include in results. |
-| `inclusive` | no | When true, includes messages at the exact 'oldest' or 'latest' boundary timestamps in results. |
-
-from composio's catalog for Slack (action `SLACK_FETCH_CONVERSATION_HISTORY`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Slack
 
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
@@ -96,15 +85,6 @@ from composio's catalog for Slack (action `SLACK_FETCH_CONVERSATION_HISTORY`, re
 - [send message](https://dusk.bot/integrations/slack/send-message)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
-
-## try it in 2 minutes
-
-1. connect slack as read only
-2. name one channel and yesterday's date window
-3. ask for the main announcements and unread threads
-4. open one flagged thread before acting on its parent message
-
-ask for 'timeline only, unread threads flagged' when you want a quick first pass.
 
 ## what it looks like
 
@@ -140,13 +120,6 @@ ask whether slack has more history to return.
 
 this read returns the main channel only. replies need a separate thread read.
 
-## before you act on the recap
-
-- the channel and dates match
-- the bot covered the whole time window
-- unread threads have visible flags
-- you read the replies behind any final decision
-
 ## questions
 
 ### why did the summary miss a reply inside a thread?
@@ -166,11 +139,11 @@ this read returns the main channel only. replies need a separate thread read.
 
 ## read next
 
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**correct the slack message people already have** one existing message, corrected carefully.](https://dusk.bot/integrations/slack/update-a-slack-message)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

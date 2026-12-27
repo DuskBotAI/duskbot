@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/outlook
 
 # an outlook bot for the mail around your meetings
 
-**walk into the renewal call knowing what you already promised.** an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe.
+**walk into the renewal call knowing what you already promised.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/outlook#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook#how-made)
 
-connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; sends ask by default unless your sending settings allow them.
+an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe. connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; sends ask by default unless your sending settings allow them.
 
 ## what a bot can do in Outlook
 
@@ -58,6 +58,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 choose outlook in **connected apps**, sign in through microsoft and enable it for your bot. label accounts clearly when you connect more than one.
 
 start with reading access for briefings that need no saved drafts.
+
+see also: [excel](https://dusk.bot/integrations/excel)
 
 ## routines to copy
 
@@ -116,14 +118,7 @@ use the [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief) to tu
 
 use a short date window or named folder first. if deciding which messages need you is the main pain, try [email triage](https://dusk.bot/use-cases/email-triage).
 
-a useful brief can say "we still do not know". a confident guess costs more.
-
-## try it in 2 minutes
-
-1. connect outlook with read only access
-2. name one meeting on today's calendar
-3. ask for related mail and the last agreed point
-4. open the message behind its last-agreed point
+see also: [weekly receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep)
 
 ## what it looks like
 
@@ -182,11 +177,11 @@ outlook draft replies count as sends in dusk. set sending to ask every time.
 
 ## read next
 
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
+- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

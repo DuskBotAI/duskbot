@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/schedule-message
 
 **write it on friday. let slack deliver it when the monday shift starts.** a bot can queue a channel message, direct message or thread reply for a future time.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/slack/schedule-message#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/schedule-message#how-made)
 
 give the destination, wording, time and time zone. once queued, slack posts it later without another yes, so review the note before scheduling.
 
@@ -19,6 +19,8 @@ give the destination, wording, time and time zone. once queued, slack posts it l
 the connected account must belong to the destination channel. for a thread, link the original message. layout attachments mean formatting here; document uploads need another action.
 
 find the thread to answer with [search messages](https://dusk.bot/integrations/slack/search-messages). for a nudge only to yourself, a [reminder](https://dusk.bot/integrations/slack/create-a-reminder) suits better.
+
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## a routine to copy
 
@@ -51,6 +53,8 @@ delivery: monday, 08:45 europe/london
 preview ready: the booking-list reminder will enter the queue after your agreement.
 ```
 
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+
 ## good jobs for it
 
 - **respect a later shift.** queue a reminder for when colleagues start.
@@ -76,19 +80,6 @@ the permissions Slack asks for to run it: `chat:write`.
 - **private channels still need membership.** a name does not grant access.
 - **link previews may still appear.** avoid links whose preview could reveal private details.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `text` | no | This sends raw text only, use markdown_text field for formatting. |
-| `parse` | no | Message text treatment: `full` for special formatting, `none` otherwise (default). |
-| `channel` | no | Channel, private group, or DM channel ID (e.g., C1234567890) or name (e.g., #general) to send the message to. |
-| `post_at` | no | Unix EPOCH timestamp (integer seconds since 1970-01-01 00:00:00 UTC) for the future message send time. |
-| `thread_ts` | no | Timestamp of the parent message for the scheduled message to be a thread reply. |
-| `attachments` | no | This is Slack's legacy 'secondary attachments' field for adding rich formatting elements like colored sidebars, structured fields, and author info. |
-
-from composio's catalog for Slack (action `SLACK_SCHEDULE_MESSAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Slack
 
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
@@ -101,15 +92,6 @@ from composio's catalog for Slack (action `SLACK_SCHEDULE_MESSAGE`, read 12 nove
 - [search messages](https://dusk.bot/integrations/slack/search-messages)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
-
-review the note before queueing. slack will not ask you again when delivery time arrives.
-
-## try it in 2 minutes
-
-1. choose one channel you belong to
-2. write a short note and tomorrow’s local delivery time
-3. ask the bot to preview it without queueing
-4. read the text, channel and time zone before allowing it
 
 ## what it looks like
 
@@ -130,13 +112,6 @@ queued only after your yes.
 ```
 
 an illustration with made-up names and numbers.
-
-## before the note enters the queue
-
-- the destination is the right channel or thread
-- the text is ready for other people to read
-- the local time and time zone are explicit
-- the bot will look for a queued note after an unclear result before retrying
 
 ## mistakes people make
 
@@ -167,11 +142,11 @@ state the time zone and compare it with the confirmed delivery time.
 
 ## read next
 
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**put a new row in the slack list you chose** one request, placed in its list.](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/vs/openclaw-vs-hermes-agent
 
 **choose who handles the upkeep before choosing the agent.** openclaw and hermes can run on your machine or server. openclaw centres on chat channels and routing.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/vs/openclaw-vs-hermes-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/vs/openclaw-vs-hermes-agent#how-made)
 
 hermes adds persistent memory and self-created skills. [1] [3] both give you open-source code to change. dusk puts named bots with separate jobs in an app, with hosting available when you want it.
 
@@ -28,14 +28,16 @@ hermes adds persistent memory and self-created skills. [1] [3] both give you ope
 
 **pick the setup you want to live with every day.** as of 12 november 2026, hermes offers its own agent and hosting options. dusk is a separate app, not an open-source fork of either project.
 
-|  | OpenClaw | Hermes Agent | dusk bot |
+|  | dusk bot | OpenClaw | Hermes Agent |
 | --- | --- | --- | --- |
-| starting point | personal assistant reached through chat apps | agent with persistent memory and self-created skills | desktop app with a small team of bots [1] [3] [6] |
-| installation | terminal onboarding or desktop installers | desktop download or terminal installer; connect a model provider | download, sign in to your ai, make a bot [2] [4] [6] |
-| hosting choice | your machine or server; no first-party hosted tier | your machine or server; paid nous portal plans include a cloud agent | your computer, your server or dusk cloud [1] [3] [7] |
-| separate workers | isolated agents with workspaces and sessions; bindings route messages | isolated subagents; desktop lets you choose their model and provider | bots keep their own ai and permissions in group chats [5] [3] [8] |
-| recurring work | scheduler with recurring jobs and webhooks | natural-language scheduling through its gateway | routines made in chat, with a schedule card and run history [9] [3] [10] |
-| software and ongoing costs | mit software is free; model usage is separate | mit software is free; nous portal paid plans start at $20 monthly | personal desktop use is free; cloud plus is $20 monthly; ai billed separately [1] [3] [7] [11] |
+| starting point [1] [3] [6] | desktop app with a small team of bots | personal assistant reached through chat apps | agent with persistent memory and self-created skills |
+| installation [2] [4] [6] | download, sign in to your ai, make a bot | terminal onboarding or desktop installers | desktop download or terminal installer; connect a model provider |
+| hosting choice [1] [3] [7] | your computer, your server or dusk cloud | your machine or server; no first-party hosted tier | your machine or server; paid nous portal plans include a cloud agent |
+| separate workers [5] [3] [8] | bots keep their own ai and permissions in group chats | isolated agents with workspaces and sessions; bindings route messages | isolated subagents; desktop lets you choose their model and provider |
+| recurring work [9] [3] [10] | routines made in chat, with a schedule card and run history | scheduler with recurring jobs and webhooks | natural-language scheduling through its gateway |
+| software and ongoing costs [1] [3] [7] [11] | personal desktop use is free; cloud plus is $20 monthly; ai billed separately | mit software is free; model usage is separate | mit software is free; nous portal paid plans start at $20 monthly |
+
+see also: [openclaw alternatives](https://dusk.bot/alternatives/openclaw), [lindy vs dusk bot](https://dusk.bot/vs/lindy)
 
 ## start where you want to talk
 
@@ -68,14 +70,14 @@ the [group chat guide](https://dusk.bot/ai-group-chat) covers those choices. rec
 
 we have not run head-to-head tasks or measured installation times. we leave out security rankings because disclosure counts cannot rank safety. the rows compare setup and features, not answer quality.
 
-## try it in 2 minutes
+## which one fits
 
-1. choose the chat app or interface you need
-2. decide who will maintain the running machine
-3. read the terms for your chosen model connection
-4. try the same small file comparison
-
-the best setup is one you can keep running and understand.
+| your priority | look at |
+| --- | --- |
+| mit code you can modify | openclaw or hermes |
+| routing chat conversations to separate agents | openclaw |
+| memory, self-created skills and isolated subagents | hermes |
+| named bots in a shared app conversation | dusk bot |
 
 ## mistakes people make
 
@@ -86,15 +88,6 @@ try the chat channel and handoff you actually need.
 **treating more agents as better answers**
 
 try a job you can judge before adding helpers.
-
-## which one fits
-
-| your priority | look at |
-| --- | --- |
-| mit code you can modify | openclaw or hermes |
-| routing chat conversations to separate agents | openclaw |
-| memory, self-created skills and isolated subagents | hermes |
-| named bots in a shared app conversation | dusk bot |
 
 ## questions
 
@@ -126,11 +119,11 @@ try a job you can judge before adding helpers.
 
 ## read next
 
-- [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
-- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
-- [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
+- [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
+- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

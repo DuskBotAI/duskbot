@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/linear/update-issue
 
 **fix the deadline while the rest of the ticket stays intact.** the bot finds and reads a linear issue, then changes the date, owner, priority or description you name.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/linear/update-issue#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/linear/update-issue#how-made)
 
 labels replace the whole label list. edits skip sending approval, so put a preview-and-agree step in the job before giving it write access.
 
@@ -62,6 +62,8 @@ ops-62: packaging check for orin at mossvale studio
 no other changes.
 ```
 
+see also: [google tasks](https://dusk.bot/integrations/google-tasks), [list tasks from a to do list in outlook](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
+
 ## what can go wrong
 
 - **labels replace labels.** an empty list removes them all. read the existing list before changing it.
@@ -73,33 +75,11 @@ no other changes.
 
 dusk bot counts **Update issue** as a change: it alters something in Linear, and the sending setting does not cover it. a bot you allow only to read can never call it.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `issueId` | yes | Identifier of the issue to update. |
-| `title` | no | New title for the issue. |
-| `teamId` | no | UUID of the team to move the issue to. |
-| `cycleId` | no | UUID of the cycle (sprint) to assign this issue to. |
-| `dueDate` | no | New due date in ISO8601 datetime format or YYYY-MM-DD TimelessDate format (e.g., '2024-12-31' or '2024-12-31T23:59:59Z') |
-| `stateId` | no | UUID of the workflow state to transition the issue to. |
-
-from composio's catalog for Linear (action `LINEAR_UPDATE_ISSUE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Linear
 
 - [search issues](https://dusk.bot/integrations/linear/search-linear-issues)
 
 [everything a bot can do in Linear](https://dusk.bot/integrations/linear)
-
-old date beside new date. the fastest way to spot the right edit on the wrong ticket.
-
-## try it in 2 minutes
-
-1. connect linear with the lookup and update actions
-2. name one ticket and ask for its current due date
-3. give a new date and ask for a preview
-4. agree to that change, then open the issue and read the saved date
 
 ## quick checklist
 
@@ -141,11 +121,11 @@ read the issue first. the team move may already have happened.
 
 ## read next
 
-- [**find a linear issue from the words you remember** the ticket behind a half-remembered phrase.](https://dusk.bot/integrations/linear/search-linear-issues)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
 - [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

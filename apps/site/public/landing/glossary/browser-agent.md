@@ -8,13 +8,15 @@ url: https://dusk.bot/glossary/browser-agent
 
 **a browser agent uses a web browser to carry out a task for you.** it can follow links, choose a filter and read the results that appear.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/browser-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/browser-agent#how-made)
 
 this matters when the answer depends on choices a search result can't show, like which beginner tennis lessons still have space on a particular saturday.
 
 ## in one line
 
 a browser agent is an ai that interacts with websites and uses what it finds to choose its next step.
+
+see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [agent memory](https://dusk.bot/glossary/agent-memory), [prompt injection](https://dusk.bot/glossary/prompt-injection)
 
 ## an example
 
@@ -52,11 +54,11 @@ no. a dusk bot can use its own browser and desktop, separate from yours. hand it
 
 ## read next
 
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 - [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
+- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

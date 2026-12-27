@@ -8,7 +8,7 @@ url: https://dusk.bot/for/product-managers
 
 **get the blocker before standup becomes a round of guesses.** a product bot reads linear or jira issues and the slack discussion behind them.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/for/product-managers#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/product-managers#how-made)
 
 name one project and a few channels. it brings decisions that need you, with links you can open. start read only and keep priorities, estimates and customer promises with your team.
 
@@ -54,11 +54,15 @@ draft a short update here: confirmed shipped work, open rollout questions and fa
 
 **name the release boundary.** keep unrelated teams out by choosing the project and release label.
 
+see also: [assign an issue in jira](https://dusk.bot/integrations/jira/assign-issue)
+
 ## choose one home for each fact
 
 **know which source owns the delivery date.** name the tracker for status and the slack channels for discussion. a copied ticket adds no new evidence. put project boundaries in the routine instead of relying on a broad keyword.
 
 linear and jira both support issue and comment reads. connect the tracker your team uses. fewer sources make missing or contradictory details easier to spot.
+
+see also: [add issue comment in jira](https://dusk.bot/integrations/jira/add-comment)
 
 ## ask for the disagreement, not a smoother story
 
@@ -73,15 +77,6 @@ repeated requests can guide discovery. they don't automatically outrank reliabil
 for edits later, require "ask me before you change anything". ordinary tracker changes can happen without a sending prompt. [7]
 
 company work needs a work license. see [billing](https://dusk.bot/docs/account-and-billing).
-
-ask for the disagreement and its dates. a clean story is less useful than the conflict you can resolve.
-
-## try it in 2 minutes
-
-1. pick one project and its source tracker
-2. connect it and slack read only
-3. ask for blockers with the comments that name them
-4. open a few source links before scheduling standup
 
 ## what it looks like
 
@@ -104,13 +99,6 @@ no roadmap changes or announcement.
 ```
 
 an illustration with made-up names and numbers.
-
-## quick checklist
-
-- delivery status has one named source
-- every blocker points to evidence
-- conflicting dates remain visible
-- a closed ticket is not the only release proof
 
 ## mistakes people make
 
@@ -148,11 +136,11 @@ use them as discovery evidence. compare them with existing commitments before ch
 
 ## read next
 
-- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
+- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+- [**find a linear issue from the words you remember** the ticket behind a half-remembered phrase.](https://dusk.bot/integrations/linear/search-linear-issues)
+- [**change a linear issue without replacing the wrong details** one field corrected, with the rest left alone.](https://dusk.bot/integrations/linear/update-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

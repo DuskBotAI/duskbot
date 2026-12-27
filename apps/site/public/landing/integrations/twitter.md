@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/twitter
 
 **get the product questions buried in your mentions brought to your chat.** dusk's twitter toolkit can collect mentions, read list posts and prepare replies.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/twitter#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/twitter#how-made)
 
 it needs your own composio project key and sign-in setup; there's no managed sign-in. keep research read only once connected. the bot brings you questions worth answering, and you review public posts before they go out.
 
@@ -29,9 +29,11 @@ a focused source list is easier to review than an open-ended feed. say what kind
 
 composio, the connection service behind dusk bot's apps, lists **84 Twitter actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 39 as reads, 15 as sends and 30 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add post to bookmarks, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a post, and waits for your **Allow** unless you set a daily amount.
 
 composio has no ready-made sign-in for X. connecting it needs your own composio project key and an auth config of your own, added under **Settings**, **API keys**. on dusk cloud, ask us first.
+
+see also: [youtube](https://dusk.bot/integrations/youtube)
 
 ## connect X
 
@@ -70,6 +72,8 @@ every friday at 1, read this week's posts from my x account named in your memory
 
 fridays at 13:00 · one proposed follow-up for you to review
 
+see also: [linkedin](https://dusk.bot/integrations/linkedin)
+
 ## what it asks you first
 
 **you choose which questions get a public answer.** posts and messages ask first by default. a daily sending amount lets them go out within that limit.
@@ -79,6 +83,8 @@ careful with **Full access**: a bot there with no sending rule can send up to 25
 likes, retweets and bookmarks count as sends too. follows, mutes and list changes don't ask first. leave those disabled for research, or add 'ask me before changing anything'.
 
 use posts returned by mention, account-post and list reads for these routines. search and opening an individual post don't work through read only access. dusk counts opening a post as a send.
+
+see also: [reddit mentions watch](https://dusk.bot/routines/reddit-mentions-watch)
 
 ## what it cannot do
 
@@ -98,15 +104,6 @@ for [social posting](https://dusk.bot/use-cases/social-media-posting), pick a hu
 **save yourself ten versions of the same announcement.** group repeated claims and keep the original source beside the summary.
 
 a busy thread shows what people are talking about. ask which claims still need evidence, so attention and accuracy stay separate.
-
-if the brief can't tell you why a mention needs you, ask it to leave that mention out.
-
-## try it in 2 minutes
-
-1. finish your custom composio sign-in
-2. confirm the intended x account
-3. ask for a read only mention review
-4. open a source post before drafting its reply
 
 ## before the listening routine runs
 
@@ -152,11 +149,11 @@ group the repeats and look for the original source.
 
 ## read next
 
-- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
-- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
-- [**a linkedin assistant for posts worth reading** a content assistant with clear boundaries.](https://dusk.bot/integrations/linkedin)
-- [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
 - [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
+- [**a reddit bot that reads the thread before you reply** bring the question back with its context.](https://dusk.bot/integrations/reddit)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

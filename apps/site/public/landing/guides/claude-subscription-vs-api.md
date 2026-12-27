@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-subscription-vs-api
 
 **already paying for max? you may already have the api credits you need.** as of 12 november 2026, claude pro is $20/month, max $100 and ultra $200 before tax.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-subscription-vs-api#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-subscription-vs-api#how-made)
 
 sonnet 5.5 api costs $2 per million input units and $10 per million output units. add your actual usage, subtract applied credits, and compare the bill under the current access terms.
 
@@ -30,6 +30,8 @@ the api charges for incoming and outgoing text separately. rates per million tex
 - opus 5.5: $4 input, $20 output
 
 output costs more. pricing everything at the input rate makes your estimate look pleasantly wrong.
+
+see also: [claude cowork pricing](https://dusk.bot/guides/claude-cowork-pricing)
 
 ## three invented bills, with the sums shown
 
@@ -92,13 +94,15 @@ read your provider's current terms. they don't rule on a particular app here. th
 
 put the machine in the [always-on calculator](https://dusk.bot/tools/always-on-cost) and other costs in the [agent cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost).
 
+![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
+
+settings, models: connect the ai accounts you already have.
+
 ## try it in 2 minutes
 
 1. open your provider's usage and billing records
 2. note the model, input, output and credits applied
 3. compare the full monthly cost with the plan you would actually buy
-
-already paying for max? open the credits balance before buying another route.
 
 ## mistakes people make
 
@@ -113,14 +117,6 @@ use the balance actually due after applied credits.
 **assuming a $20 workload fits the $20 plan**
 
 read the plan limits. dollars do not map to a fixed text allowance.
-
-## quick checklist
-
-- the rates match the model i intend to use
-- input and output have separate amounts
-- credits appear only once in the calculation
-- the access method fits the provider's current terms
-- hosting and tax appear where they apply
 
 ## questions
 
@@ -148,11 +144,11 @@ read the plan limits. dollars do not map to a fixed text allowance.
 
 ## read next
 
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
 - [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

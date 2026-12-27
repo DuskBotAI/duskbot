@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive/create-permission
 
 **let the contractor open the brief without making the folder public.** a bot can grant google drive access to a person, group, domain or anyone.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive/create-permission#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive/create-permission#how-made)
 
 name the file, audience and role. sharing counts as a change even when google emails the recipient. put 'ask me before sharing anything' in your request to review the audience first.
 
@@ -54,25 +54,14 @@ role: reader. notification email: off.
 grant access to this person only?
 ```
 
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+
 ## set it up
 
 1. connect drive as read only first. ask the bot to find the exact file.
 2. pick the recipient, role, notification choice and expiry. read them together.
 3. allow the permission action with read and write access. tell it to show you the share before granting access.
 4. open the file's sharing panel after the share. pause the routine when the review work ends.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `role` | yes | The role granted by this permission. |
-| `type` | yes | The type of the grantee. |
-| `file_id` | yes | The ID of the file or shared drive. |
-| `domain` | no | The domain to which this permission refers. |
-| `email_address` | no | The email address of the user or group to which this permission refers. |
-| `email_message` | no | A plain text custom message to include in the notification email. |
-
-from composio's catalog for Google Drive (action `GOOGLEDRIVE_CREATE_PERMISSION`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -96,15 +85,6 @@ the permissions Google Drive asks for to run it: `drive`, `drive.file`.
 - [move a file](https://dusk.bot/integrations/google-drive/move-file)
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
-
-## try it in 2 minutes
-
-1. pick a file and a reviewer email
-2. ask for a permission proposal without changes
-3. choose reader, commenter or writer
-4. say whether google should email them before approving
-
-read the actual email address, not just the recipient's first name.
 
 ## before you grant access
 
@@ -146,11 +126,11 @@ read a ready-for-review folder and look up existing access first.
 
 ## read next
 
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**ask ai to upload a file into the right google drive folder** a small file, in the folder you confirmed.](https://dusk.bot/integrations/google-drive/upload-file)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [**get a portable copy of a google workspace file** a portable copy, with its format chosen.](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/routines/notion-meeting-notes-to-tasks
 
 # turn promises in notion meeting notes into tasks
 
-**turn “i’ll get the proof to the printer” into a task while everyone remembers who said it.** this routine reads the day’s meeting notes in notion and puts each commitment beside its source line in dusk chat.
+**turn “i’ll get the proof to the printer” into a task while everyone remembers who said it.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/notion-meeting-notes-to-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/notion-meeting-notes-to-tasks#how-made)
 
-review the wording there, then approve the items you want on your follow-up page.
+this routine reads the day’s meeting notes in notion and puts each commitment beside its source line in dusk chat. review the wording there, then approve the items you want on your follow-up page.
 
 ## the message
 
@@ -31,6 +31,8 @@ thursdays at 4pm after the production meeting’s notes are ready
 **needs**
 
 notion page and block reads for the proposal, plus the append task blocks action for approved additions. use your own notes and follow-up page titles.
+
+see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes), [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment)
 
 ## what comes back
 
@@ -61,6 +63,8 @@ no matching task on the follow-up page. add this checkbox?
 
 if nobody took notes, this routine is the wrong pick. ask the people who attended to record the decision first.
 
+see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft)
+
 ## questions
 
 ### does the owner become a notion assignee?
@@ -79,11 +83,11 @@ if nobody took notes, this routine is the wrong pick. ask the people who attende
 
 ## read next
 
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
 - [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 - [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 - [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
+- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
+- [**turn a clear request into a notion database row** your notes, in the right database fields.](https://dusk.bot/integrations/notion/insert-row-database)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

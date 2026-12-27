@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/google-calendar
 
 # a calendar bot that finds you room to think
 
-**tomorrow is wall-to-wall meetings.
+**tomorrow is wall-to-wall meetings. find that out before tomorrow.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar#how-made)
 
-find that out before tomorrow.** connect google calendar and have a dusk bot bring you the busy stretches, free slots and options for the week. choose the ai behind it. start with suggestions in chat and read-only access, so you can decide where to make room before touching anyone’s appointment.
+connect google calendar and have a dusk bot bring you the busy stretches, free slots and options for the week. choose the ai behind it. start with suggestions in chat and read-only access, so you can decide where to make room before touching anyone’s appointment.
 
 ## what a bot can do in Google Calendar
 
@@ -32,6 +32,12 @@ name your calendars, working hours and time zone. the bot reads events and sugge
 composio, the connection service behind dusk bot's apps, lists **50 Google Calendar actions** (version 20261103_00, read 12 november 2026 [5]). dusk bot treats 12 as reads, 0 as sends and 38 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [recruiters](https://dusk.bot/for/recruiters), [zoom](https://dusk.bot/integrations/zoom)
+
+![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
+
+connect apps, in the sidebar. you sign in on each app's own page.
 
 ## more things a bot can do in Google Calendar
 
@@ -56,6 +62,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 sign in through connected apps and enable it for your planning bot. say which calendar counts as work and which time zone to use.
 
 commitments across accounts? connect each account separately. label them clearly so the bot can tell work from personal.
+
+see also: [todoist](https://dusk.bot/integrations/todoist)
 
 ## routines to copy
 
@@ -109,14 +117,7 @@ the [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
 if the appointments live in microsoft, use [outlook](https://dusk.bot/integrations/outlook). connect that calendar separately from google.
 
-## try it in 2 minutes
-
-1. connect your work calendar with read only
-2. give your working hours and time zone
-3. ask for one free 90-minute slot next week
-4. compare the proposed gap with your breaks and travel time
-
-ask for two options. the first free gap is not always the one you want.
+see also: [real estate agents](https://dusk.bot/for/real-estate-agents)
 
 ## before asking it to change a meeting
 
@@ -159,11 +160,11 @@ include the relevant calendars before trusting a free-slot suggestion.
 
 ## read next
 
-- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**ask ai which google calendars are busy at a given time** compare busy times without event details.](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

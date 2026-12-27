@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/customer-support-inbox
 
 **the hardest ticket to spot is the quiet one where you owe someone a call.** give a bot your zendesk handoff view.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/customer-support-inbox#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/use-cases/customer-support-inbox#how-made)
 
 ask it to read the last exchange on each ticket and pull out promises coming due. you get a short list in chat before the next shift takes over.
 
@@ -41,6 +41,12 @@ example handoff
 #703 | latest comment has no readable text. open the ticket.
 ```
 
+see also: [zendesk urgent tickets](https://dusk.bot/routines/zendesk-urgent-tickets), [zendesk](https://dusk.bot/integrations/zendesk), [unanswered intercom conversations](https://dusk.bot/routines/intercom-unanswered-conversations), [intercom](https://dusk.bot/integrations/intercom)
+
+![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
+
+a bot's morning inbox summary, in the app. the shop and its orders are demo data.
+
 ## what the incoming shift needs to know
 
 **give the next person a reason to open each ticket.** “waiting” can mean the customer owes a photo. it can also mean a colleague promised to call before closing. put the promise beside its deadline. preserve the time zone if the writer gave one.
@@ -63,12 +69,6 @@ example handoff
 - leave attachments and customer contact details out of the summary. a ticket number gets the agent back to the original.
 - sending a customer reply through a connected app asks first by default. [4]
 
-## try it in 2 minutes
-
-1. choose a zendesk view the shift lead knows
-2. try one ticket with a dated promise
-3. compare the handoff with the last public reply
-
 ## what it looks like
 
 an invented shift change at a repair desk
@@ -86,22 +86,6 @@ the handoff leads with the tracking promise. the next agent looks up the replace
 ```
 
 an illustration with made-up names and numbers.
-
-## what it could save you
-
-about 8 minutes per handoff with these timings
-
-```
-12 minutes reading the queue by hand
-- 4 minutes verifying the handoff
-= 8 minutes per shift change
-```
-
-a rough estimate. it assumes:
-
-- time both methods on the same view
-- include time spent opening ambiguous tickets and correcting the list
-- count the handoff only. customers still need answers
 
 ## mistakes people make
 
@@ -132,11 +116,11 @@ keep the ticket number in the handoff. an agent can open the original before tak
 
 ## read next
 
-- [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
-- [**find intercom customers still waiting for a human reply** a private note leaves the customer waiting.](https://dusk.bot/routines/intercom-unanswered-conversations)
 - [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**see why an urgent zendesk ticket keeps changing hands** follow the ticket through each handoff.](https://dusk.bot/integrations/zendesk)
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 - [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
+- [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
+- [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/query-emails
 
 **get the unread attachment queue without moving a single email.** a bot queries an outlook folder for unread mail, attachments, a sender or other properties.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/query-emails#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/query-emails#how-made)
 
 ask for the details and order your report needs. dusk classes this query as a change even though it reads mail. allow the query and folder reads with read and write access, keeping mailbox edits disabled.
 
@@ -55,25 +55,14 @@ intake attachment queue
 sorted by time received. mail unchanged.
 ```
 
+see also: [reply to email in outlook](https://dusk.bot/integrations/outlook/reply-to-email)
+
 ## set it up
 
 1. connect outlook with read and write. limit the bot to query emails and folder reads.
 2. name one folder. let the bot find custom folders first.
 3. try a small query. compare the matches with your folder and read their received times.
 4. schedule it once the matches look right. open run history in **automations** to find each report.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `top` | no | Maximum number of messages to return per request (1-1000). |
-| `skip` | no | Number of messages to skip for pagination. |
-| `filter` | no | $51 |
-| `folder` | no | SINGLE mail folder to search within (cannot search across all folders). |
-| `select` | no | List of message properties to include in the response (accepts comma-separated string or list). |
-| `orderby` | no | Sort order as comma-separated string or list (accepts 'field asc/desc' format or JSON-serialized arrays). |
-
-from composio's catalog for Outlook (action `OUTLOOK_QUERY_EMAILS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -88,6 +77,8 @@ the permissions Outlook asks for to run it: `Mail.ReadBasic`, `Mail.Read`, `Mail
 - **ask it to sort the mail it gets.** microsoft can reject the requested order as too costly; the bot should tell you and sort locally.
 - **shared mail still needs access.** the bot can't read a mailbox your account cannot open.
 
+see also: [query database with filter in notion](https://dusk.bot/integrations/notion/query-database-with-filter)
+
 ## more a bot can do in Outlook
 
 - [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events)
@@ -100,15 +91,6 @@ the permissions Outlook asks for to run it: `Mail.ReadBasic`, `Mail.Read`, `Mail
 - [send email](https://dusk.bot/integrations/outlook/send-email)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
-
-## try it in 2 minutes
-
-1. name a single outlook folder
-2. allow query emails and folder reads only
-3. ask for unread messages with attachments
-4. match the folder, total results and received-time order
-
-keep the report to sender, subject and received time until you need more.
 
 ## what it looks like
 
@@ -140,13 +122,6 @@ ask it to keep reading until it has every matching result.
 
 allow this query and the folder reads it needs.
 
-## before you call the queue complete
-
-- the bot found the intended folder
-- the conditions match your question
-- all matching results appear
-- the received times run in the requested order
-
 ## questions
 
 ### why does a mail query need a write grant in dusk?
@@ -170,11 +145,11 @@ allow this query and the folder reads it needs.
 
 ## read next
 
-- [**find the outlook appointment you can only partly remember** the right meeting from the clues you have.](https://dusk.bot/integrations/outlook/search-calendar-events)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

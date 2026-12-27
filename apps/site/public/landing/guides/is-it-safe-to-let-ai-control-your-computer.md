@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer
 
 it can be, with limits set before it starts.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
 
 the agent should work on its own computer, not yours, ask before anything that sends, buys or deletes, and let you watch and grab the mouse. the real risks are boring ones: it misreads a page, follows instructions hidden in an email, or reaches an account you forgot it could.
 
@@ -22,6 +22,12 @@ the agent should work on its own computer, not yours, ask before anything that s
 - **it acts in your name.** an email sent or a purchase made can't be undone by stopping the bot afterwards.
 
 none of these need a "bad" ai. that's why limits beat clever models.
+
+see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
+
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+each bot has its own permissions. here, emails, messages and posts wait for a yes every time.
 
 ## five checks before you hand over the mouse
 
@@ -45,6 +51,8 @@ none of these need a "bad" ai. that's why limits beat clever models.
 
 **stopping.** ⌘. (Ctrl. on windows and linux).
 
+see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
+
 ## what stays your job
 
 **you're responsible for what you approve.** read the card before **Allow**, especially for sends, buys and deletes.
@@ -54,14 +62,16 @@ none of these need a "bad" ai. that's why limits beat clever models.
 - keep secrets out of chats; bots blank anything key-like before saving a note, but don't test that
 - sign-ins and api keys stay on the machine your bots run on
 
-"ask before anything that leaves the building" is the one setting worth getting right first.
-
 ## before you turn on full access
 
 - it has run this exact job right at least a week
 - sending is set to **Ask every time** (full access with no rule sends up to 25 a day without asking)
 - it's allowed only the apps this job needs
 - you know where the stop key is
+
+see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet)
+
+"ask before anything that leaves the building" is the one setting worth getting right first.
 
 ## questions
 
@@ -89,8 +99,8 @@ yes. ⌘. or Ctrl. stops it at once, and you can take the mouse from its compute
 - [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/airtable/create-records
 
 **stop typing the same attendance list twice.** give the bot your sign-in sheet and airtable destination.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/airtable/create-records#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/airtable/create-records#how-made)
 
 it matches the fields and adds up to ten new rows per request, leaving existing records alone. row creation can run without asking. put a preview in the routine so you choose what goes in.
 
@@ -24,6 +24,8 @@ it matches the fields and adds up to ten new rows per request, leaving existing 
 **new rows, without retyping the attendance sheet.** name the base and table. the bot lists bases and reads the table fields before matching your values. this action adds records; it doesn't repair old ones.
 
 keep automatic conversion off for the first run. airtable otherwise tries to interpret text as dates or other values. a tidy-looking cell can still contain the wrong thing.
+
+see also: [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
 
 ## step by step
 
@@ -66,6 +68,8 @@ workshop: product sketching
 skipped one existing match for the same session and email.
 ```
 
+see also: [airtable](https://dusk.bot/integrations/airtable)
+
 ## what can go wrong
 
 - **ten rows per request.** larger sheets need batches. airtable allows five requests per second per base.
@@ -79,26 +83,12 @@ dusk bot counts **Create records** as a change: it alters something in Airtable,
 
 the permissions Airtable asks for to run it: `data.records:write`.
 
-## inputs
+## before the attendance goes in
 
-| input | required | what it is |
-| --- | --- | --- |
-| `baseId` | yes | The unique identifier of the Airtable base. |
-| `records` | yes | Array of record objects to create. |
-| `tableIdOrName` | yes | The unique identifier or name of the table where records will be created. |
-| `typecast` | no | If true, Airtable will perform best-effort automatic data conversion from string values to the appropriate cell type. |
-| `returnFieldsByFieldId` | no | If true, the returned field objects will use field IDs as keys instead of field names. |
-
-from composio's catalog for Airtable (action `AIRTABLE_CREATE_RECORDS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
-## try it in 2 minutes
-
-1. pick one finished sign-in sheet in drive
-2. name the airtable base and table
-3. ask for two proposed rows, without writing
-4. match the fields and look for existing attendees
-
-a duplicate attendee looks harmless until you count the room twice.
+- the session and email identify a new attendance row
+- each value fits the table field
+- the preview contains no more than ten rows
+- the routine asks before writing
 
 ## mistakes people make
 
@@ -109,13 +99,6 @@ look for the same session and email before adding rows, including after a timeou
 **letting airtable guess a vague date**
 
 keep conversion off. ask which date the sign-in sheet means.
-
-## before the attendance goes in
-
-- the session and email identify a new attendance row
-- each value fits the table field
-- the preview contains no more than ten rows
-- the routine asks before writing
 
 ## questions
 
@@ -140,11 +123,11 @@ keep conversion off. ask which date the sign-in sheet means.
 
 ## read next
 
-- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a zoom bot for finding what happened in the right session** same meeting series. different attendance.](https://dusk.bot/integrations/zoom)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

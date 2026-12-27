@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/search-spreadsheets
 
 **the supplier sent the sheet. now the link is buried.** a bot finds accessible google spreadsheets by name, content, dates or sharing status.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/search-spreadsheets#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/search-spreadsheets#how-made)
 
 it returns candidate files without changing cells. name searches start at the beginning of filenames, so give it the opening words or ask for a broader match when you only remember the middle.
 
@@ -52,6 +52,8 @@ brackenport supplier candidates
 2 file references ready to open.
 ```
 
+see also: [update spreadsheet values in google sheets](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
+
 ## good jobs for it
 
 - **recover supplier prices.** find a shared sheet after losing the email with its link.
@@ -65,6 +67,8 @@ dusk bot counts **Search Spreadsheets** as a read: it looks and changes nothing.
 
 the permissions Google Sheets asks for to run it: `drive`, `drive.appdata`, `drive.file`, `drive.meet.readonly`.
 
+see also: [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows)
+
 ## how to start
 
 1. **keep the lookup read only.** connect google sheets for this bot.
@@ -77,19 +81,6 @@ the permissions Google Sheets asks for to run it: `drive`, `drive.appdata`, `dri
 - **a content match can come from the title.** read the cells separately before claiming a row contains your term.
 - **name a shared drive when a familiar file is missing.** searches across shared drives can be incomplete; an empty list is not a full inventory.
 - **trash stays out by default.** ask to include it when recovering a discarded tracker.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `query` | no | Search query to filter spreadsheets. |
-| `order_by` | no | Sort order (comma-separated list for multi-field sorting). |
-| `page_token` | no | Token for retrieving the next page of results. |
-| `max_results` | no | Maximum number of spreadsheets to return (1-1000). |
-| `search_type` | no | How to search: 'name' searches filenames only (prefix matching from the START of filenames), 'content' uses fullText search which searches file content, name, description, and metadata (Google Drive API limitation: cannot search content exclusively without also matching filenames), 'both' explicitly |
-| `starred_only` | no | Whether to return only starred spreadsheets. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_SEARCH_SPREADSHEETS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Google Sheets
 
@@ -123,15 +114,6 @@ you pick one and the bot reads it next
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect google sheets with read only
-2. ask for filenames beginning with a familiar project name
-3. request all candidates and any search gaps
-4. choose the file before asking about its cells
-
-if you remember only the middle of the name, say that. a prefix search will miss it.
-
 ## mistakes people make
 
 **assuming content means cell contents only**
@@ -161,11 +143,11 @@ give the bot the link and move on to the range you need.
 
 ## read next
 
-- [**make a pdf of the google sheets tab you chose** a pdf from the tab you actually need.](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/grok-tasks
 
 **to schedule a daily grok task, give a grok bot a routine with a time, time zone and job.** name the sources and when to stay quiet.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/guides/grok-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/grok-tasks#how-made)
 
 a routine can also start from an event, such as a slack message. it runs on the cloud computer with your devices off. as of 20 november 2026, grok bot comes with x premium at $30 a month and up. [2] [9] [10]
 
@@ -21,6 +21,8 @@ a grok bot routine belongs to a bot. it can follow a schedule or start when an e
 grok build is a coding agent. its docs cover interactive terminal work, scripts, bots and acp use in other apps. [3]
 
 start with the result you need. a public-news brief and a coding script might both repeat weekly. they still need different settings and a different answer to “which computer runs this?”
+
+see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines), [background agent](https://dusk.bot/glossary/background-agent)
 
 ## set the schedule or the event that starts it
 
@@ -90,7 +92,9 @@ a local dusk routine stops when the computer sleeps or the app closes. dusk clou
 
 moving over? **start import** in settings brings each grok bot across with its skills, memories and routines, paused. [the move guide](https://dusk.bot/guides/move-from-grok-bot) walks through it. compare [grok bot alternatives](https://dusk.bot/alternatives/grok-bot) or [other schedulers](https://dusk.bot/scheduled-ai-tasks) first.
 
-a tutorial’s product name matters more than the date on its price screenshot.
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
 
 ## try it in 2 minutes
 
@@ -98,13 +102,6 @@ a tutorial’s product name matters more than the date on its price screenshot.
 2. choose a public topic and a short source list
 3. try a brief with source dates and gaps
 4. confirm which product runs it before scheduling
-
-## before trusting a recurring task
-
-- you know which grok product runs it
-- the plan and checkout price are current
-- the task names its sources and quiet condition
-- you know where results and failures appear
 
 ## mistakes people make
 
@@ -162,11 +159,11 @@ start daily with a quiet rule. every run spends the weekly pool.
 
 ## read next
 
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**using the ai you already sign in to for automation** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
-- [**how much does grok bot cost?** find the plan and the cost after the pool.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

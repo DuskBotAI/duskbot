@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/reply-to-email
 
 **answer the delivery question with the certificate already attached.** the bot replies to a specific outlook email with text you approve, files and optional cc or bcc.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/reply-to-email#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/reply-to-email#how-made)
 
 name the mailbox and original message so it lands in the right conversation. this action sends; ask for text here first if you still want to edit.
 
@@ -54,25 +54,14 @@ cc and bcc: none
 hello liora, the approved delivery certificate is attached. let me know if you need anything else for the booking.
 ```
 
+see also: [email triage](https://dusk.bot/use-cases/email-triage), [move message to folder in outlook](https://dusk.bot/integrations/outlook/move-message-to-folder)
+
 ## set it up
 
 1. choose the correct outlook account and allow **read and write** for replies
 2. set **sending on your behalf** to **ask every time**
 3. ask for the source subject, proposed text, recipients and file here
 4. read and allow one reply before turning the request into a routine
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `comment` | yes | The body content of the reply email. |
-| `message_id` | yes | The Microsoft Graph message ID (NOT an email address). |
-| `is_html` | no | Whether the comment body should be rendered as HTML (true) or plain text (false). |
-| `cc_emails` | no | List of email addresses for CC recipients. |
-| `attachment` | no | File(s) to attach to the reply. |
-| `bcc_emails` | no | List of email addresses for BCC recipients. |
-
-from composio's catalog for Outlook (action `OUTLOOK_REPLY_EMAIL`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -99,15 +88,6 @@ the permissions Outlook asks for to run it: `Mail.ReadWrite`, `Mail.Send`.
 - [list tasks from a to do list](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
-
-work or personal? choose the mailbox before writing the first line.
-
-## try it in 2 minutes
-
-1. set outlook sending to ask every time
-2. find one email by sender and subject
-3. preview the reply and any files here
-4. read the preview, then allow the send
 
 ## what it looks like
 
@@ -162,11 +142,11 @@ keep approved files in a connected folder and name it.
 
 ## read next
 
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**find the outlook appointment you can only partly remember** the right meeting from the clues you have.](https://dusk.bot/integrations/outlook/search-calendar-events)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

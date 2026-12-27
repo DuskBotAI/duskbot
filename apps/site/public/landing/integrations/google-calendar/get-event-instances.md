@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/get-event-instances
 
 **hand the trainer real dates instead of saying every tuesday.** the bot finds your recurring google calendar event and lists its occurrences within a chosen window.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/get-event-instances#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/get-event-instances#how-made)
 
 include cancellations so nobody travels for a skipped session. this only lists dates, but dusk classes the action as a write. give it read and write access limited to this job.
 
@@ -19,6 +19,8 @@ include cancellations so nobody travels for a skipped session. this only lists d
 name the time zone and ask for cancellations beside the scheduled dates. a long series can fill several batches, so tell it to keep going until it has the whole window.
 
 the series id comes from [find event](https://dusk.bot/integrations/google-calendar/find-event) first. to move one date, pass it to [patch event](https://dusk.bot/integrations/google-calendar/patch-event).
+
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## a routine to copy
 
@@ -48,6 +50,8 @@ india time
 24 november is a week off.
 ```
 
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+
 ## good jobs for it
 
 - give a visiting trainer the dated sessions in a recurring course
@@ -74,19 +78,6 @@ the permissions Google Calendar asks for to run it: `calendar.events.public.read
 - **a date window keeps the job manageable.** a request for every occurrence can run slowly or fail.
 - **use the dates for planning sessions.** an attendee limit can leave people out, so get attendance separately.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `eventId` | yes | REQUIRED. |
-| `calendarId` | yes | Calendar identifier. |
-| `timeMax` | no | Upper bound (exclusive) for an event's start time to filter by. |
-| `timeMin` | no | Lower bound (inclusive) for an event's end time to filter by. |
-| `timeZone` | no | Time zone used in the response. |
-| `pageToken` | no | Token specifying which result page to return. |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_EVENTS_INSTANCES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Calendar
 
 - [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
@@ -98,14 +89,6 @@ from composio's catalog for Google Calendar (action `GOOGLECALENDAR_EVENTS_INSTA
 - [list events across calendars](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars)
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
-
-## try it in 2 minutes
-
-1. name the calendar and repeating meeting
-2. ask for the next four weeks in your time zone, including cancellations
-3. compare one scheduled date and one skipped date with your calendar
-
-say the time zone in the request. a familiar meeting name is not enough.
 
 ## what it looks like
 
@@ -160,11 +143,11 @@ give a start and an end. an open window can return a huge list and hit google ra
 
 ## read next
 
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**ask ai which google calendars are busy at a given time** compare busy times without event details.](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

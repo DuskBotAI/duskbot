@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/move-page
 
 **put the finished brief where your team will look for it.** a bot moves an existing notion page under another page or into a database, keeping its contents intact.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/move-page#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/move-page#how-made)
 
 give it the source link and destination link. you get the original page in its new home, without a second copy to keep in sync.
 
@@ -52,6 +52,8 @@ to: events archive / winter fairs
 proposed move: this brief only, to the winter fairs archive.
 ```
 
+see also: [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown), [fetch comments in notion](https://dusk.bot/integrations/notion/fetch-comments)
+
 ## good jobs for it
 
 - **file a finished event brief.** move it under the right annual archive.
@@ -77,15 +79,6 @@ the permissions Notion asks for to run it: `update_content`.
 - **use links to tell copies apart.** open the source and destination before approving the route.
 - **make the bot wait for your go-ahead.** moves use write access and bypass the email sending setting. the routine above adds the pause.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `parent` | yes | Parent destination for the page. |
-| `page_id` | yes | The ID of the page to move. |
-
-from composio's catalog for Notion (action `NOTION_MOVE_PAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Notion
 
 - [add database row](https://dusk.bot/integrations/notion/insert-row-database)
@@ -98,15 +91,6 @@ from composio's catalog for Notion (action `NOTION_MOVE_PAGE`, read 12 november 
 - [add or update database rows](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 [everything a bot can do in Notion](https://dusk.bot/integrations/notion)
-
-a move should leave the writing alone. say so if you want filing rather than editing.
-
-## try it in 2 minutes
-
-1. copy the source page link
-2. copy the destination link and say page or database
-3. ask for a move preview without changing anything
-4. open both links before allowing the move
 
 ## what it looks like
 
@@ -155,11 +139,11 @@ require your go-ahead in the move request. sending approval covers a different a
 
 ## read next
 
-- [**turn a clear request into a notion database row** your notes, in the right database fields.](https://dusk.bot/integrations/notion/insert-row-database)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

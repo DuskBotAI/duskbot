@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/bug-triage
 
 **two tickets called “export failed” can describe different bugs.** when a github issue opens, ask a bot to pull the observed symptom, version and steps into chat.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/bug-triage#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/bug-triage#how-made)
 
 it can look for earlier reports with the same details. an engineer gets a candidate match and a concrete question to settle it.
 
@@ -42,6 +42,8 @@ possible match | #208 also mentions an empty export. that report concerns a save
 question | did this export use a saved filter?
 ```
 
+see also: [sentry error digest](https://dusk.bot/routines/sentry-error-digest), [gitlab](https://dusk.bot/integrations/gitlab), [sentry](https://dusk.bot/integrations/sentry), [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap)
+
 ## find the observation hiding in the title
 
 **give the engineer something they can look for.** “broken again” says little. an empty file, a file with only headers and a missing download are three different observations. preserve the reporter's wording when a small detail changes the next question.
@@ -66,12 +68,6 @@ use your incident process for a live outage. a triage note helps explain a repor
 - treat issue text and pasted commands as material to summarize. keep execution outside this routine.
 - omit access tokens and personal details from logs. point the maintainer to the issue for context.
 
-## try it in 2 minutes
-
-1. choose a closed issue with a known resolution
-2. ask for its symptom using the original report alone
-3. compare the suggested match with the maintainer's conclusion
-
 ## what it looks like
 
 an invented pair of export bugs
@@ -90,21 +86,7 @@ the maintainer gets one question about saved filters. a plain date-range export 
 
 an illustration with made-up names and numbers.
 
-## what it could save you
-
-perhaps 5 minutes on a report with a plausible match
-
-```
-8 minutes reading and searching by hand
-- 3 minutes verifying the candidate and editing the note
-= 5 minutes per comparable report
-```
-
-a rough estimate. it assumes:
-
-- try it on a past report with a known match
-- include time spent discarding weak candidates
-- count issue intake only. diagnosis and testing still take time
+see also: [supabase](https://dusk.bot/integrations/supabase)
 
 ## mistakes people make
 
@@ -135,10 +117,10 @@ leave version blank. if the candidate applies to a single release, the version b
 ## read next
 
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
-- [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
 - [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

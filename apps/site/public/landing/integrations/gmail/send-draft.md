@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/send-draft
 
 **finish the proposal in gmail, then release it when the client says yes.** the bot sends the saved draft to its saved recipients, including cc and bcc.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/send-draft#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/send-draft#how-made)
 
 it uses the text exactly as it stands. open that copy before allowing the send; edits in chat need a separate draft update.
 
@@ -23,6 +23,8 @@ it uses the text exactly as it stands. open that copy before allowing the send; 
 **write it once in gmail. send that exact copy from chat.** use a draft you wrote yourself or one a bot prepared earlier. ask it to [list your drafts](https://dusk.bot/integrations/gmail/list-drafts) and open the match.
 
 the saved to, cc and bcc decide who receives it. [update the draft](https://dusk.bot/integrations/gmail/update-draft) for a wrong address or sentence, then read the saved email. sending asks by default unless you allow a daily amount.
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## step by step
 
@@ -67,19 +69,13 @@ send this saved copy?
 - **save your correction into the draft.** a correction in chat alone leaves the gmail copy unchanged.
 - **same subject, different drafts.** ask the bot to show both and let you choose.
 
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
+
 ## permissions and asking first
 
 dusk bot counts **Send Draft** as a send: it reaches people or moves money, so it waits for your **Allow** (unless you set a daily amount, or the bot is on **Full access** with no sending rule, which lets it send up to 25 a day). a bot you allow only to read can never call it.
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.compose`, `gmail.modify`.
-
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `draft_id` | yes | The ID of the draft to send. |
-
-from composio's catalog for Gmail (action `GMAIL_SEND_DRAFT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Gmail
 
@@ -93,15 +89,6 @@ from composio's catalog for Gmail (action `GMAIL_SEND_DRAFT`, read 12 november 2
 - [list drafts](https://dusk.bot/integrations/gmail/list-drafts)
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
-
-read the draft in gmail if anything changed since your last preview.
-
-## try it in 2 minutes
-
-1. set gmail sending to ask every time
-2. ask the bot to open a draft addressed to you
-3. read its full text, to, cc and bcc
-4. allow that saved copy to send
 
 ## what it looks like
 
@@ -122,13 +109,6 @@ sent as saved, to bettina only.
 ```
 
 an illustration with made-up names and numbers.
-
-## quick checklist
-
-- the account and draft match your intent
-- to, cc and bcc contain only intended recipients
-- the saved text includes your latest edits
-- sending asks every time
 
 ## mistakes people make
 
@@ -159,11 +139,11 @@ show all three recipient lists. hidden recipients still receive the email.
 
 ## read next
 
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)
+- [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
+- [**reply in the gmail conversation you mean** the same subject, with your answer.](https://dusk.bot/integrations/gmail/reply-to-email-thread)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**bring a gmail message out of trash** recover the email you meant to keep.](https://dusk.bot/integrations/gmail/untrash-message)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

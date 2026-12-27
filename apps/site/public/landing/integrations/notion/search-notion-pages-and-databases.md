@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/search-notion-pages-and-databases
 
 **get back to the notion page whose title you almost remember.** give the bot a few words and say whether you want a page or a database.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/notion/search-notion-pages-and-databases#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/search-notion-pages-and-databases#how-made)
 
 it searches titles your connection can access, starting with pages by default. it can keep fetching results or list accessible items without a phrase. recently created or shared items can take time to appear.
 
@@ -33,6 +33,8 @@ asking for fewer page details makes the result smaller. it does not search docum
 2. **name the kind.** say page or database and give a distinctive title phrase.
 3. **pick the right document.** compare the candidate titles before a separate action reads its contents.
 4. **schedule only a useful watch.** inspect the routine card and pause it when the version watch stops helping.
+
+see also: [add or update database rows in notion](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 ## send this to your bot
 
@@ -72,18 +74,7 @@ page links beside both results. contents not read. no approved version assumed.
 
 dusk bot counts **Search Notion pages and databases** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `query` | no | Text to search for in page and database titles. |
-| `direction` | no | Specifies the sort direction for the results. |
-| `page_size` | no | The number of items to include in the response. |
-| `timestamp` | no | The timestamp field to sort the results by. |
-| `filter_value` | no | Filters results by object type: 'page' or 'database'. |
-| `start_cursor` | no | An opaque cursor value from a previous response's `next_cursor` field. |
-
-from composio's catalog for Notion (action `NOTION_SEARCH_NOTION_PAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [update page properties in notion](https://dusk.bot/integrations/notion/update-page)
 
 ## more a bot can do in Notion
 
@@ -98,15 +89,6 @@ from composio's catalog for Notion (action `NOTION_SEARCH_NOTION_PAGE`, read 12 
 
 [everything a bot can do in Notion](https://dusk.bot/integrations/notion)
 
-give it the odd word from the title. “supplier” finds less noise than “policy”.
-
-## try it in 2 minutes
-
-1. connect notion with read only
-2. give a distinctive title phrase
-3. say page or database
-4. compare all candidate titles before choosing one
-
 ## mistakes people make
 
 **searching for a sentence from the body**
@@ -116,6 +98,8 @@ use words from the title, then read the selected page separately.
 **trusting the latest edit date**
 
 ask who approved the policy. a recent edit is a different fact.
+
+give it the odd word from the title. “supplier” finds less noise than “policy”.
 
 ## questions
 
@@ -136,11 +120,11 @@ ask who approved the policy. a recent edit is a different fact.
 
 ## read next
 
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
-- [**ask ai to read a notion page for you** page text, with its gaps made visible.](https://dusk.bot/integrations/notion/get-page-markdown)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**review a notion rewrite before replacing its blocks** a rewrite needs more than a backup.](https://dusk.bot/integrations/notion/replace-page-content)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

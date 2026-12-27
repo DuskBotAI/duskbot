@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/dropbox
 
 **a folder full of final files still leaves someone guessing which one to deliver.** point a dusk bot at your dropbox intake folder.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/dropbox#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/dropbox#how-made)
 
 give it the client folder names and ask for proposed moves in chat. it can also look up a file's revisions or pull the deadline from an open file request.
 
@@ -39,6 +39,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 **give it a real folder path and a filing rule.** name the intake folder, destination folders and how your filenames identify a client. start with the listing actions. review one proposed move against the actual file before enabling moves.
 
+see also: [client onboarding](https://dusk.bot/use-cases/client-onboarding)
+
 ## routines to copy
 
 **decide what counts as evidence for filing.** a client code at the start of a filename can be enough. a familiar first name usually isn't. for the revision routine, give the bot a specific delivery path.
@@ -66,6 +68,8 @@ each monday at 9, list my open dropbox file requests. look up the deadlines. bri
 ```
 
 mondays at 09:00 · an intake calendar for the person collecting assets
+
+see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort)
 
 ## what it asks you first
 
@@ -118,11 +122,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**sort a dropbox inbox without guessing where files belong** see both paths before a file moves.](https://dusk.bot/routines/dropbox-inbox-folder-sort)
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
 - [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

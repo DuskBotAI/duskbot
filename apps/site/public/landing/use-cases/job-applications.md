@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/job-applications
 
 **write the answer you could explain in an interview tomorrow.** give a bot a job posting and a google doc of your own work examples.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/job-applications#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/use-cases/job-applications#how-made)
 
 it can match a requirement to a project, draft an answer in your words and flag the experience it couldn't find. you decide what to claim and where to apply.
 
@@ -41,9 +41,13 @@ draft | i ran the first stockroom walkthrough for our seasonal hires and wrote t
 gap | the posting asks about managing staff. did you supervise anyone beyond training?
 ```
 
+see also: [google docs](https://dusk.bot/integrations/google-docs)
+
 ## build an evidence file worth quoting
 
 **record what you personally did on the project.** give each example a heading, your role, an action and an outcome you can defend. “i tested the returns screen” tells the bot more than “worked on a launch.” remove client names if they belong in confidence.
+
+see also: [form filling](https://dusk.bot/use-cases/form-filling)
 
 ## fit the evidence to the actual question
 
@@ -65,12 +69,6 @@ if you want applications sent in bulk, dusk bot is the wrong pick for this job. 
 - answer eligibility, work authorization and personal declarations yourself. keep identity documents out of the writing sample.
 - sending through connected apps asks first by default. this routine needs no recruiter mailbox. [4]
 
-## try it in 2 minutes
-
-1. choose a question from one role you want
-2. give the bot a short doc with a relevant project
-3. read the proposed answer aloud and correct the verbs
-
 ## what it looks like
 
 an invented application for a stockroom lead
@@ -88,22 +86,6 @@ the answer describes the walkthrough and shelf guide. warren can now clarify his
 ```
 
 an illustration with made-up names and numbers.
-
-## what it could save you
-
-possibly 10 minutes on one written question
-
-```
-18 minutes locating and drafting an example
-- 8 minutes selecting evidence and editing the draft
-= 10 minutes per question
-```
-
-a rough estimate. it assumes:
-
-- compare questions with similar length limits
-- include time spent preparing the experience doc across the applications that use it
-- count your final fact review in the drafting time
 
 ## mistakes people make
 
@@ -134,11 +116,11 @@ start from the same work example, then read the new question. the second employe
 
 ## read next
 
-- [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
-- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
+- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

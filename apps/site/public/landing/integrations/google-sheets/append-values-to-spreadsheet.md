@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet
 
 **get this week鈥檚 records into the sheet without replacing last week鈥檚.** the bot adds rows after your google sheets table.
 
-by [the dusk bot team](https://dusk.bot/about) 路 checked 27 november 2026 路 [how we made this](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet#how-made)
+by [the dusk bot team](https://dusk.bot/about) 路 edited 27 nov 2026 路 sources read 12 nov 2026 路 [how we made this](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet#how-made)
 
 paste the link, name the tab and give the column order. the range helps it find the table鈥檚 end; it does not choose an exact empty cell. ask for a row preview and a pause before it writes.
 
@@ -21,6 +21,8 @@ name the tab exactly and compare the proposed column order with its headings. 鈥
 say whether codes should stay literal text or whether sheets should interpret values such as dates.
 
 find the file with [search spreadsheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets) and read its headings with [get spreadsheet values](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values). rows that may already exist suit [upsert rows](https://dusk.bot/integrations/google-sheets/upsert-rows) better.
+
+see also: [create records in airtable](https://dusk.bot/integrations/airtable/create-records)
 
 ## when you would use it
 
@@ -58,25 +60,14 @@ session date | attendee name | attendance status
 ready to add below the existing sessions after your review.
 ```
 
+see also: [export sheet as pdf in google sheets](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
+
 ## set it up
 
 1. **share the right sheet.** connect sheets and paste the attendance file鈥檚 link.
 2. **allow a narrow write.** permit reading tab names, reading the table and appending rows.
 3. **line up one row.** compare its values with the column headings. say which codes must stay literal text.
 4. **open the saved row.** its date, name and status should sit under the right headings. pause the routine between workshop seasons.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `range` | yes | A1 notation range used to locate a logical table. |
-| `values` | yes | 2D array of values to append. |
-| `spreadsheetId` | yes | The spreadsheet ID (typically 44 characters containing letters, numbers, hyphens, and underscores). |
-| `valueInputOption` | yes | How the input data should be interpreted. |
-| `majorDimension` | no | How to interpret the 2D values array. |
-| `insertDataOption` | no | How the input data should be inserted. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -122,15 +113,6 @@ code p-07 kept as plain text
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. paste the sheet link and tab name
-2. ask the bot to read the headings
-3. preview one new record in column order
-4. append after review and read the saved row
-
-a row in the wrong columns is worse than a row still waiting to be added.
-
 ## mistakes people make
 
 **retrying after an unclear result**
@@ -160,11 +142,11 @@ have the bot list the real tabs before choosing the destination.
 
 ## read next
 
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**replace specific google sheets cell values with ai** new values in the cells you chose.](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
-- [**match google sheets rows by a unique number before updating them** known records update. new ones add rows.](https://dusk.bot/integrations/google-sheets/upsert-rows)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

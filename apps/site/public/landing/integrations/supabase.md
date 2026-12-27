@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/supabase
 
 **staging has the new column. does production have the migration that added it?** give a dusk bot the references for both supabase projects.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/supabase#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/supabase#how-made)
 
 it can compare applied migration versions, read backup records and report disk use. keep production read only. the resulting list tells the release engineer where to look before the rollout.
 
@@ -27,7 +27,9 @@ it can compare applied migration versions, read backup records and report disk u
 
 composio, the connection service behind dusk bot's apps, lists **235 Supabase actions** (version 20261116_00, read 20 november 2026 [3]). dusk bot treats 99 as reads, 5 as sends and 131 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like accept invite external jit access, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## connect Supabase
 
@@ -65,6 +67,8 @@ daily at 11, read disk use for my production project. compare it with <threshold
 ```
 
 daily at 11:00 · a threshold crossing tied to the right database
+
+see also: [sentry](https://dusk.bot/integrations/sentry)
 
 ## what it asks you first
 
@@ -117,11 +121,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a sentry bot for the engineer taking over on call** put the first error beside the deploy.](https://dusk.bot/integrations/sentry)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

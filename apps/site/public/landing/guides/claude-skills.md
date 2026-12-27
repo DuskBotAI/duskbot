@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/claude-skills
 
 # claude skills for people who do not write code
 
-**stop explaining your review method every time you open a chat.** a claude skill keeps the instructions, scripts and reference material in a folder that loads when needed.
+**stop explaining your review method every time you open a chat.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-skills#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-skills#how-made)
 
-it gives claude a repeatable way to work. as of 12 november 2026, anthropic lists skills across all plans, including free, with code execution enabled. [1]
+a claude skill keeps the instructions, scripts and reference material in a folder that loads when needed. it gives claude a repeatable way to work. as of 12 november 2026, anthropic lists skills across all plans, including free, with code execution enabled. [1]
 
 ## put a usable method in the folder
 
@@ -23,6 +23,8 @@ for a document review, that might mean:
 - a list of things the finished document must contain
 
 write steps you could follow yourself. "compare dates in the draft with the brief" gives it a job. "make it excellent" leaves it guessing.
+
+see also: [read a task in asana](https://dusk.bot/integrations/asana/get-a-task)
 
 ## give claude the folder once
 
@@ -61,8 +63,6 @@ build the folder when the same rules and references keep coming back. it will no
 
 want a desktop helper instead? start with the [non-developer guide](https://dusk.bot/guides/claude-code-for-non-developers). reusable instructions earn their keep when the work repeats.
 
-keep a skill only if you can name the repeated correction it saves you.
-
 ## try it in 2 minutes
 
 1. write three corrections you repeat on the same kind of document
@@ -78,16 +78,6 @@ keep a skill only if you can name the repeated correction it saves you.
 | files or actions in another app | a connector |
 | the job should repeat at a set time | a schedule |
 | one unusual request with enough context | a prompt for that job |
-
-## mistakes people make
-
-**uploading a zip without reading it**
-
-inspect the instructions and scripts before enabling the skill.
-
-**testing only perfect input**
-
-try a blank field or conflicting date and see whether the skill flags it.
 
 ## questions
 
@@ -111,11 +101,11 @@ try a blank field or conflicting date and see whether the skill flags it.
 
 ## read next
 
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

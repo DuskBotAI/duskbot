@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/intercom-unanswered-conversations
 
 **a private note can make a thread look busy while the customer keeps waiting.** this routine reads the public exchange in each open intercom conversation.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/intercom-unanswered-conversations#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/intercom-unanswered-conversations#how-made)
 
 it brings the longest waits to your dusk chat, counting from the first customer message that still lacks a public teammate reply.
 
@@ -31,6 +31,8 @@ never reply, close or assign conversations. if missing parts prevent a decision,
 **needs**
 
 intercom conversation search and individual conversation reads with read-only app access
+
+see also: [intercom](https://dusk.bot/integrations/intercom), [zendesk urgent tickets](https://dusk.bot/routines/zendesk-urgent-tickets), [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
 
 ## what comes back
 
@@ -76,11 +78,11 @@ if someone must respond within a fixed deadline, use a live queue for that commi
 
 ## read next
 
-- [**find the intercom customer who still needs an answer** read the last customer question first.](https://dusk.bot/integrations/intercom)
-- [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
-- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
 - [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/send-email
 
 **get the final dispatch note to the customer without another round of copying.** give the bot an outlook recipient, subject and text, plus files and any cc or bcc.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/send-email#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/send-email#how-made)
 
 it prepares a preview and sends after you allow it by default. you can also set a daily amount. this action sends immediately rather than saving a draft.
 
@@ -19,6 +19,8 @@ it prepares a preview and sends after you allow it by default. you can also set 
 a different from address needs send-as or send-on-behalf permission. typing an address grants nothing. use plain text unless formatting matters; the body and chosen format must match.
 
 answering an email someone sent you? [reply to email](https://dusk.bot/integrations/outlook/reply-to-email) keeps the thread. want to read it in outlook first? [create email draft](https://dusk.bot/integrations/outlook/create-email-draft) saves it unsent.
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## when you would use it
 
@@ -56,25 +58,14 @@ dispatch email for review
 show the full address and body before allowing this send.
 ```
 
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+
 ## set it up
 
 1. connect the outlook mailbox and give the dispatch bot read and write.
 2. set **Sending on your behalf** to **Ask every time**.
 3. give the recipient address and final file. ask to see every recipient, the body and attachment name.
 4. open the sent-items copy after the first send, then schedule the folder review.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `to` | yes | The primary recipient's email address(es). |
-| `body` | yes | The content of the email body as a plain string (plain text or HTML based on `is_html`). |
-| `subject` | yes | The subject line of the email. |
-| `is_html` | no | Specifies if the email body is HTML; `True` for HTML, `False` for plain text. |
-| `to_name` | no | The display name of the primary recipient. |
-| `cc_emails` | no | List of email addresses for CC recipients. |
-
-from composio's catalog for Outlook (action `OUTLOOK_SEND_EMAIL`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -122,15 +113,6 @@ sent after your ok.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect outlook and set sending to ask every time
-2. ask for a short test email addressed to yourself
-3. read the full preview and allow that send
-4. open its sent-items copy
-
-look in sent items before retrying. the customer may already have the first email.
-
 ## mistakes people make
 
 **approving "attachment included" without a filename**
@@ -160,11 +142,11 @@ look in sent items and ask before sending again.
 
 ## read next
 
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
+- [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

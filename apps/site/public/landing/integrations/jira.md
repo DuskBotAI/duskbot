@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/jira
 
 **a jira bot can read the sprint's issue histories and tell you which tickets changed scope or status.** give it your team's filter and a time window.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/jira#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/jira#how-made)
 
 ask for issue keys beside each change. with read-only access, the bot can explain a reopened ticket in chat and leave its status alone.
 
@@ -30,6 +30,8 @@ ask for issue keys beside each change. with read-only access, the bot can explai
 composio, the connection service behind dusk bot's apps, lists **146 Jira actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 97 as reads, 2 as sends and 47 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [confluence](https://dusk.bot/integrations/confluence)
 
 ## more things a bot can do in Jira
 
@@ -75,6 +77,8 @@ every thursday at 2, read issues from our saved release filter and the relevant 
 
 thursdays at 14:00 · questions for the release owner, without changing the candidate
 
+see also: [asana](https://dusk.bot/integrations/asana)
+
 ## what it asks you first
 
 **read the workflow, then choose whether the bot can change it.** read-only access lets it inspect transitions and propose a next step. moving issues, assigning work and creating tickets need change access.
@@ -103,15 +107,6 @@ need to know whether the code shipped? follow the release evidence, which may li
 **bring the release owner questions worth answering.** sprint additions help a lead discuss scope. reopening reasons help pick a bug to investigate. unresolved release questions show the owner where a decision is needed.
 
 teams using [linear](https://dusk.bot/integrations/linear) can use its own issue tools. [product managers](https://dusk.bot/for/product-managers) get more from a focused question than another summary of everything.
-
-ask what changed since the last workday. a full project summary rarely helps the next meeting.
-
-## try it in 2 minutes
-
-1. connect jira with reading access
-2. name one project and your existing issue filter
-3. ask what changed in one issue since yesterday
-4. compare the answer with the issue history
 
 ## before a recurring review
 
@@ -157,11 +152,11 @@ give the bot your real status rule and verify a first example.
 
 ## read next
 
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**put a clear test update on a jira issue** test evidence where the team can read it.](https://dusk.bot/integrations/jira/add-comment)
-- [**give a jira issue to the teammate you name** an owner chosen by your routing rule.](https://dusk.bot/integrations/jira/assign-issue)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

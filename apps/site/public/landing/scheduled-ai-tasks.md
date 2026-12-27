@@ -6,11 +6,11 @@ url: https://dusk.bot/scheduled-ai-tasks
 
 # scheduled ai tasks: what runs, where and when
 
-**chatgpt, claude, gemini and grok can all repeat work on a schedule, with different limits as of 12 november 2026.** stop asking for the same morning brief every morning.
+**chatgpt, claude, gemini and grok can all repeat work on a schedule, with different limits as of 12 november 2026.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
 
-start in the app you already use if its limits fit the job. dusk routines belong to a bot whose ai you choose. pick one when its own job, chats and memory help.
+stop asking for the same morning brief every morning. start in the app you already use if its limits fit the job. dusk routines belong to a bot whose ai you choose. pick one when its own job, chats and memory help.
 
 ## what the schedulers currently offer
 
@@ -18,12 +18,18 @@ start in the app you already use if its limits fit the job. dusk routines belong
 
 | scheduler | what it repeats | published boundary |
 | --- | --- | --- |
-| claude apps and cowork | a saved prompt, remotely; hourly, daily, weekly, weekdays or manual | paid plans: pro, max, ultra, team and enterprise; no linked personal finance accounts [1] |
-| claude code cloud scheduled tasks | a prompt with repositories and connectors; schedule, api call or github event | minimum one-hour interval; 100 scheduled runs per hour per account; plan usage applies [2] |
-| chatgpt scheduled tasks | one-time or recurring tasks, monitoring and supported events | active tasks: free/go 3, plus 5, business/edu 10, pro/enterprise 15 [3] |
-| gemini schedules | daily, weekly or monthly actions; prepares content in the hour before delivery | 10 active schedules; keep activity must be on; gradual account rollout [4] |
-| grok automations and grok bot routines | automations describe recurring work and events; bot routines run in the cloud | plans page lists cloud agents and automations under x subscription premium [5] [6] [7] |
-| dusk routines | a bot job on a schedule or a connected-app event | your computer must be awake with dusk open, or put the bot on dusk cloud [8] |
+| claude apps and cowork [1] | a saved prompt, remotely; hourly, daily, weekly, weekdays or manual | paid plans: pro, max, ultra, team and enterprise; no linked personal finance accounts |
+| claude code cloud scheduled tasks [2] | a prompt with repositories and connectors; schedule, api call or github event | minimum one-hour interval; 100 scheduled runs per hour per account; plan usage applies |
+| chatgpt scheduled tasks [3] | one-time or recurring tasks, monitoring and supported events | active tasks: free/go 3, plus 5, business/edu 10, pro/enterprise 15 |
+| gemini schedules [4] | daily, weekly or monthly actions; prepares content in the hour before delivery | 10 active schedules; keep activity must be on; gradual account rollout |
+| grok automations and grok bot routines [5] [6] [7] | automations describe recurring work and events; bot routines run in the cloud | plans page lists cloud agents and automations under x subscription premium |
+| dusk routines [8] | a bot job on a schedule or a connected-app event | your computer must be awake with dusk open, or put the bot on dusk cloud |
+
+see also: [ai routine](https://dusk.bot/glossary/ai-routine), [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines)
+
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
 
 ## choose a time or a reason to start
 
@@ -86,22 +92,6 @@ local dusk routines stop during sleep or when the app closes. missed by less tha
 3. try the job once and inspect the result
 4. add a schedule with a quiet rule
 
-if nothing changed, silence is a useful result.
-
-## mistakes people make
-
-**repeating a one-off comparison every week**
-
-read new or changed files, and skip unchanged material.
-
-**choosing a timer before finding the input**
-
-confirm the bot can reach the current source.
-
-**filling every schedule slot**
-
-keep only routines whose results you actually read.
-
 ## which scheduler fits the job?
 
 | you want | start with |
@@ -110,15 +100,6 @@ keep only routines whose results you actually read.
 | coding work that starts from a github event | claude code cloud scheduled tasks |
 | a cloud routine without choosing the model | grok bot routines |
 | a bot with its own job, memory and your pick of ai | dusk routines |
-
-## quick checklist
-
-- the input changes between runs
-- the bot can reach that input without earlier chat messages
-- the timing fits the scheduler's limits
-- the result has a clear destination
-- the routine knows when to stay quiet
-- the running machine will be available
 
 ## questions
 
@@ -155,11 +136,11 @@ keep only routines whose results you actually read.
 
 ## read next
 
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
-- [**grok tasks: how to schedule a daily grok bot routine** get the brief with your laptop shut.](https://dusk.bot/guides/grok-tasks)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

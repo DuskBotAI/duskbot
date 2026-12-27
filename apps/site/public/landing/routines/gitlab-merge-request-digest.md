@@ -6,11 +6,11 @@ url: https://dusk.bot/routines/gitlab-merge-request-digest
 
 # see what is holding up open gitlab merge requests
 
-**go into the release meeting knowing which merge request needs a fix and which needs an answer.** this digest reads the pipelines and discussions on open gitlab merge requests aimed at one branch.
+**go into the release meeting knowing which merge request needs a fix and which needs an answer.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/gitlab-merge-request-digest#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/gitlab-merge-request-digest#how-made)
 
-it brings the evidence to chat. a failed pipeline and an unresolved thread each get their own line, even on the same change.
+this digest reads the pipelines and discussions on open gitlab merge requests aimed at one branch. it brings the evidence to chat. a failed pipeline and an unresolved thread each get their own line, even on the same change.
 
 ## the message
 
@@ -31,6 +31,8 @@ weekdays at 11 am, looking at the current state of one target branch
 **needs**
 
 gitlab read access for project merge requests, commits, pipelines and discussions [3]. swap in your project path and target branch.
+
+see also: [gitlab](https://dusk.bot/integrations/gitlab), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
 
 ## what comes back
 
@@ -80,8 +82,6 @@ if the decision is whether to merge right now, open gitlab and inspect the curre
 
 ## read next
 
-- [**which gitlab merge request needs a reviewer?** go straight to the job that failed.](https://dusk.bot/integrations/gitlab)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

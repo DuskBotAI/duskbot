@@ -6,15 +6,19 @@ url: https://dusk.bot/glossary/always-on-ai-agent
 
 # how do always-on ai agents work when your laptop sleeps?
 
-**always-on ai agents run scheduled jobs or respond to events on a computer that stays available.** if that computer is your laptop, closing the lid can cost you the morning brief.
+**always-on ai agents run scheduled jobs or respond to events on a computer that stays available.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/always-on-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/always-on-ai-agent#how-made)
 
-a bot on a server or hosted computer can do the work while your laptop sleeps.
+if that computer is your laptop, closing the lid can cost you the morning brief. a bot on a server or hosted computer can do the work while your laptop sleeps.
 
 ## in one line
 
 an ai that keeps working on its own schedule, on a computer that stays on, so it doesn't stop when you close your laptop.
+
+![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
+
+settings, computer: bots can live on this computer, a dusk cloud or a server of your own.
 
 ## an example
 
@@ -24,6 +28,8 @@ a bot has the routine "every weekday at 7, summarise what came into #support ove
 - **on [dusk cloud](https://dusk.bot/docs/dusk-cloud):** it runs at 7 sharp, and the summary is on your phone when you wake.
 
 same ai, same bot. only the computer changed.
+
+see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
 
 ## what it isn't
 
@@ -37,6 +43,8 @@ not a special model either. claude, chatgpt, gemini and the rest can all power o
 - **background agent:** often the same idea, sometimes just an agent in a tab you aren't watching. that one still stops when the computer sleeps.
 - **cloud computer:** a computer someone hosts for you. the usual home for an always-on agent.
 
+see also: [background agent](https://dusk.bot/glossary/background-agent)
+
 ## does an always-on agent need access to change my accounts?
 
 **a bot can bring back a report with read-only access.** in dusk, choose which apps the bot can read. it can then use those connections for a routine while you're away. leave unrelated accounts disconnected. [3]
@@ -49,11 +57,11 @@ not a special model either. claude, chatgpt, gemini and the rest can all power o
 
 ## read next
 
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 - [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

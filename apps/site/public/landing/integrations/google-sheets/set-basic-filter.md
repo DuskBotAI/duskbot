@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/set-basic-filter
 
 **bring the unassigned applications to the top of the meeting.** the bot can filter or sort a chosen google sheets range using your condition.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/set-basic-filter#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/set-basic-filter#how-made)
 
 name the tab and table, then ask for a preview. it needs write access because the filter changes the shared sheet. want your own list? ask for matching rows in chat.
 
@@ -66,23 +66,13 @@ the permissions Google Sheets asks for to run it: `spreadsheets`, `drive.file`, 
 3. ask for the proposed range and condition. keep "ask me before setting it" in the routine.
 4. look at the visible rows after the change. **Pause** if the selection rules change before the next run.
 
+see also: [update spreadsheet values in google sheets](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
+
 ## limits worth knowing
 
 - **the filter belongs to the sheet.** it is not a private report inside dusk chat.
 - **name the table and the rows you want.** the spreadsheet link alone leaves the bot guessing.
 - **the filter stays after the bot leaves.** turn it off in sheets when the review ends.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `filter` | yes | The filter to set. |
-| `spreadsheetId` | yes | The ID of the spreadsheet. |
-| `responseRanges` | no | Limits the ranges included in the response spreadsheet. |
-| `responseIncludeGridData` | no | True if grid data should be returned. |
-| `includeSpreadsheetInResponse` | no | Determines if the updated spreadsheet resource appears in the response. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_SET_BASIC_FILTER`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Google Sheets
 
@@ -116,14 +106,6 @@ everyone with the sheet open sees the same view
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect sheets and paste the spreadsheet link
-2. name the tab, table and condition you want
-3. compare the proposed range with your table before agreeing
-
-missing applications? look for an active filter before rebuilding the list.
-
 ## mistakes people make
 
 **asking for a private list but allowing a sheet change**
@@ -133,6 +115,8 @@ request matching rows in chat when other people should keep their view.
 **including the wrong table in the range**
 
 match the tab and first and last columns to your table before setting the filter.
+
+see also: [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows)
 
 ## questions
 
@@ -153,11 +137,11 @@ match the tab and first and last columns to your table before setting the filter
 
 ## read next
 
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [**sort a google sheets range without splitting records** sort records with all their columns.](https://dusk.bot/integrations/google-sheets/sort-range)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

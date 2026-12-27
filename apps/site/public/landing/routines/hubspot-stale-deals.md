@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/hubspot-stale-deals
 
 **bring one question to pipeline review for each deal that hasn’t changed in two weeks.** this routine finds open hubspot deals by their last record edit.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/hubspot-stale-deals#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/hubspot-stale-deals#how-made)
 
 it puts the stage and the recorded next step beside each name. the owner can then tell you whether the deal stalled or someone forgot to update it.
 
@@ -31,6 +31,8 @@ mondays at 8:30am before the sales meeting, in your team’s time zone
 **needs**
 
 hubspot read only for pipeline stages and deal searches with deal properties. use the name and id of your sales pipeline.
+
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [hubspot](https://dusk.bot/integrations/hubspot)
 
 ## what comes back
 
@@ -78,11 +80,11 @@ if you need proof of the last customer conversation, a stale-record routine is t
 
 ## read next
 
-- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
-- [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

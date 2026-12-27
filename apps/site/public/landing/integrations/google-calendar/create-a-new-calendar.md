@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/create-a-new-calendar
 
 **give a project its own calendar before it crowds your personal one.** a bot can create a secondary google calendar with a title, description, location and time zone.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/create-a-new-calendar#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/create-a-new-calendar#how-made)
 
 your connected account owns it. name the time zone because the default is utc. creation won't ask first unless you put that instruction in the job.
 
@@ -55,6 +55,8 @@ time zone: paris time
 ready for your review. no calendar created.
 ```
 
+see also: [create a folder in google drive](https://dusk.bot/integrations/google-drive/create-a-folder)
+
 ## set it up
 
 1. **pick the owner first.** connect the right google account and allow calendar creation with read and write.
@@ -62,16 +64,7 @@ ready for your review. no calendar created.
 3. **put review in the request.** tell the bot to wait before creating anything.
 4. **open the result.** read the owner and time zone in settings. pause the quarterly routine when season intake ends.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `summary` | yes | Title of the calendar. |
-| `location` | no | Geographic location of the calendar as free-form text. |
-| `timezone` | no | The time zone of the calendar, specified as an IANA Time Zone Database name (e.g., 'America/New_York', 'Europe/London', 'Asia/Tokyo'). |
-| `description` | no | Description of the calendar. |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_CREATE_CALENDAR`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
 ## how dusk bot handles it
 
@@ -96,15 +89,6 @@ the permissions Google Calendar asks for to run it: `calendar`, `calendar.app.cr
 - [get event instances](https://dusk.bot/integrations/google-calendar/get-event-instances)
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
-
-get the owner right before planning a season. a calendar title is much easier to fix.
-
-## try it in 2 minutes
-
-1. choose the google account that should own it
-2. name one new calendar and its time zone
-3. ask to review its settings before creation
-4. open the new calendar settings before adding events
 
 ## what it looks like
 
@@ -155,11 +139,11 @@ read the season plans first. create only for confirmed seasons that need one.
 
 ## read next
 
-- [**see events from your google calendars together** one window, several calendars.](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**put a new event in google calendar by asking** a new appointment, with the details checked.](https://dusk.bot/integrations/google-calendar/create-event)
-- [**change a calendar detail without replacing the event** correct the detail that actually changed.](https://dusk.bot/integrations/google-calendar/patch-event)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

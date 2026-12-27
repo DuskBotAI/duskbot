@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/create-event
 
 **get the appointment out of your messages and onto the calendar.** give a bot the title, date, time zone and duration. it can create timed or all-day entries.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/create-event#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/create-event#how-made)
 
 ask for availability separately. google emails all guests by default; dusk treats creation as a change. put review and notification choices in your request before the bot creates it.
 
@@ -48,6 +48,8 @@ no guests, guest emails or meeting link.
 add this event?
 ```
 
+see also: [search calendar events in outlook](https://dusk.bot/integrations/outlook/search-calendar-events)
+
 ## good jobs for it
 
 - **keep confirmed exhibition dates visible.** add an all-day entry.
@@ -68,25 +70,14 @@ the permissions Google Calendar asks for to run it: `calendar`, `calendar.app.cr
 3. try one event. choose guest emails and meeting-link options, then ask to review before creation.
 4. open the saved event in google calendar. pause the routine if it proposes unconfirmed dates.
 
+see also: [create calendar event in outlook](https://dusk.bot/integrations/outlook/create-calendar-event)
+
 ## limits worth knowing
 
 - **find a free slot first.** event creation won't look for clashes; request an availability lookup.
 - **defaults can surprise guests.** updates default to all attendees; eligible events request a meet link.
 - **no time zone means utc.** spell yours out, especially for repeating events.
 - **your laptop must stay awake.** missed runs under 12 hours old run once on return. older runs skip. dusk cloud runs on time.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `summary` | no | Summary (title) of the event. |
-| `end_date` | no | Exclusive end date for an all-day event in YYYY-MM-DD format. |
-| `location` | no | Geographic location of the event as free-form text. |
-| `timezone` | no | IANA timezone name from the timezone database (e.g., 'America/New_York', 'Europe/London', 'Asia/Jerusalem', 'UTC'). |
-| `attendees` | no | List of attendees. |
-| `eventType` | no | Type of the event, immutable post-creation. |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_CREATE_EVENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Google Calendar
 
@@ -99,15 +90,6 @@ from composio's catalog for Google Calendar (action `GOOGLECALENDAR_CREATE_EVENT
 - [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
-
-ask for the calendar name, local time and guest list together before booking.
-
-## try it in 2 minutes
-
-1. name a calendar and your time zone
-2. ask for a ten-minute test event with no guests
-3. request no meet link and no guest emails
-4. review the proposal before it creates anything
 
 ## what it looks like
 
@@ -128,13 +110,6 @@ no clash test ran, so a double booking would still go in
 ```
 
 an illustration with made-up names and numbers.
-
-## before it hits the calendar
-
-- the calendar and time zone match
-- availability got a separate check
-- all-day dates cover the intended days
-- guest emails and meeting links match your choice
 
 ## mistakes people make
 
@@ -169,11 +144,11 @@ event creation is a change. ask to review before creation.
 
 ## read next
 
-- [**change a calendar detail without replacing the event** correct the detail that actually changed.](https://dusk.bot/integrations/google-calendar/patch-event)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**make a separate google calendar for one project** give the project its own calendar.](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
-- [**see events from your google calendars together** one window, several calendars.](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

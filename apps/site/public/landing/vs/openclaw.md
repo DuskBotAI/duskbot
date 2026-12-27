@@ -6,11 +6,11 @@ url: https://dusk.bot/vs/openclaw
 
 # openclaw vs dusk bot: running it day to day
 
-**pick the setup you can still manage on a busy monday.** openclaw routes agents through a gateway and chat channels; its desktop installers handle the initial pieces. [1] [2] dusk puts bots, their jobs and per-bot app access in its own app. [6] [7] both support separate agents and scheduled work.
+**pick the setup you can still manage on a busy monday.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/vs/openclaw#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/vs/openclaw#how-made)
 
-decide who handles upkeep, where instructions arrive and how much access the job needs.
+openclaw routes agents through a gateway and chat channels; its desktop installers handle the initial pieces. [1] [2] dusk puts bots, their jobs and per-bot app access in its own app. [6] [7] both support separate agents and scheduled work. decide who handles upkeep, where instructions arrive and how much access the job needs.
 
 ## the short version
 
@@ -24,18 +24,22 @@ decide who handles upkeep, where instructions arrive and how much access the job
 - **you want bot settings in one app.** manage jobs, chats and permissions from the desktop.
 - **you want hosting handled later.** dusk cloud gives you that option without maintaining your own server.
 
+see also: [manus vs dusk bot](https://dusk.bot/vs/manus)
+
 ## from first install to the next morning
 
 **choose where instructions arrive and who owns the upkeep.** as of 12 november 2026, both support separate agents. their day-to-day setup and controls differ.
 
-|  | OpenClaw | dusk bot |
+|  | dusk bot | OpenClaw |
 | --- | --- | --- |
-| first install | terminal paths need node.js 24/26; desktop apps install the required pieces | desktop app for macos, windows and ubuntu 24.04 beta [2] [5] |
-| dividing the work | isolated workspaces, auth and sessions; bindings route messages | each bot has a job, its own chats and memory, and an ai choice [1] [6] |
-| where you give instructions | chat channels including whatsapp, telegram, slack and signal | desktop chat, iphone app from the app store, or paired browser on android [3] [8] |
-| recurring jobs | automations supports recurring jobs, webhooks and chat-channel delivery | chat creates a routine card; automations lists schedule and run history [4] [9] |
-| safety information to inspect | published github advisories describe disclosed issues; check them before setup | command and file approval levels; app reads and writes limited per bot; sends have their own setting [10] [7] [11] |
-| machine and ai bills | free mit software; you pay the model provider and any server costs | free personal desktop use; hosted plans from $20 monthly; ai usage billed by your provider [3] [12] [13] |
+| first install [2] [5] | desktop app for macos, windows and ubuntu 24.04 beta | terminal paths need node.js 24/26; desktop apps install the required pieces |
+| dividing the work [1] [6] | each bot has a job, its own chats and memory, and an ai choice | isolated workspaces, auth and sessions; bindings route messages |
+| where you give instructions [3] [8] | desktop chat, iphone app from the app store, or paired browser on android | chat channels including whatsapp, telegram, slack and signal |
+| recurring jobs [4] [9] | chat creates a routine card; automations lists schedule and run history | automations supports recurring jobs, webhooks and chat-channel delivery |
+| safety information to inspect [10] [7] [11] | command and file approval levels; app reads and writes limited per bot; sends have their own setting | published github advisories describe disclosed issues; check them before setup |
+| machine and ai bills [3] [12] [13] | free personal desktop use; hosted plans from $20 monthly; ai usage billed by your provider | free mit software; you pay the model provider and any server costs |
+
+see also: [lindy vs dusk bot](https://dusk.bot/vs/lindy)
 
 ## the installer is only the first evening
 
@@ -72,15 +76,6 @@ dusk shows a card with the schedule and next runs. edit, pause and undo live the
 **we compare setup and controls, not a security score.** we make dusk bot. we read openclaw’s docs and github advisories on 12 november 2026 alongside dusk’s controls.
 
 we did not run identical jobs, test reliability or try to break either product. published flaws need context: affected versions, fixes and what your installation exposes.
-
-pick the system you can supervise on a busy day, when you have no patience for setup.
-
-## try it in 2 minutes
-
-1. choose one folder with harmless trial files
-2. ask for its unresolved questions with no edits
-3. compare the answer with those files
-4. choose hosting only if the job needs to run while you are away
 
 ## before making either setup part of your day
 
@@ -132,11 +127,11 @@ limit app access separately and put ask-before-changing in the job.
 
 ## read next
 
-- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
-- [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
+- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

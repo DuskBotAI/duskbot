@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/linear-sprint-recap
 
 **take unfinished issues into sprint review while the team can still decide what happens to them.** this linear recap reads one team’s cycle on its closing day.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/linear-sprint-recap#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/linear-sprint-recap#how-made)
 
 it groups the issues by their current state and brings open work into dusk chat by name. the team decides what to carry forward.
 
@@ -31,6 +31,8 @@ weekdays at 2pm in the team’s time zone, with a recap only on a cycle’s clos
 **needs**
 
 linear read only for the team’s cycles, team issues and individual issue details. use your linear team id, name and time zone.
+
+see also: [search issues in linear](https://dusk.bot/integrations/linear/search-linear-issues)
 
 ## what comes back
 
@@ -62,6 +64,8 @@ carry mob-88 forward, or finish the review this afternoon?
 
 if you need the exact scope the team committed to on day one, this snapshot is the wrong pick. an issue moved out of the cycle before the run won’t appear.
 
+see also: [trello overdue cards](https://dusk.bot/routines/trello-overdue-cards)
+
 ## questions
 
 ### does a completed issue mean the change shipped?
@@ -82,9 +86,9 @@ if you need the exact scope the team committed to on day one, this snapshot is t
 
 - [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
 - [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**pull overdue trello cards into the morning standup** give an overdue card a place in standup.](https://dusk.bot/routines/trello-overdue-cards)
-- [**find a linear issue from the words you remember** the ticket behind a half-remembered phrase.](https://dusk.bot/integrations/linear/search-linear-issues)
 - [**change a linear issue without replacing the wrong details** one field corrected, with the rest left alone.](https://dusk.bot/integrations/linear/update-issue)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

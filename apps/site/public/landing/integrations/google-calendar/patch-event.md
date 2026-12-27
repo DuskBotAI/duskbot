@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/patch-event
 
 **send visitors to the right entrance without rebuilding the meeting.** the bot can fix a google calendar location, title or time while leaving other details alone.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/patch-event#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/patch-event#how-made)
 
 name the calendar and event date. guest lists and repeat rules replace their whole existing lists, so keep those outside a simple room correction. ask for a preview and a pause before the edit.
 
@@ -23,6 +23,8 @@ name the calendar and event date. guest lists and repeat rules replace their who
 say what should stay, and whether guests should hear about the edit.
 
 no event id yet? [find event](https://dusk.bot/integrations/google-calendar/find-event) gets it. for one date of a series, [get event instances](https://dusk.bot/integrations/google-calendar/get-event-instances) picks out that occurrence.
+
+see also: [update a message in slack](https://dusk.bot/integrations/slack/update-a-slack-message), [update issue in linear](https://dusk.bot/integrations/linear/update-issue)
 
 ## when you would use it
 
@@ -65,19 +67,6 @@ only the location would change.
 2. **name the meeting precisely.** include calendar, title and date. the bot finds the event.
 3. **require a preview.** ask for old and new values, then a wait for your agreement.
 4. **open the changed event.** confirm its location after the first edit and narrow unclear matching rules.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `event_id` | yes | The unique technical identifier of the event to update. |
-| `calendar_id` | yes | Identifier of the calendar. |
-| `source` | no | Input model for event source. |
-| `status` | no | Status of the event. |
-| `summary` | no | New title for the event. |
-| `color_id` | no | Color ID for the event (1-11). |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_PATCH_EVENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -122,22 +111,6 @@ the bot previews a location-only change for wednesday at 14:00. rosa’s guest l
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. name the calendar and event date
-2. ask for its current location
-3. propose a new location with guest emails off
-4. review before allowing the edit
-
-a room correction should not quietly become a guest-list edit.
-
-## quick checklist
-
-- correct calendar and occurrence
-- only intended details will change
-- guest update choice says yes or no
-- new time includes its time zone
-
 ## mistakes people make
 
 **adding one guest as a list of one**
@@ -171,11 +144,11 @@ give the exact date and time zone before anything changes.
 
 ## read next
 
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**make a separate google calendar for one project** give the project its own calendar.](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
-- [**put a new event in google calendar by asking** a new appointment, with the details checked.](https://dusk.bot/integrations/google-calendar/create-event)
-- [**see events from your google calendars together** one window, several calendars.](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

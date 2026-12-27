@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive/create-a-folder
 
 **put the new project where you'll actually find it.** your bot can create a google drive folder inside an existing parent.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive/create-a-folder#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive/create-a-folder#how-made)
 
 paste the parent link when names repeat; a name alone picks the first match. missing parents need separate creation. ask for a name and location preview before this write, then get the new folder link back.
 
@@ -59,6 +59,8 @@ proposed child: matilde garden commission
 folder preview ready for review.
 ```
 
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+
 ## what can go wrong
 
 - **repeated names choose the first match.** use a parent link when the location matters.
@@ -71,15 +73,6 @@ dusk bot counts **Create a folder** as a change: it alters something in Google D
 
 the permissions Google Drive asks for to run it: `drive`, `drive.file`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `name` | yes | Name for the new folder. |
-| `parent_id` | no | ID or exact name of an EXISTING parent folder. |
-
-from composio's catalog for Google Drive (action `GOOGLEDRIVE_CREATE_FOLDER`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Drive
 
 - [move a file](https://dusk.bot/integrations/google-drive/move-file)
@@ -90,15 +83,6 @@ from composio's catalog for Google Drive (action `GOOGLEDRIVE_CREATE_FOLDER`, re
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
 
-send the parent link with the folder name. two small details prevent a long hunt later.
-
-## try it in 2 minutes
-
-1. paste the parent folder link
-2. name the child folder you need
-3. ask for its location before creation
-4. open the new folder and look at its parent
-
 ## mistakes people make
 
 **trusting the name "projects"**
@@ -108,6 +92,8 @@ many folders share that name. a link tells the bot which parent you mean.
 **asking for a deep path in one jump**
 
 create the top parent first, then its child. missing parents stop the job.
+
+send the parent link with the folder name. two small details prevent a long hunt later.
 
 ## questions
 
@@ -128,11 +114,11 @@ create the top parent first, then its child. missing parents stop the job.
 
 ## read next
 
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**move the exact drive file into its agreed folder** the right file, moved to the agreed folder.](https://dusk.bot/integrations/google-drive/move-file)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**give a named person google drive access with ai** the named recipient, with the intended role.](https://dusk.bot/integrations/google-drive/create-permission)
-- [**get a portable copy of a google workspace file** a portable copy, with its format chosen.](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+- [**make a separate google calendar for one project** give the project its own calendar.](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

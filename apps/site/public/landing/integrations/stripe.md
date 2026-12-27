@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/stripe
 
 **find the overdue invoice before the billing question becomes an awkward call.** dusk brings stripe invoices, subscriptions and refund records into chat.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/stripe#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/stripe#how-made)
 
 ask for amounts, currencies and dates with read-only access. you get the evidence without giving the bot a way to move money. add refund access later only with a sending rule and a review of each amount.
 
@@ -29,7 +29,7 @@ ask for amounts, currencies and dates with read-only access. you get the evidenc
 
 composio, the connection service behind dusk bot's apps, lists **435 Stripe actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 206 as reads, 64 as sends and 165 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add lines to invoice, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create refund, and waits for your **Allow** unless you set a daily amount.
 
 ## more things a bot can do in Stripe
 
@@ -74,6 +74,8 @@ on the first weekday of each month at 10, read the customer list in your memory 
 
 first weekday of the month at 10:00 · a customer billing brief with dates and unanswered questions
 
+see also: [stripe failed payments](https://dusk.bot/routines/stripe-failed-payments-check)
+
 ## what it asks you first
 
 **keep the refund decision beside the customer, charge, currency and amount.** refunds, charges, transfers and invoice payments count as sends. with **ask every time**, they wait for **allow**.
@@ -110,15 +112,6 @@ the [invoice follow-up routine](https://dusk.bot/use-cases/invoice-follow-up) co
 
 for a [founder brief](https://dusk.bot/for/founders), ask which billing questions need your decision. don't turn incomplete records into a revenue forecast.
 
-## try it in 2 minutes
-
-1. connect stripe with read-only access
-2. ask for one overdue invoice and its currency
-3. read its customer, amount and due date beside the invoice
-4. keep the first report here without customer contact
-
-your billing reader does not need permission to refund. leave that action out until you have a separate reason for it.
-
 ## quick checklist
 
 - the billing bot has only read access
@@ -139,6 +132,8 @@ group currencies separately. keep each amount tied to its source record.
 **turning an overdue list into automatic reminders**
 
 review context first. reporting and contacting customers are different jobs.
+
+see also: [shopify](https://dusk.bot/integrations/shopify)
 
 ## questions
 
@@ -163,11 +158,11 @@ review context first. reporting and contacting customers are different jobs.
 
 ## read next
 
-- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
-- [**open the stripe invoice behind a billing question** the individual bill behind the question.](https://dusk.bot/integrations/stripe/retrieve-invoice)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

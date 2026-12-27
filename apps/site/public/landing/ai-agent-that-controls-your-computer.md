@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-agent-that-controls-your-computer
 
 **hand over the clicking and keep the mouse within reach.** a dusk bot can work through its own browser and desktop on cloud or your server.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
 
 open screen to watch, take control for a step that needs you, then hand it back. on a mac, you can choose your own screen too. try a public-page lookup first.
 
@@ -18,10 +18,16 @@ open screen to watch, take control for a step that needs you, then hand it back.
 
 | level | what it permits |
 | --- | --- |
-| **Ask for approval** | asks before risky steps [1] |
-| **Auto-accept edits** | changes files; asks for other steps [1] |
-| **Approve for me** | the ai reviews routine actions; you decide the rest [1] |
-| **Full access** | allows everything; questions and missing sign-ins still need you [1] |
+| **Ask for approval** [1] | asks before risky steps |
+| **Auto-accept edits** [1] | changes files; asks for other steps |
+| **Approve for me** [1] | the ai reviews routine actions; you decide the rest |
+| **Full access** [1] | allows everything; questions and missing sign-ins still need you |
+
+see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet)
+
+![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
+
+settings, computer: bots can live on this computer, a dusk cloud or a server of your own.
 
 ## give it a task you can recognise
 
@@ -42,6 +48,8 @@ for a separate desktop:
 
 bots, files and memory live there too. work after the lid closes needs an awake host. compare the [places bots can live](https://dusk.bot/agents-when-laptop-closed).
 
+see also: [browser agent](https://dusk.bot/glossary/browser-agent)
+
 ## watch the first run
 
 **watch the first answer come together.** choose new bot and give it one job. sign in to the ai you already use. dusk has no model of its own; your provider's terms and bill still apply.
@@ -49,6 +57,8 @@ bots, files and memory live there too. work after the lid closes needs an awake 
 start on ask for approval. send the public-page request and open screen. replies stream in; a line shows each tool in use. [1] [3]
 
 wrong page? send a correction. cmd. or ctrl. stops the bot. read the answer beside the page before giving it more work.
+
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ## take control for sign-ins
 
@@ -63,6 +73,8 @@ even full access needs you for missing sign-ins. try the first task on a public 
 labels, meeting changes and page edits skip sending approval. for supervised edits, write "ask me before you change anything".
 
 read the [safety checks](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) when the next job needs wider access.
+
+see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
 
 ## graduate to a file you can replace
 
@@ -79,8 +91,6 @@ schedule a job only once its input and finish are clear. local routines stop dur
 3. open screen and watch it find the contact instructions
 4. compare the answer with the page yourself
 
-the useful part is the answer. watch it work, then read what it found.
-
 ## mistakes people make
 
 **starting with your whole computer**
@@ -94,14 +104,6 @@ take control and finish the sign-in yourself.
 **assuming sending approval covers every app change**
 
 use read only for reviews, or put an ask-first instruction in the job.
-
-## quick checklist
-
-- the bot has the intended desktop
-- i can open screen and take control
-- the task has a clear stopping point
-- app access fits the task
-- connected apps allow only what this job needs
 
 ## questions
 
@@ -132,11 +134,11 @@ use read only for reviews, or put an ask-first instruction in the job.
 
 ## read next
 
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

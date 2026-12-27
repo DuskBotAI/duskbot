@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/linkedin
 
 # a linkedin assistant for posts worth reading
 
-**turn a useful customer question into your next linkedin post.** a dusk bot can draft in chat, publish posts and read named posts, company details and selected statistics.
+**turn a useful customer question into your next linkedin post.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/linkedin#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/linkedin#how-made)
 
-as of 12 november 2026, the toolkit has 29 actions. it has no inbox messaging, connection requests or general people search. give it the source posts and choose the ai you already sign in to.
+a dusk bot can draft in chat, publish posts and read named posts, company details and selected statistics. as of 12 november 2026, the toolkit has 29 actions. it has no inbox messaging, connection requests or general people search. give it the source posts and choose the ai you already sign in to.
 
 ## what a bot can do in LinkedIn
 
@@ -29,7 +29,7 @@ as of 12 november 2026, the toolkit has 29 actions. it has no inbox messaging, c
 
 composio, the connection service behind dusk bot's apps, lists **29 LinkedIn actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 15 as reads, 7 as sends and 7 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create article or url share, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a linkedin post, and waits for your **Allow** unless you set a daily amount.
 
 ## connect LinkedIn
 
@@ -90,20 +90,20 @@ read only blocks uploads, publication and deletion. if you enable changes, allow
 
 for [social posting](https://dusk.bot/use-cases/social-media-posting), decide who reviews before enabling publication. for [lead research](https://dusk.bot/use-cases/lead-research), use a separate workflow. this connection can't find people, email addresses or phone numbers.
 
+see also: [x (twitter)](https://dusk.bot/integrations/twitter)
+
 ## keep the statistics brief small
 
 **put the measure and reporting period where the team can see them.** choose measures your team already uses. a reaction increase says people reacted; sales need their own evidence.
 
 have the report name unavailable statistics so the team knows which questions remain open.
 
-## try it in 2 minutes
+## before any public post
 
-1. connect linkedin as read only
-2. ask the bot to confirm the account
-3. give it one post to review
-4. ask for a follow-up draft in dusk chat only
-
-one post worth answering beats a calendar full of copy with nothing to say.
+- the connected account is right
+- every company claim has a source
+- the wording has a human reviewer
+- sending is set to ask every time
 
 ## mistakes people make
 
@@ -114,13 +114,6 @@ the toolkit has no inbox messaging or connection requests.
 **calling a reaction increase a sales result**
 
 report the measure and period. keep causal guesses out.
-
-## before any public post
-
-- the connected account is right
-- every company claim has a source
-- the wording has a human reviewer
-- sending is set to ask every time
 
 ## questions
 
@@ -145,11 +138,11 @@ report the measure and period. keep causal guesses out.
 
 ## read next
 
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
-- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
+- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

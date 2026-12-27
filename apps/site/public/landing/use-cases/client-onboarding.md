@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/client-onboarding
 
 **catch the extra deliverable before it lands on the kickoff agenda as a promise.** a bot can compare a client's intake answers with the agreed scope in google docs.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/client-onboarding#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/use-cases/client-onboarding#how-made)
 
 have it prepare a brief that distinguishes what the client bought, what they want and what someone still needs to decide.
 
@@ -42,6 +42,8 @@ ready | menu copy received in intake.
 blocked | no print dimensions. ask who has the printer's final spec.
 ```
 
+see also: [monday.com](https://dusk.bot/integrations/monday), [typeform](https://dusk.bot/integrations/typeform), [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep), [calendly](https://dusk.bot/integrations/calendly)
+
 ## start with what the client already told you
 
 **avoid making the client answer the same question twice.** read the intake alongside the agreement. accept a clear answer and record where it came from. when the form asks for a launch date, keep the client's hoped-for date separate from the delivery date you agreed.
@@ -54,39 +56,21 @@ blocked | no print dimensions. ask who has the printer's final spec.
 2. read the agreed scope doc by id in google docs. [2] confirm its project name before comparing.
 3. group the findings by what can start, what is missing and what needs a commercial decision. put the exact question beside each gap.
 
+see also: [new typeform responses](https://dusk.bot/routines/typeform-new-responses-summary)
+
 ## let the account owner set expectations
 
 **ask the question before promising to do the work.** a wish in an intake form doesn't change the agreement. the account owner settles scope, dates and who can approve a proof. bring the brief to kickoff and write down those decisions there.
 
 if you need signed acceptance or a client portal, use your existing contract or onboarding system for that part.
 
+see also: [form filling](https://dusk.bot/use-cases/form-filling)
+
 ## the guard rails
 
 - keep the apps read only. changes to the agreement belong with the account owner.
 - use a separate brief for each engagement. leave access credentials out of both the form and the brief.
 - a connected-app send asks first by default, including a client invitation. [5]
-
-## try it in 2 minutes
-
-1. pick one completed intake and its scope doc
-2. ask for one confirmed deliverable and one question
-3. open both sources beside the brief and trace the answer
-
-## what it could save you
-
-around 9 minutes per kickoff if these times match yours
-
-```
-16 minutes comparing intake and scope by hand
-- 7 minutes pairing sources and correcting the brief
-= 9 minutes per kickoff
-```
-
-a rough estimate. it assumes:
-
-- time briefs of similar size and complexity
-- include opening the agreed version and resolving a bad source match
-- exclude the kickoff call itself from both timings
 
 ## what it looks like
 
@@ -136,11 +120,11 @@ tie the missing asset to the work that depends on it. the team might be able to 
 
 ## read next
 
-- [**read yesterday’s typeform answers in one short summary** count the blanks beside the answers.](https://dusk.bot/routines/typeform-new-responses-summary)
-- [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**turn typeform answers into a useful intake brief** a skipped question can be the right answer.](https://dusk.bot/integrations/typeform)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
+- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

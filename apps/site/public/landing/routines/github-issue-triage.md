@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/github-issue-triage
 
 **open a new bug report with the context already beside it.** a github triage bot can read the issue, search the same repository and bring you possible related reports.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/routines/github-issue-triage#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/github-issue-triage#how-made)
 
 you get label suggestions, missing reproduction details and a reply draft in chat. github events arrive at once. keep it read only; a maintainer decides what to change.
 
@@ -36,6 +36,8 @@ when an issue opens in the chosen repository; github events arrive at once while
 **needs**
 
 github read only for that repository's issues, comments and search
+
+see also: [sentry error digest](https://dusk.bot/routines/sentry-error-digest), [search issues and pull requests in github](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 ## what comes back
 
@@ -95,15 +97,6 @@ next step: get the reproduction details from espen.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect github read only for the chosen repository
-2. ask for a triage proposal on one existing report
-3. open one related report and compare its behaviour
-4. then set the new-issue routine
-
-a possible relation is useful. a premature duplicate label is work.
-
 ## mistakes people make
 
 **closing reports because the titles sound alike**
@@ -140,11 +133,11 @@ read only is enough for this routine.
 
 ## read next
 
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
+- [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
+- [**read one github pull request before the next decision** start with the exact pull request.](https://dusk.bot/integrations/github/get-a-pull-request)
+- [**get a github issue list with the filters you mean** the queue, narrowed to your question.](https://dusk.bot/integrations/github/list-repository-issues)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

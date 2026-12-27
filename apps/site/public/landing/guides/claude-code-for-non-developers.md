@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-code-for-non-developers
 
 **that folder of notes can become a useful outline without you learning to code.** give claude code a few files you understand and a clear job.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-non-developers#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-non-developers#how-made)
 
 dusk runs the official command-line app while you text a bot. prefer anthropic's own route without a terminal? cowork is another option, now becoming part of claude. [1] [2] [3]
 
@@ -24,6 +24,8 @@ a useful first request names:
 - where to leave unanswered questions
 
 "organise my computer" is a lot to hand over on day one. the [agent introduction](https://dusk.bot/guides/what-is-an-ai-agent) explains the trade-off.
+
+see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email)
 
 ## make one bot for the job
 
@@ -63,21 +65,14 @@ read the [pricing guide](https://dusk.bot/guides/claude-cowork-pricing) for that
 
 use the same small packet to see which way of working fits you.
 
+see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
+
 ## try it in 2 minutes
 
 1. attach two short notes you already understand
 2. ask: "summarise the decisions, with a source beside each; change no files"
 3. trace each decision back to the notes
 4. give one precise correction
-
-if you cannot tell whether the answer is right, shrink the job.
-
-## quick checklist
-
-- i can name the files the bot should read
-- i know what a correct answer would include
-- the request says what must stay untouched
-- missing evidence stays a question
 
 ## mistakes people make
 
@@ -120,11 +115,11 @@ keep task facts tied to their source; reserve memory rules for habits.
 
 ## read next
 
-- [**what is an ai agent, in plain english?** a goal, some tools, and your limits.](https://dusk.bot/guides/what-is-an-ai-agent)
-- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
 - [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
+- [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

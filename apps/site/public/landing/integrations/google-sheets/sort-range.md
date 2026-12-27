@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/sort-range
 
 **put dispatch in due-date order, with every customer still beside their own job.** the bot can sort a google sheets range by several columns.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/sort-range#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/sort-range#how-made)
 
 later rules break ties, such as customer name after due date. include the full width of each record, with headers and totals outside. ask it to show the range and wait before reordering.
 
@@ -21,6 +21,8 @@ keep headers and totals outside the range. name the last row or ask the bot to f
 put rules in order: due date first, customer second. the second rule only breaks ties in the first.
 
 rows still arriving? sort after [append values](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet) adds them. want a temporary view, not a new order? use [set basic filter](https://dusk.bot/integrations/google-sheets/set-basic-filter).
+
+see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort), [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows)
 
 ## when you would use it
 
@@ -60,19 +62,6 @@ header and totals excluded. waiting before reordering.
 2. **describe the table.** include its link, tab, full record width and where records end.
 3. **choose rule priority.** name directions and tie-breakers. require a range preview and your agreement.
 4. **follow a familiar customer.** their date and quantity should travel with them. pause the routine if the layout changes.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `range` | yes | The range to sort. |
-| `sortSpecs` | yes | The sort order per column. |
-| `spreadsheet_id` | yes | The ID of the spreadsheet. |
-| `responseRanges` | no | Limits the ranges included in the response spreadsheet. |
-| `responseIncludeGridData` | no | True if grid data should be returned. |
-| `includeSpreadsheetInResponse` | no | Determines if the updated spreadsheet resource appears in the response. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_SORT_RANGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -117,22 +106,6 @@ the proposed range covers dispatch a2:f24, with the header and totals outside. e
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. paste the sheet link
-2. ask for the full record range without headers or totals
-3. name the first sort rule and tie-breaker
-4. review that plan before sorting
-
-look at one familiar record after the sort. its date should still belong to it.
-
-## quick checklist
-
-- full record width included
-- header and totals excluded
-- sort directions and priority clear
-- review required before reordering
-
 ## mistakes people make
 
 **sorting only the date column**
@@ -162,11 +135,11 @@ preview the first and last rows before allowing the change.
 
 ## read next
 
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [**show the google sheets rows that match your question** the rows your next meeting needs.](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

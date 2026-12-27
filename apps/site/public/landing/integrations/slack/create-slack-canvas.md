@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/create-slack-canvas
 
 **give the next shift a handover they can find.** a bot turns your notes into a new slack canvas, with an optional title and channel tab.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/create-slack-canvas#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/create-slack-canvas#how-made)
 
 leave out the notes to start blank. naming a channel adds a tab with write permissions. include content and placement in your review; creation doesn't wait for sending approval.
 
@@ -17,6 +17,8 @@ leave out the notes to start blank. naming a channel adds a tab with write permi
 **put the handover beside the conversation.** naming a channel adds the new canvas as a tab there, with write permissions. leave the channel out to create it without that placement. ask for the canvas reference here; don't rely on a channel announcement.
 
 title and content are optional: slack names an untitled canvas, and no content gives you a blank document. each run creates a fresh canvas rather than updating last week's.
+
+see also: [hubspot](https://dusk.bot/integrations/hubspot)
 
 ## a routine to copy
 
@@ -68,22 +70,14 @@ the permissions Slack asks for to run it: `canvases:write`.
 3. **ask for the proposal.** review the notes and destination before creating anything.
 4. **open the first canvas.** find its tab and read the notes. pause the routine when the shift changes.
 
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
+
 ## limits worth knowing
 
 - **review before creation.** canvas writes follow your ask-first instruction, rather than sending approval.
 - **a named channel gets a writable tab.** include that placement in your review.
 - **missing notes mean an empty canvas.** missing title means slack chooses the name.
 - **each creation makes a fresh canvas.** it does not update an older handover.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `title` | no | The title of the canvas to create. |
-| `channel_id` | no | Optional channel ID (e.g., 'C1234567890'). |
-| `document_content` | no | Optional canvas content in Slack's document format. |
-
-from composio's catalog for Slack (action `SLACK_CREATE_CANVAS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Slack
 
@@ -97,15 +91,6 @@ from composio's catalog for Slack (action `SLACK_CREATE_CANVAS`, read 12 novembe
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
-
-a handover earns its place by telling the next shift what changed.
-
-## try it in 2 minutes
-
-1. pick one short handover note
-2. ask for a canvas proposal, without creating it
-3. choose whether it belongs in a channel
-4. confirm the channel placement before allowing creation
 
 ## before the handover appears
 
@@ -143,11 +128,11 @@ use new dated shift notes and skip handovers already saved.
 
 ## read next
 
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**catch up on unread slack posts without posting a reply** a private catch-up from unread posts.](https://dusk.bot/integrations/slack/list-unread-channel-messages)
-- [**send a slack message or thread reply with ai** the right words in the right channel.](https://dusk.bot/integrations/slack/send-message)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

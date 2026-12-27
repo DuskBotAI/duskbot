@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/todoist-evening-plan
 
 **leave yourself a first move for tomorrow morning.** at the end of the day, a bot reads unfinished work in one todoist project.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/todoist-evening-plan#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/todoist-evening-plan#how-made)
 
 it picks a starting task, keeps tomorrow’s timed commitments in view and sets older work aside for a decision. the plan lands in chat with your original dates intact.
 
@@ -31,6 +31,8 @@ at 6 pm each evening, looking one calendar day ahead
 **needs**
 
 read-only todoist access to incomplete tasks in your chosen project [3]. replace "work" with your project name.
+
+see also: [todoist](https://dusk.bot/integrations/todoist), [friday wins summary](https://dusk.bot/routines/friday-wins-summary), [google tasks](https://dusk.bot/integrations/google-tasks)
 
 ## what comes back
 
@@ -78,11 +80,10 @@ if your todoist list already opens with exactly what you need to do next, skip t
 
 ## read next
 
-- [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
-- [**remember what you finished before friday slips away** keep the evidence underneath each win.](https://dusk.bot/routines/friday-wins-summary)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
 - [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
+- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

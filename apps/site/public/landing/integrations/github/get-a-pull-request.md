@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github/get-a-pull-request
 
 **walk into standup knowing what the pr does.** paste the github link and a bot reads the pull request into plain words.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/github/get-a-pull-request#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/get-a-pull-request#how-made)
 
 the link gives it the repository owner, name and request number. you get the returned details without changing the pr. fetch changed files, reviews and test results separately when you're deciding whether to merge.
 
@@ -52,22 +52,14 @@ this summary covers the pull request record.
 files, reviews and test runs need separate reads.
 ```
 
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [github issue triage](https://dusk.bot/routines/github-issue-triage)
+
 ## set it up
 
 1. connect github as **read only**. include the repository you need.
 2. paste the pull request link. ask the bot to confirm which pull request it found.
 3. ask your question. request files or reviews separately if the decision needs them.
 4. if you're following it daily, set the routine. pause it when the pull request closes.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `repo` | yes | The name of the repository, without the .git extension. |
-| `owner` | yes | The username of the account that owns the repository. |
-| `pull_number` | yes | The number that identifies the specific pull request. |
-
-from composio's catalog for GitHub (action `GITHUB_GET_A_PULL_REQUEST`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -92,15 +84,6 @@ the permissions GitHub asks for to run it: `repo`.
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
 
-a pr title tells you the plan. the files tell you what actually changed.
-
-## try it in 2 minutes
-
-1. connect github with read only access
-2. copy one pull request link
-3. ask for the pull request in three lines
-4. ask which files, reviews and test results you still need
-
 ## what it looks like
 
 before
@@ -120,13 +103,6 @@ files and reviews: a separate read.
 ```
 
 an illustration with made-up names and numbers.
-
-## before making the call
-
-- the link points to the right repository
-- the summary names the pull request
-- you have the changed files when the decision needs them
-- reviews and tests need their own evidence
 
 ## mistakes people make
 
@@ -157,11 +133,11 @@ look at files, reviews and test results before deciding.
 
 ## read next
 
-- [**get a github issue list with the filters you mean** the queue, narrowed to your question.](https://dusk.bot/integrations/github/list-repository-issues)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

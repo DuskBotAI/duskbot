@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/search-messages
 
 **find the promise before you walk into the supplier call.** give the bot a phrase, person, slack channel or date.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/slack/search-messages#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/search-messages#how-made)
 
 it searches by relevance or time and gathers more results when needed. use the match to open the thread: a later reply may have changed the deal. searching leaves slack alone.
 
@@ -52,6 +52,8 @@ freight surcharge discussion
 replies returned: still discussing it; no agreement found.
 ```
 
+see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
+
 ## set it up
 
 1. connect slack and give the search bot read only.
@@ -59,18 +61,7 @@ replies returned: still discussing it; no agreement found.
 3. choose relevance or date order. ask for more results if the first batch leaves gaps.
 4. schedule the recurring search and read its next runs on the routine card.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `query` | yes | Search query supporting various modifiers for precise filtering: **Location Modifiers:** - `in:#channel-name` - Messages in specific channel - `in:@username` - Direct messages with user **User Modifiers:** - `from:@username` - Messages from specific user |
-| `page` | no | Page number for manual pagination control. |
-| `sort` | no | Sort results by `score` (relevance) or `timestamp` (chronological). |
-| `count` | no | Without auto_paginate: Number of messages per page (max 100). |
-| `cursor` | no | Cursor for cursor-mark pagination. |
-| `team_id` | no | ID of the Slack workspace (team) to operate on, e.g. |
-
-from composio's catalog for Slack (action `SLACK_SEARCH_MESSAGES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## how dusk bot handles it
 
@@ -118,14 +109,6 @@ the returned conversation contains no agreed surcharge.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect slack with read only access
-2. ask for one phrase in a named channel during the last week
-3. open the matching thread before treating the message as an answer
-
-the reply that changes everything is often one message below the search hit.
-
 ## mistakes people make
 
 **quoting the proposal as the final price**
@@ -159,11 +142,11 @@ say "oldest first" and compare the dates.
 
 ## read next
 
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**put a new row in the slack list you chose** one request, placed in its list.](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

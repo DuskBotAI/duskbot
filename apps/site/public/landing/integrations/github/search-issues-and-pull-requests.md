@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github/search-issues-and-pull-requests
 
 **someone may have solved that bug before you lost the morning to it.** a bot searches github issues and pull requests by repository, author, label or status.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/github/search-issues-and-pull-requests#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/search-issues-and-pull-requests#how-made)
 
 it brings back matches and the search words it used. start in the repository where the error happens, then read the closest report for symptoms and affected versions.
 
@@ -51,6 +51,8 @@ pull request #52: retry change; needs a closer read.
 no repository changes.
 ```
 
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
+
 ## good jobs for it
 
 - **avoid a duplicate report.** look for closed issues about the same error first.
@@ -74,18 +76,6 @@ dusk bot counts **Search issues and pull requests** as a read: it looks and chan
 - **finish the search before ruling out an earlier report.** accessible repositories can still hit github search limits. ask the bot to show any gaps.
 - **find out whether the fix reached your version.** open the closed issue and read the affected versions.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `q` | yes | Search query string for issues and pull requests. |
-| `page` | no | Page number to retrieve (min 1). |
-| `sort` | no | Sort options for issue search results. |
-| `order` | no | Order options for search results. |
-| `per_page` | no | Number of results per page (min 1, max 100). |
-
-from composio's catalog for GitHub (action `GITHUB_SEARCH_ISSUES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in GitHub
 
 - [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
@@ -97,14 +87,12 @@ from composio's catalog for GitHub (action `GITHUB_SEARCH_ISSUES`, read 12 novem
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
 
-## try it in 2 minutes
+## before calling it a duplicate
 
-1. connect github with read only
-2. name one repository and an error phrase
-3. ask for issues and pull requests separately
-4. open the closest report and compare the symptoms
-
-ask for the search words with the results. it is the quickest way to spot the wrong scope.
+- same symptoms, not just the same title
+- same component and relevant version
+- the bot read the report, not just the search result
+- any access or search gaps appear in the answer
 
 ## mistakes people make
 
@@ -115,13 +103,6 @@ start where the error happens. widen the search if that finds nothing.
 **calling a similar title a duplicate**
 
 read the symptoms and affected version before joining the reports.
-
-## before calling it a duplicate
-
-- same symptoms, not just the same title
-- same component and relevant version
-- the bot read the report, not just the search result
-- any access or search gaps appear in the answer
 
 ## questions
 
@@ -142,11 +123,11 @@ read the symptoms and affected version before joining the reports.
 
 ## read next
 
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

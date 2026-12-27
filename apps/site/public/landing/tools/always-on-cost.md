@@ -8,7 +8,7 @@ url: https://dusk.bot/tools/always-on-cost
 
 the server is rarely the expensive part. your time is.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/tools/always-on-cost#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/tools/always-on-cost#how-made)
 
 a spare computer costs a few dollars of power a month, a small server costs whatever your host charges, and both cost you every evening spent on updates and restarts. dusk cloud is a flat $20 or $50 a month and we do the upkeep. put your own numbers in below and see which one wins for you.
 
@@ -40,6 +40,8 @@ left out on purpose:
 - your internet bill
 - your ai plan, which every option uses and your ai provider bills
 
+see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7), [openclaw hosting](https://dusk.bot/alternatives/openclaw-hosting)
+
 ## reading the result
 
 **if you only use bots at your desk, the free row wins.** stay on your laptop. no shame in it.
@@ -49,15 +51,6 @@ left out on purpose:
 **then compare with your time switched on.** a $5 server that eats an evening a month isn't a $5 server. most people who run their own box underprice their evenings.
 
 want the full picture of each option, not just the money? read [where ai agents run when your laptop is closed](https://dusk.bot/agents-when-laptop-closed).
-
-a bot that runs around the clock uses your ai plan around the clock. for heavy use, a bigger plan or an api key is the cheaper route.
-
-## try it in 2 minutes
-
-1. type your electricity price from your last bill
-2. guess the hours a month you'd spend on upkeep
-3. put a price on one of those hours
-4. look at the row that's cheapest with your time in
 
 ## mistakes people make
 
@@ -72,6 +65,8 @@ that's the maximum. idle draw is much lower: check the spec sheet or a plug-in m
 **forgetting the ai plan**
 
 a bot working all night uses your ai plan all night. that bill doesn't change with where the bot lives.
+
+a bot that runs around the clock uses your ai plan around the clock. for heavy use, a bigger plan or an api key is the cheaper route.
 
 ## questions
 
@@ -91,11 +86,11 @@ no. it runs in your browser and sends nothing.
 
 ## read next
 
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
 - [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
 - [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

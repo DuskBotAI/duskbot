@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/google-tasks
 
 # see which google tasks still need a decision
 
-**decide what to do with the overdue tasks you keep carrying forward.** a google tasks bot in dusk can read across your lists and bring back each task with its notes and original list.
+**decide what to do with the overdue tasks you keep carrying forward.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/google-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/google-tasks#how-made)
 
-ask for a shortlist to work through today. leave every due date in place until you choose what moves.
+a google tasks bot in dusk can read across your lists and bring back each task with its notes and original list. ask for a shortlist to work through today. leave every due date in place until you choose what moves.
 
 ## what a bot can do in Google Tasks
 
@@ -39,6 +39,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 **connect the google account that holds your lists.** let your planning bot read google tasks. ask it to show your list titles, then name the ones that belong in the daily review. keep a client list out of the errands routine if the two share a name.
 
+see also: [todoist evening plan](https://dusk.bot/routines/todoist-evening-plan)
+
 ## routines to copy
 
 **choose the moment you usually reopen the list.** these messages build a plan from the tasks you already wrote. change the list names in the bot’s job to match yours.
@@ -66,6 +68,8 @@ every friday at 4, list tasks i completed on my client lists since monday. inclu
 ```
 
 fridays at 4 pm · a timesheet aid with only the hours you recorded
+
+see also: [asana](https://dusk.bot/integrations/asana)
 
 ## what it asks you first
 
@@ -117,11 +121,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**pick tomorrow’s first todoist task tonight** one first move for tomorrow morning.](https://dusk.bot/routines/todoist-evening-plan)
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/create-to-do-task
 
 **the promise you made on a call deserves better than a sticky note.** tell the bot the next step and the microsoft to do list it belongs in.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/create-to-do-task#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/create-to-do-task#how-made)
 
 it can add notes, source links, categories, dates and reminders. give real deadlines when you have them; leave the date blank when you never agreed one.
 
@@ -68,18 +68,7 @@ ready to create after you approve this task.
 3. **preview one task.** confirm its title, dates and time zone before creation. task writes do not wait on email send approval.
 4. **inspect it in to do.** then set the routine’s closing-time schedule.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `title` | yes | The title of the task. |
-| `todo_task_list_id` | yes | The unique identifier of the task list where the task will be created. |
-| `body` | no | Task body content with content type. |
-| `categories` | no | A list of category labels to organize the task (e.g., tags for filtering or grouping tasks). |
-| `importance` | no | The importance level of the task. |
-| `dueDateTime` | no | Date/time with timezone information for task due dates and reminders. |
-
-from composio's catalog for Outlook (action `OUTLOOK_CREATE_TASK`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [create calendar event in outlook](https://dusk.bot/integrations/outlook/create-calendar-event), [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
 ## how dusk bot handles it
 
@@ -105,15 +94,6 @@ the permissions Outlook asks for to run it: `Tasks.ReadWrite`.
 - [send email](https://dusk.bot/integrations/outlook/send-email)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
-
-write the task as a next action. "ask for delivery slip" beats "supplier".
-
-## try it in 2 minutes
-
-1. connect outlook with task write access
-2. ask it to find your chosen to do list
-3. give one task and its source email link
-4. preview the date and reminder before creation
 
 ## what it looks like
 
@@ -162,11 +142,11 @@ look for the task in the list before creating another.
 
 ## read next
 
-- [**move an outlook email into the right folder** a known message in a known folder.](https://dusk.bot/integrations/outlook/move-message-to-folder)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
-- [**find outlook meeting options that fit your attendees** find a time with the right people free.](https://dusk.bot/integrations/outlook/find-meeting-times)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**ask ai to reply to a specific outlook email** a reply tied to the message you meant.](https://dusk.bot/integrations/outlook/reply-to-email)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

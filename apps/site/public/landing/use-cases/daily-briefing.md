@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/daily-briefing
 
 **walk into the 9:30 knowing what you owe by noon.** a morning brief joins today's calendar with the mail behind it.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/daily-briefing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/daily-briefing#how-made)
 
 give the bot read-only access to work email and calendar. get confirmed requests, suggested prep and missing sources here, with links when available. read the few things that matter before the first meeting starts.
 
@@ -45,6 +45,8 @@ suggested: read your delivery note before the handover.
 could not read: ben’s attachment. its contents still need a look.
 ```
 
+see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
+
 ## join the right context, not every message
 
 **get the email behind the meeting, without the rest of the inbox.** name the work accounts and ask why each thread belongs beside its event. an attendee's name alone can pull in the wrong conversation.
@@ -52,6 +54,8 @@ could not read: ben’s attachment. its contents still need a look.
 gmail can read messages and full threads. google calendar can find events. the brief needs no writes to either app. [4] [5]
 
 leave loose matches out, or show them as questions. the brief earns its place by making the next conversation easier.
+
+see also: [ai chief of staff](https://dusk.bot/ai-chief-of-staff)
 
 ## separate requests from suggestions
 
@@ -76,33 +80,6 @@ open the original event before heading to the meeting. use its time and location
 - **require a source for each deadline.** mark prep suggestions as suggestions.
 - **quote only what you need.** an event title and link can spare sensitive message text.
 
-## try it in 2 minutes
-
-1. connect work gmail and calendar with read only
-2. ask what you need for today’s first meeting
-3. open the source behind each request
-4. send the morning routine once the result fits
-
-the missed attachment might be the thing your first meeting is about. keep that gap visible.
-
-## what it could save you
-
-roughly 40 minutes a week, if these timings match your mornings
-
-```
-12 minutes finding mail and calendar context
-- 4 minutes reading the brief and sources
-= 8 minutes per morning
-x 5 workdays
-= 40 minutes per week
-```
-
-a rough estimate. it assumes:
-
-- you currently spend about 12 minutes finding meeting context each morning
-- reading the brief and opening its sources takes about 4 minutes
-- this is a rough estimate, not a measured result; initial setup is excluded
-
 ## mistakes people make
 
 **turning every attendee email into prep**
@@ -112,6 +89,8 @@ require a clear project or meeting connection.
 **counting suggestions as agreed deadlines**
 
 keep confirmed requests and suggested prep in separate groups.
+
+the missed attachment might be the thing your first meeting is about. keep that gap visible.
 
 ## questions
 
@@ -141,11 +120,11 @@ keep confirmed requests and suggested prep in separate groups.
 
 ## read next
 
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

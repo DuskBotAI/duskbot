@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/linear/search-linear-issues
 
 **stop asking the team who remembers that ticket.** give the bot words from the problem, title or issue reference.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/linear/search-linear-issues#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/linear/search-linear-issues#how-made)
 
 it searches linear and brings back matches, including archived work when you ask. use the separate team-listing action when you need one team’s backlog: putting a team, project or person’s name in this search only adds words.
 
@@ -17,6 +17,8 @@ it searches linear and brings back matches, including archived work when you ask
 **dig up the old investigation before repeating it.** this search reads issue titles, descriptions and references. archived work stays out unless you ask for it.
 
 you get 25 matches by default, with up to 50 in a batch. the bot can fetch more. team, project, owner, status and label filters need a different action; use list issues by team for a team’s issues.
+
+see also: [product managers](https://dusk.bot/for/product-managers)
 
 ## a routine to copy
 
@@ -50,6 +52,8 @@ web-19: reset email delay; archived
 web-84 is the closest match for the blank-page investigation.
 ```
 
+see also: [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap)
+
 ## good jobs for it
 
 - **recover a support lead.** find the ticket about a blank screen after sign-in.
@@ -76,31 +80,11 @@ the permissions Linear asks for to run it: `read`.
 - **bring the archives into an old-bug search.** ask for them by name so earlier work appears.
 - **50 is the largest batch.** there may still be more matches to read.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `query` | yes | The search query text. |
-| `after` | no | Cursor for pagination. |
-| `first` | no | Number of issues to return per page. |
-| `include_archived` | no | Whether to include archived issues in search results. |
-
-from composio's catalog for Linear (action `LINEAR_SEARCH_ISSUES`, read 12 november 2026 [3]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Linear
 
 - [update issue](https://dusk.bot/integrations/linear/update-issue)
 
 [everything a bot can do in Linear](https://dusk.bot/integrations/linear)
-
-## try it in 2 minutes
-
-1. connect linear with read only
-2. quote a distinctive error phrase
-3. ask to include archived issues
-4. compare the matching title and description with your problem
-
-the exact error message is a better clue than "that bug from last month".
 
 ## is this the right search?
 
@@ -141,11 +125,11 @@ include archives when you suspect someone solved this before.
 
 ## read next
 
-- [**change a linear issue without replacing the wrong details** one field corrected, with the rest left alone.](https://dusk.bot/integrations/linear/update-issue)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**find gmail messages from a half-remembered detail** the message behind the detail you remember.](https://dusk.bot/integrations/gmail/fetch-emails)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

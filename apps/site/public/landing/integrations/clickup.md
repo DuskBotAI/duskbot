@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/clickup
 
 # a clickup bot that catches the timer still running
 
-**catch the timer you left running before its hours reach a client invoice.** a clickup bot can read your time entries, separate active timers from finished work and flag tasks missing a client code.
+**catch the timer you left running before its hours reach a client invoice.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/clickup#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/clickup#how-made)
 
-ask for the task id beside each exception. you can fix the entry where the work happened.
+a clickup bot can read your time entries, separate active timers from finished work and flag tasks missing a client code. ask for the task id beside each exception. you can fix the entry where the work happened.
 
 ## what a bot can do in ClickUp
 
@@ -29,6 +29,8 @@ ask for the task id beside each exception. you can fix the entry where the work 
 composio, the connection service behind dusk bot's apps, lists **165 ClickUp actions** (version 20261116_00, read 20 november 2026 [3]). dusk bot treats 65 as reads, 9 as sends and 91 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create chat message, and waits for your **Allow** unless you set a daily amount.
+
+see also: [asana](https://dusk.bot/integrations/asana)
 
 ## connect ClickUp
 
@@ -100,6 +102,8 @@ packaging revisions: timer running, excluded. open this entry before totaling th
 
 an illustration with made-up names and numbers.
 
+see also: [trello](https://dusk.bot/integrations/trello)
+
 ## questions
 
 ### why did the bot leave a negative duration out of my total?
@@ -118,11 +122,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
+- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

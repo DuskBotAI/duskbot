@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadshe
 
 **give the meeting its briefing tab without handing over the whole workbook.** the bot copies one google sheets tab into an existing destination spreadsheet.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet#how-made)
 
 give it both file links, the direction and the tab name. the original stays put. the copy is a snapshot, so later source edits won't follow.
 
@@ -63,6 +63,8 @@ dusk bot counts **Copy Sheet to Another Spreadsheet** as a change: it alters som
 
 the permissions Google Sheets asks for to run it: `spreadsheets`, `drive.file`, `drive`.
 
+see also: [search spreadsheets in google sheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets), [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows)
+
 ## how to start
 
 1. **connect both files.** the bot needs google sheets read and write, plus access to source and destination.
@@ -77,16 +79,6 @@ the permissions Google Sheets asks for to run it: `spreadsheets`, `drive.file`, 
 - **a retry can create another copy.** inspect the destination after a timeout before trying again.
 - **copies grow apart.** later source edits do not update the destination. decide separately whether to copy again.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `sheet_id` | yes | The ID of the sheet to copy. |
-| `spreadsheet_id` | yes | The ID of the spreadsheet containing the sheet to copy. |
-| `destination_spreadsheet_id` | yes | The ID of the spreadsheet to copy the sheet to. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_SPREADSHEETS_SHEETS_COPY_TO`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Sheets
 
 - [create a spreadsheet](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
@@ -99,15 +91,6 @@ from composio's catalog for Google Sheets (action `GOOGLESHEETS_SPREADSHEETS_SHE
 - [update spreadsheet values](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
 
 [everything a bot can do in Google Sheets](https://dusk.bot/integrations/google-sheets)
-
-## try it in 2 minutes
-
-1. open the source and destination spreadsheets
-2. copy their links to the bot
-3. name one tab and ask for a copy proposal
-4. confirm the copy goes from source to destination
-
-two links don't say which way the copy goes.
 
 ## what it looks like
 
@@ -138,13 +121,6 @@ treat it as a snapshot. later source edits need a separate update.
 
 look in the destination first. the tab may already be there.
 
-## before the handoff
-
-- the source tab is the right dated briefing
-- the destination file already exists
-- the whole tab belongs in that destination
-- there is no existing copy of this briefing
-
 ## questions
 
 ### does it copy the whole spreadsheet?
@@ -168,11 +144,11 @@ look in the destination first. the tab may already be there.
 
 ## read next
 
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [**show the google sheets rows that match your question** the rows your next meeting needs.](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [**give a google sheets column the choices your team uses** clear choices in the cells people fill in.](https://dusk.bot/integrations/google-sheets/set-data-validation-rule)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

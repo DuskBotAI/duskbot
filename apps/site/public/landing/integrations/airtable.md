@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/airtable
 
 **find the missing owner before the launch stalls.** an airtable bot can inspect your base, list records and open a row before handing you the gaps.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/airtable#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/airtable#how-made)
 
 name the base and table, then start read only. when the reports are right, you can allow intake rows, attachment uploads or corrections under rules you choose.
 
@@ -47,6 +47,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 connect airtable in **connected apps** and give your records bot read-only access. name the base and table. ask it to describe the fields it will use.
 
 when you allow writing, choose the exact actions the job needs. an intake bot doesn't need field or table changes.
+
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## routines to copy
 
@@ -107,15 +109,6 @@ mostly cells and formulas? compare [google sheets](https://dusk.bot/integrations
 
 after creating rows, ask it to return the saved records. compare those values with the source files. use a [filing routine](https://dusk.bot/use-cases/file-organizer) to plan where supporting files belong.
 
-## try it in 2 minutes
-
-1. connect airtable with read only access
-2. name one base and table
-3. ask for records due this week without an owner
-4. open the flagged rows and compare them with the report
-
-a list of three missing owners beats a tidy summary that hides them.
-
 ## what it looks like
 
 an invented example, with made-up names.
@@ -171,11 +164,11 @@ give a matching rule and hold uncertain matches for your decision.
 
 ## read next
 
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
+- [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

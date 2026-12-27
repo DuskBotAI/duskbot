@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/newsletter
 
 **get thursday's first draft without losing thursday afternoon.** give the bot your audience brief, source links and past issues.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/newsletter#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/newsletter#how-made)
 
 it picks fresh material, drafts the issue and keeps links beside the claims. you get something to edit in dusk chat. the routine stops there; you choose what deserves a place in readers' inboxes.
 
@@ -49,6 +49,12 @@ closing: what information is usually missing when a job reaches you?
 editorial note: ask sonia before quoting the private notes.
 ```
 
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report), [content repurposing](https://dusk.bot/use-cases/content-repurposing)
+
+![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
+
+a bot stops and asks when the choice is yours. demo data.
+
 ## the source list decides what belongs
 
 **a thin week should produce a thin draft.** give each source a reason to be there: original reporting, product updates or a trusted reference. say which topics to exclude. don't fill space with nearby news.
@@ -78,15 +84,6 @@ local drafting needs an awake machine and dusk running. [dusk cloud](https://dus
 - **open the links in your editor.** make sure each leads to the source you used.
 - **cut unsupported claims.** a stronger subject line is no reason to invent a result.
 
-a short issue worth opening beats a long one you padded to hit a quota.
-
-## try it in 2 minutes
-
-1. make a folder with an audience brief and source links
-2. add your latest issue so it can avoid repeats
-3. ask for one main item with its source link
-4. read the source before setting the weekly schedule
-
 ## what it looks like
 
 invented editorial example with a made-up editor
@@ -106,14 +103,6 @@ francesca can edit the useful item instead of cutting two invented ones.
 ```
 
 an illustration with made-up names and numbers.
-
-## before the issue leaves your editor
-
-- every claim has a source you can open
-- old material is clearly marked as background
-- personal experience comes from your own notes
-- private quotations have permission
-- the subject and recipient list match this issue
 
 ## mistakes people make
 
@@ -151,11 +140,11 @@ compare against past issues, including the original announcement date.
 
 ## read next
 
-- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**remember what you finished before friday slips away** keep the evidence underneath each win.](https://dusk.bot/routines/friday-wins-summary)
-- [**give a mailchimp campaign a day before reading the results** read each figure with its campaign and time.](https://dusk.bot/routines/mailchimp-campaign-report)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**draft job application answers from work you actually did** every answer starts with your own work.](https://dusk.bot/use-cases/job-applications)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

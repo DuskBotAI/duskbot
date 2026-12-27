@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/gumloop
 
 **keep the builder if you like building. text a bot if you want to hand over the job.** gumloop already has chat, agents and browser work.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/gumloop#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/gumloop#how-made)
 
 dusk gives you named bots with standing jobs and a choice of where they live. choose by how you want to work, then add up both the hosting and ai bills.
 
@@ -29,15 +29,15 @@ dusk gives you named bots with standing jobs and a choice of where they live. ch
 
 **put the handoff beside the bill.** prices as of 12 november 2026. compare fees and credits before paying; the table covers features, not measured reply quality.
 
-|  | Gumloop | dusk bot |
+|  | dusk bot | Gumloop |
 | --- | --- | --- |
-| starting point | build agents and workflows in a platform | text a small team of bots in a desktop app [1] [3] |
-| browser work | a real browser with saved logins | each bot can use a separate browser and desktop [1] [4] |
-| where work lives | hosted cloud; optional virtual private cloud on enterprise | choose your computer, your server or dusk cloud [2] [5] |
-| model choice | pro has 35+ models; you can bring api keys | choose each bot's ai: sign-in, api key or local model [2] [3] [11] |
-| entry price | $37/month for pro after a 14-day trial; no ongoing free tier shown | personal use is free on your computer; work needs a license [2] [6] [12] |
-| usage charges | 20,000 monthly credits including bonuses; 8% orchestration fee; unused credits expire | your provider bills ai; cloud hosting costs $20 or $50/month [2] [5] [6] |
-| conversation channels | chat, slack, teams, imessage and email on its homepage | desktop or iphone app; on android, pair through the browser until the google play release [1] [7] |
+| starting point [1] [3] | text a small team of bots in a desktop app | build agents and workflows in a platform |
+| browser work [1] [4] | each bot can use a separate browser and desktop | a real browser with saved logins |
+| where work lives [2] [5] | choose your computer, your server or dusk cloud | hosted cloud; optional virtual private cloud on enterprise |
+| model choice [2] [3] [11] | choose each bot's ai: sign-in, api key or local model | pro has 35+ models; you can bring api keys |
+| entry price [2] [6] [12] | personal use is free on your computer; work needs a license | $37/month for pro after a 14-day trial; no ongoing free tier shown |
+| usage charges [2] [5] [6] | your provider bills ai; cloud hosting costs $20 or $50/month | 20,000 monthly credits including bonuses; 8% orchestration fee; unused credits expire |
+| conversation channels [1] [7] | desktop or iphone app; on android, pair through the browser until the google play release | chat, slack, teams, imessage and email on its homepage |
 
 ## chat and browser work are already there
 
@@ -77,13 +77,7 @@ local routines stop when dusk closes or your computer sleeps. use an awake machi
 
 we have no matching-job measurements for speed, accuracy or cost per result. try your own small job before moving a workflow.
 
-keep the old workflow until the replacement handles a small real job you can check.
-
-## try it in 2 minutes
-
-1. pick one folder with five files you know
-2. ask a dusk bot for the file list and one line about each
-3. read its output beside the files, then inspect the usage charge
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
 
 ## which style fits the job
 
@@ -135,11 +129,11 @@ include credits, fees and your ai-provider bill on the same cost sheet.
 
 ## read next
 
-- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
-- [**a zapier agents alternative you talk to in its own app** buy the work, understand the meter.](https://dusk.bot/alternatives/zapier-agents)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
+- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

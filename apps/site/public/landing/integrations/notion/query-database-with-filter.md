@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/query-database-with-filter
 
 **stop scanning the whole tracker for a handful of rows.** name the status, date or other condition you need. the bot asks notion for matches and sorts the results.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/query-database-with-filter#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/query-database-with-filter#how-made)
 
 give the database's own link. dusk counts this query as a change, so allow read and write for this exact action and its lookups.
 
@@ -19,6 +19,8 @@ give the database's own link. dusk counts this query as a change, so allow read 
 the bot reads the field names and types, applies your conditions and sorts by session date. for a large list, tell it to keep going until notion has no more matches.
 
 a match that needs a change goes to [update page](https://dusk.bot/integrations/notion/update-page). a missing record goes to [insert a row](https://dusk.bot/integrations/notion/insert-row-database).
+
+see also: [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 ## when you would use it
 
@@ -59,18 +61,7 @@ sorted by session date. the week's matches are all here.
 3. try a filter with matches you already know. compare their dates and order.
 4. schedule the weekly query. **Edit** shows its next run. leave row-edit actions out.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `database_id` | yes | The UUID of the Notion database to query (32 character hex string, with hyphens or without). |
-| `sorts` | no | List of sort criteria in order of precedence. |
-| `filter` | no | $53 |
-| `page_size` | no | Maximum number of items to return (1–100). |
-| `start_cursor` | no | Cursor from a prior response's `next_cursor` for fetching the next page. |
-| `composio_execution_message` | no | Internal message about any automatic conversions made during execution. |
-
-from composio's catalog for Notion (action `NOTION_QUERY_DATABASE_WITH_FILTER`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [query emails in a folder in outlook](https://dusk.bot/integrations/outlook/query-emails)
 
 ## how dusk bot handles it
 
@@ -118,14 +109,6 @@ no rows changed.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. copy the database's own link into your request
-2. ask for confirmed rows due next week, sorted by the due-date column
-3. compare the matches with a filter you know
-
-an empty list is lovely until you discover it filtered the wrong date column.
-
 ## mistakes people make
 
 **pasting the page around an inline database**
@@ -159,11 +142,11 @@ name the date column you actually plan around.
 
 ## read next
 
-- [**match a notion record before adding another row** match the reference before writing the record.](https://dusk.bot/integrations/notion/upsert-database-rows)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
+- [**ask ai to read a notion page for you** page text, with its gaps made visible.](https://dusk.bot/integrations/notion/get-page-markdown)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

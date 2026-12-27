@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive/move-file
 
 **put the signed agreement where the team will look for it.** give the bot the google drive file and destination folder.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive/move-file#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive/move-file#how-made)
 
 it removes the old folder placement and adds the new one, leaving one copy. moves skip sending approval, so tell it to show the proposed move and ask before acting.
 
@@ -53,6 +53,8 @@ move proposal
 move this agreement to the project folder?
 ```
 
+see also: [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+
 ## set it up
 
 1. connect google drive. allow read and write for moves and the lookups they need.
@@ -60,18 +62,7 @@ move this agreement to the project folder?
 3. review the proposed move before agreeing. sending settings do not cover folder moves.
 4. open the new folder after your first move. **Pause** the routine when destination names need work.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `file_id` | yes | The ID of the file to move. |
-| `add_parents` | no | The ID of the single destination folder (e.g., '1FmTIJYwTENUDXOKyNJp7OmcRBvP_6DmT'). |
-| `ocr_language` | no | A language hint for OCR processing during image import (ISO 639-1 code). |
-| `include_labels` | no | A comma-separated list of IDs of labels to include in the `labelInfo` part of the response. |
-| `remove_parents` | no | A comma-separated list of current parent folder IDs to remove. |
-| `supports_all_drives` | no | Whether the request supports both My Drive and shared drives. |
-
-from composio's catalog for Google Drive (action `GOOGLEDRIVE_MOVE_FILE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort)
 
 ## how dusk bot handles it
 
@@ -94,14 +85,6 @@ the permissions Google Drive asks for to run it: `drive`, `drive.file`, `drive.a
 - [create permission](https://dusk.bot/integrations/google-drive/create-permission)
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
-
-a tidy folder is no help if the team cannot find the signed copy.
-
-## try it in 2 minutes
-
-1. give the bot one file link and one destination folder link
-2. ask it to show the current folder and proposed move
-3. agree to that move, then open the new folder
 
 ## quick checklist
 
@@ -143,11 +126,11 @@ ask for a shortcut when two folders need an entry.
 
 ## read next
 
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**find a drive file from more than its filename** narrow the search before choosing a file.](https://dusk.bot/integrations/google-drive/find-file)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**give a named person google drive access with ai** the named recipient, with the intended role.](https://dusk.bot/integrations/google-drive/create-permission)
-- [**get a portable copy of a google workspace file** a portable copy, with its format chosen.](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

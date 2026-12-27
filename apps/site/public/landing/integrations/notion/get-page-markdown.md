@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/get-page-markdown
 
 **turn a long notion page into the few lines you need before the meeting.** paste its link or ask the bot to find the title.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/get-page-markdown#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/get-page-markdown#how-made)
 
 it reads the page as markdown and makes a summary, comparison or checklist. the source stays untouched. have it name shortened text and unreadable blocks so you know which parts still need opening.
 
@@ -27,12 +27,16 @@ meeting transcripts stay out by default; ask for them when needed. the result na
 
 want to rewrite what it read? hand the approved text to [replace page content](https://dusk.bot/integrations/notion/replace-page-content). to discuss it instead, [leave a comment](https://dusk.bot/integrations/notion/create-comment).
 
+see also: [web scraping](https://dusk.bot/use-cases/web-scraping)
+
 ## step by step
 
 1. connect notion as **read only** for this bot.
 2. paste the link or give the exact title. confirm the match before reading.
 3. ask whether the full text came back. have it list unreadable blocks.
 4. try a checklist, then schedule a comparison with the last version. pause if the procedure moves.
+
+see also: [query database with filter in notion](https://dusk.bot/integrations/notion/query-database-with-filter)
 
 ## send this to your bot
 
@@ -69,15 +73,6 @@ one block could not be read. open it in notion for the remaining instructions.
 
 dusk bot counts **Get page markdown** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `page_id` | yes | The UUID of the Notion page to retrieve as markdown. |
-| `include_transcript` | no | Set to true to include meeting note transcripts in the markdown response. |
-
-from composio's catalog for Notion (action `NOTION_GET_PAGE_MARKDOWN`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Notion
 
 - [fetch comments](https://dusk.bot/integrations/notion/fetch-comments)
@@ -110,22 +105,6 @@ nothing changed in notion.
 ```
 
 an illustration with made-up names and numbers.
-
-## try it in 2 minutes
-
-1. connect notion as read only
-2. paste one page link
-3. ask for a five-line summary that names any missing text
-4. open any unreadable blocks in notion
-
-ask for the decision and the paragraph behind it. that is often enough for the meeting.
-
-## can you trust this reading?
-
-- the title matches the intended page
-- the bot reports whether text cut off
-- unreadable blocks have a visible warning
-- transcripts appear only when requested
 
 ## mistakes people make
 
@@ -160,11 +139,11 @@ compare current text with memory notes. stay brief when nothing changed.
 
 ## read next
 
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
-- [**find a notion page or database by asking for its title** find the title before reading the page.](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**turn a clear request into a notion database row** your notes, in the right database fields.](https://dusk.bot/integrations/notion/insert-row-database)
+- [**match a notion record before adding another row** match the reference before writing the record.](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

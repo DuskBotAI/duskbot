@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/excel/search-drive-files
 
 **get the right workbook without opening every file named final.** give the bot a name fragment or project phrase.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/excel/search-drive-files#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/excel/search-drive-files#how-made)
 
 it searches onedrive, including shared files if you ask, and lists matching excel files. pick the copy you want, then ask it to read the cells. the search itself opens and changes nothing.
 
@@ -21,6 +21,8 @@ it searches onedrive, including shared files if you ask, and lists matching exce
 - choose a workbook before asking a separate excel action to read its cells
 
 found the right workbook? [add table](https://dusk.bot/integrations/excel/add-table) can turn its raw cells into a proper table.
+
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## when you would use it
 
@@ -61,19 +63,6 @@ which copy should i read?
 3. name the file types you want. tell it to follow the results to the end before reporting no matches.
 4. pick the right copy before requesting cell values. **Edit** changes the routine search.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `query` | yes | Search query text to find items (e.g., filename like 'roster.xlsx' or partial name). |
-| `top` | no | Maximum number of items to return. |
-| `scope` | no | Search scope: 'drive' searches entire drive including items shared with current user; 'root' searches within user's drive hierarchy only. |
-| `drive_id` | no | ID of the drive to search (use 'me' for the user's default drive in delegated auth, or a specific drive ID). |
-| `skip_token` | no | Opaque pagination token from a previous response's next_link URL ($skiptoken value). |
-| `file_extensions` | no | Optional list of file extensions to filter results (e.g., ['.xlsx', '.xlsm']). |
-
-from composio's catalog for Excel (action `EXCEL_SEARCH_FILES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## how dusk bot handles it
 
 dusk bot counts **Search Drive Files** as a read: it looks and changes nothing. a bot you allow only to read can use it.
@@ -111,14 +100,6 @@ halden picks roof-budget.xlsx before any figures are read.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect excel with read only access
-2. ask: "find my november timesheet workbooks, including shared files"
-3. compare the names and file details before picking one
-
-final-final.xlsx still needs a project and a month. filenames get optimistic.
-
 ## mistakes people make
 
 **opening the first similar filename**
@@ -152,11 +133,11 @@ the file type filter runs on each batch, so a batch can come back short. keep go
 
 ## read next
 
-- [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

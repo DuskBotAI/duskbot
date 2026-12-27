@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/claude-code-for-email
 
 # claude code for email: clean up one slice first
 
-**find that old contract without spending lunch in gmail search.** a claude code bot in dusk can read one sender's mail and propose labels. [1] [2] start read only, open the full threads and choose what belongs together.
+**find that old contract without spending lunch in gmail search.** a claude code bot in dusk can read one sender's mail and propose labels. [1] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-email#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-email#how-made)
 
-then allow the label changes you want. leave deletion out; ongoing inbox triage is a separate job.
+start read only, open the full threads and choose what belongs together. then allow the label changes you want. leave deletion out; ongoing inbox triage is a separate job.
 
 ## pick a cleanup you can finish over coffee
 
@@ -21,6 +21,12 @@ then allow the label changes you want. leave deletion out; ongoing inbox triage 
 - newsletters you no longer read
 
 ask for candidate threads and a reason for each. leave deletion out. unclear mail should stay uncertain. use [email triage](https://dusk.bot/use-cases/email-triage) for ongoing sorting and reply drafts.
+
+see also: [create email draft in gmail](https://dusk.bot/integrations/gmail/create-email-draft)
+
+![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
+
+a bot's morning inbox summary, in the app. the shop and its orders are demo data.
 
 ## give the bot reading access
 
@@ -39,6 +45,8 @@ your claude sign-in runs on anthropic's terms, not ours. read them (checked 12 n
 ask for the sender, the reason it matches your date range and the proposed label. open the messages before saying yes.
 
 the [gmail guide](https://dusk.bot/integrations/gmail) lists the search actions. keep the candidate list short enough to read in full.
+
+see also: [reply to email thread in gmail](https://dusk.bot/integrations/gmail/reply-to-email-thread)
 
 ## allow one visible change
 
@@ -79,15 +87,6 @@ if choosing the bot is unfamiliar, start with the [non-developer guide](https://
 3. ask for five candidate threads and reasons
 4. open those threads before permitting labels
 
-one sender done right beats 4,000 emails moved on a guess.
-
-## before allowing the label pass
-
-- the account, sender and dates match your request
-- you read the full candidate conversations
-- only single-message label changes and label creation are allowed
-- sending is on ask every time; deletion stays outside the job
-
 ## mistakes people make
 
 **judging a thread by its old subject**
@@ -123,11 +122,11 @@ allow only the specific label actions you reviewed.
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)
+- [**find gmail messages from a half-remembered detail** the message behind the detail you remember.](https://dusk.bot/integrations/gmail/fetch-emails)
+- [**get the gmail attachment you actually need** the file from the email you meant.](https://dusk.bot/integrations/gmail/get-gmail-attachment)
+- [**find the gmail drafts you have left unfinished** unfinished mail, gathered for review.](https://dusk.bot/integrations/gmail/list-drafts)
+- [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

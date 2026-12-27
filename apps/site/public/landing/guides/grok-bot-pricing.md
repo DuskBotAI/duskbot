@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/grok-bot-pricing
 
 **grok bot starts at $30 a month on The X Subscription.** as of 20 november 2026, x premium, super and ultra include it. free and the $8 plus plan leave it out.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/guides/grok-bot-pricing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/guides/grok-bot-pricing#how-made)
 
 some legacy subscribers already have access. your subscription buys a weekly allowance, and work beyond it can cost extra. [1] [2] [3]
 
@@ -18,12 +18,12 @@ some legacy subscribers already have access. your subscription buys a weekly all
 
 | plan | monthly price | grok bot access | weekly pool |
 | --- | --- | --- | --- |
-| free | $0 | no | not applicable [1] |
-| plus | $8 | no | baseline for plan comparisons [1] [3] |
-| premium | $30, or $300 per year | yes | 4 times the plus base [1] [3] |
-| super | $100 | yes | 15 times the plus base [1] [3] |
-| ultra | $200 | yes | 50 times the plus base [1] [3] |
-| team seats | $30, $100 or $200 per seat | on the corresponding paid tier | no separate team allowance in the cited pricing [1] [3] |
+| free [1] | $0 | no | not applicable |
+| plus [1] [3] | $8 | no | baseline for plan comparisons |
+| premium [1] [3] | $30, or $300 per year | yes | 4 times the plus base |
+| super [1] [3] | $100 | yes | 15 times the plus base |
+| ultra [1] [3] | $200 | yes | 50 times the plus base |
+| team seats [1] [3] | $30, $100 or $200 per seat | on the corresponding paid tier | no separate team allowance in the cited pricing |
 
 ## look at your current bill before buying premium
 
@@ -43,6 +43,8 @@ the ios app store trial does convert to a paid apple subscription. if you want o
 
 once the pool runs out, the x subscription draws on prepaid credits. legacy cursor uses on-demand billing. on 27 august 2026, a cursor user reported crossing into paid usage without warning. staff said the behavior was intentional at the time and logged a request for a warning. [3] [4]
 
+see also: [grok tasks and automations](https://dusk.bot/guides/grok-tasks)
+
 ## what changed in november
 
 **usage limits fell in early november 2026.** on 1 november, elon musk said grok bot cost too much to serve relative to its revenue. the post explains the reason for the cut. it gives no new allowance in steps or tokens. [5]
@@ -50,6 +52,8 @@ once the pool runs out, the x subscription draws on prepaid credits. legacy curs
 complaints predate the cut. on 10 september, an ultra subscriber reported using 99% of a weekly pool in three days. cursor staff pointed to browser actions, tools, subagents and the cost of rereading long threads. they suggested starting a fresh conversation. [6]
 
 that report describes one account before the change. use your own usage history to decide whether a bigger tier would help.
+
+see also: [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 ## when a lower monthly price makes sense
 
@@ -81,10 +85,10 @@ if you already need x premium and stay inside its allowance, grok bot adds no se
 ## read next
 
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**grok tasks: how to schedule a daily grok bot routine** get the brief with your laptop shut.](https://dusk.bot/guides/grok-tasks)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
+- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

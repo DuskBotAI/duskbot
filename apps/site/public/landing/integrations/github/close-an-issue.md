@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github/close-an-issue
 
 **get finished work out of the open queue, with the right reason attached.** the bot can close a github issue as completed or not planned.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/github/close-an-issue#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/close-an-issue#how-made)
 
 paste its full link so it finds the right repository. want the final say? tell it to show the title and closure reason, then wait for your answer. closures do not pause automatically.
 
@@ -56,6 +56,8 @@ proposed reason: completed
 close #41 as completed? the owner’s comment is beside the proposal.
 ```
 
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
+
 ## set it up
 
 1. **name the repository.** connect github and paste the full issue link, including its number.
@@ -63,16 +65,7 @@ close #41 as completed? the owner’s comment is beside the proposal.
 3. **keep the last word.** allow read and write, then say “ask me before you close anything”.
 4. **open the issue afterwards.** its state and reason should match your decision. pause the routine when the project ends.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `repo` | yes | The name of the repository without the `.git` extension. |
-| `owner` | yes | The account owner of the repository. |
-| `issue_number` | yes | The number that identifies the issue. |
-| `state_reason` | no | Reason for closing an issue. |
-
-from composio's catalog for GitHub (action `GITHUB_CLOSE_ISSUE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## how dusk bot handles it
 
@@ -117,22 +110,6 @@ no code changed.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. paste an issue link
-2. ask for its title and current state
-3. ask which closure reason fits the evidence
-4. review the proposal before allowing a change
-
-“not planned” saves the next person from hunting for a fix that never happened.
-
-## quick checklist
-
-- the title and repository match
-- the acceptance test or product decision supports closure
-- the reason says what actually happened
-- the bot must ask before changing the state
-
 ## mistakes people make
 
 **closing the oldest reports first**
@@ -162,11 +139,11 @@ choose not planned so the next person understands what happened.
 
 ## read next
 
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**turn your bug notes into a github issue with ai** give the report a clear place to land.](https://dusk.bot/integrations/github/create-an-issue)
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
-- [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

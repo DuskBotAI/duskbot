@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/asana/get-a-task
 
 **start your shift knowing who owns the work and when it's due.** name the asana task and project. a bot reads its owner, due date and instructions into a short brief.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/asana/get-a-task#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/asana/get-a-task#how-made)
 
 ask for those details by name; the default view can leave them out. your account controls which tasks it can open. comments need their own lookup.
 
@@ -17,6 +17,8 @@ ask for those details by name; the default view can leave them out. your account
 **chase the right person with the current instructions in hand.** the bot finds the task in the project's list, then opens it. ask for owner, due date and notes by name.
 
 it returns the supported details you request. add a separate read of comments when you need the discussion behind the task.
+
+see also: [claude skills](https://dusk.bot/guides/claude-skills)
 
 ## a routine to copy
 
@@ -56,6 +58,8 @@ dusk bot counts **Get a task** as a read: it looks and changes nothing. a bot yo
 
 the permissions Asana asks for to run it: `tasks:read`.
 
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+
 ## how to start
 
 1. connect asana in **connected apps**. give this bot read only access.
@@ -69,30 +73,11 @@ the permissions Asana asks for to run it: `tasks:read`.
 - **put the details you need in the request.** owner, due date and notes can be absent from the short view.
 - **notes aren't the discussion.** ask for task comments and history as a separate read.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `task_gid` | yes | Globally unique identifier (GID) of the task. |
-| `opt_fields` | no | Array of field names to include in the response for more detailed data beyond the default compact representation. |
-| `opt_pretty` | no | If true, formats JSON response with indentation for readability; for debugging, as it increases response size/time. |
-
-from composio's catalog for Asana (action `ASANA_GET_A_TASK`, read 12 november 2026 [3]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Asana
 
 - [add task comment](https://dusk.bot/integrations/asana/create-task-comment)
 
 [everything a bot can do in Asana](https://dusk.bot/integrations/asana)
-
-the task tells you what to do. the comments often tell you why it changed.
-
-## try it in 2 minutes
-
-1. connect asana as read only
-2. name one project and task
-3. ask for its owner, due date and notes
-4. open the task and compare the answer
 
 ## before you rely on the brief
 
@@ -133,11 +118,11 @@ ask it to say 'no due date', then ask the owner.
 
 ## read next
 
-- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
+- [**find the instruction that changed in a confluence runbook** compare the instructions people will follow.](https://dusk.bot/integrations/confluence)
+- [**what this discord connection can actually do** know the account and where invites lead.](https://dusk.bot/integrations/discord)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

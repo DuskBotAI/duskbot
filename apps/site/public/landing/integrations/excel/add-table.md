@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/excel/add-table
 
 **turn the pasted cells into a proper excel table without typing them again.** a bot wraps the existing range in a table.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/excel/add-table#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/excel/add-table#how-made)
 
 give it the workbook, sheet and cells, then say whether the first row holds column names. you get the same data in a table, with the report title and footnotes left outside.
 
@@ -17,6 +17,8 @@ give it the workbook, sheet and cells, then say whether the first row holds colu
 **the table should start at your column names and end at your last record.** the bot finds the workbook in onedrive with [search drive files](https://dusk.bot/integrations/excel/search-drive-files) and reads the cells first. it creates a table over existing data; it adds no new rows.
 
 name the sheet and range, such as `a1:d4` on intake. say whether that first row contains headers. that keeps a real record from becoming a heading.
+
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## when you would use it
 
@@ -64,18 +66,7 @@ proposed table: november intake, a3:e18. approve that range to create it.
 3. **draw the boundary.** ask for the range and header choice before creation.
 4. **inspect the result.** open the workbook after creation. pause the monthly job if its layout changes.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `address` | yes | The range address for the table. |
-| `item_id` | yes | The ID of the Excel workbook (drive item) where the table will be created. |
-| `hasHeaders` | yes | Whether the first row of the range contains column headers (True) or not (False). |
-| `drive_id` | no | Optional drive ID. |
-| `worksheet` | no | Worksheet name or ID. |
-| `session_id` | no | Workbook session ID controlling persistence. |
-
-from composio's catalog for Excel (action `EXCEL_ADD_TABLE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## how dusk bot handles it
 
@@ -114,22 +105,6 @@ the bot proposes a3:e18, with headers. harriet approves that range. the table ho
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect excel with read and write
-2. name a workbook, sheet and a small range
-3. ask for a range preview, with no changes
-4. open excel and confirm the selected top row contains column names
-
-footnotes make terrible table records. stop the range at the last entry.
-
-## before making the table
-
-- the workbook and sheet are right
-- the range starts at the column names
-- notes sit outside the selected cells
-- no table already occupies that range
-
 ## mistakes people make
 
 **selecting the whole report**
@@ -159,11 +134,11 @@ require a preview and your go-ahead in the request. table creation does not use 
 
 ## read next
 
-- [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
+- [**find the instruction that changed in a confluence runbook** compare the instructions people will follow.](https://dusk.bot/integrations/confluence)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

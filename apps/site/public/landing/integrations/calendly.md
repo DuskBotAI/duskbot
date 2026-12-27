@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/calendly
 
 **know why someone booked before you ask them to explain it again.** a calendly bot can read today's bookings and pull the details each invitee gave you.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/calendly#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/calendly#how-made)
 
 get a call brief in dusk chat, see who's still on the group roster, or ask which openings calendly actually offers for a particular appointment type.
 
@@ -28,7 +28,9 @@ get a call brief in dusk chat, see who's still on the group roster, or ask which
 
 composio, the connection service behind dusk bot's apps, lists **57 Calendly actions** (version 20261120_00, read 20 november 2026 [3]). dusk bot treats 36 as reads, 2 as sends and 19 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create share, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [zoom](https://dusk.bot/integrations/zoom)
 
 ## connect Calendly
 
@@ -66,6 +68,8 @@ each thursday at 3, find tomorrow's group clinic. list its active invitees. list
 ```
 
 thursdays at 15:00 · a roster for the host to take into the clinic
+
+see also: [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep)
 
 ## what it asks you first
 
@@ -118,11 +122,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
-- [**a zoom bot for finding what happened in the right session** same meeting series. different attendance.](https://dusk.bot/integrations/zoom)
 - [**put a new event in google calendar by asking** a new appointment, with the details checked.](https://dusk.bot/integrations/google-calendar/create-event)
 - [**find the outlook appointment you can only partly remember** the right meeting from the clues you have.](https://dusk.bot/integrations/outlook/search-calendar-events)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
+- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

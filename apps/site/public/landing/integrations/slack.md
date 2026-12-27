@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack
 
 **get yesterday's decision without spending the morning in slack.** a dusk bot searches channels, reads the replies and brings you the outcome with a source link.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack#how-made)
 
 you choose the ai behind it. keep a catch-up private in dusk chat, or let it propose a reply for you to post. read-only slack access is enough for both.
 
@@ -30,6 +30,12 @@ you choose the ai behind it. keep a catch-up private in dusk chat, or let it pro
 composio, the connection service behind dusk bot's apps, lists **171 Slack actions** (version 20261101_00, read 12 november 2026 [5]). dusk bot treats 67 as reads, 8 as sends and 96 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send message, and waits for your **Allow** unless you set a daily amount.
+
+see also: [reddit](https://dusk.bot/integrations/reddit)
+
+![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
+
+connect apps, in the sidebar. you sign in on each app's own page.
 
 ## more things a bot can do in Slack
 
@@ -85,6 +91,8 @@ every friday at noon, read this week's #cresselwick-operations discussion and pi
 
 fridays at 12:00 · a handover draft with unfinished work and named owners
 
+see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+
 ## what it asks you first
 
 **a private catch-up only needs reading access.** the bot can draft in dusk chat while posting, reactions and channel changes stay blocked.
@@ -101,6 +109,8 @@ scheduling a message and editing a posted one count as writes, not sends. exclud
 - **post with reading access alone.** it can propose text in dusk chat. posting needs the allowed action and follows sending rules.
 - **work overnight on a sleeping desktop.** slack events arrive at once, but the bot needs a running machine. dusk cloud keeps routines running.
 
+see also: [discord](https://dusk.bot/integrations/discord)
+
 ## keep the source beside the claim
 
 **a useful summary lets you open the discussion.** ask for message links. keep decisions apart from ideas that nobody confirmed.
@@ -112,15 +122,6 @@ the [channel digest routine](https://dusk.bot/routines/slack-channel-digest) giv
 **keep the reference beside the decision.** the work may live in [github](https://dusk.bot/integrations/github), or the agreed plan in [notion](https://dusk.bot/integrations/notion). include those links in the summary.
 
 if the bot needs to open that workspace, connect the app separately. slack access covers the discussion; the linked work has its own access.
-
-## try it in 2 minutes
-
-1. connect slack for reading
-2. name one project channel
-3. ask for yesterday's confirmed decisions with links
-4. open the confirming reply behind one decision
-
-the last reply can matter more than the first message. ask the bot to read both.
 
 ## what it looks like
 
@@ -178,11 +179,11 @@ keep it read only. drafts can stay in dusk chat.
 
 ## read next
 
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

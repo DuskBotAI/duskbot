@@ -8,7 +8,7 @@ url: https://dusk.bot/for/students
 
 **turn the notes you keep rereading into questions you can actually answer.** give the bot your reading list, lecture notes and current deadlines.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/for/students#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/students#how-made)
 
 get short reading sessions, flashcard drafts and a view of what's due next. dusk is free for personal use on your computer; ai costs stay separate. follow your course rules and keep assessed work yours.
 
@@ -21,6 +21,8 @@ get short reading sessions, flashcard drafts and a view of what's due next. dusk
 | study break | **try before seeing the answer.** ask for a quiz on one topic, with a hint only after you respond. |
 | evening | **see what's due tomorrow before bed.** read the named study calendar and list deadlines that need attention. |
 | sunday | **spot the crowded week.** use a [calendar preview](https://dusk.bot/routines/weekly-calendar-preview) before an assignment and exam compete for the same afternoon. |
+
+see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## the routines
 
@@ -48,6 +50,8 @@ every evening at 7, read my study calendar for deadlines in the next three days.
 
 google calendar needs only read access; [scheduled tasks](https://dusk.bot/scheduled-ai-tasks) explains when routines run
 
+see also: [obsidian](https://dusk.bot/integrations/obsidian)
+
 ## start with the paragraph that lost you
 
 **get an explanation, then find out if it stuck.** attach the notes that made no sense in class. ask for an explanation followed by a question, and steer the reply while it works.
@@ -65,15 +69,6 @@ if its answer conflicts with your notes, ask your lecturer or tutor. references 
 **the app costs nothing for personal use; budget for the ai separately.** every feature is included on your computer, without an account or card. your provider bills ai on your plan. you can also choose a local model through ollama or lm studio.
 
 leave dusk open and the laptop awake for evening routines. use automations to see run history, and keep the course's own deadline system as your reference.
-
-## try it in 2 minutes
-
-1. attach one page of lecture notes
-2. ask for three practice questions with note references
-3. answer one before asking for a hint
-4. compare the answer with your notes
-
-if the card feels obvious, close it and explain the answer without looking.
 
 ## what it looks like
 
@@ -112,13 +107,6 @@ enter the official due time and zone together.
 
 keep a progress file that names the items you finished.
 
-## quick checklist
-
-- the reading list matches the current syllabus
-- every draft answer points back to my notes
-- official deadlines and time zones match the course source
-- the course allows this kind of ai help
-
 ## questions
 
 ### what are useful ai agent routines for student life?
@@ -144,11 +132,11 @@ keep a progress file that names the items you finished.
 
 ## read next
 
-- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**a personal ai agent that fits your actual day** choose around a job, not a promise.](https://dusk.bot/personal-ai-agent)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

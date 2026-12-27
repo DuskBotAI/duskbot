@@ -6,11 +6,11 @@ url: https://dusk.bot/for/recruiters
 
 # an ai agent for recruiting admin, with people deciding
 
-**walk into the interview with the evidence and the gaps in front of you.** the bot can organise candidate files, compare interview availability and draft updates from confirmed notes.
+**walk into the interview with the evidence and the gaps in front of you.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/for/recruiters#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/recruiters#how-made)
 
-name the role criteria and records it may read. you get source references and questions to ask, then decide who advances and what each candidate hears.
+the bot can organise candidate files, compare interview availability and draft updates from confirmed notes. name the role criteria and records it may read. you get source references and questions to ask, then decide who advances and what each candidate hears.
 
 ## where the recruiting admin goes
 
@@ -21,6 +21,8 @@ name the role criteria and records it may read. you get source references and qu
 | before scheduling | **use availability the candidate actually gave.** compare it with interviewer calendar openings. |
 | after an interview | **turn the hiring decision into a clear update.** draft from confirmed notes and flag any missing next step. |
 | end of week | **find promised updates still waiting.** flag missing decisions instead of guessing outcomes. |
+
+see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## the routines
 
@@ -48,6 +50,8 @@ every thursday at 4, find gmail candidate threads where we promised an update th
 
 gmail holds the conversation; the project folder holds the person’s decision. no earlier chat search is needed.
 
+see also: [gmail](https://dusk.bot/integrations/gmail)
+
 ## turn a missing skill into a question
 
 **ask about the tool the profile never mentions.** an omission tells you what to ask, not whether the candidate can use it. separate stated experience, uncertain interpretation and questions. apply the same role criteria across profiles.
@@ -71,15 +75,6 @@ when feedback is missing, flag it. wait for the actual decision before wording a
 confirm time zones and availability before sending the invitation yourself. if you later allow calendar writes, include 'ask me before you change anything'.
 
 recruiting is work use and needs a work license. dusk cloud pro includes one for one person. [account and billing](https://dusk.bot/docs/account-and-billing) explains team use. [3]
-
-get the promised update back to the candidate. keep the hiring decision with the recruiter.
-
-## try it in 2 minutes
-
-1. put a role brief and one shareable profile in a project folder
-2. ask for evidence against stated requirements
-3. require source names and unanswered questions
-4. open the profile beside the notes before using them
 
 ## before an update reaches a candidate
 
@@ -122,11 +117,11 @@ ask for the decision before wording the update.
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
-- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

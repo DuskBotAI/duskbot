@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained
 
 # when did openclaw come out, and did openai buy it?
 
-**the openclaw name came out on 29 january 2026.
+**the openclaw name came out on 29 january 2026. the project began as clawd in november 2025.** moltbot was the name in between. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained#how-made)
 
-the project began as clawd in november 2025.** moltbot was the name in between. [2] on 14 february 2026, creator peter steinberger announced he was joining openai. [3] openai didn't buy the project. the independent openclaw foundation launched on 8 july 2026. [1]
+on 14 february 2026, creator peter steinberger announced he was joining openai. [3] openai didn't buy the project. the independent openclaw foundation launched on 8 july 2026. [1]
 
 ## the names belong to one history
 
@@ -54,8 +54,6 @@ for a clawd or moltbot setup guide, match its release to the current project sit
 3. open the original announcement
 4. read whether it says rename, job move or acquisition
 
-a founder's next employer doesn't tell you who owns their earlier project.
-
 ## mistakes people make
 
 **reading 'creator joins openai' as 'openai buys app'**
@@ -65,13 +63,6 @@ look for an acquisition announcement. the cited posts describe different events.
 **installing from a familiar old name**
 
 use the current project site and match the release the guide covers.
-
-## before you repeat the claim
-
-- the original source names what changed
-- the date matches the event
-- ownership claims have ownership evidence
-- old install guides match a current release
 
 ## questions
 
@@ -102,11 +93,11 @@ use the current project site and match the release the guide covers.
 
 ## read next
 
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
-- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**read a stretch of slack channel history with ai** the announcements you missed, in order.](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
+- [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list
 
 **see what needs doing before the week gets away from you.** through outlook, a bot reads one microsoft to do list with task statuses and due dates.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list#how-made)
 
 name the list and it finds it. you get a private checklist with undated work kept separate. long lists arrive in parts; ask it to reach the end.
 
@@ -18,6 +18,8 @@ name the list and it finds it. you get a private checklist with undated work kep
 - **prepare for a planning call.** read important tasks without marking them complete.
 - **review what has not started.** focus on one named project list.
 - **decide which tasks need deadlines.** collect the undated work without inventing dates.
+
+see also: [google tasks](https://dusk.bot/integrations/google-tasks)
 
 ## the short version
 
@@ -66,6 +68,8 @@ no due date
 list complete. choose which undated task needs a deadline.
 ```
 
+see also: [update issue in linear](https://dusk.bot/integrations/linear/update-issue)
+
 ## what can go wrong
 
 - **one list at a time.** confirm its name before trusting the tasks in the summary.
@@ -78,19 +82,6 @@ list complete. choose which undated task needs a deadline.
 dusk bot counts **List tasks from a To Do list** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
 the permissions Outlook asks for to run it: `Tasks.Read`, `Tasks.ReadWrite`.
-
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `todo_task_list_id` | yes | The unique identifier of the To Do task list to retrieve tasks from. |
-| `top` | no | Maximum number of tasks to retrieve per page (OData $top parameter). |
-| `skip` | no | Number of tasks to skip before returning results (OData $skip parameter). |
-| `filter` | no | OData filter expression to narrow down results (OData $filter parameter). |
-| `orderby` | no | List of properties to sort results by (OData $orderby parameter). |
-| `page_token` | no | Opaque continuation token for the next page. |
-
-from composio's catalog for Outlook (action `OUTLOOK_LIST_TODO_TASKS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Outlook
 
@@ -123,15 +114,6 @@ nothing marked complete. no dates added.
 ```
 
 an illustration with made-up names and numbers.
-
-## try it in 2 minutes
-
-1. connect outlook with read-only access
-2. name one to do list
-3. ask for unfinished tasks and their due dates
-4. compare one result with the original list
-
-ask what the filter left out. an empty short list can hide a busy long one.
 
 ## mistakes people make
 
@@ -166,11 +148,11 @@ include other unfinished statuses when you want the full outstanding list.
 
 ## read next
 
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
-- [**ask ai to reply to a specific outlook email** a reply tied to the message you meant.](https://dusk.bot/integrations/outlook/reply-to-email)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**see which google tasks still need a decision** plan the day without rewriting due dates.](https://dusk.bot/integrations/google-tasks)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**pull the outlook mail that meets a precise condition** one mail folder, with a clear filter.](https://dusk.bot/integrations/outlook/query-emails)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

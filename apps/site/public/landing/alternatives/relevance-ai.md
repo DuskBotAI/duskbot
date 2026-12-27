@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/relevance-ai
 
 **need a sales deployment, or just help with tomorrow's handoff?** relevance ai builds business agent teams for sales and operations.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/alternatives/relevance-ai#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/relevance-ai#how-made)
 
 dusk lets you name a bot and give it that smaller job in plain words. as of 12 november 2026, relevance ai's marketing and docs disagree on plans. get an offer you can buy before budgeting around either price.
 
@@ -26,19 +26,21 @@ dusk lets you name a bot and give it that smaller job in plain words. as of 12 n
 - **you want separate memories.** decide which bots learn from group conversations.
 - **you want to try personal work locally.** choose hosting later if you need it.
 
+see also: [sintra alternatives](https://dusk.bot/alternatives/sintra), [lindy alternatives](https://dusk.bot/alternatives/lindy)
+
 ## business deployment beside a personal bot team
 
 **get a quote before you build the budget.** as of 12 november 2026, relevance ai's marketing and docs list different plans. ask which docs prices a new account can actually buy.
 
-|  | Relevance AI | dusk bot |
+|  | dusk bot | Relevance AI |
 | --- | --- | --- |
-| intended starting point | platform for business agent teams, mainly sales and operations | app for a small team of bots, each with a name and job [1] [6] |
-| setup route | marketing page directs buyers to sales and offers an embedded deployment team | new bot: choose a name, shape, colour and job in plain words [2] [6] |
-| hosting | their cloud | your disk, your own server or dusk cloud [2] [7] |
-| published plan information | marketing: enterprise custom; docs: pro and team prices, with free retired | personal desktop use free; cloud plus $20/month and pro $50/month [2] [3] [7] [8] |
-| usage units | actions plus vendor credits; optional own api keys on every plan | your ai provider bills ai usage; it is never on the dusk bill [3] [4] [8] |
-| app catalogue | docs list 2,000+ integrations through native and pipedream connections | 60+ connected apps; per-bot access can be off, read only or read and write [5] [9] |
-| working as a team | unlimited workforces and curated multi-agent systems | group chats with everyone, mentioned bots only, or a leader handing out tasks [2] [10] |
+| intended starting point [1] [6] | app for a small team of bots, each with a name and job | platform for business agent teams, mainly sales and operations |
+| setup route [2] [6] | new bot: choose a name, shape, colour and job in plain words | marketing page directs buyers to sales and offers an embedded deployment team |
+| hosting [2] [7] | your disk, your own server or dusk cloud | their cloud |
+| published plan information [2] [3] [7] [8] | personal desktop use free; cloud plus $20/month and pro $50/month | marketing: enterprise custom; docs: pro and team prices, with free retired |
+| usage units [3] [4] [8] | your ai provider bills ai usage; it is never on the dusk bill | actions plus vendor credits; optional own api keys on every plan |
+| app catalogue [5] [9] | 60+ connected apps; per-bot access can be off, read only or read and write | docs list 2,000+ integrations through native and pipedream connections |
+| working as a team [2] [10] | group chats with everyone, mentioned bots only, or a leader handing out tasks | unlimited workforces and curated multi-agent systems |
 
 ## get the plan in writing
 
@@ -74,13 +76,6 @@ need a building platform for business workflows? compare [gumloop](https://dusk.
 
 its pages disagree about plans. we show both. we did not run matching jobs or test a deployment with its sales team.
 
-## try it in 2 minutes
-
-1. write one task and the result you need
-2. list only the files and apps it needs
-3. compare the trial setup for that job
-4. ask relevance ai to confirm the available plan
-
 ## which one fits
 
 | what you are buying | start here |
@@ -89,8 +84,6 @@ its pages disagree about plans. we show both. we did not run matching jobs or te
 | one bot you can name and brief yourself | dusk bot |
 | a large native and pipedream app catalogue | read relevance ai's listed connections |
 | separate bots with optional group memory | dusk bot |
-
-a useful quote names both usage meters.
 
 ## mistakes people make
 
@@ -137,11 +130,11 @@ start with only the sources the first job needs.
 
 ## read next
 
-- [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
-- [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
+- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

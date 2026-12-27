@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/monday
 
 **catch the deliverable marked ready while the proof underneath it still needs approval.** a monday.com bot can read parent items, subitem columns and update replies.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/monday#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/monday#how-made)
 
 ask it to bring the mismatch into dusk chat with the item id. the board owner can then ask for a signoff or correct the status.
 
@@ -28,7 +28,7 @@ ask it to bring the mismatch into dusk chat with the item id. the board owner ca
 
 composio, the connection service behind dusk bot's apps, lists **126 Monday actions** (version 20261101_00, read 20 november 2026 [3]). dusk bot treats 29 as reads, 1 as sends and 96 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like publish object, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
 
 ## connect monday.com
 
@@ -67,6 +67,8 @@ each friday at 1, read items marked ready for production in our delivery group. 
 
 fridays at 1 pm · packing notes with conflicts for the production lead
 
+see also: [client onboarding](https://dusk.bot/use-cases/client-onboarding)
+
 ## what it asks you first
 
 **a status edit can change the board without asking.** use read only for these routines. if you later enable a column edit, add “ask me before you change anything” to the job. have it show the item, column and existing label before it writes.
@@ -99,6 +101,8 @@ hold for proof review. the delivery item says ready, but approval names version 
 
 an illustration with made-up names and numbers.
 
+see also: [miro](https://dusk.bot/integrations/miro)
+
 ## questions
 
 ### what if two groups have the same name?
@@ -117,11 +121,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
-- [**take the decisions out of a miro workshop frame** keep each decision tied to its sticky.](https://dusk.bot/integrations/miro)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

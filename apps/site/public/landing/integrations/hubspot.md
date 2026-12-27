@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/hubspot
 
 # a hubspot assistant for the customer handover
 
-**learn the champion left before you walk into the kickoff call.** ask the bot for a hubspot account brief ten minutes before: linked contacts, company details, deals and tickets, with record links beside the gaps.
+**learn the champion left before you walk into the kickoff call.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/hubspot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/hubspot#how-made)
 
-start read only. it hands you the questions the crm can answer and the ones a person still needs to ask. notes and tasks can come later.
+ask the bot for a hubspot account brief ten minutes before: linked contacts, company details, deals and tickets, with record links beside the gaps. start read only. it hands you the questions the crm can answer and the ones a person still needs to ask. notes and tasks can come later.
 
 ## what a bot can do in HubSpot
 
@@ -30,6 +30,8 @@ start read only. it hands you the questions the crm can answer and the ones a pe
 composio, the connection service behind dusk bot's apps, lists **354 HubSpot actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 160 as reads, 8 as sends and 186 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a new marketing email, and waits for your **Allow** unless you set a daily amount.
+
+see also: [mailchimp](https://dusk.bot/integrations/mailchimp)
 
 ## connect HubSpot
 
@@ -70,6 +72,8 @@ every friday at 3, review handover notes i added to this chat during the week. f
 
 fridays at 15:00 · your reviewed handover text saved to the chosen company records
 
+see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [crm updates](https://dusk.bot/use-cases/crm-updates)
+
 ## what it asks you first
 
 **notes and tasks go into the crm without an automatic approval stop.** the routine asks because you told it to. keep the action list narrow and the proposed text beside its company link. record links follow the same write rules.
@@ -94,15 +98,6 @@ hubspot marketing emails count as sends and ask first unless you allow a daily a
 **read the open ticket before promising a clean handover.** an internal note can carry doubts and questions. a customer email turns your words into a promise.
 
 name the approved note and company. if the next job uses [gmail](https://dusk.bot/integrations/gmail), name the account and ask for a draft. read it beside the customer record before sending.
-
-ten minutes before the call is a good time to find the handover gap. halfway through is not.
-
-## try it in 2 minutes
-
-1. connect hubspot with read only
-2. name one customer company
-3. ask for its linked contacts and unclear matches
-4. compare one result with the hubspot record
 
 ## what it looks like
 
@@ -155,11 +150,11 @@ allow only the note and reading actions its job requires.
 
 ## read next
 
-- [**a salesforce assistant that checks the record first** deal reviews with the record beside them.](https://dusk.bot/integrations/salesforce)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
-- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

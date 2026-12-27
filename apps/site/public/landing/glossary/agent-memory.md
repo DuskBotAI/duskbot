@@ -6,11 +6,11 @@ url: https://dusk.bot/glossary/agent-memory
 
 # what is agent memory?
 
-**agent memory is information an ai keeps for later tasks, even after you start a new conversation.** a packing preference can save you from repeating yourself on every trip.
+**agent memory is information an ai keeps for later tasks, even after you start a new conversation.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/agent-memory#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/agent-memory#how-made)
 
-a detail from a single journey can also become a bad habit if the agent treats it as permanent.
+a packing preference can save you from repeating yourself on every trip. a detail from a single journey can also become a bad habit if the agent treats it as permanent.
 
 ## in one line
 
@@ -19,6 +19,8 @@ agent memory carries selected facts or preferences from an earlier exchange into
 ## an example
 
 **daphne usually packs walking shoes but needs dress shoes for a wedding trip.** imagine her next packing list includes dress shoes for a muddy campsite. the agent remembered a true detail and used it in the wrong place. a better note ties the shoes to the wedding and expires after the trip.
+
+see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
 
 ## separate a habit from an exception
 
@@ -35,6 +37,8 @@ a bot can pick up facts from your own messages. look in settings under about me 
 ## when a saved note is the wrong tool
 
 **keep a one-off detail in the task if it would confuse the next one.** dusk bot is more setup than you need for a single packing list. if you already use it and want to stop using saved notes, switch off let this bot use memory. the files stay on disk. turning memory off doesn't erase them. [1]
+
+see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## questions
 
@@ -53,11 +57,11 @@ dusk bots learn from your own messages to them. they don't learn from group chat
 
 ## read next
 
-- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
-- [**what is an ai agent, in plain english?** a goal, some tools, and your limits.](https://dusk.bot/guides/what-is-an-ai-agent)
 - [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
 - [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

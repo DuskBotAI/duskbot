@@ -8,7 +8,7 @@ url: https://dusk.bot/for/founders
 
 start small, one job per bot: an inbox helper that tells you what needs you, a researcher that reads so you don't, and a writer that turns what you shipped into updates.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/for/founders#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/for/founders#how-made)
 
 text them from your laptop or phone. they think with the ai you already use, and nothing goes out in your name without your yes.
 
@@ -21,6 +21,8 @@ text them from your laptop or phone. they think with the ai you already use, and
 | during the day | you text the researcher from your phone: "find the five closest competitors to our pricing page and what each charges" |
 | after a release | the writer drafts the changelog note and two short posts from what you shipped. it posts nothing until you say so |
 | friday 4pm | the writer drafts the weekly investor update from your notes, numbers and the week's group chat |
+
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## the routines
 
@@ -56,6 +58,8 @@ with one job each, each bot builds the right memory: your customers, your tone, 
 
 when work passes between them, put them in a [group chat](https://dusk.bot/ai-group-chat). set it to **Leader** and one bot hands out the tasks while you approve the outputs.
 
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
+
 ## what it costs a founder
 
 **free to try, and honest about work use.** the app is free for personal use on your own computer. using it for your company needs a work license; pro includes one for one person.
@@ -72,15 +76,6 @@ want the 7:30 brief while your laptop is shut? that needs a computer that stays 
 - give the writer no access to your bank or payment apps; it doesn't need them
 - keep customer secrets out of bots' reach. the notes are plain files you control, but simpler not to feed them in
 
-## try it in 2 minutes
-
-1. make one bot: "you're my inbox helper"
-2. connect gmail with read and write
-3. send it the inbox routine below
-4. add the researcher next week, not today
-
-the weekly investor update is the easiest win. it's the same shape every week, and the bot never forgets the numbers you gave it.
-
 ## mistakes people make
 
 **hiring a whole team on day one**
@@ -90,6 +85,8 @@ one bot until it earns its keep. then the second.
 **letting the writer post**
 
 drafts only. you post.
+
+the weekly investor update is the easiest win. it's the same shape every week, and the bot never forgets the numbers you gave it.
 
 ## questions
 
@@ -114,11 +111,11 @@ close. a lead bot in a group chat can hand work to the others, which is most of 
 
 ## read next
 
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

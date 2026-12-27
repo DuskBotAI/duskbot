@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/send-message
 
 **turn the maintenance calendar into a notice the team can use.** a bot can post to an accessible slack channel, direct message or private group, and reply in a thread.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/send-message#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/send-message#how-made)
 
 show it the destination and the wording to send. sends ask first by default unless you allow a daily amount. after an uncertain result, open slack before retrying to avoid a duplicate.
 
@@ -24,6 +24,8 @@ show it the destination and the wording to send. sends ask first by default unle
 **choose the destination before the wording.** name the channel or person and say what to send. ordinary notes use markdown; structured layouts use slack blocks instead.
 
 for a reply, the bot finds the original message. for a direct message, it opens that conversation first. say "keep it in the thread" if you don't want a broadcast to the main channel.
+
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [reply to email thread in gmail](https://dusk.bot/integrations/gmail/reply-to-email-thread)
 
 ## step by step
 
@@ -71,19 +73,6 @@ dusk bot counts **Send message** as a send: it reaches people or moves money, so
 
 the permissions Slack asks for to run it: `chat:write`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `channel` | yes | ID or name of the channel, private group, or IM channel to send the message to. |
-| `blocks` | no | Use this instead of `markdown_text` only when you need Slack Block Kit capabilities that Markdown cannot express: buttons, approval/reject actions, select menus, checkboxes, radio buttons, date/time pickers, overflow menus, interactive workflow payloads, section accessories, image/video blocks, cont |
-| `thread_ts` | no | Timestamp (`ts`) of an existing message to make this a threaded reply. |
-| `unfurl_links` | no | Enable unfurling of text-based URLs. |
-| `unfurl_media` | no | Enable media previews (images, videos) from URLs. |
-| `fallback_text` | no | Optional only when using `blocks`. |
-
-from composio's catalog for Slack (action `SLACK_SEND_MESSAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Slack
 
 - [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
@@ -96,15 +85,6 @@ from composio's catalog for Slack (action `SLACK_SEND_MESSAGE`, read 12 november
 - [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
-
-## try it in 2 minutes
-
-1. set sending to ask every time
-2. name one channel and ask for a short test note
-3. read the workspace and destination before allow
-4. open slack and inspect the posted message
-
-after an uncertain send, look before you retry.
 
 ## quick checklist
 
@@ -142,11 +122,11 @@ open slack first. the first post may already be there.
 
 ## read next
 
-- [**catch up on unread slack posts without posting a reply** a private catch-up from unread posts.](https://dusk.bot/integrations/slack/list-unread-channel-messages)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
+- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

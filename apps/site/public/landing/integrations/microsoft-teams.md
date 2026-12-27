@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/microsoft-teams
 
 # find the decision halfway down a teams thread
 
-**bring the decision to the next meeting, even when it sits twelve replies below the original proposal.** give a dusk bot the microsoft teams thread and ask who agreed to what.
+**bring the decision to the next meeting, even when it sits twelve replies below the original proposal.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/microsoft-teams#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/microsoft-teams#how-made)
 
-it can read replies, compare them with an available meeting transcript and return the lines that settle the question in your dusk chat.
+give a dusk bot the microsoft teams thread and ask who agreed to what. it can read replies, compare them with an available meeting transcript and return the lines that settle the question in your dusk chat.
 
 ## what a bot can do in Microsoft Teams
 
@@ -27,7 +27,9 @@ it can read replies, compare them with an available meeting transcript and retur
 
 composio, the connection service behind dusk bot's apps, lists **253 Microsoft Teams actions** (version 20261120_00, read 20 november 2026 [4]). dusk bot treats 127 as reads, 7 as sends and 119 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like reply to teams channel message, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send channel message, and waits for your **Allow** unless you set a daily amount.
+
+see also: [confluence](https://dusk.bot/integrations/confluence), [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
 ## connect Microsoft Teams
 
@@ -119,11 +121,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**find the instruction that changed in a confluence runbook** compare the instructions people will follow.](https://dusk.bot/integrations/confluence)
 - [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

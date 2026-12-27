@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/how-much-does-an-ai-agent-cost
 
 **that $20 plan might be the first of your bills.** an ai agent can also need hosting and paid ai usage. some products bundle them; others charge separately.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/how-much-does-an-ai-agent-cost#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/how-much-does-an-ai-agent-cost#how-made)
 
 as of 12 november 2026, the choice runs from free personal desktop software to credit plans with extra usage charges. add the whole job before deciding what's cheap.
 
@@ -26,6 +26,8 @@ as of 12 november 2026, the choice runs from free personal desktop software to c
 | n8n | cloud starter €20 a month, billed annually | 2,500 workflow executions; community self-hosting is free |
 
 n8n showed euros. keep that currency when comparing. manus credits, n8n executions and a provider's text usage aren't interchangeable units. a matching sticker price doesn't promise a matching result.
+
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
 
 ## the dusk bill and the ai bill
 
@@ -108,16 +110,6 @@ try one small job and time the repairs it needs. [manus](https://dusk.bot/altern
 3. add your ai plan or actual usage cost
 4. mark annual commitments and extra usage charges
 
-put the annual bill beside the monthly headline before you click pay.
-
-## before you compare two plans
-
-- the currency and billing period match
-- hosting and ai are counted once each
-- credits mean something clear for your job
-- you know what happens after the allowance runs out
-- the provider permits your intended use
-
 ## mistakes people make
 
 **calling a free app a free agent**
@@ -164,11 +156,11 @@ measure the text sent and returned. the workload drives the usage bill.
 
 ## read next
 
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
+- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

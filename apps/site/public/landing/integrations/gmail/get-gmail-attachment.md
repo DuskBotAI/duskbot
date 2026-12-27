@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/get-gmail-attachment
 
 **walk into the call with the signed agreement open.** give the bot the sender, subject and filename.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/get-gmail-attachment#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/get-gmail-attachment#how-made)
 
 it finds the gmail message, selects the attachment and returns a download in your chat. you get a copy. the original email and attachment stay in gmail, ready to find again.
 
@@ -19,6 +19,8 @@ it finds the gmail message, selects the attachment and returns a download in you
 give it the sender and rough date as well as the filename. open the returned file and look for the signature.
 
 **it starts from the email, not the filename.** the download needs the message and the attachment's internal id. the bot [searches your mail](https://dusk.bot/integrations/gmail/fetch-emails) to get both. once you've read the file, it can [reply in the same thread](https://dusk.bot/integrations/gmail/reply-to-email-thread).
+
+see also: [download an attachment in outlook](https://dusk.bot/integrations/outlook/download-outlook-attachment)
 
 ## when you would use it
 
@@ -63,16 +65,6 @@ copy ready here. the original stays in gmail.
 2. **describe the email and attachment.** include sender and subject. ask it to inspect the message first.
 3. **open one returned copy.** look for the signature and version date, then set the collection routine. pause it when agreements stop arriving.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `file_name` | yes | Desired filename for the downloaded attachment. |
-| `message_id` | yes | Immutable ID of the message containing the attachment. |
-| `attachment_id` | yes | The internal Gmail attachment ID (NOT the filename). |
-
-from composio's catalog for Gmail (action `GMAIL_GET_ATTACHMENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## how dusk bot handles it
 
 dusk bot counts **Get Gmail attachment** as a read: it looks and changes nothing. a bot you allow only to read can use it.
@@ -83,6 +75,8 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.mod
 
 - **same filename, different emails.** name the sender and rough date to distinguish them.
 - **local schedules need an awake computer.** a run under 12 hours late runs once when you return. older runs skip; dusk cloud runs on time.
+
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## more a bot can do in Gmail
 
@@ -96,15 +90,6 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.mod
 - [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
-
-## try it in 2 minutes
-
-1. connect the right gmail account, read only
-2. name the sender, subject and file
-3. ask for the newest signed copy
-4. open the download and find the signature
-
-ask for the email date beside the download. it makes the wrong version easier to spot.
 
 ## what it looks like
 
@@ -154,11 +139,11 @@ read the email and open the file. a newer attachment can still be a draft.
 
 ## read next
 
-- [**find the gmail drafts you have left unfinished** unfinished mail, gathered for review.](https://dusk.bot/integrations/gmail/list-drafts)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
+- [**bring a gmail message out of trash** recover the email you meant to keep.](https://dusk.bot/integrations/gmail/untrash-message)
+- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

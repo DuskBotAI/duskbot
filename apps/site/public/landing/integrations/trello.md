@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/trello
 
 # a trello bot that spots unfinished handoffs
 
-**the card reached the print queue.
+**the card reached the print queue. did the proof get there too?**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/trello#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/trello#how-made)
 
-did the proof get there too?** a trello bot can read a production board and flag jobs with missing attachments, unfinished steps or overdue dates. give it the lists your crew actually uses. get the card link and the question to ask before the next shift.
+a trello bot can read a production board and flag jobs with missing attachments, unfinished steps or overdue dates. give it the lists your crew actually uses. get the card link and the question to ask before the next shift.
 
 ## what a bot can do in Trello
 
@@ -27,7 +27,9 @@ did the proof get there too?** a trello bot can read a production board and flag
 
 composio, the connection service behind dusk bot's apps, lists **336 Trello actions** (version 20261116_01, read 20 november 2026 [3]). dusk bot treats 150 as reads, 2 as sends and 184 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like delete org invite restriction, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [asana](https://dusk.bot/integrations/asana), [dropbox](https://dusk.bot/integrations/dropbox)
 
 ## connect Trello
 
@@ -66,6 +68,8 @@ every thursday at 3, open each card in waiting. find its last move into that lis
 
 thursdays at 15:00 · old questions with the date each job entered waiting
 
+see also: [trello overdue cards](https://dusk.bot/routines/trello-overdue-cards)
+
 ## what it asks you first
 
 **keep the shift report read only.** the bot can tell you which card needs attention without moving it. changing a due date or moving a card is an edit. if you give it either action, write “ask me before you change anything” in that routine.
@@ -75,6 +79,8 @@ thursdays at 15:00 · old questions with the date each job entered waiting
 - **recover every old card move.** trello can omit very old actions. the earliest visible edit might be well after the job arrived.
 - **tell who approved a proof from an attachment alone.** a file called final can still be awaiting signoff.
 - **move a job with these read actions.** the report gives the shift lead the link. they decide where the card belongs.
+
+see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ## when a glance at the board is enough
 
@@ -117,11 +123,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**pull overdue trello cards into the morning standup** give an overdue card a place in standup.](https://dusk.bot/routines/trello-overdue-cards)
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
-- [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 - [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

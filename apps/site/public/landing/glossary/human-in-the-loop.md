@@ -8,7 +8,7 @@ url: https://dusk.bot/glossary/human-in-the-loop
 
 **human in the loop means a person makes a decision that can change what the ai does next.** the agent can gather the evidence and propose an action.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/human-in-the-loop#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/human-in-the-loop#how-made)
 
 you can accept it, correct it or stop there. put that decision before a mistake would become someone else's problem.
 
@@ -16,9 +16,15 @@ you can accept it, correct it or stop there. put that decision before a mistake 
 
 a human is in the loop when their judgment helps decide the outcome of an ai task.
 
+![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
+
+a bot stops and asks when the choice is yours. demo data.
+
 ## an example
 
 **dennis finds two recordings with the same concert title.** in this example, an agent proposes removing the shorter one. dennis asks for the running times and the recording dates. the short one is a rehearsal he wants to keep. he rejects the deletion while both recordings still exist.
+
+see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox), [computer-use agent](https://dusk.bot/glossary/computer-use-agent)
 
 ## give the reviewer a real decision
 
@@ -31,6 +37,8 @@ put the decision with someone who knows why a rehearsal might matter. watching a
 **choose ask for approval for a bot handling risky file operations.** when an approval card arrives, use allow or deny. you can steer a working bot with another message. [1] [2]
 
 connected apps have their own permissions. for a review of records, give the bot read only access. it can propose a change in chat while you make the edit yourself. [3]
+
+see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
 
 ## when personal review breaks down
 
@@ -54,11 +62,11 @@ no. the agent can gather filenames and dates on its own. reserve your attention 
 
 ## read next
 
-- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
+- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
+- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

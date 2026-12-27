@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-code-for-marketing
 
 **the draft sounds great. the delivery promise is made up.** give a claude code bot the approved facts and ask it to find those gaps before customers do.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-marketing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-marketing#how-made)
 
 it can review briefs, compare copy with approved claims and organise a content inventory. in dusk bot, attach the files and text the job. repeat a useful review as a routine. [1] [2] [3]
 
@@ -62,8 +62,6 @@ customer results, testimonials and search demand need evidence of their own. a b
 
 the win is catching the invented delivery date before it becomes a customer’s expectation.
 
-ask "which claim can you not support?" before asking "can you make it punchier?"
-
 ## try it in 2 minutes
 
 1. attach a short draft and its approved fact sheet
@@ -89,23 +87,6 @@ the bot flags the delivery sentence and quotes the gap. nadia removes the promis
 
 an illustration with made-up names and numbers.
 
-## before the campaign goes out
-
-- every price and date matches the approved facts
-- customer claims have real evidence
-- you checked the final wording, not an earlier draft
-- publishing and page edits have clear review rules
-
-## mistakes people make
-
-**asking for copy with half the brief missing**
-
-ask for missing facts first. a fluent guess is still a guess.
-
-**letting one good draft justify automatic publishing**
-
-keep review on the version customers will actually see.
-
 ## questions
 
 ### can a non-developer use claude code for marketing?
@@ -130,11 +111,11 @@ keep review on the version customers will actually see.
 
 ## read next
 
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
-- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
 - [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
 - [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/vs/claude-cowork
 
 # claude cowork vs dusk bot: files, schedules and bot teams
 
-**choose between handing claude a task and keeping a team of named bots.** cowork is becoming part of claude as of 12 november 2026. [1] dusk gives each bot its own job, memory and ai choice.
+**choose between handing claude a task and keeping a team of named bots.** cowork is becoming part of claude as of 12 november 2026. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/vs/claude-cowork#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/vs/claude-cowork#how-made)
 
-both schedule work. new cowork tasks on pro, max and ultra run in the cloud, so laptop sleep is no longer the deciding difference. [2]
+dusk gives each bot its own job, memory and ai choice. both schedule work. new cowork tasks on pro, max and ultra run in the cloud, so laptop sleep is no longer the deciding difference. [2]
 
 ## the short version
 
@@ -28,14 +28,20 @@ both schedule work. new cowork tasks on pro, max and ultra run in the cloud, so 
 
 **both can schedule work; the daily arrangement differs.** details are as of 12 november 2026. the claude column includes its move to cloud tasks.
 
-|  | claude cowork | dusk bot |
+|  | dusk bot | claude cowork |
 | --- | --- | --- |
-| how you start | describe an outcome in claude; no terminal required | create a named bot, give it a job and text it [3] [6] |
-| file work | works across selected folders, apps and connectors | attach files in chat; work is kept in the bot or project folder [1] [7] |
-| ai choice | claude models within claude plans | choose the ai per bot; changing it keeps chats, files and memory [4] [6] |
-| scheduled sessions | paid plans support remote recurring tasks, including while the laptop sleeps | desktop routines need an awake machine and open app; dusk cloud keeps running [5] [8] [9] |
-| working with others | plugins can include subagents; large projects can run in chunks | bots can share a thread and hand work over with mentions [1] [10] |
-| what you pay | paid claude plan; pro is $20 monthly | personal computer use is free; cloud plus is $20 monthly; ai usage is separate [3] [4] [9] [11] |
+| how you start [3] [6] | create a named bot, give it a job and text it | describe an outcome in claude; no terminal required |
+| file work [1] [7] | attach files in chat; work is kept in the bot or project folder | works across selected folders, apps and connectors |
+| ai choice [4] [6] | choose the ai per bot; changing it keeps chats, files and memory | claude models within claude plans |
+| scheduled sessions [5] [8] [9] | desktop routines need an awake machine and open app; dusk cloud keeps running | paid plans support remote recurring tasks, including while the laptop sleeps |
+| working with others [1] [10] | bots can share a thread and hand work over with mentions | plugins can include subagents; large projects can run in chunks |
+| what you pay [3] [4] [9] [11] | personal computer use is free; cloud plus is $20 monthly; ai usage is separate | paid claude plan; pro is $20 monthly |
+
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
+
+![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
+
+settings, models: connect the ai accounts you already have.
 
 ## start with the work, not the chat box
 
@@ -67,13 +73,6 @@ dusk desktop routines still need an awake machine and open app. dusk cloud chang
 
 anthropic's sources were checked on 12 november 2026. newer cloud-task help supersedes older desktop sleep advice. the table names the affected plans so you can match them to yours.
 
-## try it in 2 minutes
-
-1. choose two short versions of a proposal
-2. ask each tool to list changed promises without editing
-3. compare the changed promises with the source files
-4. keep the setup that leaves you less review work
-
 ## choose by the work you repeat
 
 | you need | try first |
@@ -82,8 +81,6 @@ anthropic's sources were checked on 12 november 2026. newer cloud-task help supe
 | reviewer and planner with separate memory | dusk bots |
 | different ai choices for different jobs | dusk bots |
 | remote schedules inside your claude plan | claude’s current scheduling |
-
-test which answer catches the changed promise, not which answer has the nicest heading.
 
 ## mistakes people make
 
@@ -127,11 +124,11 @@ include provider usage and any work license.
 
 ## read next
 
-- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

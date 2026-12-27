@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/stripe/retrieve-invoice
 
 **answer the billing question with the actual bill in front of you.** give the bot the customer and invoice context.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/stripe/retrieve-invoice#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/stripe/retrieve-invoice#how-made)
 
 it lists or searches stripe invoices, finds the match and opens the bill. if several fit, it asks you to choose. you get invoice details in chat while billing records and payments stay untouched.
 
@@ -55,6 +55,8 @@ rosewater print asks about its november bill
 ready to use when you write the customer reply.
 ```
 
+see also: [stripe failed payments](https://dusk.bot/routines/stripe-failed-payments-check)
+
 ## set it up
 
 1. **connect both sources for reading.** gmail finds the question; stripe provides the bill.
@@ -62,14 +64,7 @@ ready to use when you write the customer reply.
 3. **ask for the needed details.** request related customer information too if it matters to the answer.
 4. **compare the first answer with stripe.** then schedule the daily review. use **edit** to narrow it if needed.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `invoice` | yes | The unique identifier of the invoice to retrieve. |
-| `expand` | no | Specifies which fields in the response should be expanded. |
-
-from composio's catalog for Stripe (action `STRIPE_GET_INVOICES_INVOICE`, read 12 november 2026 [3]). your bot fills these in from what you tell it.
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## how dusk bot handles it
 
@@ -84,15 +79,6 @@ the permissions Stripe asks for to run it: `read_only`.
 - **search can lag behind new bills.** usually within a minute; outages can delay it up to an hour. try listing fresh invoices instead.
 - **local routines need an awake computer.** a run under 12 hours late runs once on return. older runs skip; dusk cloud runs on time.
 
-## try it in 2 minutes
-
-1. pick one recent billing email
-2. ask the bot to find matching stripe invoices
-3. confirm the customer and bill
-4. ask for status, amount and currency, without sending
-
-the invoice gives you its status. why it reached that status can take another question.
-
 ## mistakes people make
 
 **picking the first bill for that customer**
@@ -102,6 +88,8 @@ match the bill in the email. ask when several invoices fit.
 **inventing a missing linked detail**
 
 say it is unknown. request the needed detail separately if the connection supports it.
+
+the invoice gives you its status. why it reached that status can take another question.
 
 ## questions
 
@@ -126,10 +114,10 @@ say it is unknown. request the needed detail separately if the connection suppor
 ## read next
 
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
-- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

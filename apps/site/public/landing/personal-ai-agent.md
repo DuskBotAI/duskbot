@@ -6,11 +6,11 @@ url: https://dusk.bot/personal-ai-agent
 
 # a personal ai agent that fits your actual day
 
-**a personal ai agent is an assistant that keeps an ongoing job for you, with memory, app access and repeat work.** stop reintroducing the same project every time you need a hand.
+**a personal ai agent is an assistant that keeps an ongoing job for you, with memory, app access and repeat work.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
 
-choose where you talk, what it may reach and whether it must work with your laptop off. dusk gives each bot its own chats and memory. a texting service, cloud task agent or workflow builder may fit better.
+stop reintroducing the same project every time you need a hand. choose where you talk, what it may reach and whether it must work with your laptop off. dusk gives each bot its own chats and memory. a texting service, cloud task agent or workflow builder may fit better.
 
 ## four kinds to put on your shortlist
 
@@ -18,10 +18,16 @@ choose where you talk, what it may reach and whether it must work with your lapt
 
 | approach | example and fit | question to settle |
 | --- | --- | --- |
-| bots you keep in a desktop app | dusk bot: named bots with jobs, chats and memory; local, cloud or your server | do you want to manage several distinct helpers? [1] [2] |
-| an assistant in a messaging channel | poke: apple messages, telegram, whatsapp and rcs | is talking through an existing messaging channel your main need? [3] |
-| a cloud agent for finished tasks | manus: tasks on its cloud computers, including research and slides | are you mainly buying help producing a particular result? [4] |
-| a visual workflow builder | n8n: a canvas for agents and multi-step workflows, self-hosted or cloud | do you want to build and maintain the process yourself? [5] |
+| bots you keep in a desktop app [1] [2] | dusk bot: named bots with jobs, chats and memory; local, cloud or your server | do you want to manage several distinct helpers? |
+| an assistant in a messaging channel [3] | poke: apple messages, telegram, whatsapp and rcs | is talking through an existing messaging channel your main need? |
+| a cloud agent for finished tasks [4] | manus: tasks on its cloud computers, including research and slides | are you mainly buying help producing a particular result? |
+| a visual workflow builder [5] | n8n: a canvas for agents and multi-step workflows, self-hosted or cloud | do you want to build and maintain the process yourself? |
+
+see also: [students](https://dusk.bot/for/students), [poke vs dusk bot](https://dusk.bot/vs/poke)
+
+![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
+
+you ask in a chat, and the answer comes back as something you can use. demo data.
 
 ## start with this week’s annoying job
 
@@ -101,8 +107,6 @@ read the questions beside the source. give a correction and try a related task. 
 
 add a routine when the job has a clear repeat. if setup and review cost more effort than the task, narrow it. keep the helper because you use it.
 
-if one helper does not make the day easier, a whole team gives you more to manage.
-
 ## try it in 2 minutes
 
 1. make one bot for a small personal job
@@ -118,20 +122,6 @@ if one helper does not make the day easier, a whole team gives you more to manag
 | keeping separate helpers and their memory | dusk bot |
 | asking a cloud agent for a finished deliverable | manus |
 | building and maintaining a visual process | n8n |
-
-## mistakes people make
-
-**starting with "manage my life"**
-
-choose one recurring frustration and a result you can judge.
-
-**testing phone access only beside an awake laptop**
-
-try the conditions you expect to use. local bots need that machine running.
-
-**pricing the download instead of the work**
-
-count ai usage, hosting and any work license you need.
 
 ## questions
 
@@ -175,11 +165,11 @@ count ai usage, hosting and any work license you need.
 
 ## read next
 
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
+- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

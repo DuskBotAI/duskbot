@@ -6,11 +6,11 @@ url: https://dusk.bot/vs/chatgpt-agent
 
 # chatgpt agent is gone: chatgpt work vs dusk bot
 
-**pick the app that makes your next handoff easier.** as of 12 november 2026, openai says agent is no longer available. [1] work replaces it for longer tasks and finished deliverables.
+**pick the app that makes your next handoff easier.** as of 12 november 2026, openai says agent is no longer available. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/vs/chatgpt-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/vs/chatgpt-agent#how-made)
 
-web and phone run in the cloud; desktop can work locally too. [2] dusk gives named bots their own memory and ai choices. compare the roles you need and the usage bills.
+work replaces it for longer tasks and finished deliverables. web and phone run in the cloud; desktop can work locally too. [2] dusk gives named bots their own memory and ai choices. compare the roles you need and the usage bills.
 
 ## the short version
 
@@ -28,14 +28,16 @@ web and phone run in the cloud; desktop can work locally too. [2] dusk gives nam
 
 **work and dusk give your tasks different homes and usage bills.** these rows reflect 12 november 2026. agent mode has retired; its old message quotas don't describe work's allowances.
 
-|  | ChatGPT Work | dusk bot |
+|  | dusk bot | ChatGPT Work |
 | --- | --- | --- |
-| entry point | choose work inside chatgpt | download the app, sign in to your ai and create a bot [3] [6] |
-| cloud or local | cloud on web and mobile; desktop can work locally with files, apps and browser | local computer, your server or dusk cloud [2] [7] |
-| model choice | openai models within the chatgpt plan | ai chosen per bot; api keys and local models are also options [2] [6] |
-| usage pool | work and codex share usage, pricing and credits | ai usage is billed by the ai provider, separately from dusk [4] [8] |
-| scheduled tasks | active-task limits and timing controls vary by plan | made by chat; on your computer they wait while it sleeps or the app is closed [5] [9] |
-| starting price | limited desktop work on free; plus $20 monthly; pro from $100 monthly | free personal desktop use; dusk cloud plus $20 monthly, plus ai costs [10] [7] [8] |
+| entry point [3] [6] | download the app, sign in to your ai and create a bot | choose work inside chatgpt |
+| cloud or local [2] [7] | local computer, your server or dusk cloud | cloud on web and mobile; desktop can work locally with files, apps and browser |
+| model choice [2] [6] | ai chosen per bot; api keys and local models are also options | openai models within the chatgpt plan |
+| usage pool [4] [8] | ai usage is billed by the ai provider, separately from dusk | work and codex share usage, pricing and credits |
+| scheduled tasks [5] [9] | made by chat; on your computer they wait while it sleeps or the app is closed | active-task limits and timing controls vary by plan |
+| starting price [10] [7] [8] | free personal desktop use; dusk cloud plus $20 monthly, plus ai costs | limited desktop work on free; plus $20 monthly; pro from $100 monthly |
+
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## put the task where its files live
 
@@ -63,13 +65,6 @@ dusk can give preparation and review separate jobs, chats and memory. [11] try a
 
 we didn't run matching tasks. active-task caps count saved schedules. shared usage limits still govern how much work can finish.
 
-## try it in 2 minutes
-
-1. pick one short document handoff
-2. try work with the notes attached
-3. try a dusk bot with the same notes
-4. compare missing facts and corrections, not just polish
-
 ## which setup matches your work?
 
 | your priority | closer fit |
@@ -78,8 +73,6 @@ we didn't run matching tasks. active-task caps count saved schedules. shared usa
 | different ai choices for separate jobs | dusk bot |
 | cloud on a phone and local desktop work | compare both on the actual task |
 | separate planning and review bots | dusk bot roles |
-
-judge the second draft too; correcting the first answer is part of the job.
 
 ## mistakes people make
 
@@ -119,11 +112,11 @@ use attached notes. judge the handoff before granting wider access.
 
 ## read next
 
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
+- [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
+- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

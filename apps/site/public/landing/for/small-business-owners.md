@@ -6,11 +6,11 @@ url: https://dusk.bot/for/small-business-owners
 
 # an ai assistant for the admin around your business
 
-**you opened a shop, not a second career in inbox admin.** a dusk bot can bring you customer questions, invoice mismatches and tomorrow’s booking gaps from the mail, files and calendar you allow.
+**you opened a shop, not a second career in inbox admin.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/for/small-business-owners#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/small-business-owners#how-made)
 
-it can draft replies to reviews you attach too. business use needs a work license. start read only, with answers in chat for you to use.
+a dusk bot can bring you customer questions, invoice mismatches and tomorrow’s booking gaps from the mail, files and calendar you allow. it can draft replies to reviews you attach too. business use needs a work license. start read only, with answers in chat for you to use.
 
 ## a helper around opening hours
 
@@ -21,6 +21,8 @@ it can draft replies to reviews you attach too. business use needs a work licens
 | between appointments | **draft a review response.** paste the review and keep invented visit details out. |
 | before closing | **look at tomorrow’s diary.** flag overlaps and missing details without moving bookings. |
 | weekly admin time | **line up receipts with your spending records.** the [receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep) compares emailed receipts with the sheet you maintain. |
+
+see also: [recruiters](https://dusk.bot/for/recruiters)
 
 ## the routines
 
@@ -75,6 +77,8 @@ you post the reply yourself in this setup. if the complaint needs investigation,
 
 local routines need dusk running on an awake computer. dusk cloud is another home for the bots. keep reviewing bookings normally during the trial; the bot only sees the mail, calendar and records you give it.
 
+see also: [ai teammates](https://dusk.bot/ai-teammates)
+
 ## what it looks like
 
 invented example: ruth runs a repair shop.
@@ -92,22 +96,6 @@ ruth gets the policy conflict and a draft question in chat. she can settle the c
 ```
 
 an illustration with made-up names and numbers.
-
-## try it in 2 minutes
-
-1. make a bot for customer admin
-2. connect business gmail with read only
-3. attach current hours and cancellation rules
-4. ask for one suggested reply here, with no email sent
-
-start with the question customers ask every day. you already know what a correct answer sounds like.
-
-## before relying on the opening list
-
-- the hours and policies are current
-- the connected calendar holds confirmed bookings
-- invoice answers use current payment records
-- business use has a work license
 
 ## mistakes people make
 
@@ -144,11 +132,11 @@ name the current file and retire conflicting copies from the job.
 
 ## read next
 
-- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion
 
 **find out who owns the next step before the project meeting.** connect notion to a dusk bot and ask for incomplete records.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/notion#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion#how-made)
 
 it can find pages, read text and update allowed entries. choose the ai you want. start with the gap report here, then decide which page or database fields it may change.
 
@@ -30,6 +30,8 @@ it can find pages, read text and update allowed entries. choose the ai you want.
 composio, the connection service behind dusk bot's apps, lists **60 Notion actions** (version 20261101_00, read 12 november 2026 [5]). dusk bot treats 24 as reads, 2 as sends and 34 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [airtable](https://dusk.bot/integrations/airtable), [confluence](https://dusk.bot/integrations/confluence)
 
 ## more things a bot can do in Notion
 
@@ -85,6 +87,8 @@ on the first monday each month at 10, read the linked notion onboarding pages an
 
 first monday of the month at 10:00 · pages to inspect, with a reason for each
 
+see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+
 ## what it asks you first
 
 **choose the heading it may add to, then keep the rest out of reach.** read only blocks page and database changes. a writer can use an exact action list and a confirmation step in the routine. page edits don't wait for a sending card.
@@ -133,15 +137,6 @@ the bot lists the missing owner and links the record. it leaves the field blank.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect notion and choose read only
-2. paste one project page or database link
-3. ask for missing owners, dates and next steps
-4. open a flagged record and see whether the field is missing
-
-find the unowned next step on monday, before it becomes friday’s missed deadline.
-
 ## mistakes people make
 
 **asking it to fill missing dates**
@@ -176,11 +171,11 @@ name where the facts come from and where edits may go.
 
 ## read next
 
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

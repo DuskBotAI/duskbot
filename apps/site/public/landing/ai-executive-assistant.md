@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-executive-assistant
 
 **walk into the call knowing what you promised last time.** a dusk bot reads your gmail threads and google calendar, brings you meeting context and drafts replies.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/ai-executive-assistant#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/ai-executive-assistant#how-made)
 
 it can also find possible times for your next catch-up. start with reading. get the agenda and open questions in your chat, then choose what deserves your time.
 
@@ -18,9 +18,13 @@ it can also find possible times for your next catch-up. start with reading. get 
 
 | setup | published charge | important limit |
 | --- | --- | --- |
-| dusk on your own computer | free personal use, with ai billed separately | work use needs a license; local routines need an awake computer [4] [5] |
-| dusk cloud pro | $50 monthly or $500 yearly, plus ai usage | includes a work license for one person [4] [6] |
-| lindy team | from $29.99 monthly per active user, with 3,000 credits | no credit rollover; top-ups cost $10 per 1,000 credits [7] |
+| dusk on your own computer [4] [5] | free personal use, with ai billed separately | work use needs a license; local routines need an awake computer |
+| dusk cloud pro [4] [6] | $50 monthly or $500 yearly, plus ai usage | includes a work license for one person |
+| lindy team [7] | from $29.99 monthly per active user, with 3,000 credits | no credit rollover; top-ups cost $10 per 1,000 credits |
+
+![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
+
+a bot stops and asks when the choice is yours. demo data.
 
 ## give it the accounts it actually needs
 
@@ -29,6 +33,8 @@ it can also find possible times for your next catch-up. start with reading. get 
 connect gmail and google calendar in **connected apps**. label work and personal accounts clearly; dusk supports up to five usable accounts per app.
 
 start read only. **find event** and **find free slots** read your calendar; gmail fetches mail and threads. [1] [2] the first three routines need no meeting edits. see [gmail](https://dusk.bot/integrations/gmail) and [google calendar](https://dusk.bot/integrations/google-calendar) for setup.
+
+see also: [ai chief of staff](https://dusk.bot/ai-chief-of-staff)
 
 ## routine one: the day before it starts
 
@@ -93,14 +99,7 @@ local work stops during sleep or when dusk closes. runs under 12 hours late run 
 3. ask for today's agenda without changes
 4. open one meeting and the email thread behind it
 
-the note earns its keep when you join the call already knowing the awkward question.
-
-## before adding another routine
-
-- the existing one returns something you actually read
-- its account and time zone are right
-- it names uncertain matches instead of guessing
-- you still approve commitments and sensitive replies
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## mistakes people make
 
@@ -147,11 +146,11 @@ start with the agenda. add another only after the first earns its place.
 
 ## read next
 
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

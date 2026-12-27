@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/is-openclaw-safe
 
 # is openclaw safe to use on your own computer?
 
-**don't give an untested openclaw setup access to private files: it can read and write files and run shell commands.** [5] start with a separate workspace and a low-stakes reading job.
+**don't give an untested openclaw setup access to private files: it can read and write files and run shell commands.** [5]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/guides/is-openclaw-safe#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/is-openclaw-safe#how-made)
 
-compare your installed version with the project's advisories, and inspect each skill before connecting an account. [1] [2]
+start with a separate workspace and a low-stakes reading job. compare your installed version with the project's advisories, and inspect each skill before connecting an account. [1] [2]
 
 ## what the advisory numbers tell you
 
@@ -25,6 +25,8 @@ compare your installed version with the project's advisories, and inspect each s
 the history includes one-click remote code execution through stolen sign-in access. february to april brought gateway privilege-escalation and sandbox-escape reports. [1]
 
 find your version in each affected range, then apply its fix. the total alone tells you neither whether you are exposed nor whether your machine was compromised.
+
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
 ## the malicious skills audit is a separate problem
 
@@ -42,6 +44,8 @@ keep following current advisories and updating your own machine. scanning and au
 
 if you want someone else to maintain it, compare the responsibilities in [openclaw alternatives](https://dusk.bot/alternatives/openclaw).
 
+see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+
 ## a smaller first job for any agent
 
 **make the first mistake cheap.** use a separate machine or a workspace without private files. connect one account, read only for a summary. leave payments, publishing and broad file access out.
@@ -58,21 +62,12 @@ sending uses its own setting. [4] ordinary edits, such as labels or page changes
 
 add trusted servers under plugins, mcp servers. the [mcp explainer](https://dusk.bot/guides/what-is-mcp) covers that connection.
 
-if you cannot explain what a skill runs, leave it out of the first setup.
-
 ## try it in 2 minutes
 
 1. find the version you run
 2. open an advisory and compare its affected versions
 3. remove one add-on you cannot explain
 4. give the first reading task only read access
-
-## before connecting an important account
-
-- you know your installed version and its relevant fixes
-- you can explain each skill you added
-- the first job has only the access it needs
-- you know how to stop it and revoke its app access
 
 ## mistakes people make
 
@@ -116,11 +111,11 @@ it limits local files in reach. the account permissions still need their own lim
 
 ## read next
 
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
+- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

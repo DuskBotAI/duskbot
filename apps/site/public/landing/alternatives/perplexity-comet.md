@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/perplexity-comet
 
 **want help with the tabs in front of you? comet fits that job.** it researches and acts on pages inside your browser.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/perplexity-comet#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/perplexity-comet#how-made)
 
 dusk gives named bots their own ongoing work, files, memory and routines, with a separate browser and desktop available. choose dusk when you want the helper to keep its own workspace while you keep yours.
 
@@ -30,15 +30,15 @@ dusk gives named bots their own ongoing work, files, memory and routines, with a
 
 **budget for the assistant you need after the download.** as of 12 november 2026, comet’s free plan leaves browser agent queries out. we did no browser-speed or task-success test.
 
-|  | perplexity comet | dusk bot |
+|  | dusk bot | perplexity comet |
 | --- | --- | --- |
-| what it is | chromium browser with a built-in assistant for research and page actions | desktop app with bots; a bot can have its own browser and desktop [1] [5] [6] |
-| browser setup | import from another browser; supports most chrome extensions | a separate bot computer on dusk cloud or your own server; mac can also use your screen on purpose [1] [6] |
-| platforms | mac, windows, ios and android | macos 12+, windows 10/11, ubuntu 24.04 beta; iphone app and paired android browser [2] [5] [7] |
-| models | perplexity routes across several providers, included in perplexity plans | you choose each bot's ai; official ai apps, api keys or local models [3] [5] |
-| free access | browser free to download; free plan has no browser agent queries | personal use on your computer is free; your ai usage is separate [4] [8] |
-| paid hosting or access | pro and max have monthly browser agent query limits | dusk cloud plus $20/month or pro $50/month; hosted computer plus separate ai bill [4] [9] |
-| files and ongoing work | browser research and actions on pages | attach files, keep bot memory, and set recurring routines in chat [1] [10] [11] [12] |
+| what it is [1] [5] [6] | desktop app with bots; a bot can have its own browser and desktop | chromium browser with a built-in assistant for research and page actions |
+| browser setup [1] [6] | a separate bot computer on dusk cloud or your own server; mac can also use your screen on purpose | import from another browser; supports most chrome extensions |
+| platforms [2] [5] [7] | macos 12+, windows 10/11, ubuntu 24.04 beta; iphone app and paired android browser | mac, windows, ios and android |
+| models [3] [5] | you choose each bot's ai; official ai apps, api keys or local models | perplexity routes across several providers, included in perplexity plans |
+| free access [4] [8] | personal use on your computer is free; your ai usage is separate | browser free to download; free plan has no browser agent queries |
+| paid hosting or access [4] [9] | dusk cloud plus $20/month or pro $50/month; hosted computer plus separate ai bill | pro and max have monthly browser agent query limits |
+| files and ongoing work [1] [10] [11] [12] | attach files, keep bot memory, and set recurring routines in chat | browser research and actions on pages |
 
 ## which browser do you want it working in?
 
@@ -77,15 +77,6 @@ also considering chatgpt? openai replaced chatgpt agent with chatgpt work. [chat
 **use this comparison to choose where you want the work to happen.** we make dusk bot. perplexity’s plan and product details are from 12 november 2026; brave’s safety disclosure has its own date.
 
 we did not run matching tasks, time either browser or retest the vulnerability. plan access and working arrangements are what we can compare here.
-
-give it the shortlist you need, with a source link beside every reason to pick something.
-
-## try it in 2 minutes
-
-1. choose two public product pages
-2. ask for a linked shortlist, with no forms submitted
-3. open the sources beside each claim
-4. decide whether you prefer browser help or an ongoing bot
 
 ## before giving an agent browser access
 
@@ -136,11 +127,11 @@ keep the disclosure date visible and look for a current fix report separately.
 
 ## read next
 
-- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
-- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
 - [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
+- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

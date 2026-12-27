@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-code-routines
 
 **your code review can run while the laptop is shut.** claude code routines are now called cloud scheduled tasks.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-code-routines#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-code-routines#how-made)
 
 save a prompt, repositories and connectors once, then trigger it by schedule, api call or github event. as of 12 november 2026, anthropic hosts them in research preview. local desktop tasks and /loop still need an awake computer. [1] [2] [3]
 
@@ -33,6 +33,8 @@ that suits a recurring code review. a household reminder probably needs less set
 - run now, api fires and rerunning one-off tasks: 30 per hour per task
 
 those ceilings count different things. 100 account runs does not give one recurring task a one-minute interval. the old name survives in the setup address.
+
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
 
 ## three timers, three different homes
 
@@ -64,14 +66,16 @@ a connected-app event can start a routine too. local dusk routines stop while th
 
 in dusk, begin reading jobs with read-only app access. [6] for later edits, include "ask me before you change anything". ordinary app edits do not automatically wait for approval. [7]
 
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
+
 ## try it in 2 minutes
 
 1. choose a project and one reading job
 2. write the source and the result you want
 3. try it once without changes
 4. choose cloud or local before adding the schedule
-
-if the tutorial says "leave the session open", it is not describing a cloud task.
 
 ## mistakes people make
 
@@ -87,13 +91,7 @@ cloud tasks still have a one-hour minimum.
 
 test the source access once before repeating it.
 
-## quick checklist
-
-- i know which machine runs the job
-- the files and tools are available there
-- the frequency fits this scheduler's limits
-- one trial returned a result i could trace to the source
-- the job says when to stay quiet
+see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## questions
 
@@ -121,11 +119,11 @@ test the source access once before repeating it.
 
 ## read next
 
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
-- [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

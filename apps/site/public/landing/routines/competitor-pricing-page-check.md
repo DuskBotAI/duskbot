@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/competitor-pricing-page-check
 
 **an annual discount can look like a price cut if the billing toggle moves.** give your bot one public pricing page and a price you have seen yourself.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/competitor-pricing-page-check#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/routines/competitor-pricing-page-check#how-made)
 
 on its own browser it can compare the same offer each week. the note in chat tells you which figure moved or why the two offers no longer match.
 
@@ -31,6 +31,8 @@ mondays at 10 am
 **needs**
 
 the bot’s own browser, a public pricing url and your dated baseline. no connected app. [2] use your pricing url and dated baseline in the message.
+
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring), [competitor monitoring](https://dusk.bot/use-cases/competitor-monitoring)
 
 ## what comes back
 
@@ -77,11 +79,11 @@ if your decision depends on a negotiated rate, use the quote or contract. a bot 
 
 ## read next
 
-- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
-- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**how much does grok bot cost?** find the plan and the cost after the pool.](https://dusk.bot/guides/grok-bot-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

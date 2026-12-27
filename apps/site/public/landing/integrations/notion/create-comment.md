@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/create-comment
 
 **put the review question where the document owner will actually see it.** the bot can leave a notion page comment or reply in an existing discussion.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/create-comment#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/create-comment#how-made)
 
 it cannot start a new inline thread on a block. draft the wording in dusk chat, choose the page or thread, and keep sending on **Ask every time** so posting waits for you.
 
@@ -47,6 +47,8 @@ text: the proposal says friday delivery; the project brief says the following mo
 no comment posted yet.
 ```
 
+see also: [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases), [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown)
+
 ## good jobs for it
 
 - **settle a disputed date.** ask the document owner which delivery date is current.
@@ -72,16 +74,6 @@ the permissions Notion asks for to run it: `comment:write`.
 - careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
 - **use a page comment for a new question.** this action can reply in an existing inline thread but cannot start one.
 - **read the conversation first.** nobody needs another reminder of a question they answered yesterday.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `comment` | yes | Content of the comment as a NotionRichText object or a JSON string. |
-| `discussion_id` | no | The ID of an existing discussion thread to which the comment will be added. |
-| `parent_page_id` | no | The ID of the Notion page where the comment will be added. |
-
-from composio's catalog for Notion (action `NOTION_CREATE_COMMENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Notion
 
@@ -116,15 +108,6 @@ posted after your yes.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. paste a notion page link
-2. ask for a short page-level comment
-3. read the destination and wording
-4. allow the post with sending set to ask every time
-
-a useful review comment names the uncertainty and asks one answerable question.
-
 ## mistakes people make
 
 **asking for an inline comment on a new sentence**
@@ -154,11 +137,11 @@ read the existing discussion before writing the next comment.
 
 ## read next
 
-- [**turn a clear request into a notion database row** your notes, in the right database fields.](https://dusk.bot/integrations/notion/insert-row-database)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
-- [**put a notion page under its new parent** move the page, with a clear destination.](https://dusk.bot/integrations/notion/move-page)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/confluence
 
 # find the instruction that changed in a confluence runbook
 
-**find the instruction that changed before someone follows the old runbook on call.** a confluence bot can read page versions, open inline comments and tasks from the space you choose.
+**find the instruction that changed before someone follows the old runbook on call.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/confluence#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/confluence#how-made)
 
-ask it for the old instruction and its replacement in dusk chat. keep the page id and version numbers beside the answer.
+a confluence bot can read page versions, open inline comments and tasks from the space you choose. ask it for the old instruction and its replacement in dusk chat. keep the page id and version numbers beside the answer.
 
 ## what a bot can do in Confluence
 
@@ -28,7 +28,7 @@ ask it for the old instruction and its replacement in dusk chat. keep the page i
 
 composio, the connection service behind dusk bot's apps, lists **75 Confluence actions** (version 20261116_01, read 20 november 2026 [4]). dusk bot treats 42 as reads, 2 as sends and 31 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create footer comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create inline comment, and waits for your **Allow** unless you set a daily amount.
 
 ## connect Confluence
 
@@ -67,6 +67,8 @@ at 3 each friday, list incomplete confluence tasks on our weekly operations note
 
 fridays at 3 pm · open actions to bring back to the meeting
 
+see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
+
 ## what it asks you first
 
 **choose between a question in dusk and a comment on the shared page.** creating an inline comment asks first by default. editing the runbook body is a write and can go ahead without a prompt. keep review access read only or add “ask me before you change anything” to an editing routine.
@@ -82,6 +84,8 @@ careful with **Full access**: a bot there with no sending rule can send up to 25
 ## who decides which instruction is correct
 
 **take disputed instructions to the runbook owner.** give them the two passages and the revision numbers. a newer edit can still be wrong. if you need to decide whether a recovery step is safe during an incident, ask the person running the response.
+
+see also: [miro](https://dusk.bot/integrations/miro)
 
 ## what it looks like
 
@@ -121,10 +125,10 @@ an illustration with made-up names and numbers.
 ## read next
 
 - [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
-- [**find the decision halfway down a teams thread** read past the original proposal.](https://dusk.bot/integrations/microsoft-teams)
 - [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

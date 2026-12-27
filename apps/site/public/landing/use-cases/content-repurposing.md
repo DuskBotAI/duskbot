@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/content-repurposing
 
 **the line you cut for space might be the one that keeps a reader from ruining a jacket.** hand a bot one approved article and two reader questions.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/content-repurposing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/use-cases/content-repurposing#how-made)
 
 ask it to turn the article into a counter card and a short faq. keep the source passage beside each draft so an editor can spot a missing exception.
 
@@ -41,6 +41,8 @@ faq | can the liner go in with the shell? follow each piece's own label. the lin
 source | 'before washing', paragraphs 1 and 2
 ```
 
+see also: [google docs](https://dusk.bot/integrations/google-docs), [newsletter](https://dusk.bot/use-cases/newsletter)
+
 ## choose the moment someone needs the advice
 
 **a person at the counter has a different question from someone browsing at home.** the first needs a short sequence. the second might need to know whether the advice applies at all. write those two questions before asking for shorter copy.
@@ -65,12 +67,6 @@ if your problem is an empty source article, interview the expert first. dusk bot
 - reuse material you have permission to adapt. keep any required credit on the short version.
 - connected-app publishing asks first by default. drafting the copy in chat needs no publishing account. [4]
 
-## try it in 2 minutes
-
-1. choose one paragraph with an exception
-2. give the bot a counter question and a browsing question
-3. compare the guidance in both drafts with the source
-
 ## what it looks like
 
 an invented editing decision at a clothing repair counter
@@ -88,22 +84,6 @@ the card now says to remove a detachable liner only. the faq gives the longer ex
 ```
 
 an illustration with made-up names and numbers.
-
-## what it could save you
-
-roughly 14 minutes for a pair of drafts under these assumptions
-
-```
-24 minutes adapting both pieces by hand
-- 10 minutes briefing, tracing and editing the drafts
-= 14 minutes per pair
-```
-
-a rough estimate. it assumes:
-
-- time a pair based on an article you know well
-- include the work of putting omitted context back
-- compare versions that meet the same editorial standard
 
 ## mistakes people make
 
@@ -134,11 +114,11 @@ only make a piece if the source answers its reader's question. one useful card e
 
 ## read next
 
-- [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
 - [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
-- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
 - [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
+- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
+- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

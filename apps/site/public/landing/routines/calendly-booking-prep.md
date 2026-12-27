@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/calendly-booking-prep
 
 **skip the opening question your guest already answered when they booked.** before your first intro call, have a bot read the booking and the invitee details in calendly.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/calendly-booking-prep#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/calendly-booking-prep#how-made)
 
 you get their stated goal, something to bring and a question that takes the conversation one step further.
 
@@ -32,6 +32,8 @@ daily at 7 am in the host’s time zone, for intro calls still ahead today
 
 calendly read only for your scheduled events and their invitees [3]. use your own event type name in the message.
 
+see also: [calendly](https://dusk.bot/integrations/calendly)
+
 ## what comes back
 
 an example, not a real run
@@ -48,6 +50,8 @@ open with: do any suppliers use the same code for different items?
 - **pick the event by name.** use the exact booking type clients choose. leave office hours and group sessions out.
 - **keep the guest’s words.** ask for a short excerpt if a paraphrase loses the technical detail.
 - **move prep earlier.** for breakfast calls, schedule the routine the evening before and change the window to tomorrow.
+
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
 
 ## when it goes wrong
 
@@ -78,11 +82,11 @@ if guests only pick a time and never answer intake questions, the booking itself
 
 ## read next
 
-- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 - [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
+- [**turn typeform answers into a useful intake brief** a skipped question can be the right answer.](https://dusk.bot/integrations/typeform)
+- [**a zoom bot for finding what happened in the right session** same meeting series. different attendance.](https://dusk.bot/integrations/zoom)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

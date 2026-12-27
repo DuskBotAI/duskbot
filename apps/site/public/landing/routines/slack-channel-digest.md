@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/slack-channel-digest
 
 **stop rereading three channels just to find what changed.** get an end-of-day digest of decisions, commitments and open questions from the channels you name.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/routines/slack-channel-digest#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/slack-channel-digest#how-made)
 
 it follows the replies and keeps a message link beside each item. the result comes to your dusk chat. slack can stay read only while you decide which conversation needs your attention.
 
@@ -38,6 +38,12 @@ weekdays at 17:30, in your chosen time zone; covers that day in the named channe
 **needs**
 
 slack read access to the chosen workspace and channels, with history, thread reads and message links
+
+see also: [read conversation history in slack](https://dusk.bot/integrations/slack/fetch-conversation-history), [list unread channel messages in slack](https://dusk.bot/integrations/slack/list-unread-channel-messages)
+
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
 
 ## what comes back
 
@@ -76,33 +82,6 @@ a [product manager](https://dusk.bot/for/product-managers) may choose release an
 
 need a morning view? try a [daily briefing](https://dusk.bot/use-cases/daily-briefing). local runs need an awake computer and dusk open.
 
-the best catch-up is short enough to read before you open slack again.
-
-## try it in 2 minutes
-
-1. choose two project channels you already read
-2. connect slack with read-only access
-3. ask for today's confirmed decisions and source links
-4. open one confirming reply before scheduling the digest
-
-## what it could save you
-
-roughly 35 minutes a week under these assumptions, not a measured result
-
-```
-10 minutes reading channels each day
-- 3 minutes checking the digest and source links
-= 7 minutes per day
-x 5 workdays
-= 35 minutes a week
-```
-
-a rough estimate. it assumes:
-
-- your current catch-up takes 10 minutes on each workday
-- reading the digest and its important source links takes 3 minutes
-- setup and early corrections are extra time
-
 ## mistakes people make
 
 **asking for a summary of the whole workspace**
@@ -116,6 +95,8 @@ name the channel it could not read. save silence for days it read successfully.
 **calling the first suggestion a decision**
 
 find the confirming reply and link it.
+
+the best catch-up is short enough to read before you open slack again.
 
 ## questions
 
@@ -140,11 +121,11 @@ find the confirming reply and link it.
 
 ## read next
 
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
+- [**put a new row in the slack list you chose** one request, placed in its list.](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [**queue a slack message for later** choose the time before it is queued.](https://dusk.bot/integrations/slack/schedule-message)
+- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/outlook/create-email-draft
 
 **get the new email written before choosing who gets it.** the bot can save an outlook draft with a subject, body and optional files. recipients can stay blank.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/create-email-draft#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/create-email-draft#how-made)
 
 it starts a new conversation rather than replying in an old thread. saving needs read and write access, but this action does not send the email.
 
@@ -25,6 +25,8 @@ it starts a new conversation rather than replying in an old thread. saving needs
 answering an existing conversation? use create draft reply instead. that keeps the thread, but dusk counts that separate action as a send, so it follows your sending setting.
 
 the draft waits in outlook until you send it yourself. want a bot to answer someone directly instead? that is [reply to email](https://dusk.bot/integrations/outlook/reply-to-email), and a brand new message is [send email](https://dusk.bot/integrations/outlook/send-email). both follow your sending setting.
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage), [create email draft in gmail](https://dusk.bot/integrations/gmail/create-email-draft)
 
 ## step by step
 
@@ -71,19 +73,6 @@ dusk bot counts **Create email draft** as a change: it alters something in Outlo
 
 the permissions Outlook asks for to run it: `Mail.ReadWrite`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `body` | yes | Content of the email draft; use `is_html` to specify if HTML or plain text. |
-| `subject` | yes | Subject line for the email draft. |
-| `is_html` | no | Specifies if the `body` is HTML. |
-| `attachment` | no | Optional file(s) to attach. |
-| `cc_recipients` | no | Optional list of CC (carbon copy) recipient email addresses. |
-| `to_recipients` | no | Optional list of primary 'To' recipient email addresses. |
-
-from composio's catalog for Outlook (action `OUTLOOK_CREATE_DRAFT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Outlook
 
 - [download an attachment](https://dusk.bot/integrations/outlook/download-outlook-attachment)
@@ -96,15 +85,6 @@ from composio's catalog for Outlook (action `OUTLOOK_CREATE_DRAFT`, read 12 nove
 - [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
-
-## try it in 2 minutes
-
-1. connect outlook and allow new drafts
-2. give a two-line brief and a subject
-3. ask for a draft with recipients blank
-4. open the saved email and read it
-
-a blank recipient field buys you room to edit before anyone can get the email.
 
 ## what it looks like
 
@@ -160,11 +140,11 @@ turn on html for formatted drafts. otherwise the tags show up as plain text.
 
 ## read next
 
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**find outlook meeting options that fit your attendees** find a time with the right people free.](https://dusk.bot/integrations/outlook/find-meeting-times)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

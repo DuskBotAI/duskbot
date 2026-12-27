@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/invoice-follow-up
 
 **spend monday chasing the right invoices instead of assembling the evidence.** let the bot read gmail threads or stripe invoices and draft reminders in chat.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/invoice-follow-up#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/invoice-follow-up#how-made)
 
 amounts, recipients and payment details sit beside each draft. keep the apps read only. before sending, look at live payment status: money can arrive outside the records the bot can see.
 
@@ -48,6 +48,8 @@ resolve before chasing: felix at tarnbasket says payment was made. the mail does
 verify the recipient and live payment status before sending.
 ```
 
+see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
+
 ## choose the record you trust
 
 **put the invoice and the latest customer reply together.** gmail can fetch invoice threads and attachments; stripe can list invoices. [4] [5] name the invoice source and say where other payments live.
@@ -55,6 +57,8 @@ verify the recipient and live payment status before sending.
 with gmail alone, this is a correspondence review. a client can pay by bank transfer without replying, and neither source shows every payment your business receives.
 
 read the [gmail](https://dusk.bot/integrations/gmail) and [stripe](https://dusk.bot/integrations/stripe) guides to choose where the review starts.
+
+see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## keep drafts in chat and the apps read only
 
@@ -77,31 +81,6 @@ local runs need dusk open and the machine awake. if monday's review is missing, 
 - **look at live payment status before sending.** a client can pay or reply after the review.
 - **hold uncertainty.** disputed totals, missing currencies and unclear recipients need a person.
 - **no invoice changes.** keep late fees and payment links outside the reminder routine.
-
-## try it in 2 minutes
-
-1. connect the invoice source with read only access
-2. ask for one overdue candidate, its evidence and latest payment information
-3. open the live payment record yourself
-4. request reminder text in chat only
-
-the most expensive reminder is the one you send to someone who paid this morning.
-
-## what it could save you
-
-roughly 10 minutes per weekly review under these assumptions, not a measured result
-
-```
-10 invoices x 3 minutes checking and drafting by hand = 30 minutes
-10 invoices x 2 minutes reviewing evidence and drafts = 20 minutes
-30 - 20 = 10 minutes saved
-```
-
-a rough estimate. it assumes:
-
-- your manual check and wording take three minutes per invoice
-- you still spend two minutes checking every bot result
-- disputes, setup and missing payment records take extra time
 
 ## what it looks like
 
@@ -141,13 +120,6 @@ keep reminder text in chat so mail can stay read only.
 
 look for new payments, disputes and changed dates first.
 
-## quick checklist
-
-- the invoice reference, amount and currency match
-- the due date is still current
-- no payment or dispute has arrived since the review
-- the recipient belongs to this account
-
 ## questions
 
 ### can ai bookkeeping chase unpaid invoices for me?
@@ -172,11 +144,11 @@ look for new payments, disputes and changed dates first.
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
-- [**open the stripe invoice behind a billing question** the individual bill behind the question.](https://dusk.bot/integrations/stripe/retrieve-invoice)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
+- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

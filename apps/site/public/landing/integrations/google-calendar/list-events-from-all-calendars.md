@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/list-events-from-all-calendar
 
 **put your gallery visits, travel and classes on one list.** a bot can gather events across selected google calendars and remove duplicates.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars#how-made)
 
 give it start and end times with your time zone. ask it to put calendar errors before the appointments. this action only looks, but dusk counts it as a write, so allow it by name.
 
@@ -17,6 +17,8 @@ give it start and end times with your time zone. ask it to put calendar errors b
 - **exhibition planning:** gather next month's gallery and travel appointments.
 - **a customer handover:** find their named appointments across calendars.
 - **class planning:** list recurring classes beside one-off workshops.
+
+see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview), [ai executive assistant](https://dusk.bot/ai-executive-assistant)
 
 ## the short version
 
@@ -77,19 +79,6 @@ the permissions Google Calendar asks for to run it: `calendar`, `calendar.readon
 
 **allow the list, without allowing calendar edits.** an exact action list can keep event creation and deletion out of reach.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `time_max` | yes | Upper bound (exclusive) for an event's start time to filter by. |
-| `time_min` | yes | Lower bound (inclusive) for an event's end time to filter by. |
-| `q` | no | Free text search terms to find events that match these terms in any field, except for extended properties. |
-| `event_types` | no | Event types to return. |
-| `calendar_ids` | no | Optional list of specific calendar IDs to query. |
-| `show_deleted` | no | Whether to include deleted events (with status equals 'cancelled') in the result. |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Calendar
 
 - [create a calendar](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
@@ -101,15 +90,6 @@ from composio's catalog for Google Calendar (action `GOOGLECALENDAR_EVENTS_LIST_
 - [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
-
-read the coverage note before the appointment list.
-
-## try it in 2 minutes
-
-1. name two calendars and tomorrow's date window
-2. include your time zone
-3. ask for a combined list with any errors first
-4. compare one appointment with google calendar
 
 ## what it looks like
 
@@ -129,13 +109,6 @@ teaching calendar returned an error, so that part is incomplete
 ```
 
 an illustration with made-up names and numbers.
-
-## quick checklist
-
-- the intended calendars appear
-- the start, end and time zone match my request
-- the bot fetched all result batches
-- any failed calendar appears before the list
 
 ## mistakes people make
 
@@ -166,11 +139,11 @@ state the dates and local time zone.
 
 ## read next
 
-- [**make a separate google calendar for one project** give the project its own calendar.](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**put a new event in google calendar by asking** a new appointment, with the details checked.](https://dusk.bot/integrations/google-calendar/create-event)
-- [**change a calendar detail without replacing the event** correct the detail that actually changed.](https://dusk.bot/integrations/google-calendar/patch-event)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

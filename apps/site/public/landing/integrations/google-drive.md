@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive
 
 **walk into the meeting with the approved packet, not the newer notes beside it.** a google drive bot finds files, reads their details and inspects sharing.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive#how-made)
 
 connect drive, choose its ai and start read only. it can hand you candidates and filing proposals. folder creation and moves need write access and an ask-first instruction if you want review.
 
@@ -30,6 +30,8 @@ connect drive, choose its ai and start read only. it can hand you candidates and
 composio, the connection service behind dusk bot's apps, lists **105 Google Drive actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 44 as reads, 4 as sends and 57 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [dropbox](https://dusk.bot/integrations/dropbox)
 
 ## more things a bot can do in Google Drive
 
@@ -135,15 +137,6 @@ use the approved packet for the meeting.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect the right google account with read only access
-2. give the folder link and your approved-file naming rule
-3. ask for matching candidates with their last-changed dates
-4. choose the file before discussing moves
-
-the filename final-final is a question, not an approval rule.
-
 ## mistakes people make
 
 **calling the newest file the approved copy**
@@ -153,6 +146,8 @@ use the team's actual approval rule.
 **giving a filing bot every write action**
 
 allow only the lookups and specific folder actions the job needs.
+
+see also: [canva](https://dusk.bot/integrations/canva)
 
 ## questions
 
@@ -177,11 +172,11 @@ allow only the lookups and specific folder actions the job needs.
 
 ## read next
 
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [**give a named person google drive access with ai** the named recipient, with the intended role.](https://dusk.bot/integrations/google-drive/create-permission)
-- [**get a portable copy of a google workspace file** a portable copy, with its format chosen.](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**sort a dropbox inbox without guessing where files belong** see both paths before a file moves.](https://dusk.bot/routines/dropbox-inbox-folder-sort)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/obsidian
 
 # an obsidian helper that works with your note files
 
-**your unanswered questions are scattered across notes you keep reopening.** give a local dusk bot the obsidian vault as its project folder and ask it to bring those questions together, with filenames.
+**your unanswered questions are scattered across notes you keep reopening.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/obsidian#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/integrations/obsidian#how-made)
 
-it works with markdown files, so there is no obsidian sign-in. the bot’s own memory opens in obsidian too, separately from your project vault.
+give a local dusk bot the obsidian vault as its project folder and ask it to bring those questions together, with filenames. it works with markdown files, so there is no obsidian sign-in. the bot’s own memory opens in obsidian too, separately from your project vault.
 
 ## what a bot can do with Obsidian
 
@@ -19,6 +19,8 @@ it works with markdown files, so there is no obsidian sign-in. the bot’s own m
 obsidian work here uses markdown files on your computer. give a local bot the project folder and name the notes it may read. ask for recurring questions, written commitments or filing proposals in chat. no obsidian sign-in is needed.
 
 the bot also keeps its own markdown memory. open that from its memory settings in obsidian; it is separate from the vault you choose for project work.
+
+see also: [agent memory](https://dusk.bot/glossary/agent-memory)
 
 ## connect Obsidian
 
@@ -80,15 +82,6 @@ inspect and edit memory in its settings. turning off let this bot use memory sto
 
 for [file organisation](https://dusk.bot/use-cases/file-organizer), ask for a move plan. if the notes live in [notion](https://dusk.bot/integrations/notion), use its connected-app permissions and actions instead.
 
-## try it in 2 minutes
-
-1. choose a small folder of markdown notes
-2. give a local bot that project folder
-3. ask for unanswered questions with filenames, no edits
-4. open the note behind one question and compare the wording
-
-ask it to name the note behind every question. you will want the context when you come back.
-
 ## what it looks like
 
 invented example: naomi reviews reading notes.
@@ -143,11 +136,11 @@ look at the bot’s model choice. local files can still send text to an ai provi
 
 ## read next
 
-- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
 - [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

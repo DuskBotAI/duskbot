@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/weekly-calendar-preview
 
 paste one message and every sunday at 6pm a bot reads next week's calendar and tells you what's going to hurt: overlapping meetings, days with no lunch, the pitch you haven't prepped for.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/routines/weekly-calendar-preview#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/routines/weekly-calendar-preview#how-made)
 
 it suggests what to move and changes nothing. you walk into monday knowing, instead of finding out at 11:02.
 
@@ -34,6 +34,10 @@ sundays at 18:00 in your time zone
 **needs**
 
 google calendar or outlook connected; reading is enough
+
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
 
 ## what comes back
 
@@ -67,6 +71,8 @@ suggestion: move the 1:1 to wednesday, which is open.
 - it didn't run. on your own computer nothing runs while it's asleep or dusk bot is closed; a run missed by less than 12 hours runs once when you're back. the routine in the bot's side panel shows what happened to each run.
 - the list is too long to read. say "shorter" or "only tell me about problems" after the first run; it keeps the change.
 
+see also: [students](https://dusk.bot/for/students), [trello overdue cards](https://dusk.bot/routines/trello-overdue-cards)
+
 ## why sunday, and why it only reads
 
 **sunday night is the last cheap moment to fix a week.** people can still say yes to a new time.
@@ -74,8 +80,6 @@ suggestion: move the 1:1 to wednesday, which is open.
 read only is the point. the bot needs only read access to your calendar, and dusk bot blocks any change from a bot that may only read. so you can switch it on for any bot without a second thought.
 
 want it to move meetings later? give it write access and put "ask me before you move anything" in the same message. read its first few proposals before you say yes.
-
-put your time zone in **About me** once. every routine then gets the hours right.
 
 ## mistakes people make
 
@@ -86,6 +90,8 @@ name the two that matter: work and the team calendar.
 **no quiet rule**
 
 "if the week looks fine, just say so" keeps sunday short.
+
+put your time zone in **About me** once. every routine then gets the hours right.
 
 ## questions
 

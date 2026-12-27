@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/dropbox-inbox-folder-sort
 
 **a file called scan.pdf could be a receipt, a contract or last week’s menu.** give your bot two filename rules and let it sort only the files that fit.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/dropbox-inbox-folder-sort#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/dropbox-inbox-folder-sort#how-made)
 
 you see each source and destination in chat before you choose what moves. ambiguous names stay in the dropbox inbox.
 
@@ -32,6 +32,8 @@ fridays at 3 pm, with moves waiting for your choice in chat
 
 dropbox folder listing and metadata reads. allow the move action only if you want the bot to carry out your choices. [3]
 
+see also: [expense reports](https://dusk.bot/use-cases/expense-reports)
+
 ## what comes back
 
 an example, not a real run
@@ -49,6 +51,8 @@ move row 1?
 - **start with a dry run.** give dropbox read-only access. you can compare the paths and do the filing yourself.
 - **match the names your scanner uses.** choose a prefix you can apply consistently. a file extension alone says little about the contents.
 - **narrow the inbox.** point the routine at one client’s intake folder if several clients use the same naming convention.
+
+see also: [dropbox](https://dusk.bot/integrations/dropbox)
 
 ## when it goes wrong
 
@@ -79,11 +83,11 @@ if the only reliable filing clue is inside a scanned document, this filename rou
 
 ## read next
 
-- [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 - [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
+- [**sort a google sheets range without splitting records** sort records with all their columns.](https://dusk.bot/integrations/google-sheets/sort-range)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,13 +8,15 @@ url: https://dusk.bot/glossary/computer-use-agent
 
 **a computer-use agent operates software by looking at a screen, clicking and typing.** you give it a result to aim for.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/computer-use-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/computer-use-agent#how-made)
 
 after each action, it looks again to decide what comes next. that helps with fiddly desktop work where you know what you need but the steps vary.
 
 ## in one line
 
 a computer-use agent is an ai that uses the visible controls on a computer to carry out a task.
+
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [a bot's computer](https://dusk.bot/ai-agent-that-controls-your-computer), [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox), [agent memory](https://dusk.bot/glossary/agent-memory)
 
 ## an example
 
@@ -52,11 +54,11 @@ a screenshot can answer a question about a visible detail. to open a menu or com
 
 ## read next
 
-- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

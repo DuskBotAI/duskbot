@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/what-is-mcp
 
 **mcp lets an ai app reach the files and services where the work lives.** short for model context protocol, it is an open-source connection standard.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/what-is-mcp#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/what-is-mcp#how-made)
 
 an mcp server exposes tools or data beyond the chat. you keep talking to the same ai; the connection gives it somewhere else to look or act. [1]
 
@@ -23,6 +23,8 @@ an mcp server exposes tools or data beyond the chat. you keep talking to the sam
 mcp gives those pieces a common connection standard. [1] anthropic introduced and open-sourced it on 25 november 2024. [2]
 
 on 9 december 2025, anthropic donated mcp to the agentic ai foundation under the linux foundation. [3] the name describes the connection; each server decides what it offers.
+
+see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
 
 ## name the task before choosing the connection
 
@@ -66,14 +68,14 @@ read the app’s and service’s current terms too. mcp defines the connection s
 
 keep the server if it saves you the repeated lookup. the [computer-use safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) covers supervision when you move on to more involved work.
 
+see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
+
 ## try it in 2 minutes
 
 1. write down the one task you need help with
 2. see whether connected apps already covers the job
 3. inspect a candidate server’s operator and available actions
 4. find how to remove access before connecting it
-
-start by asking what the connection can reach. the acronym can wait.
 
 ## mistakes people make
 
@@ -84,13 +86,6 @@ look up who operates the server itself.
 **granting changes for a reading job**
 
 find a narrower option before connecting it.
-
-## before connecting a server
-
-- you know who operates it
-- you can name what it reaches
-- its actions fit the job you want
-- you know how to revoke access
 
 ## questions
 
@@ -115,11 +110,11 @@ find a narrower option before connecting it.
 
 ## read next
 
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
+- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

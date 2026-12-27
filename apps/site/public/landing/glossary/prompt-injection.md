@@ -6,11 +6,11 @@ url: https://dusk.bot/glossary/prompt-injection
 
 # what is prompt injection?
 
-**prompt injection happens when someone puts instructions into text an ai reads to steer it away from your task.** an email you asked it to summarize can tell it to do something else.
+**prompt injection happens when someone puts instructions into text an ai reads to steer it away from your task.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/prompt-injection#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/prompt-injection#how-made)
 
-if the bot mistakes that request for yours, it might give a false answer or act with your permissions.
+an email you asked it to summarize can tell it to do something else. if the bot mistakes that request for yours, it might give a false answer or act with your permissions.
 
 ## in one line
 
@@ -38,6 +38,8 @@ careful with **Full access**: a bot there with no sending rule can send up to 25
 
 **read the original yourself if you need to rule out a misleading summary.** dusk bot's send controls give you a decision about an outgoing action. they cannot tell you whether the delivery time in a reply is true.
 
+see also: [human in the loop](https://dusk.bot/glossary/human-in-the-loop), [browser agent](https://dusk.bot/glossary/browser-agent)
+
 ## questions
 
 ### does the instruction have to be hidden?
@@ -56,10 +58,10 @@ the instruction reaches the agent through something it reads, such as a web page
 ## read next
 
 - [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
-- [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

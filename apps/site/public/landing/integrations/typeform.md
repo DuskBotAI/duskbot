@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/typeform
 
 **find the intake forms that need a follow-up before you promise anyone a call.** a typeform bot in dusk can read responses alongside the questions and branching rules.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/typeform#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/typeform#how-made)
 
 ask it to pull out the requested service, timing and missing details. keep each response id beside its summary so you can open the original.
 
@@ -28,6 +28,8 @@ ask it to pull out the requested service, timing and missing details. keep each 
 composio, the connection service behind dusk bot's apps, lists **35 Typeform actions** (version 20261101_00, read 20 november 2026 [3]). dusk bot treats 16 as reads, 0 as sends and 19 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [client onboarding](https://dusk.bot/use-cases/client-onboarding)
 
 ## connect Typeform
 
@@ -65,6 +67,8 @@ on fridays at 10, read our intake form’s questions, choices and custom message
 ```
 
 fridays at 10 am · pairs of conflicting instructions with suggested copy
+
+see also: [new typeform responses](https://dusk.bot/routines/typeform-new-responses-summary)
 
 ## what it asks you first
 
@@ -116,11 +120,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
-- [**read yesterday’s typeform answers in one short summary** count the blanks beside the answers.](https://dusk.bot/routines/typeform-new-responses-summary)
 - [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
 - [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

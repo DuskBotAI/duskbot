@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/whatsapp
 
 **get customer replies ready before the support handover.** a dusk bot can inspect available whatsapp business history, read template status and prepare replies here.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/whatsapp#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/whatsapp#how-made)
 
 start read only while you review the results. [3] this uses whatsapp business, so personal chats stay outside it. to text your own bots from a phone, use dusk's separate phone connection.
 
@@ -29,7 +29,9 @@ start read only while you review the results. [3] this uses whatsapp business, s
 
 composio, the connection service behind dusk bot's apps, lists **127 WhatsApp actions** (version 20261105_00, read 12 november 2026 [5]). dusk bot treats 51 as reads, 15 as sends and 61 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create group invite link, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send message, and waits for your **Allow** unless you set a daily amount.
+
+see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## connect WhatsApp
 
@@ -93,6 +95,8 @@ if a customer answer needs [hubspot](https://dusk.bot/integrations/hubspot) reco
 
 use the order record for shipment status. the message history alone can't tell you the parcel shipped.
 
+see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
+
 ## give the reply a source it can point to
 
 **give the customer a date someone can stand behind.** name the conversations in the support handover file, then let the bot find the matching business history.
@@ -101,14 +105,12 @@ keep exceptions, such as a refund outside policy, with a person. have the draft 
 
 if the lookup fails, report the missing history. a familiar customer name is no substitute for the order details.
 
-## try it in 2 minutes
+## before enabling customer replies
 
-1. connect a whatsapp business account
-2. ask for its business profile and phone numbers
-3. keep the bot read only
-4. read one template’s returned status
-
-put the missing order detail in the draft. let a person fill it before it reaches the customer.
+- the account and phone number belong to the right business
+- the customer conversation history is available
+- the reply uses confirmed order or account facts
+- sending is on ask every time
 
 ## mistakes people make
 
@@ -119,13 +121,6 @@ use a supported whatsapp business account.
 **using old chat text as the weekly contact reference**
 
 save the approved contact details in the bot’s memory notes.
-
-## before enabling customer replies
-
-- the account and phone number belong to the right business
-- the customer conversation history is available
-- the reply uses confirmed order or account facts
-- sending is on ask every time
 
 ## questions
 
@@ -151,11 +146,11 @@ save the approved contact details in the bot’s memory notes.
 
 ## read next
 
-- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
-- [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
-- [**a shopify assistant for stock and fulfilment exceptions** review stock before changing the store.](https://dusk.bot/integrations/shopify)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
+- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

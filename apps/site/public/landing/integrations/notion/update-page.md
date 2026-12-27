@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/update-page
 
 **mark the reviewed work ready without rewriting its notes.** a bot can update a notion page's properties, icon, cover or archive state. body text uses a separate action.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/update-page#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/update-page#how-made)
 
 it first reads your database's field names and valid statuses. capital letters must match too. ask for old and new values before it writes.
 
@@ -49,6 +49,8 @@ review-status proposal
 one status to approve. body text and archive state stay as they are.
 ```
 
+see also: [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown), [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
+
 ## good jobs for it
 
 - **mark a reviewed catalogue item ready.** use the status that already exists in its database.
@@ -72,18 +74,6 @@ dusk bot counts **Update Page** as a change: it alters something in Notion, and 
 - **status names differ across workspaces.** guessed fields or wrong capital letters can fail, even when the name looks familiar.
 - **archiving is a real change.** workspace-level pages can restrict it. leave archive state out of ordinary status upkeep.
 - **your review rule covers property edits.** they do not wait for sending approval.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `page_id` | yes | Identifier for the Notion page to be updated. |
-| `icon` | no | Page icon object. |
-| `cover` | no | Page cover image. |
-| `archived` | no | Set to true to archive (trash) the page, false to restore. |
-| `properties` | no | Dictionary mapping property names to property value objects. |
-
-from composio's catalog for Notion (action `NOTION_UPDATE_PAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Notion
 
@@ -118,15 +108,6 @@ archive state left alone.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. paste one notion page link
-2. ask for its current properties and status choices
-3. choose one field and ask for a preview
-4. allow the change, then inspect that field
-
-the field name your team says aloud may differ from the one notion actually uses.
-
 ## mistakes people make
 
 **guessing every database has a ready status**
@@ -160,11 +141,11 @@ tell it to leave archive state alone. that is a different decision.
 
 ## read next
 
-- [**ask for the notion records that match your conditions** the matching rows, with their criteria clear.](https://dusk.bot/integrations/notion/query-database-with-filter)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

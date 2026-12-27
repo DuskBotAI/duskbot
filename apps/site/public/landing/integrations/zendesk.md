@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/zendesk
 
 # see why an urgent zendesk ticket keeps changing hands
 
-**see why an urgent ticket came back to your queue before you pass it on again.** a zendesk bot in dusk can read the ticket, follow its assignment history and pull its service targets.
+**see why an urgent ticket came back to your queue before you pass it on again.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/zendesk#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/zendesk#how-made)
 
-ask for the customer’s last question and the last action an agent took. keep both beside the ticket id.
+a zendesk bot in dusk can read the ticket, follow its assignment history and pull its service targets. ask for the customer’s last question and the last action an agent took. keep both beside the ticket id.
 
 ## what a bot can do in Zendesk
 
@@ -28,7 +28,9 @@ ask for the customer’s last question and the last action an agent took. keep b
 
 composio, the connection service behind dusk bot's apps, lists **484 Zendesk actions** (version 20261120_00, read 20 november 2026 [4]). dusk bot treats 268 as reads, 3 as sends and 213 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like redact zendesk comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [intercom](https://dusk.bot/integrations/intercom)
 
 ## connect Zendesk
 
@@ -66,6 +68,8 @@ at 4 each workday, review our open tickets tagged for engineering. pull out the 
 ```
 
 workdays at 4 pm · a technical handoff that preserves earlier troubleshooting
+
+see also: [zendesk urgent tickets](https://dusk.bot/routines/zendesk-urgent-tickets), [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
 
 ## what it asks you first
 
@@ -120,11 +124,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
-- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
-- [**find the intercom customer who still needs an answer** read the last customer question first.](https://dusk.bot/integrations/intercom)
 - [**find intercom customers still waiting for a human reply** a private note leaves the customer waiting.](https://dusk.bot/routines/intercom-unanswered-conversations)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

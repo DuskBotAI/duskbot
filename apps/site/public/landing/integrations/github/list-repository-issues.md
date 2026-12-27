@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github/list-repository-issues
 
 **walk into the handover knowing which issues still need an owner.** give the bot a github repository and narrow it by label, assignee, milestone or recent updates.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/github/list-repository-issues#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/list-repository-issues#how-made)
 
 it brings the matching work here without editing the queue. github includes pull requests too, so ask for those in a separate list.
 
@@ -61,6 +61,8 @@ filters: open, unassigned, accessibility
 pull requests excluded from the issue count.
 ```
 
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
+
 ## what can go wrong
 
 - **pull requests can inflate the count.** ask for separate lists.
@@ -73,19 +75,6 @@ dusk bot counts **List repository issues** as a read: it looks and changes nothi
 
 the permissions GitHub asks for to run it: `repo`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `repo` | yes | REQUIRED. |
-| `owner` | yes | REQUIRED. |
-| `page` | no | Page number for the set of results. |
-| `sort` | no | The field to sort the results by. |
-| `type` | no | Filter issues by type name. |
-| `since` | no | Filters issues to include only those updated at or after the specified time. |
-
-from composio's catalog for GitHub (action `GITHUB_LIST_REPOSITORY_ISSUES`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in GitHub
 
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
@@ -96,15 +85,6 @@ from composio's catalog for GitHub (action `GITHUB_LIST_REPOSITORY_ISSUES`, read
 - [create an issue](https://dusk.bot/integrations/github/create-an-issue)
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
-
-## try it in 2 minutes
-
-1. connect github with read only
-2. paste one repository link
-3. ask for open issues with one exact label
-4. read the filters beside the issue count
-
-a count without its filters is a number you cannot plan around.
 
 ## what it looks like
 
@@ -125,6 +105,8 @@ pull requests listed apart: 3
 ```
 
 an illustration with made-up names and numbers.
+
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## mistakes people make
 
@@ -159,11 +141,11 @@ a batch holds 30 unless the bot asks for up to 100. ask it to fetch every page b
 
 ## read next
 
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
-- [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

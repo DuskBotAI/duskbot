@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/create-email-draft
 
 a bot can save a reply into your gmail drafts, in the same thread as the email it answers, with any attachment it needs, and your gmail signature if the connection can read it.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/create-email-draft#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/create-email-draft#how-made)
 
 nothing is sent: the draft waits in gmail for you to read, edit and send. it's a gentle way to hand email to ai: a bad draft just sits there until you delete it.
 
@@ -48,6 +48,8 @@ what comes back looks like this (an example)
 nothing sent.
 ```
 
+see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email), [email triage](https://dusk.bot/use-cases/email-triage)
+
 ## good jobs for it
 
 - answer the three clients who wrote overnight, so you just read and send
@@ -74,19 +76,6 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.com
 - if the bot gives a reply its own subject, gmail starts a new conversation. ask it to leave the subject blank for replies.
 - a draft has your name on it. read before you send.
 - it doesn't know what you said on a call. tell it once and it keeps a note.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `cc` | no | Carbon Copy (CC) recipients' email addresses. |
-| `bcc` | no | Blind Carbon Copy (BCC) recipients' email addresses. |
-| `body` | no | Email body content (plain text or HTML); `is_html` must be True if HTML. |
-| `is_html` | no | Set to True if `body` is already formatted HTML. |
-| `subject` | no | Email subject line. |
-| `thread_id` | no | ID of an existing Gmail thread to reply to; omit for new thread. |
-
-from composio's catalog for Gmail (action `GMAIL_CREATE_EMAIL_DRAFT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Gmail
 
@@ -122,13 +111,6 @@ waiting in drafts. nothing sent.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. connect gmail with read and write
-2. ask: "draft a reply to dana's last email, two lines"
-3. open your drafts and read it
-4. say what to fix; it remembers
-
 ## mistakes people make
 
 **giving it read only**
@@ -162,11 +144,11 @@ it can. tell it to include your gmail signature, the one set up under send mail 
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
 - [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
+- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
+- [**find the gmail drafts you have left unfinished** unfinished mail, gathered for review.](https://dusk.bot/integrations/gmail/list-drafts)
+- [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

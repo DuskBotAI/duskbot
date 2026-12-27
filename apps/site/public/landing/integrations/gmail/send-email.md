@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/send-email
 
 **get the payroll email ready without assembling it again every friday.** a bot can send through your connected gmail, with cc, bcc, attachments and your signature.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/send-email#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/send-email#how-made)
 
 give at least one address and a subject or body. sends ask first by default unless you set a daily amount. review the recipients as carefully as the words before tapping allow.
 
@@ -31,6 +31,8 @@ give at least one address and a subject or body. sends ask first by default unle
 still choosing the words? ask to see them in chat first.
 
 **want a second look first?** ask for [a draft instead](https://dusk.bot/integrations/gmail/create-email-draft). answering an existing conversation? [reply in the thread](https://dusk.bot/integrations/gmail/reply-to-email-thread) so it stays together.
+
+see also: [send message in slack](https://dusk.bot/integrations/slack/send-message), [restore trashed message in gmail](https://dusk.bot/integrations/gmail/untrash-message)
 
 ## step by step
 
@@ -83,18 +85,9 @@ dusk bot counts **Send Email** as a send: it reaches people or moves money, so i
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.modify`, `gmail.compose`, `gmail.send`.
 
-## inputs
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
-| input | required | what it is |
-| --- | --- | --- |
-| `cc` | no | Carbon Copy (CC) recipients' email addresses. |
-| `bcc` | no | Blind Carbon Copy (BCC) recipients' email addresses. |
-| `body` | no | Email content (plain text or HTML). |
-| `is_html` | no | Set to `True` if the email body contains HTML tags. |
-| `subject` | no | Subject line of the email. |
-| `attachment` | no | File(s) to attach. |
-
-from composio's catalog for Gmail (action `GMAIL_SEND_EMAIL`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+a bot's own permissions screen. with emails set to ask every time, nothing goes out before you tap allow.
 
 ## more a bot can do in Gmail
 
@@ -108,15 +101,6 @@ from composio's catalog for Gmail (action `GMAIL_SEND_EMAIL`, read 12 november 2
 - [list drafts](https://dusk.bot/integrations/gmail/list-drafts)
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
-
-a good email to the wrong person is still a bad send.
-
-## try it in 2 minutes
-
-1. set gmail sending to ask every time
-2. ask for a two-line test email to yourself
-3. read the address and attached filenames
-4. tap allow and open the email in your inbox
 
 ## what it looks like
 
@@ -137,13 +121,6 @@ sent after you allow it.
 ```
 
 an illustration with made-up names and numbers.
-
-## quick checklist
-
-- the outgoing account is right
-- to, cc and bcc contain only the intended people
-- attachments are correct and within 20 mb
-- the signature looks right
 
 ## mistakes people make
 
@@ -178,11 +155,11 @@ read to, cc and bcc separately before allow.
 
 ## read next
 
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**get the gmail attachment you actually need** the file from the email you meant.](https://dusk.bot/integrations/gmail/get-gmail-attachment)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

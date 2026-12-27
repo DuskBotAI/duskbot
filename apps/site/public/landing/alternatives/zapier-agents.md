@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/zapier-agents
 
 **keep the automation that works; move the job that's still a pain.** zapier agents acts across a large app catalogue, by request or trigger.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/zapier-agents#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/zapier-agents#how-made)
 
 dusk gives you named bots with separate memories, in a desktop app with local or hosted homes. zapier agents activities and zap automation tasks use different allowances. find out what your job spends before comparing bills.
 
@@ -30,15 +30,17 @@ dusk gives you named bots with separate memories, in a desktop app with local or
 
 **an activity and a zap task spend different allowances.** prices are as of 12 november 2026. compare the charge for your actual process; a dusk chat uses another billing setup.
 
-|  | Zapier Agents | dusk bot |
+|  | dusk bot | Zapier Agents |
 | --- | --- | --- |
-| product shape | agents using company knowledge and taking actions across zapier apps | a small bot team with separate jobs, conversations and memory [1] [4] |
-| where you interact | web app and chrome extension | desktop and iphone apps, plus a paired browser on android [2] [5] |
-| app coverage | 9,000+ listed apps | 60+ connected apps through composio; trusted mcp servers can be added [1] [6] |
-| starting allowance | agents free: 400 activities each month | free personal desktop use, with ai usage billed by your provider [2] [7] |
-| paid offering | agents pro: $33.33 monthly equivalent, billed $400 yearly; 1,500 monthly activities | cloud plus: $20 monthly or $200 yearly; pro: $50 monthly or $500 yearly [2] [8] |
-| background work | behaviours and triggers running in their cloud | scheduled or app-event routines; local work needs the computer awake and app open [1] [9] |
-| several agents | agent-to-agent calling | group threads where bots hand work to each other with mentions [3] [10] |
+| product shape [1] [4] | a small bot team with separate jobs, conversations and memory | agents using company knowledge and taking actions across zapier apps |
+| where you interact [2] [5] | desktop and iphone apps, plus a paired browser on android | web app and chrome extension |
+| app coverage [1] [6] | 60+ connected apps through composio; trusted mcp servers can be added | 9,000+ listed apps |
+| starting allowance [2] [7] | free personal desktop use, with ai usage billed by your provider | agents free: 400 activities each month |
+| paid offering [2] [8] | cloud plus: $20 monthly or $200 yearly; pro: $50 monthly or $500 yearly | agents pro: $33.33 monthly equivalent, billed $400 yearly; 1,500 monthly activities |
+| background work [1] [9] | scheduled or app-event routines; local work needs the computer awake and app open | behaviours and triggers running in their cloud |
+| several agents [3] [10] | group threads where bots hand work to each other with mentions | agent-to-agent calling |
+
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## activities are not zap tasks
 
@@ -69,15 +71,6 @@ see [assistants you text](https://dusk.bot/alternatives/ai-assistant-you-text) f
 **try the operation your process depends on.** we read zapier's agents and pricing pages against dusk docs on 12 november 2026. we make dusk bot.
 
 we didn't run matching tasks or measure a real process's activities. we haven't tested each connection either. the catalogue tells you where to start looking; your trial tells you whether the job works.
-
-keep the old workflow until the new one finishes the job you actually need.
-
-## try it in 2 minutes
-
-1. choose one existing workflow
-2. write down its essential app action
-3. try that exact action in the alternative
-4. compare billing units before moving it
 
 ## before you switch a working process
 
@@ -126,11 +119,11 @@ test the exact read or change your workflow depends on.
 
 ## read next
 
-- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
-- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
-- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
+- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
+- [**relevance ai alternatives for a smaller job** a workforce, or a few focused bots.](https://dusk.bot/alternatives/relevance-ai)
+- [**sintra alternatives when you want to define the jobs yourself** preset helpers, or jobs you write.](https://dusk.bot/alternatives/sintra)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

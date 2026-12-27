@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-chief-of-staff
 
 **get the loose ends together before they become your evening.** a lead bot in dusk can ask specialists for calendar prep, inbox requests and a weekly review.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/ai-chief-of-staff#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/ai-chief-of-staff#how-made)
 
 put them in a small group and choose leader under who answers. the lead brings you decisions with their context. you keep the priorities and promises; the bots do the preparation.
 
@@ -21,6 +21,10 @@ try this job:
 "coordinate preparation in our group. mention the specialist whose job fits. separate confirmed facts, missing facts and decisions for me. never set priorities or make promises for me. ask me before you change anything."
 
 **give the lead readers with distinct jobs.** add an inbox reader and a calendar reader beside the lead. choose leader under who answers and select the lead. each keeps its own ai and permissions in the group. [1]
+
+![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
+
+a bot stops and asks when the choice is yours. demo data.
 
 ## make the handoff easy to follow
 
@@ -54,6 +58,8 @@ try:
 
 share the findings in the group before asking the lead to compare them with your stated priorities. if the sweep is noisy, narrow it to named senders or a search you tried yourself. [email triage](https://dusk.bot/use-cases/email-triage) covers that smaller job.
 
+see also: [gmail](https://dusk.bot/integrations/gmail)
+
 ## weekly review: read the commitment tracker
 
 **find the promise still open before you make another.** use a current file the lead can read, rather than asking it to recover a week of chat.
@@ -72,7 +78,7 @@ local routines need an awake computer with dusk open. a run less than 12 hours l
 
 keep priorities, sensitive conversations and commitments with a person. if all you need is meeting prep and reply drafts, start with the [executive assistant setup](https://dusk.bot/ai-executive-assistant). add a lead when several preparation jobs actually need coordination.
 
-a good lead brings you fewer decisions, with better context.
+see also: [founders](https://dusk.bot/for/founders)
 
 ## try it in 2 minutes
 
@@ -80,14 +86,6 @@ a good lead brings you fewer decisions, with better context.
 2. give each reader only its needed app access
 3. put them in a group and choose leader
 4. try tomorrow's preparation request once
-
-## quick checklist
-
-- each bot has one clear preparation job
-- each source has an owner who keeps it current
-- the group knows which decisions come back to me
-- private routine results reach the group
-- the machine will be awake when the brief is due
 
 ## mistakes people make
 
@@ -136,11 +134,11 @@ require an outcome in the source, or mark it unknown.
 
 ## read next
 
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

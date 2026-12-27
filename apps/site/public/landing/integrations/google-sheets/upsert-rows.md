@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/upsert-rows
 
 **stop adding a fresh row every time a delivery changes.** a bot matches records to a key column, updates existing rows and appends new ones.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/upsert-rows#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/upsert-rows#how-made)
 
 header names do the matching, whatever their order. missing headers become new columns. name the key and preview new headers first, then ask for confirmation before the bot writes to your sheet.
 
@@ -22,6 +22,8 @@ header names do the matching, whatever their order. missing headers become new c
 - name the table's start cell if its headers don't sit at a1
 
 pure additions with no key? [append values](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet) is simpler. compare headers first with [get spreadsheet values](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values).
+
+see also: [add or update database rows in notion](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 ## when you would use it
 
@@ -60,25 +62,14 @@ new columns: none
 dorian must confirm before writing. headers start at c5.
 ```
 
+see also: [sort a range in google sheets](https://dusk.bot/integrations/google-sheets/sort-range)
+
 ## set it up
 
 1. **allow the register actions only.** connect google sheets with read and write for this bot.
 2. **read the destination back.** confirm the file, tab, header cell and matching header before giving it changes.
 3. **preview the whole effect.** ask for matches, additions and new headers before any write.
 4. **try a small batch.** inspect it once. pause the routine whenever the register's headers change.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `rows` | yes | 2D array of data rows to upsert. |
-| `sheetName` | yes | The name of the sheet/tab within the spreadsheet. |
-| `spreadsheetId` | yes | The ID of the spreadsheet. |
-| `headers` | no | List of column names for the data. |
-| `keyColumn` | no | The column NAME (header text) to use as unique identifier for matching rows. |
-| `strictMode` | no | Controls how rows with mismatched column counts are handled. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_UPSERT_ROWS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -105,15 +96,6 @@ the permissions Google Sheets asks for to run it: `spreadsheets`, `drive`, `driv
 - [set a basic filter](https://dusk.bot/integrations/google-sheets/set-basic-filter)
 
 [everything a bot can do in Google Sheets](https://dusk.bot/integrations/google-sheets)
-
-look at proposed new columns before new rows. a misspelled header is easier to catch there.
-
-## try it in 2 minutes
-
-1. paste a sheet link and name its tab
-2. choose the matching header and table start
-3. give one known record and one new record
-4. review the proposed updates and additions first
 
 ## what it looks like
 
@@ -173,11 +155,11 @@ compare incoming names with the sheet first. a typo can add a whole new column.
 
 ## read next
 
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**replace specific google sheets cell values with ai** new values in the cells you chose.](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

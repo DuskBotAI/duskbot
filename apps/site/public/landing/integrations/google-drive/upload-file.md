@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-drive/upload-file
 
 **put the approved poster where the printer can find it.** give the bot a file up to 5 mb and a google drive folder.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/google-drive/upload-file#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-drive/upload-file#how-made)
 
 it creates a new copy rather than replacing an older file. a bad or missing destination can silently send it to drive's top level. uploads bypass sending approval, so ask for the folder preview before it writes.
 
@@ -18,6 +18,8 @@ it creates a new copy rather than replacing an older file. a bad or missing dest
 - **a client handover:** upload a small signed certificate to the right folder.
 - **report delivery:** save the bot's report in your reporting folder.
 - **project reference:** add an image without moving existing files.
+
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [move message to folder in outlook](https://dusk.bot/integrations/outlook/move-message-to-folder)
 
 ## the short version
 
@@ -71,15 +73,6 @@ dusk bot counts **Upload File** as a change: it alters something in Google Drive
 
 the permissions Google Drive asks for to run it: `drive`, `drive.appdata`, `drive.file`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `file_to_upload` | yes | File to upload to Google Drive (max 5MB). |
-| `folder_to_upload_to` | no | Optional ID of the target Google Drive folder; can be obtained using 'Find Folder' or similar actions. |
-
-from composio's catalog for Google Drive (action `GOOGLEDRIVE_UPLOAD_FILE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Drive
 
 - [create permission](https://dusk.bot/integrations/google-drive/create-permission)
@@ -89,15 +82,6 @@ from composio's catalog for Google Drive (action `GOOGLEDRIVE_UPLOAD_FILE`, read
 - [create a folder](https://dusk.bot/integrations/google-drive/create-a-folder)
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
-
-## try it in 2 minutes
-
-1. attach a small file
-2. name the drive folder and ask the bot to find it
-3. read the proposed filename and folder link
-4. after uploading, open that folder
-
-give the printer a file in the right folder, not a treasure hunt.
 
 ## quick checklist
 
@@ -135,11 +119,11 @@ look for the existing copy first.
 
 ## read next
 
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**give a named person google drive access with ai** the named recipient, with the intended role.](https://dusk.bot/integrations/google-drive/create-permission)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [**get a portable copy of a google workspace file** a portable copy, with its format chosen.](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

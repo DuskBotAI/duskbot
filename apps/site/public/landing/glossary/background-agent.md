@@ -8,13 +8,15 @@ url: https://dusk.bot/glossary/background-agent
 
 **a background agent works on a task while you turn your attention elsewhere.** you might start it once and come back for the result.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/glossary/background-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/background-agent#how-made)
 
 before walking away, agree on what it should leave for you and what should make it stop. switching windows and shutting your laptop have different consequences.
 
 ## in one line
 
 a background agent is an ai that can work without you following each step as it happens.
+
+see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
 
 ## an example
 
@@ -31,6 +33,8 @@ if the wardrobe team needs an answer before rehearsal, agree when someone will l
 **for recurring work in dusk bot, pick where the routine will run.** on your computer, routines stop when the app closes or the machine sleeps. dusk cloud runs routines on time with your computer off. [1]
 
 open the routine in the bot's side panel for its recent runs. if you want to follow up from the venue, the phone can pair with dusk cloud. a phone paired with your own computer still depends on that computer running the app. [1] [2]
+
+see also: [ai routine](https://dusk.bot/glossary/ai-routine), [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
 
 ## when leaving it running buys you little
 
@@ -53,11 +57,11 @@ on your computer, a routine less than 12 hours late runs once when you return. o
 
 ## read next
 
-- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 - [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
+- [**grok tasks: how to schedule a daily grok bot routine** get the brief with your laptop shut.](https://dusk.bot/guides/grok-tasks)
+- [**what is an ai agent, in plain english?** a goal, some tools, and your limits.](https://dusk.bot/guides/what-is-an-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

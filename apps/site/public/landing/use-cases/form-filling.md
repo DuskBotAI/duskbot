@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/form-filling
 
 **the venue wants the same stall details again, but this time the form asks for watts.** let a bot copy the answers you already approved into its own browser.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/form-filling#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/form-filling#how-made)
 
 tell it to stop at unfamiliar units, declarations or the final button. you settle the exceptions while you can still see the fields.
 
@@ -40,6 +40,8 @@ curtis | saturday craft stall | frontage 3 metres entered
 power draw | blank | sheet says 'one socket', form asks for watts
 trader declaration | untouched | coordinator needs to read and sign
 ```
+
+see also: [job applications](https://dusk.bot/use-cases/job-applications), [typeform](https://dusk.bot/integrations/typeform)
 
 ## decide what can safely go in the boxes
 
@@ -84,12 +86,6 @@ frontage goes in as 3. the bot leaves watts blank. curtis reads the appliance la
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. choose a permitted practice form
-2. prepare a sheet row with one exact match and one missing value
-3. watch the bot fill the match and stop at the gap
-
 ## mistakes people make
 
 **treating a required box as permission to guess**
@@ -99,22 +95,6 @@ leave it blank and quote the full question. a required field still needs a true 
 **starting again after a timeout**
 
 look for an existing draft or receipt first. the site may already hold the entry.
-
-## what it could save you
-
-about 5 minutes on a familiar form if these timings fit
-
-```
-9 minutes reading and typing by hand
-- 4 minutes supervising and reviewing the filled form
-= 5 minutes per application
-```
-
-a rough estimate. it assumes:
-
-- time yourself on the same form version
-- include corrections, takeovers and time spent preparing the sheet
-- include the final review under both methods
 
 ## questions
 

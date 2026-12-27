@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/youtube
 
 **your next video idea may already be sitting in the comments.** a dusk bot can collect viewer questions, group recurring topics and bring you the comments behind them.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/youtube#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/youtube#how-made)
 
 it also reads video details and playlists with the ai you choose. spoken-content summaries need downloadable captions; that action requires video ownership, so a link alone is not enough.
 
@@ -34,7 +34,7 @@ it also reads video details and playlists with the ai you choose. spoken-content
 
 composio, the connection service behind dusk bot's apps, lists **68 YouTube actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 31 as reads, 6 as sends and 31 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like bind live broadcast, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post comment on video, and waits for your **Allow** unless you set a daily amount.
 
 ## connect YouTube
 
@@ -48,6 +48,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 connect youtube with read access and name the channel or videos. leave replies and moderation out of that first job.
 
 for captions, allow the download action separately: dusk counts it as a change, so read only blocks it. your account must still own the video; extra app access does not bypass that requirement.
+
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## routines to copy
 
@@ -98,20 +100,13 @@ video edits, playlist changes and moderation use different rules. read-only acce
 
 [market research](https://dusk.bot/use-cases/market-research) covers broader topic work. for a [newsletter](https://dusk.bot/use-cases/newsletter), keep caption evidence separate from your own commentary.
 
+see also: [x (twitter)](https://dusk.bot/integrations/twitter)
+
 ## choose the review you need
 
 **for channel planning, comments and video details may be plenty.** ask for a question list or description review by name. you can get useful work without a transcript.
 
 for a spoken-content summary, get the caption track and text first. if the download fails, have the bot say so and stop that summary. titles and comments cannot stand in for the words spoken.
-
-ask for the comment behind every topic. a viewer’s own words are a better brief than a guess.
-
-## try it in 2 minutes
-
-1. connect youtube with read only
-2. give one video link from your channel
-3. ask for practical questions from its comments
-4. read the original comments beside the grouped questions
 
 ## mistakes people make
 
@@ -122,6 +117,8 @@ require caption text first. if unavailable, stop or request a details review.
 **treating a playlist-title gap as a missing lesson**
 
 read the actual lesson before planning a replacement.
+
+ask for the comment behind every topic. a viewer’s own words are a better brief than a guess.
 
 ## questions
 
@@ -146,11 +143,11 @@ read the actual lesson before planning a replacement.
 
 ## read next
 
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
-- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**put a clear test update on a jira issue** test evidence where the team can read it.](https://dusk.bot/integrations/jira/add-comment)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

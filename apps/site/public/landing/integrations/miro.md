@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/miro
 
 **recover what the workshop decided while the sticky notes still make sense.** give a miro bot in dusk the board and frame that hold the agreed actions.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/miro#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/miro#how-made)
 
 it can read the notes, follow their tags and trace connectors between items. ask for the original item ids beside each finding so the facilitator can return to the board.
 
@@ -28,7 +28,9 @@ it can read the notes, follow their tags and trace connectors between items. ask
 
 composio, the connection service behind dusk bot's apps, lists **89 Miro actions** (version 20261113_00, read 20 november 2026 [4]). dusk bot treats 33 as reads, 1 as sends and 55 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like share board, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [confluence](https://dusk.bot/integrations/confluence)
 
 ## connect Miro
 
@@ -66,6 +68,8 @@ each monday at 2, read the connectors on our order process board. follow arrows 
 ```
 
 mondays at 2 pm · handoffs with their source and destination items
+
+see also: [figma](https://dusk.bot/integrations/figma), [monday.com](https://dusk.bot/integrations/monday)
 
 ## what it asks you first
 
@@ -121,10 +125,10 @@ an illustration with made-up names and numbers.
 ## read next
 
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**find the instruction that changed in a confluence runbook** compare the instructions people will follow.](https://dusk.bot/integrations/confluence)
-- [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
 - [**a zoom bot for finding what happened in the right session** same meeting series. different attendance.](https://dusk.bot/integrations/zoom)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

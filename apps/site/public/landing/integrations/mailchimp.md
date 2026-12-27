@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/mailchimp
 
 **find out what would stop a campaign from going out before launch morning.** a mailchimp bot in dusk can read the send checklist and the email itself.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/mailchimp#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/mailchimp#how-made)
 
 after the send, it can bring back delivery figures and clicks by link. keep the bot on reporting duty while you make the call to send.
 
@@ -39,6 +39,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 **give the reporting bot an exact list of read actions.** connect mailchimp, choose your bot and select the reads above. give it the newsletter audience and the campaign id for a recent send. ask for the most-clicked destination before scheduling regular reports.
 
+see also: [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
+
 ## routines to copy
 
 **treat launch prep and results as different jobs.** a campaign can pass the send checklist and still have the wrong offer in its copy. use the first two routines before launch and the last one after readers have had a chance to click.
@@ -66,6 +68,8 @@ every monday at noon, find last week’s sent newsletter for my audience. get it
 ```
 
 mondays at noon · delivery figures and a ranked list of destinations
+
+see also: [google sheets](https://dusk.bot/integrations/google-sheets)
 
 ## what it asks you first
 
@@ -120,11 +124,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**give a mailchimp campaign a day before reading the results** read each figure with its campaign and time.](https://dusk.bot/routines/mailchimp-campaign-report)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
 - [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

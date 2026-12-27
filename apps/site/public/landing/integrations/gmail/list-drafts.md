@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/list-drafts
 
 **find the reply you meant to finish last week.** a bot lists saved gmail drafts with recipients, subjects and full text, using read access alone.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/list-drafts#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/list-drafts#how-made)
 
 ask what each draft still needs and get a useful to-do list back. gmail returns drafts without a fixed order, in batches. new drafts can take time to appear, so let the bot finish the list.
 
@@ -19,6 +19,8 @@ ask what each draft still needs and get a useful to-do list back. gmail returns 
 gmail returns long lists in batches without sorting them by date. the bot needs to keep reading until there are no more. an incomplete search should say what it missed.
 
 **found the draft? finish it there.** the bot can [rework the saved copy](https://dusk.bot/integrations/gmail/update-draft) or [send it as it stands](https://dusk.bot/integrations/gmail/send-draft) once you've read it.
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage), [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## when you would use it
 
@@ -61,16 +63,6 @@ end of draft list reached.
 2. **ask for the whole draft.** recipients and bodies help distinguish two emails with similar subjects.
 3. **try one checklist.** inspect it before scheduling. use **edit** for timing and **pause** to stop future runs.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `verbose` | no | If true, fetches full draft details including subject, sender, recipient, body, and timestamp. |
-| `page_token` | no | Token from a previous response to retrieve a specific page of drafts. |
-| `max_results` | no | Maximum number of drafts to return per page. |
-
-from composio's catalog for Gmail (action `GMAIL_LIST_DRAFTS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## how dusk bot handles it
 
 dusk bot counts **List Drafts** as a read: it looks and changes nothing. a bot you allow only to read can use it.
@@ -94,15 +86,6 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.com
 - [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
-
-## try it in 2 minutes
-
-1. give the bot gmail read only
-2. ask for all drafts with full details
-3. pick a recipient or organisation to focus on
-4. open one result in gmail and read its full text
-
-ask what still needs doing, not just what the subjects say. that turns a folder listing into a useful checklist.
 
 ## what it looks like
 
@@ -152,11 +135,11 @@ wait, then ask again. fast repeated requests can make the list harder to retriev
 
 ## read next
 
-- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
+- [**bring a gmail message out of trash** recover the email you meant to keep.](https://dusk.bot/integrations/gmail/untrash-message)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

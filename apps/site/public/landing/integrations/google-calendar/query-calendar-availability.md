@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-calendar/query-calendar-availability
 
 **find a room without reading everyone's meeting titles.** name the calendars, dates and time zone. the bot returns busy intervals, which you can compare before booking.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/query-calendar-availability#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/query-calendar-availability#how-made)
 
 use **find free slots** for calculated openings. dusk classes this query as a write. allow this action alone, or use **find free slots** to keep the bot read only.
 
@@ -19,6 +19,8 @@ use **find free slots** for calculated openings. dusk classes this query as a wr
 name the calendars or let the bot list them first. it needs at least free-busy access to each one. ask it to explain the intervals here; use **find free slots** for calculated openings.
 
 picked a slot? [create event](https://dusk.bot/integrations/google-calendar/create-event) books it. need titles as well? [list events from all calendars](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars) shows the meetings themselves.
+
+see also: [find meeting times in outlook](https://dusk.bot/integrations/outlook/find-meeting-times)
 
 ## when you would use it
 
@@ -63,18 +65,7 @@ elodie needs access to studio west before choosing. no titles read and no room b
 3. **try a short window.** look for a result or named access error beside each calendar.
 4. **schedule the room comparison.** pause it when the rooms or planning window change.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `items` | yes | List of calendars and/or groups to query. |
-| `timeMax` | yes | The end of the interval for the query formatted as per RFC3339. |
-| `timeMin` | yes | The start of the interval for the query formatted as per RFC3339. |
-| `timeZone` | no | Time zone used in the response. |
-| `groupExpansionMax` | no | Maximal number of calendar identifiers to be provided for a single group. |
-| `calendarExpansionMax` | no | Maximal number of calendars for which FreeBusy information is to be provided. |
-
-from composio's catalog for Google Calendar (action `GOOGLECALENDAR_FREE_BUSY_QUERY`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
 ## how dusk bot handles it
 
@@ -101,15 +92,6 @@ the permissions Google Calendar asks for to run it: `calendar`, `calendar.readon
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
 
-an access error tells you to fix access. it tells you nothing about whether the room is free.
-
-## try it in 2 minutes
-
-1. name two room calendars
-2. pick one date and a two-hour window
-3. state the time zone
-4. ask for busy times and errors, with no booking
-
 ## what it looks like
 
 before
@@ -129,13 +111,6 @@ no errors, so both answers are complete
 ```
 
 an illustration with made-up names and numbers.
-
-## before you offer a time
-
-- both calendars returned successful results
-- the dates and response time zone match your request
-- you understand the busy intervals
-- you will still need to book the room
 
 ## mistakes people make
 
@@ -166,11 +141,11 @@ state it in the request. the response otherwise uses utc.
 
 ## read next
 
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**find the actual dates in a recurring calendar series** the series, expanded into actual dates.](https://dusk.bot/integrations/google-calendar/get-event-instances)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

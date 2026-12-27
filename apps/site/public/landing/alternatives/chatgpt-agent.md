@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/chatgpt-agent
 
 # chatgpt agent is gone: compare work with a team of bots
 
-**try work before you leave chatgpt over agent mode.** as of 12 november 2026, openai says agent is no longer available. [1] work handles longer, multi-step tasks and finished deliverables instead.
+**try work before you leave chatgpt over agent mode.** as of 12 november 2026, openai says agent is no longer available. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/chatgpt-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/chatgpt-agent#how-made)
 
-it can also run locally through the desktop app. dusk suits you if separate bots, their own memory and different ai choices matter more than staying inside chatgpt.
+work handles longer, multi-step tasks and finished deliverables instead. it can also run locally through the desktop app. dusk suits you if separate bots, their own memory and different ai choices matter more than staying inside chatgpt.
 
 ## the short version
 
@@ -30,15 +30,17 @@ it can also run locally through the desktop app. dusk suits you if separate bots
 
 **compare today's work, not yesterday's agent caps.** status and prices are as of 12 november 2026. old agent message limits aren't work allowances.
 
-|  | ChatGPT Work | dusk bot |
+|  | dusk bot | ChatGPT Work |
 | --- | --- | --- |
-| what you open | work in chatgpt; the former chatgpt agent is no longer available | desktop app where you create bots with their own jobs [1] [2] [7] |
-| where tasks run | cloud on web and mobile; desktop can work locally with files, apps and browser | your computer, your own server or dusk cloud [3] [8] |
-| ai choice | openai models in your chatgpt plan | choose ai per bot: sign in, add an api key or use a local model [3] [7] [9] |
-| usage limits | work and codex share pricing, credits and usage limits | your ai provider's limits apply; a bot tells you when the plan runs out [4] [9] |
-| plan prices | free $0; go $8/month; plus $20/month; pro tiers $100, $200 or $500/month | personal desktop use free; cloud $20 or $50/month, with ai usage separate [4] [5] [6] [8] [10] |
-| phone access | ios and android, plus web access | pair the iphone app from the app store or use the browser on android until the google play release [3] [11] |
-| connected tools | plugins library, including slack and google drive | connected apps assigned per bot, plus trusted mcp servers [2] [12] |
+| what you open [1] [2] [7] | desktop app where you create bots with their own jobs | work in chatgpt; the former chatgpt agent is no longer available |
+| where tasks run [3] [8] | your computer, your own server or dusk cloud | cloud on web and mobile; desktop can work locally with files, apps and browser |
+| ai choice [3] [7] [9] | choose ai per bot: sign in, add an api key or use a local model | openai models in your chatgpt plan |
+| usage limits [4] [9] | your ai provider's limits apply; a bot tells you when the plan runs out | work and codex share pricing, credits and usage limits |
+| plan prices [4] [5] [6] [8] [10] | personal desktop use free; cloud $20 or $50/month, with ai usage separate | free $0; go $8/month; plus $20/month; pro tiers $100, $200 or $500/month |
+| phone access [3] [11] | pair the iphone app from the app store or use the browser on android until the google play release | ios and android, plus web access |
+| connected tools [2] [12] | connected apps assigned per bot, plus trusted mcp servers | plugins library, including slack and google drive |
+
+see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [lindy alternatives](https://dusk.bot/alternatives/lindy)
 
 ## your old agent guide might be the problem
 
@@ -67,15 +69,6 @@ for repeat jobs, read the [scheduled tasks guide](https://dusk.bot/guides/chatgp
 **here's what you're buying in each app.** we make dusk bot. we compared openai's pages checked on 12 november 2026 with our own docs.
 
 these are feature and price comparisons; we didn't run matching tasks. work has its own usage rules, so retired agent message caps don't belong in the budget.
-
-don't move your whole week because one old tutorial points to a missing button.
-
-## try it in 2 minutes
-
-1. open work in chatgpt
-2. attach a short planning note
-3. ask for decisions, evidence and open questions
-4. compare the answer with the note before trying another app
 
 ## what would make you switch?
 
@@ -129,11 +122,11 @@ work has a local desktop option too. decide whether separate bot roles matter.
 
 ## read next
 
-- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
-- [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
 - [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
+- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

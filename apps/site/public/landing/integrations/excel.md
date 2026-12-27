@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/excel
 
 **get budget versus actual before the board meeting, without hunting through workbook copies.** dusk's excel connection reads and changes ranges, tables and charts.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/excel#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/excel#how-made)
 
 two ways in: a workbook in onedrive, or a file you drop in the chat. say which. name the sheet and where the result belongs. start with a report here before letting the bot write cells.
 
@@ -52,6 +52,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 for connected work, choose excel in **connected apps** and sign in through microsoft. allow the workbook bot to use it.
 
 for a file task, drop the .xlsx into chat or use **attach files**. say what to inspect and ask for the result as a file in chat. you can also give it a project folder.
+
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## routines to copy
 
@@ -105,15 +107,6 @@ ask which workbook the bot read. [google sheets](https://dusk.bot/integrations/g
 
 choose that folder for a [file organisation routine](https://dusk.bot/use-cases/file-organizer). to email a report later, connect [outlook](https://dusk.bot/integrations/outlook) separately and review the send there.
 
-## try it in 2 minutes
-
-1. drop in one .xlsx for a file-only trial
-2. name the sheet and a small range
-3. ask for findings here without edits
-4. compare one reported value with the workbook
-
-ask for source values beside the conclusion. a variance without its inputs is harder to trust.
-
 ## what it looks like
 
 before
@@ -144,14 +137,6 @@ ask for the workbook and sheet before comparing figures.
 
 keep the report here first. allow specific write actions only when you want edits.
 
-## which one fits
-
-| you have | use |
-| --- | --- |
-| one workbook file to inspect | attach the .xlsx |
-| a connected workbook to review regularly | excel connection and a schedule |
-| a report to email | a separate mail connection and send review |
-
 ## questions
 
 ### can i just drop an excel file into the chat?
@@ -175,11 +160,11 @@ keep the report here first. allow specific write actions only when you want edit
 
 ## read next
 
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
-- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/google-docs-weekly-report-draft
 
 **start friday’s report with what actually happened this week.** this routine reads dated entries in your google docs work log.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/google-docs-weekly-report-draft#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/routines/google-docs-weekly-report-draft#how-made)
 
 it drafts a short account of outcomes, delays and decisions in dusk chat, with a source date for each claim. once you approve the text, it creates a separate report document.
 
@@ -32,6 +32,8 @@ fridays at 3pm in your time zone, after the last work-log update
 
 google docs reads by id, document search and permission to create a document from the approved draft
 
+see also: [google docs](https://dusk.bot/integrations/google-docs), [job applications](https://dusk.bot/use-cases/job-applications)
+
 ## what comes back
 
 an example, not a real run
@@ -49,6 +51,8 @@ create this draft?
 - **write for the reader.** for a department lead, keep only decisions they can make. for teammates, keep the work that affects handoffs.
 - **cap the length.** ask for one sentence per outcome when the report goes into a larger update.
 - **choose the evidence.** name the tab holding sign-offs if several tabs discuss the same work. a plan in monday’s notes can change by friday.
+
+see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 
 ## when it goes wrong
 
@@ -80,11 +84,11 @@ if the team needs an audited report with signed figures, use its reporting proce
 
 ## read next
 
-- [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
-- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
-- [**draft job application answers from work you actually did** every answer starts with your own work.](https://dusk.bot/use-cases/job-applications)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
+- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

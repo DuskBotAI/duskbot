@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/weekly-receipts-sweep
 
 **catch the missing receipt before month-end turns into an inbox hunt.** once a week, a bot compares gmail or outlook receipts with a named google sheets range.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/routines/weekly-receipts-sweep#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/weekly-receipts-sweep#how-made)
 
 it reads messages and attachments, then brings you missing rows, missing receipts and uncertain duplicates. mail and the sheet stay as they are. you get a short list of gaps to resolve.
 
@@ -37,6 +37,8 @@ mondays at 9:00; previous monday through sunday in your chosen time zone
 **needs**
 
 gmail, outlook or both, plus google sheets; read only; name a range with merchant, date, amount and currency columns
+
+see also: [expense reports](https://dusk.bot/use-cases/expense-reports)
 
 ## what comes back
 
@@ -76,30 +78,7 @@ read-only [google sheets](https://dusk.bot/integrations/google-sheets) access us
 
 use currency, refunds and the underlying evidence to decide what belongs in the ledger.
 
-## try it in 2 minutes
-
-1. choose one expense tab and a small range
-2. connect that sheet and your mail read only
-3. ask for one receipt-to-row comparison
-4. compare merchant, date, currency and reference yourself
-
-keep refunds in their own group. a matching amount does not make a refund another purchase.
-
-## what it could save you
-
-roughly 15 minutes per weekly sweep, under these assumptions
-
-```
-25 minutes comparing receipts yourself
-- 10 minutes reviewing the proposed matches
-= 15 minutes a week
-```
-
-a rough estimate. it assumes:
-
-- your current weekly comparison takes 25 minutes
-- reviewing all exceptions and sample matches takes 10 minutes
-- you still correct the records yourself; setup time is excluded
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## what it looks like
 
@@ -159,11 +138,11 @@ leave it unknown and open the attachment yourself.
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

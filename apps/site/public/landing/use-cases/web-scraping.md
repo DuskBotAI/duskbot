@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/web-scraping
 
 **get the workshop dates and prices into a table without an afternoon of copying.** give a bot a short list of pages and the fields you need.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/web-scraping#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/web-scraping#how-made)
 
 it reads them in its own browser and returns a table with sources. keep missing values and failed pages visible. good for 5 to 50 pages you'd otherwise copy by hand. wrong tool for crawling a whole site.
 
@@ -45,6 +45,8 @@ read: 12 november 2026
 failed: weekend sessions blocked access. no rows from it.
 repair basics mentions materials but lists no separate materials price.
 ```
+
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown)
 
 ## decide what belongs in each cell
 
@@ -95,22 +97,6 @@ source: repair basics page. no guessed total.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. choose two public pages you may read this way
-2. name four fields and what counts as missing
-3. ask for a table with source links and reading dates
-4. compare a row with each original page
-
-keep the source beside the price; you'll need it when a number looks wrong.
-
-## before you use the table
-
-- every row has a source and reading date
-- price qualifiers and currencies survived
-- missing values stay visibly missing
-- failed pages appear separately
-
 ## mistakes people make
 
 **turning 'from £25' into '£25'**
@@ -124,22 +110,6 @@ leave 'not listed'. put separate sessions on separate rows.
 **treating failed pages as empty listings**
 
 list failures separately so the table's limits stay visible.
-
-## what it could save you
-
-roughly 15 minutes per weekly run under these assumptions
-
-```
-6 pages x 4 minutes collecting by hand = 24 minutes
-24 minutes - 9 minutes checking the returned table
-= 15 minutes per run
-```
-
-a rough estimate. it assumes:
-
-- six permitted pages each take about four minutes by hand
-- you spend nine minutes checking the whole returned table
-- this is a rough estimate, not a measured result; setup and blocked pages take extra time
 
 ## questions
 
@@ -163,11 +133,11 @@ a rough estimate. it assumes:
 
 ## read next
 
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
+- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

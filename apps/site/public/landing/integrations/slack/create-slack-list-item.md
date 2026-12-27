@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/create-slack-list-item
 
 **rescue the repair request before channel scroll buries it.** a bot adds a slack list item with starting values, copies an existing row or creates a subtask.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/create-slack-list-item#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/create-slack-list-item#how-made)
 
 give the list link and columns to fill. ask for a row preview before creation: this counts as a write, so the sending setting won't pause it for you.
 
@@ -17,6 +17,8 @@ give the list link and columns to fill. ask for a row preview before creation: t
 **a list row keeps a request out of channel scroll.** paste the list link and say what belongs in each column. the bot creates the row with those starting values. this action doesn't post a channel message.
 
 for a subtask, name its parent row. for a copy, name the original and the values to replace. the connection handles slack's rich text for ordinary text values.
+
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## when you would use it
 
@@ -53,23 +55,14 @@ owner: blank
 row ready for review.
 ```
 
+see also: [create slack canvas in slack](https://dusk.bot/integrations/slack/create-slack-canvas)
+
 ## set it up
 
 1. **connect an account that can edit the list.** give this bot slack read and write.
 2. **map one request.** paste the list link, name the columns and ask for a row preview only.
 3. **leave gaps visible.** say which fields may stay blank and which missing details should stop the job.
 4. **open one new row.** read its cells before scheduling daily intake.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `list_id` | yes | ID of the Slack List to add the item (row) to, e.g. |
-| `initial_fields` | no | Initial cell values for the new row. |
-| `parent_item_id` | no | ID of an existing item (row) to attach the new row to as a subtask. |
-| `duplicated_item_id` | no | ID of an existing item (row) in this List to copy. |
-
-from composio's catalog for Slack (action `SLACK_CREATE_SLACK_LIST_ITEM`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -96,15 +89,6 @@ the permissions Slack asks for to run it: `lists:write`.
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
-one request per row makes the next action clearer. put packing details beneath it as subtasks when needed.
-
-## try it in 2 minutes
-
-1. paste the slack list link
-2. describe one request and its column values
-3. ask for a row preview without creation
-4. confirm it, then read the saved cells
-
 ## mistakes people make
 
 **inventing an owner to fill the row**
@@ -114,6 +98,8 @@ leave ownership blank or ask. an empty cell beats assigning the wrong person.
 **copying a row with old values intact**
 
 name the values to replace. a new title alone can leave yesterday's details behind.
+
+one request per row makes the next action clearer. put packing details beneath it as subtasks when needed.
 
 ## questions
 
@@ -134,11 +120,11 @@ name the values to replace. a new title alone can leave yesterday's details behi
 
 ## read next
 
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**read a stretch of slack channel history with ai** the announcements you missed, in order.](https://dusk.bot/integrations/slack/fetch-conversation-history)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

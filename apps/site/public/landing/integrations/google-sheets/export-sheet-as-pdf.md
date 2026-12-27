@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf
 
 **get a printable roster without exporting the budget beside it.** a bot can export one google sheets tab or rectangle as a pdf.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf#how-made)
 
 give the original sheet link and tab name, then choose portrait, gridlines or fit to width. dusk counts export as a change, so it needs read and write access. your source cells stay untouched.
 
@@ -52,25 +52,14 @@ layout: landscape, fit to width, frozen rows repeated
 pdf attached. open it at normal size to read the column headings.
 ```
 
+see also: [update spreadsheet values in google sheets](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values), [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows)
+
 ## set it up
 
 1. connect google sheets with read and write. allow the pdf export action.
 2. paste the original sheet link with the chosen tab open. published viewing links won't work.
 3. name the tab or whole cell block and choose orientation. ask for review before export if wanted.
 4. open the pdf. look for clipped edges and awkward page breaks before keeping the schedule.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `sheet_id` | yes | Numeric ID of the sheet tab to export (the gid in a Sheets URL), not the tab title or spreadsheet ID. |
-| `spreadsheet_id` | yes | Google Sheets spreadsheet ID or original docs.google.com Sheets URL, not the spreadsheet title. |
-| `portrait` | no | Whether to use portrait orientation, mapped to portrait. |
-| `top_margin` | no | Top margin passed to the sample-backed top_margin control. |
-| `left_margin` | no | Left margin passed to the sample-backed left_margin control. |
-| `fit_to_width` | no | Value for the sample-backed fitw PDF print control. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_EXPORT_SHEET_AS_PDF`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -118,22 +107,6 @@ budget tabs left out
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. open the tab you want and copy its normal link
-2. ask for that tab as a landscape pdf
-3. choose gridlines and repeated frozen rows
-4. open the file at normal size and read the smallest text
-
-repeat frozen rows when the reader needs column headings on every printed page.
-
-## before you share the pdf
-
-- only the intended tab or rectangle appears
-- the smallest text is readable
-- headings and page breaks make sense
-- no source cells changed
-
 ## mistakes people make
 
 **copying a published viewing link**
@@ -163,11 +136,11 @@ open the pdf at normal size. fitting everything can make it unreadable.
 
 ## read next
 
-- [**find the google spreadsheet before opening its rows** find the spreadsheet before the cell work.](https://dusk.bot/integrations/google-sheets/search-spreadsheets)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

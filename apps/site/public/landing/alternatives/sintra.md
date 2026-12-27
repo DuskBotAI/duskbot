@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/sintra
 
 **buy the role you need this week, not the whole imaginary department.** sintra packages ready-made helpers with ai included.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/sintra#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/sintra#how-made)
 
 dusk lets you write the jobs and choose each bot’s ai separately. try the task that keeps getting put off, then compare the bill. sintra’s listed rates are promotional; the payment term and renewal price matter as much as the monthly headline.
 
@@ -30,15 +30,15 @@ dusk lets you write the jobs and choose each bot’s ai separately. try the task
 
 **put the commitment beside the sale price.** these offers appeared on 12 november 2026. check the term, total payment and renewal price before buying.
 
-|  | Sintra | dusk bot |
+|  | dusk bot | Sintra |
 | --- | --- | --- |
-| the roles | role-based ai helpers for social media, seo, support and email marketing | create a bot with your own name and job; change its job later [1] [3] |
-| getting started | pricing page says to chat and ask, with zero technical setup | new bot in the desktop app, then describe the job [1] [3] |
-| ai and billing | ai included; sintra says based on claude 4.5 sonnet | the ai you already sign in to, an api key or a local model; provider bills you [1] [4] [5] |
-| shortest sale term | one-month offer $48.50/month, against a displayed $97 list price | personal desktop use free; work use requires a work license [1] [5] [6] |
-| longer sale terms | three-month offer $23.60/month; twelve-month offer $15.60/month | cloud plus $20/month or $200/year; pro $50/month or $500/year [1] [7] |
-| included usage | sale plans list the full helper set and 250 monthly credits | no included ai allowance from dusk; your provider plan and limits apply [1] [5] |
-| where you use it | hosted service with web, ios and android apps | desktop app, iphone app and paired android browser [1] [2] [8] |
+| the roles [1] [3] | create a bot with your own name and job; change its job later | role-based ai helpers for social media, seo, support and email marketing |
+| getting started [1] [3] | new bot in the desktop app, then describe the job | pricing page says to chat and ask, with zero technical setup |
+| ai and billing [1] [4] [5] | the ai you already sign in to, an api key or a local model; provider bills you | ai included; sintra says based on claude 4.5 sonnet |
+| shortest sale term [1] [5] [6] | personal desktop use free; work use requires a work license | one-month offer $48.50/month, against a displayed $97 list price |
+| longer sale terms [1] [7] | cloud plus $20/month or $200/year; pro $50/month or $500/year | three-month offer $23.60/month; twelve-month offer $15.60/month |
+| included usage [1] [5] | no included ai allowance from dusk; your provider plan and limits apply | sale plans list the full helper set and 250 monthly credits |
+| where you use it [1] [2] [8] | desktop app, iphone app and paired android browser | hosted service with web, ios and android apps |
 
 ## buy the job, not the staff count
 
@@ -73,13 +73,6 @@ keep connected-app trials read only. ordinary edits do not automatically ask. if
 
 **try your real job before buying the helper package.** we read sintra’s homepage and pricing on 12 november 2026. those pages did not explain helper collaboration clearly enough for a fair comparison, so we left it out.
 
-## try it in 2 minutes
-
-1. write down a task you keep putting off
-2. match it to a sintra helper or a dusk job
-3. read the current payment term and renewal rate
-4. try the result before adding more roles
-
 ## which one fits
 
 | what matters to you | what to check |
@@ -87,8 +80,6 @@ keep connected-app trials read only. ordinary edits do not automatically ask. if
 | ready-made business roles | sintra’s helper descriptions |
 | jobs and ai choices you can reshape | dusk’s separate bots |
 | the lowest advertised price | term, renewal price and total payment |
-
-a helper you never use is still part of the bill.
 
 ## mistakes people make
 
@@ -131,11 +122,11 @@ read the full term and renewal wording at checkout.
 
 ## read next
 
-- [**relevance ai alternatives for a smaller job** a workforce, or a few focused bots.](https://dusk.bot/alternatives/relevance-ai)
-- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
-- [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

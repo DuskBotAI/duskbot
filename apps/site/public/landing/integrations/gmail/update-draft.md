@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/update-draft
 
 **say "shorter" instead of rewriting the email yourself.** a bot can revise a saved gmail draft's wording, subject or recipients. it updates the draft without sending it.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/update-draft#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/update-draft#how-made)
 
 every edit rebuilds the message, so attachments need adding again. ask for a proposed revision if you want to read it before the saved draft changes.
 
@@ -19,6 +19,8 @@ every edit rebuilds the message, so attachments need adding again. ask for a pro
 have it retrieve the existing attachments first and stop if one is missing. a shorter email still needs the proposal it promises.
 
 **once it reads right, release it.** [send the saved draft](https://dusk.bot/integrations/gmail/send-draft) after you've read the copy in gmail. no draft yet? [start one](https://dusk.bot/integrations/gmail/create-email-draft).
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## when you would use it
 
@@ -64,24 +66,13 @@ read this version before it replaces the saved draft.
 3. **ask for the revision first.** say which parts stay, and require every attachment again.
 4. **open the saved result in gmail.** look at the recipients and attachments, then try recurring edits. pause if it picks the wrong draft.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `draft_id` | yes | The ID of the draft to update. |
-| `cc` | no | Carbon Copy (CC) recipients' email addresses. |
-| `bcc` | no | Blind Carbon Copy (BCC) recipients' email addresses. |
-| `body` | no | Email body content (plain text or HTML); is_html must be True if HTML. |
-| `is_html` | no | Set to True if body is already formatted HTML. |
-| `subject` | no | Email subject line. |
-
-from composio's catalog for Gmail (action `GMAIL_UPDATE_DRAFT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## how dusk bot handles it
 
 dusk bot counts **Update draft** as a change: it alters something in Gmail, and the sending setting does not cover it. a bot you allow only to read can never call it.
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.modify`, `gmail.compose`.
+
+see also: [google docs](https://dusk.bot/integrations/google-docs)
 
 ## where it stops
 
@@ -122,15 +113,6 @@ same recipients and subject. delivery-notes.pdf added again. ready to read in gm
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. choose one saved draft with an attachment
-2. ask for a shorter version, without saving
-3. require the same recipient, subject and files
-4. allow the edit, then inspect the attachment
-
-open the file before admiring the shorter sentence.
-
 ## mistakes people make
 
 **checking only the new wording**
@@ -160,11 +142,11 @@ review new or changed drafts. skip anything that needs no revision.
 
 ## read next
 
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**find the gmail drafts you have left unfinished** unfinished mail, gathered for review.](https://dusk.bot/integrations/gmail/list-drafts)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
+- [**reply in the gmail conversation you mean** the same subject, with your answer.](https://dusk.bot/integrations/gmail/reply-to-email-thread)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
+- [**bring a gmail message out of trash** recover the email you meant to keep.](https://dusk.bot/integrations/gmail/untrash-message)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

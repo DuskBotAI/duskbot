@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-docs
 
 **catch the delivery date that changed between the brief and the proposal.** give a dusk bot the google docs links for the brief and the proposal.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/google-docs#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/google-docs#how-made)
 
 ask it to quote both passages so you can settle the date. the same bot can turn dated notes into a weekly draft or find instructions left over from a template.
 
@@ -66,9 +66,13 @@ each weekday at 4, read <proposal link> including its tables and footers. find b
 
 weekdays at 16:00 · a punch list for the last editorial pass
 
+see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft), [client onboarding](https://dusk.bot/use-cases/client-onboarding)
+
 ## what it asks you first
 
 **decide where a draft can become an edit.** a draft in chat leaves the document alone. copying the master and inserting text are writes. neither comes with a send approval. for hands-on editing, put “ask me before you change anything” in the routine and name the working copy.
+
+see also: [content repurposing](https://dusk.bot/use-cases/content-repurposing)
 
 ## what it cannot do
 
@@ -79,6 +83,8 @@ weekdays at 16:00 · a punch list for the last editorial pass
 ## when to open the document yourself
 
 **do the final visual proof in google docs.** a text review can find a missing fee. it can't tell you from plain text how a table breaks across pages. if your only job is lining up the signature block, skip the bot.
+
+see also: [job applications](https://dusk.bot/use-cases/job-applications)
 
 ## what it looks like
 
@@ -117,11 +123,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
 - [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
-- [**draft job application answers from work you actually did** every answer starts with your own work.](https://dusk.bot/use-cases/job-applications)
+- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

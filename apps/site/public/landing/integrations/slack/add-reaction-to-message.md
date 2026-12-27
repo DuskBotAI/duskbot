@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/add-reaction-to-message
 
 **acknowledge the handoff without adding another reply to the channel.** a bot can put an existing workspace emoji on the exact slack message you name.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/add-reaction-to-message#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/add-reaction-to-message#how-made)
 
 agree that eyes means received for review, so nobody mistakes it for approval. reactions count as writes and bypass sending approval. tell the bot to ask before reacting if you want each one reviewed.
 
@@ -69,16 +69,6 @@ dusk bot counts **Add reaction to message** as a change: it alters something in 
 
 the permissions Slack asks for to run it: `reactions:write`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `name` | yes | Name of the emoji to add as a reaction (e.g., 'thumbsup'). |
-| `channel` | yes | ID of the channel where the message to add the reaction to was posted. |
-| `timestamp` | yes | Timestamp of the message to which the reaction will be added. |
-
-from composio's catalog for Slack (action `SLACK_ADD_REACTION_TO_AN_ITEM`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Slack
 
 - [search messages](https://dusk.bot/integrations/slack/search-messages)
@@ -91,15 +81,6 @@ from composio's catalog for Slack (action `SLACK_ADD_REACTION_TO_AN_ITEM`, read 
 - [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
-
-## try it in 2 minutes
-
-1. pick one handoff message
-2. choose an existing emoji and explain its meaning
-3. ask for the reaction on that exact message
-4. open the message in slack and look for the emoji
-
-agree on what the emoji means before letting a bot use it.
 
 ## what it looks like
 
@@ -151,11 +132,11 @@ look at who already added that emoji.
 
 ## read next
 
-- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**put a new row in the slack list you chose** one request, placed in its list.](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

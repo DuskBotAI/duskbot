@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/lead-research
 
 **get a shortlist you can explain before you write the pitch.** give the bot a customer profile, exclusions and permitted company pages.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/lead-research#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/lead-research#how-made)
 
 it can research in its own browser and bring back a source for each reason to include a company. keep unsupported budgets, buying intent and private contact details unknown. use the list to choose the next question, with outreach left out.
 
@@ -55,6 +55,8 @@ not reviewed: elm design's services page would not open
 no private contacts collected. no outreach.
 ```
 
+see also: [salesforce](https://dusk.bot/integrations/salesforce), [linkedin](https://dusk.bot/integrations/linkedin)
+
 ## define fit using evidence you can point to
 
 **use a fit rule you can point to on the company website.** "offers client workshops in this region" gives the bot something visible to find. "likely to buy" invites a guess. exclude directories and other wrong matches before they enter the list.
@@ -80,15 +82,6 @@ respect source-site terms and personal data rules too. [web scraping](https://du
 - **leave unknowns unknown.** don't infer personal emails or intent to buy.
 - **review outreach rules separately.** a research entry is not a send decision.
 
-a smaller list with evidence beats a larger list of guesses.
-
-## try it in 2 minutes
-
-1. put three known company websites in a project file
-2. write one visible fit rule and two exclusions
-3. ask for evidence of fit, without outreach
-4. open one cited source and find the passage supporting fit
-
 ## what it looks like
 
 before
@@ -110,14 +103,6 @@ next question: does it run product-testing workshops?
 ```
 
 an illustration with made-up names and numbers.
-
-## quick checklist
-
-- the source supports the stated fit
-- the company clears our exclusions
-- unknown budget and intent remain unknown
-- i can open the cited source
-- research has not become automatic outreach
 
 ## mistakes people make
 
@@ -155,11 +140,11 @@ read new or changed queue entries, or ask for a fresh review.
 
 ## read next
 
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 - [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
+- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

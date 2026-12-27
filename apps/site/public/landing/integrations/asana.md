@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/asana
 
 # an asana assistant for the work between tasks
 
-**walk into the handoff knowing what still blocks it.** an asana bot can read tasks, comments, subtasks and dependencies together, then name the unfinished work and its owner.
+**walk into the handoff knowing what still blocks it.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/asana#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/asana#how-made)
 
-give that review to a dusk bot using the ai you choose. start read only. let the review earn your trust before allowing it to change tasks.
+an asana bot can read tasks, comments, subtasks and dependencies together, then name the unfinished work and its owner. give that review to a dusk bot using the ai you choose. start read only. let the review earn your trust before allowing it to change tasks.
 
 ## what a bot can do in Asana
 
@@ -30,6 +30,8 @@ give that review to a dusk bot using the ai you choose. start read only. let the
 composio, the connection service behind dusk bot's apps, lists **247 Asana actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 118 as reads, 1 as sends and 128 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create task comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ## more things a bot can do in Asana
 
@@ -77,6 +79,8 @@ every thursday at 2, find the named contractor's tasks in the design project in 
 
 thursdays at 14:00 · a task-by-task reply list for the contractor check-in
 
+see also: [monday.com](https://dusk.bot/integrations/monday)
+
 ## what it asks you first
 
 **keep the first review from becoming a reshuffle.** read-only access blocks task creation, edits and section moves before they reach asana.
@@ -100,15 +104,6 @@ if delivery also lives in [jira](https://dusk.bot/integrations/jira), connect it
 **one project and one decision are enough.** can we hand this off? what needs an answer? does the status note match the tasks?
 
 a workspace-wide summary buries the wrong assumptions. compare the early reports with their tasks, then edit or pause the schedule in automations.
-
-## try it in 2 minutes
-
-1. connect asana read only for one bot
-2. name the project and one task due tomorrow
-3. ask what unfinished dependencies it has
-4. compare the answer with asana
-
-a late task needs a reason, not another summary.
 
 ## what it looks like
 
@@ -165,10 +160,10 @@ keep the first handoff review read only.
 ## read next
 
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
-- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
-- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
+- [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

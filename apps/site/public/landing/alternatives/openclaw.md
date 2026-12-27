@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/openclaw
 
 love the idea of openclaw but not the upkeep? you have three ways out. run another open-source agent yourself (hermes agent).
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made)
 
 text a hosted assistant and install nothing (poke, genspark claw). or use an app with a small team of bots that can move to a hosted computer later (dusk bot). the right one depends on how much you want to own and look after.
 
@@ -27,21 +27,29 @@ text a hosted assistant and install nothing (poke, genspark claw). or use an app
 - you want it to ask before it sends anything, with a per-bot setting for how much it does alone
 - you want a hosted computer for later, so it keeps working with your laptop shut, without running a server
 
+see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+
 ## five options side by side
 
 **every cell comes from the product's own pages, checked 12 november 2026.** prices change, so check before you pay.
 
-|  | OpenClaw | Hermes Agent | Genspark Claw | Poke | dusk bot |
+|  | dusk bot | OpenClaw | Hermes Agent | Genspark Claw | Poke |
 | --- | --- | --- | --- | --- | --- |
-| what it is | open-source assistant you text from chat apps | open-source agent from nous research with memory and its own skills | a personal ai employee inside genspark, texted from chat apps | an assistant you text like a contact; it messages you first | an app with a small team of bots you text like teammates [1] [5] [7] [9] [11] |
-| where it runs | your computer or your own server; no hosted tier | your computer or server; optional cloud agent on paid nous plans | their cloud computer, or a local mode in their desktop app | their cloud | your computer, your own server, or dusk cloud [1] [5] [7] [10] [12] |
-| getting started | terminal install, or desktop apps that install everything; about 5 minutes per its docs | desktop app or a terminal one-liner; you connect a model provider | pick a plan, check out, connect chat apps; no terminal | sign up and text it; nothing to install | download the app and sign in to your ai; no account needed [2] [5] [7] [10] [11] |
-| which ai, and who pays for it | bring your own: api keys, some vendor sign-ins, or local models; you pay the provider | any provider: api keys, nous portal, some vendor sign-ins, local models | 70+ models through genspark credits | models included in the plan; not named | the ai you sign in to (claude, chatgpt, gemini, grok and others), an api key, or a local model; billed by your provider [3] [6] [8] [9] [11] |
-| price | free (mit); you pay for the ai | free (mit); nous portal plans $0, $20, $100, $200 a month | free tier; plus from $24.99 a month; cloud computer from $9.99 a month (promotional) | free; pro $19 a month; ultra $199 a month | free for personal use; dusk cloud $20 or $50 a month [1] [5] [8] [9] [12] |
-| scheduled jobs | yes, built-in scheduler and triggers | yes, built-in scheduler in plain words | yes, scheduled tasks, each run uses credits | yes, reminders and background automations on pro | yes, routines you set up by asking; on time when on dusk cloud [1] [5] [7] [9] [12] |
-| where you talk to it | whatsapp, telegram, discord, slack, signal, imessage and more | desktop app, terminal, telegram, discord, slack, whatsapp, signal, email | whatsapp, slack, teams, telegram and more, plus its own email address | imessage, telegram, whatsapp, rcs | its own desktop and iphone apps; android uses a paired browser until the google play release [1] [5] [7] [10] [17] |
-| open source | yes, mit; 394,365 github stars | yes, mit; 262,734 github stars | no | no | no: source-available, free for personal use [4] [5] [7] [9] [14] |
-| security record | 722 published github security advisories (14 critical) since january 2026; 341 malicious skills found in its skill store in february | no published github advisories as of 12 november 2026 (which isn't the same as none existing) | warns that local mode can reach your files | not checked | asks before sending; per-bot approval levels; bots can work on their own computer [4] [15] [7] [13] |
+| what it is [1] [5] [7] [9] [11] | an app with a small team of bots you text like teammates | open-source assistant you text from chat apps | open-source agent from nous research with memory and its own skills | a personal ai employee inside genspark, texted from chat apps | an assistant you text like a contact; it messages you first |
+| where it runs [1] [5] [7] [10] [12] | your computer, your own server, or dusk cloud | your computer or your own server; no hosted tier | your computer or server; optional cloud agent on paid nous plans | their cloud computer, or a local mode in their desktop app | their cloud |
+| getting started [2] [5] [7] [10] [11] | download the app and sign in to your ai; no account needed | terminal install, or desktop apps that install everything; about 5 minutes per its docs | desktop app or a terminal one-liner; you connect a model provider | pick a plan, check out, connect chat apps; no terminal | sign up and text it; nothing to install |
+| which ai, and who pays for it [3] [6] [8] [9] [11] | the ai you sign in to (claude, chatgpt, gemini, grok and others), an api key, or a local model; billed by your provider | bring your own: api keys, some vendor sign-ins, or local models; you pay the provider | any provider: api keys, nous portal, some vendor sign-ins, local models | 70+ models through genspark credits | models included in the plan; not named |
+| price [1] [5] [8] [9] [12] | free for personal use; dusk cloud $20 or $50 a month | free (mit); you pay for the ai | free (mit); nous portal plans $0, $20, $100, $200 a month | free tier; plus from $24.99 a month; cloud computer from $9.99 a month (promotional) | free; pro $19 a month; ultra $199 a month |
+| scheduled jobs [1] [5] [7] [9] [12] | yes, routines you set up by asking; on time when on dusk cloud | yes, built-in scheduler and triggers | yes, built-in scheduler in plain words | yes, scheduled tasks, each run uses credits | yes, reminders and background automations on pro |
+| where you talk to it [1] [5] [7] [10] [17] | its own desktop and iphone apps; android uses a paired browser until the google play release | whatsapp, telegram, discord, slack, signal, imessage and more | desktop app, terminal, telegram, discord, slack, whatsapp, signal, email | whatsapp, slack, teams, telegram and more, plus its own email address | imessage, telegram, whatsapp, rcs |
+| open source [4] [5] [7] [9] [14] | no: source-available, free for personal use | yes, mit; 394,365 github stars | yes, mit; 262,734 github stars | no | no |
+| security record [4] [15] [7] [13] | asks before sending; per-bot approval levels; bots can work on their own computer | 722 published github security advisories (14 critical) since january 2026; 341 malicious skills found in its skill store in february | no published github advisories as of 12 november 2026 (which isn't the same as none existing) | warns that local mode can reach your files | not checked |
+
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+
+![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
+
+you ask in a chat, and the answer comes back as something you can use. demo data.
 
 ## why people leave openclaw
 
@@ -50,6 +58,8 @@ text a hosted assistant and install nothing (poke, genspark claw). or use an app
 - **upkeep.** the main installs use a terminal and node.js, and it runs as a gateway you look after. the desktop apps help at the start; updates and the server are still yours. openclaw itself apologised for a run of broken releases in late april 2026. [16]
 - **security.** an agent that reads your mail and runs commands is only as safe as its add-ons. its github lists 722 published security advisories since january 2026, 14 critical, [4] and an audit found 341 malicious skills in its store in february. [15] the project has since added skill scanning and an outside audit.
 - **the ai sign-in.** openclaw can reuse some vendor sign-ins, and its own docs recommend api keys for anthropic in production. [3] vendor rules shifted during 2026. check your provider's terms whatever you pick.
+
+see also: [openclaw setup](https://dusk.bot/alternatives/openclaw-no-setup)
 
 ## the three kinds of alternative
 
@@ -75,8 +85,6 @@ paste your "how i like things done" notes into a bot's first message. it keeps t
 
 we didn't run the same tasks through every product. this compares what each offers, not how well each does a job. and yes, we make dusk bot. read our column with that in mind, and tell us at [hello@dusk.bot](mailto:hello@dusk.bot) if a cell is wrong.
 
-whatever you pick, check its add-ons before you install them. that's where most agent trouble starts.
-
 ## which one fits you
 
 | if you want | pick |
@@ -85,6 +93,8 @@ whatever you pick, check its add-ons before you install them. that's where most 
 | to text from imessage and install nothing | poke |
 | several bots with separate jobs, on the ai you already use | dusk bot |
 | a hosted computer without running a server | genspark claw or dusk cloud |
+
+whatever you pick, check its add-ons before you install them. that's where most agent trouble starts.
 
 ## questions
 
@@ -123,10 +133,10 @@ no. its creator joined openai in february 2026 and the project moved to the open
 ## read next
 
 - [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
-- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
-- [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
 - [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
+- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

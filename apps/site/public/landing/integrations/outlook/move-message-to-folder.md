@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/outlook/move-message-to-folder
 
 # move an outlook email into the right folder
 
-**get completed claims out of your inbox and into the folder you'll search later.** a bot finds the outlook message and destination, then moves it within the same mailbox.
+**get completed claims out of your inbox and into the folder you'll search later.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/outlook/move-message-to-folder#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook/move-message-to-folder#how-made)
 
-ask for a subject-and-folder preview before it moves anything. this is a write, so the sending setting won't pause it for review. you get a result for each move.
+a bot finds the outlook message and destination, then moves it within the same mailbox. ask for a subject-and-folder preview before it moves anything. this is a write, so the sending setting won't pause it for review. you get a result for each move.
 
 ## where it helps
 
@@ -27,6 +27,8 @@ ask for a subject-and-folder preview before it moves anything. this is a write, 
 if a move fails, have the bot find the message again before retrying. small batches make the result easier to inspect and avoid piling moves on at once.
 
 the move needs the email's full id, which comes from [query emails](https://dusk.bot/integrations/outlook/query-emails). a shortened id fails. inbox, deleted items, drafts and sent items work by name; your own folders need their full id.
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage), [reply to email in outlook](https://dusk.bot/integrations/outlook/reply-to-email)
 
 ## step by step
 
@@ -75,15 +77,6 @@ dusk bot counts **Move message to folder** as a change: it alters something in O
 
 the permissions Outlook asks for to run it: `Mail.ReadWrite`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `message_id` | yes | Unique immutable ID of the Outlook email message to move. |
-| `destination_id` | yes | The destination folder ID, or a well-known folder name (e.g., 'inbox', 'deleteditems', 'drafts', 'sentitems'). |
-
-from composio's catalog for Outlook (action `OUTLOOK_MOVE_MESSAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Outlook
 
 - [create an email draft](https://dusk.bot/integrations/outlook/create-email-draft)
@@ -116,15 +109,6 @@ its id stays the same, so later lookups still find it.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. pick one email in the chosen mailbox
-2. ask the bot to find its destination folder
-3. review the subject and folder together
-4. confirm the move, then open the destination
-
-start with one message. if its destination looks wrong, you have one correction instead of a missing inbox.
-
 ## mistakes people make
 
 **assuming ask every time covers filing**
@@ -154,11 +138,11 @@ look it up afresh after a failure. open the destination before repeating a move.
 
 ## read next
 
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**put the next step in your microsoft to do list** an agreed task, in its chosen list.](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [**decline a specific outlook invitation after your review** choose the invitation and the response first.](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [**retrieve the actual file attached to an outlook email** retrieve the attachment, not its link.](https://dusk.bot/integrations/outlook/download-outlook-attachment)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
+- [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

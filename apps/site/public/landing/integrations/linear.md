@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/linear
 
 **walk into planning with the question that is holding the work up.** a dusk bot reads linear issues, comments and cycles, then brings you blockers with their evidence.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/linear#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/linear#how-made)
 
 give it one team and read access. it can create or update issues later if you allow it. keep priorities and edits with you until you ask for that work.
 
@@ -29,7 +29,7 @@ give it one team and read access. it can create or update issues later if you al
 
 composio, the connection service behind dusk bot's apps, lists **48 Linear actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 21 as reads, 2 as sends and 25 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add reaction to comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a comment, and waits for your **Allow** unless you set a daily amount.
 
 ## more things a bot can do in Linear
 
@@ -81,6 +81,8 @@ every other tuesday at 4, read updates for the linear projects listed in your me
 
 alternate tuesdays at 16:00 · a project communication checklist with gaps left visible
 
+see also: [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap), [figma](https://dusk.bot/integrations/figma)
+
 ## what it asks you first
 
 **keep the planning bot read only so the review leaves your plan intact.** creating issues and changing priority, owner or state are writes that can happen without asking. creating a project update works the same way.
@@ -110,15 +112,6 @@ if code discussion lives in [github](https://dusk.bot/integrations/github), conn
 **keep today's priority decision with the person who owns it.** name the fields the bot may maintain and where it should report missing values. a [notion note](https://dusk.bot/integrations/notion) can add context without setting the plan.
 
 [product managers](https://dusk.bot/for/product-managers) can gather evidence before planning, then permit tracker changes once the rules are clear.
-
-## try it in 2 minutes
-
-1. name one team and its blocked states
-2. connect linear read only
-3. ask for blockers with supporting issue comments
-4. check one result before scheduling a cycle review
-
-ask what decision would unblock the work, and which comment says so. that makes the planning list worth reading.
 
 ## quick checklist
 
@@ -160,11 +153,11 @@ look at the description and comments. a label can hide the question that matters
 
 ## read next
 
-- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
-- [**find a linear issue from the words you remember** the ticket behind a half-remembered phrase.](https://dusk.bot/integrations/linear/search-linear-issues)
-- [**change a linear issue without replacing the wrong details** one field corrected, with the rest left alone.](https://dusk.bot/integrations/linear/update-issue)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
+- [**pick tomorrow’s first todoist task tonight** one first move for tomorrow morning.](https://dusk.bot/routines/todoist-evening-plan)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

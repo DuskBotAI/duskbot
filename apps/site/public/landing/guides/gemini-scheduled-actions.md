@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/gemini-scheduled-actions
 
 # gemini scheduled actions: what to expect at delivery
 
-**get a regular brief in gemini without asking the same question again.** as of 12 november 2026, schedules are rolling out to personal and qualifying work or school accounts.
+**get a regular brief in gemini without asking the same question again.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/gemini-scheduled-actions#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/gemini-scheduled-actions#how-made)
 
-keep activity must be on. you get ten active schedules, with content prepared in the hour before delivery. that suits a reading digest better than breaking news. cli automation has separate rules.
+as of 12 november 2026, schedules are rolling out to personal and qualifying work or school accounts. keep activity must be on. you get ten active schedules, with content prepared in the hour before delivery. that suits a reading digest better than breaking news. cli automation has separate rules.
 
 ## look for rollout before reaching for your card
 
@@ -52,22 +52,16 @@ dusk routines belong to named bots with their own jobs, chats and memory. [6] de
 
 a different scheduler doesn't change google's sign-in rules. choose the ai connection after checking its current terms.
 
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
+
 ## try it in 2 minutes
 
 1. look for schedule access and turn on keep activity
 2. try one short topic brief with dated sources
 3. ask to repeat it only if schedules are available
 4. read the source dates in the first delivery
-
-an 8am delivery can contain 7am reading. ask for source dates.
-
-## quick checklist
-
-- my account has access to schedules
-- keep activity is on
-- the brief can tolerate reading within the prior hour
-- the prompt asks for source dates and gaps
-- i have room within ten active schedules
 
 ## mistakes people make
 
@@ -108,11 +102,11 @@ read the terms for the exact product and access method.
 
 ## read next
 
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
 - [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

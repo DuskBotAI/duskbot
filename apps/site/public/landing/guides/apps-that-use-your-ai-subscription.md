@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/apps-that-use-your-ai-subscription
 
 # which apps can sign in to your chatgpt or claude plan?
 
-**your existing ai plan can pay for work in another app.
+**your existing ai plan can pay for work in another app. the route matters.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
 
-the route matters.** as of 12 november 2026, openai lists openclaw for eligible chatgpt go, plus, pro and business plan access. requests use your existing limits. [10] anthropic, google and xai have different rules. find the app's exact sign-in method, then read your provider's current terms before relying on it.
+as of 12 november 2026, openai lists openclaw for eligible chatgpt go, plus, pro and business plan access. requests use your existing limits. [10] anthropic, google and xai have different rules. find the app's exact sign-in method, then read your provider's current terms before relying on it.
 
 ## read a date and an access method together
 
@@ -19,6 +19,10 @@ the route matters.** as of 12 november 2026, openai lists openclaw for eligible 
 the source log is dated 12 november 2026. archives preserve earlier wording. a date range brackets snapshots rather than an exact publication day.
 
 read the current terms for the method you will use. the [sign-in overview](https://dusk.bot/use-your-ai-subscription) explains what dusk runs.
+
+![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
+
+settings, models: connect the ai accounts you already have.
 
 ## anthropic: the history behind conflicting answers
 
@@ -66,21 +70,12 @@ on 12 october 2026, xai introduced the x subscription. it folded in standalone s
 
 consumer terms updated 27 october prohibit sharing credentials or making your account available to someone else. [18] read the current terms and product instructions for your route, including desktop apps like dusk.
 
-save the source date with the rule. screenshots without dates outlive the policy that made them true.
-
 ## try it in 2 minutes
 
 1. name the ai provider and plan you use
 2. find the exact sign-in method the app runs
 3. read the current rule beside its date
 4. find which bill and limits that method uses
-
-## before you rely on a sign-in
-
-- the rule covers this exact access method
-- you read current terms, not just an old announcement
-- you know whether plan limits or extra credits pay
-- you know how to cap or stop the usage
 
 ## mistakes people make
 
@@ -134,11 +129,11 @@ read the exact route. google's editor acp instructions and third-party app restr
 
 ## read next
 
-- [**using the ai you already sign in to for automation** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
+- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

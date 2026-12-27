@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/chatgpt-scheduled-tasks
 
 # chatgpt scheduled tasks: how many can you run on each plan?
 
-**chatgpt allows 3 active scheduled tasks on free or go and 5 on plus.
+**chatgpt allows 3 active scheduled tasks on free or go and 5 on plus. business and edu allow 10 each, pro and enterprise 15 each.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/guides/chatgpt-scheduled-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/chatgpt-scheduled-tasks#how-made)
 
-business and edu allow 10 each, pro and enterprise 15 each.** those are openai's limits as of 12 november 2026. on free, each task can run once a day in a flexible window. hourly schedules and exact times need a paid plan. [1]
+those are openai's limits as of 12 november 2026. on free, each task can run once a day in a flexible window. hourly schedules and exact times need a paid plan. [1]
 
 ## leave room for tasks you actually use
 
@@ -32,6 +32,8 @@ keep room for jobs you actually read. free tasks run at most once daily in flexi
 chatgpt also supports one-time schedules, repeat jobs and change monitoring. [1] agent mode is gone; openai points to chatgpt work instead. work and codex share pricing, credits and usage limits. [2] [3]
 
 group chats are retiring too. since 9 july 2026, you can't create or join new ones. existing history stays viewable. [4] use today's task options when setting up a routine.
+
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## 25 prompts worth trying
 
@@ -85,6 +87,8 @@ look at your active-task limit and the saved timing. free's flexible daily windo
 
 if the task is there, try a shorter instruction. use the current task help page to separate a delivery problem from a job that asks too much.
 
+see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
+
 ## when another scheduler makes sense
 
 **keep a useful chatgpt task where it already works.** compare [gemini schedules](https://dusk.bot/guides/gemini-scheduled-actions) if their delivery fits you better. the [scheduler table](https://dusk.bot/scheduled-ai-tasks) compares more homes for repeat work.
@@ -93,14 +97,16 @@ dusk routines belong to named bots. describe the job, then read the card's next 
 
 that doesn't add chatgpt usage. compare the [whole bill](https://dusk.bot/guides/how-much-does-an-ai-agent-cost) and check your provider's current terms before connecting ongoing work through another app.
 
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+the same kind of job in dusk bot: a bot's routines sit beside its chat, each with its own switch. demo data.
+
 ## try it in 2 minutes
 
 1. open scheduled in chatgpt on the web
 2. find your plan's active-task limit
 3. choose one practice prompt from the list
 4. set a permitted schedule and open the saved task
-
-if you ignore a task twice, change its question before adding another reminder.
 
 ## mistakes people make
 
@@ -115,13 +121,6 @@ keep only tasks you read. remove stale reminders first.
 **copying agent-mode limits into a work budget**
 
 budget for work and codex together using their current shared limits.
-
-## before you save another task
-
-- you have an active slot left
-- the schedule fits your plan
-- any app trigger works on your plan
-- you know what a useful result looks like
 
 ## questions
 
@@ -151,11 +150,11 @@ budget for work and codex together using their current shared limits.
 
 ## read next
 
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

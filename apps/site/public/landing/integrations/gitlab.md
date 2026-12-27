@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/gitlab
 
 # which gitlab merge request needs a reviewer?
 
-**find the thread holding up a merge before you ask someone to review it again.** a gitlab bot in dusk can read open merge requests, their discussions and the jobs behind a failed pipeline.
+**find the thread holding up a merge before you ask someone to review it again.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/gitlab#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/gitlab#how-made)
 
-give it a project and target branch. ask for the request number and the next decision in your chat.
+a gitlab bot in dusk can read open merge requests, their discussions and the jobs behind a failed pipeline. give it a project and target branch. ask for the request number and the next decision in your chat.
 
 ## what a bot can do in GitLab
 
@@ -29,6 +29,8 @@ give it a project and target branch. ask for the request number and the next dec
 composio, the connection service behind dusk bot's apps, lists **317 GitLab actions** (version 20261116_00, read 20 november 2026 [4]). dusk bot treats 158 as reads, 9 as sends and 150 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create commit comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest)
 
 ## connect GitLab
 
@@ -66,6 +68,8 @@ every thursday at noon, list the open requests targeting our release branch. fol
 ```
 
 thursdays at noon · a proposed merge order with any missing dependencies
+
+see also: [github](https://dusk.bot/integrations/github)
 
 ## what it asks you first
 
@@ -120,11 +124,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**see what is holding up open gitlab merge requests** see which change needs another pair of eyes.](https://dusk.bot/routines/gitlab-merge-request-digest)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

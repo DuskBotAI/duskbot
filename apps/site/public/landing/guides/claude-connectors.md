@@ -8,11 +8,9 @@ url: https://dusk.bot/guides/claude-connectors
 
 **get the answer from the app instead of hunting through it yourself.** claude connectors retrieve data and act in services.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-connectors#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-connectors#how-made)
 
-anthropic's directory lists what each connection can read, change and access. [1]
-
-dusk connects through composio on its own screen. [3] choose where you'll do the job: connecting gmail in claude won't connect it in dusk.
+anthropic's directory lists what each connection can read, change and access. [1] dusk connects through composio on its own screen. [3] choose where you'll do the job: connecting gmail in claude won't connect it in dusk.
 
 ## what a claude connector gives you
 
@@ -55,6 +53,8 @@ composio holds the connection; dusk stores no provider tokens. **disconnect** re
 - **excel:** list worksheets before choosing one to read. [22]
 - **discord:** review the servers your account belongs to. [23]
 
+see also: [find designs in canva](https://dusk.bot/integrations/canva/list-user-designs), [discord](https://dusk.bot/integrations/discord), [youtube](https://dusk.bot/integrations/youtube)
+
 ## one connection can be enough
 
 **one useful answer beats a screen full of connections.** pick a question one app can answer. name the account and source material before adding another.
@@ -69,14 +69,16 @@ if the ai keeps forgetting your preferred format, look at [skills](https://dusk.
 
 connection failing? open the product's connection screen. confirm the signed-in account and the bot's allowed actions. more access won't fix a sign-in to the wrong account.
 
+![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
+
+connect apps, in the sidebar. you sign in on each app's own page.
+
 ## try it in 2 minutes
 
 1. pick one reading job from the list
 2. open connections in the product you will use
 3. connect the right account with the smallest useful access
 4. ask one question, then open the source behind the answer
-
-pick the question you wasted ten minutes looking up this morning.
 
 ## mistakes people make
 
@@ -91,13 +93,6 @@ confirm the signed-in account and allowed action first. extra access may not fix
 **connecting everything before choosing a task**
 
 start with one app and one result you can verify.
-
-## before you grant app access
-
-- you know whether the setup is for claude or dusk
-- the exact action exists in that connection
-- the intended account is clear
-- reading alone is enough, or the write has a review rule
 
 ## questions
 
@@ -142,11 +137,11 @@ start with one app and one result you can verify.
 
 ## read next
 
-- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
-- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/ai-assistant-you-text
 
 # ai assistants you text: choose the channel and the computer
 
-**texting your assistant from the couch should start with the chat app you already open.** poke feels like a contact; it's joining cognition, announced 23 july 2026. [3] openclaw and hermes connect chat apps to agents you can run.
+**texting your assistant from the couch should start with the chat app you already open.** poke feels like a contact; it's joining cognition, announced 23 july 2026. [3]
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/alternatives/ai-assistant-you-text#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/ai-assistant-you-text#how-made)
 
-genspark claw offers cloud or local work. dusk has its own app. choose where to text, then which computer stays awake.
+openclaw and hermes connect chat apps to agents you can run. genspark claw offers cloud or local work. dusk has its own app. choose where to text, then which computer stays awake.
 
 ## the short version
 
@@ -26,18 +26,26 @@ genspark claw offers cloud or local work. dusk has its own app. choose where to 
 - **choose the ai per bot.** switch models while keeping its chats.
 - **pair to your own machine.** reach your bots on your computer, server or dusk cloud from a paired phone.
 
+see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
+
 ## five ways to text an assistant
 
 **pick the chat app, then the computer behind it.** channel details are from product pages as of 12 november 2026. the table shows both decisions.
 
-|  | poke | openclaw | hermes agent | genspark claw | dusk bot |
+|  | dusk bot | poke | openclaw | hermes agent | genspark claw |
 | --- | --- | --- | --- | --- | --- |
-| where the messages go | apple messages (imessage), whatsapp, telegram, rcs | whatsapp, telegram, imessage, discord, slack, signal and other channels | telegram, whatsapp, discord, slack, signal, email, desktop or terminal | whatsapp, slack, teams, telegram and others; also its own email address | dusk desktop or iphone app; paired browser on android [1] [4] [7] [9] [12] |
-| how you start | sign up and message it; no install | onboard a gateway through terminal or desktop installers | desktop download or terminal installer, then connect a model provider | choose a cloud plan and connect apps in channels; local desktop mode also offered | download dusk, sign in to your ai, then pair the phone [1] [5] [8] [9] [12] [13] |
-| where the work lives | hosted cloud agent | your machine or server; no official hosted tier | your machine or server; optional cloud agent on paid nous plans | dedicated cloud computer or local mode in its desktop app | your computer, your own server or dusk cloud [3] [4] [7] [9] [14] |
-| how ai usage is paid | models included in poke plans; names not disclosed | your connected model provider bills the ai | your chosen provider, nous portal or local models | genspark models paid with shared credits | ai you sign in to, an api key or a local model; provider bills usage [2] [6] [7] [10] [13] [18] |
-| work that starts later | reminders and scheduled tasks; background automations on pro | built-in scheduler with delivery to chat channels | plain-language cron scheduling through the gateway | scheduled tasks and background monitoring consume credits | routines created in chat; local computer must be awake [11] [16] [7] [9] [15] |
-| can the laptop be off? | work runs in poke's cloud | run the agent on your server instead of the laptop | use a server or the optional hosted cloud agent | use the cloud computer rather than local mode | pair to dusk cloud; pairing to your computer needs it on with dusk running [3] [4] [7] [9] [12] [14] |
+| where the messages go [1] [4] [7] [9] [12] | dusk desktop or iphone app; paired browser on android | apple messages (imessage), whatsapp, telegram, rcs | whatsapp, telegram, imessage, discord, slack, signal and other channels | telegram, whatsapp, discord, slack, signal, email, desktop or terminal | whatsapp, slack, teams, telegram and others; also its own email address |
+| how you start [1] [5] [8] [9] [12] [13] | download dusk, sign in to your ai, then pair the phone | sign up and message it; no install | onboard a gateway through terminal or desktop installers | desktop download or terminal installer, then connect a model provider | choose a cloud plan and connect apps in channels; local desktop mode also offered |
+| where the work lives [3] [4] [7] [9] [14] | your computer, your own server or dusk cloud | hosted cloud agent | your machine or server; no official hosted tier | your machine or server; optional cloud agent on paid nous plans | dedicated cloud computer or local mode in its desktop app |
+| how ai usage is paid [2] [6] [7] [10] [13] [18] | ai you sign in to, an api key or a local model; provider bills usage | models included in poke plans; names not disclosed | your connected model provider bills the ai | your chosen provider, nous portal or local models | genspark models paid with shared credits |
+| work that starts later [11] [16] [7] [9] [15] | routines created in chat; local computer must be awake | reminders and scheduled tasks; background automations on pro | built-in scheduler with delivery to chat channels | plain-language cron scheduling through the gateway | scheduled tasks and background monitoring consume credits |
+| can the laptop be off? [3] [4] [7] [9] [12] [14] | pair to dusk cloud; pairing to your computer needs it on with dusk running | work runs in poke's cloud | run the agent on your server instead of the laptop | use a server or the optional hosted cloud agent | use the cloud computer rather than local mode |
+
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [poke vs dusk bot](https://dusk.bot/vs/poke)
+
+![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
+
+you ask in a chat, and the answer comes back as something you can use. demo data.
 
 ## if imessage is the requirement, start there
 
@@ -71,13 +79,6 @@ local routines stop when the app closes or the computer sleeps. a miss under 12 
 
 we didn't run identical tasks, time message delivery or test every channel ourselves. use the channel and hosting rows to choose your first trial.
 
-## try it in 2 minutes
-
-1. write down the one chat app you require
-2. choose two tools from that channel row
-3. find where each runs with your laptop off
-4. ask one small question before connecting more accounts
-
 ## which one fits
 
 | your sticking point | start here |
@@ -86,8 +87,6 @@ we didn't run identical tasks, time message delivery or test every channel ourse
 | whatsapp with a machine you maintain | openclaw or hermes agent |
 | chat channels and a hosted computer | genspark claw |
 | separate bots on different ai models | dusk bot |
-
-ask "will it answer with my laptop off?" before asking which model it uses.
 
 ## mistakes people make
 
@@ -140,11 +139,11 @@ on android, open the paired browser to read replies. the iphone app can notify y
 
 ## read next
 
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**a whatsapp business bot for replies and reminders** customer replies ready for your handover.](https://dusk.bot/integrations/whatsapp)
-- [**genspark alternatives for people who want ongoing bots** a workspace and a bot team do different jobs.](https://dusk.bot/alternatives/genspark)
-- [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
 - [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
+- [**a personal ai agent that fits your actual day** choose around a job, not a promise.](https://dusk.bot/personal-ai-agent)
+- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

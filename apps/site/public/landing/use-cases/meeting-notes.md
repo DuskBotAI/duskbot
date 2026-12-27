@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/meeting-notes
 
 **“we could try friday” makes a terrible deadline.** ask a dusk bot to turn your written meeting notes into a decision log.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/meeting-notes#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/meeting-notes#how-made)
 
 it can read the notion page and put each agreement beside the line that supports it. take unanswered questions back to the room before anyone starts work.
 
@@ -41,6 +41,8 @@ action | terence will order the labels | due date open
 question | switch to foil for the full run? no decision in the notes
 ```
 
+see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks), [miro](https://dusk.bot/integrations/miro), [zoom](https://dusk.bot/integrations/zoom), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
+
 ## what counts as a decision
 
 **a useful recap tells someone what they can act on.** keep suggestions under discussion until the notes record an agreement. look for words like “i'll order” or “let's keep the current version.” a person mentioned in a question hasn't accepted an assignment.
@@ -53,6 +55,8 @@ question | switch to foil for the full run? no decision in the notes
 2. follow relevant nested notes. mark any section the bot cannot read.
 3. put each decision and its supporting line together. pull out actions separately so a decision without an owner stays visible.
 
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
+
 ## give participants the last word
 
 **take disputed wording back to whoever made the call.** read the proposed action aloud if it changes someone's workload. the meeting chair can settle an ambiguous date or ask for a volunteer. keep the log in chat until that review finishes.
@@ -64,13 +68,6 @@ if you need a recording or a transcript from a live call, pick a meeting recorde
 - give the bot read only access to the notes. [2] creating tasks is a separate decision.
 - keep personnel discussions out of the page you give it. quote only what the recap needs.
 - when the note taker records a correction, use the corrected wording and keep the meeting date with it.
-
-## try it in 2 minutes
-
-1. pick a finished notion meeting page
-2. find one suggestion and one agreement
-3. ask for each under its own heading
-4. match the decision to the original line
 
 ## what it looks like
 
@@ -89,22 +86,6 @@ the decision log gives the pilot a material and the order an owner. friday stays
 ```
 
 an illustration with made-up names and numbers.
-
-## what it could save you
-
-a possible 6 minutes per meeting
-
-```
-10 minutes writing the recap from notes
-- 4 minutes comparing entries with the notes
-= 6 minutes per recap
-```
-
-a rough estimate. it assumes:
-
-- time a recap of a meeting you usually attend
-- include corrections in your review time
-- take the original notes in both cases
 
 ## mistakes people make
 
@@ -134,11 +115,11 @@ add a dated follow-up from the decision maker. ask for a fresh log that distingu
 
 ## read next
 
-- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
 - [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

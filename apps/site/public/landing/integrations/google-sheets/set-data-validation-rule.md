@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/set-data-validation-rule
 
 **stop a status column becoming five spellings of the same thing.** a bot can add dropdowns, number checks or formula rules to a google sheets range.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/set-data-validation-rule#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/set-data-validation-rule#how-made)
 
 choose warnings or rejection. name the spreadsheet, tab and cells. these edits don't automatically ask first, so tell the bot to show the range before changing it.
 
@@ -66,6 +66,8 @@ rosa's workshops: dropdown proposal
 proposed range ends at row 40; the header and existing values stay.
 ```
 
+see also: [upsert rows in google sheets](https://dusk.bot/integrations/google-sheets/upsert-rows)
+
 ## what can go wrong
 
 - **one row off can catch the header.** read the proposed range before agreeing.
@@ -79,19 +81,6 @@ dusk bot counts **Set Data Validation Rule** as a change: it alters something in
 
 the permissions Google Sheets asks for to run it: `spreadsheets`, `drive`, `drive.file`.
 
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `mode` | yes | Operation mode: 'SET' applies a validation rule to the range, 'CLEAR' removes any existing validation from the range. |
-| `sheet_id` | yes | The unique sheet ID (numeric identifier) where the validation rule will be applied. |
-| `end_row_index` | yes | Ending row index (0-based, exclusive) for the validation range. |
-| `spreadsheet_id` | yes | The unique identifier of the Google Sheets spreadsheet. |
-| `start_row_index` | yes | Starting row index (0-based, inclusive) for the validation range. |
-| `end_column_index` | yes | Ending column index (0-based, exclusive) for the validation range. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_SET_DATA_VALIDATION_RULE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Google Sheets
 
 - [create a spreadsheet](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
@@ -104,15 +93,6 @@ from composio's catalog for Google Sheets (action `GOOGLESHEETS_SET_DATA_VALIDAT
 - [search spreadsheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets)
 
 [everything a bot can do in Google Sheets](https://dusk.bot/integrations/google-sheets)
-
-## try it in 2 minutes
-
-1. choose a small test range without headers
-2. give the exact dropdown choices
-3. ask for a range preview before any edit
-4. try one allowed entry and one wrong entry
-
-a warning lets the typo stay. rejection keeps it out.
 
 ## what it looks like
 
@@ -147,13 +127,6 @@ ask to include them if the rule belongs on every row.
 
 review existing values separately.
 
-## quick checklist
-
-- the tab and range are right
-- the header stays outside the range
-- the choices match our agreed spellings
-- warnings or rejection is a deliberate choice
-
 ## questions
 
 ### can it warn people instead of blocking an entry?
@@ -177,11 +150,11 @@ review existing values separately.
 
 ## read next
 
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [**show the google sheets rows that match your question** the rows your next meeting needs.](https://dusk.bot/integrations/google-sheets/set-basic-filter)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

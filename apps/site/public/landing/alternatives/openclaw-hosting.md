@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/openclaw-hosting
 
 **get your weekends back without giving up openclaw.** managed hosting keeps the assistant you chose and hands server care to someone else.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-hosting#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-hosting#how-made)
 
 dusk cloud runs a different product: dusk bots, chats, memory and routines. choose the assistant first, then compare renewal rates and ai charges. the opening rate is only part of what you'll pay. [1] [2] [3] [4]
 
@@ -24,19 +24,27 @@ dusk cloud runs a different product: dusk bots, chats, memory and routines. choo
 - **keep named dusk bots.** each has its own chats on your dedicated hosted computer.
 - **move existing dusk work off your laptop.** bring chats, memory and routines to dusk cloud.
 
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+
 ## what the host is selling
 
 **put the renewal beside the offer before you compare hosts.** prices are as of 12 november 2026; hostinger's promotion varies by region. these services run different products, so choose the assistant as well as the machine.
 
-|  | Hostinger managed OpenClaw | Elestio managed OpenClaw | dusk cloud |
+|  | dusk cloud | Hostinger managed OpenClaw | Elestio managed OpenClaw |
 | --- | --- | --- | --- |
-| the product on the machine | third-party hosted openclaw | fully managed openclaw instance | dusk bots on your own hosted machine [1] [2] [4] |
-| starting rate | $4.99 a month, promotional 24-month term | from $16 a month | plus $20 a month; pro $50 a month [1] [2] [4] |
-| budget detail to keep | $119.76 up front; renews at $11.99 a month | starting rate includes compute, storage and bandwidth | ai usage is separate from the cloud price [1] [2] [4] [5] |
-| setup description | one-click install, according to hostinger | fully managed deployment in minutes, according to elestio | pick a plan and sign in under settings, dusk cloud; docs say about a minute [1] [2] [4] |
-| who handles machine care | hostinger says it handles security, updates and backups | elestio says it handles encryption, monitoring, os updates and backups | dusk hosts and looks after the computer, with daily backups [1] [2] [4] |
-| where it lives | on hostinger's servers | managed instance on a cloud of your choice | your own computer hosted by dusk, not shared [1] [2] [4] |
-| ai cost arrangement | includes ai credits; check the current allowance | openclaw model usage is paid to the connected provider | your ai sign-in stays yours; provider bills your usage [3] [6] [4] [5] |
+| the product on the machine [1] [2] [4] | dusk bots on your own hosted machine | third-party hosted openclaw | fully managed openclaw instance |
+| starting rate [1] [2] [4] | plus $20 a month; pro $50 a month | $4.99 a month, promotional 24-month term | from $16 a month |
+| budget detail to keep [1] [2] [4] [5] | ai usage is separate from the cloud price | $119.76 up front; renews at $11.99 a month | starting rate includes compute, storage and bandwidth |
+| setup description [1] [2] [4] | pick a plan and sign in under settings, dusk cloud; docs say about a minute | one-click install, according to hostinger | fully managed deployment in minutes, according to elestio |
+| who handles machine care [1] [2] [4] | dusk hosts and looks after the computer, with daily backups | hostinger says it handles security, updates and backups | elestio says it handles encryption, monitoring, os updates and backups |
+| where it lives [1] [2] [4] | your own computer hosted by dusk, not shared | on hostinger's servers | managed instance on a cloud of your choice |
+| ai cost arrangement [3] [6] [4] [5] | your ai sign-in stays yours; provider bills your usage | includes ai credits; check the current allowance | openclaw model usage is paid to the connected provider |
+
+see also: [openclaw alternatives](https://dusk.bot/alternatives/openclaw)
+
+![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
+
+settings, computer: bots can live on this computer, a dusk cloud or a server of your own.
 
 ## read the term beside the rate
 
@@ -65,15 +73,6 @@ look at the finished job, even when someone else handles the machine. server bac
 **compare the bill and the upkeep each host says it handles.** we sell dusk cloud. hostinger and elestio offers were checked on 12 november 2026.
 
 maintenance descriptions come from the hosts. we didn't test uptime, run matching jobs or benchmark machines. the prices show what you pay for hosting; task costs also depend on ai usage.
-
-write the renewal price beside the deal before you enter your card details.
-
-## try it in 2 minutes
-
-1. write down whether you need openclaw or dusk bots
-2. open the host's full payment terms
-3. note the upfront bill and renewal rate
-4. add ai charges before comparing the monthly totals
 
 ## what problem are you paying to solve?
 
@@ -121,11 +120,11 @@ choose apps and add-ons carefully. server care doesn't make those decisions.
 
 ## read next
 
-- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
 - [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
+- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
+- [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

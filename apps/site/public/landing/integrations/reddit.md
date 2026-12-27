@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/reddit
 
 # a reddit bot that reads the thread before you reply
 
-**the title mentions your product.
+**the title mentions your product. the replies may already have solved the problem.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/reddit#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/reddit#how-made)
 
-the replies may already have solved the problem.** a reddit bot can search for posts, open the discussion and bring the unanswered question to your dusk chat. ask it to read the community rules before drafting a response. you decide whether joining that thread helps.
+a reddit bot can search for posts, open the discussion and bring the unanswered question to your dusk chat. ask it to read the community rules before drafting a response. you decide whether joining that thread helps.
 
 ## what a bot can do in Reddit
 
@@ -28,7 +28,7 @@ the replies may already have solved the problem.** a reddit bot can search for p
 
 composio, the connection service behind dusk bot's apps, lists **50 Reddit actions** (version 20261116_00, read 20 november 2026 [4]). dusk bot treats 37 as reads, 5 as sends and 8 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a reddit post, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post a comment, and waits for your **Allow** unless you set a daily amount.
 
 ## connect Reddit
 
@@ -67,6 +67,8 @@ each thursday at 2, compare this draft with the written rules for <subreddit>: <
 
 thursdays at 14:00 · rules and flair choices for the person writing the post
 
+see also: [reddit mentions watch](https://dusk.bot/routines/reddit-mentions-watch)
+
 ## what it asks you first
 
 **a draft in dusk chat stays there until you choose to publish.** posting a reddit comment or sending a private message asks first by default. read the destination and text before approving.
@@ -102,6 +104,8 @@ still open: can the machinist get editable rows? read the follow-up before draft
 
 an illustration with made-up names and numbers.
 
+see also: [slack](https://dusk.bot/integrations/slack)
+
 ## questions
 
 ### can a reddit ai assistant look for my brand in real time?
@@ -121,11 +125,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
 - [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
+- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/fetch-comments
 
 **walk into the review knowing what still needs an answer.** a bot reads unresolved comments on a notion page or one block and brings the questions to your chat.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/fetch-comments#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/fetch-comments#how-made)
 
 it only reads, with access to that page and its comments. resolved discussions stay out. name the page or paragraph you mean, and ask it to finish the list before summarising.
 
@@ -19,6 +19,8 @@ it only reads, with access to that page and its comments. resolved discussions s
 the connection needs permission to read the page's comments. a sharing problem can look like a missing page. ask the bot to show the error instead of claiming nobody left feedback.
 
 once the queue is clear, the bot can [reply in a thread](https://dusk.bot/integrations/notion/create-comment) you approve.
+
+see also: [reddit](https://dusk.bot/integrations/reddit)
 
 ## a routine to copy
 
@@ -69,23 +71,14 @@ the permissions Notion asks for to run it: `insert_content`.
 3. **test the scope.** name the page or paragraph and ask for one read before scheduling.
 4. **read the coverage note.** it should name the page or block it covered. pause the routine when proposal review ends.
 
+see also: [replace page content in notion](https://dusk.bot/integrations/notion/replace-page-content)
+
 ## limits worth knowing
 
 - **resolved means outside this list.** this action doesn't return the full history of a discussion.
 - **give the connection access before the review.** a sharing problem can return "not found" even when the page exists.
 - **long discussions arrive in batches.** the bot should finish them before reporting a total.
 - **page comments don't cover every paragraph.** ask separately about a specific block when its discussion matters.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `page_id` | no | Identifier for a Notion page from which to fetch comments. |
-| `block_id` | no | Identifier for a Notion block from which to fetch comments. |
-| `page_size` | no | The number of comments to return in a single response page. |
-| `start_cursor` | no | A pagination cursor. |
-
-from composio's catalog for Notion (action `NOTION_FETCH_COMMENTS`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Notion
 
@@ -120,15 +113,6 @@ resolved comments not included.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. share one notion page with the connection
-2. keep the bot on read only
-3. ask for unresolved page comments and their authors
-4. name the paragraph too if you need its block comments
-
-ask the bot to finish with what it could not read. the missing part often matters more than the summary.
-
 ## mistakes people make
 
 **treating an empty result as approval**
@@ -158,11 +142,11 @@ name the paragraph when its comments matter. a page-level read does not cover ne
 
 ## read next
 
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**ask ai to read a notion page for you** page text, with its gaps made visible.](https://dusk.bot/integrations/notion/get-page-markdown)
-- [**find a notion page or database by asking for its title** find the title before reading the page.](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**change a notion page property without rewriting its text** a precise property change on a known page.](https://dusk.bot/integrations/notion/update-page)
+- [**match a notion record before adding another row** match the reference before writing the record.](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

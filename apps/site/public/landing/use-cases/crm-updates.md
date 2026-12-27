@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/crm-updates
 
 **a buyer can move the demo without moving the close date.** give a bot the call note and the hubspot deal id.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/crm-updates#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/crm-updates#how-made)
 
 have it compare the note with the current fields, then return just the changes you can back up. the rep who owns the forecast decides what goes into the record.
 
@@ -41,6 +41,8 @@ close date | keep current value | tuesday refers to the fitting.
 amount | no proposal | buyer asked for a quote on a larger order.
 ```
 
+see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [hubspot](https://dusk.bot/integrations/hubspot), [salesforce](https://dusk.bot/integrations/salesforce)
+
 ## start with the right opportunity
 
 **match on deal id before reading fields.** one customer can have a renewal and a new order open. a company name won't tell you which pipeline entry the buyer meant. get the id from the deal the rep had open during the call.
@@ -64,28 +66,6 @@ use a regular field mapping for a fixed transfer between systems. dusk bot earns
 - keep hubspot read only for the comparison. the rep enters accepted edits in the live deal.
 - leave stage and probability to the deal owner. enthusiasm alone gives you no basis for a forecast.
 - strip personal details from call notes before pasting them. include only the evidence for the proposed fields.
-
-## try it in 2 minutes
-
-1. copy one deal id and its call note
-2. ask for a proposal on the next-step field
-3. compare the old value with hubspot before entering the edit
-
-## what it could save you
-
-around 12 minutes for a batch like this
-
-```
-6 call notes × 4 minutes reconciling each = 24 minutes
-6 proposals × 2 minutes reviewing and entering each = 12 minutes
-24 - 12 = 12 minutes
-```
-
-a rough estimate. it assumes:
-
-- time both approaches on six deals
-- include collecting ids and correcting any proposals
-- exclude call note writing only if you already do it
 
 ## what it looks like
 
@@ -133,11 +113,11 @@ sort the notes by call date and look for a buyer correction. ask the rep about c
 
 ## read next
 
-- [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
-- [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**a salesforce assistant that checks the record first** deal reviews with the record beside them.](https://dusk.bot/integrations/salesforce)
 - [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

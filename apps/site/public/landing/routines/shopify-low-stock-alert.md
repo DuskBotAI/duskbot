@@ -8,7 +8,7 @@ url: https://dusk.bot/routines/shopify-low-stock-alert
 
 **find the shelf that needs a count before promising another pickup.** a shop can have plenty of stock across town and none where an order gets packed.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/routines/shopify-low-stock-alert#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/routines/shopify-low-stock-alert#how-made)
 
 this routine reads available quantities at one shopify location. your dusk chat gets the low items by sku, with zero and negative quantities first.
 
@@ -32,6 +32,8 @@ every day at 7am in the pickup location’s time zone
 
 shopify inventory-level and inventory-item reads, a location id, and your own composio project key and shopify auth config. use your pickup location id in the message.
 
+see also: [shopify](https://dusk.bot/integrations/shopify), [stripe failed payments](https://dusk.bot/routines/stripe-failed-payments-check)
+
 ## what comes back
 
 an example, not a real run
@@ -48,6 +50,8 @@ item 8914 · 4 available · no sku on record
 - **set a floor per sku.** a box of gift wrap and a slow-selling vase need different minimums. give each exception its own number.
 - **pick a counting order.** put negative balances at the top so staff can compare them with the shelf.
 - **move the run before packing.** leave time to count stock before someone calls a customer about a missing item.
+
+see also: [ecommerce](https://dusk.bot/for/ecommerce)
 
 ## when it goes wrong
 
@@ -78,11 +82,11 @@ if you need to prevent an oversell during checkout, use a stock control in the c
 
 ## read next
 
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
-- [**a shopify assistant for stock and fulfilment exceptions** review stock before changing the store.](https://dusk.bot/integrations/shopify)
-- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 - [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
+- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

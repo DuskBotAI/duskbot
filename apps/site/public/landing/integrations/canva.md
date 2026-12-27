@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/canva
 
 **let the bot find the files before you open ten canva tabs.** it can inspect designs, organise assets and start exports using your chosen ai.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/canva#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/canva#how-made)
 
 that helps with a handoff, not individual canvas edits. give it one folder or design and a clear result. you still decide whether the artwork is ready to leave.
 
@@ -31,7 +31,7 @@ that helps with a handoff, not individual canvas edits. give it one folder or de
 
 composio, the connection service behind dusk bot's apps, lists **53 Canva actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 27 as reads, 8 as sends and 18 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment reply in design (deprecated), and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post designs designid comments, and waits for your **Allow** unless you set a daily amount.
 
 ## more things a bot can do in Canva
 
@@ -102,15 +102,6 @@ if the handoff belongs in [google drive](https://dusk.bot/integrations/google-dr
 
 [figma handoffs](https://dusk.bot/integrations/figma) use different actions. read that list before planning the same job there. start [social posting](https://dusk.bot/use-cases/social-media-posting) after choosing what is ready.
 
-## try it in 2 minutes
-
-1. connect canva and choose a reading bot
-2. name one campaign folder
-3. ask for design titles and unclear versions
-4. open a result and confirm it is the design you meant
-
-ask for design titles first. only promise links when canva returns them.
-
 ## what it looks like
 
 an invented handoff example
@@ -162,11 +153,11 @@ name a ready-for-handoff folder and keep uncertain versions out.
 
 ## read next
 
-- [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
-- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
+- [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
+- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
+- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

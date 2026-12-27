@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/github/create-an-issue-comment
 
 **get the missing detail without writing another follow-up yourself.** the bot reads a github issue or pull request and drafts a markdown comment.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/github/create-an-issue-comment#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/create-an-issue-comment#how-made)
 
 paste the discussion link so it lands in the right repository. comments count as sends. they ask by default, and you can set a daily amount for the bot.
 
@@ -21,6 +21,8 @@ this adds a new discussion comment. editing an old comment and reviewing specifi
 careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
 
 for a pull request, [read it first](https://dusk.bot/integrations/github/get-a-pull-request) so the comment matches what changed. a settled issue can then be [closed](https://dusk.bot/integrations/github/close-an-issue).
+
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
 
 ## when you would use it
 
@@ -63,16 +65,7 @@ open the linked issue, read the question, then choose **Allow** or **Deny**.
 3. **start with one issue link.** ask for a comment based on the discussion, with no extra promises.
 4. **read it where it will land.** confirm the repository and question, then choose **Allow**. early event runs appear in **automations**.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `body` | yes | Comment content in GitHub Flavored Markdown. |
-| `repo` | yes | Name of the repository (without `.git` extension); not case-sensitive. |
-| `owner` | yes | Account owner of the repository (username or organization); not case-sensitive. |
-| `issue_number` | yes | Number identifying the issue or pull request for the comment. |
-
-from composio's catalog for GitHub (action `GITHUB_CREATE_AN_ISSUE_COMMENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## how dusk bot handles it
 
@@ -117,15 +110,6 @@ posted only after your yes.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. paste one github issue link
-2. ask it to read the thread
-3. ask for a question in your dusk chat
-4. confirm the repository before allowing the post
-
-read the last reply before posting. somebody may have answered while you were drafting.
-
 ## mistakes people make
 
 **asking it to comment on just #68**
@@ -155,11 +139,11 @@ ask only for missing facts. keep dates out until someone confirms them.
 
 ## read next
 
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**find github issues and pull requests by asking** search with the repository in view.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

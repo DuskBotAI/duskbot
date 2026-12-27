@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/social-media-posting
 
 **turn the thing you shipped into a post someone can understand.** a bot drafts from release notes you cleared for public use, with the source beside each option.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-cases/social-media-posting#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/social-media-posting#how-made)
 
 compare availability, wording and links before publishing. keep sending on ask every time with no daily allowance. x needs your own composio project setup; drafting here needs no social account.
 
@@ -51,11 +51,15 @@ held back: private mobile layout work.
 needs review: no public release link in the file. nothing posted.
 ```
 
+see also: [linkedin](https://dusk.bot/integrations/linkedin), [content repurposing](https://dusk.bot/use-cases/content-repurposing)
+
 ## start with shipped work you can point to
 
 **announce what customers can use today.** name the approved notes and the audience with access. if rollout is unclear, the bot should ask before announcing it.
 
 keep recurring inputs in the release folder. for a one-off draft, paste the note directly. the [github guide](https://dusk.bot/integrations/github) covers a separate repository connection if you want one. this routine needs no code access.
+
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
 
 ## x needs a connection you configure
 
@@ -77,15 +81,6 @@ use the [newsletter routine](https://dusk.bot/use-cases/newsletter) when a relea
 - **keep each post behind review.** select ask every time and leave daily allowance off.
 - **choose the final destination.** read the account and exact text before allow.
 - **cut claims without evidence.** remove invented benefits, customer names and adoption numbers.
-
-## try it in 2 minutes
-
-1. attach one approved release note
-2. ask for a change post and a practical-use post
-3. compare every claim and link with the note
-4. edit the draft and publish it yourself
-
-if nothing shipped, skip the post. a quiet friday beats announcing work customers cannot use.
 
 ## what it looks like
 
@@ -121,13 +116,6 @@ keep approved notes in the named project folder so each run has a clear source.
 
 describe the actual change. ask before turning a possible benefit into a promise.
 
-## quick checklist
-
-- the feature is available to the named audience
-- every claim traces to an approved note
-- the public link opens the right release
-- the reviewed account and wording match the post
-
 ## questions
 
 ### can an ai agent post on social media without me?
@@ -151,11 +139,11 @@ describe the actual change. ask before turning a possible benefit into a promise
 
 ## read next
 
-- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
+- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

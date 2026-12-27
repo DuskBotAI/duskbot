@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/create-a-reminder
 
 **remember the samples before the courier arrives.** tell the bot what slack should remind you to do and when.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/create-a-reminder#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/create-a-reminder#how-made)
 
 it can create a one-off or repeating reminder for your connected account. slack handles the repetition after that. reminder creation is a write, so ask for a preview and a pause if you want to approve the text and time first.
 
@@ -25,6 +25,8 @@ reminding someone else depends on your connection. if that fails, the bot should
 - **beat the courier.** remind yourself to bring the sample before pickup.
 - **stop forgetting expenses.** create one recurring personal reminder for your weekly claim.
 - **keep a promise visible.** save a nudge to follow up on the delivery you discussed.
+
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## try it
 
@@ -53,23 +55,14 @@ proposed slack reminders
 both reminders are for your connected account. create these?
 ```
 
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
+
 ## set it up
 
 1. **connect slack narrowly.** allow read and write for the reminder job.
 2. **write the actual nudge.** include text, time, recipient and whether it repeats.
 3. **try a personal reminder.** ask for a preview if you want to approve the schedule first.
 4. **open slack’s reminders.** confirm the saved text, time and recipient before leaving the routine running.
-
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `text` | yes | The textual content of the reminder message. |
-| `time` | yes | Specifies when the reminder should occur. |
-| `user` | no | The ID of the user who will receive the reminder (e.g., 'U012AB3CD4E'). |
-| `team_id` | no | ID of the Slack workspace (team) to operate on, e.g. |
-
-from composio's catalog for Slack (action `SLACK_CREATE_A_REMINDER`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## how dusk bot handles it
 
@@ -95,15 +88,6 @@ the permissions Slack asks for to run it: `reminders:write`.
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
-## try it in 2 minutes
-
-1. connect your slack account
-2. ask for a personal reminder in two minutes
-3. read the exact text and time
-4. confirm it appears in slack
-
-a reminder should say what to do, not just the project name.
-
 ## mistakes people make
 
 **recreating the same weekly reminder**
@@ -113,6 +97,8 @@ make one repeating reminder instead.
 **assuming the recipient changed successfully**
 
 confirm who slack will remind before calling the job finished.
+
+a reminder should say what to do, not just the project name.
 
 ## questions
 
@@ -133,11 +119,11 @@ confirm who slack will remind before calling the job finished.
 
 ## read next
 
-- [**read a stretch of slack channel history with ai** the announcements you missed, in order.](https://dusk.bot/integrations/slack/fetch-conversation-history)
-- [**correct the slack message people already have** one existing message, corrected carefully.](https://dusk.bot/integrations/slack/update-a-slack-message)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

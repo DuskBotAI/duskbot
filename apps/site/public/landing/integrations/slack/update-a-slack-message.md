@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/slack/update-a-slack-message
 
 **fix the announcement people already bookmarked.** paste its slack link and ask the bot to read the original, then show replacement wording.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/slack/update-a-slack-message#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/update-a-slack-message#how-made)
 
 it can update that message instead of creating a competing announcement. edits count as writes, so sending approvals do not pause them. tell the bot to wait for your agreement before replacing the text.
 
@@ -59,6 +59,8 @@ proposed: collection at 16:00, east entrance.
 waiting before replacing the original wording.
 ```
 
+see also: [patch event details in google calendar](https://dusk.bot/integrations/google-calendar/patch-event), [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
+
 ## what can go wrong
 
 - **a channel has many messages.** read the linked original before replacing anything.
@@ -69,19 +71,6 @@ waiting before replacing the original wording.
 dusk bot counts **Update a Slack message** as a change: it alters something in Slack, and the sending setting does not cover it. a bot you allow only to read can never call it.
 
 the permissions Slack asks for to run it: `chat:write`.
-
-## inputs
-
-| input | required | what it is |
-| --- | --- | --- |
-| `ts` | yes | Timestamp of the message to update (string, Unix time with microseconds, e.g., `'1234567890.123456'`). |
-| `channel` | yes | ID or name of the channel, private group, or IM channel containing the message to update. |
-| `blocks` | no | Use this instead of `markdown_text` only when updating to Slack Block Kit capabilities that Markdown cannot express: buttons, approval/reject actions, select menus, checkboxes, radio buttons, date/time pickers, overflow menus, interactive workflow payloads, section accessories, image/video blocks, c |
-| `as_user` | no | Pass `true` to update the message as the authenticated user; applicable to bot users as well. |
-| `file_ids` | no | Array of file IDs to attach to the updated message. |
-| `metadata` | no | JSON object containing `event_type` (string) and `event_payload` (dict) fields for adding custom metadata to the message. |
-
-from composio's catalog for Slack (action `SLACK_UPDATES_A_SLACK_MESSAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Slack
 
@@ -96,15 +85,6 @@ from composio's catalog for Slack (action `SLACK_UPDATES_A_SLACK_MESSAGE`, read 
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
-after an edit, open the original message link. that is where the correction needs to live.
-
-## try it in 2 minutes
-
-1. paste the message link
-2. ask the bot to read the original
-3. preview the replacement with broadcast off
-4. allow the edit and open the same message
-
 ## mistakes people make
 
 **giving only a channel name**
@@ -114,6 +94,8 @@ paste the exact message link and compare its original text.
 **trusting sending settings to pause an edit**
 
 put an ask-before-updating rule in the request.
+
+after an edit, open the original message link. that is where the correction needs to live.
 
 ## questions
 
@@ -134,11 +116,11 @@ put an ask-before-updating rule in the request.
 
 ## read next
 
-- [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**read a stretch of slack channel history with ai** the announcements you missed, in order.](https://dusk.bot/integrations/slack/fetch-conversation-history)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
 - [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/intercom
 
 # find the intercom customer who still needs an answer
 
-**find the customer who answered your question yesterday and never heard back.** an intercom bot can read the conversation, pick out what the customer still needs and draft the next reply in dusk.
+**find the customer who answered your question yesterday and never heard back.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/intercom#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/intercom#how-made)
 
-give it your support team’s queue and the articles you trust. you decide what goes back to the customer.
+an intercom bot can read the conversation, pick out what the customer still needs and draft the next reply in dusk. give it your support team’s queue and the articles you trust. you decide what goes back to the customer.
 
 ## what a bot can do in Intercom
 
@@ -27,7 +27,9 @@ give it your support team’s queue and the articles you trust. you decide what 
 
 composio, the connection service behind dusk bot's apps, lists **138 Intercom actions** (version 20261104_00, read 20 november 2026 [4]). dusk bot treats 61 as reads, 3 as sends and 74 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like reply to ticket, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send outbound message, and waits for your **Allow** unless you set a daily amount.
+
+see also: [zendesk](https://dusk.bot/integrations/zendesk)
 
 ## connect Intercom
 
@@ -65,6 +67,8 @@ each tuesday at noon, find open setup questions in our team queue. search publis
 ```
 
 tuesdays at noon · draft answers and questions the help center leaves open
+
+see also: [unanswered intercom conversations](https://dusk.bot/routines/intercom-unanswered-conversations)
 
 ## what it asks you first
 
@@ -119,11 +123,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**find intercom customers still waiting for a human reply** a private note leaves the customer waiting.](https://dusk.bot/routines/intercom-unanswered-conversations)
 - [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
-- [**see why an urgent zendesk ticket keeps changing hands** follow the ticket through each handoff.](https://dusk.bot/integrations/zendesk)
 - [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

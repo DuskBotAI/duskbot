@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/zoom
 
 # a zoom bot for finding what happened in the right session
 
-**last week's workshop has the same title as today's.
+**last week's workshop has the same title as today's. it has a different attendance list.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/zoom#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/zoom#how-made)
 
-it has a different attendance list.** a zoom bot can find the ended session, look up who attended and retrieve its summary when available. give the bot the host and session date. get the follow-up in dusk chat without mixing two workshops together.
+a zoom bot can find the ended session, look up who attended and retrieve its summary when available. give the bot the host and session date. get the follow-up in dusk chat without mixing two workshops together.
 
 ## what a bot can do in Zoom
 
@@ -28,7 +28,9 @@ it has a different attendance list.** a zoom bot can find the ended session, loo
 
 composio, the connection service behind dusk bot's apps, lists **111 Zoom actions** (version 20261120_00, read 20 november 2026 [3]). dusk bot treats 60 as reads, 3 as sends and 48 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create iq conversation comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create zra conversation comment, and waits for your **Allow** unless you set a daily amount.
+
+see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
 ## connect Zoom
 
@@ -70,6 +72,8 @@ fridays at 10:00 · promised materials and recording availability for the organi
 ## what it asks you first
 
 **give the bot read access for host reports.** it can retrieve details without changing the meeting. a schedule update or deletion is a write, outside send approval. if you let a scheduling bot edit meetings, put “ask me before you change anything” in its routine.
+
+see also: [calendly](https://dusk.bot/integrations/calendly)
 
 ## what it cannot do
 
@@ -118,11 +122,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+- [**take the decisions out of a miro workshop frame** keep each decision tied to its sticky.](https://dusk.bot/integrations/miro)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

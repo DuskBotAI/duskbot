@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/discord
 
 **find the server behind the invite before sharing the wrong one.** a bot can look up your discord profile, list servers, resolve invites and inspect server widgets.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/discord#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/discord#how-made)
 
 schedule the account housekeeping you keep putting off. this toolkit has no channel-message reading or reply action. use it for account and server lookups, rather than conversation summaries.
 
@@ -29,7 +29,7 @@ schedule the account housekeeping you keep putting off. this toolkit has no chan
 
 composio, the connection service behind dusk bot's apps, lists **28 Discord actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 20 as reads, 1 as sends and 7 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like resolve invite, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
 
 ## connect Discord
 
@@ -70,6 +70,8 @@ every tuesday at 11, read the template and widget for the discord server named i
 
 tuesdays at 11:00 · a note about current setup differences, with failed lookups named separately
 
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+
 ## what it asks you first
 
 **keep the account reviews read only.** that covers these routines, and you can turn discord off for one bot without affecting the others.
@@ -93,20 +95,13 @@ this toolkit still has no send-message action. granting writes won't add one.
 
 for work conversations you want reviewed, look at the [slack actions](https://dusk.bot/integrations/slack). choose the connection that can read your source.
 
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+
 ## put the missing lookup in the report
 
 **know which account differences need your attention.** keep the expected-account list in the bot's memory notes. ask it to name that baseline beside any difference.
 
 if a lookup fails, have it say which one. then you know whether to fix access or investigate a real account change.
-
-ask which profile is connected. the right server list from the wrong account still wastes your morning.
-
-## try it in 2 minutes
-
-1. connect discord for reading
-2. ask which profile is connected
-3. ask it to list your servers
-4. compare one membership with discord itself
 
 ## does this connection fit your job
 
@@ -148,11 +143,11 @@ report the failed lookup. no data means you cannot make the comparison.
 
 ## read next
 
-- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**ai group chat with a job for everyone** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
+- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/delete-thread
 
 **that old thread can take the signed attachment with it.** delete thread removes every message in a gmail conversation immediately and permanently.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/delete-thread#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/delete-thread#how-made)
 
 it skips trash, so there is no undo. use it only for mail you want gone for good. sending approval does not hold deletion; tell the bot to ask before it removes anything.
 
@@ -17,6 +17,8 @@ it skips trash, so there is no undo. use it only for mail you want gone for good
 **read back to the first reply before saying goodbye.** a search may match the last message, while the signed file sits further back. the bot needs the thread's id, so it [searches your mail](https://dusk.bot/integrations/gmail/fetch-emails) and reads the match back. have it show the subject, people and message count, then open the whole conversation.
 
 for an ordinary inbox clear-out, [move the message to trash](https://dusk.bot/integrations/gmail/move-to-trash) instead. permanent deletion is for the conversation you have decided must go.
+
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## when you would use it
 
@@ -57,14 +59,6 @@ which conversation should go forever?
 3. **allow deletion deliberately.** enable read and write with only the needed actions. say "ask me before deleting anything".
 4. **try one proposal.** compare the people and message count with gmail. pause the friday review when you no longer need it.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `id` | yes | ID of the Thread to delete. |
-
-from composio's catalog for Gmail (action `GMAIL_DELETE_THREAD`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## how dusk bot handles it
 
 dusk bot counts **Delete thread** as a change: it alters something in Gmail, and the sending setting does not cover it. a bot you allow only to read can never call it.
@@ -89,14 +83,6 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`.
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
 
-if you hesitate, keep deletion disabled.
-
-## try it in 2 minutes
-
-1. ask the bot to find one conversation without changing it
-2. read its subject, people and message count
-3. open it in gmail and inspect older replies
-
 ## what it looks like
 
 before
@@ -116,13 +102,6 @@ the thread is gone for good. trash never held it.
 ```
 
 an illustration with made-up names and numbers.
-
-## quick checklist
-
-- this is the right account and conversation
-- i read every message, including older replies
-- i want permanent deletion, rather than trash
-- the routine asks before it deletes
 
 ## mistakes people make
 
@@ -157,11 +136,11 @@ this skips trash and has no undo. trash keeps [a way back](https://dusk.bot/inte
 
 ## read next
 
-- [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
+- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

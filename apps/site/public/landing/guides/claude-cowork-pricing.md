@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-cowork-pricing
 
 **cowork comes with every paid claude plan, starting with pro at $20 a month before tax.** the free plan leaves cowork out.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/guides/claude-cowork-pricing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-cowork-pricing#how-made)
 
 as of 12 november 2026, max costs $100 and ultra costs $200 on monthly billing. team and enterprise also include cowork. if you already pay for one of those plans, there's no separate cowork charge. [1] [2]
 
@@ -18,10 +18,10 @@ as of 12 november 2026, max costs $100 and ultra costs $200 on monthly billing. 
 
 |  | monthly billing | annual option in the source | cowork included |
 | --- | --- | --- | --- |
-| free | $0 | not listed here | no [1] [2] |
-| pro | $20 | $200 up front, listed as $17/month | yes [1] [2] |
-| max | $100 | not listed here | yes [1] [2] |
-| ultra | $200 | not listed here | yes [1] [2] |
+| free [1] [2] | $0 | not listed here | no |
+| pro [1] [2] | $20 | $200 up front, listed as $17/month | yes |
+| max [1] [2] | $100 | not listed here | yes |
+| ultra [1] [2] | $200 | not listed here | yes |
 
 ## cowork is part of the claude plan
 
@@ -40,6 +40,8 @@ the annual pro price is a commitment, not a $17 monthly checkout. check the fina
 **keep using the access your paid plan already includes.** anthropic now describes cowork and chat as one claude. file work brings cowork in automatically. [3]
 
 older tutorials may show a separate tab or mac-only setup. compare their dates with your account before buying anything. the [platform guide](https://dusk.bot/guides/claude-cowork-windows) covers windows and linux too.
+
+see also: [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
 
 ## the larger plan is about more than the sticker price
 
@@ -82,21 +84,7 @@ the [cowork alternative guide](https://dusk.bot/alternatives/claude-cowork) comp
 | you want scheduled file work | cowork scheduled tasks |
 | you want scheduled code work | claude code cloud task limits |
 
-write down what stopped your last task. upgrade for that constraint, not the biggest plan name.
-
-## mistakes people make
-
-**looking for a separate cowork add-on**
-
-paid claude plans include it. open your existing plan before buying.
-
-**reading $17 as a monthly checkout**
-
-that is the listed annual equivalent. pro takes $200 up front on that option.
-
-**upgrading to fix a missing source file**
-
-give the task its inputs first. extra usage cannot replace missing evidence.
+see also: [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork)
 
 ## questions
 
@@ -127,11 +115,11 @@ give the task its inputs first. extra usage cannot replace missing evidence.
 
 ## read next
 
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 - [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

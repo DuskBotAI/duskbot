@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/google-sheets/create-a-google-sheet
 
 **start the month with a spreadsheet you can find by name.** a bot creates a blank google spreadsheet and places it in a drive folder.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/create-a-google-sheet#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets/create-a-google-sheet#how-made)
 
 give it a title and destination link; exact folder names can return choices. creation and filing can succeed separately, so recover the existing file after a failed move. ask for review before this write.
 
@@ -64,15 +64,7 @@ file exists. no second copy created; cells remain empty.
 3. **put the pause in your request.** tell the bot to show the title and folder before creating anything.
 4. **open the file in drive.** confirm its folder. pause the routine while recovering from a successful create and failed move.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `title` | no | The title for the new Google Sheet. |
-| `folder_id` | no | Google Drive folder ID where the spreadsheet should be created. |
-| `folder_name` | no | Google Drive folder name where the spreadsheet should be created. |
-
-from composio's catalog for Google Sheets (action `GOOGLESHEETS_CREATE_GOOGLE_SHEET1`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [create a folder in google drive](https://dusk.bot/integrations/google-drive/create-a-folder), [move a file in google drive](https://dusk.bot/integrations/google-drive/move-file)
 
 ## how dusk bot handles it
 
@@ -99,15 +91,6 @@ the permissions Google Sheets asks for to run it: `spreadsheets`, `drive.file`, 
 - [search spreadsheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets)
 
 [everything a bot can do in Google Sheets](https://dusk.bot/integrations/google-sheets)
-
-## try it in 2 minutes
-
-1. choose a clear spreadsheet title
-2. paste its destination folder link
-3. ask to review both before creation
-4. open the result and confirm where it landed
-
-ask for two outcomes: file creation and folder placement. one success message can hide half a job.
 
 ## what it looks like
 
@@ -161,11 +144,11 @@ creation gives you a blank file. request headers and values as a separate step.
 
 ## read next
 
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [**show the google sheets rows that match your question** the rows your next meeting needs.](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [**give a google sheets column the choices your team uses** clear choices in the cells people fill in.](https://dusk.bot/integrations/google-sheets/set-data-validation-rule)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

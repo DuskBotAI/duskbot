@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/shopify
 
 **see the stock shortage before you promise the order.** the bot can read shopify orders, location inventory and draft orders, then bring you a short exception list.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/shopify#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/shopify#how-made)
 
 start with the specific read actions. connecting shopify takes your own composio project key and sign-in setup; there is no managed sign-in here. add store writes only when the review gives you a reason.
 
@@ -31,7 +31,7 @@ which draft orders need a decision? which locations have low stock? ask for sour
 
 composio, the connection service behind dusk bot's apps, lists **468 Shopify actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 205 as reads, 16 as sends and 247 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like activate one-time charge, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment for article, and waits for your **Allow** unless you set a daily amount.
 
 composio has no ready-made sign-in for Shopify. connecting it needs your own composio project key and an auth config of your own, added under **Settings**, **API keys**. on dusk cloud, ask us first.
 
@@ -76,6 +76,8 @@ every afternoon at 4, read the fulfilment exception rules in my store operations
 
 daily at 16:00 · a fulfilment desk note with the matching order records
 
+see also: [shopify low-stock alert](https://dusk.bot/routines/shopify-low-stock-alert)
+
 ## what it asks you first
 
 **keep the stock review read only.** that blocks draft creation, inventory adjustments and order edits. use the specific read actions, since broad graphql queries count as writes here.
@@ -104,15 +106,6 @@ read [payments](https://dusk.bot/integrations/stripe) in their own account. an o
 **read the order before making the customer a promise.** abandoned checkouts can feed an internal review list. sending a recovery message needs a separate request.
 
 if support uses [whatsapp business](https://dusk.bot/integrations/whatsapp), connect it separately. say which store facts belong in the reply. read the recipient and promise before allowing the send.
-
-missing inventory data should get its own line, not quietly become zero.
-
-## try it in 2 minutes
-
-1. use your configured shopify connection
-2. choose one store location
-3. ask for its inventory without changing anything
-4. compare one returned quantity with the store record
 
 ## before the first stock review
 
@@ -154,11 +147,11 @@ use the specific inventory reads and leave adjustments out.
 
 ## read next
 
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
-- [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
-- [**a whatsapp business bot for replies and reminders** customer replies ready for your handover.](https://dusk.bot/integrations/whatsapp)
-- [**flag low shopify stock where the order gets packed** count the shelf that fills the order.](https://dusk.bot/routines/shopify-low-stock-alert)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
+- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
+- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

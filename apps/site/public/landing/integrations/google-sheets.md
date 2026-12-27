@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/google-sheets
 
 # a google sheets bot that flags low stock by row
 
-**a google sheets bot can tell you which stock lines need reordering and where to find them.** give it the inventory tab and the columns for available units and reorder level.
+**a google sheets bot can tell you which stock lines need reordering and where to find them.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/google-sheets#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-sheets#how-made)
 
-ask for row numbers in chat. for edits, name the destination range and add “ask me before you change anything” to the routine.
+give it the inventory tab and the columns for available units and reorder level. ask for row numbers in chat. for edits, name the destination range and add “ask me before you change anything” to the routine.
 
 ## what a bot can do in Google Sheets
 
@@ -32,6 +32,8 @@ these actions find the right table and read its structure. they also let the bot
 composio, the connection service behind dusk bot's apps, lists **58 Google Sheets actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 16 as reads, 0 as sends and 42 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+
+see also: [airtable](https://dusk.bot/integrations/airtable), [form filling](https://dusk.bot/use-cases/form-filling)
 
 ## more things a bot can do in Google Sheets
 
@@ -88,6 +90,8 @@ every friday at 2, read the weekly totals table in my sales sheet. report its co
 
 fridays at 14:00 · a date coverage check and a chart to approve
 
+see also: [clickup](https://dusk.bot/integrations/clickup), [price monitoring](https://dusk.bot/use-cases/price-monitoring), [mailchimp](https://dusk.bot/integrations/mailchimp)
+
 ## what it asks you first
 
 **keep cell changes tied to the range you chose.** updates, sorting and charts do not automatically wait for an approval card. put "ask me before you change anything" in the editing job.
@@ -111,15 +115,6 @@ working from a file dropped in chat? see [excel files](https://dusk.bot/integrat
 **a missing transaction stays missing in a beautiful chart.** if the question starts with billing records, read [stripe](https://dusk.bot/integrations/stripe) before planning the update.
 
 connect [google drive](https://dusk.bot/integrations/google-drive) separately for other source files. say which source wins when figures disagree.
-
-a row number beside the finding saves a hunt.
-
-## try it in 2 minutes
-
-1. give the spreadsheet link, tab and a small range
-2. explain the column meanings
-3. ask for a list of problems without edits
-4. open the source row for one finding
 
 ## what it looks like
 
@@ -182,11 +177,11 @@ remove it from the exact action list; dusk counts it as a read.
 
 ## read next
 
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
-- [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
+- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

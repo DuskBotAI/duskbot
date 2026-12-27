@@ -8,7 +8,7 @@ url: https://dusk.bot/use-cases/price-monitoring
 
 **a cheaper carton can still cost more per piece.** put your usual pack and reorder target in google sheets.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/use-cases/price-monitoring#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/price-monitoring#how-made)
 
 a dusk bot can visit the supplier in its own browser and divide the listed price by the count. ask for a buying note only when the exact item qualifies, or the comparison breaks.
 
@@ -41,6 +41,8 @@ sheet target £0.19 each before delivery | in stock at one pack
 shipping unknown | confirm the delivered total before ordering
 ```
 
+see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check), [google sheets](https://dusk.bot/integrations/google-sheets)
+
 ## write down what your target buys
 
 **put the pack count next to the price ceiling.** add the exact part, supplier link, currency and how many packs you normally order. include the tax basis if it matters. a price for ten cartons says little about the cost of buying one.
@@ -65,12 +67,6 @@ if prices move minute by minute, use the seller's price feed or alerts. a schedu
 - some sites block bots. stop at the block and use a permitted source for the price.
 - keep sheets read only and keep the bot out of checkout. a price target gives no authority to spend.
 
-## try it in 2 minutes
-
-1. choose one item you bought last month
-2. enter its part number, count and unit ceiling
-3. compare the bot's arithmetic with the supplier listing
-
 ## what it looks like
 
 an invented stationery order
@@ -88,21 +84,6 @@ the new pack costs £0.20 per eyelet. the bot flags the pack change. eileen keep
 ```
 
 an illustration with made-up names and numbers.
-
-## what it could save you
-
-a possible 9 minutes per purchasing round
-
-```
-4 listings × 3 minutes comparing by hand = 12 minutes
-12 minutes - 3 minutes verifying the buying note = 9 minutes
-```
-
-a rough estimate. it assumes:
-
-- time four repeat purchases with known part numbers
-- include your sign-in and verification time
-- adjust the review time when suppliers change packaging
 
 ## mistakes people make
 
@@ -133,11 +114,11 @@ only if a run sees it. local runs need dusk open and the machine awake. [3] use 
 
 ## read next
 
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 - [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
+- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
+- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

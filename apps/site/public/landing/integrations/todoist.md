@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/todoist
 
 # a todoist bot for deciding what gets tomorrow morning
 
-**pick tomorrow's first task before you close today's list.** a todoist bot can read overdue tasks alongside tomorrow's commitments and bring you a shortlist in dusk chat.
+**pick tomorrow's first task before you close today's list.**
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/integrations/todoist#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/todoist#how-made)
 
-tell it which deadlines are firm. it can also pull errands for your next trip and find the work you actually finished this week.
+a todoist bot can read overdue tasks alongside tomorrow's commitments and bring you a shortlist in dusk chat. tell it which deadlines are firm. it can also pull errands for your next trip and find the work you actually finished this week.
 
 ## what a bot can do in Todoist
 
@@ -66,6 +66,8 @@ each friday at 4, read tasks i completed since monday in my work project. group 
 
 fridays at 16:00 · finished work for a weekly update, including unscheduled tasks
 
+see also: [todoist evening plan](https://dusk.bot/routines/todoist-evening-plan), [friday wins summary](https://dusk.bot/routines/friday-wins-summary)
+
 ## what it asks you first
 
 **a plan in chat leaves your due dates intact.** changing a task's date or priority is a write. it can run without an approval card. keep the planner read only. for a bot that can reschedule, give it the instruction “ask me before you change anything.”
@@ -99,6 +101,8 @@ reading can wait. choose a new date if you want one.
 
 an illustration with made-up names and numbers.
 
+see also: [trello](https://dusk.bot/integrations/trello)
+
 ## questions
 
 ### does a todoist bot need write access to filter overdue tasks?
@@ -117,11 +121,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**pick tomorrow’s first todoist task tonight** one first move for tomorrow morning.](https://dusk.bot/routines/todoist-evening-plan)
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
-- [**remember what you finished before friday slips away** keep the evidence underneath each win.](https://dusk.bot/routines/friday-wins-summary)
 - [**a personal ai agent that fits your actual day** choose around a job, not a promise.](https://dusk.bot/personal-ai-agent)
 - [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
+- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

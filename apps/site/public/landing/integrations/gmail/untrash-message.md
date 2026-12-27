@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/gmail/untrash-message
 
 **bring back the email you meant to keep.** tell the bot which gmail account, who sent it and roughly when.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/gmail/untrash-message#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail/untrash-message#how-made)
 
 it finds the message in trash and restores the match you choose. restoration needs write access and does not automatically pause. ask to see the subject and date first so a familiar title does not pick the wrong email.
 
@@ -53,6 +53,8 @@ date: 5 november 2026
 restore this message?
 ```
 
+see also: [send email in gmail](https://dusk.bot/integrations/gmail/send-email)
+
 ## set it up
 
 1. **name the account.** label your gmail connection so the bot searches the right mailbox.
@@ -60,13 +62,7 @@ restore this message?
 3. **choose the match.** read its sender, subject and date, then say yes to that email.
 4. **open gmail afterwards.** confirm the message has left trash and find its new location.
 
-## what it needs from you
-
-| input | required | what it is |
-| --- | --- | --- |
-| `message_id` | yes | Required. |
-
-from composio's catalog for Gmail (action `GMAIL_UNTRASH_MESSAGE`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
+see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email)
 
 ## how dusk bot handles it
 
@@ -111,15 +107,6 @@ out of trash, though this action picks no folder.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. name the gmail account
-2. describe one trashed email
-3. ask to see its subject and date first
-4. restore that match and find it in gmail
-
-searching trash can stay read only until you have found the email you want.
-
 ## mistakes people make
 
 **restoring every matching subject**
@@ -153,11 +140,11 @@ permanent deletion skips trash. nothing here can bring it back.
 
 ## read next
 
-- [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)
+- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
+- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

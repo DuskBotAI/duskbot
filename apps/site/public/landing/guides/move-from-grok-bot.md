@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/move-from-grok-bot
 
 **ask your grok bot to write down its setup as a file.** there is no export button for the whole bot. [1] save the file in your downloads folder.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/guides/move-from-grok-bot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/guides/move-from-grok-bot#how-made)
 
 in dusk bot, open settings and choose **start import** under general. grok bot has its own row there. after the move, dusk bot names each bot and counts its routines and memories.
 
@@ -17,6 +17,10 @@ in dusk bot, open settings and choose **start import** under general. grok bot h
 **save the bot’s work separately from its instructions.** if a bot made a spreadsheet you need next month, download the spreadsheet. grok offers individual file downloads and **download all**. for a call, you can export its transcript or recording. [1]
 
 **share → create a copy** publishes a bot template by link. it includes identity, skills and routines. it leaves out history and memory. to keep the preferences you taught the bot, follow the [import steps](https://dusk.bot/guides/move-from-grok-bot#move-a-bot-from-its-first-file-to-its-first-run). [1]
+
+![The Bring in from other apps screen in dusk bot's settings, with three steps: copy the prompt, paste it into Grok Bot, ChatGPT, Claude or Gemini, and save the file it makes.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
+
+settings, general, start import: copy a prompt, paste it into your old app, bring back one file.
 
 ## check what came over
 
@@ -34,6 +38,8 @@ for a desktop trial, leave dusk open and the computer awake when the job is due.
 
 treat the week as your own comparison period. keeping both services may cost money. the [side-by-side comparison](https://dusk.bot/vs/grok-bot) covers phone access, storage and the monthly bill.
 
+see also: [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)
+
 ## cancel the plan without deleting cursor
 
 **decide whether you still use the rest of the subscription.** grok bot comes with qualifying x or legacy plans. there is no separate bot subscription to cancel. if you still want cursor, find the plan that pays for it before changing billing. [4] [5]
@@ -41,6 +47,8 @@ treat the week as your own comparison period. keeping both services may cost mon
 account deletion removes bots, chats, computers and connected apps. deleting the grok bot service also deletes your whole cursor account. cursor purges the data within 30 days. do not use deletion as a shortcut to stopping renewal. [4]
 
 if continuing with grok looks easier than rebuilding a workflow, keep it. the [grok bot alternatives](https://dusk.bot/alternatives/grok-bot) compare what you can keep on each service.
+
+see also: [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
 
 ## move a bot from its first file to its first run
 
@@ -71,11 +79,11 @@ if continuing with grok looks easier than rebuilding a workflow, keep it. the [g
 
 ## read next
 
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**how much does grok bot cost?** find the plan and the cost after the pool.](https://dusk.bot/guides/grok-bot-pricing)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

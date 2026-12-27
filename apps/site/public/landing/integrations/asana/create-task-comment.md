@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/asana/create-task-comment
 
 **stop making your team hunt through email for the latest date.** a bot finds the right asana task and puts a plain text update beside it.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/integrations/asana/create-task-comment#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/asana/create-task-comment#how-made)
 
 you get the news where the work lives, with the project confirmed before posting. comments count as sends and ask first by default. set a sending rule when every comment needs your review.
 
@@ -49,6 +49,8 @@ proposed comment: 'coralie at tallowmere confirmed delivery on 21 november in he
 ready to post after approval. due date and owner stay as they are.
 ```
 
+see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+
 ## good jobs for it
 
 - **keep test evidence close.** post the result beside the task your team will review.
@@ -73,29 +75,11 @@ dusk bot counts **Create task comment** as a send: it reaches people or moves mo
 - **keep the final word on comments.** a daily sending allowance skips individual reviews.
 - **sleep can cost you a run.** a miss under 12 hours runs once when you return. older runs skip. dusk cloud runs on time.
 
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `text` | yes | The plain text content of the comment to be posted on the task. |
-| `task_id` | yes | The globally unique identifier (GID) of the Asana task to which the comment will be added. |
-
-from composio's catalog for Asana (action `ASANA_CREATE_TASK_COMMENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
-
 ## more a bot can do in Asana
 
 - [read a task](https://dusk.bot/integrations/asana/get-a-task)
 
 [everything a bot can do in Asana](https://dusk.bot/integrations/asana)
-
-include who confirmed the date and when. a bare new date leaves the next reader guessing.
-
-## try it in 2 minutes
-
-1. name one task and its asana project
-2. paste one confirmed delivery update
-3. ask for the comment here first
-4. open the task in its project, then allow the comment
 
 ## mistakes people make
 
@@ -106,6 +90,10 @@ open the project too. repeated task names are an easy way to tell the wrong team
 **rewriting the deadline along with the comment**
 
 say "comment only; leave dates and owners alone". a delivery note is not a reschedule.
+
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
+
+include who confirmed the date and when. a bare new date leaves the next reader guessing.
 
 ## questions
 
@@ -130,11 +118,11 @@ say "comment only; leave dates and owners alone". a delivery note is not a resch
 
 ## read next
 
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a youtube assistant for the work around your videos** turn comments into a useful review list.](https://dusk.bot/integrations/youtube)
 - [**put a clear test update on a jira issue** test evidence where the team can read it.](https://dusk.bot/integrations/jira/add-comment)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

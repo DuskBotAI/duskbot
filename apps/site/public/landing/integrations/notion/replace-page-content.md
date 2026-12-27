@@ -8,7 +8,7 @@ url: https://dusk.bot/integrations/notion/replace-page-content
 
 **see the whole rewrite before the old checklist goes.** this action replaces a notion page's child blocks and offers a dry run first. it can also make a backup.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 27 november 2026 · [how we made this](https://dusk.bot/integrations/notion/replace-page-content#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/notion/replace-page-content#how-made)
 
 some blocks and nested content stay out of that backup, and a staged replacement can fail halfway. use the preview to decide whether a full rewrite is worth it.
 
@@ -47,6 +47,8 @@ cinderbrook checklist preview
 dry run only. existing page unchanged.
 ```
 
+see also: [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases), [fetch comments in notion](https://dusk.bot/integrations/notion/fetch-comments)
+
 ## good jobs for it
 
 - **equipment checks:** replace a flat checklist with the new version you approved.
@@ -70,19 +72,6 @@ the permissions Notion asks for to run it: `insert_content`, `read_content`, `up
 
 - **a half-finished rewrite needs inspection.** old text can go before all the new text arrives. stop, look at what remains and avoid a blind retry.
 - **keeping old children adds alongside them.** turn off archiving only when that is the result you want.
-
-## the details it works from
-
-| input | required | what it is |
-| --- | --- | --- |
-| `page_id` | yes | The unique identifier (UUID) of the page whose content will be replaced. |
-| `new_children` | yes | Array of block objects to append to the page after clearing existing content. |
-| `dry_run` | no | If True, returns what would be deleted and appended without making any changes. |
-| `backup_parent` | no | Parent specification for backup page creation. |
-| `create_backup` | no | Whether to create a backup page with the current content before replacing it. |
-| `backup_title_suffix` | no | Suffix to append to the original page title when creating a backup page. |
-
-from composio's catalog for Notion (action `NOTION_REPLACE_PAGE_CONTENT`, read 12 november 2026 [4]). your bot fills these in from what you tell it.
 
 ## more a bot can do in Notion
 
@@ -116,23 +105,6 @@ the nested table missing from the backup: flagged before the write.
 
 an illustration with made-up names and numbers.
 
-## try it in 2 minutes
-
-1. link one simple notion page
-2. give the replacement text from a file
-3. request a dry run only
-4. read the proposed removals and what the backup leaves out
-
-a dry run costs a moment. rebuilding a lost page costs more.
-
-## quick checklist
-
-- the right page is open
-- the preview shows the intended removals and additions
-- nested content will not disappear unnoticed
-- i understand the backup limits
-- partial failure means stop and inspect
-
 ## mistakes people make
 
 **treating backup as a full restore**
@@ -162,11 +134,11 @@ open the page and identify what remains before another write.
 
 ## read next
 
-- [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**leave a useful notion comment where it belongs** a review note in its intended discussion.](https://dusk.bot/integrations/notion/create-comment)
-- [**turn a clear request into a notion database row** your notes, in the right database fields.](https://dusk.bot/integrations/notion/insert-row-database)
+- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

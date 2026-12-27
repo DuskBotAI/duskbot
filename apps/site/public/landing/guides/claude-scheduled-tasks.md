@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-scheduled-tasks
 
 **get the brief while your laptop is still shut.** current cowork schedules run remotely as of 12 november 2026.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
 
 claude code also has cloud schedules, desktop local tasks and an open-session loop. they need different setups. find the kind you used first: changing laptop sleep settings won't fix a cloud job, while a local job still needs that laptop awake.
 
@@ -38,6 +38,8 @@ claude desktop supports macos, windows and linux beta on all paid plans. schedul
 
 new pro, max and ultra cowork tasks run in the cloud. the local-only option went away on 6 october 2026. [6] try the task with its source files before leaving it unattended.
 
+see also: [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+
 ## ten jobs that have a reason to repeat
 
 **put the work that changes on a schedule.** point these prompts at a connected app or a folder the task can read.
@@ -63,7 +65,9 @@ in dusk, ask a named bot for a routine. its card shows upcoming runs; **automati
 
 provider terms and usage allowances follow you between schedulers. read current terms before unattended work. the [scheduler comparison](https://dusk.bot/scheduled-ai-tasks) helps once you know which failure you need to fix.
 
-if the job runs in the cloud, leave the laptop settings alone.
+![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
+
+a bot's routines sit beside its chat, each with its own switch. demo data.
 
 ## try it in 2 minutes
 
@@ -80,16 +84,6 @@ if the job runs in the cloud, leave the laptop settings alone.
 | code cloud schedule | cloud setup and its own limits |
 | code desktop local | computer awake and desktop app open |
 | code loop | computer on and session open |
-
-## mistakes people make
-
-**fixing sleep settings for a remote task**
-
-identify the task type before changing the laptop.
-
-**repeating the same old brief every week**
-
-point the job at new or changed records and add a quiet rule.
 
 ## questions
 
@@ -116,11 +110,11 @@ point the job at new or changed records and add a quiet rule.
 
 ## read next
 
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 - [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
+- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

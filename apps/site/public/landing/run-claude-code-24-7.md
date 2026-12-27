@@ -8,7 +8,7 @@ url: https://dusk.bot/run-claude-code-24-7
 
 **the 7am brief won't arrive from a laptop that went to sleep at midnight.** a dusk bot using claude code needs an awake computer and open app.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 20 november 2026 · [how we made this](https://dusk.bot/run-claude-code-24-7#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/run-claude-code-24-7#how-made)
 
 your server or dusk cloud keeps it available overnight, within ai limits and any human questions. as of 12 november 2026, anthropic also offers cloud sessions and scheduled tasks. compare those before buying another host.
 
@@ -18,9 +18,13 @@ your server or dusk cloud keeps it available overnight, within ai limits and any
 
 | home | what stays running | what you pay |
 | --- | --- | --- |
-| your laptop | the computer stays awake and dusk stays open | free personal use; work needs a license; ai costs stay yours [1] [2] |
-| your own server | you maintain the host; bots can use private desktops there | free personal use; work needs a license; pay your host and ai provider [3] [4] |
-| dusk cloud | dusk maintains the computer and backs it up daily | plus $20/month; pro $50/month with a one-person work license; ai costs extra [1] [2] |
+| your laptop [1] [2] | the computer stays awake and dusk stays open | free personal use; work needs a license; ai costs stay yours |
+| your own server [3] [4] | you maintain the host; bots can use private desktops there | free personal use; work needs a license; pay your host and ai provider |
+| dusk cloud [1] [2] | dusk maintains the computer and backs it up daily | plus $20/month; pro $50/month with a one-person work license; ai costs extra |
+
+![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
+
+settings, computer: bots can live on this computer, a dusk cloud or a server of your own.
 
 ## give overnight work a finish
 
@@ -61,6 +65,8 @@ plus keeps a good amount of bot desktops awake; pro is for heavy workloads. pair
 
 the [phone guide](https://dusk.bot/claude-code-from-your-phone) separates dusk bot chat from anthropic's remote control. the phone reaches the work running elsewhere.
 
+see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
+
 ## read anthropic’s current rules too
 
 **pick the permitted access route before leaving it running overnight.** as of 12 november 2026, anthropic describes personal sign-in to unmodified claude code, including on hosted platforms. [8]
@@ -78,21 +84,13 @@ anthropic's consumer terms restrict automated or non-human access except with an
 
 also compare anthropic's own hosting: cloud sessions continue with the laptop closed, and cloud scheduled tasks repeat saved configurations. [9] [10] if they fit, you may not need another host. the [scheduler guide](https://dusk.bot/guides/claude-scheduled-tasks) explains cloud tasks, local tasks and loops in an open session.
 
-the right overnight job ends. it does not need to look busy until you wake.
+see also: [openclaw hosting](https://dusk.bot/alternatives/openclaw-hosting)
 
 ## try it in 2 minutes
 
 1. choose one overnight job with a clear finish
 2. run it once while you watch on an awake computer
 3. read the result and ai usage before scheduling it
-
-## quick checklist
-
-- the next run reads current app records or files
-- the host stays on when my laptop sleeps
-- the ai plan or api budget covers the work
-- the access method fits current provider terms
-- questions and approvals have a route back to me
 
 ## mistakes people make
 
@@ -139,11 +137,11 @@ watch ai usage. the host bill buys no extra ai allowance.
 
 ## read next
 
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
+- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**claude code from telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+- [**grok tasks: how to schedule a daily grok bot routine** get the brief with your laptop shut.](https://dusk.bot/guides/grok-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

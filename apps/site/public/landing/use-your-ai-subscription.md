@@ -8,7 +8,7 @@ url: https://dusk.bot/use-your-ai-subscription
 
 **put the ai you already pay for to work on a job you keep repeating.** dusk runs vendors’ official command-line apps, with your own sign-in, an api key or a local model.
 
-by [the dusk bot team](https://dusk.bot/about) · checked 12 november 2026 · [how we made this](https://dusk.bot/use-your-ai-subscription#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-your-ai-subscription#how-made)
 
 your provider’s rules decide which route fits. as of 12 november 2026, those conditions differ. read the current terms for your setup before scheduling the work.
 
@@ -18,10 +18,16 @@ your provider’s rules decide which route fits. as of 12 november 2026, those c
 
 | provider | sign-in route | important boundary |
 | --- | --- | --- |
-| anthropic | end users signing in to the unmodified claude code binary, including on a hosted platform | the legal page sets hosting conditions and bars developers from offering claude.ai login or routing requests through users' plan credentials [1] |
-| openai | codex cli supports chatgpt sign-in and api-key sign-in | supported third-party apps share existing plan limits; connecting an app adds no allowance [2] [3] |
-| google | consumer gemini cli access ended on 18 june 2026; google announced a move to antigravity cli | antigravity's faq says wrapping agy in third-party agents or applications is not supported under consumer plans [4] [5] |
-| xai | grok build documents browser authentication, scripts, bots and acp use in other apps | consumer terms prohibit sharing credentials or making the account available to anyone else [6] [7] |
+| anthropic [1] | end users signing in to the unmodified claude code binary, including on a hosted platform | the legal page sets hosting conditions and bars developers from offering claude.ai login or routing requests through users' plan credentials |
+| openai [2] [3] | codex cli supports chatgpt sign-in and api-key sign-in | supported third-party apps share existing plan limits; connecting an app adds no allowance |
+| google [4] [5] | consumer gemini cli access ended on 18 june 2026; google announced a move to antigravity cli | antigravity's faq says wrapping agy in third-party agents or applications is not supported under consumer plans |
+| xai [6] [7] | grok build documents browser authentication, scripts, bots and acp use in other apps | consumer terms prohibit sharing credentials or making the account available to anyone else |
+
+see also: [grok tasks and automations](https://dusk.bot/guides/grok-tasks), [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot)
+
+![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
+
+settings, models: connect the ai accounts you already have.
 
 ## what runs when you send a message
 
@@ -80,18 +86,6 @@ choose around the task and the access your provider allows. [claude plans versus
 3. choose its sign-in route, an api key or local model
 4. try a small job and find which plan pays for it
 
-read the provider’s current wording before trusting last season’s sign-in tutorial.
-
-## mistakes people make
-
-**treating successful login as permission**
-
-read the current terms for the exact access method.
-
-**assuming cloud hosting buys more ai**
-
-hosting pays for the machine. ai allowances stay with the provider.
-
 ## which one fits
 
 | your situation | route to examine |
@@ -136,11 +130,11 @@ hosting pays for the machine. ai allowances stay with the provider.
 
 ## read next
 
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
 - [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
+- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

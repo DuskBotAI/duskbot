@@ -1,10 +1,10 @@
 {
   "path": "/ai-plans/claude-code",
   "type": "plan-price",
-  "title": "Claude Code pricing: from {{claude.pro.month}} a month, or by use",
+  "title": "Claude Code pricing with Pro ({{claude.pro.month}} a month) or an API key",
   "nav": "claude code pricing",
   "h1": "how much does claude code cost?",
-  "description": "Claude Code comes with Claude Pro at {{claude.pro.month}} a month, or bills by tokens on an API key. What an hour of coding costs each way, and which one to pick.",
+  "description": "Claude Pro includes Claude Code for {{claude.pro.month}} a month. Compare Max and Ultra limits, see what two sessions cost and find out when an API key adds charges.",
   "keyword": "claude code pricing",
   "keywords": [
     "claude code pricing",
@@ -13,7 +13,7 @@
     "claude code api cost",
     "claude code pro plan"
   ],
-  "answer": "claude code has no price of its own. it comes with every paid claude plan, from pro at {{claude.pro.month}} a month. with an api key you pay by use instead. anthropic puts the average at about {{claude.facts.code_day}} per developer per active day in large companies. a plan is cheaper for most steady personal use, until you keep hitting its limit.[^claude-code-costs]",
+  "answer": "claude pro includes claude code for {{claude.pro.month}} a month or {{claude.pro.year}} up front for a year. max costs {{claude.max.month}} a month and ultra costs {{claude.ultra.month}} a month.[^claude-pricing] sign in with your claude account to use your plan's allowance. if you use an api key, anthropic bills by the token even when you have usage left.[^claude-code-plan]",
   "tags": [
     "claude",
     "claude code",
@@ -34,10 +34,10 @@
     ],
     "bubble": "plan or api key?"
   },
-  "og_line": "on a plan from pro, or by the token.",
+  "og_line": "what your plan covers and when you pay extra.",
   "sections": [
     {
-      "h": "claude code on a plan",
+      "h": "which plans include claude code?",
       "show": {
         "t": "plans",
         "plans": [
@@ -54,10 +54,18 @@
           "read"
         ]
       },
-      "md": "**you need pro or higher.** the $0 plan does not have it.[^claude-pricing] claude code draws on the same limit as your claude chats.[^claude-limits]"
+      "md": "**every paid claude plan gives you access to claude code.** the free plan doesn't.[^claude-pricing] if you already have a standard team seat, you don't need premium to use claude code.[^claude-code-page]\n\non [claude enterprise](/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates.[^claude-enterprise]"
     },
     {
-      "h": "the same work on an api key",
+      "h": "how long can i use claude code on pro?",
+      "md": "**claude pro has no fixed number of coding hours.** the model and the size of your files matter.[^claude-pricing] chat and claude code share the same allowance. spend the morning in chat tracing a bug and you'll have less left to fix it in claude code.[^claude-limits]\n\nopen **settings** in claude and select **usage** to see [both reset times](/ai-plans/claude-limits). your first message starts the session clock. your weekly allowance resets at a fixed time, even if you start a new session.[^claude-limits]\n\nfor a few evenings a week, try pro. if you keep running out mid-task, max gives you {{claude.max.usage_x}} times pro's allowance per session and per week. for long jobs, ultra removes the session limit on verified accounts. the weekly limit still applies.[^claude-code-plan][^claude-pricing]"
+    },
+    {
+      "h": "why does claude code show a cost if i pay for pro?",
+      "md": "**on pro, max and ultra, `/usage` shows what your session would cost at api rates.** you can see an **estimated cost** even when your plan covers every token.[^claude-code-costs]\n\nif an extra charge appears on your bill, check two places.\n\n- **your terminal.** claude code uses `ANTHROPIC_API_KEY` if you have it set. to use your plan, unset that variable before starting claude code. if you signed in through claude console, type `/login` and choose your subscription.[^claude-code-plan]\n- **usage credits.** on pro, fable uses paid credits from the first prompt.[^claude-pricing] type `/usage-credits` in claude code to open **settings > usage**. without a cap, `/usage` omits your monthly spending, but **settings** still shows it.[^claude-code-costs] choose **adjust limit** to set a monthly cap.[^claude-credits]\n\nto stay within your plan, turn credits off and decline any offer to switch to api billing.[^claude-code-plan]"
+    },
+    {
+      "h": "how much does an hour of claude code cost on the api?",
       "show": {
         "t": "breakeven",
         "plans": [
@@ -70,33 +78,33 @@
           "claude-haiku-5-5"
         ]
       },
-      "md": "**on opus, {{claude.pro.month}} buys about {{jobs claude-opus-5-6 coding claude.pro.month}} hours of our example coding session.** sonnet stretches that to {{jobs claude-sonnet-5-6 coding claude.pro.month}}. if you code more than that in a month, a plan costs less, as long as its limits let you."
+      "md": "**our example hour costs {{job claude-opus-5-6 coding}} on opus or {{job claude-sonnet-5-6 coding}} on sonnet.** anthropic prices the tokens claude reads and writes separately. the bill also depends on how much input comes from cache.[^claude-api]\n\nin this example, the monthly price of pro ({{claude.pro.month}}) buys {{jobs claude-opus-5-6 coding claude.pro.month}} full hours on opus or {{jobs claude-sonnet-5-6 coding claude.pro.month}} on sonnet. if you code occasionally, [estimate your monthly api bill](/ai-plans/api-or-plan) first. choose pro if it covers the same work for less."
     },
     {
-      "h": "what companies really pay",
-      "md": "**anthropic publishes its own figures.** across large companies the average is {{claude.facts.code_day}} per developer per active day. that comes to {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} a month. nine in ten people stay under {{claude.facts.code_day_top}} a day.[^claude-code-costs]\n\nthose are teams on api billing. {{claude.facts.code_month_low}} a month is already more than max. a developer at that level saves with a plan, if the plan's week is big enough."
+      "h": "does it cost extra to run two sessions at once?",
+      "md": "**no, as long as your plan covers both sessions.** once you hit a limit with usage credits on, you pay api rates for each session's tokens.[^claude-code-costs][^claude-credits]\n\nsuppose you've used up pro for the week. one opus session fixes a failing test while another updates the readme. each runs for an hour with the same token counts as our example.\n\n```text\nmonthly pro                              {{claude.pro.month}}\npro plus one session                     {{withhours claude.pro.month claude-opus-5-6 1}}\npro plus both sessions in the same hour  {{withhours claude.pro.month claude-opus-5-6 2}}\n```\n\nthese totals leave out cache writes and tool fees. [switching from monthly pro to max](/ai-plans/claude-pro-vs-max) saves money if the extra allowance replaces more than {{diff claude.max.month claude.pro.month}} in usage credits each month."
     },
     {
-      "h": "two ways to get a surprise bill",
-      "md": "- **an old api key on your machine.** claude code uses the key and ignores your plan. remove the `ANTHROPIC_API_KEY` variable if you meant to use the plan.[^claude-code-plan]\n- **usage credits left on with no cap.** work past your limit then bills at api rates. set a monthly limit under settings, usage.[^claude-credits]"
+      "h": "how much does claude code cost per developer?",
+      "md": "**anthropic reports {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} a month per developer at large companies.** the average is about {{claude.facts.code_day}} per active day. nine in ten developers stay below {{claude.facts.code_day_top}} per active day.[^claude-code-costs]\n\nif you use claude code only on release days, budget by active day. compare the result with max only if its limits cover the work.\n\n```text\naverage per active day           {{claude.facts.code_day}}\nsix active days at that rate     {{times claude.facts.code_day 6}}\nmax for one developer per month  {{claude.max.month}}\nlow end of the monthly estimate  {{claude.facts.code_month_low}}\n```\n\nfor continuous integration jobs and shared build servers, use an api key to track those costs separately.[^claude-code-costs]"
     },
     {
-      "h": "which one to pick",
-      "md": "- **you code a few evenings a week:** pro.\n- **you hit the five-hour wall most days:** max, at {{claude.max.month}}.\n- **long unattended runs:** ultra, for the missing five-hour limit.\n- **ci jobs and shared servers:** an api key. a personal plan is for you, not for a build machine.\n\nyou can also give claude code a job on a schedule. dusk bot runs anthropic's own claude code app under your sign-in, on your computer for free or on dusk cloud from $20 a month. those runs use up your claude limit too.[^dusk-cloud]"
+      "h": "do scheduled jobs use my claude code allowance?",
+      "md": "**yes, if you run them on your claude plan.** for a nightly review of pull requests, try the `/schedule` command in claude code. cloud tasks run even with your laptop closed.[^claude-code-docs][^claude-code-plan]\n\nwe make dusk bot, a desktop app for running ai bots. a bot that runs anthropic's claude code app under your sign-in uses the same allowance. to keep that allowance for coding, use a local model for routine issue summaries.[^dusk-start][^claude-limits]\n\ndusk bot is free for personal use on your computer. work requires a license.[^dusk-billing] local [routines](/docs/routines) need the app open and your computer awake. [dusk cloud plus](/pricing) costs extra and runs them while your computer sleeps.[^dusk-cloud]"
     }
   ],
   "faq": [
     {
       "q": "is claude code free?",
-      "a": "no. claude's $0 plan does not include it. the cheapest way in is pro at {{claude.pro.month}} a month, or an api key with pay as you go.[^claude-pricing]"
+      "a": "no. the first plan with claude code is claude pro at {{claude.pro.month}} a month.[^claude-pricing] you can also skip the subscription and pay by the token with an api key.[^claude-code-costs]"
     },
     {
-      "q": "can i use the max api credit in claude code?",
-      "a": "no. anthropic says the monthly api credits can't be used in claude code or the claude apps.[^claude-code-plan]"
+      "q": "can i use my max or ultra api credits in claude code?",
+      "a": "no. max includes {{claude.max.api_credit}} a month in api credits and ultra includes {{claude.ultra.api_credit}}.[^claude-pricing] those credits are for building with the claude api. they can't pay for claude code, the claude apps or extra usage credits.[^claude-code-plan]"
     },
     {
       "q": "does claude code in vs code cost extra?",
-      "a": "no. it signs in with the same account and counts toward the same limits.[^claude-code-plan]"
+      "a": "no. sign in to the vs code extension with the same claude account you use in the terminal. both draw on the same plan limits.[^claude-code-plan]"
     }
   ],
   "updated": "2026-12-28",

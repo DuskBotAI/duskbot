@@ -2,10 +2,10 @@
   "path": "/ai-plans/hermes-agent",
   "type": "plan-price",
   "vendor": "hermes",
-  "title": "Hermes Agent pricing: Nous plans or your own hosting",
+  "title": "Hermes Agent pricing with Nous Portal or your own server",
   "nav": "hermes agent pricing",
-  "h1": "how much does hermes agent cost?",
-  "description": "Hermes Agent Plus is {{hermes.plus.month}} a month with a cloud agent and model use included. How that compares with hosting it yourself.",
+  "h1": "how much does hermes agent cost per month?",
+  "description": "Hermes Agent is free to install. Nous Portal Plus costs {{hermes.plus.month}} a month with hosting and model use. Hostinger renews at {{hermes.vm1.renew_month}} a month before model costs.",
   "keyword": "hermes agent pricing",
   "keywords": [
     "hermes agent pricing",
@@ -13,7 +13,7 @@
     "hermes agent cost",
     "nous portal pricing"
   ],
-  "answer": "hermes agent has a $0 plan, then plus at {{hermes.plus.month}} a month, super at {{hermes.super.month}} and ultra at {{hermes.ultra.month}}. paid plans include model use and one cloud agent. you can also host it yourself: a managed server is {{hermes.vm1.renew_month}} a month at the renewal price, but then you pay for the model as well. for most single users, plus is the simpler bill.[^hermes-plans]",
+  "answer": "you can run hermes agent for {{hermes.free.month}} on your own computer with free models. nous portal plus costs {{hermes.plus.month}} a month for a cloud agent and model use.[^hermes-plans] super ({{hermes.super.month}} a month) and ultra ({{hermes.ultra.month}}) raise the usage limits.[^hermes-plans] hostinger's managed server renews at {{hermes.vm1.renew_month}} a month before model costs.[^hermes-hostinger] add {{diff hermes.plus.month hermes.vm1.renew_month}} in monthly model charges and the total matches nous plus.",
   "tags": [
     "hermes agent",
     "hosting",
@@ -34,10 +34,36 @@
     ],
     "bubble": "hosting is the small part"
   },
-  "og_line": "one bill from nous, or two of your own.",
+  "og_line": "what the server price leaves out.",
+  "holds": [
+    [
+      "hermes.super.month",
+      "hermes.plus.month * 5"
+    ],
+    [
+      "hermes.ultra.month",
+      "hermes.plus.month * 10"
+    ],
+    [
+      "hermes.vm1.upfront",
+      "hermes.vm1.intro_month * 24"
+    ],
+    [
+      "hermes.plus.month",
+      "chatgpt.plus.month"
+    ],
+    [
+      "hermes.super.usage_x",
+      "hermes.super.month / hermes.plus.month"
+    ],
+    [
+      "hermes.ultra.usage_x",
+      "hermes.ultra.month / hermes.plus.month"
+    ]
+  ],
   "sections": [
     {
-      "h": "the nous plans",
+      "h": "which nous portal plan should i choose?",
       "show": {
         "t": "plans",
         "plans": [
@@ -52,10 +78,10 @@
           "read"
         ]
       },
-      "md": "**the agent, the models and the machine sit on one bill.**"
+      "md": "**start with free if you only use hermes at your desk.** if you want a morning report ready before you open your laptop, choose plus. nous runs the cloud agent for you.[^hermes-plans]\n\nmove up to super or ultra if you keep hitting your limit in a normal week. the model allowance per dollar stays the same."
     },
     {
-      "h": "usage for each dollar",
+      "h": "do super and ultra give me more usage per dollar?",
       "show": {
         "t": "value",
         "plans": [
@@ -64,10 +90,10 @@
           "hermes.ultra"
         ]
       },
-      "md": "**plus and super are the same rate. ultra is the same again.** you get five times the use for five times the money, and ten for ten. moving up buys room and, on ultra, a bigger machine."
+      "md": "**no. you pay {{ratio hermes.super.month hermes.plus.month}} times as much for {{hermes.super.usage_x}} times the model use on super, and {{ratio hermes.ultra.month hermes.plus.month}} times as much for {{hermes.ultra.usage_x}} times on ultra.**[^hermes-plans]\n\nevery paid plan includes a single cloud agent. if you need more ram, skip super. it has the same amount as plus. ultra has more."
     },
     {
-      "h": "hosting it yourself",
+      "h": "how much does hostinger charge for hermes agent?",
       "show": {
         "t": "plans",
         "plans": [
@@ -80,33 +106,33 @@
           "read"
         ]
       },
-      "md": "**the server is the cheap half.** this is one host that sells hermes ready to run. its price leaves out the model."
+      "md": "**hostinger charges {{hermes.vm1.upfront}} up front for its managed hermes agent server.** the advertised {{hermes.vm1.intro_month}} a month is the average over the first term. you supply the model separately.[^hermes-hostinger]\n\nif you use an [api key](/ai-plans/api-or-plan), subtract hosting from the price of nous plus. what's left is your monthly model budget to break even.\n\n```text\nfirst term   {{hermes.plus.month}} - {{hermes.vm1.intro_month}} = {{diff hermes.plus.month hermes.vm1.intro_month}}\nat renewal   {{hermes.plus.month}} - {{hermes.vm1.renew_month}} = {{diff hermes.plus.month hermes.vm1.renew_month}}\n```\n\nif your model bill falls between those figures, the cheaper option changes at renewal. this assumes your work fits within the plus limits."
     },
     {
-      "h": "nous or your own host?",
-      "md": "```text\nnous plus          {{hermes.plus.month}} a month, model use included\nyour own server    {{hermes.vm1.renew_month}} + a chatgpt plus plan {{chatgpt.plus.month}} = {{sum hermes.vm1.renew_month chatgpt.plus.month}}\nyour own server    {{hermes.vm1.renew_month}} + api tokens, no ceiling\n```\n\n- **take nous plus** if you hold no other ai plan.\n- **host it** if you already pay for chatgpt. then the server is the only new cost.\n- **use the desktop app** if one computer is enough. it is on the download page at no cost."
+      "h": "what if i already pay for chatgpt plus?",
+      "md": "**hermes agent can use your existing chatgpt plus allowance.** if you stay within it, the server is your only new cost.[^chatgpt-signin]\n\nif you'd buy chatgpt plus solely for hermes, choose nous plus. it costs the same and includes hosting.[^chatgpt-pricing][^hermes-plans]\n\n```text\nmonthly cost at renewal\nhostinger server    {{hermes.vm1.renew_month}}\nchatgpt plus       {{chatgpt.plus.month}}\ntotal              {{sum hermes.vm1.renew_month chatgpt.plus.month}}\n\nnous portal plus   {{hermes.plus.month}}\n```\n\nchoose **sign in with chatgpt** to use your plan. you can cap the share of your weekly allowance that hermes uses.[^chatgpt-signin] if you enter an openai api key instead, openai bills you separately.[^chatgpt-plus]"
     },
     {
-      "h": "limits to plan around",
-      "md": "{{quote hermes.facts.resets}} so three meters run at once. a heavy monday can hit the daily one with the month barely touched. nous doesn't print the size of any of them.\n\nthe $0 plan uses only models that cost nothing and has no cloud machine."
+      "h": "how many messages do i get with hermes agent plus?",
+      "md": "**nous doesn't list a message count for hermes agent plus.** it gives the reset schedule instead. {{quote hermes.facts.resets}}\n\nsay hermes hits the daily limit on monday halfway through a batch of invoices. you could still have most of your monthly allowance left. if you also hit the weekly limit, the daily reset alone won't let you finish the batch."
     },
     {
-      "h": "another way to get the same thing",
-      "md": "hermes suits people who like a terminal and want one agent.\n\ndusk bot is a chat app for several, each with its own job. it can bring a hermes setup over from the same computer: persona, memory, skills and routines. logins don't come along. the app is free for personal use, and a cloud computer is $20 a month without model use.[^dusk-cloud]"
+      "h": "can i move my hermes agent setup to dusk bot?",
+      "md": "**yes, if hermes agent is on the same computer.** we make dusk bot, a desktop app for running ai bots. in it, open **settings**, then **general**. choose **start import** and select **hermes agent**. the import copies your bot's persona, memory, skills and routines. logins and keys stay behind.\n\nstick with hermes plus if you want hosting and model use on one bill. choose dusk bot for [group chats](/docs/group-chats) with several bots, each with its own job and memory.\n\npersonal use is free on your computer. work requires a license.[^dusk-billing] [dusk cloud plus](/pricing) costs extra and comes with free models. your provider bills you separately for paid model use.[^dusk-cloud][^dusk-faq]"
     }
   ],
   "faq": [
     {
       "q": "is hermes agent free?",
-      "a": "the software is, and there is a $0 plan limited to free models. cloud hosting starts at {{hermes.plus.month}} a month.[^hermes-plans]"
+      "a": "yes. the hermes agent software is free under the mit license. you can use the desktop app or the terminal. nous portal free covers only free models and excludes hosting.[^hermes-plans]"
     },
     {
-      "q": "does hermes plus include the ai?",
-      "a": "yes. paid plans include use in hermes agent and a list of models.[^hermes-plans]"
+      "q": "does hermes agent plus include model use?",
+      "a": "yes. the {{hermes.plus.month}} monthly fee covers hosting and use of the models nous lists for plus. daily, weekly and monthly limits apply.[^hermes-plans]"
     },
     {
-      "q": "how big a server does hermes need?",
-      "a": "nous gives its plus users 4 gb of ram and 25 gb of disk. that is a fair starting size for your own.[^hermes-plans]"
+      "q": "how much ram and disk space come with hermes agent plus?",
+      "a": "nous lists {{quote hermes.plus.usage}} for the hermes agent plus cloud server. use that as a starting point if you're comparing servers to rent."
     }
   ],
   "updated": "2026-12-28",

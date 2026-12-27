@@ -2165,6 +2165,12 @@
      "source": "gmail-features",
      "checked": "2026-12-28",
      "history": []
+    },
+    "shared_quota": {
+     "value": "within your shared Gemini quota",
+     "source": "antigravity-plans",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {
@@ -4361,13 +4367,20 @@
       "note": "billed monthly"
      },
      "usage": {
-      "value": "5x plus, one cloud agent, 4 gb ram",
+      "value": "{usage_x}x plus, one cloud agent, 4 gb ram",
       "quote": "5× Plus",
       "source": "hermes-plans",
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "usage_x": {
+      "value": 5,
+      "source": "hermes-plans",
+      "read": "\\| Usage \\| [^|]+\\| [^|]+\\| ([\\d,]+(?:\\.\\d+)?)× Plus",
+      "checked": "2026-12-28",
+      "history": []
+     }
     },
     "ultra": {
      "name": "Ultra",
@@ -4385,13 +4398,20 @@
       "note": "billed monthly"
      },
      "usage": {
-      "value": "10x plus, one cloud agent, 8 gb ram",
+      "value": "{usage_x}x plus, one cloud agent, 8 gb ram",
       "quote": "10× Plus",
       "source": "hermes-plans",
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "usage_x": {
+      "value": 10,
+      "source": "hermes-plans",
+      "read": "\\| Usage \\| [^|]+\\| [^|]+\\| [^|]+\\| ([\\d,]+(?:\\.\\d+)?)× Plus",
+      "checked": "2026-12-28",
+      "history": []
+     }
     },
     "vm1": {
      "name": "Hostinger managed, VM 1",

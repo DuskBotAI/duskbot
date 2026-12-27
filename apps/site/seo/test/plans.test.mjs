@@ -149,6 +149,10 @@ test('a job with one long prompt pays the long prompt rate, and a job of short o
   assert.equal(data.jobCost(haiku, briefing).toFixed(6), ((30000 * haiku.long.in + 120000 * haiku.long.cached + 3000 * haiku.long.out) / 1e6).toFixed(6));
   assert.equal(data.isLong(data.model('grok-4.7'), briefing), false);
 });
+test('a usage per dollar table never treats a missing multiple as 1x', () => {
+  const dir = new URL('../pages/', import.meta.url), recs = fs.readdirSync(dir).filter((t) => t.startsWith('plan-')).flatMap((t) => fs.readdirSync(new URL(`${t}/`, dir)).map((f) => JSON.parse(fs.readFileSync(new URL(`${t}/${f}`, dir), 'utf8'))));
+  for (const r of recs) for (const { show } of r.sections) if (show?.t === 'value') for (const ref of show.plans.slice(1)) assert.ok(data.plan(ref).usage_x?.value, `${r.path}: ${ref} has no usage_x`);
+});
 test('a sentence with an end date leaves on that day', () => {
   const said = (day) => data.resolvePlanRecord(record({ answer: `one. {{until ${day} two.}} three.` })).answer;
   assert.equal(said('2999-01-01'), 'one. two. three.'); assert.equal(said('2020-01-01'), 'one. three.');

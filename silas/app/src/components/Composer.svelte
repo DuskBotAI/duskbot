@@ -1,12 +1,16 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { api, errorText } from "../lib/api";
   import { providerLabel } from "../lib/format";
   import { pickFile } from "../lib/links";
   import { remote } from "../lib/remote";
   import { app } from "../lib/state.svelte";
+  import { voice } from "../lib/voice.svelte";
   import type { AttachmentView, Bot } from "../lib/types";
   import AttachmentChip from "./AttachmentChip.svelte";
   import QuoteBlock from "./QuoteBlock.svelte";
+  import DictationBar from "./DictationBar.svelte";
+  import DictationSetup from "./DictationSetup.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import BotMove from "./settings/BotMove.svelte";
@@ -57,6 +61,41 @@
     resize();
   });
 
+  const dictating = $derived(voice.phase !== "idle" && voice.draftKey === draftKey);
+
+  $effect(() => {
+    const key = draftKey;
+    return () => {
+      if (voice.draftKey === key) void voice.finish();
+    };
+  });
+
+  $effect(() => {
+    const landed = voice.landed;
+    if (!field || landed?.draftKey !== draftKey) return;
+    voice.landed = null;
+    void tick().then(() => {
+      field?.focus();
+      field?.setSelectionRange(landed.cursor, landed.cursor);
+    });
+  });
+
+  function dictate() {
+    if (dictating) void voice.finish();
+    else void voice.listen(draftKey, field && document.activeElement === field ? field.selectionStart : draft.length);
+  }
+
+  function onWindowKey(event: KeyboardEvent) {
+    if (event.key === "Escape" && dictating) {
+      voice.cancel();
+      field?.focus();
+    }
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "d") return;
+    if (!voice.canDictate || app.overlays) return;
+    event.preventDefault();
+    if (!event.repeat) dictate();
+  }
+
   export function focus() {
     field?.focus();
   }
@@ -74,6 +113,7 @@
   async function submit() {
     if (!canSend) return;
     sending = true;
+    voice.hush();
     const text = draft;
     const sent = files;
     setDraft("");
@@ -170,7 +210,11 @@
   }
 </script>
 
-<svelte:window onclick={() => (menuOpen = false)} />
+<svelte:window onclick={() => (menuOpen = false)} onkeydown={onWindowKey} />
+
+{#if voice.setupOpen}
+  <Modal title="Set up dictation" width={440} onClose={() => (voice.setupOpen = false)}><DictationSetup inDialog /></Modal>
+{/if}
 
 {#if moveOpen}
   <Modal title="Move this bot in" width={600} onClose={() => (moveOpen = false)}>
@@ -215,6 +259,9 @@
     aria-label={placeholder}
     spellcheck="true"
   ></textarea>
+  {#if dictating}
+    <DictationBar />
+  {:else}
   <div class="bar">
     {#if bot}
       <div class="plus-wrap">
@@ -254,6 +301,22 @@
     {/if}
     <span class="grow"></span>
     <span class="hint">Shift+Enter for a new line</span>
+    {#if voice.reading !== null}
+      <button class="icon-btn round on" aria-label="Stop reading aloud" title="Stop reading aloud" onclick={() => voice.hush()}><Icon name="speaker" size={17} /></button>
+    {:else if voice.canRead}
+      <button
+        class="icon-btn round"
+        aria-label="Read new replies aloud"
+        aria-pressed={voice.auto}
+        title={voice.auto ? "New replies are read aloud" : "Read new replies aloud"}
+        onclick={() => voice.setAuto(!voice.auto)}
+      >
+        <Icon name={voice.auto ? "speaker" : "speaker-off"} size={17} />
+      </button>
+    {/if}
+    {#if voice.canDictate}
+      <button class="icon-btn round" aria-label="Dictate" title="Dictate (Ctrl+D)" disabled={voice.phase !== "idle"} onclick={dictate}><Icon name="mic" size={17} /></button>
+    {/if}
     {#if busy && onStop}
       <button class="send stop" aria-label="Stop reply" title="Stop" onclick={onStop}>
         <Icon name="stop" size={13} stroke={0} />
@@ -265,6 +328,7 @@
       </button>
     {/if}
   </div>
+  {/if}
 </div>
 
 <style>
@@ -411,6 +475,11 @@
   .model:hover {
     background: var(--surface-2);
     color: var(--text);
+  }
+
+  .round {
+    flex: none;
+    border-radius: 50%;
   }
 
   .key {

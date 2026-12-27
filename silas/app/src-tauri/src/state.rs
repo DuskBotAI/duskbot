@@ -56,6 +56,7 @@ pub struct AppState {
     pub tool_lessons: crate::tool_lessons::ToolLessons,
     pub sandbox: Arc<silas_sandbox::Sandbox>,
     pub apps: crate::apps::Apps,
+    pub speech: crate::speech::Speech,
 }
 
 impl AppState {
@@ -86,6 +87,7 @@ impl AppState {
             tool_lessons: crate::tool_lessons::ToolLessons::default(),
             sandbox: Arc::new(silas_sandbox::Sandbox::for_this_computer(data_dir.join("sandbox"))),
             apps: crate::apps::Apps::default(),
+            speech: crate::speech::Speech::new(&data_dir),
             data_dir,
         })
     }

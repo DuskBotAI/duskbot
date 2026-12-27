@@ -799,6 +799,7 @@ function search(query: string): SearchHit[] {
 }
 
 let updateDismissed = false;
+const speech = { supported: true, ready: false, installing: false, downloadBytes: 144_997_820 };
 
 seedRoom(workspace);
 const roomMock = createRooms({
@@ -1288,6 +1289,25 @@ mockIPC(
       case "remote_forget":
         remote.devices = remote.devices.filter((d) => d.id !== args.deviceId);
         return { ...remote };
+      case "speech_status":
+        return { ...speech };
+      case "speech_install": {
+        speech.installing = true;
+        for (let downloaded = 0; downloaded <= speech.downloadBytes; downloaded += speech.downloadBytes / 20) {
+          void emit("speech:progress", { downloaded, total: speech.downloadBytes });
+          await new Promise((done) => setTimeout(done, 100));
+        }
+        speech.installing = false;
+        speech.ready = true;
+        return { ...speech };
+      }
+      case "speech_remove":
+        speech.ready = false;
+        return { ...speech };
+      case "speech_transcribe":
+        await new Promise((done) => setTimeout(done, 700));
+        (window as { lastAudio?: string }).lastAudio = args.audio as string;
+        return "Move the design review to Thursday and tell the team why.";
       case "update_status":
         return updateDismissed ? null : { version: "0.20.0", name: "Silas 0.20.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.20.0" };
       case "update_overview":

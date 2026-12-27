@@ -21,6 +21,7 @@ mod vault_gate;
 mod rooms;
 mod routines;
 mod sandbox;
+mod speech;
 mod running;
 mod updates;
 
@@ -143,6 +144,10 @@ fn main() {
         apps::apps_status,
         apps::apps_bot_set,
         apps::apps_forget,
+        speech::speech_status,
+        speech::speech_install,
+        speech::speech_remove,
+        speech::speech_transcribe,
         background::background_get,
         background::background_set,
         remote::remote_status,
@@ -166,6 +171,7 @@ fn main() {
             Ok(())
         })
         .on_window_event(background::on_window_event)
+        .on_permission_request(|webview, kind| speech::web_permission(webview.label(), kind))
         .invoke_handler(move |invoke| {
             // Security invariant: bots' browser webviews load web pages and must never reach app commands.
             if invoke.message.webview_ref().label() != MAIN_WEBVIEW {

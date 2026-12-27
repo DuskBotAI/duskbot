@@ -9,6 +9,7 @@
   import Appearance from "./Appearance.svelte";
   import Phones from "./Phones.svelte";
   import Sandbox from "./Sandbox.svelte";
+  import Voice from "./Voice.svelte";
   import Updates from "./Updates.svelte";
   import { updates } from "../../lib/updates.svelte";
   import { remote } from "../../lib/remote";
@@ -21,6 +22,7 @@
     { id: "sandbox", label: "Sandbox", icon: "terminal" },
     { id: "move", label: "Move in", icon: "import" },
     ...(remote.active ? [] : [{ id: "phones" as const, label: "Phones", icon: "phone" as const }]),
+    { id: "voice", label: "Voice", icon: "mic" },
     { id: "appearance", label: "You", icon: "sliders" },
     { id: "updates", label: "Updates", icon: "refresh" },
   ];
@@ -58,6 +60,8 @@
         <MoveIn />
       {:else if app.settingsTab === "phones" && !remote.active}
         <Phones />
+      {:else if app.settingsTab === "voice"}
+        <Voice />
       {:else if app.settingsTab === "updates"}
         <Updates />
       {:else}

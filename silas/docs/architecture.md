@@ -370,3 +370,15 @@ New code goes in new files you own.
 - A message keeps the start of the message it answers (`Quote`), and the model reads that quote above the text. In a room,
   the bot that is replied to answers unless the message mentions another.
 - `Bot::shelf` is where the sidebar lists a bot: listed, pinned or hidden. Hiding stops nothing.
+
+# Voice
+
+- `app/speech` turns dictation into text on this computer with sherpa-onnx and the Moonshine English model. Neither is in
+  the installer: the person downloads both once from Settings > Voice, and a download is used only if its SHA-256 matches
+  the one in the code. To move to a newer version, change the address, hash and size together.
+- The microphone is recorded in the Silas window. `speech_transcribe` cuts long recordings at a quiet moment, runs the
+  program once on the clips and deletes them. The words go into the draft, never straight to a bot.
+- `speech::web_permission` gives only the Silas window the microphone; web pages in a bot's browser have to ask.
+- Reading aloud uses the voices of the device that shows Silas (`speechSynthesis`), so it also works on phones. Dictation
+  does not: browsers give the microphone only to secure pages.
+- With `SILAS_SPEECH_TESTS` set, as in CI, the tests download the real program and model and transcribe a recording.

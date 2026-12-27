@@ -23,6 +23,7 @@
       items: [
         { keys: ["Enter"], label: "Send" },
         { keys: ["Shift", "Enter"], label: "New line" },
+        { keys: [mod, "D"], label: "Start or finish dictating" },
       ],
     },
   ];

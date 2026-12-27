@@ -5,6 +5,7 @@ import { chatActivity } from "./format";
 import { openExternal } from "./links";
 import { pages } from "./pages.svelte";
 import { remote } from "./remote";
+import { voice } from "./voice.svelte";
 import type {
   ApprovalRequest,
   AttachmentView,
@@ -30,7 +31,7 @@ import type {
 
 export type Scope = "bots" | "all" | "groups";
 export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity" | "routines";
-export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "sandbox" | "move" | "phones" | "appearance" | "updates";
+export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "sandbox" | "move" | "phones" | "voice" | "appearance" | "updates";
 
 export interface ReplyState {
   botId: string | null;
@@ -185,6 +186,7 @@ class AppStore {
       this.selectedBotId = (workspace.bots.find((b) => b.shelf === "pinned") ?? workspace.bots.find((b) => b.shelf !== "hidden") ?? workspace.bots[0])?.id ?? null;
       this.refreshProviders();
       void pages.start();
+      voice.start();
       this.booted = true;
     } catch (error) {
       this.bootError = errorText(error);
@@ -211,6 +213,7 @@ class AppStore {
     });
     events.onReplyDone(({ chatId, botId, message, actions, more }) => {
       if (message) this.appendMessage(chatId, message);
+      if (message && this.view === "chats" && this.activeChat?.id === chatId) voice.heard(message.id, message.text);
       if (message && !more) this.announceReply(chatId, botId, message.text);
       if (actions.length) this.actions[chatId] = [...(this.actions[chatId] ?? []), ...actions];
       if (more) {

@@ -71,6 +71,8 @@ describe("native byte routes", () => {
     ["POST", "/api/threads/thread-1/messages/message-1/file", true],
     ["post", "/api/threads/t%201/messages/m%2F1/file", true],
     ["POST", "/api/tts/speak", true],
+    ["POST", "/api/voice/local/speak", true],
+    ["POST", "/api/voice/local/transcribe", false],
     ["GET", "/api/threads/thread-1/messages/message-1/file", false],
     ["HEAD", "/api/tts/speak", false],
     ["POST", "/api/threads/thread-1/messages/message-1/file/extra", false],

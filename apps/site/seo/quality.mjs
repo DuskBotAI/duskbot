@@ -105,7 +105,7 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
   // a draft only warns, except when it is the record being checked (seo/check.mjs)
   const checking = new Set((process.env.SEO_CHECK_ONLY || '').split(',').filter(Boolean));
   const say = (r, msg) => (r.state.status === 'draft' && !(check && checking.has(r.path)) ? warnings : problems).push(`${r.path}: ${msg}`);
-  const exists = (at) => { const p = at.split(/[?#]/)[0].replace(/\/$/, '') || '/'; return records.some((o) => o.path === p) || Object.values(HUBS).some((h) => h.at === p) || ['/waitlist', '/download', '/pricing', '/about', '/docs', '/contact', '/security', '/privacy', '/terms', '/license', '/changelog', '/brand', '/'].includes(p) || fs.existsSync(path.join(site, p, 'index.html')) || fs.existsSync(path.join(site, p)); };
+  const exists = (at) => { const p = at.split(/[?#]/)[0].replace(/\/$/, '') || '/'; return records.some((o) => o.path === p || o.datasetFile === p) || Object.values(HUBS).some((h) => h.at === p) || ['/waitlist', '/download', '/pricing', '/about', '/docs', '/contact', '/security', '/privacy', '/terms', '/license', '/changelog', '/brand', '/'].includes(p) || fs.existsSync(path.join(site, p, 'index.html')) || fs.existsSync(path.join(site, p)); };
   const own = new Map();
   for (const { r, html } of rendered) {
     const type = TYPES[r.type];

@@ -1,10 +1,10 @@
 {
   "path": "/guides/claude-scheduled-tasks",
   "type": "guide",
-  "title": "Claude scheduled tasks: cloud, local and loop limits",
+  "title": "Do Claude scheduled tasks run when your laptop is asleep?",
   "nav": "claude scheduled tasks",
-  "h1": "claude scheduled tasks: which kind are you using?",
-  "description": "Untangle Claude Cowork tasks, Claude Code cloud schedules, desktop local tasks and /loop, with current plans, limits and ten prompt ideas.",
+  "h1": "claude scheduled tasks: do they run with your laptop asleep?",
+  "description": "Cowork and Claude Code cloud tasks run with the laptop asleep. Desktop tasks and /loop do not. Which plans have them, how often they run, and fixes.",
   "keyword": "claude scheduled tasks",
   "keywords": [
     "claude scheduled tasks examples",
@@ -12,8 +12,8 @@
     "claude cowork scheduled tasks not working",
     "claude scheduled tasks on phone"
   ],
-  "answer": "**get the brief while your laptop is still shut.** current cowork schedules run remotely as of 12 november 2026. claude code also has cloud schedules, desktop local tasks and an open-session loop. they need different setups. find the kind you used first: changing laptop sleep settings won't fix a cloud job, while a local job still needs that laptop awake.",
-  "updated": "2026-11-12",
+  "answer": "**yes, if they are cowork tasks or claude code cloud tasks.** both run on anthropic's computers, so your laptop can be asleep. no, if they are claude code desktop tasks or a `/loop`: those need the computer awake and the app or session open. you need a paid plan, from pro at $20 a month. cowork tasks made before 6 october 2026 may still run on your computer.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
@@ -79,22 +79,22 @@
     {
       "label": "anthropic: cowork scheduling",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: code cloud scheduled tasks",
       "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: desktop tasks",
       "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: session scheduling",
       "url": "https://code.claude.com/docs/en/scheduled-tasks",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: routines",
@@ -112,31 +112,6 @@
       "identify cowork, code cloud, desktop local or loop",
       "read its next run and time zone; try opening its source",
       "run one small test before changing hosts"
-    ]
-  },
-  "decide": {
-    "h": "what needs to stay awake?",
-    "cols": [
-      "task kind",
-      "what matters"
-    ],
-    "rows": [
-      [
-        "current cowork",
-        "runs remotely; older tasks can still be local"
-      ],
-      [
-        "code cloud schedule",
-        "cloud setup and its own limits"
-      ],
-      [
-        "code desktop local",
-        "computer awake and desktop app open"
-      ],
-      [
-        "code loop",
-        "computer on and session open"
-      ]
     ]
   },
   "mistakes": [

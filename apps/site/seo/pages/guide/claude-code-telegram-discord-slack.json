@@ -1,17 +1,17 @@
 {
   "path": "/guides/claude-code-telegram-discord-slack",
   "type": "guide",
-  "title": "Claude Code from Telegram, Discord or Slack: routes",
+  "title": "How to use Claude Code from Telegram, Discord or Slack",
   "nav": "claude code in chat apps",
-  "h1": "claude code from telegram, discord or slack",
-  "description": "Compare a custom chat bridge with Claude Remote Control and dusk bot chat, and separate talking to a bot from posting into a team channel.",
+  "h1": "how to connect claude code to telegram, discord or slack",
+  "description": "Claude Code has an official Telegram, Discord and iMessage channel. The setup, what has to stay on, what replaced Slack, and when a bot app fits better.",
   "keyword": "claude code telegram",
   "keywords": [
     "claude code discord",
     "claude code slack"
   ],
-  "answer": "**text your bot from the couch without turning slack into a remote terminal.** a custom bridge needs someone to handle who can direct it, how approvals return and which computer stays on. anthropic’s remote control and dusk’s own chats offer other routes.[^1][^2] most people asking for this just want to text their bot from the couch. that part needs no bridge.",
-  "updated": "2026-11-12",
+  "answer": "**claude code has its own telegram route: a channel.** you make a bot with botfather, install anthropic's telegram plugin and start claude with `--channels`. discord and imessage work the same way. it's a research preview, and it answers only while that session is open on a computer that's on. the old slack app is retired. to text a bot with a memory and a schedule instead, use an app such as dusk bot.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
@@ -45,125 +45,149 @@
   "og_line": "three different reasons to connect a chat.",
   "sections": [
     {
-      "h": "what do you want the chat app to do?",
-      "md": "**decide whether you want to talk to the bot or hear from it.** “claude code in slack” can mean very different jobs:\n\n- control a session by sending a slack message\n- let a bot read team discussion\n- post a finished report into a channel\n\na posting action handles the last job. it does not give channel members control of the session. decide who may issue instructions before building that route. skip that and anyone in #general can tell your agent to run commands."
+      "h": "how do you connect claude code to telegram?",
+      "md": "you need [bun](https://bun.sh) installed and a claude sign-in or a console api key. channels don't work on bedrock or google cloud.[^1]\n\n1. in telegram, message **@botfather**, send `/newbot` and copy the token.\n2. in claude code, run `/plugin install telegram@claude-plugins-official`.\n3. run `/telegram:configure` followed by the token.\n4. close claude code and start it again with the channel on:\n\n```text\nclaude --channels plugin:telegram@claude-plugins-official\n```\n\n5. send your bot any message. it replies with a pairing code. run `/telegram:access pair` with that code.\n6. run `/telegram:access policy allowlist`, so only you can text it.[^1][^2]\n\ndon't skip step 6. anyone who can reach the bot can send work to your session."
     },
     {
-      "h": "a bridge needs an owner",
-      "md": "**a weekend bridge project with your github token in it is how accounts get emptied.** someone has to own more than the message box:\n\n- **who:** which person or channel may issue requests?\n- **context:** does a message continue a job or start another?\n- **approval:** where do questions arrive, and how do answers return?\n- **uptime:** which computer keeps the session running?\n- **failure:** how do you spot a lost connection?\n\nif you can’t answer those five questions, don’t build it."
+      "h": "does it work in discord and slack too?",
+      "md": "**discord: yes.** the same steps, with anthropic's discord plugin and a bot from discord's developer page.[^1]\n\n**imessage: yes, on a mac.** it's the third channel in the preview.[^1]\n\n**slack: not the old way.** anthropic retired the earlier claude code app for slack. team and enterprise plans have claude tag. on pro, max and ultra, anthropic points you to cloud sessions instead.[^3]"
     },
     {
-      "h": "remote control keeps the session on your machine",
-      "md": "**your phone is a window, not the computer doing the work.** as of 12 november 2026, remote control connects claude.ai/code or claude’s ios and android app to your local session.[^1]\n\nthe computer must stay on with claude running. this route does not use telegram, discord or slack. the [phone guide](/claude-code-from-your-phone) compares where the session lives."
+      "h": "why does the bot stop answering?",
+      "md": "- **the session closed.** messages arrive only while claude code is open with `--channels`. for all day, keep it in tmux on a machine that stays on.[^1]\n- **the laptop slept.** same cure. [ways to keep claude code running](/run-claude-code-24-7) has the commands.\n- **it's waiting for a yes.** a permission question can stop the work until you answer it.\n- **you hit a plan limit.** texting uses the same allowance as typing."
     },
     {
-      "h": "dusk gives each bot its own conversation",
-      "md": "**want claude code in your pocket? text the bot from your phone.** pair once by scanning a code. paired with your computer, it works while that computer is on. paired with dusk cloud, it works with the laptop shut.[^3]\n\ndusk keeps named bots with jobs, chats, memory and an ai choice for each. it runs official ai command-line apps where the bots live.[^2]\n\nyou talk in dusk. each bot has a conversation you can come back to, without another team-chat channel to maintain."
+      "h": "when dusk bot fits better",
+      "md": "a channel steers one coding session. dusk bot is a desktop app that keeps bots with a job, a memory and a schedule, and each one can have its own telegram bot.\n\nask the bot to set it up, paste the botfather token, then claim it with a pairing link. only you can talk to it until you let someone in by name. discord, sms through your own twilio number and email work too. whatsapp, signal and imessage don't.[^5]\n\nit runs anthropic's own claude code app, and you sign in yourself. it answers while the computer or server running it is on. on [dusk cloud](/docs/dusk-cloud), $20 a month, a message wakes it.\n\nfor one repo and one session, use anthropic's channel. it's free with your plan and made for that."
     },
     {
-      "h": "slack can receive the result",
-      "md": "**put the finished report where your team already reads.** dusk’s slack actions include message search and sending. prepare the result in the bot’s chat, then name its channel. see the [slack integration](/integrations/slack).[^4]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]\n\nreading jobs can stay read only. other app edits do not automatically ask; tell a writer “ask me before you change anything”.[^5]\n\ndiscord’s action list covers account and server membership, with no message-posting action as of 12 november 2026. the [discord connection](/integrations/discord) handles different jobs from slack.[^6]"
-    },
-    {
-      "h": "choose the route you can keep running",
-      "md": "**use the smallest route that answers the actual need.** remote control suits a window into your running local session. dusk suits its own bot conversations and app connections.\n\na custom bridge makes sense when that chat entry point matters enough to maintain it. decide who will fix it after a broken connection.\n\nuse the [computer safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) to limit what the session can reach. if the yes/no prompt doesn’t reach you, the bridge is broken. fix that first."
+      "h": "who should be allowed to text it?",
+      "md": "**treat the chat like a key to the computer.** a stranger in the channel can ask for anything the session can reach.\n\n- keep the list to people you'd hand your laptop to.\n- keep it off machines with private work you haven't backed up.\n- in dusk bot, a new bot starts on **Full access**. set it to **Ask for approval** before you let anyone else in.[^8]\n\nthe [computer safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) covers the rest."
     }
   ],
   "faq": [
     {
-      "q": "is there an official telegram bridge for claude code?",
-      "a": "**we do not know of one.** anthropic’s published phone route is remote control.[^1]"
+      "q": "is there an official telegram bot for claude code?",
+      "a": "yes. anthropic publishes a telegram plugin for claude code, as part of channels, a research preview. you bring your own bot token from botfather.[^1][^2]"
     },
     {
-      "q": "can i use a slack post to control a dusk bot?",
-      "a": "**you chat with the bot in dusk.** slack events can start a routine and arrive at once. the bot can post back, but slack does not become its chat interface.[^2][^4][^7]"
+      "q": "does claude code on telegram work with my computer off?",
+      "a": "no. messages arrive only while the claude code session is open. run it on a server or another machine that stays on.[^1]"
     },
     {
-      "q": "does the discord connection include posting messages?",
-      "a": "**the checked action list does not include it.** that is the discord catalog as of 12 november 2026.[^6]"
+      "q": "can i run a discord bot on my claude or chatgpt plan?",
+      "a": "for claude, anthropic's discord channel runs on your claude sign-in. a dusk bot can answer in discord too, on claude or chatgpt, through the vendor's own app with your own sign-in.[^1][^5][^7]"
+    },
+    {
+      "q": "can i use claude code in slack?",
+      "a": "the earlier slack app is retired. team and enterprise plans can use claude tag. it isn't available on pro, max or ultra.[^3]"
     }
   ],
   "sources": [
     {
-      "label": "claude code: remote control",
+      "label": "claude code docs: channels",
+      "url": "https://code.claude.com/docs/en/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's telegram plugin for claude code",
+      "url": "https://github.com/anthropics/claude-plugins-official/blob/main/external_plugins/telegram/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code docs: slack",
+      "url": "https://code.claude.com/docs/en/slack",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code docs: remote control",
       "url": "https://code.claude.com/docs/en/remote-control",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot docs: bots",
-      "url": "/docs/bots"
+      "label": "dusk bot changelog",
+      "url": "/changelog"
     },
     {
-      "label": "dusk bot docs: phone",
+      "label": "dusk bot docs: the phone app",
       "url": "/docs/phone"
     },
     {
-      "label": "composio: slack actions",
-      "url": "https://docs.composio.dev/toolkits/slack",
-      "checked": "2026-11-12"
+      "label": "dusk bot docs: bots and chats",
+      "url": "/docs/bots"
     },
     {
-      "label": "dusk bot docs: files and apps",
-      "url": "/docs/files-and-apps"
-    },
-    {
-      "label": "composio: discord actions",
-      "url": "https://docs.composio.dev/toolkits/discord",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "dusk bot docs: routines and app events",
-      "url": "/docs/routines"
-    },
-    {
-      "label": "dusk bot docs: sending and full access",
+      "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
     }
   ],
-  "quick": {
-    "steps": [
-      "choose control, reading or posting as the job",
-      "write down who may direct the session",
-      "choose where approval questions should arrive",
-      "name the machine that must stay awake"
-    ]
-  },
-  "decide": {
+  "voice": 2,
+  "table": {
+    "h": "every route, side by side",
+    "intro": "read from anthropic's docs on 28 december 2026.",
     "cols": [
-      "you want",
-      "route to inspect"
+      "",
+      "where you text",
+      "what has to stay on",
+      "good for"
     ],
     "rows": [
-      [
-        "a window into local claude code",
-        "anthropic remote control"
-      ],
-      [
-        "separate bot conversations",
-        "dusk’s own chat"
-      ],
-      [
-        "control through a specific team chat",
-        "a custom bridge you can maintain"
-      ],
-      [
-        "a report in slack",
-        "slack sending, separate from session control"
-      ]
+      {
+        "label": "claude code channel",
+        "cells": [
+          "telegram, discord or imessage",
+          "a computer with that session open",
+          "steering one coding session"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude code remote control",
+        "cells": [
+          "the claude app or claude.ai/code",
+          "a computer with claude running",
+          "watching and answering a local session"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "claude tag in slack",
+        "cells": [
+          "slack, by tagging claude",
+          "nothing of yours",
+          "team and enterprise plans only"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "a bot in dusk bot",
+        "cells": [
+          "telegram, discord, sms, email or its phone app",
+          "your computer or server; on dusk cloud a message wakes it",
+          "ongoing jobs with a memory and a schedule"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      }
     ]
   },
   "mistakes": [
     {
-      "mistake": "treating a post action as session control",
-      "fix": "verify the incoming-instruction route separately."
+      "mistake": "leaving the bot open after pairing",
+      "fix": "switch its access policy to the allowlist, so only paired people get through."
     },
     {
-      "mistake": "letting every channel member direct the bot",
-      "fix": "define the people allowed to give instructions before connecting it."
+      "mistake": "expecting replies with the laptop shut",
+      "fix": "a channel lives inside an open session. move the session to a computer that stays on."
     }
-  ],
-  "tip": {
-    "text": "before building a bridge, ask if you only wanted the finished report in slack."
-  },
-  "voice": 2
+  ]
 }

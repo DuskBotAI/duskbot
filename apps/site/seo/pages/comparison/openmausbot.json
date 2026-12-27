@@ -91,7 +91,7 @@
         "label": "ai on desktop and cloud",
         "cells": [
           "free models included, or use your own plan or api key",
-          "bring your own plan or api key. the monthly fee excludes model usage"
+          "bring your own plan or api key. opencode's no-login models work too. the monthly fee excludes model usage"
         ],
         "src": [
           8,
@@ -135,7 +135,7 @@
         "label": "two people at work",
         "cells": [
           "$30 a month for the team licence on your own machines. $119 with a dedicated cloud computer",
-          "$40 a month for team, including the cloud computer"
+          "$0 for the open source edition on your own machines. $40 a month for team, including the cloud computer"
         ],
         "src": [
           9,
@@ -146,7 +146,7 @@
         "label": "your own server",
         "cells": [
           "ubuntu 22.04 or 24.04 with at least 2 gb of memory. no ports to open or domain to buy",
-          "the desktop app installs over ssh with your key on linux or macos. no root or docker needed"
+          "the desktop app installs over ssh with your key on linux or macos. no root, docker, open ports or domain needed"
         ],
         "src": [
           5,
@@ -223,7 +223,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],

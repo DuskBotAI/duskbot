@@ -37,12 +37,12 @@
     "bubble": "reach or memory?"
   },
   "og_line": "both learn. who gets to edit the steps?",
-  "answer": "hermes agent and openclaw both write their own skills.[^8][^19] we make dusk bot for people who want several bots on their computer using a chatgpt or claude plan.[^20] choose openclaw if you want different agents answering work and family chats.[^6] it supports about 30 channels, including imessage.[^1] choose hermes to lock the instructions for a recurring job.[^21] nous hosts hermes from $20 a month.[^2]",
+  "answer": "hermes agent and openclaw both write their own skills.[^8][^19] we make dusk bot for people who want several bots on their computer using a chatgpt or claude plan.[^20] choose openclaw if you want one gateway sending work and family chats to different agents.[^6] it supports about 30 channels.[^1] choose hermes to lock the instructions for a recurring job.[^21] nous hosts hermes from $20 a month.[^2]",
   "verdict": {
     "them_title": "openclaw",
     "them": [
-      "you want your work and personal agents to have separate accounts and workspaces.[^6]",
-      "you need imessage. even with a server, you'll need a mac signed in to messages.[^22]",
+      "you want one gateway sending work and family chats to different agents.[^6]",
+      "you want imessage through your own mac.[^22] hermes connects through a service called photon instead.[^34]",
       "you have claude pro and can budget for extra usage. hermes won't accept that login.[^11][^7]"
     ],
     "dusk_title": "hermes agent",
@@ -75,11 +75,11 @@
         "label": "chat channels",
         "cells": [
           "about 30, including imessage, signal, microsoft teams, line and wechat",
-          "telegram, discord, slack, whatsapp, signal and email, among others"
+          "telegram, discord, slack, whatsapp, signal, email, imessage, microsoft teams, line and wechat, among others"
         ],
         "src": [
           1,
-          2
+          35
         ]
       },
       {
@@ -165,11 +165,11 @@
     },
     {
       "h": "can i switch without losing my scheduled jobs?",
-      "md": "**you'll need to recreate the schedules in either direction.** both importers archive the old jobs.[^4][^5]\n\n**from openclaw to hermes**, install the importer once per profile. then preview the move.[^5]\n\n```sh\nhermes plugins install agent-importers\nhermes import-agent openclaw --dry-run\n```\n\nrun `hermes import-agent openclaw` to copy your persona, memory and skills. the command skips api keys unless you add the `--migrate-secrets` flag. if you accept the import during `hermes setup`, it adds that flag automatically.[^5]\n\n**from hermes to openclaw**, start with a preview.[^4]\n\n```sh\nopenclaw migrate hermes --dry-run\n```\n\nthe `openclaw migrate` command asks about copying credentials. the default answer is yes.[^15] choose no if you plan to keep using the same login in hermes.[^4]\n\ntest the replacement once. turn off the old schedule before you enable the new one."
+      "md": "**you'll need to recreate the schedules in either direction.** both importers archive the old jobs.[^4][^5]\n\n**from openclaw to hermes**, install the importer once per profile. then preview the move.[^5]\n\n```sh\nhermes plugins install agent-importers\nhermes import-agent openclaw --dry-run\n```\n\nrun `hermes import-agent openclaw` to copy your persona, memory and skills. the command skips api keys unless you add the `--migrate-secrets` flag. if you accept the import during `hermes setup`, it adds that flag automatically.[^5]\n\n**from hermes to openclaw**, stop the openclaw gateway first. the command won't start while it runs.[^15] then preview the move.[^4]\n\n```sh\nopenclaw migrate hermes --dry-run\n```\n\nthe `openclaw migrate` command asks about copying credentials. the default answer is yes.[^15] choose no if you plan to keep using the same login in hermes.[^4]\n\ntest the replacement once. turn off the old schedule before you enable the new one."
     },
     {
       "h": "is hermes agent safer than openclaw?",
-      "md": "**the advisory counts can't tell you which is safer.** on 28 december 2026, github listed 723 openclaw advisories, including 14 critical ones. all 723 listed a patched version.[^17] hermes had 4 published advisories.[^18]\n\n[openclaw](/guides/is-openclaw-safe) leaves sandboxing off by default. turn it on to limit which files an agent's tools can reach.[^28]\n\nin a shared hermes chat, anyone you've admitted can approve a command by default. use `approvals.approvers` to restrict who can say yes.[^29]\n\nkeep either app up to date, read skills before installing them and keep the gateway off the public internet."
+      "md": "**the advisory counts can't tell you which is safer.** on 28 december 2026, github listed 723 openclaw advisories, including 14 critical ones. all but one listed a patched version.[^17] hermes had 4 published advisories.[^18]\n\n[openclaw](/guides/is-openclaw-safe) leaves sandboxing off by default. turn it on to limit which files an agent's tools can reach.[^28]\n\nin a shared hermes chat, anyone you've admitted can approve a command by default. use `approvals.approvers` to restrict who can say yes.[^29]\n\nkeep either app up to date, read skills before installing them and keep the gateway off the public internet."
     },
     {
       "h": "can i bring my telegram or discord bot into dusk bot?",
@@ -197,7 +197,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],
@@ -362,6 +364,16 @@
     {
       "label": "openclaw skill workshop and draft review",
       "url": "https://docs.openclaw.ai/tools/skill-workshop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "Hermes Agent: iMessage through Photon",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/photon",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "Hermes Agent: messaging channels",
+      "url": "https://hermesagent.com/docs/user-guide/messaging",
       "checked": "2026-12-28"
     }
   ]

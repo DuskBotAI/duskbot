@@ -95,11 +95,11 @@
     },
     {
       "h": "how do i back up my agent before deleting openclaw?",
-      "md": "**save the archive somewhere you won't delete.** run this from a private folder outside your openclaw data and workspace.[^4]\n\n```sh\nopenclaw backup create --verify --json\n```\n\nif verification fails, stop here. the `.tar.gz` archive includes settings, saved sign-ins, session databases and workspaces. keep it off shared drives.[^4]\n\n**need an old conversation?** even a verified backup skips `.jsonl` transcripts in session folders. the `--json` flag lists those files under `skipped` in the output. copy any you need separately.[^4]\n\nyour instructions and notes live in `~/.openclaw/workspace` by default. save `AGENTS.md`, `SOUL.md`, `USER.md`, `MEMORY.md` and the `memory` folder elsewhere if you want a plain text copy.[^3]\n\nif you're [switching apps](/alternatives/openclaw), [import your agent](#can-i-move-my-agent-to-another-app-before-uninstalling) while the folder is still there."
+      "md": "**save the archive somewhere you won't delete.** run this from a private folder outside your openclaw data and workspace.[^4]\n\n```sh\nopenclaw backup create --verify --json\n```\n\nif verification fails, stop here. the `.tar.gz` archive includes settings, saved sign-ins, session databases and workspaces. keep it off shared drives.[^4]\n\n**need an old conversation?** even a verified backup skips `.jsonl` transcripts in session folders. the `--json` flag lists those files under `skipped` in the output. copy any you need separately. the backup also skips chat worktrees and your edits in `~/.openclaw/dev`, and saves links without the files they point to. commit or copy those first.[^4]\n\nyour instructions and notes live in `~/.openclaw/workspace` by default. save `AGENTS.md`, `SOUL.md`, `USER.md`, `MEMORY.md` and the `memory` folder elsewhere if you want a plain text copy.[^3]\n\nif you're [switching apps](/alternatives/openclaw), [import your agent](#can-i-move-my-agent-to-another-app-before-uninstalling) while the folder is still there."
     },
     {
       "h": "how do i uninstall openclaw on mac, windows or linux?",
-      "md": "**all three systems use the same uninstaller.** if the gateway runs in your terminal, press [[Ctrl C]] there to stop it.[^5]\n\nafter your backup, run `openclaw doctor --fix` to clear old `openclaw-update-runtime-*` folders. this also applies recommended repairs.[^2][^8]\n\npreview the folders openclaw plans to delete. this step changes nothing.[^1]\n\n```sh\nopenclaw uninstall --dry-run --all\n```\n\nif you see a project folder you still use, **stop here**. run `openclaw uninstall` and leave **workspace** unchecked. openclaw leaves unrelated project folders alone.[^1][^2]\n\nonly run this next command if you want everything on the list gone. once you confirm, openclaw can't undo the deletion.[^1]\n\n```sh\nopenclaw uninstall --all\n```\n\nif the service won't uninstall, openclaw keeps your state and workspaces. fix the service error and retry before removing the cli.[^1]"
+      "md": "**all three systems use the same uninstaller.** if the gateway runs in your terminal, press [[Ctrl C]] there to stop it.[^5]\n\nafter your backup, run `openclaw doctor --fix` to clear old `openclaw-update-runtime-*` folders. this also applies recommended repairs.[^2][^8]\n\npreview the folders openclaw plans to delete. this step changes nothing.[^1]\n\n```sh\nopenclaw uninstall --dry-run --all\n```\n\nif you see a project folder you still use, **stop here**. run `openclaw uninstall` and leave **workspace** unchecked. if a project folder is set as your workspace, `--all` deletes it and everything in it.[^1][^2]\n\nonly run this next command if you want everything on the list gone. once you confirm, openclaw can't undo the deletion.[^1]\n\n```sh\nopenclaw uninstall --all\n```\n\nif the service won't uninstall, openclaw keeps your state and workspaces. fix the service error and retry before removing the cli.[^1]"
     },
     {
       "h": "how do i remove the openclaw command and verify it's gone?",
@@ -138,7 +138,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],

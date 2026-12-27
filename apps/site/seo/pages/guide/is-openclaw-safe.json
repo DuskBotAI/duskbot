@@ -13,10 +13,12 @@
     "openclaw security issues",
     "openclaw malicious skills"
   ],
-  "answer": "yes, openclaw is safe enough to try on a spare computer with no private files or logins. sandboxing is off by default, so commands run directly on that machine.[^8] version 2026.11.4 includes fixes for all 723 advisories published by 28 december 2026.[^1][^2] even on the latest release, limit chat to your own account and read each skill before installing it.",
+  "answer": "yes, openclaw is safe enough to try on a spare computer with no private files or logins. sandboxing is off by default, so commands run directly on that machine.[^8] 722 of the 723 advisories published by 28 december 2026 list a fixed version. run 2026.11.4 or later.[^1][^2] even on the latest release, limit chat to your own account and read each skill before installing it.",
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "security",
@@ -43,7 +45,7 @@
   "sections": [
     {
       "h": "which version of openclaw should i run?",
-      "md": "**use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable.[^2]\n\nopenclaw published 723 advisories from january to 28 december 2026. each lists a patched version.[^1]\n\n| severity | advisories |\n| --- | --- |\n| critical | 14, the latest on 16 april 2026 |\n| high | 250 |\n| medium | 390 |\n| low | 69 |\n\nuse `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version.[^4]"
+      "md": "**use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable.[^2]\n\nopenclaw published 723 advisories from january to 28 december 2026. all but one list a patched version.[^1]\n\n| severity | advisories |\n| --- | --- |\n| critical | 14, the latest on 16 april 2026 |\n| high | 250 |\n| medium | 390 |\n| low | 69 |\n\nuse `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version.[^4]"
     },
     {
       "h": "what does the openclaw security audit fix?",

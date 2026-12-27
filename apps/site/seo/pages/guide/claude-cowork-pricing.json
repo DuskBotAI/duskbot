@@ -16,7 +16,9 @@
   "answer": "claude cowork comes with every paid claude plan, starting with pro at $20 a month in the us. the free plan doesn't include it.[^1][^2] there's no separate cowork fee.[^3] a year of pro costs $200 up front. that's $40 less than paying monthly for a full year.[^1]",
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "claude",

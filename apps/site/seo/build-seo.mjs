@@ -11,6 +11,7 @@ import { scene, sceneHtml, signature, altText, sceneId, PROPS } from './art/scen
 const webpDims = (file) => { const b = fs.readFileSync(file), k = b.toString('ascii', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; };
 import { checkPages } from './quality.mjs';
 import { allPlans, plansCsv } from './plans/data.mjs';
+import { withDataset, loadDataset, datasetCsv, datasetLd } from './datasets.mjs';
 
 // the footer's links to the hubs, read before any page is written. live hubs only, so it never points at nothing
 export function seoFooter() {
@@ -62,6 +63,7 @@ export function buildSeo(ctx) {
   const { site, layout, write, SITE_URL, release: downloads } = ctx;
   const p = plan();
   const { config, records, hubs, preview } = p;
+  for (const r of records) if (r.dataset) Object.assign(r, withDataset(r));
   // integration pages carry the catalog they were built from as a source
   for (const r of records) if (r.kind === 'action') {
     const app = records.find((o) => o.kind === 'integration' && o.app?.toolkit === r.action.toolkit);
@@ -96,7 +98,7 @@ export function buildSeo(ctx) {
     const updated = r.updated || r.verified;
     const jsonld = [crumb([['dusk bot', '/'], [hub.nav[0].toUpperCase() + hub.nav.slice(1), hub.at], ...(r.parent ? [[r.parent.nav, r.parent.path]] : []), [r.nav || r.h1, r.path]]),
       { '@context': 'https://schema.org', '@type': 'Article', headline: r.h1, description: r.description, image: `${SITE_URL}/art/seo/${sceneId(r.path)}.webp`,
-        datePublished: r.state.live_at || r.created || updated, dateModified: updated < (r.state.live_at || '') ? r.state.live_at : updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r)];
+        datePublished: r.state.live_at || r.created || updated, dateModified: updated < (r.state.live_at || '') ? r.state.live_at : updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r), ...(r.dataset ? [datasetLd(loadDataset(r.dataset.id), { siteUrl: SITE_URL, org })] : [])];
     const html = layout({ title: r.title, description: r.description, body, page: r.path.slice(1), at: r.path, section: r.hub, kind: `p-doc p-seo p-seo-${r.kind}`,
       og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : r.kind === 'plan' ? ['plans.js'] : [], styles: r.kind === 'plan' ? ['seo.css', 'plans.css'] : ['seo.css'], jsonld, noindex: !r.indexable });
     rendered.push({ r, html, related });
@@ -140,6 +142,9 @@ export function buildSeo(ctx) {
   // the plan index as a file, beside the page that shows it
   const csv = path.join(site, 'ai-plans.csv');
   if (hubs.some((h) => h.id === 'plans')) fs.writeFileSync(csv, plansCsv()); else fs.rmSync(csv, { force: true });
+
+  // each dataset as a csv, at the address its page links to
+  for (const r of records) if (r.dataset) { const d = loadDataset(r.dataset.id), file = path.join(site, d.file); if (r.built) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, datasetCsv(d, SITE_URL)); } else fs.rmSync(file, { force: true }); }
 
   // pruned pages: merged ones send people on, removed ones answer 410
   const redirects = {}, gone = [];

@@ -91,7 +91,7 @@
         "label": "at the usage limit",
         "cells": [
           "wait for the weekly reset, use prepaid credits or upgrade",
-          "wait for the free allowance to reset or upgrade",
+          "on free, wait for the reset or upgrade. paid plans can buy more tokens",
           "on plus, chat still works. new tasks in other threads wait for the daily reset"
         ],
         "src": [
@@ -174,7 +174,7 @@
   "sections": [
     {
       "h": "can grok bot or muse call a restaurant for me?",
-      "md": "**yes. both ask you to approve each call.**[^6][^21]\n\n**grok bot** shows a live transcript. if **take over** appears, you can join the call. coverage varies by country, so ask your bot where it can call.[^6]\n\n**muse** can call publicly listed us businesses. calling is available in the us on both paid plans and to some people with early access on the free plan.[^21]\n\n| paid muse plan | tokens per week | calls per 24 hours |\n| --- | --- | --- |\n| power ($20 a month) | 500 million | 10 |\n| maximum ($100 a month) | 3 billion | 20 |\n\nboth paid plans allow five calls in any rolling hour.[^1][^21] if five restaurants have already answered in the past hour, upgrading won't get you a sixth call any sooner."
+      "md": "**yes. grok bot asks you to approve each call.**[^6]\n\n**grok bot** shows a live transcript. if **take over** appears, you can join the call. coverage varies by country, so ask your bot where it can call.[^6]\n\n**muse** can call publicly listed us businesses. calling is available in the us on both paid plans and to some people with early access on the free plan.[^21]\n\n| paid muse plan | tokens per week | calls per 24 hours |\n| --- | --- | --- |\n| power ($20 a month) | 500 million | 10 |\n| maximum ($100 a month) | 3 billion | 20 |\n\nboth paid plans allow five calls in any rolling hour.[^1][^21] if five restaurants have already answered in the past hour, upgrading won't get you a sixth call any sooner."
     },
     {
       "h": "how much work does $30 buy on grok bot?",
@@ -214,7 +214,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],

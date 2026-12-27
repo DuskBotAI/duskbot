@@ -129,7 +129,7 @@ test('robots lets every search and answer engine in and names the sitemap', () =
   assert.match(r, /Sitemap: https:\/\/dusk\.bot\/sitemap\.xml/);
   assert.doesNotMatch(r, /Disallow: \/\n/);
 });
-test('llms.txt lists the main pages, docs and guides, never the cohort pages', () => {
+test('llms.txt opens with what dusk bot is and lists every page it is given under its kind', () => {
   const t = llmsTxt('https://dusk.bot', [
     { address: '/', group: 'core', title: 'dusk bot', description: 'bots in a chat app' },
     { address: '/docs/memory', group: 'core', title: 'memory / docs', description: '' },
@@ -137,10 +137,9 @@ test('llms.txt lists the main pages, docs and guides, never the cohort pages', (
     { address: '/integrations/gmail', group: '01', title: 'gmail', description: 'x' },
   ]);
   assert.match(t, /^# dusk bot\n\n> /);
-  assert.match(t, /## pages\n\n- \[dusk bot\]\(https:\/\/dusk\.bot\/\): bots in a chat app/);
+  assert.match(t, /## about dusk bot\n\n- \[dusk bot\]\(https:\/\/dusk\.bot\/\): bots in a chat app/);
   assert.match(t, /## docs\n\n- \[memory \/ docs\]\(https:\/\/dusk\.bot\/docs\/memory\)\n/);
-  assert.match(t, /## guides\n\n- \[integrations\]/);
-  assert.doesNotMatch(t, /gmail/);
+  assert.match(t, /## integrations\n\n- \[integrations\][^\n]*\n- \[gmail\]/);
 });
 
 test('scenes are the same every time and differ between pages', () => {

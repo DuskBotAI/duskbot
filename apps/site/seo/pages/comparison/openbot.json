@@ -108,7 +108,7 @@
         "label": "your own server",
         "cells": [
           "ubuntu 22.04 or 24.04, at least 2 gb of memory and root or sudo access. paste one line from the app",
-          "docker for local setup, kubernetes for production"
+          "one docker container, or kubernetes"
         ],
         "src": [
           6,
@@ -153,7 +153,7 @@
   "sections": [
     {
       "h": "what if only two people on my team of five use it this month?",
-      "md": "**openbot team costs $10 that month. keeping all five dusk bot seats costs $90.**[^2][^8]\n\none interaction makes someone active for the month. openbot counts that person once, even if they use it every day.[^2] if only two people need access, dusk bot’s $30 team licence covers them both.[^8]\n\n```text\nopenbot, 2 active users   2 × $5 = $10\nopenbot, 5 active users   5 × $5 = $25\ndusk bot, 5 seats         $30 + 3 × $20 = $90\n```\n\nthese figures cover the software on your own hardware. your ai provider bills you separately.[^2][^8] openbot adds 5% on the part of your organisation’s monthly ai bill above $5,000.[^2]"
+      "md": "**openbot team costs $10 that month. keeping all five dusk bot seats costs $90.**[^2][^8]\n\none interaction makes someone active for the month. openbot counts that person once, even if they use it every day.[^2] if only two people need access, dusk bot’s $30 team licence covers them both.[^8]\n\n```text\nopenbot, 2 active users   2 × $5 = $10\nopenbot, 5 active users   5 × $5 = $25\ndusk bot, 5 seats         $30 + 3 × $20 = $90\n```\n\nopenbot's price is the same in its cloud or yours. dusk bot's $90 covers the licence on your own machines. with a dedicated dusk cloud, five seats cost $179. your ai provider bills you separately.[^2][^8] openbot adds 5% on the part of your organisation’s monthly ai bill above $5,000.[^2]"
     },
     {
       "h": "will the bot ask before it sends an email?",
@@ -190,7 +190,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],

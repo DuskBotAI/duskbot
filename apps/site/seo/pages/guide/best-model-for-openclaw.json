@@ -15,7 +15,9 @@
   ],
   "answer": "openclaw ranks claude opus 5.5 first.[^1] if you pay per token, try gpt-6.2 sol. it costs half as much at standard rates up to 272,000 input tokens per request.[^13][^14] with 32 gib of memory and a gpu, try qwen3.8 27b locally.[^5] we make dusk bot for people who run several bots on their computer with a chatgpt or claude plan.[^12][^15] choose openclaw if you need whatsapp.[^16]",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "tags": [
@@ -152,7 +154,7 @@
     },
     {
       "h": "why does openrouter put deepseek ahead of claude?",
-      "md": "**openrouter ranks models by the last 30 days of token use on its own service.** that tells you nothing about error rates.[^4]\n\ndeepseek v4.1 flash 1017 led in december 2026. two more versions of deepseek v4.1 flash made the top five, alongside minimax m3.1 flash and glm 5.3 flash.[^4]\n\nopenclaw starts with arena's agent scores. reviewers use traffic figures to break ties and fill gaps. they have the final say.[^6] we haven't benchmarked these models ourselves.\n\nopenclaw listed these models first on 28 december 2026.[^1]\n\n1. claude opus 5.5\n2. gpt-6.2 sol\n3. gemini 4 carbon\n4. gemini 4 neon\n5. gpt-6.3 astra\n6. claude fable 5.2\n7. claude sonnet 5.5\n8. muse wonder 1\n9. muse wonder\n10. grok 4.7\n\nmuse wonder 1 and muse wonder are two names for the same model. openclaw revises the list as models change.[^6]"
+      "md": "**openrouter ranks models by the tokens openclaw users sent through it in the last 30 days.** that tells you nothing about error rates.[^4]\n\ndeepseek v4.1 flash 1017 led in december 2026. two more versions of deepseek v4.1 flash made the top five, alongside minimax m3.1 flash and glm 5.3 flash.[^4]\n\nopenclaw starts with arena's agent scores. reviewers use traffic figures to break ties and fill gaps. they have the final say.[^6] we haven't benchmarked these models ourselves.\n\nopenclaw listed these models first on 28 december 2026.[^1]\n\n1. claude opus 5.5\n2. gpt-6.2 sol\n3. gemini 4 carbon\n4. gemini 4 neon\n5. gpt-6.3 astra\n6. claude fable 5.2\n7. claude sonnet 5.5\n8. muse wonder 1\n9. muse wonder\n10. grok 4.7\n\nmuse wonder 1 and muse wonder are two names for the same model. openclaw revises the list as models change.[^6]"
     }
   ],
   "faq": [

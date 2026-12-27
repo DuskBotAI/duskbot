@@ -14,7 +14,7 @@
     "browser agent",
     "desktop ai agent"
   ],
-  "answer": "yes, an ai agent can control a computer: it looks at the screen, moves the mouse, types and opens pages. it works on mac, windows and linux. it's slower than you and makes mistakes, so use it for sites and forms that have no other way in. the safer setup is to give it a computer of its own and watch, instead of handing it yours.",
+  "answer": "**yes, and it doesn't have to take over your screen.** an ai agent looks at a screen, moves a mouse, types and opens pages. in dusk bot, a desktop app for mac, windows and linux, a bot can use a browser of its own, a separate desktop you watch live, or your own screen if you allow it. pick the separate desktop: you keep your mouse, and a mistake stays off your files.",
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
@@ -132,8 +132,8 @@
       "a": "it shouldn't, and in dusk bot you do that part. take control, solve it, and hand control back.[^1]"
     },
     {
-      "q": "can i use my computer while the ai is working?",
-      "a": "yes, if the bot has its own desktop. on your own screen, you'd be sharing one mouse."
+      "q": "can an ai use a computer without taking over my screen?",
+      "a": "yes, if it has its own. on dusk cloud or your own server a bot gets a separate desktop, so you keep working on yours. on your own screen, you'd be sharing one mouse.[^1]"
     }
   ],
   "sources": [

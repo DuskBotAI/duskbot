@@ -18,7 +18,9 @@
   "answer": "chatgpt allows 3 active scheduled tasks on free or go, 5 on plus, 10 on business or edu and 15 on pro or enterprise.[^1] a weekday briefing uses one slot. to set up a one-time reminder or a recurring task, open scheduled in the sidebar and choose new task.",
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "chatgpt",
@@ -157,7 +159,7 @@
   "faq": [
     {
       "q": "does a scheduled task use my chatgpt allowance if there's no update?",
-      "a": "it can. a task in chat still runs in the background when it finds nothing to report. pause it or run it less often to reduce usage.[^1]"
+      "a": "it can. a task in chat still runs in the background when it finds nothing new. pause it or run it less often to reduce usage.[^1]"
     },
     {
       "q": "can chatgpt run a task every 15 minutes?",

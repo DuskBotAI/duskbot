@@ -47,7 +47,7 @@
       "you need the android app from google play.[^16]"
     ],
     "dusk": [
-      "you're on windows and want to install the app without docker or administrator rights.[^4]",
+      "you're on windows and want bots to run on your own computer without docker.[^4]",
       "you don't have an ai plan. the desktop app comes with free models and needs no account or card.[^4][^8]",
       "you have an ubuntu server but no domain. paste one line from the app to connect over an encrypted relay. you don't need to open any ports.[^5]"
     ]
@@ -151,8 +151,8 @@
       {
         "label": "imports",
         "cells": [
-          "grok bot, openclaw, hermes agent, openmausbot, claude code and gemini. use a prompt for chatgpt or claude",
-          "grok bot, openclaw and hermes agent. use a prompt for chatgpt or claude"
+          "grok bot, openclaw, hermes agent, openmausbot, claude code and gemini. use a prompt for chatgpt, claude, gemini or others",
+          "grok bot, openclaw and hermes agent. use a prompt for chatgpt, claude, gemini or others"
         ],
         "src": [
           11
@@ -186,7 +186,7 @@
     },
     {
       "q": "how much does hosted rakazo cost?",
-      "a": "rakazo lists standard at $20 a month, pro at $50, max at $100 and ultra at $200.[^3] the $15, $49 and $99 prices in older listings are out of date."
+      "a": "rakazo lists standard at $20 a month, pro at $50, max at $100 and ultra at $200.[^3]"
     },
     {
       "q": "can i run rakazo without docker?",
@@ -199,7 +199,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],

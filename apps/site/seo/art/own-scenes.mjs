@@ -99,7 +99,7 @@ export const OWN = {
   },
   '/alternatives/gumloop': {
     set: { sky: 'sky', G: 432, clouds: [] },
-    draw: (s, b) => { s.tile('Gumloop', 130, 110); [[260, 330, C.blush], [420, 330, C.lemon], [420, 210, C.lime], [580, 210, C.lilac], [580, 90, C.blush]].forEach(([x, y, c], i, l) => { if (i) { const [a, d] = l[i - 1]; s.r(Math.min(a, x), Math.min(d, y) + 42, Math.abs(x - a) || 18, d === y ? 18 : 120, C.deep); } }); [[260, 330, C.blush], [420, 330, C.lemon], [420, 210, C.lime], [580, 210, C.lilac], [580, 90, C.blush]].forEach(([x, y, c]) => s.box(x, 114, 96, c, { foot: y + 96 }).r(x - 30, y + 36, 60, 24, C.paper)); s.bot('boxo', 'indigo', 'focus', 110, 700); s.bot('hearty', 'pink', 'happy', 210, 1020).say(b, 790, 180); s.prop('s-parcel', 120, 1200); },
+    draw: (s, b) => { s.tile('Gumloop', 130, 110); [[260, 330, C.blush], [420, 330, C.lemon], [420, 210, C.lime], [580, 210, C.lilac], [580, 90, C.blush]].forEach(([x, y], i, l) => { if (i) { const [a, d] = l[i - 1]; s.r(Math.min(a, x), Math.min(d, y) + 42, Math.abs(x - a) || 18, d === y ? 18 : 120, C.deep); } }); [[260, 330, C.blush], [420, 330, C.lemon], [420, 210, C.lime], [580, 210, C.lilac], [580, 90, C.blush]].forEach(([x, y, c]) => s.box(x, 114, 96, c, { foot: y + 96 }).r(x - 30, y + 36, 60, 24, C.paper)); s.bot('boxo', 'indigo', 'focus', 110, 700); s.bot('hearty', 'pink', 'happy', 210, 1020).say(b, 790, 180); s.prop('s-parcel', 120, 1200); },
     alt: 'pixel art: a tower of coloured blocks wired together beside a tile saying Gumloop, and across the field a pink heart bot you simply talk to',
   },
   '/alternatives/hermes-agent': {

@@ -23,7 +23,7 @@ export const isOurs = (url) => /^(?:[\w-]+\.)*dusk\.bot(?:\/|$)|^github\.com\/du
 export function clean(url) {
   try {
     const u = new URL(url);
-    for (const k of [...u.searchParams.keys()]) if (/^utm_|^(?:hl|ref|srsltid|_rsc)$/.test(k)) u.searchParams.delete(k);
+    for (const k of Array.from(u.searchParams.keys())) if (/^utm_|^(?:hl|ref|srsltid|_rsc)$/.test(k)) u.searchParams.delete(k);
     return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search;
   } catch { return ''; }
 }

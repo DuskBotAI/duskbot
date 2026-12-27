@@ -2,7 +2,7 @@
 // another, a pool with two clocks, a seat that costs extra to sit in), never its numbers, because those change every week.
 // "say" is the bubble when the record's own carries a number. merged into own-scenes.mjs
 import { C } from './stage.mjs';
-import { house, pane, coins, shop, chair, glass, gate, door, wagon, belt, well, bucket, umbrella, board, tag, van } from './pieces.mjs';
+import { house, coins, shop, chair, glass, gate, door, wagon, belt, well, bucket, umbrella, board, tag, van } from './pieces.mjs';
 
 const hill = (c, half, rise) => [c, half, rise];
 const row = (s, list, foot) => list.forEach(([shape, colour, pose, size, x, o = {}]) => s.bot(shape, colour, pose, size, x, { ...(foot ? { foot } : {}), ...o }));
@@ -31,7 +31,7 @@ export const PLANS = {
   },
   '/ai-plans/claude-team-and-enterprise': {
     set: { sky: 'layers', G: 438, ground: 'lemon', clouds: [[100, 30, 'pink']] },
-    draw: (s, b) => { s.box(330, 480, 36, C.wood, { foot: 318, lip: C.cream }).r(120, 318, 24, 126, C.bark).r(516, 318, 24, 126, C.bark); [180, 330, 480].forEach((x, i) => chair(s, x, C.purple, { h: 130 })); s.box(330, 170, 60, C.paper, { foot: 276, label: 'team', size: 42 }).r(654, 90, 12, 354, C.paper); chair(s, 780, C.lilac, { h: 170 }); s.box(860, 260, 60, C.paper, { foot: 216, label: 'enterprise', size: 42 }).box(1040, 460, 120, C.cream, { foot: 456 }); for (let i = 0; i < 7; i++) s.r(828 + i * 62, 360, 38, 12, i % 3 ? C.grey : C.pink).r(828 + i * 62, 390, 30, 12, C.grey).r(828 + i * 62, 420, 38, 12, C.gold); s.bot('hoot', 'violet', 'big', 160, 1140, { foot: 346 }).say(b, 1010, 136, { size: 36 }); },
+    draw: (s, b) => { s.box(330, 480, 36, C.wood, { foot: 318, lip: C.cream }).r(120, 318, 24, 126, C.bark).r(516, 318, 24, 126, C.bark); [180, 330, 480].forEach((x) => chair(s, x, C.purple, { h: 130 })); s.box(330, 170, 60, C.paper, { foot: 276, label: 'team', size: 42 }).r(654, 90, 12, 354, C.paper); chair(s, 780, C.lilac, { h: 170 }); s.box(860, 260, 60, C.paper, { foot: 216, label: 'enterprise', size: 42 }).box(1040, 460, 120, C.cream, { foot: 456 }); for (let i = 0; i < 7; i++) s.r(828 + i * 62, 360, 38, 12, i % 3 ? C.grey : C.pink).r(828 + i * 62, 390, 30, 12, C.grey).r(828 + i * 62, 420, 38, 12, C.gold); s.bot('hoot', 'violet', 'big', 160, 1140, { foot: 346 }).say(b, 1010, 136, { size: 36 }); },
     alt: 'pixel art: a table with three plain chairs marked team, and one smart chair marked enterprise with a long receipt running out from under it',
   },
   '/ai-plans/claude': {

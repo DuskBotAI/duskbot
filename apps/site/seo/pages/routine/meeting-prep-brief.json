@@ -125,16 +125,6 @@
     "before": "lena’s call is minutes away. you remember discussing support, but not what you promised to confirm.",
     "after": "the brief points to your unanswered weekend-coverage promise. you can answer it before joining instead of searching mid-call."
   },
-  "saves": {
-    "estimate": "roughly 35 minutes a week under these assumptions",
-    "formula": "10 outside meetings a week\nx 5 minutes finding context\n= 50 minutes\n\n10 briefs x 1.5 minutes to review\n= 15 minutes\n\n50 - 15 = 35 minutes a week",
-    "assumptions": [
-      "you currently spend five minutes finding context per outside meeting",
-      "you have ten such meetings a week",
-      "each brief takes you 90 seconds to review",
-      "this is a rough estimate, not a measured result; setup and corrections add time"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "treating an old signature as a current role",

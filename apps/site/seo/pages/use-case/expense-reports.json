@@ -70,15 +70,6 @@
     "before": "monica has a rail ticket and a card slip for £23.60. the statement shows one charge. a separate £8.40 line has no matching image.",
     "after": "the rail fare appears once with both files beside it. the smaller charge stays under missing evidence until monica finds the receipt or uses the employer's exception process."
   },
-  "saves": {
-    "estimate": "around 15 minutes per trip with this workload",
-    "formula": "10 purchases × 3 minutes collating evidence = 30 minutes\n30 minutes - 15 minutes preparing files and reviewing matches = 15 minutes",
-    "assumptions": [
-      "use a recent trip with ten purchases",
-      "include photographing, filing and correcting receipts in the comparison",
-      "count filing and approval time if either method changes it"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "claiming the whole restaurant bill after splitting it",

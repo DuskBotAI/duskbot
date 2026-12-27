@@ -10,7 +10,7 @@
     "outlook mcp",
     "ai assistant for outlook"
   ],
-  "answer": "**walk into the renewal call knowing what you already promised.** an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe. connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; sends ask by default unless your sending settings allow them.",
+  "answer": "**walk into the renewal call knowing what you already promised.** an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe. connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; an email waits for your yes unless you set a daily amount.",
   "updated": "2026-11-12",
   "review": {
     "status": "approved",
@@ -68,7 +68,7 @@
       },
       {
         "slug": "OUTLOOK_CREATE_DRAFT_REPLY",
-        "use": "save a reply to an existing message for you to inspect (it counts as a send, so it asks first)"
+        "use": "save a reply to an existing message for you to inspect (it counts as a send)"
       },
       {
         "slug": "OUTLOOK_MOVE_MESSAGE",
@@ -102,7 +102,7 @@
       "output": "unsent reply drafts after approval, plus missing decisions"
     }
   ],
-  "asks": "**keep the reply ready while you decide what to say.** a new email draft stays a draft. **create draft reply** counts as a send in dusk because its name includes reply. it follows sending controls even though it saves a draft.\n\n- sends show **Allow** and **Deny** by default\n- a daily amount can allow sends without individual approval\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\nfolder moves and calendar changes skip sending approval. keep a background reader read only. for supervised writes, say \"ask me before you change anything\".",
+  "asks": "**keep the reply ready while you decide what to say.** a new email draft stays a draft. **create draft reply** counts as a send in dusk because its name includes reply. it follows sending controls even though it saves a draft.\n\n- an email shows you the text before it goes\n- a daily amount can allow sends without individual approval\n\na new bot starts on **Full access**. an email still waits there for you to read it, but other sends can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.\n\nfolder moves and calendar changes skip sending approval. keep a background reader read only. for supervised writes, say \"ask me before you change anything\".",
   "cannot": [
     "**save outlook drafts while read only.** it can read and report in chat. a saved draft needs write access.",
     "**read a mailbox you have not connected.** signing in elsewhere does not connect it to dusk. connect each account you want it to use.",

@@ -91,7 +91,7 @@
     },
     {
       "h": "the app and ai have separate costs",
-      "md": "**the app costs nothing for personal use; budget for the ai separately.** every feature is included on your computer, without an account or card. your provider bills ai on your plan. you can also choose a local model through ollama or lm studio.\n\nleave dusk open and the laptop awake for evening routines. use automations to see run history, and keep the course's own deadline system as your reference."
+      "md": "**the app costs nothing for personal use; budget for the ai separately.** every feature is included on your computer, without an account or card. your provider bills ai on your plan. you can also choose a local model through ollama or lm studio.\n\nleave dusk open and the laptop awake for evening routines. open the routine in the bot's side panel to see its recent runs, and keep the course's own deadline system as your reference."
     }
   ],
   "faq": [
@@ -101,7 +101,7 @@
     },
     {
       "q": "can i text the study bot from my phone?",
-      "a": "**yes. pair your phone before heading to class.** on iphone, get dusk from the app store for reply alerts. on android, open the paired browser to read replies. it sends no notifications. bots on your computer answer only while it stays on with dusk running."
+      "a": "**yes. pair your phone before heading to class.** on iphone, get dusk from the app store for reply alerts. on android, download the .apk from [the download page](/download); it notifies you too. bots on your computer answer only while it stays on with dusk running."
     },
     {
       "q": "will it know all my assignment deadlines?",

@@ -64,21 +64,12 @@
     "confirm whether typing creates a saved draft. use a blank practice form if the site's behavior is unclear.",
     "keep passwords, payment details and signatures out of the answer sheet. enter them yourself when needed.",
     "read only applies to the sheets connection. watch what the bot types into the website separately.",
-    "for connected-app sends, dusk asks first by default.[^2] browser forms still need a clear stopping point."
+    "buying, booking and paying always wait for your tap.[^2] browser forms still need a clear stopping point."
   ],
   "worked": {
     "intro": "an invented application for a weekend market",
     "before": "curtis has a three-metre stand and asks for a socket. the venue wants frontage in metres, total watts and the trader's signature.",
     "after": "frontage goes in as 3. the bot leaves watts blank. curtis reads the appliance label, enters the correct draw and signs after reviewing the venue terms."
-  },
-  "saves": {
-    "estimate": "about 5 minutes on a familiar form if these timings fit",
-    "formula": "9 minutes reading and typing by hand\n- 4 minutes supervising and reviewing the filled form\n= 5 minutes per application",
-    "assumptions": [
-      "time yourself on the same form version",
-      "include corrections, takeovers and time spent preparing the sheet",
-      "include the final review under both methods"
-    ]
   },
   "mistakes": [
     {

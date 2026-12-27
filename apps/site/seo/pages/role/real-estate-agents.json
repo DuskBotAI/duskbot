@@ -101,7 +101,7 @@
     },
     {
       "q": "can i message the bot while i'm out at showings?",
-      "a": "**yes. pair the iphone app or use the browser on android.** an office computer must stay on with dusk running if it hosts your bot. dusk cloud is another home for it."
+      "a": "**yes, with the iphone or android app.** android is an .apk from [the download page](/download). an office computer must stay on with dusk running if it hosts your bot. dusk cloud is another home for it."
     },
     {
       "q": "will it write and publish listings for me?",

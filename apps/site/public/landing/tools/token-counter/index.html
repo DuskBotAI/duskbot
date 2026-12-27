@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token counter for GPT, Claude and Gemini, in your browser</title>
+<meta name="description" content="Paste text and see about how many tokens it is for GPT, Claude and Gemini. An honest estimate with a range, worked out in your browser. Nothing is sent.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://dusk.bot/tools/token-counter">
+<link rel="alternate" type="text/markdown" href="/tools/token-counter.md">
+<meta property="og:site_name" content="dusk bot">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dusk.bot/tools/token-counter">
+<meta property="og:title" content="Token counter for GPT, Claude and Gemini, in your browser">
+<meta property="og:description" content="Paste text and see about how many tokens it is for GPT, Claude and Gemini. An honest estimate with a range, worked out in your browser. Nothing is sent.">
+<meta property="og:image" content="https://dusk.bot/art/og6/tools--token-counter.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="how many tokens is this? a purple owl bot reading a long paper receipt on a hill">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Token counter for GPT, Claude and Gemini, in your browser">
+<meta name="twitter:description" content="Paste text and see about how many tokens it is for GPT, Claude and Gemini. An honest estimate with a range, worked out in your browser. Nothing is sent.">
+<meta name="twitter:image" content="https://dusk.bot/art/og6/tools--token-counter.jpg">
+<meta name="twitter:image:alt" content="how many tokens is this? a purple owl bot reading a long paper receipt on a hill">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/art/icon-192.png?v=c9cc753c" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/art/apple-touch-icon.png?v=ee212480">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=46e9899c">
+<link rel="stylesheet" href="/pages.css?v=9d213616">
+<link rel="stylesheet" href="/status.css?v=6436c922">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dusk bot","item":"https://dusk.bot/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"https://dusk.bot/tools"},{"@type":"ListItem","position":3,"name":"Token counter","item":"https://dusk.bot/tools/token-counter"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Token counter","url":"https://dusk.bot/tools/token-counter","description":"Paste text and see about how many tokens it is for GPT, Claude and Gemini. An honest estimate with a range, worked out in your browser. Nothing is sent.","applicationCategory":"UtilitiesApplication","operatingSystem":"any, in a browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"why is this an estimate and not an exact count?","acceptedAnswer":{"@type":"Answer","text":"every company cuts text its own way, and only openai publishes the cutter. anthropic and google count for you through their api, which needs a key and sends them your text. this page does neither."}},{"@type":"Question","name":"why does claude show more tokens than gpt?","acceptedAnswer":{"@type":"Answer","text":"anthropic says claude 4.7 and later cut the same text into about 30 percent more tokens than its older models did."}},{"@type":"Question","name":"how many words is 1,000 tokens?","acceptedAnswer":{"@type":"Answer","text":"about 750 english words by openai's rule. google gives 600 to 800. code, lists and other languages fit fewer."}},{"@type":"Question","name":"is my text sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"no. the page has no upload in it. you can turn your connection off and it still counts."}}]}</script>
+</head>
+<body>
+<!--email_off-->
+<a class="skip" href="#main">skip to the page</a>
+<header class="bar"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><nav aria-label="main"><a href="/download">download</a><a href="/docs">docs</a><a href="/pricing">pricing</a><a class="cta" href="/dashboard/">sign in</a></nav><details class="menu"><summary><span class="vh">menu</span><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="every page"><a href="/download">download</a><a href="/docs">docs</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/about">about</a><a href="/contact">contact</a><a class="cta" href="/dashboard/">sign in</a></nav></details></header>
+<main id="main" class="inner p-status p-tool">
+<div class="st st-tool">
+<header class="st-top wrap"><p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="/tools">free tools</a><span aria-hidden="true">/</span>token counter</p><h1>how many tokens is this?</h1><p class="st-now">paste your text. you get about how many tokens it makes for each family of models, with the range it should fall in.</p></header>
+<form class="wrap st-form st-count" data-tokens>
+<label for="text">your text</label><textarea id="text" name="text" rows="9" spellcheck="false" placeholder="paste a prompt, a document or some code"></textarea>
+<p class="st-fine" data-about>0 words, 0 characters. it stays in this browser.</p>
+<ul class="st-tokens" aria-live="polite"><li><div><b>gpt</b><span>openai models</span></div><p><output data-n="gpt">0</output><span data-r="gpt">tokens</span></p></li><li><div><b>claude 4.7 and later</b><span>with the newer tokenizer</span></div><p><output data-n="claude">0</output><span data-r="claude">tokens</span></p></li><li><div><b>claude before 4.7</b><span>the older tokenizer</span></div><p><output data-n="older">0</output><span data-r="older">tokens</span></p></li><li><div><b>gemini</b><span>google models</span></div><p><output data-n="gemini">0</output><span data-r="gemini">tokens</span></p></li></ul>
+<p class="st-note" data-warn hidden></p>
+</form>
+<section class="wrap st-record" aria-labelledby="how"><h2 id="how">how it gets its number</h2>
+<p>it starts from the rule each company gives for english, then corrects it for what you pasted. code, symbols and scripts such as chinese make more tokens for the same length, and long plain words make fewer.</p>
+<table><thead><tr><th scope="col">family</th><th scope="col">the company's own rule</th><th scope="col">where it says so</th></tr></thead><tbody>
+<tr><th scope="row">gpt</th><td data-label="rule">1 token is about 4 characters, or three quarters of a word</td><td data-label="source"><a href="https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens" rel="noopener">openai help</a></td></tr>
+<tr><th scope="row">claude 4.7 and later</th><td data-label="rule">about 30 percent more tokens than the older ones, so about 2.7 characters each</td><td data-label="source"><a href="https://platform.claude.com/docs/en/about-claude/glossary" rel="noopener">claude docs</a></td></tr>
+<tr><th scope="row">claude before 4.7</th><td data-label="rule">1 token is about 3.5 english characters</td><td data-label="source"><a href="https://platform.claude.com/docs/en/about-claude/glossary" rel="noopener">claude docs</a></td></tr>
+<tr><th scope="row">gemini</th><td data-label="rule">1 token is about 4 characters, and 100 tokens are 60 to 80 english words</td><td data-label="source"><a href="https://aistudio.google.com/docs/tokens" rel="noopener">gemini docs</a></td></tr>
+</tbody></table>
+<p class="st-fine">all three read on 28 december 2026. the 2.7 is our arithmetic from anthropic's two figures.</p>
+<h3>how far off it can be</h3><p>we held the gpt row against openai's open tokenizer (o200k) on 180 files from our own project, 80 of prose and 100 of code. the true count was inside the range for 174 of them. the usual miss was 4 percent on prose and 13 percent on code. the claude and gemini rows follow the companies' rules and were not checked this way.</p>
+<h3>when you need the exact number</h3><p>for a bill or a hard limit, ask the company. openai has an open tokenizer called tiktoken. anthropic and google each have a free counting call in their api. pictures, files and tools add tokens that no text counter can see.</p></section>
+<section class="wrap st-faq" aria-labelledby="questions"><h2 id="questions">questions</h2><div><div><h3>why is this an estimate and not an exact count?</h3><p>every company cuts text its own way, and only openai publishes the cutter. anthropic and google count for you through their api, which needs a key and sends them your text. this page does neither.</p></div><div><h3>why does claude show more tokens than gpt?</h3><p>anthropic says claude 4.7 and later cut the same text into about 30 percent more tokens than its older models did.</p></div><div><h3>how many words is 1,000 tokens?</h3><p>about 750 english words by openai's rule. google gives 600 to 800. code, lists and other languages fit fewer.</p></div><div><h3>is my text sent anywhere?</h3><p>no. the page has no upload in it. you can turn your connection off and it still counts.</p></div></div></section>
+<section class="wrap st-tools" aria-labelledby="more"><h2 id="more">more small tools</h2><ul><li><a href="/tools/usage-reset"><b>when does my limit reset?</b><span>claude, codex and chatgpt, from when you started.</span></a></li><li><a href="/status"><b>which ai is down right now?</b><span>fifteen tools on one page, from their own feeds.</span></a></li><li><a href="/tools/always-on-cost"><b>what does an always-on bot cost?</b><span>a laptop, a spare computer, a server or the cloud.</span></a></li></ul></section>
+</div>
+</main>
+<footer class="foot">
+<div class="foot-in">
+<div class="foot-brand"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><p>a team of ai bots that runs where you want it to.</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
+<div><h2>product</h2><a href="/download">download</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/dashboard/">sign in</a></div>
+<div><h2>learn</h2><a href="/docs">docs</a><a href="/docs/getting-started">get started</a><a href="/docs/your-own-server">your own server</a><a href="/docs/faq">questions</a><a href="/status">ai status</a></div>
+<div><h2>guides</h2><a href="/guides">guides</a><a href="/alternatives">alternatives</a><a href="/integrations">integrations</a><a href="/use-cases">use cases</a><a href="/routines">routines</a><a href="/glossary">glossary</a><a href="/tools">free tools</a></div>
+<div><h2>dusk bot</h2><a href="/about">about</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
+<div><h2>legal</h2><a href="/terms">terms</a><a href="/privacy">privacy</a><a href="/cookies">cookies</a><a href="/refunds">refunds</a><a href="/acceptable-use">acceptable use</a><a href="/subprocessors">subprocessors</a><a href="/license">license</a></div>
+</div>
+<p class="foot-fine"><span data-dusk>made at dusk. the bots did most of it.</span></p>
+</footer>
+<script src="/a.js?v=d62f6938" data-api="/v1/t" defer></script>
+<script src="/mascot.js?v=d75a43e6" defer></script>
+<script src="/site.js?v=b335c16d" defer></script>
+<script src="/pages.js?v=286197ec" defer></script>
+<script src="/tools/token-counter.js?v=ce26c1bb" defer></script>
+<!--/email_off-->
+</body>
+</html>

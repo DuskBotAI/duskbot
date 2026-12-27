@@ -261,7 +261,7 @@ describe("a Vault secret the service refused", () => {
     const lines: Message[] = [];
     let ids = 0;
     const store = {
-      activePath: () => lines,
+      activePath: () => [...lines],
       messagesFor: () => lines,
       appendMessage: (_threadId: string, message: Omit<Message, "id" | "at">) => { const full = { id: `m${++ids}`, at: Date.now(), ...message } as Message; lines.push(full); return full; },
       patchMessage: (_threadId: string, id: string, patch: Partial<Message>) => { const line = lines.find((one) => one.id === id)!; Object.assign(line, patch); return line; },
@@ -270,7 +270,7 @@ describe("a Vault secret the service refused", () => {
     const bot = { id: "ledger", name: "Ledger" } as BotRecord;
     const cards = createSecretCards({
       store: store as never, cfg: {} as never, botLogins: { credentialConfig: (config) => ({ ...config, onePassword: { connected: false } }) },
-      phoneSecrets: { provide: async () => {}, open: () => {} } as never, phoneSecretSubmissions: {} as never,
+      phoneSecrets: { provide: async () => {}, open: () => {} } as never, phoneSecretSubmissions: new Set() as never,
       connectorThread: () => ({ bot, group: undefined }), answerCardNode: () => true, followCard: () => {}, dataDir,
       layerFolder: () => dataDir, turnVm: () => undefined, savedSecrets,
       logins: { has: () => false, keep: () => {} },
@@ -320,6 +320,24 @@ describe("a Vault secret the service refused", () => {
     expect(twice.status).toBe(200);
     expect(String(twice.body.text)).toContain("already marked");
     expect(lines).toHaveLength(1);
+  });
+
+  it("asks again once after a failure: when the key the person gave again still fails, the bot is told to stop asking", () => {
+    const { cards, lines, savedSecrets, ask, bot } = vaultCards();
+    expect(ask().body.fromVault).toBe(true);
+    const failed = ask({ failed: "403 Forbidden" });
+    expect(failed.status).toBe(201);
+    expect(cards.saveCustomSecret(bot.id, "t1", String(failed.body.messageId), "sk-fake-given-again", true).status).not.toBe(409);
+    expect(lines[0]!.secret!.savedAt).toBeTypeOf("number");
+    expect(savedSecrets.list()[0]!.needsCheck).toBeUndefined();
+
+    const again = ask({ failed: "403 Forbidden" });
+    expect(again.status).toBe(200);
+    expect(String(again.body.text)).toContain("Do not ask for it again");
+    expect(lines.filter((line) => line.kind === "secret")).toHaveLength(1);
+    // a fresh request, not a failure report, still gets the key with no card
+    expect(ask().status).toBe(200);
+    expect(lines.filter((line) => line.kind === "secret")).toHaveLength(1);
   });
 
   it("clears the mark when a new value is saved", () => {

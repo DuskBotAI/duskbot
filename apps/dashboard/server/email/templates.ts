@@ -198,7 +198,7 @@ export function paymentFailedEmail(cfg: EmailConfig, input: PaymentFailedInput):
   const amount = input.amountCents === null ? null : formatMoney(input.amountCents, input.currency);
   const what = input.cloudName ? `**${input.cloudName}**` : "your cloud", date = input.fixBy === null ? null : formatDate(input.fixBy);
   if (input.trial) return render(cfg, {
-    subject: date ? `your trial data will be deleted on ${date}` : "your trial ended", preheader: `${input.cloudName ?? "your cloud"} is paused. starting the plan brings it back.`, tag: "billing", ...SAY.payment,
+    subject: date ? `your trial data will be deleted on ${date}` : "your trial ended", preheader: `${input.cloudName ?? "your cloud"} is paused. starting the plan brings it back.`, tag: "billing", required: true, ...SAY.payment,
     blocks: [
       { t: "h1", text: "your trial ended" },
       { t: "p", text: `we couldn't charge ${amount ? `**${amount}** ` : ""}for **${input.description}** when the trial ended, so ${what} is paused.` },
@@ -209,7 +209,7 @@ export function paymentFailedEmail(cfg: EmailConfig, input: PaymentFailedInput):
     reason: ACCOUNT_REASON,
   });
   return render(cfg, {
-    subject: "your payment didn't go through", preheader: `${input.cloudName ?? "your cloud"} is paused until the card is fixed.`, tag: "billing", ...SAY.payment,
+    subject: "your payment didn't go through", preheader: `${input.cloudName ?? "your cloud"} is paused until the card is fixed.`, tag: "billing", required: true, ...SAY.payment,
     blocks: [
       { t: "h1", text: "your card needs a look" },
       { t: "p", text: `we couldn't charge ${amount ? `**${amount}** ` : ""}for **${input.description}**. usually it's an expired card, a new card number or the bank saying no.` },
@@ -228,7 +228,7 @@ export function paymentReminderEmail(cfg: EmailConfig, input: PaymentReminderInp
   const amount = input.amountCents === null ? null : formatMoney(input.amountCents, input.currency), date = formatDate(input.fixBy);
   const what = input.cloudName ? `**${input.cloudName}**` : "your cloud";
   return render(cfg, {
-    subject: input.final ? `3 days left: your cloud's data is deleted on ${date}` : "your cloud is still paused", preheader: `its data is kept until ${date}.`, tag: "billing", ...(input.final ? SAY.lastDay : SAY.payment),
+    subject: input.final ? `3 days left: your cloud's data is deleted on ${date}` : "your cloud is still paused", preheader: `its data is kept until ${date}.`, tag: "billing", required: true, ...(input.final ? SAY.lastDay : SAY.payment),
     blocks: [
       { t: "h1", text: input.final ? "3 days left to fix your card" : "your card still needs a look" },
       { t: "p", text: `we still couldn't charge ${amount ? `**${amount}** ` : ""}for **${input.description}**, so ${what} is paused.` },
@@ -262,7 +262,7 @@ export function cancelledEmail(cfg: EmailConfig, input: CancelledInput): Rendere
   const keepUntil = input.endsAt === null ? null : formatDate(input.endsAt + input.keepDays * DAY);
   const what = input.cloudName ? `**${input.cloudName}**` : "your plan";
   return render(cfg, {
-    subject: `your ${input.description} plan is cancelled`, preheader: ends ? `everything keeps working until ${ends}.` : "no more charges.", tag: "billing", ...SAY.napping,
+    subject: `your ${input.description} plan is cancelled`, preheader: ends ? `everything keeps working until ${ends}.` : "no more charges.", tag: "billing", required: true, ...SAY.napping,
     blocks: [
       { t: "h1", text: ends ? `you keep everything until ${ends}` : "your plan is cancelled" },
       { t: "p", text: ends ? `your plan is cancelled, but nothing changes today. ${what} keeps working until **${ends}**, the end of what you paid for, and there are no more charges after that.` : "no more charges. thanks for giving it a go." },
@@ -306,7 +306,7 @@ export function winbackEmail(cfg: EmailConfig, input: WinbackInput): Rendered {
 /** a cloud that was taken down and its data removed */
 export function cloudDeletedEmail(cfg: EmailConfig, { name, at }: { name: string; at: number }): Rendered {
   return render(cfg, {
-    subject: `${name} was deleted`, preheader: `${name} and its data are gone. your account and the app on your computer are untouched.`, tag: "dusk cloud", ...SAY.cloudGone,
+    subject: `${name} was deleted`, preheader: `${name} and its data are gone. your account and the app on your computer are untouched.`, tag: "dusk cloud", required: true, ...SAY.cloudGone,
     blocks: [
       { t: "h1", text: `${name} is deleted` },
       { t: "p", text: `we deleted **${name}** on ${formatDate(at)}. this can't be undone.` },
@@ -321,7 +321,7 @@ export function cloudDeletedEmail(cfg: EmailConfig, { name, at }: { name: string
 
 export function accountDeletedEmail(cfg: EmailConfig, { email }: { email: string }): Rendered {
   return render(cfg, {
-    subject: "your dusk bot account is deleted", preheader: `everything tied to ${email} is gone.`, tag: "account", ...SAY.bye,
+    subject: "your dusk bot account is deleted", preheader: `everything tied to ${email} is gone.`, tag: "account", required: true, ...SAY.bye,
     blocks: [
       { t: "h1", text: "your account is deleted" },
       { t: "p", text: `thanks for trying dusk bot. the account for **${email}** is gone, and here's what went with it:` },
@@ -370,7 +370,7 @@ export function cloudNoticeEmail(cfg: EmailConfig, { kind, name, at, link }: { k
 
 /** a cloud's machine stopped and was set up again, from its latest backup (`at`) or empty (null) */
 export function cloudBackEmail(cfg: EmailConfig, { name, at }: { name: string; at: number | null }): Rendered {
-  return render(cfg, { tag: "dusk cloud", reason: ACCOUNT_REASON, subject: `${name} is back`, preheader: "its computer stopped, so we set it up again. your app reconnects by itself.", ...SAY.back,
+  return render(cfg, { tag: "dusk cloud", reason: ACCOUNT_REASON, required: true, subject: `${name} is back`, preheader: "its computer stopped, so we set it up again. your app reconnects by itself.", ...SAY.back,
     blocks: [{ t: "h1", text: `${name} is back` },
       { t: "p", text: at === null ? `${name}'s computer stopped before its first backup, so we set it up again, empty. bots you moved there can be moved again from your computer.`
         : `${name}'s computer stopped, so we set it up again from its latest backup, taken **${formatDate(at)}**. anything after that backup may be missing.` },
@@ -380,7 +380,7 @@ export function cloudBackEmail(cfg: EmailConfig, { name, at }: { name: string; a
 /** a heads-up before a cloud's data goes: the retention warning, and the owner's own deletion (confirm, then scheduled) */
 export function cloudDeletionEmail(cfg: EmailConfig, { kind, name, at, link, daysLeft = 7 }: { kind: "warning" | "confirm" | "scheduled"; name: string; at: number | null; link?: string; daysLeft?: number }): Rendered {
   const date = at === null ? null : formatDate(at), cloud = `${cfg.app}/cloud`, days = `${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
-  const base = { tag: "dusk cloud", reason: ACCOUNT_REASON, ...SAY.headsUp };
+  const base = { tag: "dusk cloud", reason: ACCOUNT_REASON, required: true, ...SAY.headsUp };
   if (kind === "confirm") return render(cfg, { ...base, ...SAY.confirm, tag: "security", subject: `confirm deleting ${name}`, preheader: "nothing happens unless you confirm within an hour.",
     blocks: [{ t: "h1", text: `delete ${name}?` }, { t: "p", text: `someone signed in to your account asked to delete **${name}** and all of its data. nothing happens unless you confirm within an hour. you may be asked to sign in again.` },
       { t: "button", label: "confirm deletion", href: link ?? cloud },

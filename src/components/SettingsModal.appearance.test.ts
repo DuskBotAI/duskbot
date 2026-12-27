@@ -15,6 +15,8 @@ const fixture = vi.hoisted(() => ({
   setShowRunCard: vi.fn(),
   toolsLayout: "rows" as "rows" | "toolbar",
   setSidebarToolsLayout: vi.fn(),
+  appsHidden: false,
+  setSidebarAppsHidden: vi.fn(),
   feedbackHidden: false,
   setSidebarFeedbackHidden: vi.fn(),
   notificationSounds: true,
@@ -44,6 +46,8 @@ vi.mock("@/lib/sidebar-preferences", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/sidebar-preferences")>(),
   useSidebarToolsLayout: () => fixture.toolsLayout,
   setSidebarToolsLayout: fixture.setSidebarToolsLayout,
+  useSidebarAppsHidden: () => fixture.appsHidden,
+  setSidebarAppsHidden: fixture.setSidebarAppsHidden,
   useSidebarFeedbackHidden: () => fixture.feedbackHidden,
   setSidebarFeedbackHidden: fixture.setSidebarFeedbackHidden,
 }));
@@ -81,6 +85,7 @@ beforeEach(() => {
   fixture.section = "appearance";
   fixture.showRunCard = true;
   fixture.toolsLayout = "rows";
+  fixture.appsHidden = false;
   fixture.feedbackHidden = false;
   fixture.notificationSounds = true;
   fixture.sendKey = "enter";
@@ -169,6 +174,17 @@ describe("Settings → General → Appearance", () => {
     expect(fixture.setNotificationSounds).toHaveBeenCalledWith(!enabled);
     expect(fixture.api).not.toHaveBeenCalled();
     expect(fixture.dispatch).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("toggles the Connect apps shortcut independently in General when hidden is %s", (hidden) => {
+    fixture.section = "general";
+    fixture.appsHidden = hidden;
+    render();
+    const toggle = fixture.switches.find((props) => props["aria-label"] === "Show app connections button in sidebar")!;
+    expect(toggle.checked).toBe(!hidden);
+    toggle.onClick!({} as never);
+    expect(fixture.setSidebarAppsHidden).toHaveBeenCalledWith(!hidden);
+    expect(fixture.setSidebarFeedbackHidden).not.toHaveBeenCalled();
   });
 
   it.each([false, true])("shows or brings back the sidebar feedback button with its own icon at the bottom of General when hidden is %s", (hidden) => {

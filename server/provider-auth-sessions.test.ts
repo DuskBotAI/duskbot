@@ -295,6 +295,15 @@ describe("a sign-in in progress, as the move and a backup see it (active)", () =
     } finally { vi.useRealTimers(); }
   });
 
+  it("stops counting a sign-in that came back to the AI's own loopback once its status reads signed in", async () => {
+    const { sessions, instance } = fixture();
+    await sessions.start(instance, "owner");
+    expect(sessions.active).toBe(true);
+    sessions.sawSignedIn("codex");
+    expect(sessions.active).toBe(false);
+    await expect(sessions.status("codex", "owner", "random-flow")).resolves.toBeDefined();
+  });
+
   it("stops counting a start that never returns once it would have expired", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {

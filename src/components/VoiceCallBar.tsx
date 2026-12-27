@@ -199,6 +199,7 @@ export function statusText(snap: CallSnapshot, name: string, narrow = false): st
   if (kind === "microphone-blocked") return t(narrow ? "call.voice.micBlockedShort" : "call.voice.micBlocked");
   if (kind === "microphone-missing") return t("call.voice.micMissing");
   if (kind === "microphone-failed") return t("call.voice.micFailed");
+  if (kind === "service-failed" && snap.error?.service) return t("composer.voice.serviceFailed", { service: snap.error.service });
   return t("call.voice.failed", { name });
 }
 

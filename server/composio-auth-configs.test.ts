@@ -7,13 +7,14 @@ import type { AppConfig } from "./config.ts";
 import { DATA_DIR } from "./config.ts";
 import {
   authorizeService,
+  connectedServicesInventory,
   prepareConnectionAuthConfigs,
   prepareProjectSession,
   relayMcp,
   setManagedBrokerAccess,
 } from "./composio.ts";
 import { forgetProjectAuthConfigs, noAuthConfigReason } from "./composio-project.ts";
-import { needsComposioAuthConfig } from "../shared/connector-availability.ts";
+import { composioKeyRefused, needsComposioAuthConfig } from "../shared/connector-availability.ts";
 
 // Composio's own wording for a toolkit it has no managed sign-in for (Xero, Buffer) when the Session names no auth config.
 const NO_MANAGED_AUTH = (toolkit: string) =>
@@ -445,5 +446,21 @@ describe("dusk bot's managed connected apps", () => {
     expect(reply.result.content[1]!.text).toContain("dusk bot's built-in connected apps cannot use. Tell the person: add their own Composio project key in Settings → API keys");
     expect(reply.result.content[1]!.text).toContain("dusk bot then picks that auth config up on its own");
     expect(calls.slice(before).some((call) => call.path.startsWith("/api/"))).toBe(false);
+  });
+});
+
+describe("a project key Composio no longer accepts", () => {
+  it("is a named refusal on connect, on status and for a bot's call, not a server failure", async () => {
+    const cfg = { composio: { apiKey: "ak_revoked", userId: "duskbot_x", sessionId: "trs_gone" } } as AppConfig;
+    for (const call of [
+      () => authorizeService(cfg, "gmail"),
+      () => connectedServicesInventory(cfg),
+      () => relayMcp(cfg, { jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      () => prepareProjectSession("ak_revoked"),
+    ]) {
+      const error = await call().then(() => null, (cause: Error & { status?: number }) => cause);
+      expect(error?.status).toBe(409);
+      expect(composioKeyRefused(error!.message)).toBe(true);
+    }
   });
 });

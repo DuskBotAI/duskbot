@@ -29,6 +29,7 @@ import { BotDefaultsRows } from "./SettingsBots";
 import { ActivitySection } from "./ActivitySection";
 import { AdvancedSwitches } from "./AdvancedSettings";
 import { ArchivedBotsPanel } from "./ArchivedBotsPanel";
+import { archivedSidebarBots } from "./SidebarArchived";
 import { AttachmentStorageSettings } from "./AttachmentStorageSettings";
 import { AccessOverview } from "./bot-access/AccessOverview";
 import { BuiltInBrowserRow, ServerSitesRow } from "./BrowserSettingsRows";
@@ -76,7 +77,7 @@ import { ModelDirectory } from "./models/ModelDirectory";
 import { AiCards } from "./onboarding/AiCards";
 import { reportsUsage, useEngineLimits } from "@/lib/limit-resets";
 import {
-  BotOrderRow, ExperimentalFeaturesRow, FollowUpRow, LanguageRow, PeerRepliesRow, QuickUpdatesRow, SendKeyRow, SidebarFeedbackRow, SuggestionsRow, TalkingStyleRow,
+  BotOrderRow, ExperimentalFeaturesRow, FollowUpRow, LanguageRow, PeerRepliesRow, QuickUpdatesRow, SendKeyRow, SidebarAppsRow, SidebarFeedbackRow, SuggestionsRow, TalkingStyleRow,
 } from "./AppSettingsRows";
 
 export type Has = (id: AppSettingsSection) => boolean;
@@ -248,7 +249,7 @@ export function GeneralPane({ has, remoteActive }: { has: Has; remoteActive: boo
       )}
       {!lead && bring}
       <SettingsGroup label={t("settings.rows.more")} block="more">
-        <SettingsRows><SidebarFeedbackRow /></SettingsRows>
+        <SettingsRows><SidebarAppsRow /><SidebarFeedbackRow /></SettingsRows>
       </SettingsGroup>
     </>
   );
@@ -450,7 +451,7 @@ const ADVANCED_HINTS: Record<AdvancedPage, LocaleKey> = {
 export function AdvancedIndex({ pages, remoteActive, onOpen }: { pages: readonly AdvancedPage[]; remoteActive: boolean; onOpen: (page: AdvancedPage) => void }) {
   const { state } = useStore();
   const [archivedOpen, setArchivedOpen] = useState(false);
-  const archived = remoteActive ? [] : state.bots.filter((bot) => bot.hidden && !bot.movedTo);
+  const archived = remoteActive ? [] : archivedSidebarBots(state.bots);
   return (
     <>
       {!remoteActive && <AdvancedSwitches />}

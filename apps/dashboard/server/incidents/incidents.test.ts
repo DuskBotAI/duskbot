@@ -20,10 +20,10 @@ const MINUTE = 60_000, HOUR = 60 * MINUTE;
 const OWNER = "siddz.dev@gmail.com";
 const stackAt = (line: number, file = "/srv/omb/apps/dashboard/server/billing/routes.ts") => `TypeError: x is undefined\n    at charge (${file}:${line}:9)\n    at node:internal/process/task_queues:95:5`;
 
-function setup(options: { mailers?: Mailer[]; time?: { now: number } } = {}) {
+function setup(options: { mailers?: Mailer[]; time?: { now: number }; to?: string[] } = {}) {
   const time = options.time ?? { now: Date.parse("2026-11-12T12:00:00Z") };
   const mailer = memoryMailer(), store = memoryIncidentStore(), lines: string[] = [];
-  const incidents = createIncidents({ env: "production", store, to: () => [OWNER], mailers: options.mailers ?? [mailer], email: emailConfig({}, { publicUrl: "https://dusk.bot" }),
+  const incidents = createIncidents({ env: "production", store, to: () => options.to ?? [OWNER], mailers: options.mailers ?? [mailer], email: emailConfig({}, { publicUrl: "https://dusk.bot" }),
     panelUrl: "https://dusk.bot/admin/health", mail: true, now: () => time.now, timers: false, log: line => lines.push(line) });
   return { time, mailer, store, incidents, lines };
 }
@@ -196,6 +196,26 @@ describe("alert throttling", () => {
     up = true;
     two.time.now += MINUTE; await two.incidents.tick();
     expect(fallback.outbox).toHaveLength(2);
+  });
+
+  it("sends each address one email per incident when only some of its addresses went through", async () => {
+    const OTHER = "ops@example.test";
+    const got: string[] = [];
+    const halfway: Mailer = { async send(message) { if (message.to === OTHER) throw new Error("capped"); got.push(message.to); } };
+    const whole: Mailer = { async send(message) { got.push(message.to); } };
+    const one = setup({ mailers: [halfway, whole], to: [OWNER, OTHER] });
+    one.incidents.report({ source: "server", name: "Boom", message: "x", key: "a" });
+    await one.incidents.flushNew();
+    expect(got.sort()).toEqual([OTHER, OWNER]);
+
+    got.length = 0;
+    const two = setup({ mailers: [halfway], to: [OWNER, OTHER] });
+    two.incidents.report({ source: "server", name: "Boom", message: "x", key: "b" });
+    await two.incidents.flushNew();
+    expect(got).toEqual([OWNER]);
+    halfway.send = async message => { got.push(message.to); };
+    two.time.now += MINUTE; await two.incidents.tick();
+    expect(got).toEqual([OWNER, OTHER]);
   });
 
   it("turns console errors and ALERT or failure warnings into incidents, and nothing else", () => {

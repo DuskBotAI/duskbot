@@ -278,6 +278,14 @@ and a turn outside a routine run are refused.
 pnpm exec vitest run server/routine-again.test.ts server/routines.test.ts -t "again"
 ```
 
+A bot may have at most 5 one-time routines due in the next 7 days; one due
+further out never counts. `features.routinePendingOnce` in config.json (1 to 50,
+`PATCH /api/config`) sets that number for every bot.
+
+```sh
+pnpm exec vitest run server/routine-bot-guard.test.ts -t "one-time"
+```
+
 The `routine_done` usage signal counts each run once, when it finishes; a run
 that finished before the server started is not counted again when it is saved
 later (`server/routine-done-signal.test.ts`).

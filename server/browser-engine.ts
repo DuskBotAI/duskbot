@@ -196,9 +196,10 @@ export async function inRunningBrowser(binaryPath: string, env: NodeJS.ProcessEn
   throw new Error("The browser did not answer. Try again when the bot has finished.");
 }
 
-/** Where agent-browser 0.36/0.37 keeps a running daemon's `<session>.pid` and `<session>.stream` (deleted on exit):
- * AGENT_BROWSER_SOCKET_DIR, else `$XDG_RUNTIME_DIR/agent-browser` or `~/.agent-browser`, plus `namespaces/<name>/run`. */
-export function browserDaemonFile(env: NodeJS.ProcessEnv, suffix: ".pid" | ".stream"): string {
+/** Where agent-browser 0.36/0.37 keeps a running daemon's `<session>.pid` and `<session>.stream` (deleted on exit) and
+ * `<session>.target`, the tab it drives (kept): AGENT_BROWSER_SOCKET_DIR, else `$XDG_RUNTIME_DIR/agent-browser` or
+ * `~/.agent-browser`, plus `namespaces/<name>/run`. */
+export function browserDaemonFile(env: NodeJS.ProcessEnv, suffix: ".pid" | ".stream" | ".target"): string {
   const session = env.AGENT_BROWSER_SESSION ?? "";
   if (env.AGENT_BROWSER_SOCKET_DIR) return join(env.AGENT_BROWSER_SOCKET_DIR, `${session}${suffix}`);
   const home = (process.platform === "win32" ? env.USERPROFILE : env.HOME) || homedir();

@@ -86,6 +86,7 @@ const day = 86_400_000, hour = 3_600_000;
 const HOP_GRANT_MS = 120_000;
 const random = () => randomBytes(32).toString("base64url");
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const SESSION_SWEEP_MS = 5_000;
 const opaque = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
 const controls = (value: string) => [...value].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
 const label = (value: unknown, max: number): value is string => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max && !controls(value);
@@ -185,6 +186,7 @@ export function createAuth(options: AuthOptions) {
     if (error instanceof MailDeliveryError && (error.status === 400 || error.status === 422)) return fail(400, "email_undeliverable");
     return fail(503, "mail_unavailable");
   }
+  let sessionsSweptAt = -Infinity;
   function sweep() {
     const time = now();
     for (const [key, item] of oauthStates) if (item.expiresAt + 600_000 <= time) oauthStates.delete(key);
@@ -201,10 +203,11 @@ export function createAuth(options: AuthOptions) {
     for (const [key, until] of expiredDevices) if (until <= time) expiredDevices.delete(key);
     for (const [key, item] of limits) if (item.until <= time) limits.delete(key);
     for (const [key, timeSent] of sentAt) if (timeSent + EMAIL_RESEND_SECONDS * 1000 <= time) sentAt.delete(key);
-    dropSessions(item => item.expiresAt <= time);
+    if (time < sessionsSweptAt || time - sessionsSweptAt >= SESSION_SWEEP_MS) { sessionsSweptAt = time; dropSessions(item => item.expiresAt <= time); }
   }
   /** removes sessions, and with them every handoff web session whose app session is gone (security: no orphan outlives it) */
   function dropSessions(drop: (session: Session) => boolean) {
+    if (!state.sessions.some(drop)) return;
     const gone = new Set(state.sessions.filter(drop).map(item => item.id));
     const sessions = state.sessions.filter(item => !gone.has(item.id));
     const live = new Set(sessions.map(item => item.id));
@@ -219,12 +222,31 @@ export function createAuth(options: AuthOptions) {
     limits.set(key, item);
     if (++item.count > max) { if (item.count === max + 1) onFull?.(); fail(429, "rate_limited"); }
   }
+  // sessions change only by push or by a new array, so an index rebuilt on either is never stale
+  let byToken = new Map<string, Session>(), byId = new Map<string, Session>(), indexed: Session[] | null = null, indexedLength = -1;
+  function indexSessions() {
+    if (indexed === state.sessions && indexedLength === state.sessions.length) return;
+    byToken = new Map(state.sessions.map(item => [item.tokenHash, item]));
+    byId = new Map(state.sessions.map(item => [item.id, item]));
+    indexed = state.sessions; indexedLength = state.sessions.length;
+  }
+  /** security: an expired session, or a handoff session whose app session expired, never authenticates, even before the
+   *  sweep removes it */
+  function alive(session: Session, time: number) {
+    if (session.expiresAt <= time) return false;
+    if (!session.parentId) return true;
+    indexSessions();
+    const parent = byId.get(session.parentId);
+    return !!parent && parent.expiresAt > time;
+  }
+  function sessionByToken(tokenHash: string) { indexSessions(); return byToken.get(tokenHash); }
   function lookup(token: string, web: boolean) {
     sweep();
-    const tokenHash = hash(token);
-    const session = state.sessions.find(item => item.tokenHash === tokenHash && (item.kind === "web") === web);
-    const owner = session && account(session.accountId);
-    return session && owner ? { account: owner, session } : null;
+    const session = sessionByToken(hash(token)), time = now();
+    if (!session || (session.kind === "web") !== web) return null;
+    if (!alive(session, time)) { dropSessions(item => item === session || item.expiresAt <= time); return null; }
+    const owner = account(session.accountId);
+    return owner ? { account: owner, session } : null;
   }
   function webSession(req: IncomingMessage) {
     const token = req.headers.cookie?.split(";").map(item => item.trim()).find(item => item.startsWith(`${SESSION_COOKIE}=`))?.slice(SESSION_COOKIE.length + 1);
@@ -260,7 +282,7 @@ export function createAuth(options: AuthOptions) {
   }
   function accountAnswer(owner: Account, current: string | undefined): AccountAnswer {
     return { notifications: notificationsOf(owner), onboarded: owner.onboardedAt !== undefined, account: view(owner), identities: state.identities.filter(item => item.accountId === owner.id).map(({ provider, email, label, addedAt }) => ({ provider, email, label, addedAt })),
-      sessions: state.sessions.filter(item => item.accountId === owner.id).sort((a, b) => b.createdAt - a.createdAt).map(({ id, kind, name, platform, appVersion, createdAt, lastSeenAt, expiresAt }) =>
+      sessions: state.sessions.filter(item => item.accountId === owner.id && alive(item, now())).sort((a, b) => b.createdAt - a.createdAt).map(({ id, kind, name, platform, appVersion, createdAt, lastSeenAt, expiresAt }) =>
         ({ id, kind, name, platform, appVersion, createdAt, lastSeenAt, expiresAt, current: id === current })) };
   }
   function cookies(res: ServerResponse, token = "", csrf = "") {
@@ -484,7 +506,7 @@ export function createAuth(options: AuthOptions) {
       let owner: Account | null | undefined, created = false;
       if (item.linkAccount) {
         owner = account(item.linkAccount);
-        if (!owner || !state.sessions.some(session => session.id === item!.linkSession && session.accountId === owner!.id && session.expiresAt > now())) throw new Error();
+        if (!owner || !state.sessions.some(session => session.id === item!.linkSession && session.accountId === owner!.id && alive(session, now()))) throw new Error();
         if (existing && existing.accountId !== owner.id) return oauthError(res, "identity_taken", item.next, item.appFlow);
       } else if (existing) { owner = account(existing.accountId); if (!owner) throw new Error(); }
       else if (profile.email) owner = state.accounts.find(owner => owner.email === profile.email);
@@ -545,7 +567,7 @@ export function createAuth(options: AuthOptions) {
     return appGrant(owner, device);
   }
   const liveAppSession = (grant: { accountId: string; sessionId: string }) =>
-    state.sessions.find(item => item.id === grant.sessionId && item.accountId === grant.accountId && item.kind !== "web" && item.expiresAt > now()) ?? null;
+    state.sessions.find(item => item.id === grant.sessionId && item.accountId === grant.accountId && item.kind !== "web" && alive(item, now())) ?? null;
   function issueHandoff(found: { account: Account; session: Session }, data: Record<string, unknown>): WebHandoffAnswer {
     const page = typeof data.next === "string" && Object.hasOwn(HANDOFF_PAGES, data.next) ? data.next as keyof typeof HANDOFF_PAGES : null;
     const plans = page === "plans", workspace = page === "workspace", artifacts = page === "artifacts";
@@ -873,7 +895,7 @@ export function createAuth(options: AuthOptions) {
         else {
           let extra: Record<string, unknown> = { entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 0 } };
           for (const extension of extensions) extra = { ...extra, ...await extension(found.account.id) };
-          if (!state.sessions.includes(found.session)) return fail(401, "invalid_token");
+          if (sessionByToken(found.session.tokenHash) !== found.session) return fail(401, "invalid_token");
           const websiteSetup: WebsiteSetup | undefined = found.account.onboardedAt === undefined ? "open" : found.account.onboardedHome;
           json({ ...extra, ...identity(found.account, found.session), handoffUrl: `${pages}/handoff`, ...(websiteSetup ? { websiteSetup } : {}) });
         }
@@ -946,13 +968,14 @@ export function createAuth(options: AuthOptions) {
     /** an app's bearer session was used (its periodic session refresh is the heartbeat) */
     onAppSeen(fn: (session: Session) => void) { appSeenHooks.push(fn); },
     /** the operator's read of every account, identity and session; callers never change them */
+    sessionLive(sessionId: string, accountId: string) { indexSessions(); const session = byId.get(sessionId); return !!session && session.accountId === accountId && alive(session, now()); },
     directory: (): { readonly accounts: readonly Account[]; readonly identities: readonly Identity[]; readonly sessions: readonly Session[] } => state,
     consumeEnrollGrant(token: string) {
       sweep();
       const key = hash(token), grant = grants.get(key);
       grants.delete(key);
       // a grant dies with the app session that asked for it (signed out, revoked, everywhere)
-      return grant && account(grant.accountId) && state.sessions.some(item => item.id === grant.sessionId && item.accountId === grant.accountId && item.expiresAt > now()) ? grant.accountId : null;
+      return grant && account(grant.accountId) && state.sessions.some(item => item.id === grant.sessionId && item.accountId === grant.accountId && alive(item, now())) ? grant.accountId : null;
     },
     close() { clearInterval(timer); store.close(); },
   };

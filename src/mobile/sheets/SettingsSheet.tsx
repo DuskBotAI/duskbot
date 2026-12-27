@@ -303,7 +303,7 @@ function SettingsList({ onClose, push, placesState }: { onClose: () => void; pus
     try {
       const outcome = await openPlace(place);
       if (outcome === "paired") onClose();
-      else if (outcome !== "switched") { haptic("error"); setError(outcome === "asleep" || outcome === "unavailable" ? t("mobile.settings.placeAsleepError", { name: place.name }) : t("mobile.settings.workspaceError")); }
+      else if (outcome !== "switched") { haptic("error"); setError(outcome === "unreachable" ? t("mobile.clouds.err.unreachable", { name: place.name }) : outcome === "asleep" || outcome === "unavailable" ? t("mobile.settings.placeAsleepError", { name: place.name }) : t("mobile.settings.workspaceError")); }
     } catch {
       haptic("error");
       setError(t("mobile.settings.workspaceError"));

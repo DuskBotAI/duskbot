@@ -21,7 +21,8 @@ export const json = (body, status = 200, headers = {}) => new Response(JSON.stri
 export function world({ clean = null, journal = done(), marker = null, state = connected(), power = null, cloud = {}, team = {}, client = {}, splash = true, url = "", remembered = null, ownMove = null, deps = {} } = {}) {
   const w = {
     journal, marker, state, power, ownMove, clock: 1_000_000, typed: 0, now: () => w.clock,
-    cloud: { down: false, signedIn: true, version: "0.1.130", health: 200, wakes: true, ...cloud },
+    /** `pairRefusals`: how many pairings in a row the Admin answers 503 while My Cloud itself answers. */
+    cloud: { down: false, signedIn: true, version: "0.1.130", health: 200, wakes: true, pairRefusals: 0, ...cloud },
     /** The team's Cloud, answering at TEAM; `gone`: the Admin's team pairing says this person is no longer in it. */
     team: { down: false, signedIn: true, version: "0.1.130", health: 200, gone: false, ...team },
     /** Another Cloud of the person's own, answering at CLIENT; `gone`: the Admin's pairing says it is no longer theirs. */
@@ -59,6 +60,8 @@ export function world({ clean = null, journal = done(), marker = null, state = c
       }
       w.pairs++;
       if (w.state?.status !== "connected" || w.cloud.down) throw new Error("My Cloud is not ready to connect yet.");
+      // the Admin's own call to the Cloud timed out or was refused: its 503, as cloud-account.mjs throws it
+      if (w.cloud.pairRefusals > 0) { w.cloud.pairRefusals--; throw Object.assign(new Error("Cloud request failed."), { status: 503, code: "cloud_unreachable" }); }
       return { origin: CLOUD, code: "AAAA-BBBB-CCCC", expiresAt: w.clock + 60_000 };
     },
     async pairTeam(id) {

@@ -578,7 +578,7 @@
     "rebuild_index": {
      "command": "openclaw memory index",
      "os": "any",
-     "value": "reset clears the index and its cached embeddings, then reindex",
+     "value": "reset clears the index and keeps your memory files, then reindex",
      "source": "https://docs.openclaw.ai/concepts/memory.md",
      "label": "openclaw: memory",
      "checked": "2026-12-28"

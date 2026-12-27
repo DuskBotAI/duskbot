@@ -159,7 +159,7 @@ What an independent reviewer had to correct on the first 17 pages, so do not rep
 - **Whether a container or sandbox still has open internet.** Isolated files are not an isolated network. Say it, and how to close it.
 - **Whether setup or the tool sends diagnostics or usage data**, to whom, and the switch that stops it.
 - **What a flag or a clean-up can lose** that git does not hold: ignored files such as `.env`, uncommitted edits, a worktree's own files.
-- Never write "grok bot's own" (a repo test refuses it) or "nothing to report".
+- Never call anything grok bot's with "own" after it (a repo test refuses the phrase), and never write "nothing to report".
 
 `node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.
 

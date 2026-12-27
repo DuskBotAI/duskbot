@@ -822,6 +822,36 @@
   "hash": "d4ba8a960d6c8102"
  },
  {
+  "id": "guides--claude-code-goal",
+  "seo": "/guides/claude-code-goal",
+  "alt": "claude code /goal: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "a477377454984bdb"
+ },
+ {
+  "id": "guides--claude-code-harness",
+  "seo": "/guides/claude-code-harness",
+  "alt": "what is the claude code harness?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "fdf77bccc26f6dd3"
+ },
+ {
+  "id": "guides--claude-code-mcp-servers",
+  "seo": "/guides/claude-code-mcp-servers",
+  "alt": "claude code mcp servers: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "dc5bc007682a9d49"
+ },
+ {
+  "id": "guides--claude-code-memory",
+  "seo": "/guides/claude-code-memory",
+  "alt": "how does claude code memory work?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "d40fba692de1c4cf"
+ },
+ {
+  "id": "guides--claude-code-ollama",
+  "seo": "/guides/claude-code-ollama",
+  "alt": "claude code with ollama: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "52deff7fc62bf163"
+ },
+ {
   "id": "guides--claude-code-plugins",
   "seo": "/guides/claude-code-plugins",
   "alt": "claude code plugins: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
@@ -840,6 +870,12 @@
   "hash": "a6249ebeccc1fa1f"
  },
  {
+  "id": "guides--claude-code-sandbox",
+  "seo": "/guides/claude-code-sandbox",
+  "alt": "claude code sandbox: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "d2ea7b0348b79b67"
+ },
+ {
   "id": "guides--claude-code-subagents",
   "seo": "/guides/claude-code-subagents",
   "alt": "claude code subagents: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
@@ -856,6 +892,12 @@
   "seo": "/guides/claude-code-themes",
   "alt": "claude code themes: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
   "hash": "fc84c9e333451906"
+ },
+ {
+  "id": "guides--claude-code-tmux",
+  "seo": "/guides/claude-code-tmux",
+  "alt": "claude code in tmux: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "c642ee7a3f19d6f1"
  },
  {
   "id": "guides--claude-code-ultracode",
@@ -1032,6 +1074,18 @@
   "hash": "5df0de27f1c5feda"
  },
  {
+  "id": "guides--openclaw-plugins",
+  "seo": "/guides/openclaw-plugins",
+  "alt": "openclaw plugins: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "d8f389d61895d302"
+ },
+ {
+  "id": "guides--openclaw-qmd",
+  "seo": "/guides/openclaw-qmd",
+  "alt": "openclaw qmd: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "43fde4f3439b9c1b"
+ },
+ {
   "id": "guides--openclaw-slack",
   "seo": "/guides/openclaw-slack",
   "alt": "openclaw on slack: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
@@ -1042,6 +1096,18 @@
   "seo": "/guides/openclaw-telegram",
   "alt": "openclaw on telegram: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
   "hash": "d8406f5d3f16bce1"
+ },
+ {
+  "id": "guides--openclaw-web-search",
+  "seo": "/guides/openclaw-web-search",
+  "alt": "openclaw web search: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "f995c43eabf4b68b"
+ },
+ {
+  "id": "guides--reduce-claude-code-token-usage",
+  "seo": "/guides/reduce-claude-code-token-usage",
+  "alt": "claude code token cost: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "13051499fe226e67"
  },
  {
   "id": "guides--restart-claude-code",
@@ -2400,6 +2466,18 @@
   "hash": "563044ce3af24fee"
  },
  {
+  "id": "vs--cursor-vs-claude-code-vs-codex",
+  "seo": "/vs/cursor-vs-claude-code-vs-codex",
+  "alt": "cursor vs claude code vs codex: a purple pixel bot beside tiles saying Cursor, Claude Code and Codex, on a hill under a blue pixel sky",
+  "hash": "035601e554c5f8ea"
+ },
+ {
+  "id": "vs--deepseek-vs-chatgpt",
+  "seo": "/vs/deepseek-vs-chatgpt",
+  "alt": "deepseek vs chatgpt: a yellow pixel bot beside tiles saying DeepSeek and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "d2b2541732468b97"
+ },
+ {
   "id": "vs--deepseek-vs-claude",
   "seo": "/vs/deepseek-vs-claude",
   "alt": "deepseek vs claude: a pink pixel bot beside tiles saying DeepSeek and Claude, on a hill under a blue pixel sky",
@@ -2416,6 +2494,12 @@
   "seo": "/vs/google-ai-vs-chatgpt",
   "alt": "google ai vs chatgpt: an orange pixel bot beside tiles saying Google AI and ChatGPT, on a hill under a blue pixel sky",
   "hash": "bc0283bfdda11640"
+ },
+ {
+  "id": "vs--gpt-5-6-sol-vs-fable-5",
+  "seo": "/vs/gpt-5-6-sol-vs-fable-5",
+  "alt": "gpt-5.6 sol vs claude fable 5: a mint pixel bot beside tiles saying Sol and Fable, on a hill under a blue pixel sky",
+  "hash": "3782464a0298e354"
  },
  {
   "id": "vs--grok-bot",
@@ -2568,6 +2652,12 @@
   "hash": "763bfc216a5b3447"
  },
  {
+  "id": "vs--openclaw-vs-perplexity-computer",
+  "seo": "/vs/openclaw-vs-perplexity-computer",
+  "alt": "openclaw vs perplexity computer: a pink pixel bot beside tiles saying OpenClaw and Perplexity, on a hill under a blue pixel sky",
+  "hash": "6acc12fc47d4767e"
+ },
+ {
   "id": "vs--opencode-vs-cursor",
   "seo": "/vs/opencode-vs-cursor",
   "alt": "opencode vs cursor (now grok build): a blue pixel bot beside tiles saying OpenCode and Cursor, on a hill under a blue pixel sky",
@@ -2602,6 +2692,12 @@
   "seo": "/vs/perplexity-vs-claude",
   "alt": "perplexity vs claude: an indigo pixel bot beside tiles saying Perplexity and Claude, on a hill under a blue pixel sky",
   "hash": "c44c6d309cb13170"
+ },
+ {
+  "id": "vs--pi-vs-claude-code",
+  "seo": "/vs/pi-vs-claude-code",
+  "alt": "pi vs claude code: a purple pixel bot beside tiles saying Pi and Claude Code, on a hill under a blue pixel sky",
+  "hash": "65e239ce4675f35b"
  },
  {
   "id": "vs--poke",

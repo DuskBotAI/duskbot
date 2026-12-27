@@ -2113,10 +2113,11 @@
      "os": "any"
     },
     "limit": {
-     "value": "the condition can be up to 4,000 characters",
-     "source": "https://code.claude.com/docs/en/goal",
-     "label": "claude code help: goal",
-     "checked": "2026-12-28"
+     "value": "the condition can be up to 8,000 characters from v2.1.354, or 4,000 on older versions",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+     "label": "anthropic: claude code changelog",
+     "checked": "2026-12-28",
+     "note": "the goal help page still said 4,000 on 28 december 2026"
     },
     "permissions": {
      "value": "does not change your permission mode",

@@ -1,0 +1,304 @@
+{
+  "path": "/vs/openclaw-vs-perplexity-computer",
+  "type": "comparison",
+  "title": "OpenClaw vs Perplexity Computer and when to skip both",
+  "nav": "openclaw vs perplexity computer",
+  "h1": "openclaw vs perplexity computer",
+  "description": "Perplexity is merging Search and Computer for some accounts. See what still sets OpenClaw apart, what runs overnight and when to skip both.",
+  "keyword": "openclaw vs perplexity computer",
+  "keywords": [
+    "perplexity computer vs openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "perplexity computer",
+    "perplexity",
+    "comparison"
+  ],
+  "related": [
+    "/agents-when-laptop-closed",
+    "/ai-plans/openclaw",
+    "/ai-plans/perplexity",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / Perplexity",
+    "props": [
+      "s-server",
+      "p-binoculars"
+    ],
+    "bubble": "who stays up?"
+  },
+  "og_line": "who runs the job while you sleep.",
+  "answer": "choose openclaw for a personal assistant you host and message in whatsapp or telegram.[^2] choose perplexity computer for a research agent that can compare companies and write a report while your laptop sleeps.[^3][^4] for a question you can settle by reading the sources, skip both agents. use perplexity search, now called instant where search and computer have merged.[^1]",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you want to change model providers and keep the same chat history on your server.[^2][^12]",
+      "you want the assistant in each chat channel to have its own files and instructions.[^2][^agents.openclaw.instructions_file]"
+    ],
+    "dusk_title": "perplexity computer",
+    "dusk": [
+      "you want to turn web research into a spreadsheet without setting up any software.[^1][^3]",
+      "you want a weekly report in your inbox without looking after a server.[^4]"
+    ]
+  },
+  "compare": {
+    "h": "what still sets openclaw and perplexity computer apart?",
+    "cols": [
+      "OpenClaw",
+      "Perplexity Computer"
+    ],
+    "rows": [
+      {
+        "label": "pick it for",
+        "cells": [
+          "an open source assistant in your chat apps",
+          "a report or spreadsheet comparing many companies"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "fact": "agents.runs_where",
+        "of": [
+          "openclaw",
+          "perplexity-computer"
+        ],
+        "label": "where work runs"
+      },
+      {
+        "label": "where you start",
+        "cells": [
+          "you set up the gateway, the program that connects your chats to your model",
+          "in a browser. perplexity is merging search and computer for free and pro users outside the us"
+        ],
+        "src": [
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "label": "while your laptop sleeps",
+        "cells": [
+          "schedules need the gateway running on another machine",
+          "cloud jobs can keep going. low credits can mean a missed report"
+        ],
+        "src": [
+          5,
+          4
+        ]
+      },
+      {
+        "label": "what you pay for",
+        "cells": [
+          "no software fee. budget for your model and any server you rent",
+          "paid pro includes weekly usage, then draws on credits. max includes monthly credits"
+        ],
+        "src": [
+          2,
+          6,
+          7
+        ]
+      },
+      {
+        "label": "can you start without paying?",
+        "cells": [
+          "yes, with a machine and a local model you already have",
+          "weekly instant usage on the merged free plan. some other free accounts get one-time computer turns"
+        ],
+        "src": [
+          2,
+          6,
+          1,
+          3
+        ]
+      },
+      {
+        "fact": "agents.sandbox",
+        "of": [
+          "openclaw",
+          "perplexity-computer"
+        ],
+        "label": "can it run in a sandbox?"
+      },
+      {
+        "label": "local files at risk",
+        "cells": [
+          "by default, a trusted owner's commands can change files without asking",
+          "cloud sessions can't read your mac's files directly. **this mac** can edit outside the chosen folder by default"
+        ],
+        "src": [
+          8,
+          16,
+          9,
+          10
+        ]
+      },
+      {
+        "label": "skip it if",
+        "cells": [
+          "you can't risk a scheduled action happening twice after a crash",
+          "you need the agent to undo earlier edits if free turns run out"
+        ],
+        "src": [
+          5,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "did perplexity get rid of computer?",
+      "md": "no. perplexity is merging search and computer on the web for free and pro accounts outside the us.[^1] you can tell which version you have from the box where you type.\n\n- if you see **instant** in the effort menu, you can go from a quick answer to a document in the same chat. pro lets you switch to a higher effort level without uploading your files again.[^1]\n- if you see **search** and **computer** side by side, choose computer for a task. once the task starts, going back to search takes a new session.[^3]\n\nthe choice that remains is who runs the job. you can keep openclaw in charge and use perplexity for search alone. openclaw's search plugin can send the query to perplexity's search api and return links and snippets.[^17] perplexity bills that search separately from computer credits.[^18]"
+    },
+    {
+      "h": "who should skip both?",
+      "md": "skip both for unattended work if a missed edit or a duplicate would be hard to fix.\n\nif openclaw crashes before delivering a scheduled agent's result, the gateway retries once on restart.[^agents.openclaw.scheduled_runs] that can repeat an action that already succeeded.\n\nperplexity computer stops when free turns run out, even halfway through a task. edits in connected apps stay in place.[^agents.perplexity-computer.known_limit]\n\nsay you're changing prices across an online shop. ask for a spreadsheet showing the old and proposed prices side by side. keep the shop disconnected and publish the changes yourself after review."
+    },
+    {
+      "h": "will the report arrive if my laptop is closed?",
+      "md": "perplexity computer can run a cloud automation with your laptop asleep. openclaw can do the same if you [keep the gateway running elsewhere](/agents-when-laptop-closed).[^4][^5]\n\nif you shut down the machine running openclaw, a late report can still arrive. by default, the gateway reschedules overdue agent jobs when it restarts.[^5]\n\nperplexity computer can miss a run if you run out of credits. after repeated skips, perplexity pauses the schedule. buying credits won't restart it. choose **enable** in the task's **actions** menu, then **run now** for the report you missed.[^4]"
+    },
+    {
+      "h": "which one costs less for research?",
+      "md": "a report within the weekly allowance on [paid perplexity pro](/ai-plans/perplexity) costs nothing extra.[^7] without credits, that allowance runs only on the light effort setting.[^7] perplexity says each scheduled run uses credits, so budget for a weekly report.[^4] with [openclaw](/ai-plans/openclaw), the model provider and the search service can each bill you for that report.[^6]\n\nonce you use up your allowance, perplexity estimates 350 to 950 credits for a multi-step research report.[^7]\n\nin the merged version, paid pro has separate weekly allowances for instant and higher effort. a higher effort task can spend credits even if you have plenty of instant usage left.[^1]\n\npromotional pro accounts in the rollout use credits for higher effort from the start.[^1] perplexity max for individuals includes 10,000 credits a month.[^7] buying more is optional. auto-refill is off by default.[^7]"
+    },
+    {
+      "h": "is perplexity computer safer with my files?",
+      "md": "yes, if you leave the work in perplexity's cloud and keep your files disconnected. a cloud session can't read your mac's files directly.[^10]\n\nin a **this mac** session, perplexity computer can change files outside the selected folder without asking. that's the default. a deletion can bypass the trash.[^9][^10]\n\nperplexity's mac app offers a write limit in version 26.50.0 and later.[^10] turn it on to confine edits to folders you allow and temporary folders. computer can still read elsewhere. **local** mode has separate controls.[^10]\n\non windows, **this pc** limits commands to changing files in selected and temporary folders by default. commands need approval to go further.[^9]\n\n[openclaw's default settings](/guides/is-openclaw-safe) let the trusted owner's commands run without a prompt. a command can delete files wherever the account has permission.[^8][^16] turn on sandboxing and require command approvals.[^agents.openclaw.sandbox][^agents.openclaw.skip_permissions_flag] work on copies of irreplaceable files."
+    },
+    {
+      "h": "where do my chats go, and who can train on them?",
+      "md": "openclaw keeps chat history and memory on the machine running your gateway. your chat service still sees the messages, even with a local model. if you use a hosted model, its provider also receives prompts.[^12] training rules depend on the provider and plan you choose.\n\nperplexity can store and process personal data in the us and other countries.[^13]\n\nfiles in a computer session's sandbox expire after 30 days of inactivity. saved artifacts stay.[^3] on free, pro and max, perplexity can use your activity for training by default. turning off **ai data retention** in preferences covers future data only. perplexity excludes enterprise data from training.[^products.perplexity.training_on_your_chats]"
+    }
+  ],
+  "method": "we read both makers' guides on 28 december 2026. we used perplexity's rollout notice for accounts with instant and its computer guide for accounts with the separate switch. the credit range comes from perplexity's billing guide.",
+  "faq": [
+    {
+      "q": "can i use perplexity computer for free?",
+      "a": "some accounts with the separate computer switch get a one-time allowance. even answering a follow-up uses a turn, and free turns can't run agents in parallel.[^3] in the merged version, free accounts get weekly instant usage. higher effort requires pro.[^1]"
+    },
+    {
+      "q": "is perplexity personal computer the same as perplexity computer?",
+      "a": "no. personal computer is the mac and windows app that adds access to local files. perplexity computer is the agent you can also use on the web. the mac app can control installed apps. the windows app can't yet.[^11]"
+    },
+    {
+      "q": "do i need openclaw to run a model locally?",
+      "a": "no. perplexity offers local models on pro, max and enterprise, subject to admin settings. on mac, perplexity's local mode needs apple silicon and at least 32 gb of unified memory.[^11] perplexity requires macos 15 or later and app version 26.42.0 or later for local mode.[^11] hybrid mode still coordinates work in the cloud.[^11]"
+    },
+    {
+      "q": "can someone under 18 use perplexity computer?",
+      "a": "as of 28 december 2026, perplexity's consumer terms allow minors aged 13 and up if a parent or guardian accepts the terms first.[^14] from 1 january 2027, perplexity requires you to be at least 18 and a legal adult where you live.[^15]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity on the search and computer rollout",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on hosting, chat apps and models",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity computer and free turns",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity computer automations and missed runs",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11521526-perplexity-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw schedules, restarts and retries",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model and tool costs",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity credit costs and allowances by plan",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw default command permissions",
+      "url": "https://docs.openclaw.ai/start/why-openclaw/the-trust-boundary",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity file access on mac and windows",
+      "url": "https://www.perplexity.ai/help-center/en/articles/19800004-work-with-local-files-and-folders",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity folder limits for this mac",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121701-control-folder-access-on-your-mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity personal computer and local model requirements",
+      "url": "https://www.perplexity.ai/help-center/en/articles/14659663-what-is-personal-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on local storage and messages sent to providers",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity privacy notice on international data transfers",
+      "url": "https://www.perplexity.ai/en-GB/hub/legal/privacy-notice",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity consumer terms in december 2026, section 1.2 (french)",
+      "url": "https://www.perplexity.ai/fr/hub/legal/terms-of-service-prior-2026-01-23",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity consumer terms effective 1 january 2027, section 1.1",
+      "url": "https://www.perplexity.ai/en-GB/hub/legal/terms-of-service",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on what commands can change",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on using perplexity for web search",
+      "url": "https://docs.openclaw.ai/tools/perplexity-search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on separate api and computer credits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

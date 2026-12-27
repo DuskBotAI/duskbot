@@ -303,6 +303,7 @@ for (const f of fs.readdirSync(path.join(D, 'pages', 'docs')).filter((x) => x.en
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [k, v] of Object.entries(S)) fs.writeFileSync(`${OUT}/${k}.html`, v);
-const hash = (t) => createHash('sha256').update(t).digest('hex').slice(0, 16);
+// without the checkout's own folder, so every checkout (the mac, the server's run folder) agrees on which cards changed
+const hash = (t) => createHash('sha256').update(t.replaceAll(D, '')).digest('hex').slice(0, 16);
 fs.writeFileSync(path.join(D, 'seo', 'art', 'og6.json'), JSON.stringify(Object.keys(S).map((id) => ({ id, ...META[id], hash: hash(S[id]) })), null, 1) + '\n');
 console.log(`${Object.keys(S).length} cards`);

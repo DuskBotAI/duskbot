@@ -192,7 +192,6 @@
 .seo-fig-cards b { display: block; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); }
 .seo-fig-cards span:not([class]) { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; font-weight: 500; color: var(--ink-2); }
 .seo-fig code { font-size: 12px; }
-@media (min-width: 380px) { .seo-fig code { white-space: nowrap; } }
 /* the pixel plus and arrow between two cards */
 .seo-fig-cards:is(.plus, .next) > li + li::before { content: ""; position: absolute; top: 48px; left: -26px; width: 24px; height: 24px; background: var(--ink); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h2v2h2v2H5v2H3V5H1V3h2z'/%3E%3C/svg%3E"); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .seo-fig-cards.next > li + li::before { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h1v1h1v1h1v2H6v1H5v1H4V5H1V3h3z'/%3E%3C/svg%3E"); }

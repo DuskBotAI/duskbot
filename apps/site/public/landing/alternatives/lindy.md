@@ -129,7 +129,7 @@ try your own job. a credit allowance is not a promise of completed work.
 
 ## read next
 
-- [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
+- [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)

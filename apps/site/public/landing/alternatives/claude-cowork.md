@@ -123,7 +123,7 @@ match your distribution and version to the supported systems.
 
 - [**claude scheduled tasks: do they run with your laptop asleep?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)

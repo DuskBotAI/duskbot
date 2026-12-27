@@ -128,7 +128,7 @@ see also: [trello](https://dusk.bot/integrations/trello)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

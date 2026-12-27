@@ -35,7 +35,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [airtable](https://dusk.bot/integrations/airtable), [clickup](https://dusk.bot/integrations/clickup), [mailchimp](https://dusk.bot/integrations/mailchimp), [form filling](https://dusk.bot/use-cases/form-filling)
+see also: [airtable](https://dusk.bot/integrations/airtable), [clickup](https://dusk.bot/integrations/clickup), [form filling](https://dusk.bot/use-cases/form-filling), [mailchimp](https://dusk.bot/integrations/mailchimp)
 
 ## more things a bot can do in Google Sheets
 
@@ -92,7 +92,7 @@ every friday at 2, read the weekly totals table in my sales sheet. report its co
 
 fridays at 14:00 · a date coverage check and a chart to approve
 
-see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring), [typeform](https://dusk.bot/integrations/typeform)
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ## what it asks you first
 
@@ -183,7 +183,7 @@ remove it from the exact action list; dusk counts it as a read.
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
-- [**gemini scheduled actions: how to set one up, and the limit of 10** 10 schedules, ready up to an hour early.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

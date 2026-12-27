@@ -32,7 +32,7 @@ fridays at 3 pm, with moves waiting for your choice in chat
 
 dropbox folder listing and metadata reads. allow the move action only if you want the bot to carry out your choices. [3]
 
-see also: [expense reports](https://dusk.bot/use-cases/expense-reports)
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## what comes back
 
@@ -83,7 +83,7 @@ if the only reliable filing clue is inside a scanned document, this filename rou
 
 ## read next
 
-- [**ai file organizer for sorting one project folder** one folder, a backup, a plan first.](https://dusk.bot/use-cases/file-organizer)
+- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)

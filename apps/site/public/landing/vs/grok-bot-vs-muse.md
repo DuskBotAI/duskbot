@@ -143,10 +143,10 @@ a new bot starts on **Full access**. in connected apps, emails wait for your yes
 ## read next
 
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how to export your grok bot, with the message to send it** no export button. one message does it.](https://dusk.bot/guides/move-from-grok-bot)
+- [**how do i export my grok bot setup?** save the setup. keep chats separately.](https://dusk.bot/guides/move-from-grok-bot)
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
 - [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
+- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

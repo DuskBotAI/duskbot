@@ -1469,6 +1469,11 @@
    "cohort": "08",
    "status": "live",
    "live_at": "2026-12-28"
+  },
+  "/vs/openclaw-vs-claude": {
+   "cohort": "08",
+   "status": "live",
+   "live_at": "2026-12-28"
   }
  }
 }

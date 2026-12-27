@@ -194,7 +194,7 @@ rakazo and dusk bot have windows apps. [28] [7] running rakazo locally requires 
 
 ## read next
 
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)

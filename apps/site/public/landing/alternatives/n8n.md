@@ -40,7 +40,7 @@ if you would rather describe the job, dusk gives you a bot to steer and a result
 | what the meter counts [2] [5] | cloud hosting has its own price; the ai provider bills usage | workflow executions, rather than each step or each user |
 | free use and license [1] [5] [6] | free personal use locally; source-available, with a work license required for work | free self-hosted community edition; fair-code sustainable use license, not osi open source |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [claude skills](https://dusk.bot/guides/claude-skills)
+see also: [claude skills](https://dusk.bot/guides/claude-skills)
 
 ## first decide who should spell out the steps
 
@@ -49,6 +49,8 @@ see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agen
 a dusk routine starts with the job: "every friday at 4, list files added to this project folder this week. give one line on each." [7] [8]
 
 try a small report first. [gumloop](https://dusk.bot/alternatives/gumloop) offers another approach if the workflow shape matters most.
+
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ## execution pricing is useful, but not the whole budget
 

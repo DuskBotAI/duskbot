@@ -115,7 +115,7 @@ keep task facts tied to their source; reserve memory rules for habits.
 
 ## read next
 
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)

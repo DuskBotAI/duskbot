@@ -22,8 +22,6 @@ a dusk bot can bring you customer questions, invoice mismatches and tomorrow’s
 | before closing | **look at tomorrow’s diary.** flag overlaps and missing details without moving bookings. |
 | weekly admin time | **line up receipts with your spending records.** the [receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep) compares emailed receipts with the sheet you maintain. |
 
-see also: [recruiters](https://dusk.bot/for/recruiters)
-
 ## the routines
 
 ### the opening inbox list
@@ -58,6 +56,8 @@ each afternoon at 4:30, read tomorrow’s bookings in business google calendar. 
 ```
 
 **calendar read access is enough.** connect the diary that actually holds confirmed bookings.
+
+see also: [students](https://dusk.bot/for/students)
 
 ## give it the rules customers keep asking about
 
@@ -134,9 +134,9 @@ name the current file and retire conflicting copies from the job.
 
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,124 +1,185 @@
 ---
-title: "Sintra alternatives: preset helpers or bots you define?"
-description: "Compare Sintra’s role-based helpers with dusk bot: job choices, AI billing, phone access and promotional prices, with reasons to choose either."
+title: "5 Sintra AI alternatives compared by job and monthly cost"
+description: "Compare Sintra AI with Marblism, Lindy, Claude Cowork, Relevance AI and dusk bot. See what 250 credits buy and when the $187.20 annual offer costs less."
 url: https://dusk.bot/alternatives/sintra
 ---
 
-# sintra alternatives when you want to define the jobs yourself
+# which sintra ai alternative fits my small business?
 
-**buy the role you need this week, not the whole imaginary department.** sintra packages ready-made helpers with ai included.
+if you already pay for chatgpt or claude, dusk bot can use that plan to run separate bots on your computer. [3] [4] we make dusk bot.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/sintra#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/sintra#how-made)
 
-dusk lets you write the jobs and choose each bot’s ai separately. try the task that keeps getting put off, then compare the bill. sintra’s listed rates are promotional; the payment term and renewal price matter as much as the monthly headline.
+a work license costs $12 a month, plus any ai charges. [5] for a phone receptionist, choose marblism at $44 a month. [16] keep sintra for weekly social posts you approve. [15] its $15.60 monthly rate means paying $187.20 for a year. [2]
 
 ## the short version
 
 ### pick sintra if
 
-- **the packaged roles suit you.** you want helpers for the business areas sintra lists.
-- **you want ai inside one plan.** you prefer that to a separate provider bill.
-- **you only install apps from a store.** sintra links ios and android apps. dusk's android app is a download from our own site.
+- you want to start without technical setup. describe a job in **team chat** and sintra’s specialists divide the work. [1] [14]
+- your executive assistant and your specialists in email marketing, social media, seo and support all need the same brand kit. they share it in **brain ai**. [14] [23]
 
 ### pick dusk bot if
 
-- **you want to write the job yourself.** name a bot and change its responsibility as you learn.
-- **you want separate memories and ai choices.** each bot keeps its own.
-- **you want a choice of computer.** use your own, your server or dusk cloud.
+- your writer needs read-only access to an app, but your editor needs to make changes. [9]
+- you want to switch the writer’s ai without losing its files, chats or memory. [3]
 
-## the helper package beside a team you create
+## which sintra ai alternative should i use for each job?
 
-**put the commitment beside the sale price.** these offers appeared on 12 november 2026. check the term, total payment and renewal price before buying.
+**for a weekly report, start with cowork if you already pay for claude.** it’s included in your subscription. [21] prices are in us dollars for one month, as of 28 december 2026.
 
-|  | dusk bot | Sintra |
+|  | where to start | monthly cost and limits |
 | --- | --- | --- |
-| the roles [1] [3] | create a bot with your own name and job; change its job later | role-based ai helpers for social media, seo, support and email marketing |
-| getting started [1] [3] | new bot in the desktop app, then describe the job | pricing page says to chat and ask, with zero technical setup |
-| ai and billing [1] [4] [5] | the ai you already sign in to, an api key or a local model; provider bills you | ai included; sintra says based on claude 4.5 sonnet |
-| shortest sale term [1] [5] [6] | personal desktop use free; work use requires a work license | one-month offer $48.50/month, against a displayed $97 list price |
-| longer sale terms [1] [7] | cloud plus $20/month or $200/year; pro $50/month or $500/year | three-month offer $23.60/month; twelve-month offer $15.60/month |
-| included usage [1] [5] | no included ai allowance from dusk; your provider plan and limits apply | sale plans list the full helper set and 250 monthly credits |
-| where you use it [1] [2] [8] | desktop app, iphone app and an android .apk | hosted service with web, ios and android apps |
+| draft and review copy [5] [7] | dusk bot on your computer | $12 for work, plus any ai charges. your computer has to stay awake. |
+| prepare a weekly report [21] [22] | claude cowork | $20 for claude pro. type `/schedule` in cowork. keep claude desktop open for local files. |
+| research sales prospects [19] [20] | [relevance ai](https://dusk.bot/alternatives/relevance-ai) | the docs list pro at $29. the pricing page only offers enterprise quotes, so confirm you can buy pro. |
+| answer calls and book appointments [16] [17] | marblism’s receptionist, rachel | $44 for 50 hours across all jobs. a call uses 10 minutes of that allowance. spam and test calls don’t count. |
+| review a week of social posts [1] [15] | sintra’s social media manager, soshie | $48.50 on sale, with ai included. you don’t need an api key. the specialists share 250 credits per workspace. |
+| take meeting notes and follow up in slack or teams [18] | lindy team | from $49.99 per active user. each adds 5,000 credits to the team’s pool. |
 
-## buy the job, not the staff count
+see also: [gumloop alternatives](https://dusk.bot/alternatives/gumloop)
 
-**a helper roster is useful only if it does work you need.** sintra lists social media, seo, support, email marketing and assistance. [1] match those roles to your actual week.
+## is marblism cheaper than sintra ai?
 
-in dusk you write the job yourself. [3] try: “read this draft against the attached voice guide. flag passages that sound unlike us. do not publish.” attach the guide in chat. [9]
+**marblism costs less if you pay monthly. sintra costs less if you pay quarterly or yearly.** [16] [1]
 
-that task has a result you can inspect. “run marketing” has a title and a lot of unanswered questions. [ai employees](https://dusk.bot/ai-employees) helps draw that boundary.
+| term | marblism per month | sintra per month | sintra total |
+| --- | --- | --- | --- |
+| one month | $44 | $48.50 (list $97) | $48.50 |
+| three months | $33 | $23.60 (list $59) | $70.80 |
+| one year | $24 | $15.60 (list $52) | $187.20 |
 
-## read the term before the discount
+sintra’s promotional totals exclude tax. [2] check the renewal amount before paying. some discounts apply once. others last as long as you keep the subscription active. [13]
 
-**a low monthly figure can mean a longer commitment.** as of 12 november 2026, sintra shows these sale and list prices: [1]
+## is dusk bot cheaper than sintra for work?
 
-- one month: $48.50/month, list $97
-- three months: $23.60/month, list $59
-- twelve months: $15.60/month, list $52
-- individual helpers: $39/month
+**dusk bot costs less than sintra’s yearly offer if switching adds less than $3.60 a month to your ai bill.** that’s for one person on their own computer. it assumes 250 sintra credits a month cover the same work. [5] [1]
 
-the package includes the full helper set and 250 monthly credits. that does not tell us how many usable drafts the credits buy. read the renewal rate and total payment before committing.
+```
+sintra       $15.60 × 12 = $187.20
+dusk bot     $12.00 × 12 = $144.00
+gap    $187.20 − $144.00 = $43.20
+monthly gap  $43.20 ÷ 12 = $3.60
+```
 
-dusk’s desktop app is free for personal use. work needs a license; optional cloud hosting costs $20 or $50 a month. ai usage stays on your provider bill. [5] [6] [7] read your provider’s current terms too. we have not measured costs for identical tasks.
+if you’d keep your ai plan either way, count only extra usage or an upgrade. your provider’s terms and limits still apply. [4] [5]
 
-## decide what each bot should know
+if you need hosting, sintra includes it. a year of dusk cloud plus costs more than sintra’s annual offer even before you add the work license. [1] [7]
 
-**give the writer and reviewer the same brief.** each dusk bot keeps its own memory. group chats let bots hand work over with mentions or a leader. learning from groups is optional per bot. [3] [10] [11]
+| dusk cloud | monthly | yearly | work license |
+| --- | --- | --- | --- |
+| plus | $20 | $200 | separate |
+| pro | $50 | $500 | included for one person |
 
-attach the sources each job needs. [ai teammates](https://dusk.bot/ai-teammates) explains that setup. sintra’s pages leave collaboration unclear, so try a handoff before buying it for that reason. [relevance ai](https://dusk.bot/alternatives/relevance-ai) is another workforce option; read its current pricing.
+## how far do 250 sintra credits go?
 
-keep connected-app trials read only. ordinary edits do not automatically ask. if you permit writes, say “ask me before you change anything”. sending has its own setting. [9] [12]
+**starting with 250 credits, you could make six 15-second videos and have 10 credits left.** sintra charges 40 credits per video at that length. [13]
+
+```
+6 × 40 credits = 240 credits
+250 − 240 = 10 credits left
+```
+
+drafts have no fixed price. on the web, open **workspace settings**, then **credit usage**. compare your balance before the first draft and after your final revision. unused plan credits expire each month, even on yearly billing. [13]
+
+at zero credits, sintra pauses new posts in chat, the weekly batch and custom automations. posts you’ve already scheduled still go out if your subscription is active. [15]
+
+## do i need to switch to create my own ai employee?
+
+**no. you can build a custom role in sintra on any plan.** describe the job in chat. sintra estimates 5 to 10 credits to build it, and up to about 100 for a complex task it does. [14]
+
+for a copy editor, try this with a draft and a style guide.
+
+```
+quote each line that breaks a rule in the guide.
+show me the rule and suggest a replacement.
+leave the draft alone. do not publish.
+```
+
+in sintra, save “do not publish” as a **rule**. putting it in **boundaries** alone won’t change how the editor behaves. [14]
+
+in the dusk bot desktop app, choose **new bot**, name the editor and describe its job. you can change the job later. attach the draft and guide in chat. [3] [9]
+
+to hand off a draft, @mention the editor in a [group chat](https://dusk.bot/ai-teammates) or let a leader assign it. [10] give each bot the guide directly. bots keep separate memories and don’t learn from group chats. [11]
+
+## can i approve every social post before it goes live?
+
+**sintra’s weekly posts wait for your approval.** a custom automation can skip that step if you tell it to schedule posts. soshie supports instagram business and creator accounts, but can’t publish to x or pinterest. [15]
+
+a new dusk bot starts on **Full access**. through connected apps, emails still wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. [12]
+
+set **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting won’t stop a bot clicking **send** or **post** on a website. [12]
+
+ordinary edits can also go through without asking. give the writer read-only access to the app or choose **Ask for approval** to review changes. [9] [12]
+
+![A dusk bot’s Permissions panel with Ask for approval selected for actions and Ask every time selected for sends.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+the settings to review edits and sends through connected apps. select both for each bot you want to supervise.
 
 ## how we checked
 
-**try your real job before buying the helper package.** we read sintra’s homepage and pricing on 12 november 2026. those pages did not explain helper collaboration clearly enough for a fair comparison, so we left it out.
+we compared advertised prices before tax and read the vendors’ help guides on 28 december 2026. we didn’t run identical jobs or measure the cost per finished draft.
 
-## which one fits
-
-| what matters to you | what to check |
-| --- | --- |
-| ready-made business roles | sintra’s helper descriptions |
-| jobs and ai choices you can reshape | dusk’s separate bots |
-| the lowest advertised price | term, renewal price and total payment |
-
-## mistakes people make
-
-**buying the staff count**
-
-choose the one job that would earn its place this week.
-
-**treating sale rates as renewal rates**
-
-read the full term and renewal wording at checkout.
+on 12 november 2026, sintra’s pricing page listed individual helpers at $39 a month and named claude 4.5 sonnet. [1] neither appears in the current offer. every plan now includes the full set of core [ai employees](https://dusk.bot/ai-employees). [1] [15]
 
 ## questions
 
-### are sintra’s advertised prices permanent?
+### is there a free alternative to sintra ai?
 
-**they are promotional offers as of 12 november 2026.** one-, three- and twelve-month terms differ. check the current price and renewal terms before paying. [1]
+yes. personal use of dusk bot on your computer costs $0. the desktop app comes with free models. dusk bot is source-available, and work requires a license. [5] [6]
 
-### does sintra include ai in its plan?
+you can also sign in to your own ai plan, use an api key or run a local model. on your own server, you provide the ai. [4] [6]
 
-**yes, as of 12 november 2026.** sintra says it uses claude 4.5 sonnet. you do not bring an ai key. [1]
+### can marblism answer calls to my existing business number?
 
-### does dusk have a phone app like sintra?
+yes. forward calls to rachel’s number. marblism offers numbers in the us, canada, the uk, australia and mexico. rachel can book appointments on your connected calendar. [17]
 
-**yes, both have phone apps.** sintra links ios and android apps. [2] dusk bot is in the app store for iphone. for android you download an .apk from [our site](https://dusk.bot/download), since it isn't on google play yet. both dusk apps send notifications. [8]
+when your monthly hours run out, rachel transfers calls to you if you enabled transfers. otherwise she asks callers to try again later. [16]
+
+### what happens to my work if i cancel sintra ai?
+
+you keep your data and helpers. paid access runs to the end of the billing period. then the workspace drops to 20 credits a month. [24]
+
+copy what you need from brain ai or email sintra support for a full export. [1]
+
+for a web subscription, open **workspace settings**, then **plans** and **manage billing**. choose **cancel subscription** and confirm. if you subscribed through an app store, cancel there. [24]
+
+cancelling doesn’t trigger a refund. sintra’s 14-day guarantee covers the base plan bought on its website. credit add-ons don’t qualify. [24] [13]
+
+### can i use sintra and dusk bot on my phone?
+
+yes. pick sintra if you only install android apps from google play. sintra also works on the web and on iphone. [23] [13]
+
+both dusk bot apps send notifications. on iphone, get dusk bot from the app store. on android, download the `.apk` from [our site](https://dusk.bot/download). it isn’t on google play yet. [8]
+
+if you pair your phone with your computer, keep the computer awake with dusk bot open. pairing with dusk cloud works with the computer off. [8]
 
 ## sources
 
-1. [sintra pricing and helper package](https://sintra.ai/pricing), checked 12 november 2026
-2. [sintra homepage and app links](https://sintra.ai/), checked 12 november 2026
-3. [dusk bot: bots](https://dusk.bot/docs/bots)
-4. [dusk bot: getting started](https://dusk.bot/docs/getting-started)
-5. [dusk bot: account and billing](https://dusk.bot/docs/account-and-billing)
-6. [dusk bot: faq and license](https://dusk.bot/docs/faq)
-7. [dusk bot: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-8. [dusk bot: phone](https://dusk.bot/docs/phone)
-9. [dusk bot: files and apps](https://dusk.bot/docs/files-and-apps)
-10. [dusk bot: group chats](https://dusk.bot/docs/group-chats)
-11. [dusk bot: memory](https://dusk.bot/docs/memory)
-12. [dusk bot: sending and full access](https://dusk.bot/docs/computer)
+1. [sintra pricing and helper package](https://sintra.ai/pricing), checked 28 december 2026
+2. [sintra plans and totals by billing period](https://sintra.ai/), checked 28 december 2026
+3. [dusk bot bots](https://dusk.bot/docs/bots)
+4. [dusk bot getting started](https://dusk.bot/docs/getting-started)
+5. [dusk bot account and billing](https://dusk.bot/docs/account-and-billing)
+6. [dusk bot licensing faq](https://dusk.bot/docs/faq)
+7. [dusk cloud plans](https://dusk.bot/docs/dusk-cloud)
+8. [dusk bot phone](https://dusk.bot/docs/phone)
+9. [dusk bot files and apps](https://dusk.bot/docs/files-and-apps)
+10. [dusk bot group chats](https://dusk.bot/docs/group-chats)
+11. [dusk bot memory](https://dusk.bot/docs/memory)
+12. [dusk bot sending permissions and full access](https://dusk.bot/docs/computer)
+13. [sintra credits, discounts and refunds](https://help.sintra.ai/en/articles/12606676-what-are-sintra-ai-credits-plans-and-how-do-they-work), checked 28 december 2026
+14. [sintra ai employees, team chat and custom roles](https://help.sintra.ai/en/articles/9607295-what-are-sintra-ai-employees-and-how-do-they-work), checked 28 december 2026
+15. [sintra social media approvals and scheduling](https://help.sintra.ai/en/articles/12507919-how-to-create-and-manage-your-social-media-content-with-sintra-ai), checked 28 december 2026
+16. [marblism prices and hours per task](https://help.marblism.com/en/articles/15361461-marblism-pricing-plans-billing-cadence), checked 28 december 2026
+17. [marblism phone numbers and bookings with rachel](https://help.marblism.com/en/articles/11722658-how-to-work-with-rachel-the-ai-receptionist), checked 28 december 2026
+18. [lindy team pricing and credits](https://www.lindy.ai/pricing), checked 28 december 2026
+19. [relevance ai sales agents and enterprise pricing](https://relevanceai.com/pricing), checked 28 december 2026
+20. [relevance ai plan details](https://relevanceai.com/docs/get-started/pricing), checked 28 december 2026
+21. [claude cowork tasks and local files](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 28 december 2026
+22. [claude pro pricing](https://claude.com/pricing), checked 28 december 2026
+23. [sintra setup, brand kit and mobile apps](https://help.sintra.ai/en/articles/13161738-how-to-get-started-with-sintra-ai), checked 28 december 2026
+24. [sintra billing and cancellation](https://help.sintra.ai/en/articles/9607392-how-to-manage-sintra-ai-billing-invoices-and-subscription), checked 28 december 2026
 
 ## read next
 
@@ -126,7 +187,7 @@ read the full term and renewal wording at checkout.
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
-- [**which gumloop alternative fits my workflow?** one workflow, four ways to pay.](https://dusk.bot/alternatives/gumloop)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
+- [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,119 +1,175 @@
 ---
-title: "Dusk bot vs Grok Bot for a month of everyday use"
-description: "Compare a light month and a heavy month on dusk bot and Grok Bot, then see where your chats live, how phone access works and what happens if you leave."
+title: "Dusk bot vs Grok Bot on price, usage limits and AI models"
+description: "Dusk bot costs $0 for personal use on your computer. Already on the $8 X plan? Compare $28 a month with Dusk Cloud against $30 for Premium with Grok Bot."
 url: https://dusk.bot/vs/grok-bot
 ---
 
-# dusk bot vs grok bot for a month of use
+# should i use dusk bot or grok bot?
 
-**if you already pay for ai and mostly work at your desk, dusk bot adds no personal desktop fee.**
+dusk bot costs $0 for personal use on your computer. [4] we make it for people who want to run several bots on their existing chatgpt or claude plan. [8]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/vs/grok-bot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/grok-bot#how-made)
 
-if you already have x premium, grok bot includes a cloud computer in that bill. the difference shows up when you hit a limit, switch phones or want your files back. [1] [2] [3] [4]
+local bots pause when your computer sleeps. dusk cloud starts at $20 a month. [3] if you already pay for premium on the x subscription, pick grok bot for overnight jobs. the $30 monthly fee includes a cloud computer and a weekly ai allowance. [1] [2]
 
 ## the short version
 
 ### pick grok bot if
 
-- **you already use the x bundle.** try its included computer before you buy hosting elsewhere. [1] [5]
-- **your phone is your main screen.** grok bot has iphone and android apps, and cloud work finishes after you put the phone away. [2]
+- you start jobs on your phone and want them to keep running after you close the app. [2]
+- your bots need to hand off work using the same files and browser logins. [5]
 
 ### pick dusk bot if
 
-- **you want your notes on your own disk.** choose the desktop and decide which ai handles each bot. [6] [7]
-- **you want different models for different jobs.** changing one bot's model leaves its files and memory in place. [7]
+- you prefer to keep chats and notes on your own disk. a cloud model still receives your prompts. [6]
+- you want to switch a bot from chatgpt to claude mid-project. it keeps its chats, files and memory. [7] [8]
 
-## from sign-in to cancellation
+## can i use my chatgpt or claude plan?
 
-**follow a chat from the device in your hand to the machine that keeps it.** these choices affect what you can still reach at the end of the month.
+**yes, in dusk bot.** sign in with the plan you already have. [8] your provider's limits and charges still apply, even on dusk cloud. [7] [4] grok bot picks a model for each task. the work counts against your x or legacy grok build plan. [2]
 
 |  | dusk bot | Grok Bot |
 | --- | --- | --- |
-| time to get started [2] [3] [8] | desktop setup starts with your ai sign-in. optional dusk cloud takes about a minute | download the app and sign in with cursor. the faq gives no time estimate |
-| where your data lives [5] [6] [9] | chats and files live on your desktop, your server or your dusk cloud machine | cloud storage required. bots share files, browser sessions and logins on your cloud computer |
-| who sees the prompt [6] [9] | from the bot’s machine straight to the ai provider you chose | cursor’s privacy settings apply. a provider on its sub-processor list may handle the task |
-| if you change your mind about the ai [2] [7] | switch a single bot to another model and keep its chat | no model picker, visible model name or personal api key |
-| what works on your phone [2] [10] | iphone app, and an android app you download from our site. both send notifications | iphone, ipad and android apps. no general web chat |
-| if you stop paying [2] [3] | local bots carry on. dusk holds a canceled cloud machine for 30 days before deletion | access depends on a qualifying plan. account deletion is a separate decision that also deletes cursor |
-| what you can save first [6] [11] | password-protected full backup, excluding sign-ins and keys | download individual files or all files. a bot template leaves out conversations and memory |
+| personal use [4] [1] | $0 on your computer. dusk cloud plus costs $20 a month | premium costs $30 a month or $300 a year. super and ultra also include grok bot |
+| setup [8] [2] | sign in on the first screen or use the included models without an account or card. dusk cloud setup takes about a minute [3] | download the app and sign in with your grok build account. the faq gives no setup time |
+| model choice [7] [2] | pick a model for each bot. you can also use an api key or a local model [8] | you can't see or choose the model. the faq lists no option to use your own key for it |
+| chats and files [6] [5] | on your computer, your server or dusk cloud | cloud storage required. your bots share files, browser sessions and logins |
+| who sees your prompt [6] [2] | your prompt goes straight to your chosen provider. it never passes through dusk | grok build privacy settings apply. your request can go to a provider on its list of subprocessors |
+| phone apps [10] [2] | iphone via the app store. get the android `.apk` [from dusk.bot](https://dusk.bot/download). both apps send notifications | iphone, ipad and android. you can also message your bots in x chat |
+| if you cancel [3] [2] | local bots keep running. dusk keeps your cloud computer for 30 days, then deletes it | you need a qualifying plan for continued access. deleting your account is a separate step |
+| what you can save [6] [15] | a full backup with a password, excluding sign-ins and keys | download a file or all the items in a message. a bot template omits conversations [11] |
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [poke vs dusk bot](https://dusk.bot/vs/poke)
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
 
-![The Bring in from other apps screen in dusk bot's settings, with three steps: copy the prompt, paste it into Grok Bot, ChatGPT, Claude or Gemini, and save the file it makes.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
+## how much extra will i pay each month?
 
-settings, general, start import: copy a prompt, paste it into your old app, bring back one file.
+**either app can cost $0 extra for personal use.** if you keep premium for grok build, switching bots won't save you the $30 subscription fee. [1] [2]
 
-## a light month at your own desk
+these prices assume light use at your desk. your current ai plan covers dusk bot's work, and grok bot stays within its weekly allowance. [4] [12]
 
-**compare the extra cost against what you already pay.** suppose you use a bot occasionally for personal work. your current ai plan covers it, and your computer is awake when you need it. for grok, assume monthly premium and usage within the weekly pool. [1] [4] [12]
+| what you add | extra per month |
+| --- | --- |
+| dusk bot on your computer | $0 |
+| a new premium subscription for grok bot | $30 |
+| grok bot on your existing premium plan | $0 |
+
+## is it worth upgrading from plus to premium for grok bot?
+
+**upgrading costs $2 more a month than keeping plus and adding dusk cloud plus.** the $8 plus plan on the x subscription leaves out grok bot. [1]
+
+suppose you want a personal report ready before you open your laptop. here are the monthly bills if your existing ai plan covers the report. [3] [4]
 
 ```
-dusk desktop: existing ai bill + $0 = existing ai bill
-grok, new subscriber: $30 premium + $0 overage = $30
-grok, already on premium: $30 total - $30 already budgeted = $0 extra
+x plus and dusk cloud plus   $8 + $20 = $28
+x premium with grok bot                 $30
+difference                  $30 - $28 = $2
 ```
 
-if you plan to keep premium for cursor anyway, switching the bot alone won't save that $30.
+premium costs less if the report adds more than $2 a month to your ai bill. the report still needs to fit within your grok allowance. [1] [12]
 
-## a heavy month with the laptop shut
+## which app can run my 8 am report while my laptop sleeps?
 
-**price the computer and the extra ai separately.** suppose you want a hosted machine for work. dusk pro includes a work license. on grok, compare a monthly tier such as ultra. neither price tells you how much your particular job will use. [1] [3] [4] [12]
+**grok bot and dusk cloud can run the report at 8 am.** [2] [14] on your own computer, dusk bot runs a missed routine once if it's less than 12 hours late.
+
+open the app at noon and the report runs then. come back at 9 pm and dusk bot skips it. [14]
+
+if a grok bot routine asks for approval at 8 am, the request expires around 8:30 am. ask the bot to try again if you miss it. [9]
+
+## what happens when i hit the usage limit?
+
+**dusk bot tells you when you reach your ai plan's limit.** wait for the reset or switch that bot to another model. a bigger dusk cloud computer won't buy you more ai usage. [7] [4]
+
+grok bot shares a weekly allowance with grok and grok build. using grok to write code can leave less for your bots. [1] [12] extra work draws on prepaid credits. automatic top-ups are off by default. your bots can still spend credits you already bought. [13]
+
+on an individual x subscription, open **Billing & invoices**, then **Additional usage credits**. choose **Edit** beside **Monthly additional usage limit**. leave it blank and there's no cap. at the limit, extra usage pauses even if you have credit left. [13]
+
+## how much does it cost to run a bot for work?
+
+**on your own computer, dusk bot requires a $12 monthly work license.** the app is source-available under polyform noncommercial. [4] [17] dusk cloud pro includes the license for one person. [3]
+
+premium at $30 a month already covers grok bot in the cloud. for a heavy month, ultra gives you a larger weekly allowance. [1]
 
 ```
-dusk pro: $12 work license + $38 hosting = $50
-month on dusk pro = $50 + your provider's ai charges
-month on x ultra = $200 + prepaid credits used beyond the pool
+dusk cloud pro    $12 license + $38 hosting = $50
+pro total         $50 + your ai provider's bill
+x ultra total     $200 + prepaid credits used
 ```
 
-ultra is an example, not a requirement for heavy use. grok publishes relative allowances but no fixed number of finished tasks. on dusk, a larger cloud machine does not buy more ai from your provider. use your own bill to fill in the missing amount. [3] [4] [12]
+x compares allowances without promising a number of finished jobs. [1] [12] neither service quotes a fixed price per report. [4] [12]
 
-**where the bots and their files live**
+see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
 
-- **dusk bot, your computer** on your own disk. off when it sleeps.
-- **dusk bot, dusk cloud** on a computer we host. your laptop can be shut.
-- **grok bot** on one cloud computer all your bots share.
+## what can i take with me if i switch?
 
-## the last day of the subscription
+**you can move a grok bot's skills, memories and routines to dusk bot.** neither a grok bot template nor **Download all** gives you a chat archive. [11] [15]
 
-**save anything you need before you give up access.** a dusk backup leaves out credentials. restoring it replaces the current setup and brings routines back paused. [6]
+1. send the [export message](https://dusk.bot/guides/move-from-grok-bot#what-do-i-send-grok-bot) to the bot you want to move. save the file it creates in **Downloads**.
+2. in dusk bot, open **Settings**, then **General**, then **Start import**. choose **Bring in** beside grok bot.
+3. the first bot's chat lists what came over. scheduled routines arrive paused. routines started by an event, like a slack message, don't come over as routines. turn each one off in grok bot before you turn it on in dusk bot.
 
-on grok, downloading files and sharing a bot template serve different purposes. neither gives you a full chat archive. [11] deleting the cursor account removes bots, chats and computers, with a purge within 30 days. [2] use the [migration steps](https://dusk.bot/guides/move-from-grok-bot) if you want to keep the bot’s working setup.
+repeat the [migration steps](https://dusk.bot/guides/move-from-grok-bot) for each bot before you cancel.
+
+**deleting your grok bot account also deletes your grok build account.** you lose your bots, chats and cloud computer. grok removes the data within 30 days. [2]
+
+to back up dusk bot, choose **Export full backup** and use a password of at least 12 characters. restoring the backup replaces your current setup. routines come back paused, and you'll need to sign in again and add your keys. [6]
+
+![The Bring in from other apps screen in dusk bot shows how to copy the prompt and save the file from Grok Bot in Downloads.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
+
+dusk bot also has its own prompt to copy here. it works in grok bot, chatgpt, claude and gemini.
 
 ## how we checked
 
-**these examples show bills, not a speed test.** we make dusk bot. the grok plan and app details come from sources checked on 20 november 2026. for each example we state what the person already pays for. neither company quotes a per-task price for the work in those examples.
+we compared us prices on 28 december 2026. the examples use monthly billing and assume you keep your existing ai plan. we used the product guides for setup and limits. we didn't measure speed or answer quality.
 
 ## questions
 
-### do i need a dusk subscription to use it on my phone?
+### do i need a subscription to use dusk bot on my phone?
 
-**you can pair your phone to the desktop for personal use.** leave the computer on and dusk running. pair to dusk cloud instead if you need replies when the computer is off. [4] [10]
+no. for personal use, pair your phone with your computer and leave it awake with dusk bot running. [4] [10] if you pair with dusk cloud instead, your phone works with your computer off. [3]
 
-### is grok bot free if i have a cursor subscription?
+### is grok bot free if i already pay for cursor?
 
-**eligible legacy cursor plans already include it.** paid individual plans and self-serve teams qualify. usage beyond the weekly pool can still reach on-demand billing. see the [pricing breakdown](https://dusk.bot/guides/grok-bot-pricing). [2] [12]
+yes. legacy cursor pro, pro+, ultra and self-serve teams plans include grok bot. you'll see the name grok build when you sign in. if on-demand usage is on, work past the weekly limit costs extra. [2]
+
+in grok bot, open **Settings**, then **Usage & billing**, then **On-demand monthly limit**. a task in progress can go slightly over that cap. [2] see the [grok bot pricing breakdown](https://dusk.bot/guides/grok-bot-pricing).
+
+### will grok bot charge me when the trial ends?
+
+yes, if you started an app store trial on iphone and didn't cancel it. apple bills you when that trial ends. the separate **Start trial** credit offered to some accounts expires after seven days or when you use it up. it never turns into a paid plan. [2]
+
+### will a bot ask me before it sends a message?
+
+a new dusk bot can send up to 25 messages, comments and posts a day through connected apps without asking. new and imported bots start on **Full access**. emails through connected apps still wait for your yes. [16]
+
+set **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting doesn't cover clicks on a website.
+
+in grok bot, add an **Ask first** rule for the messages you want to review. [9]
 
 ## sources
 
-1. [x subscription plans](https://docs.x.ai/x-subscription/pricing.md), checked 20 november 2026
-2. [grok bot access, apps and account closure](https://docs.x.ai/grok-bot/faq.md), checked 20 november 2026
+1. [x subscription plans](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
+2. [grok bot access, apps and account closure](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
 3. [dusk cloud setup and cancellation](https://dusk.bot/docs/dusk-cloud)
 4. [dusk bot billing](https://dusk.bot/docs/account-and-billing)
-5. [grok bot computer and apps](https://docs.x.ai/grok-bot/computer-and-apps.md), checked 20 november 2026
+5. [grok bot computer and apps](https://docs.x.ai/grok-bot/computer-and-apps.md), checked 28 december 2026
 6. [dusk storage, privacy and backups](https://dusk.bot/docs/privacy-and-data)
 7. [dusk model changes](https://dusk.bot/docs/bots)
 8. [dusk desktop setup](https://dusk.bot/docs/getting-started)
-9. [grok bot security and privacy](https://docs.x.ai/grok-bot/approvals-security-and-privacy.md), checked 20 november 2026
+9. [grok bot security and privacy](https://docs.x.ai/grok-bot/approvals-security-and-privacy.md), checked 28 december 2026
 10. [dusk phone apps and pairing](https://dusk.bot/docs/phone)
-11. [grok bot files and template copies](https://docs.x.ai/grok-bot/bots.md), checked 20 november 2026
-12. [x subscription usage](https://docs.x.ai/x-subscription/usage-limits.md), checked 20 november 2026
+11. [grok bot memory and template copies](https://docs.x.ai/grok-bot/bots.md), checked 28 december 2026
+12. [x subscription usage](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
+13. [x subscription prepaid credits and spending caps](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
+14. [dusk bot routines and missed runs](https://dusk.bot/docs/routines)
+15. [grok bot files and downloads](https://docs.grok.com/grok-bot/files-and-results), checked 28 december 2026
+16. [dusk bot computer access and approvals](https://dusk.bot/docs/computer)
+17. [dusk bot license](https://dusk.bot/license)
 
 ## read next
 
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**should i use poke or dusk bot to chat on my phone?** poke works in whatsapp. both work in telegram.](https://dusk.bot/vs/poke)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)

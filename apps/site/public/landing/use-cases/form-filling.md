@@ -41,7 +41,7 @@ power draw | blank | sheet says 'one socket', form asks for watts
 trader declaration | untouched | coordinator needs to read and sign
 ```
 
-see also: [job applications](https://dusk.bot/use-cases/job-applications), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [job applications](https://dusk.bot/use-cases/job-applications), [typeform](https://dusk.bot/integrations/typeform)
 
 ## decide what can safely go in the boxes
 
@@ -117,9 +117,9 @@ choose an earlier stopping point with a clear boundary. if the first field commi
 
 - [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

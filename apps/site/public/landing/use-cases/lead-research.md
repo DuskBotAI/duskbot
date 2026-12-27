@@ -55,7 +55,7 @@ not reviewed: elm design's services page would not open
 no private contacts collected. no outreach.
 ```
 
-see also: [salesforce](https://dusk.bot/integrations/salesforce), [linkedin](https://dusk.bot/integrations/linkedin)
+see also: [salesforce](https://dusk.bot/integrations/salesforce), [recruiters](https://dusk.bot/for/recruiters), [linkedin](https://dusk.bot/integrations/linkedin)
 
 ## define fit using evidence you can point to
 

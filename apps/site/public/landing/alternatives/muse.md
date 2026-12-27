@@ -185,6 +185,6 @@ no. meta ai is the chat assistant in meta’s apps. muse is a separate personal 
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
+- [**what can i use instead of perplexity comet?** keep chrome or give the bot its own browser.](https://dusk.bot/alternatives/perplexity-comet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

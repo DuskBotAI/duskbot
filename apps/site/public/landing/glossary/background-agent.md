@@ -16,8 +16,6 @@ before walking away, agree on what it should leave for you and what should make 
 
 a background agent is an ai that can work without you following each step as it happens.
 
-see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
-
 ## an example
 
 **gordon wants a list of missing costume sizes before a dress rehearsal.** in this example, he leaves an agent comparing the cast list with the fitting sheets while he sets out chairs. one fitting sheet won't open. a useful result distinguishes people with no size on file from those whose sheets it couldn't read.
@@ -58,10 +56,10 @@ on your computer, a routine less than 12 hours late runs once when you return. o
 ## read next
 
 - [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**grok bot routines: how to schedule a task, and what it costs you** one message, every morning, laptop shut.](https://dusk.bot/guides/grok-tasks)
+- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**what is an ai agent, in plain english?** a goal, some tools, and your limits.](https://dusk.bot/guides/what-is-an-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

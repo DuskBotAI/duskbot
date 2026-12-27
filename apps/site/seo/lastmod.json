@@ -132,11 +132,11 @@
   "lastmod": "2026-12-28"
  },
  "/agents-when-laptop-closed": {
-  "hash": "0162b0e84fc7862b",
+  "hash": "ae8fd17cd9241598",
   "lastmod": "2026-12-28"
  },
  "/ai-agent-that-controls-your-computer": {
-  "hash": "49996ec35ee2188c",
+  "hash": "220e371d4b56c0a9",
   "lastmod": "2026-12-28"
  },
  "/ai-chief-of-staff": {
@@ -144,11 +144,11 @@
   "lastmod": "2026-12-28"
  },
  "/ai-employees": {
-  "hash": "979c75053780074d",
+  "hash": "c4244c95438585a4",
   "lastmod": "2026-12-28"
  },
  "/ai-executive-assistant": {
-  "hash": "d49afb02d7cfb7d7",
+  "hash": "8e6016e7f2568954",
   "lastmod": "2026-12-28"
  },
  "/ai-group-chat": {
@@ -216,15 +216,15 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/openclaw-hosting": {
-  "hash": "05fc882569652e58",
-  "lastmod": "2026-11-12"
+  "hash": "28dafdb2df2acffd",
+  "lastmod": "2026-12-28"
  },
  "/alternatives/openclaw-no-setup": {
   "hash": "a0785a0def0843fb",
   "lastmod": "2026-11-12"
  },
  "/alternatives/perplexity-comet": {
-  "hash": "a8c55c6af6004e60",
+  "hash": "7e15d24cafec03d0",
   "lastmod": "2026-12-28"
  },
  "/alternatives/poke": {
@@ -236,11 +236,11 @@
   "lastmod": "2026-11-12"
  },
  "/alternatives/sintra": {
-  "hash": "ba89fa51629dac8d",
+  "hash": "6d1a57c02aa456c8",
   "lastmod": "2026-12-28"
  },
  "/alternatives/zapier-agents": {
-  "hash": "1a6086e079730ea4",
+  "hash": "ca0e3205daabd294",
   "lastmod": "2026-12-28"
  },
  "/claude-code-from-your-phone": {
@@ -288,7 +288,7 @@
   "lastmod": "2026-11-23"
  },
  "/glossary/always-on-ai-agent": {
-  "hash": "a75e1c70a9db65c8",
+  "hash": "df700f9cdb1d4e8c",
   "lastmod": "2026-12-28"
  },
  "/glossary/background-agent": {
@@ -312,7 +312,7 @@
   "lastmod": "2026-11-20"
  },
  "/guides/apps-that-use-your-ai-subscription": {
-  "hash": "bfbfe62e31217726",
+  "hash": "f74c995061fa4978",
   "lastmod": "2026-12-28"
  },
  "/guides/best-model-for-openclaw": {
@@ -368,7 +368,7 @@
   "lastmod": "2026-11-12"
  },
  "/guides/gemini-scheduled-actions": {
-  "hash": "ebbac74236354f4e",
+  "hash": "5153fdd827928960",
   "lastmod": "2026-12-28"
  },
  "/guides/grok-bot-pricing": {
@@ -376,7 +376,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides/grok-tasks": {
-  "hash": "3dd0954196ce1cfc",
+  "hash": "770eea0008d44bfc",
   "lastmod": "2026-12-28"
  },
  "/guides/how-much-does-an-ai-agent-cost": {
@@ -384,7 +384,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
-  "hash": "f1a8e3887d54c2fc",
+  "hash": "c8cc5e4767c8d02b",
   "lastmod": "2026-12-28"
  },
  "/guides/is-openclaw-safe": {
@@ -392,7 +392,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides/move-from-grok-bot": {
-  "hash": "21030417a86e02c0",
+  "hash": "ce6d7ebeb8cc3244",
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-clawdbot-moltbot-explained": {
@@ -1168,7 +1168,7 @@
   "lastmod": "2026-11-12"
  },
  "/vs/grok-bot": {
-  "hash": "3c0730177d022d45",
+  "hash": "da6a3179f87f9e68",
   "lastmod": "2026-12-28"
  },
  "/vs/grok-bot-vs-claude": {
@@ -1180,11 +1180,11 @@
   "lastmod": "2026-12-28"
  },
  "/vs/lindy": {
-  "hash": "c9e88153720e4843",
+  "hash": "02e8397e22e8c2a4",
   "lastmod": "2026-12-28"
  },
  "/vs/manus": {
-  "hash": "6679c42545a36d75",
+  "hash": "3bdf0eb9cd7ce75b",
   "lastmod": "2026-12-28"
  },
  "/vs/openbot": {
@@ -1192,7 +1192,11 @@
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw": {
-  "hash": "527bf5881936d53e",
+  "hash": "8e682ea2c8baf779",
+  "lastmod": "2026-12-28"
+ },
+ "/vs/openclaw-vs-claude": {
+  "hash": "5072a8c59468bb8b",
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw-vs-hermes-agent": {
@@ -1204,7 +1208,7 @@
   "lastmod": "2026-12-28"
  },
  "/vs/poke": {
-  "hash": "175cd099f774cd42",
+  "hash": "f4ca8d2528a4ee83",
   "lastmod": "2026-12-28"
  },
  "/vs/rakazo": {
@@ -1212,11 +1216,11 @@
   "lastmod": "2026-12-28"
  },
  "/guides": {
-  "hash": "16f6aa991e0a73ea",
+  "hash": "9b36af5958e7acdf",
   "lastmod": "2026-12-28"
  },
  "/alternatives": {
-  "hash": "df9d0181133713a7",
+  "hash": "7ea47f05518b51af",
   "lastmod": "2026-12-28"
  },
  "/integrations": {
@@ -1232,7 +1236,7 @@
   "lastmod": "2026-12-28"
  },
  "/glossary": {
-  "hash": "71a1bf4bb9aaa974",
+  "hash": "85b654db9aeea984",
   "lastmod": "2026-12-28"
  },
  "/tools": {

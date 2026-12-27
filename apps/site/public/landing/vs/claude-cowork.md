@@ -37,7 +37,7 @@ dusk gives each bot its own job, memory and ai choice. both schedule work. new c
 | working with others [1] [10] | bots can share a thread and hand work over with mentions | plugins can include subagents; large projects can run in chunks |
 | what you pay [3] [4] [9] [11] | personal computer use is free; cloud plus is $20 monthly; ai usage is separate | paid claude plan; pro is $20 monthly |
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [grok bot vs claude](https://dusk.bot/vs/grok-bot-vs-claude), [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
 
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
@@ -50,6 +50,8 @@ settings, models: connect the ai accounts you already have.
 claude code cloud schedules package a prompt, repositories and connectors. schedules, api calls or github events can start them. [12] that suits work beginning in a code repository.
 
 for documents you want back for review, cowork is a direct fit. dusk keeps lasting roles. [ai teammates](https://dusk.bot/ai-teammates) shows a reader and planner with different jobs and memory.
+
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
 
 ## find out which answer leaves you less work
 
@@ -124,11 +126,11 @@ include provider usage and any work license.
 
 ## read next
 
+- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

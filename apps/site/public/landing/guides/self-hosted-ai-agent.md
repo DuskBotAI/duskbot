@@ -24,7 +24,7 @@ dusk bot, which we make, suits people who want several bots with separate memori
 | n8n [17] [29] | building a repeatable workflow in a visual editor | docker [7] | community edition costs $0 for personal or internal business use [6] |
 | dusk bot [8] [18] | giving each bot a different job and texting it from your desktop or phone [37] | your computer or a server with ubuntu 22.04 or 24.04 and at least 2 gb of ram | $0 for personal use. work requires a $12 monthly license [9] [15] |
 
-see also: [hermes agent alternatives](https://dusk.bot/alternatives/hermes-agent), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent), [hermes agent alternatives](https://dusk.bot/alternatives/hermes-agent)
 
 ## can a self-hosted ai agent work completely offline?
 
@@ -231,8 +231,8 @@ in dusk bot, chats, files and memory live on the machine running your bots. [35]
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 - [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
-- [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

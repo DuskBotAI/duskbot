@@ -23,7 +23,7 @@ read from anthropic's docs on 28 december 2026.
 | claude tag in slack [3] | slack, by tagging claude | nothing of yours | team and enterprise plans only |
 | a bot in dusk bot [5] [6] | telegram, discord, sms, email or its phone app | your computer or server; on dusk cloud a message wakes it | ongoing jobs with a memory and a schedule |
 
-see also: [discord](https://dusk.bot/integrations/discord), [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
+see also: [discord](https://dusk.bot/integrations/discord), [slack](https://dusk.bot/integrations/slack)
 
 ## how do you connect claude code to telegram?
 
@@ -119,7 +119,7 @@ the earlier slack app is retired. team and enterprise plans can use claude tag. 
 
 ## read next
 
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
+- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)

@@ -1,79 +1,85 @@
 ---
-title: "Gemini scheduled actions: the 10-task limit and how to set up"
-description: "Gemini allows 10 active schedules, and Google's help page asks for no paid plan. How to set one up, why it's missing, and why news can be an hour old."
+title: "How to set up Gemini scheduled actions (limits of 10 and 50)"
+description: "Set up a recurring prompt in Gemini, fix missing alerts and see why an 8 am brief can miss a 7:45 email. The limit is 10 in chat and up to 50 in Task mode."
 url: https://dusk.bot/guides/gemini-scheduled-actions
 ---
 
-# gemini scheduled actions: how to set one up, and the limit of 10
+# how do gemini scheduled actions work?
 
-you can have 10 active schedules in gemini at once.
+gemini chat allows up to 10 active schedules. [1] the 50-schedule limit applies only to task mode on google ai pro and ultra. [4]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/gemini-scheduled-actions#how-made)
 
-to make one, type what you want and how often, like "every weekday at 8am, sum up the news on solar panels", and gemini replies with a summary of the schedule. google's help page doesn't ask for a paid plan. it does say the feature is still reaching personal accounts bit by bit, so you may not have it yet.
+google is rolling out chat schedules to personal accounts. work and school accounts need a qualifying workspace edition. turn on gemini history and ask, “every friday at 4 pm, find free concerts in leeds this weekend.” gemini replies with a schedule summary. [1]
 
-## the rules in one place
+## what's the difference between scheduled actions and tasks in gemini?
 
-google's help page, read on 28 december 2026.
+chat schedules repeat at a time you choose. on google ai pro or ultra, a new email or a news event can also start a task. [1] [4]
 
-| question | answer |
-| --- | --- |
-| how many? [1] | 10 active at a time. pause or delete one to add another |
-| how often? [1] | daily, weekly or monthly |
-| who has it? [1] | personal google accounts, gradually, and work or school accounts on a qualifying workspace edition |
-| what must be on? [1] | **history** in gemini. with it off, schedules aren't available |
-| when is it written? [1] | in the hour before your delivery time |
-| where does it show up? [1] | marked unread in the web sidebar, and a notification in the mobile app |
-
-## set one up
-
-1. go to gemini.google.com and sign in.
-2. make sure history is on.
-3. type the job with a time and a rhythm: "every monday at 9am, give me new events in leeds this week, with links."
-4. read the summary gemini sends back. wrong day or time? tell it in the same chat, or click **more**, then **edit**.
-5. find all of them later under **scheduled** in the sidebar. [1]
-
-if the job uses gmail, calendar or another app, connect that app to gemini first. [1]
-
-## why the news can be an hour old
-
-gemini writes your answer early so it's ready on time. google says it prepares the content within the hour before delivery, and warns that fast-moving numbers like share prices won't be current. [1]
-
-so use it for digests, not alerts. adding "put the date and time beside each source" shows you how fresh each item is.
-
-## it's missing, or it stopped
-
-- **no scheduled page:** the rollout may not have reached your account. on a work or school account, your edition has to qualify. google's page names no paid personal plan, so i wouldn't upgrade just for this.
-- **it used to work:** google turns schedules off after a stretch of inactivity. open **scheduled**, hover over it, click **more**, then **resume**.
-- **wrong town in the weather:** gemini keeps using the place where you made the schedule. name the city in the prompt.
-- **no alert on your phone:** look at the gemini app's notification setting on the device. [1]
-
-## eight schedules that suit it
-
-each of these is fine being up to an hour old.
-
-- every morning at 7, today's calendar and anything unread that asks me a question. (connect calendar and gmail)
-- every weekday, five headlines on [your field] with links and dates.
-- every friday, new restaurants or shows in [city] for this weekend.
-- every sunday, a week of dinners using [what's in the freezer], plus a shopping list.
-- every day, five quiz questions on [subject]. mark yesterday's answers.
-- every monday, tour dates announced last week for [three bands].
-- first of the month, one skill to practise and a plan of ten minutes a day.
-- every evening, a two-minute summary of what happened in [league].
-
-## scheduling gemini outside the app
-
-if you write scripts, schedule google's command-line tool instead. it's called antigravity cli now, and `agy -p "your prompt"` runs it once with no window. google's faq says running it unmodified this way is allowed, including when another tool calls it. pulling its sign-in out for use in other software isn't. [2]
-
-## when to use something else
-
-gemini is the easy choice if you live in google's apps and want a daily or weekly read.
-
-pick [chatgpt tasks](https://dusk.bot/guides/chatgpt-scheduled-tasks) if you want hourly runs or a job that starts when an email lands. free accounts there get three. pick [grok bot](https://dusk.bot/guides/grok-tasks) if the job needs a browser. the [scheduler comparison](https://dusk.bot/scheduled-ai-tasks) puts all of them in one table.
-
-a dusk bot routine is for a job with a memory, run by a bot you can correct in chat. it runs on your computer while that's awake, or on [dusk cloud](https://dusk.bot/pricing). [3]
+| where you start | active schedules | when it runs |
+| --- | --- | --- |
+| gemini chat [1] | 10 | daily, weekly or monthly at a delivery time you choose. |
+| task mode without a subscription or with google ai plus [4] | 10 | up to once a day per task. choose overnight, daytime or evening. |
+| task mode with google ai pro or ultra [4] | 50 | once, hourly, daily, weekly, monthly or yearly. you can also monitor gmail or a topic. |
 
 see also: [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+
+## how do i schedule a weekly update in gemini chat?
+
+**ask gemini for the update in chat and say when to repeat it.**
+
+1. sign in at [gemini.google.com](https://gemini.google.com/). open **settings**, then **gemini history**. make sure history is on. [5] [1]
+2. paste this into a regular chat and click **submit**. `every friday at 4 pm, find up to three free concerts in leeds this weekend. include the venue, start time and booking link. flag any that need a ticket even though entry is free.`
+3. read the schedule summary in gemini's reply. to correct the time, click **more**, then **edit**. you can also edit the schedule in chat. [1]
+
+for an extra day to book, reply “send this on thursdays instead. keep the concerts to saturday and sunday.” gemini saves the change for future weeks. [1]
+
+## why did my 8 am briefing miss a 7:45 email?
+
+**gemini prepares chat updates up to an hour before delivery.** if gemini reads your inbox at 7:20, a cancellation at 7:45 can miss the 8 am briefing. [1]
+
+to cover mail through 8 am, schedule delivery for 9 am. give gemini a fixed time range so the cutoff stays the same each morning.
+
+first, connect the apps your prompt needs. here that's gmail. add google calendar if you want meetings too. [1] on a personal account, open **customize** in the sidebar, then **connectors**. find the app and click **add**. [6]
+
+```
+every day at 9 am, review my gmail from 8 am yesterday to 8 am today. list only messages that need a reply. show the sender, the question and a link to the message.
+```
+
+for news, ask for each article's publication date and time beside its link. share prices can already be out of date when a briefing arrives. [1]
+
+## why are my gemini scheduled actions not working?
+
+**open scheduled in the web sidebar and look for the latest reply.** gemini also marks the chat as unread under **all**. if the reply is there, the schedule ran. look at your phone's notification settings next. [1]
+
+- **scheduled is missing.** on a phone, open the gemini menu. if **scheduled** is missing there too, confirm history is on. google may still be rolling out access to your personal account. [1]
+- **no reply.** gemini can turn off a chat schedule after inactivity. in **scheduled**, hover over it, click **more** and choose **resume**. [1] in the mobile app, press and hold the schedule, then tap **resume**. [7] [8]
+- **no alert on android.** open **settings**, **notifications**, then **app notifications**. choose **google**, then **show unused categories** and **gemini**. turn on gemini notifications. [7]
+- **no alert on iphone.** search settings for **gemini**, open **notifications** and turn on **allow notifications**. [8]
+- **can't add another schedule.** once you reach 10 active chat schedules, hover over one in **scheduled**. click **more**, then **pause** or **delete**. a paused prompt won't run until you resume it. [1]
+
+see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
+
+## can gemini run every hour or when an email arrives?
+
+**yes, choose task mode with google ai pro or ultra.** you must be 18 or older and use a personal account with history on. google doesn't offer task mode in the european economic area, nigeria, switzerland or the uk. [4]
+
+select **task** below the prompt box. try “when a hotel confirmation arrives in gmail, pull out the check-in date and cancellation deadline.” [4]
+
+to test a timed task on the web, open **scheduled**, hover over the task and select **more**, then **run now**. [4]
+
+gemini skips a run if you've hit your usage limit or already have 15 tasks running. start times are approximate. [4]
+
+## when should i use another scheduler?
+
+**stick with gemini for a daily gmail or calendar summary.** if task mode is unavailable on your account, [compare schedulers](https://dusk.bot/scheduled-ai-tasks) by what starts the job.
+
+- [chatgpt tasks](https://dusk.bot/guides/chatgpt-scheduled-tasks) can run hourly on eligible paid plans. on plus, a new gmail message can start a task in chatgpt work. chatgpt free allows 3 active tasks. each can run once a day at most. [9]
+- [grok bot](https://dusk.bot/guides/grok-tasks), xai's agent app, can run an hourly routine in a cloud browser. [10] [11]
+
+we make dusk bot, a desktop app for running ai bots. a bot can remember your preferences across chats. for example, tell it to leave newsletters out of your morning brief. [12]
+
+local routines need the app open and your computer awake. [dusk cloud](https://dusk.bot/pricing) runs them with your computer off, from $20 a month for personal use. [3] [13]
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -81,35 +87,50 @@ a bot's routines sit beside its chat, each with its own switch. demo data.
 
 ## questions
 
-### how many scheduled actions can i have in gemini?
+### do i need google ai pro for gemini scheduled actions?
 
-ten active ones. paused schedules don't run, and you can resume or delete them from the scheduled page. [1]
+no. google's plan table shows checkmarks for google ai plus, pro and ultra only. [14] the chat setup instructions list no paid requirement and say access is rolling out to all personal accounts. [1] try the prompt before upgrading.
 
-### do gemini scheduled actions need google ai pro?
+### which google workspace plans include scheduled actions?
 
-google's help page doesn't list a paid plan for personal accounts. it asks for a personal or qualifying work account with history on, and says the rollout is gradual. [1]
+business standard, business plus, enterprise standard and enterprise plus include chat schedules. business starter doesn't. [15] for schools, google lists google ai pro for education. [16] your administrator controls gemini history. [15]
 
-### can gemini run a task every hour?
+### why does gemini still give me the weather for my old city?
 
-google describes daily, weekly and monthly schedules. for hourly runs, a paid chatgpt plan or a grok bot routine fits better. [1]
+gemini chat uses the location where you created the schedule. edit the prompt to name the new city. [1] a timed task also keeps its original time zone when you travel. ask gemini to change the schedule to your new time zone. [4]
 
-### why did my gemini schedule stop?
+### can i schedule gemini from a script?
 
-it was probably turned off for inactivity. open scheduled in the sidebar and resume it. [1]
+yes. have your scheduler call google's antigravity cli. `agy -p "your prompt"` runs the prompt once without opening a window. [2]
+
+as of 28 december 2026, google allows other tools to call the unmodified cli. you can't use the cli's credentials directly in another app. read google's current terms before scheduling a script. [2]
 
 ## sources
 
 1. [google help: schedules in gemini apps](https://support.google.com/gemini/answer/16316416?hl=en), checked 28 december 2026
 2. [google antigravity faq: headless mode and other tools](https://antigravity.google/docs/faq), checked 28 december 2026
 3. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+4. [google help on schedules for tasks in gemini](https://support.google.com/gemini/answer/17094710?hl=en), checked 28 december 2026
+5. [google help on gemini history](https://support.google.com/gemini/answer/13278892), checked 28 december 2026
+6. [google help on connecting apps to gemini](https://support.google.com/gemini/answer/13695044), checked 28 december 2026
+7. [google help on schedule notifications for android](https://support.google.com/gemini/answer/16316416?co=GENIE.Platform%3DAndroid&hl=en), checked 28 december 2026
+8. [google help on schedule notifications for iphone and ipad](https://support.google.com/gemini/answer/16316416?co=GENIE.Platform%3DiOS&hl=en), checked 28 december 2026
+9. [openai help on scheduled tasks in chatgpt](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
+10. [grok bot docs on routines and schedules](https://docs.x.ai/grok-bot/skills-routines-and-automations.md), checked 28 december 2026
+11. [grok bot docs on browser access](https://docs.x.ai/grok-bot/computer-and-apps.md), checked 28 december 2026
+12. [how dusk bot remembers your instructions](https://dusk.bot/docs/memory)
+13. [dusk cloud plans and billing](https://dusk.bot/docs/account-and-billing)
+14. [google's feature table by plan](https://support.google.com/gemini/answer/16275805), checked 28 december 2026
+15. [google workspace business and enterprise features](https://support.google.com/gemini/answer/14620100), checked 28 december 2026
+16. [google workspace for education features](https://support.google.com/gemini/answer/14620100?co=DASHER._Family%3DEducation), checked 28 december 2026
 
 ## read next
 
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
 - [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

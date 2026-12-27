@@ -28,7 +28,7 @@ monthly prices as of 28 december 2026.
 | openclaw [7] [14] | a [self-hosted assistant](https://dusk.bot/guides/self-hosted-ai-agent) in your chat apps | $0 for the software. you pay for ai and any server | only if it runs on another computer that stays awake |
 | n8n [8] [15] | mapping out a workflow step by step | $0 for personal use on your server. cloud starter €20, billed yearly | yes on n8n cloud or your server |
 
-see also: [students](https://dusk.bot/for/students), [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
+see also: [poke vs dusk bot](https://dusk.bot/vs/poke), [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 ## how is a personal ai agent different from a chatbot?
 
@@ -135,9 +135,9 @@ openclaw is open source under the mit license. [7] dusk bot is source-available 
 
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**poke vs dusk bot: where you text your assistant** a familiar contact or named bot roles.](https://dusk.bot/vs/poke)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

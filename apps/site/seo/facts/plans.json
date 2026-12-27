@@ -550,6 +550,29 @@
    "must": [
     "How quotas work"
    ]
+  },
+  "muse-plans": {
+   "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+   "label": "meta help: about muse subscriptions",
+   "must": [
+    "Muse subscription plans",
+    "Muse billing and renewal"
+   ]
+  },
+  "kimi-intl": {
+   "url": "https://www.kimi.ai/help/membership/membership-pricing",
+   "label": "kimi help: international pricing",
+   "must": [
+    "current international plans"
+   ]
+  },
+  "manus-plans": {
+   "url": "https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus",
+   "label": "manus help: membership pricing",
+   "must": [
+    "Free Plan Price",
+    "Team Plan Price"
+   ]
   }
  },
  "vendors": {
@@ -3030,8 +3053,8 @@
      "currency": "USD",
      "month": {
       "value": 0,
-      "quote": "For Free users, you can upgrade to a Pro membership for more credits.",
-      "source": "manus-credits",
+      "source": "manus-plans",
+      "read": "Free Plan Price: \\$([\\d,]+(?:\\.\\d+)?)/month",
       "checked": "2026-12-28",
       "history": []
      },
@@ -3057,26 +3080,81 @@
      "currency": "USD",
      "month": {
       "value": 20,
-      "source": "manus-credits",
-      "read": "if you purchase a \\$([\\d,]+(?:\\.\\d+)?) Pro membership",
+      "source": "manus-plans",
+      "read": "Pro Plan Price 1: Starting from \\$([\\d,]+(?:\\.\\d+)?)/month",
       "checked": "2026-12-28",
       "history": []
      },
      "credits": {
       "value": 4000,
-      "source": "manus-credits",
-      "read": "Pro membership on January 1st, you will receive ([\\d,]+(?:\\.\\d+)?) monthly credits",
+      "source": "manus-plans",
+      "read": "Pro Plan Price 1: .{0,400}?Starting from ([\\d,]+(?:\\.\\d+)?) credits per month",
       "checked": "2026-12-28",
       "history": []
      },
      "year": {
       "value": null,
-      "note": "not published without signing in"
+      "note": "17% off, total not published"
      },
      "usage": {
       "value": "{credits} credits a month",
-      "quote": "you will receive 4000 monthly credits",
-      "source": "manus-credits",
+      "quote": "supporting higher frequency usage needs",
+      "source": "manus-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro_plus": {
+     "name": "Pro, larger",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 40,
+      "source": "manus-plans",
+      "read": "Pro Plan Price 2: Starting from \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 8000,
+      "source": "manus-plans",
+      "read": "Pro Plan Price 2: .{0,400}?Starting from ([\\d,]+(?:\\.\\d+)?) credits per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "17% off, total not published"
+     },
+     "usage": {
+      "value": "{credits} credits a month",
+      "quote": "supporting higher frequency usage needs",
+      "source": "manus-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "team": {
+     "name": "Team",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "manus-plans",
+      "read": "Team Plan Price: Starting from \\$([\\d,]+(?:\\.\\d+)?) per seat/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": null,
+      "note": "17% off, total not published"
+     },
+     "usage": {
+      "value": "everything in pro, with team controls",
+      "quote": "Includes all features of the Pro plan.",
+      "source": "manus-plans",
       "checked": "2026-12-28",
       "history": []
      },
@@ -3128,6 +3206,13 @@
      "read": "Duration: ?80 minutes Credits used ([\\d,]+(?:\\.\\d+)?)",
      "checked": "2026-12-28",
      "history": []
+    },
+    "yearly_off": {
+     "value": 17,
+     "source": "manus-plans",
+     "read": "Enjoy a ([\\d,]+(?:\\.\\d+)?)% discount with annual billing",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {},
@@ -3143,39 +3228,95 @@
      "currency": "USD",
      "month": {
       "value": 0,
-      "quote": "It's free for most of what people need, with subscription plans for people who want to do more.",
-      "source": "muse-launch",
+      "quote": "Muse is available for free with a usage limit.",
+      "source": "muse-plans",
       "checked": "2026-12-28",
       "history": []
      },
      "usage": {
-      "value": "\"free for most of what people need\"",
-      "quote": "It's free for most of what people need",
-      "source": "muse-launch",
+      "value": "a weekly limit, size not published",
+      "quote": "wait until your free usage limit refreshes",
+      "source": "muse-plans",
       "checked": "2026-12-28",
       "history": []
      },
      "dusk": "no"
     },
-    "paid": {
-     "name": "Paid plans",
+    "power": {
+     "name": "Power",
      "kind": "person",
      "currency": "USD",
      "month": {
-      "value": null,
-      "note": "not published; meta only says paid plans exist"
-     },
-     "year": {
-      "value": null
-     },
-     "usage": {
-      "value": "\"for people who want to do more\"",
-      "quote": "with subscription plans for people who want to do more",
-      "source": "muse-launch",
+      "value": 20,
+      "source": "muse-plans",
+      "read": "Power plan \\(\\$([\\d,]+(?:\\.\\d+)?)/month\\)",
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "year": {
+      "value": null,
+      "note": "monthly billing only"
+     },
+     "usage": {
+      "value": "{tokens_m} million tokens a week, {calls} phone calls a day",
+      "quote": "500M Muse tokens per week",
+      "source": "muse-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "calls": {
+      "value": 10,
+      "source": "muse-plans",
+      "read": "500M Muse tokens per week .{0,6}?([\\d,]+(?:\\.\\d+)?) phone calls per day",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no",
+     "tokens_m": {
+      "value": 500,
+      "source": "muse-plans",
+      "read": "Power plan \\(\\$[\\d,]+/month\\) .{0,6}?([\\d,]+(?:\\.\\d+)?)M Muse tokens",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "maximum": {
+     "name": "Maximum",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 100,
+      "source": "muse-plans",
+      "read": "Maximum plan \\(\\$([\\d,]+(?:\\.\\d+)?)/month\\)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "monthly billing only"
+     },
+     "usage": {
+      "value": "{tokens_b} billion tokens a week, {calls} phone calls a day",
+      "quote": "3B Muse tokens per week",
+      "source": "muse-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "calls": {
+      "value": 20,
+      "source": "muse-plans",
+      "read": "3B Muse tokens per week .{0,6}?([\\d,]+(?:\\.\\d+)?) phone calls per day",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no",
+     "tokens_b": {
+      "value": 3,
+      "source": "muse-plans",
+      "read": "Maximum plan \\(\\$[\\d,]+/month\\) .{0,6}?([\\d,]+(?:\\.\\d+)?)B Muse tokens",
+      "checked": "2026-12-28",
+      "history": []
+     }
     }
    },
    "facts": {
@@ -3199,6 +3340,142 @@
    "name": "Kimi",
    "maker": "Moonshot AI",
    "plans": {
+    "intl_plus": {
+     "name": "Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 19,
+      "source": "kimi-intl",
+      "read": "\\| Plus \\| \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 180,
+      "source": "kimi-intl",
+      "read": "\\| Plus \\| \\$[\\d,]+/month \\| \\$([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Coding with Kimi Code",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "intl_pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 39,
+      "source": "kimi-intl",
+      "read": "\\| Pro \\| \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 372,
+      "source": "kimi-intl",
+      "read": "\\| Pro \\| \\$[\\d,]+/month \\| \\$([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Coding with Kimi Code",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "intl_max": {
+     "name": "Max",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 99,
+      "source": "kimi-intl",
+      "read": "\\| Max \\| \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 948,
+      "source": "kimi-intl",
+      "read": "\\| Max \\| \\$[\\d,]+/month \\| \\$([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Coding with Kimi Code",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "intl_ultra": {
+     "name": "Ultra",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 199,
+      "source": "kimi-intl",
+      "read": "\\| Ultra \\| \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 1908,
+      "source": "kimi-intl",
+      "read": "\\| Ultra \\| \\$[\\d,]+/month \\| \\$([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Coding with Kimi Code",
+      "source": "kimi-intl",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
     "go": {
      "name": "Go (China)",
      "kind": "person",

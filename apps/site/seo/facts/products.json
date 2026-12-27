@@ -184,9 +184,11 @@
      "note": "openai pages disagree: the free tier faq (https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq, 13 days old) still says gpt-5.6 luna; the model page was updated yesterday. on paid plans the same page says chats start on instant, and names gpt-6.2 sol as the default at standard speed"
     },
     "context_window": {
-     "value": null,
-     "note": "no current figure for chat. learn.chatgpt.com/docs/models gives codex defaults only (272,000 tokens for gpt-6.3 astra). the last chat figure in the release notes is 256k for thinking in february 2026, for a model since replaced: https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
-     "checked": "2026-12-28"
+     "value": "27k to 128k tokens on instant and up to 400k when reasoning, by plan",
+     "source": "https://chatgpt.com/pricing/",
+     "label": "chatgpt pricing",
+     "checked": "2026-12-28",
+     "note": "free instant 27k, go and plus 54k, pro 128k; reasoning 256k on plus, 400k on pro"
     },
     "web_search": {
      "value": "yes, on every plan and even when signed out",

@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready.",
- "ready": 39,
+ "ready": 56,
  "pages": [
   {
    "order": 1,
@@ -826,7 +826,7 @@
    "search": "qwen vs deepseek",
    "volume": 480,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "deepseek vs qwen"
    ],
@@ -839,7 +839,8 @@
     "models.deepseek-v4-pro",
     "models.deepseek-flash"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 37,
@@ -940,7 +941,7 @@
    "search": "claude vs claude code",
    "volume": 2400,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs claude",
     "claude code vs desktop 720/0",
@@ -952,7 +953,8 @@
     "agents.claude-code",
     "agents.claude-desktop"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 42,
@@ -963,7 +965,7 @@
    "search": "notebooklm vs chatgpt",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "notebooklm vs chatgpt projects",
     "gemini notebook vs chatgpt"
@@ -973,7 +975,8 @@
     "products.notebooklm",
     "products.chatgpt"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 43,
@@ -984,7 +987,7 @@
    "search": "meta ai vs chatgpt",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs meta ai"
    ],
@@ -993,7 +996,8 @@
     "products.meta-ai",
     "products.chatgpt"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 44,
@@ -1004,7 +1008,7 @@
    "search": "opencode vs cursor",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "cursor vs opencode"
    ],
@@ -1013,7 +1017,8 @@
     "agents.opencode",
     "agents.cursor"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 45,
@@ -1024,7 +1029,7 @@
    "search": "openclaw slack",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw slack bot",
     "openclaw slack setup"
@@ -1033,7 +1038,8 @@
    "facts": [
     "commands.openclaw-slack"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 46,
@@ -1044,7 +1050,7 @@
    "search": "openclaw gateway token",
    "volume": 390,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw gateway token missing",
     "openclaw unauthorized gateway token"
@@ -1054,7 +1060,8 @@
     "commands.openclaw-gateway-token",
     "commands.openclaw-gateway-errors"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 47,
@@ -1065,7 +1072,7 @@
    "search": "how to restart openclaw",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw gateway restart 320/6",
     "stop openclaw 170/2",
@@ -1076,7 +1083,8 @@
     "commands.openclaw-gateway-restart-stop",
     "commands.openclaw-gateway-errors"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 48,
@@ -1087,7 +1095,7 @@
    "search": "claude code agent teams",
    "volume": 2900,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "agent teams claude code",
     "claude code teams",
@@ -1099,7 +1107,8 @@
     "commands.claude-code-subagents-view",
     "commands.claude-code-costs"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 49,
@@ -1110,7 +1119,7 @@
    "search": "uninstall claude code",
    "volume": 1600,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "how to uninstall claude code",
     "remove claude code",
@@ -1120,7 +1129,8 @@
    "facts": [
     "commands.claude-code-uninstall"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 50,
@@ -1131,7 +1141,7 @@
    "search": "openclaw vs opencode",
    "volume": 320,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "opencode vs openclaw"
    ],
@@ -1140,7 +1150,8 @@
     "agents.openclaw",
     "agents.opencode"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 51,
@@ -1151,7 +1162,7 @@
    "search": "chatgpt work vs chat",
    "volume": 1900,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt chat vs work",
     "what is chatgpt work"
@@ -1161,7 +1172,8 @@
     "agents.chatgpt-work",
     "products.chatgpt"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 52,
@@ -1172,7 +1184,7 @@
    "search": "claude code exited with code 1",
    "volume": 590,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code process exited with code 1",
     "claude code vs code exited with code 1"
@@ -1182,7 +1194,8 @@
     "commands.claude-code-install-errors",
     "commands.claude-code-status"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 53,
@@ -1193,7 +1206,7 @@
    "search": "openclaw vs nemoclaw",
    "volume": 590,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "nemoclaw vs openclaw",
     "what is nemoclaw"
@@ -1204,9 +1217,7 @@
     "commands.openclaw-sandbox"
    ],
    "written": true,
-   "problems": [
-    "/vs/openclaw-vs-nemoclaw: filler or hype words: supplies"
-   ]
+   "reviewed": "2026-12-28"
   },
   {
    "order": 54,
@@ -1217,7 +1228,7 @@
    "search": "how to install claude code",
    "volume": 4400,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "install claude code",
     "claude code install brew 1300/7",
@@ -1229,7 +1240,8 @@
     "commands.claude-code-install",
     "commands.claude-code-install-errors"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 55,
@@ -1240,7 +1252,7 @@
    "search": "oh my claude code",
    "volume": 1600,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "omc claude code",
     "oh-my-claudecode"
@@ -1251,7 +1263,8 @@
     "commands.claude-code-agent-teams",
     "commands.claude-code-ultracode"
    ],
-   "written": false
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 56,
@@ -1262,7 +1275,7 @@
    "search": "claude code router",
    "volume": 2900,
    "difficulty": 11,
-   "ready": false,
+   "ready": true,
    "also": [
     "ccr claude code",
     "claude code router setup",
@@ -1273,7 +1286,8 @@
     "commands.claude-code-ollama-and-gateways",
     "commands.claude-code-openrouter"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 57,
@@ -1294,7 +1308,7 @@
     "agents.openclaw",
     "commands.openclaw-sandbox"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 58,
@@ -1314,7 +1328,7 @@
     "agents.openclaw",
     "plans.n8n"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 59,
@@ -1334,7 +1348,7 @@
    "facts": [
     "commands.claude-code-plugins"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 60,
@@ -1354,7 +1368,7 @@
    "facts": [
     "commands.openclaw-browser-relay"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 61,
@@ -1380,7 +1394,7 @@
     "agents.github-copilot",
     "agents.pi"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 62,
@@ -1401,7 +1415,7 @@
     "commands.openclaw-hooks",
     "commands.openclaw-gmail"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 63,
@@ -1421,7 +1435,7 @@
    "facts": [
     "commands.openclaw-gmail"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 64,
@@ -1443,7 +1457,7 @@
     "commands.claude-code-install",
     "commands.claude-code-install-errors"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 65,
@@ -1470,7 +1484,7 @@
     "commands.claude-code-memory",
     "commands.codex-agents-md"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 66,
@@ -1494,7 +1508,7 @@
     "commands.claude-code-restart-and-resume",
     "commands.claude-code-modes"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 67,
@@ -1515,7 +1529,7 @@
     "commands.openclaw-mission-control",
     "commands.openclaw-gateway-token"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 68,
@@ -3379,5 +3393,5 @@
    "written": false
   }
  ],
- "written": 55
+ "written": 67
 }

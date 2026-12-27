@@ -1,0 +1,276 @@
+{
+  "path": "/vs/meta-ai-vs-chatgpt",
+  "type": "comparison",
+  "title": "Meta AI vs ChatGPT for WhatsApp, Instagram and work",
+  "nav": "meta ai vs chatgpt",
+  "h1": "meta ai vs chatgpt",
+  "description": "What Meta AI can read in WhatsApp, how both assistants use your chats by default and when a ChatGPT project is worth switching apps for.",
+  "keyword": "meta ai vs chatgpt",
+  "keywords": [
+    "chatgpt vs meta ai"
+  ],
+  "tags": [
+    "meta ai",
+    "chatgpt",
+    "whatsapp",
+    "instagram",
+    "privacy",
+    "comparison"
+  ],
+  "related": [
+    "/vs/muse-vs-chatgpt",
+    "/ai-plans/chatgpt-limits",
+    "/ai-plans/chatgpt"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "meta-ai",
+    "name": "Meta AI",
+    "url": "https://www.meta.ai"
+  },
+  "art": {
+    "label": "Meta AI / ChatGPT",
+    "props": [
+      "s-mobile",
+      "p-folder"
+    ],
+    "bubble": "stay in chat?"
+  },
+  "og_line": "which chats can the assistant read?",
+  "answer": "use meta ai for a quick answer without leaving whatsapp or instagram.[^products.meta-ai.what_it_is] pick chatgpt for writing you'll keep revising. a chatgpt project keeps your drafts, files and instructions together.[^products.chatgpt.projects_or_workspaces] meta uses regular chats with meta ai to improve its models.[^products.meta-ai.training_on_your_chats] personal chatgpt plans allow training by default, but you can opt out and keep your chat history.[^5][^products.chatgpt.training_on_your_chats]",
+  "verdict": {
+    "them_title": "meta ai",
+    "them": [
+      "you want meta ai to run a poll in a whatsapp group it belongs to.[^10]",
+      "you want recommendations that draw on public instagram posts.[^products.meta-ai.sources_shown]",
+      "you want to turn a photo into a short video. look for vibes in the meta ai app where available.[^products.meta-ai.video_generation]"
+    ],
+    "dusk_title": "chatgpt",
+    "dusk": [
+      "you want a style guide to apply to every chat in one project.[^products.chatgpt.projects_or_workspaces]",
+      "a coauthor needs access to your drafts and the conversations behind them. you can share a project on the free plan.[^products.chatgpt.projects_or_workspaces]",
+      "you want to opt out of training once for both the web and mobile apps.[^products.chatgpt.training_on_your_chats]"
+    ]
+  },
+  "compare": {
+    "h": "how do meta ai and chatgpt compare?",
+    "cols": [
+      "Meta AI",
+      "ChatGPT"
+    ],
+    "rows": [
+      {
+        "label": "where you can chat",
+        "cells": [
+          "ask inside whatsapp or instagram, or open the meta ai app",
+          "use the chatgpt app or website. chatgpt on whatsapp requires an eligible number from the european economic area or türkiye"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "work you come back to",
+        "cells": [
+          "reopen a presentation or plan and keep editing",
+          "keep files and instructions together across chats. chatgpt free allows 5 files per project"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "personal chats by default",
+        "cells": [
+          "meta uses your conversations with the assistant to improve its ai",
+          "training is opt-out on chatgpt free, go, plus and pro"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "private chat options",
+        "cells": [
+          "meta says it can't read incognito chats in whatsapp or the meta ai app",
+          "temporary chats stay out of training and history. openai may keep a copy for up to 30 days for safety"
+        ],
+        "src": [
+          9,
+          6
+        ]
+      },
+      {
+        "label": "can you start without paying?",
+        "fact": "products.free_use",
+        "of": [
+          "meta-ai",
+          "chatgpt"
+        ]
+      },
+      {
+        "label": "can you search the web?",
+        "fact": "products.web_search",
+        "of": [
+          "meta-ai",
+          "chatgpt"
+        ]
+      },
+      {
+        "label": "who can fill out a web form?",
+        "cells": [
+          "muse spark powers the meta ai assistant, while [muse](/vs/muse-vs-chatgpt) is meta's separate agent that can fill out forms",
+          "chatgpt plus and pro include a cloud browser for supported sites in eligible regions. free and go don't"
+        ],
+        "src": [
+          1,
+          14,
+          15
+        ]
+      },
+      {
+        "label": "what can go wrong?",
+        "fact": "products.known_limit",
+        "of": [
+          "meta-ai",
+          "chatgpt"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can meta ai read all my whatsapp messages?",
+      "md": "no. when you look up an old message in whatsapp, your chat results stay on your device. ask meta ai a question from the same search bar and meta receives the question.[^11]\n\nmeta says it leaves private messages between friends and family out of training unless someone in the chat shares them with its ai.[^17]\n\nin a whatsapp group, the difference is whether someone tagged meta ai or added it as a member.\n\n- if you tag @meta ai, meta can read that message and anything you choose to share with the assistant.[^11]\n- if someone adds meta ai as a regular member, meta can read new messages in that group even without a tag.[^10]\n- if the group notice says private processing, the assistant can reply to new messages without whatsapp or meta seeing the chat.[^12]"
+    },
+    {
+      "h": "how do i keep a chat out of training?",
+      "md": "for a single question, use incognito chat with meta ai or temporary chat with chatgpt.[^9][^products.chatgpt.training_on_your_chats]\n\nin whatsapp, incognito messages disappear by default.[^9] meta's help article lists no training switch for regular chats with meta ai. if the assistant can't answer, meta says it shares your question and details such as your region with selected partners.[^products.meta-ai.training_on_your_chats]\n\nif you want to keep your chatgpt history, open data controls in settings. turn off “Improve the model for everyone” to exclude new chats from training. the choice follows you across devices when you're signed in.[^products.chatgpt.training_on_your_chats]\n\non personal plans, there's an exception for feedback. even after you opt out, openai may use the whole conversation for training if you give a reply a thumbs up or a thumbs down.[^products.chatgpt.training_on_your_chats]\n\nchatgpt business, enterprise and edu leave training off by default.[^products.chatgpt.training_on_your_chats]"
+    },
+    {
+      "h": "when is chatgpt worth leaving instagram for?",
+      "md": "switch to chatgpt when you keep pasting the same background into each new chat. a chatgpt project's instructions take priority over your usual preferences and apply only inside that project.[^products.chatgpt.projects_or_workspaces]\n\nsay you run a bakery. to caption today's photo, ask meta ai in instagram's direct messages or search.[^products.meta-ai.what_it_is] for a month of posts, put the menu and pickup hours in a chatgpt project so you don't have to repeat them.[^products.chatgpt.projects_or_workspaces]\n\na spreadsheet alone is little reason to switch. meta ai accepts spreadsheets and can turn your findings into slides.[^products.meta-ai.file_uploads] chatgpt also takes spreadsheets, with separate [limits on uploads and analysis](/ai-plans/chatgpt-limits) on the free plan.[^products.chatgpt.file_uploads][^products.chatgpt.free_use]"
+    },
+    {
+      "h": "can my ai chats change the ads i see?",
+      "md": "yes, depending on your region and settings. meta can use ai conversations to personalize ads and recommendations.[^products.meta-ai.training_on_your_chats] if you haven't added whatsapp to accounts center, meta says your whatsapp questions to meta ai won't shape recommendations on your other accounts.[^13]\n\nchatgpt can show ads to eligible adults on free and go in some regions. with ad personalization and memory on, recent chats can influence which ad appears. openai says advertisers don't get your chats.[^16]"
+    }
+  ],
+  "method": "the comparison covers personal accounts in the us unless we name another plan or region. the details come from the docs, read 28 december 2026. we compared meta's product pages, whatsapp's help center and openai's plan and privacy guides.",
+  "faq": [
+    {
+      "q": "can i use chatgpt on whatsapp in the us?",
+      "a": "no, you can't message chatgpt on whatsapp with a us number. openai bases access on your number's country code, so traveling abroad doesn't change eligibility. you can call chatgpt from a us number.[^3]"
+    },
+    {
+      "q": "do i need to pay for meta ai or chatgpt?",
+      "a": "no. meta offers everyday use without a subscription and is trying daily or monthly limits on some features.[^products.meta-ai.free_use] chatgpt's free plan includes image creation and file uploads. [paid chatgpt plans](/ai-plans/chatgpt) raise limits, but you can wait for the tool you need to reset.[^products.chatgpt.free_use]"
+    },
+    {
+      "q": "what happens if i save a temporary chat in chatgpt?",
+      "a": "saving a temporary chat turns it into a regular conversation. chatgpt adds the conversation to your history and applies your usual training and personalization settings.[^products.chatgpt.training_on_your_chats]"
+    },
+    {
+      "q": "do meta ai and chatgpt show where an answer came from?",
+      "a": "yes. meta ai cites sources in deep research reports and can point to public posts on instagram, facebook and threads.[^products.meta-ai.sources_shown] chatgpt can show citations and a list of sources in web search answers.[^products.chatgpt.sources_shown] for an exact quote, trust neither assistant on its own. find the words in the original."
+    }
+  ],
+  "sources": [
+    {
+      "label": "meta ai in whatsapp and instagram",
+      "url": "https://ai.meta.com/meta-ai/assistant/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on where to use chatgpt",
+      "url": "https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on whatsapp eligibility and phone calls",
+      "url": "https://help.openai.com/en/articles/10193193-1-800-chatgpt-calling-and-messaging-chatgpt-with-your-phone",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on how it uses chats with meta ai",
+      "url": "https://www.meta.com/help/artificial-intelligence/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's training policy by personal plan",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on data controls and temporary chats",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on revisiting work in meta ai",
+      "url": "https://about.fb.com/news/2026/07/meta-ai-muse-spark-doesnt-just-think-it-acts/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt projects and file limits",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on incognito chat in whatsapp and the meta ai app",
+      "url": "https://about.fb.com/news/2026/05/incognito-chat-whatsapp-meta-ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "whatsapp on adding meta ai as a group member",
+      "url": "https://faq.whatsapp.com/1504605284095230/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "whatsapp on searching chats and asking meta ai",
+      "url": "https://faq.whatsapp.com/3882536868700056/?helpref=hc_fnav",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "whatsapp groups with private processing",
+      "url": "https://faq.whatsapp.com/2646649102401907?helpref=faq_content",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on ai chats, linked accounts and recommendations",
+      "url": "https://about.fb.com/news/2025/10/improving-your-recommendations-apps-ai-meta/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on how muse uses a browser",
+      "url": "https://ai.meta.com/muse/productivity/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on cloud browser access by plan",
+      "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on ad personalization in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on private messages and ai training",
+      "url": "https://about.fb.com/news/2023/09/privacy-matters-metas-generative-ai-features/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

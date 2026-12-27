@@ -125,6 +125,8 @@ export function buildSeo(ctx) {
     const only = (process.env.SEO_CHECK_ONLY || '').split(',').filter(Boolean);
     const mine = (line) => !only.length || only.some((at) => line.startsWith(`${at}:`) || line.includes(` ${at} `) || line.startsWith(`${at} `));
     const shown = problems.filter(mine), notes = warnings.filter(mine);
+    // SEO_CHECK_HTML=<folder>: also write the checked pages there, to look at a draft before it has a release state
+    if (process.env.SEO_CHECK_HTML) for (const { r, html } of rendered) if (only.includes(r.path)) { const at = path.join(process.env.SEO_CHECK_HTML, r.path); fs.mkdirSync(at, { recursive: true }); fs.writeFileSync(path.join(at, 'index.html'), html); }
     for (const w of notes) console.log(`warning: ${w}`);
     for (const p of shown) console.log(`problem: ${p}`);
     console.log(shown.length ? `${shown.length} problems` : 'all checks pass');

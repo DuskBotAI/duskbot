@@ -12,7 +12,7 @@
     "ai agents for shopify",
     "ai for ecommerce"
   ],
-  "answer": "start with sidekick, included in every shopify plan. amazon's seller assistant costs $0. for shopify support, gorgias charges $1.00 per resolved chat plus a helpdesk plan. for a small shop on another platform, try tidio's lyro ($0 for 50 chats, once). rep ai starts at $19 monthly for low-traffic shopify stores. choose klaviyo for email (from $0), prediko for stock (from $49 monthly) and triple whale for ads. shopify and etsy sellers can skip chatgpt's merchant application.",
+  "answer": "use sidekick for shopify admin (included) and seller assistant in amazon's us store ($0). for shopify returns, gorgias lists $1 per ai resolution within plan limits on monthly billing, plus helpdesk fees. for shopify chat, rep ai costs $19 a month up to 3,000 sessions. on woocommerce, try tidio's lyro ($0 for 50 chats once). pick klaviyo for email (from $0), prediko for stock (from $42/month on annual plans) and triple whale for ads (priced by sales).",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -47,7 +47,7 @@
   },
   "table": {
     "h": "which ai agent should i use for each job?",
-    "intro": "we read each maker's own pricing, help and licence pages on 28 december 2026. we based our picks on what each agent can and can't do on paper, without running them side by side. we make dusk bot.",
+    "intro": "we based our picks on the makers' own pages, checked 28 december 2026. we make dusk bot.",
     "cols": [
       "agent",
       "use it for",
@@ -58,20 +58,21 @@
       {
         "label": "shopify sidekick",
         "cells": [
-          "setting up repeat jobs in shopify flow",
+          "comparing sales and setting up repeat jobs",
           "included in every shopify plan",
-          "shows you changes for review before applying them"
+          "repeat jobs need the flow app on basic, grow, advanced or plus"
         ],
         "src": [
           1,
-          2
+          2,
+          29
         ]
       },
       {
         "label": "amazon seller assistant",
         "cells": [
           "planning when to restock",
-          "$0 for amazon sellers",
+          "$0 where available, including everyone selling in amazon's us store",
           "asks permission before changing prices"
         ],
         "src": [
@@ -82,32 +83,34 @@
       {
         "label": "gorgias ai agent",
         "cells": [
-          "order tracking and returns",
-          "$1.00 per resolved chat on monthly billing, plus a helpdesk plan",
-          "shopify only. each resolution above the plan allowance costs $1.50"
+          "tracking orders and handling returns",
+          "helpdesk plan plus $1 per ai resolution billed monthly, $0.90 billed annually",
+          "shopify only. overage rates depend on the plan"
         ],
         "src": [
-          5
+          5,
+          28
         ]
       },
       {
         "label": "tidio's lyro",
         "cells": [
-          "trying chat support in a small shop",
-          "50 ai chats at $0, then from $33 a month, billed annually",
-          "the 50 free ai chats never renew"
+          "answering routine questions on woocommerce",
+          "50 ai chats for $0, once. starter with lyro costs $390/year",
+          "on starter, lyro and your team share 50 conversations a month"
         ],
         "src": [
           6,
-          7
+          7,
+          32
         ]
       },
       {
         "label": "rep ai support",
         "cells": [
-          "shopify support chat on a low-traffic site",
-          "$19 a month for up to 3,000 sessions",
-          "price rises with traffic. email and social support cost extra"
+          "answering shopify order questions in chat",
+          "$19 a month for up to 3,000 website sessions",
+          "sessions count whenever chat appears, even if nobody opens it"
         ],
         "src": [
           8
@@ -118,7 +121,7 @@
         "cells": [
           "drafting email campaigns from a prompt",
           "$0 up to 250 active profiles and 500 emails a month",
-          "the free plan includes $10 of composer use"
+          "$10 of composer use each month. unused credit expires"
         ],
         "src": [
           9
@@ -127,8 +130,8 @@
       {
         "label": "prediko",
         "cells": [
-          "planning stock for a shopify store",
-          "$49 a month below $100,000 in annual sales",
+          "planning shopify restocks",
+          "below $100,000 in annual sales, $49/month or $42/month on annual plans",
           "forecasting raw materials costs extra"
         ],
         "src": [
@@ -140,8 +143,8 @@
         "label": "triple whale's moby",
         "cells": [
           "pausing ads and adjusting budgets",
-          "we couldn't read dollar amounts on the pricing page",
-          "paid plans run for 12 months"
+          "depends on annual sales and plan",
+          "these actions need automate or enterprise. both require 12 months"
         ],
         "src": [
           12,
@@ -153,47 +156,47 @@
   "sections": [
     {
       "h": "how much does ai support cost for 300 tickets a month?",
-      "md": "if ai resolves half the tickets, usage costs $148.50 to $225 at the rates below. add the helpdesk plan and any seats your staff need.\n\nrep ai's maker assumes it will resolve about half of all tickets.[^8] we'll use that assumption for all three prices. each solved ticket counts as one billable outcome here.\n\n```text\n300 tickets × 50% = 150 resolved\n\ngorgias   150 × $1.00 = $150\nfin       150 × $0.99 = $148.50\nzendesk   150 × $1.50 = $225\n```\n\nthe gorgias figure assumes monthly billing and enough resolutions in your plan.[^5] zendesk starts at $1.50 per resolution and charges more above your allowance.[^15][^16]\n\nfin by intercom charges $0.99 per outcome.[^14] an intercom seat starts at $19 a month.[^14] that seat costs more than the entire gap between fin and gorgias here.\n\nto estimate your own bill, sort last month's tickets by what settled them. count the ones a simple lookup or a line from your returns policy could answer. use that count in place of 150.\n\na tracking link can settle “has it shipped?” it does little for “tracking says delivered, but my porch is empty.”"
+      "md": "**count the tickets a tracking link or a line from your returns policy could settle.** a link answers “has it shipped?” it does little for “tracking says delivered, but my porch is empty.”\n\nsuppose ai resolves half your chat tickets and each qualifies for one charge. these examples exclude helpdesk fees and seats.\n\n```text\n300 tickets × 50% = 150 billable conversations\n\ngorgias   150 × $1.00 = $150\nfin       150 × $0.99 = $148.50\nzendesk   150 × $1.50 = $225\n```\n\n- **gorgias** lists $1 within your allowance on monthly billing.[^5] extra resolutions cost $1.50 with support + shopping assistant. on support-only plans, overages cost $1 to $2 each with monthly billing or $0.83 to $1.67 with annual billing.[^28]\n- **fin** costs $0.99 per outcome plus seats on intercom. a completed workflow can count even with a handoff. fin charges at most once per conversation and refunds reopened ones. use your existing helpdesk instead and the $49 monthly minimum covers 50 outcomes without intercom seats.[^14]\n- **zendesk** starts at $1.50 per resolution.[^15] at your limit, you can pause ai or pay overages.[^16][^31]"
     },
     {
       "h": "when should i pay for another shopify app?",
-      "md": "try sidekick first, then pay for the job that still takes the most time. sidekick can use your store data and set up recurring work in shopify flow.[^2]\n\n- **tickets.** for order tracking and returns, choose gorgias. your team takes over if a buyer sounds angry or asks for a person.[^17]\n- **email.** if the next campaign is still a blank draft, use klaviyo composer. nothing goes live without your approval.[^9]\n- **stock.** if you spend friday deciding what to reorder, consider prediko. at $100,000 in annual sales, the monthly price rises to $119.[^11]\n- **ads.** if you're reviewing campaigns one at a time, look at triple whale. moby can pause a weak ad in a connected account.[^12]\n\nfor a small shopify store, compare your chat bill with rep ai's price for your monthly traffic. use the session count from a busy month. for email, add $0.75 per ticket rep ai resolves on monthly billing.[^8]"
+      "md": "**start with sidekick for admin work.** it can compare sales, but it can't answer shoppers.[^2][^30]\n\n- **returns.** compare gorgias with rep ai.[^5][^8] gorgias chat asks angry buyers to confirm a handoff by default. asking for a person skips that step.[^17]\n- **email.** klaviyo composer drafts campaigns and waits for approval.[^9]\n- **stock.** prediko forecasts demand.[^10] at $100,000 in annual sales, it costs $119 a month or $101 a month on an annual plan.[^11]\n- **ads.** triple whale's moby can pause weak ads in connected accounts.[^12]\n\nprice rep ai chat using a busy month's traffic. you can buy email and social support without chat. each ticket the ai resolves costs $0.75 on monthly billing or $0.50 on annual billing.[^8]"
     },
     {
       "h": "what if i need information from several apps?",
-      "md": "dusk bot can pull together a daily order summary and flag low stock from files and connected apps.[^18][^19] it can also watch competitors' prices in a browser and [draft replies for your shop](/for/ecommerce).[^20][^18]\n\ndusk bot offers neither a helpdesk nor a chat window for shoppers. a work licence costs $12 a month.[^21] local routines stop while your computer sleeps.[^19]"
+      "md": "**ask dusk bot for a morning summary.** attach a spreadsheet or connect apps and schedule a summary of what it can read.[^18][^19] it can draft replies and use its own browser.[^18][^20] keep shopper conversations in your helpdesk.\n\na work licence costs $12 a month.[^21] local routines pause when the computer sleeps or the app closes. when you return, runs missed by less than 12 hours catch up once. older runs are skipped. dusk cloud runs routines on time.[^19]"
     },
     {
       "h": "what should an ai agent always ask me to approve?",
-      "md": "**keep refunds, price changes and ad budgets with a person.**\n\nfor a refund, match the returned items to the order. look for an earlier refund on the same item.\n\nbefore matching a competitor's price, compare pack sizes and shipping. the cheaper listing might be for a refill.\n\nfor ad budgets, choose **Ask every time** in moby. the other option, **Let Moby decide**, lets it act under your rules.[^12] look at what you have left to sell before you agree to spend more."
+      "md": "**keep refunds, price changes and ad budgets with a person.**\n\n- check for an earlier refund on the same item.\n- before matching a price, compare pack sizes and shipping. the cheaper listing might be a refill.\n- choose **Ask every time** for each moby automation that changes budgets.[^12] look at stock before spending more."
     },
     {
       "h": "how do i get my products into chatgpt?",
-      "md": "chatgpt already connects to shopify and etsy catalogues.[^22] other merchants can [apply with a product feed](https://chatgpt.com/merchants) and join the waitlist.[^22]\n\nshopify turns on **agentic storefronts** by default for eligible stores.[^23] to sell through chatgpt, you must sell to customers in the united states. your shop can be based elsewhere.[^24]\n\nshopify catalog requires the starter plan or higher. private mode must be off.[^25] eligibility doesn't guarantee a place in any particular answer.[^26]\n\nshoppers complete the purchase at your checkout.[^22] test a size other than the one your store shows by default."
+      "md": "**shopify and etsy sellers can skip the application.** other merchants can [apply to share a product feed](https://chatgpt.com/merchants) and join the waitlist.[^22]\n\nyour shopify store must sell to us customers. your products must qualify for shopify catalog. accept the agentic storefronts terms. under **settings** > **policies**, complete your terms of service, privacy policy and return and refund policy.[^24]\n\nfor a shopify online store, use starter or higher and turn off private mode. on the agentic plan, you can list products using external product links before publishing a shopify store.[^25]\n\nyour checkout is the default. shoppers can also complete some shopify purchases inside chatgpt.[^22][^24]"
     }
   ],
   "checklist": {
     "h": "is my store ready for ai shopping agents?",
     "items": [
-      "give each shopify catalog product a title, at least one image and a price above zero.[^25]",
-      "read the title on its own. can you tell a starter kit from a refill?",
-      "compare the photo with what comes in the box. if you're selling a single refill, show one.",
-      "follow the product link. add the advertised size to the basket and compare the price with the listing.",
-      "try a shipping address in the united states. make sure you can deliver that item there."
+      "publish each product at its own url with a title, an image and a price above zero.[^25]",
+      "make sure it isn't unlisted or hidden from search engines.[^25]",
+      "can a buyer tell a starter kit from a refill by the title and photo?",
+      "follow the link. add the advertised size to the basket and compare prices.",
+      "try a shipping address in the united states."
     ]
   },
   "faq": [
     {
       "q": "can i use gorgias ai agent without shopify?",
-      "a": "no. the gorgias helpdesk also works with bigcommerce, magento and woocommerce. gorgias limits its ai agent to shopify stores.[^5]"
+      "a": "no. only shopify stores get the ai agent. the helpdesk also supports bigcommerce, magento and woocommerce.[^5]"
     },
     {
       "q": "can lyro ask a customer to confirm a change by email?",
-      "a": "no. tidio's customer confirmation step works only in live chat.[^27] keep a person on email requests that need the buyer's permission."
+      "a": "no. tidio's confirmation step works only in live chat.[^27] have a person handle email requests that need permission."
     },
     {
       "q": "does shopify charge extra for orders from chatgpt?",
-      "a": "no. you pay your usual payment processing fees. shopify adds no fee for selling through chatgpt.[^24]"
+      "a": "no. you pay your usual payment processing fees.[^24]"
     },
     {
       "q": "where else can shoppers find my shopify products?",
@@ -207,22 +210,22 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "shopify on sidekick, store data and flow",
+      "label": "shopify on sidekick and store data",
       "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/sidekick",
       "checked": "2026-12-28"
     },
     {
-      "label": "amazon on the cost of seller assistant",
+      "label": "amazon seller assistant availability and cost",
       "url": "https://www.aboutamazon.com/news/innovation-at-amazon/seller-assistant-agentic-ai",
       "checked": "2026-12-28"
     },
     {
-      "label": "amazon on restock plans, prices and seller permission",
+      "label": "amazon restocks and price changes",
       "url": "https://www.aboutamazon.com/news/innovation-at-amazon/seller-assistant-plugin-amazon-quick-claude",
       "checked": "2026-12-28"
     },
     {
-      "label": "gorgias ai agent pricing, supported stores and order tasks",
+      "label": "gorgias pricing and supported stores",
       "url": "https://www.gorgias.com/llm-info",
       "checked": "2026-12-28"
     },
@@ -232,32 +235,32 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "tidio on the one-time lyro conversation allowance",
+      "label": "lyro conversation limits",
       "url": "https://help.tidio.com/articles/the-lyro-ai-agent-limit/",
       "checked": "2026-12-28"
     },
     {
-      "label": "rep ai on session pricing, channels and expected resolutions",
+      "label": "rep ai pricing by session and channel",
       "url": "https://www.hellorep.ai/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "klaviyo pricing, composer credits and campaign approval",
+      "label": "klaviyo pricing and composer credits",
       "url": "https://www.klaviyo.com/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "prediko inventory planning in the shopify app store",
+      "label": "prediko in the shopify app store",
       "url": "https://apps.shopify.com/prediko",
       "checked": "2026-12-28"
     },
     {
-      "label": "prediko prices by annual sales and optional add-ons",
+      "label": "prediko rates and add-ons",
       "url": "https://www.prediko.io/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "triple whale on moby ad actions and approvals",
+      "label": "moby ad approvals",
       "url": "https://www.triplewhale.com/moby",
       "checked": "2026-12-28"
     },
@@ -267,7 +270,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "fin outcome fees and intercom helpdesk seats",
+      "label": "fin outcomes and helpdesk costs",
       "url": "https://fin.ai/pricing",
       "checked": "2026-12-28"
     },
@@ -277,12 +280,12 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "zendesk on automated resolutions and overage fees",
+      "label": "zendesk allowances before resolution tiers",
       "url": "https://support.zendesk.com/hc/en-us/articles/5352026794010-About-automated-resolutions-for-AI-agents",
       "checked": "2026-12-28"
     },
     {
-      "label": "when gorgias hands a chat to a person",
+      "label": "gorgias chat handoffs",
       "url": "https://docs.gorgias.com/en-US/customize-how-ai-agent-hands-over-to-your-team-6008591",
       "checked": "2026-12-28"
     },
@@ -303,33 +306,58 @@
       "url": "/pricing"
     },
     {
-      "label": "chatgpt merchant applications, supported catalogues and checkout",
+      "label": "chatgpt applications and checkout",
       "url": "https://chatgpt.com/merchants",
       "checked": "2026-12-28"
     },
     {
-      "label": "shopify agentic storefronts and supported channels",
+      "label": "shopify agentic storefronts",
       "url": "https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts",
       "checked": "2026-12-28"
     },
     {
-      "label": "shopify on selling through chatgpt and payment fees",
+      "label": "shopify requirements and fees for chatgpt",
       "url": "https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt",
       "checked": "2026-12-28"
     },
     {
-      "label": "shopify catalog store and product requirements",
+      "label": "shopify catalog requirements",
       "url": "https://help.shopify.com/en/manual/shopify-catalog/requirements",
       "checked": "2026-12-28"
     },
     {
-      "label": "shopify on eligibility and product placement",
+      "label": "shopify product placement",
       "url": "https://help.shopify.com/en/manual/intro-to-shopify/pricing-plans/plans-features/shopify-agentic-plan",
       "checked": "2026-12-28"
     },
     {
       "label": "tidio on lyro actions and visitor confirmation",
       "url": "https://help.tidio.com/articles/lyro-actions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gorgias overage rates by plan",
+      "url": "https://www.gorgias.com/blog/ai-agent-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "shopify flow installation and plans",
+      "url": "https://help.shopify.com/en/manual/shopify-flow",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sidekick and customer support",
+      "url": "https://help.shopify.com/en/manual/ai-powered-tools/sidekick/set-up",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zendesk resolution allowances and overages",
+      "url": "https://support.zendesk.com/hc/en-us/articles/10479587390106-Managing-resolution-allowances",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "tidio on lyro and woocommerce",
+      "url": "https://help.tidio.com/articles/lyro-explained/",
       "checked": "2026-12-28"
     }
   ]

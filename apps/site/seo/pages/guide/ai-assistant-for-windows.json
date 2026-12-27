@@ -4,7 +4,7 @@
   "title": "Which AI assistants for Windows can click and type?",
   "nav": "ai assistant for windows",
   "h1": "what's the best ai assistant for windows?",
-  "description": "Copilot finds files and shows you where to click. See which assistants can use your apps, what they cost and which work offline on Windows 10 and 11.",
+  "description": "Compare Windows assistants that click and type, guide you through forms or work offline. See prices and PC requirements for Windows 10 and 11.",
   "keyword": "ai assistant for windows",
   "keywords": [
     "ai assistant for windows",
@@ -14,7 +14,7 @@
     "ai assistant for windows 11",
     "desktop ai assistant"
   ],
-  "answer": "start with copilot for quick questions and file searches on windows. it costs $0 and shows you where to click. claude pro clicks and types across apps for $20 a month. if you already pay for chatgpt, try computer use where available. it takes over your screen. guidy explains forms for $0. choose braina for dictation or incredible for spoken tasks ($25 a month). jan and lm studio work offline for $0. powertoys edits copied text.",
+  "answer": "copilot finds files for $0. sign in with a personal microsoft account for on-screen guidance. claude pro clicks and types for $20 a month. so does chatgpt plus in supported regions. guidy explains forms for $0. pick braina pro for dictation ($99 a year per pc) or incredible for spoken tasks (from $25 a month). powertoys rewrites text ($0 plus any ai fees). for $0, use jan or lm studio offline and dusk bot for personal routines on your pc.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -50,7 +50,7 @@
   },
   "table": {
     "h": "which windows assistants can use my apps?",
-    "intro": "claude and chatgpt can click save in a desktop app.[^3][^5] copilot vision and guidy can show you where the button is.[^1][^6]\n\nwe read each maker's own pricing, help and licence pages on 28 december 2026. we based our picks on what each app can and can't do on paper, without running them side by side. we make dusk bot.",
+    "intro": "claude and chatgpt can click save.[^3][^5] copilot vision and guidy point it out.[^1][^6]\n\nour picks reflect published features and prices on 28 december 2026. we make dusk bot.",
     "cols": [
       "assistant",
       "does it act, or guide?",
@@ -61,8 +61,8 @@
       {
         "label": "copilot",
         "cells": [
-          "mostly guides, though it can find and open files",
-          "you make changes in windows settings yourself",
+          "finds and opens files, guides you through settings",
+          "vision needs a personal microsoft account",
           "$0 to start"
         ],
         "src": [
@@ -73,8 +73,8 @@
       {
         "label": "claude cowork",
         "cells": [
-          "acts across desktop apps with your permission",
-          "it can't click or type in a browser",
+          "clicks and types in desktop apps you approve",
+          "browser windows are view-only through screen control. cowork has separate browser tools",
           "pro costs $20 a month"
         ],
         "src": [
@@ -85,20 +85,21 @@
       {
         "label": "chatgpt computer use",
         "cells": [
-          "acts on your current desktop",
-          "you can't keep working in the same windows session",
-          "use your existing plan if it includes computer use"
+          "uses your pointer and keyboard",
+          "takes over your windows session",
+          "plus costs $20 a month. computer use varies by region"
         ],
         "src": [
-          5
+          5,
+          27
         ]
       },
       {
         "label": "guidy",
         "cells": [
-          "guides you through each field on a form",
+          "explains each field on a form",
           "you fill it in",
-          "100 daily credits for $0 or $9.99 a month without that cap"
+          "100 credits a day for $0 or $9.99 a month without that cap"
         ],
         "src": [
           6
@@ -107,9 +108,9 @@
       {
         "label": "braina",
         "cells": [
-          "acts on voice commands and takes dictation",
-          "needs x64 windows",
-          "lite costs $0, pro costs $99"
+          "lite takes voice commands. pro adds dictation",
+          "needs x64 windows 10 or 11 and an admin account to install",
+          "lite costs $0. pro costs $99 for one year on one pc"
         ],
         "src": [
           7,
@@ -119,62 +120,69 @@
       {
         "label": "incredible.one",
         "cells": [
-          "hold a key, say the task and it clicks and types",
-          "pauses when you hit the usage limit",
+          "hold a key, describe a task and it clicks and types",
+          "may ask before sending, changing or deleting. pauses at the usage limit",
           "from $25 a month per person"
         ],
         "src": [
-          9
+          9,
+          28,
+          29
         ]
       },
       {
         "label": "jan",
         "cells": [
-          "answers offline and can run commands",
-          "needs at least 8 gb of memory",
-          "$0"
+          "chats offline and can run shell commands",
+          "needs 8 gb ram, 10 gb free and arm64 or x64 with avx2",
+          "$0 to download"
         ],
         "src": [
           10,
           11,
-          12
+          22,
+          30,
+          33
         ]
       },
       {
         "label": "lm studio",
         "cells": [
-          "answers offline, and its bionic agent can control your pc",
-          "cloud models send your request off the pc",
+          "chats offline. the separate bionic app can control your pc",
+          "cloud models and web search send requests off your pc",
           "$0 for local use"
         ],
         "src": [
+          12,
           13,
           14,
-          15
+          23,
+          31
         ]
       },
       {
         "label": "powertoys advanced paste",
         "cells": [
           "rewrites text as you paste",
-          "only works on what you copy",
-          "your ai provider may charge for use"
+          "uses the clipboard by default. ai edits need a provider",
+          "$0 plus any provider fees"
         ],
         "src": [
-          16
+          15,
+          32
         ]
       },
       {
         "label": "dusk bot",
         "cells": [
-          "acts on a schedule, with a separate job for each bot",
-          "desktop routines stop when the pc sleeps or the app closes",
-          "$0 for personal use on your pc, work licence $12 a month"
+          "runs routines on a schedule. each bot keeps its own memory",
+          "local routines pause when your pc sleeps or the app closes",
+          "$0 for personal use on your pc, $12 a month for work"
         ],
         "src": [
+          16,
           17,
-          18,
-          19
+          18
         ]
       }
     ]
@@ -182,64 +190,64 @@
   "sections": [
     {
       "h": "can copilot control my pc?",
-      "md": "copilot can find and open files. for most other tasks, you do the clicking.[^1][^2]\n\npress the windows key + c and ask copilot to open the pdf manual for your printer. then ask which ink cartridge the manual recommends. copilot can read files on your pc, including those you've synced from onedrive.[^2]\n\nnow ask copilot to make that printer your default. it takes you to the right page in windows settings. you choose the printer.[^2]\n\nif you can't find the button, sign in and use **copilot vision**. it can see your screen and point out the next step. vision can't take any action on your pc.[^1]\n\nmicrosoft's experimental **browse with copilot** can act only in your current edge window. microsoft is rolling it out to microsoft 365 premium subscribers in the us.[^20] premium costs $19.99 a month.[^21]"
+      "md": "**copilot can open files. vision can point, but you click.**[^1][^2]\n\npress windows + c. ask copilot to open your printer's pdf manual and find the cartridge number. it can also guide you to the right option in windows settings.[^2]\n\nsign in with a personal microsoft account for **copilot vision**. share a window and ask it to show you where to click.[^1]\n\nmicrosoft ended the **browse with copilot** preview in edge. browser automation moved to copilot cowork.[^19]"
     },
     {
       "h": "can an ai fill in a form on windows?",
-      "md": "claude can type into a form in a desktop app. open the same form in a browser and claude's computer use can only read it.[^3]\n\nsay you need part numbers from a supplier's catalogue in an order form. in claude desktop, ask cowork to copy them across and leave the order for review. claude asks before using each app. compare the part numbers before you place the order.[^3]\n\nfor help with an unfamiliar form, pick **guidy**. it reads your screen and explains what belongs in each box as you go. you do the typing.[^6]"
+      "md": "**claude can fill in a desktop form.** ask cowork to copy part numbers from a catalogue into an order. approve each app, then review the numbers before ordering.[^3]\n\nthrough screen control, claude can see a browser window but can't type in it. for web forms, use cowork's built-in browser or claude in chrome.[^3]\n\nwant to fill it in yourself? **guidy** reads your screen and explains each field.[^6]"
     },
     {
       "h": "can i keep working while chatgpt uses my pc?",
-      "md": "no. chatgpt's computer use takes over the active desktop on windows. you can't work in another app in the same session while it runs.[^5]\n\nlook for computer use in the chatgpt desktop app. availability depends on your region. chatgpt asks before using each app and can't approve an administrator prompt.[^5]\n\nfor a job entirely on the web, chatgpt's **cloud browser** runs on a separate computer. it can't use the apps on your pc. the $0 and go plans don't include it.[^22]"
+      "md": "**chatgpt takes over your windows session.** run it in a windows virtual machine to keep your main desktop free.[^5]\n\nin the desktop app, choose a thinking effort above **instant**. look for **any app** under **settings > computer use**. access depends on your region and workspace. chatgpt asks before using an app unless you chose **always allow**.[^5]\n\nfor websites, the **cloud browser** runs on another computer. availability depends on your paid plan, region, rollout and workspace permissions. free and go exclude it.[^20]"
     },
     {
       "h": "how do i control windows with my voice?",
-      "md": "use **braina** for voice commands and dictation on an x64 pc.[^7][^8] if you'd like to pay up front, braina pro plus costs $199 for two years.[^8]\n\nfor a task like moving those part numbers into the order form, try **incredible**. hold a key and say what you want it to do. it clicks and types for you. there's no free plan. the seven-day trial requires a card.[^9]"
+      "md": "**braina lite takes voice commands. dictation needs pro.** use an admin account to install either edition.[^7][^8]\n\nhold a key and ask **incredible** to fill in the order form. its seven-day trial requires a card. cancel before it ends or pay $25 a month.[^9]"
     },
     {
       "h": "which ai agent can run a job on my pc every morning?",
-      "md": "dusk bot can run a morning routine while your pc is awake and the app is open. each bot keeps its own job and memory.[^17][^18]\n\nsay your inbox summary is due at 8 am. if your laptop wakes at 9 am, the bot runs it then. it catches up once for jobs less than 12 hours late and skips older ones.[^18]\n\na bot can use your own screen. on a mac, you have to allow screen recording and control first. windows has no equivalent prompt, so look at which computer the bot is set to use.[^23]"
+      "md": "**dusk bot and incredible both run scheduled jobs on your pc.** leave the app open and your pc awake.[^17][^28]\n\nif your pc wakes at 9 am with dusk bot open, your missed 8 am summary runs then. dusk bot catches up once for jobs under 12 hours late and skips older ones.[^17] incredible skips timed jobs over 18 hours late. its routines can repeat approved work without asking again.[^28]\n\ncheck which computer dusk bot uses. a new bot starts on **Full access**. on **Auto**, it can use your screen without a windows permission prompt.[^21]\n\nby default, emails through connected apps wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. clicking send on screen bypasses that rule."
     },
     {
       "h": "which desktop ai assistant works offline?",
-      "md": "pick jan for offline chat on windows 10 or later. it needs at least 8 gb of memory and recommends 16 gb.[^10][^12] if you only want answers, turn off the shell tool in chat so jan can't use it to run commands.[^24]\n\nfor [private work with documents](/guides/best-private-ai), use a local model in **lm studio**. your chats and files stay on your pc. the app still goes online to look for models and updates.[^13] local use costs $0 at work too.[^25]"
+      "md": "**jan and lm studio both work offline with downloaded models.**[^10][^33][^12]\n\njan needs arm64 or x64 with avx2. allow 8 gb of ram and 10 gb of disk space. nvidia, amd and intel arc cards need 6 gb of video memory.[^11] for chat alone, turn off the shell tool.[^22]\n\nfor [private documents](/guides/best-private-ai), keep lm studio's web search and cloud models off. both can send prompts and attachments off your pc.[^12] local use costs $0 at work too.[^23]"
     },
     {
       "h": "can i use ai to edit text as i paste it?",
-      "md": "yes. copy the text and press the windows key + shift + v to open **advanced paste** in powertoys.[^16]\n\ntry it on a list of part numbers copied from a pdf. ask for one number per line, keeping any zeros at the front. compare the first and last entries with the original.\n\nfor ai edits, choose a local model through ollama or bring your own api key. an online provider may charge for each use.[^16]"
+      "md": "**press windows + shift + v for advanced paste in powertoys.** choose ollama for local ai edits. online providers may charge per use.[^15]\n\ncopy the part numbers from a pdf and ask for one per line. compare every number with the original, including leading zeros."
     }
   ],
   "faq": [
     {
       "q": "which ai assistants work on windows 10?",
-      "a": "copilot and claude desktop both run on windows 10.[^1][^26] claude's computer use needs pro or higher.[^3] incredible and jan also support windows 10.[^9][^12] braina needs x64 windows and dusk bot needs 64-bit windows.[^8][^27]"
+      "a": "copilot, claude desktop, incredible and jan all run on windows 10.[^1][^24][^9][^11] claude includes computer use on pro, max and ultra. on team and enterprise, an owner must enable the beta once it reaches your organisation.[^3]"
     },
     {
       "q": "do i need a copilot+ pc to use copilot?",
-      "a": "no. the copilot app works on windows 10 and 11.[^1] microsoft reserves the agent in settings and the full set of windows studio effects for copilot+ pcs.[^28]"
+      "a": "no. copilot runs on windows 10 and 11.[^1] the agent in settings and full windows studio effects require a copilot+ pc.[^26]"
     },
     {
       "q": "which ai assistant is free on windows 11?",
-      "a": "start with copilot for $0 without signing in. sign in for vision, voice and chat history.[^1] guidy gives you 100 credits a day for $0.[^6] for offline chat, jan and lm studio both cost $0 with a local model.[^11][^15]"
+      "a": "copilot starts at $0 without signing in.[^1] guidy gives you 100 credits a day for $0.[^6] for offline chat, jan costs $0 with a local model.[^33][^30] so does lm studio.[^12][^23]"
     },
     {
       "q": "what can i use on a work laptop without admin rights?",
-      "a": "if your employer allows copilot and it's already installed, press the windows key + c.[^2] dusk bot installs without admin rights on 64-bit windows 10 and 11. work use needs a licence, which costs $12 a month.[^27][^19] ask your employer which apps may read work files before sharing any."
+      "a": "if copilot is installed and allowed, press windows + c.[^2] dusk bot installs without admin rights on 64-bit windows 10 and 11. a work licence costs $12 a month.[^25][^18]"
     }
   ],
   "sources": [
     {
-      "label": "microsoft on copilot vision, sign-in and windows versions",
+      "label": "microsoft on copilot vision and sign-in",
       "url": "https://www.microsoft.com/en-us/windows/windows-11",
       "checked": "2026-12-28"
     },
     {
-      "label": "microsoft on copilot shortcuts, files and windows settings",
+      "label": "copilot files, shortcuts and settings",
       "url": "https://support.microsoft.com/en-us/microsoft-copilot/getting-started-with-copilot-on-windows",
       "checked": "2026-12-28"
     },
     {
-      "label": "anthropic on computer use in cowork and limits by app",
+      "label": "claude cowork app permissions and plans",
       "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
       "checked": "2026-12-28"
     },
@@ -249,27 +257,27 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "openai on chatgpt computer use in windows",
+      "label": "chatgpt computer use on windows",
       "url": "https://learn.chatgpt.com/docs/computer-use",
       "checked": "2026-12-28"
     },
     {
-      "label": "guidy screen guidance and daily credits",
+      "label": "guidy features and prices",
       "url": "https://guidy.ai/",
       "checked": "2026-12-28"
     },
     {
-      "label": "brainasoft on voice commands and dictation",
+      "label": "braina voice commands",
       "url": "https://www.brainasoft.com/braina/",
       "checked": "2026-12-28"
     },
     {
-      "label": "braina editions, prices and windows requirements",
+      "label": "braina pricing and pc requirements",
       "url": "https://www.brainasoft.com/braina/download.html",
       "checked": "2026-12-28"
     },
     {
-      "label": "incredible pricing, trial and supported systems",
+      "label": "incredible plans and trial",
       "url": "https://www.incredible.one/pricing",
       "checked": "2026-12-28"
     },
@@ -279,22 +287,17 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "jan software licence",
-      "url": "https://raw.githubusercontent.com/janhq/jan/main/LICENSE",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "jan system requirements for windows",
+      "label": "jan for windows",
       "url": "https://jan.ai/docs/desktop/windows",
       "checked": "2026-12-28"
     },
     {
-      "label": "lm studio on local files, cloud requests and updates",
+      "label": "lm studio privacy and cloud features",
       "url": "https://lmstudio.ai/app-privacy",
       "checked": "2026-12-28"
     },
     {
-      "label": "lm studio on bionic and computer control",
+      "label": "bionic computer control",
       "url": "https://lmstudio.ai/",
       "checked": "2026-12-28"
     },
@@ -304,7 +307,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "microsoft on advanced paste shortcuts and ai providers",
+      "label": "advanced paste shortcuts and ai providers",
       "url": "https://learn.microsoft.com/en-us/windows/powertoys/advanced-paste",
       "checked": "2026-12-28"
     },
@@ -317,21 +320,16 @@
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot personal use and work licence pricing",
+      "label": "dusk bot pricing and licences",
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "microsoft on browse with copilot in edge",
+      "label": "end of the browse with copilot preview",
       "url": "https://support.microsoft.com/en-US/microsoft-copilot/browse-with-copilot",
       "checked": "2026-12-28"
     },
     {
-      "label": "microsoft 365 premium pricing in the us",
-      "url": "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "openai on the cloud browser and eligible plans",
+      "label": "chatgpt cloud browser availability",
       "url": "https://help.openai.com/articles/20001280",
       "checked": "2026-12-28"
     },
@@ -340,7 +338,7 @@
       "url": "/docs/computer"
     },
     {
-      "label": "jan release notes on disabling the shell tool",
+      "label": "jan shell controls",
       "url": "https://jan.ai/changelog",
       "checked": "2026-12-28"
     },
@@ -350,17 +348,52 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "anthropic on installing claude desktop",
+      "label": "claude desktop installation",
       "url": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
       "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot windows installer requirements",
+      "label": "dusk bot windows installer",
       "url": "/docs/getting-started"
     },
     {
-      "label": "microsoft features exclusive to copilot+ pcs",
+      "label": "copilot+ pc exclusives",
       "url": "https://www.microsoft.com/en-us/windows/copilot-ai-features",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt plus pricing and regions",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "incredible routines and missed runs",
+      "url": "https://www.incredible.one/learn/routines",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "incredible approval settings",
+      "url": "https://www.incredible.one/learn/needs-you",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan download price",
+      "url": "https://jan.ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "bionic app guide",
+      "url": "https://lmstudio.ai/docs/bionic",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on powertoys pricing",
+      "url": "https://developer.microsoft.com/en-us/windows/powertoys",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan offline chat and commands",
+      "url": "https://jan.ai/docs/desktop",
       "checked": "2026-12-28"
     }
   ]

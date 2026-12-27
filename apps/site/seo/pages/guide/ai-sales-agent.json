@@ -1,10 +1,10 @@
 {
   "path": "/guides/ai-sales-agent",
   "type": "guide",
-  "title": "Best AI sales agents compared by cost and email approvals",
+  "title": "AI sales agents compared by cost and email approvals",
   "nav": "ai sales agent",
   "h1": "which ai sales agent should i use?",
-  "description": "See which AI sales agents wait for approval, what 200 prospects cost and how to protect your domain during a two-week trial.",
+  "description": "Compare AI sales agents by email approvals, price a list of 200 prospects with HubSpot and AiSDR, and plan two weeks of outreach checks.",
   "keyword": "ai sales agent",
   "keywords": [
     "ai sales agent",
@@ -13,7 +13,7 @@
     "best ai sales agent",
     "best ai sdr"
   ],
-  "answer": "if you use hubspot, its prospecting agent can hold each email for approval. you pay $1 per recommended lead. small teams can find and email prospects in apollo, with agents from $79 per user monthly. choose clay for research, aisdr for occasional outreach at $1.50 per person and instantly for high-volume email. regiego pro costs solo sellers $49 monthly. use agentforce in salesforce, 11x or artisan for hands-off outreach and pipedrive nova or gong before calls.",
+  "answer": "hubspot can hold each email ($1 in credits per lead it drafts for).[^1][^2] approve sequences in apollo ($948 per seat annually).[^4][^38] selling solo? pick regiego pro ($49 monthly).[^12] choose clay flex for research ($50 monthly), aisdr for occasional outreach ($1.50 per person contacted) and instantly scale for volume ($194 monthly).[^5][^7][^9] agentforce answers inbound salesforce leads (from $150 extra per user monthly).[^14][^15] 11x handles prospecting from $36,000 annually.[^16] pipedrive nova writes meeting briefs ($168 per seat annually).[^28]",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -42,18 +42,13 @@
     "bubble": "who presses send?"
   },
   "og_line": "which emails wait for your approval?",
-  "shot": {
-    "id": "question",
-    "at": "can dusk bot work as an ai sdr?",
-    "caption": "a draft email in dusk bot. the writer gets a choice of subject lines. demo data."
-  },
   "table": {
     "h": "what matters most when choosing an ai sales agent?",
-    "intro": "decide what needs your approval, then compare prices. an ai sales agent can write and send email in your name, from your domain.[^37] a bad week of spam complaints can damage that domain's reputation.[^21] under us law, your company can face a fine even if a vendor sent the email.[^22]\n\nwe read each maker's pricing, help and licence pages on 28 december 2026. we chose by what each tool can and can't do on paper, without running them side by side. we make dusk bot.",
+    "intro": "**who presses send?** regiego can email prospects from your own gmail address.[^37] frequent spam complaints can hurt your domain's reputation.[^21]\n\nwe compared approval settings and prices on 28 december 2026. we make dusk bot.",
     "cols": [
       "agent",
       "best for",
-      "what waits for you",
+      "what you can review",
       "price",
       "main limit"
     ],
@@ -62,9 +57,9 @@
         "label": "hubspot prospecting agent",
         "cells": [
           "teams already using hubspot",
-          "choose whether to review each email before sending",
-          "$1 per lead it recommends for outreach",
-          "requires starter, professional or enterprise"
+          "each email if you turn on review",
+          "drafting costs $1 in credits per lead, including leads you add",
+          "eligible hub subscription (starter or higher) or smart crm professional or enterprise"
         ],
         "src": [
           1,
@@ -75,22 +70,24 @@
         "label": "apollo",
         "cells": [
           "small teams finding and emailing prospects",
-          "you approve the whole email sequence before launch",
-          "professional costs $79 per user a month",
-          "no agents on free or basic"
+          "the whole sequence before launch",
+          "professional costs $79 per user monthly, billed annually",
+          "agents need professional or organization. all seats share one plan"
         ],
         "src": [
           3,
-          4
+          4,
+          36,
+          38
         ]
       },
       {
         "label": "clay",
         "cells": [
-          "researching companies and building lists",
+          "company research and lists",
           "follow-up drafts in slack after a prospect replies",
-          "flex costs $50 a month",
-          "flex caps sequences at 1,000 active leads"
+          "flex starts at $50 monthly for 3,000 actions and 500 data credits",
+          "up to 1,000 active leads in flex sequences"
         ],
         "src": [
           5,
@@ -100,23 +97,24 @@
       {
         "label": "aisdr",
         "cells": [
-          "occasional campaigns without a monthly fee",
-          "you can review samples before launch",
-          "$1.50 per person prospected",
-          "live emails can differ from the samples"
+          "occasional campaigns",
+          "samples before launch. live emails differ",
+          "$1.50 per person contacted on pay-as-you-go",
+          "bulk email requires verifiable permission"
         ],
         "src": [
           7,
-          8
+          8,
+          35
         ]
       },
       {
         "label": "instantly",
         "cells": [
-          "high email volume across rotating inboxes",
-          "each reply, unless you choose autopilot",
-          "$194 a month for the scale bundle",
-          "the $94 bundle leaves out the reply agent"
+          "high volume across rotating inboxes",
+          "optional approval per reply. the $94 bundle excludes the reply agent",
+          "scale costs $194 monthly for 100,000 emails and 5,000 credits",
+          "25,000 uploaded contacts. each generated reply costs 5 credits"
         ],
         "src": [
           9,
@@ -125,12 +123,12 @@
         ]
       },
       {
-        "label": "regie (regiego)",
+        "label": "regiego",
         "cells": [
-          "one seller using their own gmail or outlook mailbox",
-          "each draft by default, unless instructions allow automatic sending",
-          "pro costs $49 on the monthly plan",
-          "research and drafting stop when credits run out"
+          "solo sellers using gmail or outlook",
+          "drafts wait by default unless instructions allow automatic sending",
+          "pro costs $49 monthly or $41 a month billed annually",
+          "research and drafting pause at zero credits unless you allow capped overages"
         ],
         "src": [
           12,
@@ -140,10 +138,10 @@
       {
         "label": "agentforce for sales",
         "cells": [
-          "salesforce teams answering inbound leads",
-          "you approve deal updates in suggestive mode",
-          "from $150 per user a month",
-          "you also pay for sales cloud"
+          "salesforce teams following up with inbound leads",
+          "deal updates in suggestive mode. salesforce doesn't specify per-email approval",
+          "from $150 extra per user monthly on core or advanced",
+          "core costs $195 per user monthly, billed annually. max includes agentforce"
         ],
         "src": [
           14,
@@ -153,10 +151,10 @@
       {
         "label": "11x alice",
         "cells": [
-          "outsourcing prospecting and booking meetings",
+          "outsourcing prospecting and meeting booking",
           "each message if you enable approval",
-          "growth starts at $36,000 a year, billed annually",
-          "you need your own crm licence"
+          "growth starts at $36,000 annually. bring your own crm licence",
+          "up to 5 users and 2,000 new prospects monthly"
         ],
         "src": [
           16,
@@ -166,10 +164,10 @@
       {
         "label": "artisan ava",
         "cells": [
-          "hands-off email and linkedin outreach",
-          "nothing by default. turn on approval at any stage",
-          "no public price",
-          "you need a lawful basis for every message"
+          "email and linkedin outreach",
+          "ava sends automatically by default. you can require approval",
+          "ask for a quote",
+          "artisan requires review and approval before sending where possible"
         ],
         "src": [
           18,
@@ -182,65 +180,65 @@
   "sections": [
     {
       "h": "what is an ai sdr and can it replace a rep?",
-      "md": "an ai sdr does part of a sales development representative's job. it can find buyers, email them and book meetings.[^16] you still need a rep to judge when to follow up.\n\nsuppose a buyer replies, “we renewed in may. try me a month before the contract ends.” a reminder for next april assumes a one-year contract. ask how long it runs first.\n\nin apollo, you approve a sequence, the planned series of emails.[^4] hubspot can hold each email so you can catch that guess before it reaches the buyer.[^2]"
+      "md": "**an ai sdr does part of a sales development representative's job.** it can find buyers, email them and book meetings.[^16]\n\nsuppose a buyer writes, “we renewed in may. try me a month before the contract ends.” an april reminder assumes a one-year deal. ask how long the contract runs first."
     },
     {
       "h": "what does an ai sales agent cost for 200 prospects?",
-      "md": "aisdr charges $300 to prospect 200 people.[^7] hubspot's bill depends on how many it recommends.[^1]\n\nassume you already pay for hubspot. apollo's figure covers the seat alone.[^3]\n\n```text\nhubspot, per recommendation\nall leads     200 × $1 = $200\nhalf the list 100 × $1 = $100\n\naisdr, per person\n200 × $1.50 = $300\n\napollo professional, per user\n1 seat × $79 = $79 a month\n```\n\nask how many apollo credits your list will use. set a limit per run so apollo asks before spending more.[^4] unused credits expire each billing cycle.[^36]\n\napollo starts at $0. basic costs $49 per user a month, billed annually.[^3] agents require professional or organization.[^4]"
+      "md": "**hubspot counts leads once it writes the emails. aisdr counts people it contacts.**[^1][^2][^7]\n\nleads you add to hubspot yourself count too. some plans include credits you can put towards that cost.[^1][^2]\n\n```text\nhubspot, credit usage\n200 leads × $1 = $200 in credits\n\naisdr, pay as you go\n200 people × $1.50 = $300\n```\n\napollo's annual price includes credits.[^36][^38] how many you use depends on the research you request.[^3] set a limit per run so apollo asks before spending more.[^4] unused credits expire each billing cycle.[^36]\n\n```text\napollo professional, one seat\n$79 × 12 = $948 upfront\n```"
     },
     {
       "h": "is ai cold email legal?",
-      "md": "us law permits cold email under can-spam. penalties can reach $53,088 per email that breaks the rules. both the sender and the advertised business can be liable.[^22]\n\nuse accurate sender details and an honest subject line. identify the email as an ad. include a valid physical postal address and a clear way to opt out. keep that option working for at least 30 days after sending. honour requests within 10 business days.[^22]\n\n**uk.** you generally need specific consent to email individuals, including sole traders and some partnerships. you can email companies, though data protection rules can apply to named work addresses.[^23]\n\n**eu.** marketing email to individuals generally needs prior consent. rules for companies vary by member state.[^24]\n\nthe uk and eu allow a narrow exception for marketing your own similar products to existing customers. offer an opt-out when collecting the address and in every email.[^23][^24]\n\nwe're not lawyers."
+      "md": "**us.** can-spam covers commercial email, even between businesses. both the sender and the advertised business can face penalties up to $53,088 per offending email.[^22]\n\ngive accurate sender details, an honest subject line and a valid postal address. identify the email as an ad. keep a clear opt-out working for at least 30 days after sending. honour requests within 10 business days.[^22]\n\n**uk.** you can email companies without prior consent. named work addresses can still trigger data protection rules. sole traders and some partnerships count as individuals.[^23]\n\n**uk and eu.** identify yourself and give a valid opt-out address. individuals generally need to consent first. eu rules for companies vary by country.[^23][^24]\n\nfor your own similar products or services, an exception can cover addresses collected during a sale. in the uk, negotiations to buy can count too. offer an easy, free opt-out at collection and in every email. respect refusals.[^23][^24]"
     },
     {
       "h": "how many cold emails a day are safe?",
-      "md": "there's no guaranteed safe number. instantly recommends 30 campaign emails per mailbox a day.[^25] apollo suggests starting at 50.[^26]\n\nfor personal gmail accounts, google recommends keeping your spam rate below 0.10%. never let it reach 0.30%.[^21]\n\ngoogle counts messages across all inboxes and subdomains of the same primary domain. at about 5,000 messages to personal gmail accounts in 24 hours, you become a bulk sender. that status is permanent.[^27] bulk marketing emails need both one-click unsubscribe and a visible unsubscribe link.[^21]"
+      "md": "**no number guarantees delivery.** instantly recommends 30 campaign emails per mailbox daily and caps airmail at 20.[^25] apollo suggests starting at 50 per mailbox daily. lower warmup or provider limits still apply.[^26]\n\nfor personal gmail, set up spf or dkim. aim for a spam rate below 0.10%. stay under 0.30%.[^21]\n\nsend about 5,000 messages to personal gmail accounts in 24 hours and you're a bulk sender for good. google counts all mailboxes and subdomains under one primary domain.[^27] bulk senders need spf, dkim and dmarc. their marketing and subscription emails need one-click unsubscribe and a visible unsubscribe link.[^21]"
     },
     {
       "h": "which ai agent can help me prepare for a sales call?",
-      "md": "pipedrive nova writes a [meeting brief](/routines/meeting-prep-brief) and prepares crm updates for approval afterwards. pipedrive starts at $14 per seat a month, billed annually. the pricing page lists no separate fee for nova.[^28]\n\nchoose gong to revisit earlier calls and emails. its summary needs prior activity on record.[^30] gong publishes no price. ask for a quote covering user licences and the platform fee.[^29]"
+      "md": "**pipedrive nova writes a [meeting brief](/routines/meeting-prep-brief) and suggests crm updates afterwards.** lite includes it for $14 per seat monthly, billed annually.[^28]\n\ngong's meeting prep requires gong foundation and access to calls. for a recap, gong needs earlier calls or emails on record for that account.[^30] ask gong for a quote covering licences and the platform fee.[^29]"
     },
     {
-      "h": "can dusk bot work as an ai sdr?",
-      "md": "no. look elsewhere for a contact database, email sequences or inbox rotation. before a call, dusk bot can [research one account](/use-cases/lead-research). afterwards, it can draft a reply or remind you about a [deal that's gone quiet](/routines/hubspot-stale-deals).[^31][^32]\n\nby default, emails sent through a connected app wait for your yes. that protection doesn't cover a click on a website's send button. work use needs a [licence](/pricing) at $12 a month.[^33]"
+      "h": "when would i use dusk bot for sales?",
+      "md": "**use dusk bot for drafts and scheduled routines.**[^31][^32] a standalone [work licence](/pricing) costs $12 monthly.[^33]\n\nby default, emails through connected apps wait for your yes. a daily sending allowance can bypass that review. set **Sending on your behalf** to **Ask every time** to review each send. that setting can't stop a bot clicking send on a website.[^31]"
     },
     {
       "h": "how can i test an ai sdr in two weeks?",
-      "md": "test opt-outs before contacting a prospect.\n\n**week one.** send only to addresses you control. put a test address in two campaigns. unsubscribe from the first. look for a pending email in the second. repeat with another address and reply “please take me off your list.” stop if either address still has mail queued.\n\n**week two.** use one mailbox and a short list of people who agreed to hear from you. review each draft against the buyer's record before sending. if you can only preview samples, keep the trial internal. pause at the first spam complaint or missed opt-out.\n\n**on day 14**, count meetings you held with buyers who fit. add up the time you spent correcting drafts. compare both figures with a similar list you handled yourself."
+      "md": "**ask what you can try before paying.** 11x says standard setup takes two weeks.[^16]\n\n**week one.** put an address you control in two campaigns. unsubscribe from all marketing in one.[^22] make sure the second can't email you, even after you add the address again. repeat with a second address and a “stop emailing me” reply.\n\n**week two.** if both checks pass, use one mailbox and a short list of people who opted in. review every draft against the buyer's record. if you only see samples, stick to your own addresses. pause on any complaint or missed opt-out.\n\n**day 14.** tally bookings and time spent correcting drafts. later, count meetings held with suitable buyers. compare with a similar opted-in list you handled yourself over the same period."
     }
   ],
   "faq": [
     {
       "q": "what percentage of cold prospects book a meeting with an ai sdr?",
-      "a": "aisdr reports that 1% to 3% of its cold prospects book a meeting.[^7] that figure doesn't tell you how many attended."
+      "a": "aisdr estimates 1% to 3% based on past campaigns by its customers. bookings vary by market and offer. that figure doesn't measure attendance.[^7]"
     },
     {
       "q": "can i try hubspot's prospecting agent in a sandbox?",
-      "a": "hubspot blocks actions that spend credits in sandbox accounts.[^34] for a live trial, turn on review and cap emails per lead.[^2]"
+      "a": "hubspot blocks actions that spend credits in sandboxes.[^34] turn on review for live emails. cap emails per lead if the agent chooses the steps. otherwise, limit the email steps yourself.[^2]"
     },
     {
       "q": "can i use a scraped email list with an ai sdr?",
-      "a": "aisdr bans harvested or scraped addresses.[^35] artisan makes you responsible for each message's legal basis.[^20]"
+      "a": "aisdr bans scraped or harvested addresses.[^35] artisan requires a lawful basis for using personal data in outreach.[^20]"
     }
   ],
   "sources": [
     {
-      "label": "hubspot prospecting agent pricing and editions",
+      "label": "hubspot agent pricing and editions",
       "url": "https://www.hubspot.com/products/sales/ai-prospecting-agent",
       "checked": "2026-12-28"
     },
     {
-      "label": "hubspot email review and sending limits",
+      "label": "hubspot email review, credits and limits",
       "url": "https://knowledge.hubspot.com/prospecting/configure-prospecting-agent",
       "checked": "2026-12-28"
     },
     {
-      "label": "apollo prices by plan",
+      "label": "apollo plans and credits",
       "url": "https://www.apollo.io/insights/more-information-on-what-they-are-paying-for-in-apollo-plan-detailsusage-walkthrough",
       "checked": "2026-12-28"
     },
     {
-      "label": "apollo plans with agents and sequence approval",
+      "label": "apollo agents and sequence approval",
       "url": "https://knowledge.apollo.io/hc/en-us/articles/48316596060941-Use-Agents-to-Improve-Outbound-Work",
       "checked": "2026-12-28"
     },
@@ -275,37 +273,37 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "instantly reply agent approval settings",
+      "label": "instantly reply approvals and credits",
       "url": "https://instantly.ai/ai-agents/reply-agent",
       "checked": "2026-12-28"
     },
     {
-      "label": "regiego pro pricing, mailboxes and credits",
+      "label": "regiego plans and credits",
       "url": "https://www.regie.ai/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "regiego on when an agent can send email",
+      "label": "regiego sending rules",
       "url": "https://regie.ai/playbooks/fundamentals/let-agents-set-up-your-day/stay-in-control",
       "checked": "2026-12-28"
     },
     {
-      "label": "salesforce sales cloud and agentforce prices",
+      "label": "salesforce plans and agentforce pricing",
       "url": "https://www.salesforce.com/sales/pricing/",
       "checked": "2026-12-28"
     },
     {
-      "label": "salesforce on inbound leads and record approvals",
+      "label": "agentforce inbound leads and deal approvals",
       "url": "https://www.salesforce.com/sales/ai-sales-agent/",
       "checked": "2026-12-28"
     },
     {
-      "label": "11x outbound plans and contract terms",
+      "label": "11x plans and setup",
       "url": "https://11x.ai/products/alice/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "11x on reviewing messages from alice",
+      "label": "11x message approvals",
       "url": "https://docs.11x.ai/alice/ai-personalization",
       "checked": "2026-12-28"
     },
@@ -315,12 +313,12 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "artisan on ava and campaign approvals",
+      "label": "ava campaign approvals",
       "url": "https://www.artisan.co/ai-sales-agent",
       "checked": "2026-12-28"
     },
     {
-      "label": "artisan terms of use for outbound messages",
+      "label": "artisan outreach terms",
       "url": "https://www.artisan.co/terms-of-use",
       "checked": "2026-12-28"
     },
@@ -330,12 +328,12 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "us federal trade commission guide to can-spam",
+      "label": "us ftc guide to can-spam",
       "url": "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business",
       "checked": "2026-12-28"
     },
     {
-      "label": "uk information commissioner's office on electronic mail marketing",
+      "label": "uk ico email marketing rules",
       "url": "https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/electronic-and-telephone-marketing/electronic-mail-marketing/",
       "checked": "2026-12-28"
     },
@@ -355,7 +353,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "google on bulk sender status and primary domains",
+      "label": "gmail bulk sender rules",
       "url": "https://support.google.com/a/answer/14229414",
       "checked": "2026-12-28"
     },
@@ -370,7 +368,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "gong meeting prep and account history",
+      "label": "gong meeting prep requirements",
       "url": "https://help.gong.io/docs/get-ready-for-meetings-with-ai-powered-meeting-prep",
       "checked": "2026-12-28"
     },
@@ -392,18 +390,23 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "aisdr terms on email lists",
+      "label": "aisdr bulk email and list rules",
       "url": "https://aisdr.com/terms/",
       "checked": "2026-12-28"
     },
     {
-      "label": "apollo credit expiry and seat billing",
+      "label": "apollo billing and credit expiry",
       "url": "https://www.apollo.io/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "regiego on sending from your own gmail address",
+      "label": "regiego gmail sending",
       "url": "https://regie.ai/integrations/gmail",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apollo annual prices",
+      "url": "https://www.apollo.io/insights/best-prospecting-tool-with-flexible-pricing",
       "checked": "2026-12-28"
     }
   ]

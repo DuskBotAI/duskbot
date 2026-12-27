@@ -14,7 +14,7 @@
     "best computer use agents",
     "desktop ai agent"
   ],
-  "answer": "pick claude pro ($20 a month) for apps on your mac or windows pc. on apple silicon, try gemini for $0 in the us, india, japan and korea. chatgpt plus ($20 a month) offers a cloud browser for websites. grok bot keeps working on its own cloud computer from $30 a month. developers can build web agents with browser use. choose agent s for open source desktop control. copilot studio runs windows business apps from 5 credits per step.",
+  "answer": "pick claude pro ($20/month) for per-app approval on windows or macos 14+.[^1][^2] gemini's $0 rollout in the us, india, japan and korea requires apple silicon, macos 15+, english and a personal account (18+).[^3][^4] chatgpt plus ($20/month) offers cloud browsing where available.[^6][^7] grok bot ($30/month) shares one cloud computer across bots.[^8][^9] for open source, pick browser use for chrome or agent s for desktops.[^10][^13] copilot studio runs windows business apps from 5 copilot credits per step.[^17]",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -50,7 +50,7 @@
   },
   "table": {
     "h": "which computer use agent fits my job?",
-    "intro": "a computer use agent reads the screen and clicks or types for you. the choice comes down to whose computer it uses and whether the job takes it outside the browser.\n\nwe read each maker's own pricing, help and licence pages on 28 december 2026. we based our picks on what each agent can and can't do on paper, without running them side by side. we make dusk bot.",
+    "intro": "a computer use agent reads a screen, clicks and types for you. our picks come from the makers' docs and prices on 28 december 2026. we make dusk bot.",
     "cols": [
       "agent",
       "whose computer?",
@@ -62,23 +62,24 @@
       {
         "label": "claude cowork",
         "cells": [
-          "your mac or windows pc",
-          "desktop apps you approve",
+          "your windows pc or mac with macos 14+",
+          "approved desktop apps, plus separate tools for websites",
           "pro costs $20 a month",
-          "in a browser it can read, but can't click or type"
+          "direct screen control leaves browser windows read-only"
         ],
         "src": [
           1,
-          2
+          2,
+          30
         ]
       },
       {
         "label": "gemini for mac",
         "cells": [
-          "your apple silicon mac, on a separate virtual screen",
-          "apps and websites",
-          "$0 in the us, india, japan and korea",
-          "requires macos 15 or later, english and a personal google account (18+)"
+          "your apple silicon mac running macos 15+",
+          "apps and websites on a virtual screen",
+          "$0 rollout in the us, india, japan and korea",
+          "english only, personal google account required (18+)"
         ],
         "src": [
           3,
@@ -87,25 +88,26 @@
         ]
       },
       {
-        "label": "chatgpt cloud browser",
+        "label": "chatgpt",
         "cells": [
-          "a separate cloud computer",
-          "websites only",
-          "plus and up, from $20 a month where available",
-          "can't open apps on your computer"
+          "a cloud computer or, with computer use, your mac or windows pc",
+          "websites in the cloud, local apps in supported regions",
+          "cloud browser on eligible plus accounts ($20 a month)",
+          "cloud sign-ins are separate. some sites block access"
         ],
         "src": [
           6,
-          7
+          7,
+          25
         ]
       },
       {
         "label": "grok bot",
         "cells": [
-          "its own cloud computer",
-          "the cloud desktop and websites",
-          "from $30 a month on premium",
-          "all your bots share the same computer and logins"
+          "one cloud computer per account, with shared files and logins",
+          "desktop apps and websites, with a separate screen per bot",
+          "premium costs $30 a month. extra usage needs prepaid credit",
+          "shares a weekly limit with grok build and the grok apps"
         ],
         "src": [
           8,
@@ -116,9 +118,9 @@
         "label": "browser use",
         "cells": [
           "yours or a cloud computer",
-          "chrome with your logins or a cloud browser",
-          "mit licence, cloud browser $0.06 an hour plus model costs",
-          "can't control desktop apps"
+          "your open chrome session with remote debugging, or a cloud browser",
+          "mit licence. cloud costs $0.06 an hour plus traffic and model charges",
+          "browser tasks only"
         ],
         "src": [
           10,
@@ -129,10 +131,10 @@
       {
         "label": "agent s",
         "cells": [
-          "your mac, windows or linux computer",
+          "your mac, windows or linux computer, or a cloud computer",
           "desktop apps and websites",
           "apache 2.0",
-          "simular lists desktop installers only for apple silicon macs and windows x64"
+          "installers require apple silicon with macos 14+ or windows 10/11 x64"
         ],
         "src": [
           13,
@@ -142,10 +144,10 @@
       {
         "label": "hermes agent",
         "cells": [
-          "the computer running the hermes gateway",
-          "the mac, windows or linux desktop on that machine",
+          "the gateway computer or a separate desktop via docker or ssh",
+          "mac, windows or linux apps",
           "mit licence",
-          "notebook programs can move your pointer"
+          "scripts can move your pointer or switch windows"
         ],
         "src": [
           15,
@@ -155,27 +157,29 @@
       {
         "label": "copilot studio",
         "cells": [
-          "a windows pc your business sets up",
-          "desktop apps and websites",
-          "5 copilot credits per step, 15 with a premium model",
-          "doesn't support multiple screens"
+          "your windows pc or, in preview, a cloud pc pool or hosted browser",
+          "desktop apps and websites. the hosted browser can't run custom desktop apps",
+          "5 copilot credits per step, 15 with the experimental premium model",
+          "one screen only"
         ],
         "src": [
           17,
-          18
+          18,
+          31
         ]
       },
       {
         "label": "dusk bot on dusk cloud",
         "cells": [
           "a cloud computer",
-          "each bot has its own desktop and browser",
-          "plus costs $20 a month for personal use",
-          "it can click send on a website without asking"
+          "a desktop and browser per bot, with your choice of model",
+          "plus $20/month for personal use. models included, [paid ai usage](/docs/account-and-billing) billed separately",
+          "plus limits how many desktops can run at the same time"
         ],
         "src": [
           19,
-          20
+          20,
+          21
         ]
       }
     ]
@@ -183,41 +187,41 @@
   "sections": [
     {
       "h": "do i need a browser agent or a desktop ai agent?",
-      "md": "a browser agent is enough if every step happens on a website.\n\nsay a customer asks when a parcel arrived. you could give chatgpt's cloud browser the tracking number to look up the delivery date.[^6] now you need to record that date in your dispatch app. if the app runs only on your pc, the agent needs to work there too.\n\n**the direction matters, too.** claude's computer use can read the date on the courier's site and type it into the dispatch app. ask it to copy a tracking number the other way and it stops at the search box. claude can read the website, but it can't type there.[^1]"
+      "md": "**start with the last step.** chatgpt's cloud browser can look up a parcel on a supported courier site.[^6] if the delivery date goes into a dispatch app installed only on your pc, the agent needs access to that pc too.\n\nclaude can type the date into an approved desktop app. direct screen control gives it read-only access to browser windows.[^1] to enter a tracking number on the courier's site, cowork can use its built-in browser.[^30]"
     },
     {
       "h": "how good are computer use agents at long tasks?",
-      "md": "**on long jobs, even the best agents still fail about half the time.**[^24]\n\non the original osworld test, people completed 72.36% of the 369 tasks.[^22] claude fable 5 topped the osworld-verified list with 86.0% on 31 july 2026.[^22]\n\nosworld 2.0 is harder. it has 108 long tasks, with a median human completion time of about 1.6 hours per task. the organisers give no human success rate for this set.[^23]\n\n- claude opus 5 (max) earned the **best official score** across the full set. it completed 44.33% of the tasks.[^24]\n- super powers ai with gemini neon had the **best self-reported score** at 55.34%. that result covers 103 of the 108 tasks.[^24]\n\nthese scores measure models in specific test setups. they don't rate the claude or gemini desktop apps.\n\nfor a month's worth of parcels, ask for a date or a blank beside each tracking number. a total won't tell you which parcel the agent missed."
+      "md": "**claude opus 5 at maximum reasoning led the official osworld 2.1 full-set results.** it scored 44.33% for full completion.[^24] super powers ai with gemini neon led the self-reported results on that measure at 55.34%. it passed 57 of the 103 tasks scored.[^24]\n\nclaude fable 5's 86.0% came from a different test. its 31 july 2026 run covered 358 tasks and led the osworld-verified leaderboard.[^22] osworld 2.0 introduced 108 long tasks with a median human completion time of about 1.6 hours each.[^23]\n\nthese scores describe specific runs. they don't rate the desktop apps. for a month's worth of parcels, ask for a date or a blank beside each tracking number. a total won't tell you which parcel the agent missed."
     },
     {
       "h": "can an ai use my computer while i work?",
-      "md": "yes, claude can work in background windows on macos 15 or later. you keep your mouse and keyboard.[^1]\n\n**gemini** moves the apps it uses to a virtual screen on your mac. you can watch a preview while you work in another window.[^5] google is rolling out the $0 option in english to adults with personal google accounts.[^3]\n\non windows, **chatgpt computer use** takes over the active desktop. you can't keep working in that session.[^25] if the job fits in a browser, chatgpt's cloud browser leaves your pc alone.[^6]"
+      "md": "**on macos 15+, claude normally leaves your mouse and keyboard free.** it works in background windows. the first time it needs the full screen each session, it asks.[^1]\n\n**gemini** moves apps to a virtual screen on your mac. you can watch a preview while you work.[^5]\n\non windows, **chatgpt computer use** takes over the active desktop.[^25] its cloud browser leaves your pc alone. access depends on your region, rollout and workspace settings.[^6]"
     },
     {
       "h": "what do computer use agents refuse to do?",
-      "md": "claude's computer use won't type in a terminal or code editor.[^1] chatgpt's computer use won't operate a terminal at all.[^25]\n\nclaude asks before using each app. many investment apps are view only. for apps where it can make changes, there's no sandbox between claude and the app. it can edit your original files.[^1]\n\nchatgpt can't approve administrator or security prompts for you.[^25] gemini pauses for sign-ins and payments.[^3] in grok bot, you choose whether sending, spending, deleting or publishing needs your approval.[^26]"
+      "md": "**using screen control, claude can click in terminals and code editors but can't type.** many investment apps are view only. claude asks before using each app. it can change original files through apps you approve.[^1]\n\nchatgpt computer use can't operate a terminal or approve security prompts.[^25] gemini pauses for sign-ins and payments.[^3] in grok bot, you choose whether sending, spending, deleting or publishing needs your approval.[^26]"
     },
     {
       "h": "can an agent stay signed in without knowing my password?",
-      "md": "yes. in dusk bot, you can watch the desktop, [take control to sign in](/ai-agent-that-controls-your-computer) and hand it back. the bot stays signed in without seeing your password.[^19]\n\nconsider who else can use that login. if you sign in to a shop on grok bot's cloud computer, your other bots can use that account too.[^8]\n\nin dusk bot, each bot can have its own browser and desktop. you choose the ai for each bot.[^19][^21] if it clicks **send** on a web page, the message goes out without asking. only the last step of a purchase always stops for your approval."
+      "md": "**yes. chatgpt's cloud browser and grok bot offer secure sign-in forms.** both can use the session without seeing your password.[^6][^8] sign in to a shop on grok bot and your other bots can use that account too.[^8]\n\non dusk cloud, each bot gets its own desktop. [take control to sign in](/ai-agent-that-controls-your-computer), then hand it back. the bot stays signed in without seeing your password.[^19]"
     },
     {
       "h": "can i build an agent that uses my chrome logins?",
-      "md": "yes. browser use can drive the chrome window you already have open, with your accounts signed in.[^10]\n\nrestricting which sites the agent can visit still leaves it signed in on the sites you allow. the developers recommend a container or virtual machine for tasks you don't trust.[^10]\n\nif you rent a cloud browser, browser use bills by the minute. you pay separately for the ai.[^12]"
+      "md": "**yes. turn on remote debugging in chrome first.** browser use can then work in your open window with your existing sign-ins.[^10]\n\na list of allowed sites offers less protection in an open chrome session. the agent's python code can still contact other sites. run untrusted tasks in a container or virtual machine.[^10]\n\nbrowser use bills cloud browser time by the minute, with a one-minute minimum. traffic costs $0.20 per gb with the proxy off or $5 per gb with a home ip proxy. model charges are separate.[^12]"
     }
   ],
   "faq": [
     {
       "q": "which computer use agents work on windows?",
-      "a": "choose claude cowork for desktop apps on your own pc.[^1] chatgpt computer use also runs on windows in supported regions.[^25] for business software, copilot studio can drive a windows pc your company sets up. agents published to microsoft copilot or teams can't use that feature.[^17][^18]"
+      "a": "claude cowork supports windows.[^1] so does chatgpt computer use in supported regions.[^25] copilot studio can drive windows apps. a billed step can group several clicks. the experimental premium model needs an admin to enable external models.[^17]\n\nstandard desktop control is unavailable in agents published to microsoft copilot, including in teams.[^18] a separate teams preview covers public websites.[^32]"
     },
     {
       "q": "which open source desktop agents work on linux?",
-      "a": "agent s and hermes agent both control linux, mac and windows desktops.[^13][^15] pick agent s to run everything on your machine with a local ollama model.[^13] if you already run hermes, it controls the computer hosting its gateway. opening hermes desktop on your laptop doesn't move control there.[^15]"
+      "a": "agent s supports linux through its open source framework. simular's ollama setup is for the mac app.[^13] hermes controls the gateway computer locally or a separate display in a supported sandbox. on linux, hermes needs a working display. wayland needs xwayland for screen capture.[^15]"
     },
     {
       "q": "what happened to chatgpt agent mode?",
-      "a": "openai retired agent mode. describe the task in the message box.[^27] web tasks now use the cloud browser on eligible paid plans. the free and go plans don't include it.[^6]"
+      "a": "openai retired agent mode. if you see separate tabs, choose work first, then describe the task in chat.[^27] chatgpt can use a connected app, a plugin or the cloud browser. free and go exclude the cloud browser.[^6]"
     },
     {
       "q": "are bytebot and ui-tars desktop still maintained?",
@@ -226,7 +230,7 @@
   ],
   "sources": [
     {
-      "label": "anthropic on computer use in claude desktop and restrictions by app",
+      "label": "anthropic on cowork's app permissions and screen control",
       "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
       "checked": "2026-12-28"
     },
@@ -338,7 +342,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "osworld 2.0 full results including official and self-reported scores",
+      "label": "osworld 2.1 official and self-reported scores",
       "url": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json",
       "checked": "2026-12-28"
     },
@@ -365,6 +369,21 @@
     {
       "label": "ui-tars desktop repository archive notice",
       "url": "https://github.com/bytedance/UI-TARS-desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on filling forms in cowork's built-in browser",
+      "url": "https://support.claude.com/en/articles/16607400",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on windows machines, cloud pc pools and hosted browsers",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-where-computer-use-runs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on the copilot preview for public websites in teams",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/computer-use-overview",
       "checked": "2026-12-28"
     }
   ]

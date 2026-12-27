@@ -39,22 +39,22 @@
     "bubble": "editor or terminal?"
   },
   "og_line": "which plan pays for the next edit?",
-  "answer": "cursor became grok build on 30 november 2026.[^1] new customers buy an x subscription. its weekly allowance excludes claude, gpt and gemini.[^2][^3] existing subscribers keep their cursor plans.[^4] for code completion and an agent, vs code with github copilot pro comes closest at $10 a month.[^5][^6] zed is an open source editor at $0 plus model costs.[^7][^8] prefer the terminal? claude pro includes claude code for $20 a month.[^9][^10]",
+  "answer": "cursor is now grok build. new x plans start at $0.[^1][^2] keep cursor pro at $20 a month if you use its allowance for models like claude.[^4][^35] in vs code, pick github copilot pro at $10 a month. completions and next edit suggestions keep working after you spend your last agent credit.[^5][^6] for an open source editor, pick zed at $0 plus model costs.[^7][^8] prefer the terminal? claude pro includes claude code for $20 a month.[^9][^10]",
   "verdict": {
     "them_title": "cursor (grok build)",
     "them": [
-      "you're happy with cursor pro at $20 a month. you can keep that price on your existing plan.[^4]",
-      "you use grok or composer and the weekly allowance covers your work.[^3]"
+      "you use cursor pro's monthly allowance for models like claude. switching to x means giving it up for good.[^4][^35]",
+      "you use grok or composer and the weekly allowance on your paid x plan covers it.[^3]"
     ],
     "dusk_title": "an alternative",
     "dusk": [
-      "you want to use your claude pro plan inside an editor. zed can run claude code.[^11]",
-      "you want an editor that can run a local model. void lets you choose between local and hosted models.[^22]"
+      "you already pay for claude pro. run claude code in zed's terminal.[^11]",
+      "you want to run several agents with local models. pick void.[^22]"
     ]
   },
   "compare": {
     "h": "which cursor alternative fits the way i code?",
-    "intro": "we read each maker's pricing, help and licence pages on 28 december 2026. we chose based on what each tool offers and where it falls short, without running them side by side. we make dusk bot.",
+    "intro": "we read the pricing and help pages on 28 december 2026. we make dusk bot.",
     "cols": [
       "pick it for",
       "monthly price",
@@ -64,7 +64,7 @@
       {
         "label": "VS Code with GitHub Copilot",
         "cells": [
-          "code completion, next edit suggestions and an agent in one editor",
+          "code completion, next edit suggestions and an agent",
           "$0 to start, $10 for copilot pro",
           "chat and agents use credits. unused credits expire each month"
         ],
@@ -77,7 +77,7 @@
         "label": "Zed",
         "cells": [
           "an open source editor for your own keys or claude code",
-          "$0 with your own key, $10 for pro",
+          "$0 plus model costs, $10 for pro",
           "on pro, hosted use beyond $5 costs api list price plus 10%"
         ],
         "src": [
@@ -91,7 +91,7 @@
         "cells": [
           "unlimited tab completions and inline edits on the $0 plan",
           "$0 to start, $20 for pro",
-          "some extensions won't work, including other ai completion tools"
+          "no marketplace installs. other ai completion extensions won't work"
         ],
         "src": [
           12,
@@ -102,9 +102,9 @@
       {
         "label": "Google Antigravity",
         "cells": [
-          "editor extensions, scheduled tasks and browser use",
-          "$0 for individuals",
-          "only gemini helium and hydrogen, with a weekly limit"
+          "scheduled tasks, browser use and editor extensions",
+          "$0 for individuals, with a weekly agent limit",
+          "free includes only gemini helium and hydrogen. you can't buy extra credits"
         ],
         "src": [
           15,
@@ -114,22 +114,23 @@
       {
         "label": "Kiro by AWS",
         "cells": [
-          "an editor with command-line, web and mobile options",
-          "$0 for 50 credits, $20 for 1,000",
+          "an editor and terminal agent. web and mobile require pro or higher",
+          "$0 for 50 credits, $20 for 1,000 on pro",
           "you can't buy extra credits on the $0 plan"
         ],
         "src": [
           17,
           18,
           19,
-          20
+          20,
+          42
         ]
       },
       {
         "label": "JetBrains with Junie",
         "cells": [
-          "running an agent in your jetbrains editor through air",
-          "$0 for junie lite with a jetbrains account",
+          "editing code and running tests inside your jetbrains editor",
+          "junie lite costs $0 with a jetbrains account through 31 december 2026",
           "more advanced models need your key or jetbrains ai credits"
         ],
         "src": [
@@ -141,7 +142,7 @@
         "cells": [
           "an mit-licensed editor for running several agents with local models",
           "$0 for individuals",
-          "a new editor with several releases a day in late december 2026"
+          "only the old version, called old void, was based on vs code"
         ],
         "src": [
           22,
@@ -154,7 +155,7 @@
         "cells": [
           "an mit-licensed agent using your chatgpt plan or api key",
           "$0 for the extension, model costs vary",
-          "at your chatgpt limit, the request stops with an error"
+          "unsupported requests can still cost money through kilo gateway"
         ],
         "src": [
           25,
@@ -180,7 +181,7 @@
         "label": "Codex CLI",
         "cells": [
           "working in the terminal on your chatgpt plan",
-          "$8 with chatgpt go",
+          "$20 with chatgpt plus, or pay per use with an api key",
           "using an api key rules out codex cloud"
         ],
         "src": [
@@ -189,11 +190,11 @@
         ]
       },
       {
-        "label": "dusk bot",
+        "label": "dusk bot (phone access)",
         "cells": [
-          "texting bots from your phone while they run claude code or codex",
-          "$0 for personal use on your computer, plus any ai costs",
-          "no editor or tab completion. local bots stop when your computer sleeps"
+          "texting bots that run claude code or codex cli",
+          "on your computer, $0 for personal use or $12 for a work licence",
+          "keep your computer awake and dusk bot open. ai costs are separate"
         ],
         "src": [
           32,
@@ -206,30 +207,30 @@
   "sections": [
     {
       "h": "what happened to cursor?",
-      "md": "cursor's editor and agent sessions live on in grok build. spacex bought cursor in august 2026. the desktop app changed names on 30 november.[^1]\n\nnew customers can start at $0 with limited chat and agent use. that plan leaves out third-party models.[^2][^35] at $8 a month, x plus offers only grok and composer at fixed settings.[^2][^35]\n\npaid plans share a weekly allowance across grok build, grok bot and the grok apps.[^3]\n\nsuppose you pay $30 a month for x premium and ask claude to explain a failing test. even if it's your first request all week, it comes out of prepaid credit.[^2][^3] on premium and above, grok build charges api list prices for claude, gpt and gemini.[^3]"
+      "md": "**cursor became grok build on 30 november 2026.** you keep the editor and your agent sessions.[^1]\n\nnew x plans start at $0 with limited chat and agent use. at $8 a month, plus offers grok and composer at fixed settings. neither plan lets you pick third-party models.[^2][^35]\n\npaid x plans share a weekly allowance across grok build and the grok apps. grok bot shares it on premium and above.[^2][^3]\n\non x premium ($30 a month) and above, choosing claude, gpt or gemini costs extra. grok build charges prepaid credit at api rates from the first request unless you use your own key.[^2][^3][^35][^36] let cost mode pick and the request counts against your weekly allowance instead.[^3]"
     },
     {
       "h": "do i need a new editor or would a terminal agent do?",
-      "md": "if you rely on tab completion, pick an editor first. say you add an argument to a function. you want a suggestion the next time you call it. copilot pro includes next edit suggestions even after you spend your last agent credit.[^6]\n\nif you'd hand over the whole change, keep the editor you like. you can run claude code or codex in a terminal beside it.[^10][^30] ask the agent to update every call and run the tests. compare [terminal agents](/alternatives/claude-code) if that's how you work."
+      "md": "**if you rely on tab completion, pick an editor first.** add an argument to a function and you'll want a suggestion at the next call. copilot pro includes unlimited next edit suggestions.[^6]\n\nprefer to hand over the whole change? run claude code or codex in a terminal beside your editor.[^10][^30] ask it to update every call and run the tests. [compare terminal agents](/alternatives/claude-code)."
     },
     {
-      "h": "which cursor alternative still includes claude models?",
-      "md": "claude pro includes claude code for $20 a month.[^9] you can use it inside vs code or a jetbrains editor.[^10] on pro, a long chat with claude can leave less room for code. both draw on the same five-hour and weekly limits.[^29]\n\nin **zed**, run claude code or claude agent to use your claude pro or max plan. that subscription won't pay for zed's own ai features.[^11]\n\nyour [claude subscription and api credits](/guides/claude-subscription-vs-api) are separate.[^11] if you use your own anthropic key in grok build, anthropic bills you directly for chat on individual plans.[^36]"
+      "h": "which cursor alternatives include claude?",
+      "md": "**kiro's $0 plan gives you 50 credits a month.** you can spend them on claude sonnet 4.5 or haiku 4.5.[^17][^18] devin desktop pro includes claude in its agent quota for $20 a month.[^13]\n\nalready paying $20 a month for claude pro? use claude code in vs code or jetbrains. chat and code share your five-hour and weekly limits.[^9][^10][^29]\n\nin zed, run claude code in the terminal or add claude agent as an external agent. both can use claude pro or max. zed's own ai features can't. [claude subscriptions and api credits](/guides/claude-subscription-vs-api) are separate.[^11]"
     },
     {
       "h": "which cursor alternatives are open source?",
-      "md": "zed and void are open source editors. zed uses gpl 3.0 or later for most of its code, with some apache 2.0 components.[^8] void uses the mit licence.[^24]\n\nvoid calls its original vs code fork **old void**. today's void is a new editor for running several agents. you can use hosted models or run them locally.[^22]\n\nkilo code is an mit-licensed agent you can add to vs code.[^25][^28] microsoft publishes the vs code source under mit.[^37] the download comes under microsoft's own software licence terms.[^38]"
+      "md": "**zed and void are open source editors.** most of zed uses gpl 3.0 or later, with some apache 2.0 components.[^8] void uses the mit licence and runs local or hosted models.[^22][^24]\n\nkilo code is an mit-licensed agent for vs code.[^25][^28] microsoft publishes the vs code source under mit.[^37] the download comes under microsoft's own licence.[^38]"
     },
     {
       "h": "which cursor alternative costs the least?",
-      "md": "for tab completion, pick devin desktop at $0. you get unlimited completions and inline edits, though the agent allowance is small.[^13] copilot's $0 plan stops at 2,000 completions a month and chooses the model for you.[^6]\n\nif you already pay for chatgpt go, plus or pro, try kilo code in vs code. requests on your plan use no kilo credits and carry no extra api charges. when you reach the limit, kilo stops instead of switching to paid requests.[^27]\n\ncopilot pro and zed pro both cost $10 a month and include unlimited edit suggestions.[^6][^7] compare what you get for chat. copilot includes 1,500 credits, which also pay for agent work and code review.[^6] zed includes $5 of hosted model use, then charges the api price plus 10%.[^7]"
+      "md": "**devin desktop and the standalone antigravity editor both offer unlimited tab completion at $0.**[^13][^15][^16] pick devin for unlimited inline edits too. its agent quota is small.[^13] copilot free stops at 2,000 completions a month.[^6]\n\nchatgpt go, plus or pro can cover eligible requests in kilo code. those stop at your limit. kilo gateway can still charge for unsupported requests or if it can't renew your sign-in.[^27]\n\ncopilot pro and zed pro both cost $10 a month.[^6][^7] copilot pro includes 1,000 monthly credits for chat and agents. github currently adds 500 more, but that amount can change.[^6] zed includes $5 of hosted model use, then charges api list price plus 10%.[^7]"
     },
     {
       "h": "can i keep using cursor?",
-      "md": "yes. you can keep a legacy cursor plan, including pro at $20 a month. new customers can't buy it.[^4]\n\nif you want a different model for chat, you can add your own api key. tab completion still uses grok build's built-in models.[^36]\n\nusing your own key doesn't give you a direct connection. every request still goes through grok build's servers, with your key attached.[^36]"
+      "md": "**yes. keep cursor pro at $20 a month if you're already on it.** new customers can't buy it. once you switch to an x plan, you can't switch back.[^4]\n\nyou can use your own api key for chat on legacy pro, pro+ and ultra or x premium, super and ultra. your provider bills you directly. tab completion still uses built-in models.[^36]\n\ngrok build routes chat requests through its servers with your key attached. its zero data retention policy doesn't cover requests made with your key.[^36]"
     }
   ],
-  "method": "we compared monthly prices for one person. we counted a model as included only when the plan pays for its use. a place to paste an api key doesn't count.",
+  "method": "we compared monthly prices for one person. we counted a model as included only if the plan pays for it.",
   "faq": [
     {
       "q": "is windsurf still an alternative to cursor?",
@@ -241,7 +242,7 @@
     },
     {
       "q": "can i use a cursor alternative without a github account?",
-      "a": "yes. vs code works with local models without a github sign-in. for ollama, install the extension. microsoft is phasing out the built-in ollama provider.[^41]"
+      "a": "yes. bring your own local model to vs code for chat. copilot's inline completions and semantic search still need a github sign-in.[^41]"
     }
   ],
   "updated": "2026-12-28",
@@ -451,6 +452,11 @@
     {
       "label": "local model providers in vs code",
       "url": "https://code.visualstudio.com/docs/agent-customization/model-providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro web and mobile plans",
+      "url": "https://kiro.dev/docs/mobile/",
       "checked": "2026-12-28"
     }
   ]

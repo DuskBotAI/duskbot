@@ -18,6 +18,18 @@ make that claim. Never invent features, numbers, integrations, users, ratings or
 - Settings, General, **Start import** opens Bring in from other apps, where Grok Bot has its own row; it needs no sign-in. Grok Bot has no export button, so you send each Grok Bot one message and it writes down its own setup as a file; the desktop app finds that file in Downloads. Each bot comes over with its skills, memories and routines (paused), and Dusk Bot then names each bot and counts what came over. Then you turn each routine off in Grok Bot and on in Dusk Bot. One bot at a time. (repo docs/team-sharing.md)
 - The site says Dusk Bot is "the free Grok bot alternative that runs on your own models": free for personal use, and each bot thinks with the AI you already use. (repo README.md)
 
+## moving in from openclaw, hermes agent and others
+- The same **Bring in from other apps** screen reads bots from OpenClaw, Hermes Agent, OpenMausBot, Claude Code and Gemini on this computer. It reads named files only: config, persona, memory, skills and the routine list. Logins, keys, sessions and transcripts are not read, and nothing in the other app's folder is changed. (repo README.md "Move in", server/bot-move-local.ts, shared/bot-move.ts)
+- An OpenClaw or Hermes bot that answers on Telegram or Discord can keep the same Telegram or Discord bot after the move, with the people it already allowed. (server/bot-move-local.ts channelLinks)
+- Bots from ChatGPT and Claude come in with one prompt you paste there. (repo README.md)
+
+## bots in telegram, discord, sms and email
+- A bot can answer in Telegram and Discord, by SMS on the person's own Twilio number, and by email from a mailbox they connected. No WhatsApp, iMessage or Signal. (shipped; public changelog 0.2.30 to 0.2.37; server/messengers)
+- To set it up you ask the bot, then paste a BotFather token, a Discord bot token, or your Twilio Account SID and Auth Token. dusk bot takes the token from your message; the token stays in the encrypted store. You then claim the bot with a pairing link or code. (server/drivers/agents-messenger-tool.ts, server/messengers/host.ts)
+- Only the person who claimed it can talk to it, until they let in a person or group by name. (server/messengers/host.ts)
+- One Telegram bot per dusk bot. It answers while the computer or server running dusk bot is on; on dusk cloud a message wakes it. (server/messengers/telegram.ts)
+- A text message can never answer an approval, because sender numbers can be faked. SMS replies are cut at 640 characters and 30 an hour. Twilio charges the person's own account. (server/messengers/sms.ts)
+
 ## the ai
 - Dusk Bot has no model of its own. Bots think with an AI you already use: Claude, ChatGPT, Gemini, Grok and others. You sign in the usual way from the first screen. (/docs/getting-started)
 - It runs the AI vendors' own official command-line apps on the machine your bots live on (for example Claude Code, OpenAI's Codex CLI, GitHub Copilot CLI, OpenCode, Cline), and you sign in to them yourself. Sign-in happens in the app, never on a server. (repo: server/engine-install.ts, shared/device-sign-in.ts; /docs/your-own-server)

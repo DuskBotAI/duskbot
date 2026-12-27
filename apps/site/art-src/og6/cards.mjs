@@ -164,7 +164,7 @@ const META = {
 const lower = (t) => String(t || '').toLowerCase();
 const LOGO = (name) => ['svg', 'png'].map((e) => `${name}.${e}`).find((f) => fs.existsSync(path.join(D, 'public', 'landing', 'art', 'logos', f)));
 // a tile with the app's mark, or its name when the site has no mark for it
-const appTile = (name, label, size, x, y, rot = 0) => { const f = name && LOGO(name); return tile(f ? logo(f) : `<span style="font-size:${label.length <= 6 ? Math.round(size * 0.24) : Math.round(size * 0.17)}px">${lower(label)}</span>`, size, x, y, rot); };
+const appTile = (name, label, size, x, y, rot = 0) => { const f = name && LOGO(name); return tile(f ? logo(f) : `<span style="font-size:${Math.min(label.length <= 6 ? Math.round(size * 0.24) : Math.round(size * 0.17), Math.floor(size * 1.5 / Math.max(...label.split(' ').map((w) => w.length))))}px">${lower(label)}</span>`, size, x, y, rot); };
 // props from the kit, with their sizes
 const PROPS = { 's-books': [420, 203], 's-button': [420, 630], 's-clock': [420, 405], 's-cloud': [420, 96], 's-coins': [420, 349], 's-computer': [520, 599], 's-key': [420, 288], 's-mailbox': [420, 506], 's-map': [420, 277], 's-mobile': [300, 567], 's-notebook': [520, 378], 's-palette': [420, 359], 's-parcel': [420, 431], 's-phone': [520, 387], 's-plug': [420, 377], 's-server': [420, 188], 's-signpost': [420, 545],
   'p-bag': [375, 419], 'p-binoculars': [420, 406], 'p-briefcase': [420, 370], 'p-bubbles': [420, 316], 'p-cap': [360, 419], 'p-chart': [297, 419], 'p-folder': [420, 360], 'p-house': [420, 401], 'p-laptop': [420, 404], 'p-magnifier': [298, 419], 'p-megaphone': [420, 333], 'p-mug': [313, 419], 'p-newspaper': [420, 316], 'p-receipt': [240, 418], 'p-shield': [368, 418] };

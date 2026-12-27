@@ -28,8 +28,9 @@ the record carries what is this page's own. Read one finished exemplar of the sa
 - `shot`: a real screenshot of the app, by its name in `seo/shots.json` (`"routines"`), or `{ "id", "caption"?, "alt"?, "at"? }` to change its words or put it under the section with that heading (`"last"` for your last section). Without it the page gets the one `shots.json` lists for its address, if any. New screenshots go in `docs/readme` (the real app, demo data) and `shots.json`, then `python3 seo/art/shots.py`.
 - `review`: `{ "status": "needs_review" }` when you draft it. Only the lead sets `approved`; only approved pages go out.
 - `tags`, `connectors` (Composio toolkit slugs like `gmail`, `googlecalendar`), `related` (2 to 5 paths from seo/planned.json): these pick the related pages, the sidebar and the "see also" links the build adds under your sections until every page has three links from other pages' text (`seo/links.mjs`).
+- `figures`: at most two drawn figures inside the article, see "figures" below.
 - `art`: `{ "props": [one or two kit objects], "bubble": "a short line, 2 to 5 words" }`, plus `"logo": "<file in public/landing/art/logos without extension>"` for an app that has one there, or `"label": "Name"` for a neutral name tile (competitors: always a label, never a drawn mark). Kit objects: s-books s-button s-clock s-cloud s-coins s-computer s-key s-mailbox s-map s-mobile s-notebook s-palette s-parcel s-phone s-plug s-server s-signpost p-bag p-binoculars p-briefcase p-bubbles p-cap p-chart p-folder p-house p-laptop p-magnifier p-megaphone p-mug p-newspaper p-receipt p-shield.
-- `og_line`: under 50 characters, lowercase, ends with a full stop; shown on the share card under the h1.
+- `og_line`: under 50 characters, lowercase, ends with a full stop; shown on the share card under the h1. A key page's hero is set by hand in `seo/art/own-scenes.mjs`, by address; it takes only its `bubble` from here.
 - `sections`: `[{ "h": "lowercase heading", "md": "markdown" }]`. Markdown: paragraphs, `- lists`, `1. lists`, `**bold**`, `` `code` ``, `[words](/address)`, `| tables |`, `> note:` callouts, and `[^3]` to cite source 3.
 - `faq`: 2 to 4 `{ "q", "a" }` taken from how people actually ask (the plan's keywords, the Reddit phrasing in omb-ref/seo-research/03-keywords-competitors.md section 3). The build turns them into FAQPage structured data, so each answer must be true on its own and match what the page shows.
 - `sources`: `[{ "label", "url", "checked" }]`. Dusk Bot docs as `/docs/...` with no date. Every outside source needs `checked`. Integration pages get their Composio source added by the build; do not add it yourself.
@@ -74,6 +75,32 @@ chooses them yourself, in that order. Each is a record field the templates rende
 - `checklist`: `{ "h"?, "items": [...] }` or `decide`: `{ "h"?, "cols": [...], "rows": [[...]] }`, a quick decision aid.
 - `mistakes`: `[{ "mistake", "fix" }]`, 2 to 4 real ones.
 - `tip`: `{ "text", "careful"? }`, one line a pixel bot says beside the page.
+
+## figures
+
+A figure explains with a picture what words say slowly: who runs where, what happens with the lid shut, whose plan pays,
+what a bot asks before doing. Its words are real text, so they show on a phone, in a screen reader and in the `.md`
+version; the little scenes bring their own alt text. Two per page at most (the build refuses a third), and none that only
+repeats a table. Every word in one is a claim, so the facts rules below hold.
+
+`"figures": [{ "kind", "at", "h", ... , "note"? }]`
+
+- `at`: the heading of the section it goes under, exactly as on the page, or `"last"`. The build stops when no heading matches.
+- `h`: the line above it, lowercase, under 60 characters. `note`: one optional line under it.
+
+| kind | its fields | use it for |
+| --- | --- | --- |
+| `places` | `items`: 2 to 4 of `{ "pic", "name", "text" }` | things side by side: where each one runs, what each bill counts |
+| `pays` | `items`: 2 or 3 of the same, joined by a plus | parts of one bill |
+| `route` | `items`: 2 or 3 of the same, joined by an arrow | steps, a handoff, where a message goes |
+| `night` | `times`: 3; `rows`: `{ "pic": "laptop" or "cloud", "name", "steps": 3 of { "text", "on": true when awake } }`; `light`? 3 of `night`, `dawn`, `day` | the same hours, lid shut and in the cloud |
+| `lanes` | `lanes`: 2 or 3 of `{ "mood": "go", "ask" or "stop", "h", "items" }` | what goes ahead, what waits for a yes, what stays off |
+
+`pic` is one of laptop, computer, home, server, cloud, phone, chat, plan, bill, coins, work, file, notes, clock, mail,
+parcel, shield, looking. Keep `name` under 26 characters and `text` under 70: on a phone each sits beside its scene.
+
+Figures planned for pages whose text is still moving wait in `seo/art/article-art.json`;
+`node seo/art/merge-article-art.mjs` copies them into the records and names any whose heading has changed.
 
 ## facts
 

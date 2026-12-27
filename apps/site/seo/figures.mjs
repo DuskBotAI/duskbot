@@ -30,7 +30,8 @@ const LANES = { go: ['happy', 'a happy bot'], ask: ['big', 'a bot looking up at 
 const CAST = [['pip', 'blue'], ['mochi', 'pink'], ['loaf', 'tangerine'], ['kit', 'violet'], ['bruin', 'emerald'], ['cheep', 'sun'], ['hearty', 'pink'], ['boxo', 'indigo']];
 
 export function figures({ esc, inline, kitSizes }) {
-  const bot = ([shape, colour], pose, size) => `<span class="seo-pic-bot" aria-hidden="true">${botSvg(shape, colour, pose, { grid: 18 }).svg(size)}</span>`;
+  // the engine leaves room round a bot for its moves; here the box is the body, and no style attribute (the site's csp)
+  const bot = ([shape, colour], pose, size) => { const b = botSvg(shape, colour, pose, { grid: 18 }); return `<span class="seo-pic-bot" aria-hidden="true">${b.svg(size).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 0 ${b.G} ${b.G}" width="${size}" height="${size}"`).replace(' style=""', '')}</span>`; };
   const kit = (name, h) => { const [w, k] = kitSizes[name] || [420, 420]; return `<img src="/art/${name.startsWith('p-') ? 'kit/' : ''}${name}.webp" alt="" width="${Math.round(w * h / k)}" height="${h}" loading="lazy" decoding="async">`; };
   const scene = (words, inner, cls = '') => `<div class="seo-pic${cls}" role="img" aria-label="${esc(words)}">${inner}</div>`;
   const pic = (name, who, at) => {
@@ -60,7 +61,7 @@ export function figures({ esc, inline, kitSizes }) {
     // what goes ahead, what waits for you, what never happens
     lanes: (f, who, at) => {
       if (!(f.lanes?.length >= 2 && f.lanes.length <= 3)) throw new Error(`${at}: a lanes figure has 2 or 3 lanes`);
-      return `<div class="seo-fig-lanes n${f.lanes.length}">${f.lanes.map((l) => { const m = LANES[l.mood]; if (!m) throw new Error(`${at}: a lane's mood is go, ask or stop`); return `<div class="${l.mood}"><div class="seo-fig-face" role="img" aria-label="${m[1]}">${bot(who(0), m[0], 44)}</div><p><b>${inline(l.h)}</b></p><ul>${l.items.map((x) => `<li>${inline(x)}</li>`).join('')}</ul></div>`; }).join('')}</div>`;
+      return `<div class="seo-fig-lanes n${f.lanes.length}">${f.lanes.map((l) => { const m = LANES[l.mood]; if (!m) throw new Error(`${at}: a lane's mood is go, ask or stop`); return `<div class="lane-${l.mood}"><div class="seo-fig-face" role="img" aria-label="${m[1]}">${bot(who(0), m[0], 44)}</div><p><b>${inline(l.h)}</b></p><ul>${l.items.map((x) => `<li>${inline(x)}</li>`).join('')}</ul></div>`; }).join('')}</div>`;
     },
   };
   return (r) => {
@@ -72,7 +73,7 @@ export function figures({ esc, inline, kitSizes }) {
       if (!KINDS[f.kind]) throw new Error(`${at}: no figure kind ${f.kind} (${Object.keys(KINDS).join(', ')})`);
       if (!f.h) throw new Error(`${at}: needs "h", the line above it`);
       const who = (i) => CAST[(start + n * 3 + i) % CAST.length];
-      return { at: f.at, html: `<figure class="seo-fig seo-fig-${f.kind}"><figcaption><b>${esc(f.h)}</b></figcaption>${KINDS[f.kind](f, who, at)}${f.note ? `<p class="seo-fig-note">${inline(f.note)}</p>` : ''}</figure>` };
+      return { at: f.at, html: `<figure class="seo-fig" data-kind="${f.kind}"><figcaption><b>${esc(f.h)}</b></figcaption>${KINDS[f.kind](f, who, at)}${f.note ? `<p class="seo-fig-note">${inline(f.note)}</p>` : ''}</figure>` };
     });
   };
 }

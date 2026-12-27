@@ -36,7 +36,7 @@
        "name": "on dusk cloud",
        "steps": [
         {
-         "text": "your laptop doesn't matter",
+         "text": "your laptop can be shut",
          "on": true
         },
         {
@@ -85,6 +85,11 @@
       "11pm",
       "2am",
       "8am"
+     ],
+     "light": [
+      "night",
+      "night",
+      "day"
      ],
      "rows": [
       {

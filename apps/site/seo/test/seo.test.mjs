@@ -309,3 +309,22 @@ test('a copy button copies the message, not the label above it', () => {
   assert.match(box, /paste this into a chat with your bot/);
   assert.equal(/<(code|p)\b/.exec(box)[1], 'code');
 });
+
+test('a figure keeps its words in the page and in its markdown, and a page shows two at most', async () => {
+  const { figures } = await import('../figures.mjs');
+  const { pageMarkdown } = await import('../page-markdown.mjs');
+  const draw = figures({ esc: (s) => s, inline: (s) => s, kitSizes: {} });
+  const plan = JSON.parse(fs.readFileSync(new URL('../art/article-art.json', import.meta.url), 'utf8')).pages;
+  for (const [at, { figures: list }] of Object.entries(plan)) {
+    const drawn = draw({ path: at, figures: list });
+    assert.equal(drawn.length, list.length);
+    const md = pageMarkdown(`<main>${drawn.map((f) => f.html).join('')}</main>`, { url: 'https://dusk.bot' + at, title: 't', description: 'd', base: 'https://dusk.bot' });
+    for (const f of list) {
+      assert.ok(md.includes(f.h), `${at}: the markdown lost "${f.h}"`);
+      for (const x of [...(f.items || []).map((i) => i.text), ...(f.rows || []).flatMap((r) => r.steps.map((s) => s.text)), ...(f.lanes || []).flatMap((l) => l.items)]) assert.ok(md.includes(x), `${at}: the markdown lost "${x}"`);
+    }
+    // the site's content security policy refuses style attributes, and every scene needs its alt text
+    for (const f of drawn) { assert.doesNotMatch(f.html, /\sstyle=/); assert.match(f.html, /role="img" aria-label="[^"]{8,}"/); }
+  }
+  assert.throws(() => draw({ path: '/x', figures: [1, 2, 3] }), /2 at most/);
+});

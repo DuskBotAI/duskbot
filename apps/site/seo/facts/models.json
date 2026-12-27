@@ -3877,9 +3877,9 @@
      "checked": "2026-12-28"
     },
     "max_output": {
-     "value": "384,000 tokens",
-     "source": "https://api-docs.deepseek.com/quick_start/pricing",
-     "label": "deepseek api docs: models and pricing",
+     "value": "393,216 tokens",
+     "source": "https://api-docs.deepseek.com/api/create-chat-completion",
+     "label": "deepseek api docs: chat completion",
      "checked": "2026-12-28"
     },
     "api_input_per_mtok": {

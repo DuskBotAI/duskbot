@@ -2016,6 +2016,41 @@
    "status": "draft",
    "stock": "loop",
    "score": 60
+  },
+  "/guides/discord-ai-bot": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/alternatives/chatgpt": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/alternatives/cursor": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-app-for-android": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-app-for-iphone": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/alternatives/claude": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/telegram-ai-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
   }
  }
 }

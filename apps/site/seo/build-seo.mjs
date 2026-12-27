@@ -78,7 +78,7 @@ export function buildSeo(ctx) {
   // each kit object's size, for the spot pictures
   const kitSizes = Object.fromEntries(Object.keys(PROPS).map((k) => { const f = path.join(site, 'art', k.startsWith('p-') ? `kit/${k}.webp` : `${k}.webp`); return [k, fs.existsSync(f) ? webpDims(f) : [420, 420]]; }));
   const plannedPaths = new Set(JSON.parse(fs.readFileSync(path.join(seoDir, 'planned.json'), 'utf8')).paths);
-  const t = templates({ ...ctx, records, byPath, config, cta, preview, hubs, kitSizes, plannedPaths });
+  const t = templates({ ...ctx, records, byPath, config, cta, preview, hubs, kitSizes, plannedPaths, imageSize: (at) => webpDims(path.join(site, at)) });
   const crumb = (list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${at}` })) });
   // the same organisation as the home page's (build-pages.mjs orgLd), by @id
   const org = { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'dusk bot', url: `${SITE_URL}/`, logo: `${SITE_URL}/art/icon-512.png`, ...(ctx.sameAs ? { sameAs: ctx.sameAs } : {}) };

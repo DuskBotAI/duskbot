@@ -24,9 +24,10 @@ the record carries what is this page's own. Read one finished exemplar of the sa
 - `description`: 70 to 160 characters, unique, sentence case. Says what the page gives the reader.
 - `keyword` and `keywords`: from the plan; for the record only, never stuffed into copy.
 - `answer`: the first paragraph, 40 to 80 words, answers the page's question directly and on its own. Lowercase like the site.
-- `updated`: the day you checked the page against its sources (YYYY-MM-DD).
+- `updated`: the day you last edited the page (YYYY-MM-DD), shown as "edited". The page also shows "sources read", which the build takes from the oldest `checked` date in `sources`: read them all again to move it.
+- `shot`: a real screenshot of the app, by its name in `seo/shots.json` (`"routines"`), or `{ "id", "caption"?, "alt"?, "at"? }` to change its words or put it under the section with that heading (`"last"` for your last section). Without it the page gets the one `shots.json` lists for its address, if any. New screenshots go in `docs/readme` (the real app, demo data) and `shots.json`, then `python3 seo/art/shots.py`.
 - `review`: `{ "status": "needs_review" }` when you draft it. Only the lead sets `approved`; only approved pages go out.
-- `tags`, `connectors` (Composio toolkit slugs like `gmail`, `googlecalendar`), `related` (2 to 5 paths from seo/planned.json): these pick the related pages and the sidebar.
+- `tags`, `connectors` (Composio toolkit slugs like `gmail`, `googlecalendar`), `related` (2 to 5 paths from seo/planned.json): these pick the related pages, the sidebar and the "see also" links the build adds under your sections until every page has three links from other pages' text (`seo/links.mjs`).
 - `art`: `{ "props": [one or two kit objects], "bubble": "a short line, 2 to 5 words" }`, plus `"logo": "<file in public/landing/art/logos without extension>"` for an app that has one there, or `"label": "Name"` for a neutral name tile (competitors: always a label, never a drawn mark). Kit objects: s-books s-button s-clock s-cloud s-coins s-computer s-key s-mailbox s-map s-mobile s-notebook s-palette s-parcel s-phone s-plug s-server s-signpost p-bag p-binoculars p-briefcase p-bubbles p-cap p-chart p-folder p-house p-laptop p-magnifier p-megaphone p-mug p-newspaper p-receipt p-shield.
 - `og_line`: under 50 characters, lowercase, ends with a full stop; shown on the share card under the h1.
 - `sections`: `[{ "h": "lowercase heading", "md": "markdown" }]`. Markdown: paragraphs, `- lists`, `1. lists`, `**bold**`, `` `code` ``, `[words](/address)`, `| tables |`, `> note:` callouts, and `[^3]` to cite source 3.
@@ -40,11 +41,12 @@ the build then holds it to the lint below.
 
 - **Point first, proof second.** Each section opens with the takeaway in one bold line, then 2 to 4 short lines that
   back it up. Lead with the stakes: what it costs you, what you get back, what goes wrong if you skip it.
+- **No claims about people nobody measured.** "Most people ..." needs a source mark in the same sentence, or it goes.
 - **Short and active.** Sentences average under 17 words. Paragraphs stay under 60 words. "The bot files it", not
   "it is filed by the bot". "You", not "the user".
 - **Real pain, real trade-offs.** The laptop that dies at 2am. The morning brief that never came. The weekend lost to
   VPS updates. Say when dusk bot is the wrong pick, and say it plainly.
-- **Opinions where they're honest.** "Most people overpay here." "Start with one bot, not five." "Don't hand it your
+- **Opinions where they're honest.** "Start with one bot, not five." "Don't hand it your
   bank yet." A little wit is fine; jokes that cost clarity are not.
 - **Make it scannable.** Bullets for lists. A tiny table for comparisons. Any maths goes in a `text` code block, one
   step per line, never inside a sentence. Don't list every assumption in prose: put them in a short list.
@@ -62,14 +64,14 @@ the build then holds it to the lint below.
 
 ## blocks that make a page useful
 
-Use the ones that are true for the page; leave the rest out. Each is a record field the templates render with art.
+Use the ones that are true for the page and say something the body does not; leave the rest out. A page shows two at most.
+With more in the record the template picks by kind (`EXTRA_ORDER` in `seo/templates.mjs`); `"blocks": ["worked", "mistakes"]`
+chooses them yourself, in that order. Each is a record field the templates render with art.
 
 - `quick`: `{ "steps": [3 or 4 short steps] }`, "try it in 2 minutes", rendered as illustrated cards.
 - `worked`: `{ "intro"?, "before", "after", "before_label"?, "after_label"? }`, a before/after with clearly invented
   names and numbers (the page says so).
 - `checklist`: `{ "h"?, "items": [...] }` or `decide`: `{ "h"?, "cols": [...], "rows": [[...]] }`, a quick decision aid.
-- `saves`: `{ "estimate": "about 2 hours a week", "formula": "20 minutes a day\nx 5 workdays\n= 100 minutes a week", "assumptions": [...] }`.
-  Only as a rough estimate from stated assumptions the reader can check; never a measured result.
 - `mistakes`: `[{ "mistake", "fix" }]`, 2 to 4 real ones.
 - `tip`: `{ "text", "careful"? }`, one line a pixel bot says beside the page.
 
@@ -94,4 +96,4 @@ check their provider's current terms.
 node seo/check.mjs seo/pages/<type>/<name>.json
 ```
 
-It must print `all checks pass`. It checks lengths, required fields, words of the page's own (shared template text does not count), placeholder text, em dashes, the words above, links, dated sources and how close the page is to every other page (over 50% alike fails, over 30% warns: rewrite until there is no warning for your page).
+It must print `all checks pass`. It checks lengths, required fields, words of the page's own (shared template text does not count), placeholder text, em dashes, the words above, links, dated sources and how close the page is to every other page (over 40% alike fails, over 25% warns: rewrite until there is no warning for your page).

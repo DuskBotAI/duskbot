@@ -23,6 +23,20 @@
 .seo .table th[scope="row"], .seo .table thead th:first-child { position: sticky; left: 0; z-index: 1; width: 132px; min-width: 120px; max-width: 140px; white-space: normal; }
 .seo .table th[scope="row"] { font-weight: 550; color: var(--ink); }
 .seo .table tbody tr:last-child > * { padding-bottom: 14px; }
+.seo .table .stack td { min-width: 160px; }
+.seo .table .seo-refs { display: block; margin-top: 4px; line-height: 1.2; }
+.seo .table .seo-refs sup { vertical-align: baseline; font-size: 11px; line-height: 1; }
+/* on a phone a table of three columns or more becomes one card per row: the row's name, then each column by its name */
+@media (max-width: 760px) {
+  .seo .table:has(> .stack) { background: none; border-radius: 0; overflow: visible; }
+  .seo .table .stack, .seo .table .stack tbody { display: grid; gap: 10px; }
+  .seo .table .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .seo .table .stack tbody tr { display: grid; gap: 8px; padding: 14px 16px 16px; border-radius: 16px; background: var(--wash); }
+  .seo .table .stack tbody tr > * { position: static; width: auto; min-width: 0; max-width: none; padding: 0; background: none; overflow-wrap: anywhere; }
+  .seo .table .stack tbody tr > :first-child { font-size: 16.5px; line-height: 1.3; font-weight: 550; color: var(--ink); }
+  .seo .table .stack td[data-label] { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
+  .seo .table .stack td[data-label]::before { content: attr(data-label); font-size: 14px; line-height: 1.6; color: var(--ink-3); }
+}
 .seo sup a { font: 500 11px/1 var(--mono); text-decoration: none; padding: 0 2px; color: var(--blue); }
 .seo-fact { font-size: 15px; color: var(--ink-2); font-weight: 500; }
 .seo-steps { padding-left: 1.3em; }
@@ -31,6 +45,11 @@
 .seo-routine h3 { margin: 0 0 8px; font-size: 18px; }
 .seo-routine .code, .seo-copy { margin: 0; }
 .seo-copy pre code { white-space: pre-wrap; }
+.seo-copy.labelled .code-label { display: block; margin: 0; padding: 18px 84px 0 18px; line-height: 1.4; }
+.seo-copy.labelled pre { padding-top: 10px; }
+.seo .seo-see { margin: 16px 0 0; font-size: 15px; color: var(--ink-2); font-weight: 500; }
+.seo-shot { margin: 32px 0 8px; }
+.seo-shot img { display: block; width: 100%; height: auto; border-radius: var(--r-m); }
 .seo-runs { margin: 8px 0 0; font-size: 14.5px; color: var(--ink-2); font-weight: 500; }
 .seo-runs span { font-family: var(--mono); font-size: 13px; }
 .seo-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 20px; }
@@ -73,6 +92,11 @@
 @media (max-width: 760px) {
   .seo-cards, .seo-hub .seo-cards, .seo-verdict, .seo-specs { grid-template-columns: 1fr; }
   .seo-cta { flex-direction: column; align-items: flex-start; }
+  /* read next is three plain links here, not six picture cards */
+  .seo-related .seo-cards { gap: 2px; margin-top: 8px; }
+  .seo-related .seo-cards a { padding: 10px 0; border-radius: 0; background: none; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 4px; }
+  .seo-related .seo-cards b { margin: 0; }
+  .seo-related .seo-cards img, .seo-related .seo-cards span, .seo-related .seo-cards li:nth-child(n + 4) { display: none; }
   .seo-top .seo-answer, .p-seo-hub .phead .lede { font-size: 17px; }
 }
 /* the free tools */
@@ -96,6 +120,7 @@
    prose list indent */
 .prose .seo-cards, .prose .seo-quick, .prose .seo-check { padding-left: 0; }
 .prose .seo-cards > li, .prose .seo-quick > li, .prose .seo-check > li { margin: 0; }
+.prose .seo-cards > li { padding-left: 0; }
 
 /* the hero: two clouds drift across and two pixels twinkle; nothing moves when motion is reduced */
 .seo-hero { position: relative; overflow: hidden; border-radius: var(--r-l); }
@@ -131,14 +156,10 @@
 .seo-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gut); }
 .seo-ba .code { margin: 0; } .seo-ba pre code { white-space: pre-wrap; }
 
-/* checklist, estimate, mistakes, tip */
+/* checklist, mistakes, tip */
 .seo-check { list-style: none; display: grid; gap: 8px; }
 .seo-check li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 10px 14px; border-radius: var(--r-m); background: var(--wash); }
 .seo-check .i { width: 18px; height: 18px; margin-top: 3px; color: var(--green); }
-.seo-saves { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; padding: 20px 22px; border-radius: var(--r-xl); background: var(--t-lemon); }
-.seo-saves-n { margin: 0 0 8px; font-size: 22px; line-height: 1.3; font-weight: 550; color: var(--ink); letter-spacing: -0.02em; }
-.seo-formula { background: #fff; margin: 10px 0; }
-.seo-formula code { white-space: pre-wrap; }
 .seo-mistakes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gut); }
 .seo-mistakes > div { padding: 16px 18px; border-radius: var(--r-l); background: var(--t-pink); }
 .seo-mistakes > div:nth-child(even) { background: var(--t-sky); }
@@ -149,6 +170,7 @@
 @media (max-width: 760px) {
   .seo-ba, .seo-mistakes { grid-template-columns: 1fr; }
   .seo-spot { width: 64px; }
+  .seo-copy.labelled .code-label { padding-right: 72px; font-size: 11.5px; }
   .seo-mascot { display: none; }
 }
 @media (pointer: coarse) { .seo-hubs a { padding: 10px 16px; } }

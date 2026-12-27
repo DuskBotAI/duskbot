@@ -1,5 +1,5 @@
 // a page's own words as markdown, for assistants that read the site (served at <page>.md, see server.js). it is the same
-// text the html page shows: what is only decoration, navigation or the live demo is left out
+// text the html page shows: what is only decoration, navigation or the live demo is left out, a real screenshot keeps its alt text and caption
 const LABEL = new Set(['span', 'b', 'strong', 'small', 'time', 'i', 'em']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const SKIP = new Set(['script', 'style', 'svg', 'figure', 'nav', 'button', 'template', 'form', 'dialog', 'video', 'iframe', 'select', 'noscript']);
@@ -55,6 +55,14 @@ export function pageMarkdown(html, { url, title, description, base }) {
     const flush = () => { put(line({ kids: run })); run = []; };
     for (const k of n.kids) {
       if (typeof k === 'string') { run.push(k); continue; }
+      // a real screenshot says something, so it stays, with its caption; the drawn pictures do not
+      if (k.tag === 'figure' && /(?:^|\s)seo-shot(?:\s|$)/.test(attr(k, 'class') || '')) {
+        flush();
+        const [img] = find(k, 'img'), [caption] = find(k, 'figcaption');
+        put(`![${attr(img, 'alt')}](${abs(attr(img, 'src'))})`);
+        if (caption) put(line(caption));
+        continue;
+      }
       if (hidden(k)) continue;
       const h = /^h([1-6])$/.exec(k.tag);
       if (!BLOCK.has(k.tag)) { run.push(k); continue; }

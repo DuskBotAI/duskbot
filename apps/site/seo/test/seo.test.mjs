@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { GONE, SUBSCRIPTION, jaccard, ownText } from '../quality.mjs';
+import { GONE, SUBSCRIPTION, jaccard, ownText, staleFacts, strayBold, unsourcedClaims } from '../quality.mjs';
 import { evaluateGate, sliceSize, frozen, lastInLane, nextCohort } from '../jobs/release.mjs';
-import { ctaLink } from '../templates.mjs';
+import { answerParts, ctaLink, duskFirst, MAX_EXTRAS, pickExtras, shotOf, sourcesRead } from '../templates.mjs';
+import { bodyLinks, linkPlan, MIN_BODY_LINKS } from '../links.mjs';
+import { loadRecords } from '../records.mjs';
 import { trackingLink } from '../../check-index.mjs';
 import { changes } from '../jobs/indexnow.mjs';
 import { decide } from '../jobs/prune-report.mjs';
@@ -229,4 +231,81 @@ test('every page search engines may index has its markdown copy, with the page\'
     assert.ok(md.split(/\s+/).length > 60, `${at}: almost empty`);
     assert.doesNotMatch(md, /<\/?(?:div|span|p|a|svg)\b/, `${at}: html left in`);
   }
+});
+
+const pairs = (text) => (text.match(/\*\*/g) || []).length % 2 === 0;
+test('the lede never cuts a bold run in half, and loses no words', () => {
+  const bold = '**chatgpt allows 3 active scheduled tasks on free or go and 5 on plus, and this first sentence runs on for quite a while so that it fills the lede. business and edu allow 10 each.** those are the limits. more here.';
+  assert.deepEqual(answerParts(bold)[0].slice(-19), 'so that it fills the lede.**'.slice(-19));
+  assert.match(answerParts(bold)[1], /^\*\*business and edu allow 10 each\.\*\* those/);
+  assert.deepEqual(answerParts('one short line.'), ['one short line.', '']);
+  assert.deepEqual(answerParts(''), ['', '']);
+  const bare = (t) => t.replaceAll('**', '').replace(/\s+/g, ' ').trim();
+  for (const r of loadRecords()) {
+    const [lede, rest] = answerParts(r.answer);
+    assert.ok(pairs(lede) && pairs(rest), `${r.path}: ${lede}`);
+    assert.equal(bare(`${lede} ${rest}`), bare(r.answer), r.path);
+  }
+});
+test('raw ** marks are caught in text and let through in code', () => {
+  assert.match(strayBold('<p>**chatgpt allows 3</p>'), /\*\*chatgpt/);
+  assert.equal(strayBold('<p><strong>fine</strong></p><pre><code>src/**/*.js</code></pre><script>a**b</script>'), null);
+});
+test('dusk bot is the first column of a comparison', () => {
+  assert.deepEqual(duskFirst(['OpenClaw', 'Poke', 'dusk bot']), [2, 0, 1]);
+  assert.deepEqual(duskFirst(['Hostinger', 'dusk cloud']), [1, 0]);
+  assert.deepEqual(duskFirst(['dusk bot', 'Grok Bot']), [0, 1]);
+  assert.deepEqual(duskFirst(['a chatbot', 'an ai agent']), [0, 1]);
+});
+test('a page shows two extra blocks at most, and a record can choose them', () => {
+  const full = { kind: 'guide', tip: { text: 'x' }, quick: { steps: ['x'] }, worked: {}, checklist: {}, decide: {}, saves: {}, mistakes: [{}] };
+  assert.deepEqual(pickExtras(full), ['quick', 'worked']);
+  assert.deepEqual(pickExtras({ ...full, blocks: ['mistakes', 'tip', 'quick'] }), ['mistakes', 'tip']);
+  assert.deepEqual(pickExtras({ kind: 'action', mistakes: [], saves: {} }), []);
+  for (const r of loadRecords()) assert.ok(pickExtras(r).length <= MAX_EXTRAS && !pickExtras(r).includes('saves'), r.path);
+});
+test('sources read is the oldest outside source, and nothing when there is none', () => {
+  assert.equal(sourcesRead({ sources: [{ checked: '2026-11-20' }, { checked: '2026-11-12' }, { url: '/docs' }] }), '2026-11-12');
+  assert.equal(sourcesRead({ sources: [{ url: '/docs' }] }), null);
+});
+test('a page takes the screenshot its record names, with its own words, and an unknown name stops the build', () => {
+  const s = shotOf({ path: '/x', shot: { id: 'routines', caption: 'mine' } });
+  assert.equal(s.caption, 'mine'); assert.ok(s.alt.length > 40);
+  assert.equal(shotOf({ path: '/x' }), null);
+  assert.throws(() => shotOf({ path: '/x', file: 'x.json', shot: 'nope' }), /no screenshot called nope/);
+});
+test('stale facts and unsourced claims are caught, other products are left alone', () => {
+  const stale = (answer) => staleFacts({ answer }).length;
+  for (const bad of ['**automations** shows a calendar and run history', 'find later runs in automations', 'on android, open the paired browser', 'use it until the google play release', 'team plans start at $100 monthly', 'your dedicated hosted computer', 'the machine is yours, not shared', 'pro gives you a dedicated machine', 'own-screen control is mac-only']) assert.ok(stale(bad), bad);
+  for (const ok of ['free: 300 credits and 2 automations', 'the tasks page calls its feature automations', 'on android, download the .apk from /download', 'max costs $100 and ultra $200. team is separate', 'plus and pro each run in a sandbox. team has a dedicated machine', 'genspark offers a dedicated cloud computer', 'the mac-only guides are old']) assert.equal(stale(ok), 0, ok);
+  assert.equal(unsourcedClaims({ answer: 'fine. most people stop editing the drafts at all.' }).length, 1);
+  assert.equal(unsourcedClaims({ answer: 'most people stop at one bot.[^2] fine.' }).length, 0);
+});
+test('body links leave out the breadcrumb, the read next cards and the call to action', () => {
+  const html = '<nav><a href="/side">s</a></nav><article class="doc"><p class="crumb"><a href="/guides">g</a></p><p><a href="/a#x">a</a> <a href="https://d/b">b</a></p><aside class="seo-cta seo-boiler"><a href="/download">d</a></aside><section class="seo-related seo-boiler"><a href="/c">c</a></section></article>';
+  assert.deepEqual([...bodyLinks(html)], ['/a']);
+});
+test('the link plan brings every page to the minimum, nearest subjects first, and is the same every time', () => {
+  const topics = ['email', 'calendar', 'invoice'];
+  const page = (i) => ({ record: { path: `/p${i}`, tags: [topics[i % 3]], keyword: `${topics[i % 3]} job ${i}` }, links: new Set(i === 1 ? ['/p0'] : []) });
+  const pages = Array.from({ length: 15 }, (_, i) => page(i)), plan = linkPlan(pages);
+  const from = (to) => pages.filter((p) => p.record !== to && (p.links.has(to.path) || plan.get(p.record).includes(to))).map((p) => p.record);
+  for (const { record } of pages) assert.ok(from(record).length >= MIN_BODY_LINKS, record.path);
+  for (const [record, to] of plan) { assert.ok(!to.includes(record)); for (const o of to) assert.equal(o.tags[0], record.tags[0], `${record.path} -> ${o.path}`); }
+  const names = (p) => [...p].map(([r, l]) => [r.path, l.map((o) => o.path)]);
+  assert.deepEqual(names(linkPlan(Array.from({ length: 15 }, (_, i) => page(i)))), names(plan));
+});
+test('a page as markdown keeps a real screenshot\'s words, and its table in one piece', () => {
+  const md = asMarkdown('<figure class="shot seo-shot sky"><picture><source srcset="/a-phone.webp"><img src="/a.webp" alt="the routines panel"></picture><figcaption>a bot\'s routines.</figcaption></figure><figure class="seo-hero"><img alt="art"></figure><table class="stack" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader"></th><th>dusk bot</th><th>Poke</th></tr></thead><tbody><tr role="row"><th scope="row" role="rowheader">price <span class="seo-refs"><sup><a href="#src-4">4</a></sup></span></th><td role="cell" data-label="dusk bot"><span>free</span></td><td><span>$19</span></td></tr></tbody></table>');
+  assert.ok(md.includes('![the routines panel](https://dusk.bot/a.webp)\n\na bot\'s routines.'), md);
+  assert.ok(md.includes('|  | dusk bot | Poke |\n| --- | --- | --- |\n| price [4] | free | $19 |'), md);
+  assert.ok(!md.includes('art'));
+});
+
+test('a copy button copies the message, not the label above it', () => {
+  // pages.js copies the first code or p in the box
+  const html = fs.readFileSync(path.join(site, 'public', 'landing', 'integrations', 'gmail', 'send-email', 'index.html'), 'utf8');
+  const box = /<div class="code seo-copy labelled">([\s\S]*?)<\/div>/.exec(html)[1];
+  assert.match(box, /paste this into a chat with your bot/);
+  assert.equal(/<(code|p)\b/.exec(box)[1], 'code');
 });

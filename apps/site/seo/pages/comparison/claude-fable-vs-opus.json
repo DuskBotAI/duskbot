@@ -1,0 +1,236 @@
+{
+  "path": "/vs/claude-fable-vs-opus",
+  "type": "comparison",
+  "title": "Claude Fable vs Opus: when is Fable worth twice the price?",
+  "nav": "claude fable vs opus",
+  "h1": "claude fable vs opus: when is fable worth twice the price?",
+  "description": "Start with Opus for coding. See when to switch to Fable, what the same job costs on Fable 5.2 and Opus 5.6, and how Fable 5 compares with Opus 5.",
+  "keyword": "fable vs opus",
+  "keywords": [
+    "claude fable vs opus",
+    "opus 5 vs fable 5",
+    "fable 5 vs opus 5"
+  ],
+  "tags": [
+    "claude",
+    "claude code",
+    "fable",
+    "opus",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude-code",
+    "/ai-plans/api-or-plan",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Fable / Opus",
+    "props": [
+      "s-parcel",
+      "p-receipt"
+    ],
+    "bubble": "worth paying double?"
+  },
+  "og_line": "when to spend the extra fifty cents.",
+  "answer": "start with claude opus for coding and everyday analysis. choose claude fable for deep research or a bug opus can't untangle even at higher effort.[^1] on the api, fable 5.2 costs twice as much as opus 5.6 for the same uncached input and output.[^2] the tokens in anthropic's sample coding job would cost $1 on fable and $0.50 on opus.[^2]",
+  "verdict": {
+    "them_title": "claude fable 5.2",
+    "them": [
+      "two reports disagree on how many customers left. you need a spreadsheet that accounts for the difference.[^1]",
+      "even at `xhigh` or `max` effort, opus keeps proposing a fix that breaks another part of the app.[^1]"
+    ],
+    "dusk_title": "claude opus 5.6",
+    "dusk": [
+      "you know what the code should do. the work is changing every place that uses it.[^models.claude-opus-5-6.strongest_at]",
+      "you need to update the same report each week and the rules for counting customers are clear.[^1]"
+    ]
+  },
+  "compare": {
+    "h": "how do claude fable and opus compare?",
+    "cols": [
+      "Claude Fable",
+      "Claude Opus"
+    ],
+    "rows": [
+      {
+        "label": "current model",
+        "cells": [
+          "**fable 5.2**, released {{models.claude-fable-5-2.released}}",
+          "**opus 5.6**, released {{models.claude-opus-5-6.released}}"
+        ],
+        "src": [3, 4]
+      },
+      {
+        "label": "when to choose it",
+        "cells": [
+          "research with conflicting evidence, or a problem opus still misses at higher effort",
+          "first choice for coding and analysis, even for jobs that take hours"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "what can go wrong",
+        "cells": [
+          "can stop with a list of unfinished work, especially at low or medium effort",
+          "can spend extra tokens reading more documents than the job needs"
+        ],
+        "src": [5, 6]
+      },
+      {
+        "fact": "models.api_input_per_mtok",
+        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "label": "api input per million tokens, uncached"
+      },
+      {
+        "fact": "models.api_output_per_mtok",
+        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "label": "api output per million tokens"
+      },
+      {
+        "label": "sample job, 50,000 uncached tokens in and 15,000 out",
+        "cells": ["**$1.00**", "**$0.50**"],
+        "src": [2]
+      },
+      {
+        "fact": "models.cached_input_per_mtok",
+        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "label": "cache reads per million tokens"
+      },
+      {
+        "label": "default effort",
+        "cells": [
+          "high on the api, medium in claude code",
+          "medium on both"
+        ],
+        "src": [7, 8]
+      },
+      {
+        "fact": "models.context_window",
+        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "label": "context window"
+      },
+      {
+        "fact": "models.max_output",
+        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "label": "maximum output per reply"
+      },
+      {
+        "label": "original models",
+        "cells": [
+          "**fable 5** for complex analysis and images",
+          "**opus 5** for coding and everyday work"
+        ],
+        "src": [9, 10]
+      },
+      {
+        "label": "original models, api rates per million tokens",
+        "cells": [
+          "{{models.claude-fable-5.api_input_per_mtok}} in, {{models.claude-fable-5.api_output_per_mtok}} out",
+          "{{models.claude-opus-5.api_input_per_mtok}} in, {{models.claude-opus-5.api_output_per_mtok}} out"
+        ],
+        "src": [2]
+      },
+      {
+        "fact": "models.cached_input_per_mtok",
+        "of": ["claude-fable-5", "claude-opus-5"],
+        "label": "original models, cache reads per million tokens"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what is claude fable for?",
+      "md": "anthropic built fable 5.2 for \"demanding reasoning and long-horizon agentic work\".[^models.claude-fable-5-2.strongest_at] that might mean tracing a discrepancy back through months of records and correcting every chart it affects. a job can take hours and still suit opus 5.6.[^models.claude-opus-5-6.strongest_at]\n\nsay your shop prints duplicate shipping labels. one label per order sounds like a fix. then someone buys a desk and a chair that ship in separate boxes. the chair has no label.\n\ngive opus a more precise rule. a repeat request for the same parcel should print nothing extra. a second parcel on the same order needs its own label.\n\nif opus still gets that wrong at higher effort, give fable the order history and printer logs.[^1] ask what distinguishes a retry from a new parcel. if the records only show the order number, neither model has enough information."
+    },
+    {
+      "h": "how much more does fable 5.2 cost than opus 5.6?",
+      "md": "fable adds 50 cents to the token bill in our shipping example.[^2] we borrowed the token counts from anthropic's example of an hour of coding on opus 5.6.[^2] for the comparison, assume fable uses exactly as many tokens.\n\nboth sums use standard api prices without caching or a batch discount.[^2]\n\n```text\nopus 5.6\ninput   50,000 × {{models.claude-opus-5-6.api_input_per_mtok}} / 1,000,000 = $0.20\noutput  15,000 × {{models.claude-opus-5-6.api_output_per_mtok}} / 1,000,000 = $0.30\ntotal   $0.20 + $0.30 = $0.50\n\nfable 5.2\ninput   50,000 × {{models.claude-fable-5-2.api_input_per_mtok}} / 1,000,000 = $0.40\noutput  15,000 × {{models.claude-fable-5-2.api_output_per_mtok}} / 1,000,000 = $0.60\ntotal   $0.40 + $0.60 = $1.00\n\nextra   $1.00 - $0.50 = $0.50\n```\n\none fable attempt would cost as much as two full opus attempts at that size. if a short follow-up gets opus to the right fix, opus still costs less.\n\nanthropic's sample bill also includes a charge for running the agent.[^2] the sums above cover tokens alone. count the time charge separately if you [budget for a managed agent](/guides/how-much-does-an-ai-agent-cost)."
+    },
+    {
+      "h": "what about opus 5 vs fable 5?",
+      "md": "between the original models, opus 5 is the better buy for coding. anthropic put opus 5 close to fable 5 at half the price.[^models.claude-opus-5.strongest_at] fable 5 stood out for jobs like reading precise values off a chart or changing code across a large project.[^models.claude-fable-5.strongest_at]\n\none place the old comparison still matters is a recurring job that reads the same files. a cache read on fable 5 costs twice as much as on opus 5.[^2] on fable 5.2 and opus 5.6, that price gap disappears.[^2]\n\n`{{models.claude-fable-5.api_id}}` and `{{models.claude-opus-5.api_id}}` still point to the original models.[^models.claude-fable-5.api_id][^models.claude-opus-5.api_id] both are legacy, so they won't get updates. anthropic still lists both as active and hasn't set a retirement date for either.[^11]"
+    },
+    {
+      "h": "which should i use in claude code?",
+      "md": "start with opus 5.6 for a code change, even a large one.[^1] if opus keeps opening files after it has enough evidence, narrow the search.[^6] for the label bug, point it to the print queue and the code that retries failed requests.\n\nbefore you switch to fable, look at the effort setting. claude code defaults to medium for both models unless you or your organization choose another level.[^8] the api defaults to high for fable.[^7] if fable stops with a list of tasks left to do, raising effort to high can help.[^5]\n\nlook for a usage credit notice in the model picker, too. on some [claude code plans](/ai-plans/claude-code), choosing fable can spend paid credits even when you have included usage left.[^8]"
+    }
+  ],
+  "method": "we read anthropic's model guides, release notes and prices on 28 december 2026. the shipping example illustrates the rates. actual token counts depend in part on how much effort each model spends thinking and calling tools.[^7]",
+  "faq": [
+    {
+      "q": "does fable always cost twice as much as opus?",
+      "a": "no. fable 5.2 and opus 5.6 both charge {{models.claude-fable-5-2.cached_input_per_mtok}} per million tokens read from cache.[^2] storing the text in the first place costs extra.[^2] enter [your own token counts](/ai-plans/api-or-plan) and change the share of cached input to see how much you save."
+    },
+    {
+      "q": "does fable give me more room for a large codebase?",
+      "a": "no. fable 5.2 and opus 5.6 each fit {{models.claude-opus-5-6.context_window}} in context.[^models.claude-fable-5-2.context_window][^models.claude-opus-5-6.context_window] neither charges a higher rate as the window fills.[^models.claude-opus-5-6.long_context_price]"
+    },
+    {
+      "q": "can fable pick up where opus left off?",
+      "a": "partly. on the api, fable 5.2 can read the conversation you send along. the api drops opus 5.6's internal reasoning when you switch to fable, though it can carry fable's reasoning over to opus.[^5] ask opus for a short note on what it ruled out before you switch."
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on choosing between opus and fable",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude api pricing and the worked coding example",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude fable 5.2",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude opus 5.6",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what changed in fable 5.2, including unfinished work and model switches",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what changed in opus 5.6, including research habits",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's recommended effort levels on the api",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code model choices, effort and usage credits",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's fable 5 announcement",
+      "url": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's opus 5 announcement",
+      "url": "https://www.anthropic.com/news/claude-opus-5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's list of active and retiring models",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -218,6 +218,11 @@ test('price, versus, best and alternatives searches only fit a page about just t
   assert.equal(slugOf('claude alternatives', 'alternative'), 'claude'); assert.equal(slugOf('best ai assistant', 'guide'), 'best-ai-assistant'); assert.equal(slugOf('claude code vs codex', 'comparison'), 'claude-code-vs-codex');
   assert.equal(clusters(['claude code vs codex', 'claude code vs cursor', 'claude pricing', 'claude pro price', 'claude code pricing'].map((q) => ({ q, weight: 1 }))).length, 4);
 });
+test('a maker\'s price page answers for each of its plans, and only for that maker', () => {
+  const recs = ['claude', 'claude-code', 'chatgpt', 'grok'].map((k) => page(`/ai-plans/${k}`, { type: 'plan-price', keyword: `${k.replace('-', ' ')} pricing` })), home = (q) => bestFit(q, recs).record?.path;
+  assert.equal(home('claude pro cost'), '/ai-plans/claude'); assert.equal(home('claude code max price'), '/ai-plans/claude-code'); assert.equal(home('chatgpt plus price per month'), '/ai-plans/chatgpt'); assert.equal(home('supergrok price'), '/ai-plans/grok');
+  assert.equal(home('cursor pro price'), undefined); assert.equal(home('chatgpt api pricing'), undefined); assert.equal(home('claude and chatgpt price'), undefined);
+});
 test('one product\'s limits are not another\'s, and a search a page was written for stays with it', () => {
   assert.equal(clusters(['claude usage limits', 'codex usage limits', 'claude weekly limit'].map((q) => ({ q, weight: 1 }))).length, 2);
   assert.equal(bestFit('claude weekly limit', [page('/guides/claude-usage-limits', { keywords: ['claude weekly limits'] })]).fit, 1);

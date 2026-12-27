@@ -4,12 +4,13 @@ A call from a chat's composer with no key or account: the page's microphone
 (echo-cancelled by Chromium, so the person can talk over the bot), a turn
 detector in the page, Moonshine base hearing on the harness, the bot's normal
 turn (marked `via: "call"` with the call's id, and told its reply is spoken),
-and Kokoro-82M saying the reply once it is in the chat. The models (about 160 MB)
-are fetched by the desktop app's harness (and a Cloud's) while it is quiet: 90 s
+and Kokoro-82M saying the reply once it is in the chat. The desktop app, Clouds,
+and self-hosted Linux servers fetch the models (about 160 MB) while idle: 90 s
 after start, making way for turns and batteries, resuming, retrying 10 minutes
 after a failure (`server/local-voice/prefetch.ts`). They come from
 `https://dusk.bot/voice/<sha256>/<name>` first and the pinned upstream after,
 hash-checked (`scripts/mirror-voice-models.sh` puts them on dusk.bot).
+Linux uses Kokoro's quantized export without FP16.
 
 ## Sub-features
 

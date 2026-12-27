@@ -27,6 +27,7 @@ describe.skipIf(!ready)("the built-in voice, end to end", () => {
     const started = performance.now();
     const audio = await engine.speak(line, "af_heart", 1);
     const spokeIn = performance.now() - started;
+    expect(audio.every(Number.isFinite)).toBe(true);
     expect(audio.length / KOKORO_RATE).toBeGreaterThan(2);
     const heard = await engine.transcribe(resample(audio, KOKORO_RATE, MOONSHINE_RATE));
     expect(heard.toLowerCase().replace(/[^a-z ]/g, "")).toContain("two meetings tomorrow");

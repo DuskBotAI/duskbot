@@ -100,7 +100,7 @@ start with something harmless you'd notice, like a morning summary. watch it run
 
 the same file works. keep it somewhere safe, one per bot, and make a new one after big changes. ask the bot what it remembers about you, too. there's no memory screen for a personal bot, so chat is the only way to see it. [1]
 
-grok bot's own **share**, **create a copy** makes a public template with the identity, skills and routines. it isn't a private backup, because anyone with the link can open it, and memory stays out. [1]
+the grok bot menu **share**, **create a copy** makes a public template with the identity, skills and routines. it isn't a private backup, because anyone with the link can open it, and memory stays out. [1]
 
 deleting a bot deletes its memory, routines and chats for good. if you're unsure, use **hide from sidebar**. [1]
 

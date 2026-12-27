@@ -50,7 +50,7 @@
     },
     {
       "h": "just want a backup?",
-      "md": "the same file works. keep it somewhere safe, one per bot, and make a new one after big changes. ask the bot what it remembers about you, too. there's no memory screen for a personal bot, so chat is the only way to see it.[^1]\n\ngrok bot's own **share**, **create a copy** makes a public template with the identity, skills and routines. it isn't a private backup, because anyone with the link can open it, and memory stays out.[^1]\n\ndeleting a bot deletes its memory, routines and chats for good. if you're unsure, use **hide from sidebar**.[^1]"
+      "md": "the same file works. keep it somewhere safe, one per bot, and make a new one after big changes. ask the bot what it remembers about you, too. there's no memory screen for a personal bot, so chat is the only way to see it.[^1]\n\nthe grok bot menu **share**, **create a copy** makes a public template with the identity, skills and routines. it isn't a private backup, because anyone with the link can open it, and memory stays out.[^1]\n\ndeleting a bot deletes its memory, routines and chats for good. if you're unsure, use **hide from sidebar**.[^1]"
     },
     {
       "h": "cancelling grok bot without losing your account",

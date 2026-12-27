@@ -21,7 +21,7 @@ const isLoops = (r) => r.state.cohort?.startsWith('auto-') && r.state.live_at;
 
 // how many pages may go out today. it starts at `start`; once enough of the loop's own pages are old enough to know, more
 // go out while google takes most of them in and far fewer when it does not. seo/growth.json stays above all of it: its
-// freeze, its caps, and its gate on the pages before the loop's first ones
+// freeze, its caps, and its gate on the last pages put out by hand, until the loop's own can be measured
 export function releasePace({ release, records, index, snapshot, growth, today, siteUrl, pace = PACE }) {
   const freeze = frozen(growth, today);
   if (freeze) return { room: 0, why: `release freeze until ${freeze.until}` };
@@ -31,11 +31,12 @@ export function releasePace({ release, records, index, snapshot, growth, today, 
     daily = share >= pace.highShare ? pace.releaseHigh : share < pace.lowShare ? pace.releaseLow : pace.releaseStart;
     why = `google has ${taken} of the ${old.length} pages older than ${pace.settledDays} days (${Math.round(share * 100)}%), so ${daily} a day`;
   }
-  if (!mine.length) {
+  if (old.length < 10) {
     const last = lastInLane(release.cohorts.filter((c) => !c.id.startsWith('auto-')), { id: 'next' });
     if (last) {
       const gate = evaluateGate({ cohort: last, pages: records.filter((r) => r.state.cohort === last.id && r.indexable).map((r) => siteUrl + r.path), snapshot, growth, today, seed: last === release.cohorts[0], weekOfProgram: Math.floor(daysBetween(release.cohorts[0].released, today) / 7) + 1 });
-      if (gate.state !== 'green') return { room: 0, daily, why: `cohort ${last.id} is ${gate.state}: ${gate.why}` };
+      if (gate.state === 'wait') { daily = Math.min(daily, pace.releaseYoung); why = `${daily} a day while cohort ${last.id} is too young to measure`; }
+      else if (gate.state !== 'green') return { room: 0, daily, why: `cohort ${last.id} is ${gate.state}: ${gate.why}` };
     }
   }
   const out = mine.filter((r) => r.state.live_at === today).length, biggest = Math.max(...release.cohorts.filter((c) => c.released).map((c) => records.filter((r) => r.state.cohort === c.id).length), 1);

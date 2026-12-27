@@ -5,10 +5,10 @@ import { seoDir } from '../records.mjs';
 
 // the loop's own pace, always under the caps in seo/growth.json. each has its name in the environment (README.md)
 export const PACE = {
-  releaseStart: 20, releaseHigh: 30, releaseLow: 5, highShare: 0.6, lowShare: 0.4, settledDays: 10,
+  releaseYoung: 10, releaseStart: 20, releaseHigh: 30, releaseLow: 5, highShare: 0.6, lowShare: 0.4, settledDays: 10,
   writePerDay: 12, stockDays: 2, improvePerDay: 4, linkPerDay: 1, mergePerDay: 1, pageRestDays: 28, retryDays: 14,
 };
-const PACE_ENV = { releaseStart: 'RELEASE_START', releaseHigh: 'RELEASE_HIGH', releaseLow: 'RELEASE_LOW', highShare: 'RELEASE_HIGH_SHARE', lowShare: 'RELEASE_LOW_SHARE', settledDays: 'RELEASE_SETTLED_DAYS', writePerDay: 'WRITE_PER_DAY', stockDays: 'STOCK_DAYS', improvePerDay: 'IMPROVE_PER_DAY', linkPerDay: 'LINK_PER_DAY', mergePerDay: 'MERGE_PER_DAY', pageRestDays: 'PAGE_REST_DAYS', retryDays: 'RETRY_DAYS' };
+const PACE_ENV = { releaseYoung: 'RELEASE_YOUNG', releaseStart: 'RELEASE_START', releaseHigh: 'RELEASE_HIGH', releaseLow: 'RELEASE_LOW', highShare: 'RELEASE_HIGH_SHARE', lowShare: 'RELEASE_LOW_SHARE', settledDays: 'RELEASE_SETTLED_DAYS', writePerDay: 'WRITE_PER_DAY', stockDays: 'STOCK_DAYS', improvePerDay: 'IMPROVE_PER_DAY', linkPerDay: 'LINK_PER_DAY', mergePerDay: 'MERGE_PER_DAY', pageRestDays: 'PAGE_REST_DAYS', retryDays: 'RETRY_DAYS' };
 export const siteDir = path.join(seoDir, '..');
 export const repoDir = path.join(siteDir, '..', '..');
 

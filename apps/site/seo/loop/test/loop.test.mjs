@@ -192,6 +192,9 @@ test('growth.json stays above the pace: its freeze, its cap and its gate on the 
   assert.equal(paceOf(many, undefined, { growth: { ...growth, freeze: [{ from: '2027-02-01', until: '2027-02-20', why: 'x' }] } }).room, 0);
   assert.equal(paceOf(many, undefined, { growth: { ...growth, caps: { ...growth.caps, per_day: 8 } } }).room, 8);
   assert.equal(paceOf(outOn(100, '2026-11-12', '01', 30), [first]).room, 0, 'the last hand-made cohort is red');
+  assert.equal(paceOf([...outOn(100, '2026-11-12', '01', 30), ...outOn(10, '2027-02-08', loopCohortId(day))], [first]).room, 0, 'the loop having started does not lift that');
+  const fresh = [first, { id: '02', released: '2027-02-08' }], young = [...many, ...outOn(70, '2027-02-08', '02', 0)];
+  assert.equal(paceOf(young, fresh).room, 10, 'too young to measure: a small daily slice'); assert.equal(paceOf([...young, ...outOn(4, day, loopCohortId(day))], fresh).room, 6);
 });
 test('stock is the queue\'s ready pages in its order, then the loop\'s own; held, unreviewed and live ones never', () => {
   const rec = (at, state, review = 'approved') => page(at, { review: { status: review }, state }), release = { cohorts: [{ id: 'h', hold: 'why' }], pages: {} };

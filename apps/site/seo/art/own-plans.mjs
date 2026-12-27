@@ -101,7 +101,7 @@ export const PLANS = {
   },
   '/ai-plans/n8n': {
     set: { sky: 'terraces', G: 420, clouds: [[60, 20]] },
-    draw: (s, b) => { s.r(0, 438, 1320, 12, C.bark); for (let i = 0; i < 28; i++) s.r(i * 48, 450, 24, 12, C.wood); wagon(s, 230, C.pink, { engine: true, foot: 436, w: 160 }); [C.lemon, C.lilac, C.sky, C.blush, C.lime].forEach((c, i) => wagon(s, 420 + i * 164, c, { foot: 436, w: 150, label: ['get', 'sort', 'ask', 'write', 'send'][i] })); s.bot('cheep', 'sun', 'happy', 100, 252, { foot: 330 }); tag(s, 740, 180, C.paper, { w: 210, h: 78, label: 'one run', size: 42 }); s.tile('n8n', 120, 1230, { foot: 300, rot: 5 }).say(b, 320, 200, { size: 38 }); },
+    draw: (s, b) => { s.r(0, 438, 1320, 12, C.bark); for (let i = 0; i < 28; i++) s.r(i * 48, 450, 24, 12, C.wood); wagon(s, 230, C.pink, { engine: true, foot: 436, w: 160 }); [C.lemon, C.lilac, C.sky, C.blush, C.lime].forEach((c, i) => wagon(s, 420 + i * 164, c, { foot: 436, w: 150, label: ['get', 'sort', 'ask', 'write', 'send'][i] })); s.bot('cheep', 'sun', 'happy', 100, 252, { foot: 330 }); tag(s, 880, 180, C.paper, { w: 210, h: 78, label: 'one run', size: 42 }); s.tile('n8n', 120, 1230, { foot: 300, rot: 5 }).say(b, 320, 200, { size: 38 }); },
     alt: 'pixel art: a little train of wagons marked get, sort, ask, write and send, all travelling on a single ticket that says "one run"',
   },
   '/ai-plans/openclaw': {

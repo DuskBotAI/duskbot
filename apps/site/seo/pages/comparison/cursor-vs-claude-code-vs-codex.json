@@ -68,7 +68,12 @@
           "using claude in the terminal or right inside cursor",
           "reviewing a change in the chatgpt desktop app before you commit"
         ],
-        "src": [7, 3, 9, 8]
+        "src": [
+          7,
+          3,
+          9,
+          8
+        ]
       },
       {
         "label": "what you get without paying",
@@ -77,7 +82,11 @@
           "no access on claude free",
           "gpt-6 luna at standard speed in the desktop app on chatgpt free, as access rolls out"
         ],
-        "src": [1, 5, 2]
+        "src": [
+          1,
+          5,
+          2
+        ]
       },
       {
         "label": "cheapest pair to keep",
@@ -86,7 +95,12 @@
           "already on claude pro? add grok build free for tab suggestions",
           "already on chatgpt plus? add grok build free and use the codex extension in cursor"
         ],
-        "src": [1, 5, 2, 4]
+        "src": [
+          1,
+          5,
+          2,
+          4
+        ]
       },
       {
         "label": "where cloud access starts for new subscribers",
@@ -95,7 +109,11 @@
           "claude pro. cloud sessions count against the same limits as claude chat",
           "eligible chatgpt plus accounts as access rolls out. no cloud tasks on free or go"
         ],
-        "src": [1, 9, 6]
+        "src": [
+          1,
+          9,
+          6
+        ]
       },
       {
         "label": "what can cost extra",
@@ -104,7 +122,11 @@
           "on pro, the fable model costs usage credits",
           "on plus and pro, codex can spend credits you already bought once you reach the plan limit"
         ],
-        "src": [25, 5, 2]
+        "src": [
+          25,
+          5,
+          2
+        ]
       },
       {
         "label": "what can run without asking in a new terminal session?",
@@ -113,13 +135,23 @@
           "auto mode lets a model approve edits and commands in interactive sessions",
           "in a trusted git project, codex can edit files and run commands inside the workspace"
         ],
-        "src": [26, 27, 28]
+        "src": [
+          26,
+          27,
+          28
+        ]
       },
       {
         "fact": "agents.sandbox",
-        "of": ["cursor", "claude-code", "codex"],
+        "of": [
+          "cursor",
+          "claude-code",
+          "codex"
+        ],
         "label": "do shell commands run in a sandbox?",
-        "src": [24]
+        "src": [
+          24
+        ]
       },
       {
         "label": "minimum age for a personal account",
@@ -128,7 +160,11 @@
           "18",
           "13 or the local minimum if higher. under 18, you need a parent's or guardian's permission"
         ],
-        "src": [10, 11, 12]
+        "src": [
+          10,
+          11,
+          12
+        ]
       }
     ]
   },
@@ -147,7 +183,7 @@
     },
     {
       "h": "can an agent change files without asking me?",
-      "md": "yes. grok build's desktop agent saves ordinary project edits immediately. changes to configuration files need approval.[^19] in desktop auto-review, commands on your allowlist can run outside the sandbox.[^24]\n\nclaude code starts new interactive terminal sessions in auto mode. a model can approve a command without asking you.[^agents.claude-code.permission_default] by default, that command can change any file you can edit.[^agents.claude-code.sandbox]\n\ncodex recommends read-only access for folders outside version control.[^agents.codex.permission_default] in the desktop app, an ai reviewer handles eligible approval requests by default.[^20]\n\ncommit work you want to keep before handing over the folder. you can recover a deleted file from a commit. claude code's rewind can't restore a file that only a shell command changed.[^21]"
+      "md": "yes. grok build's desktop agent saves ordinary project edits immediately. changes to configuration files need approval.[^19] in desktop auto-review, commands on your allowlist can run outside the sandbox.[^24]\n\nclaude code starts new interactive terminal sessions in auto mode. a model can approve a command without asking you.[^agents.claude-code.permission_default] by default, that command can change any file you can edit and connect to any website you can reach.[^agents.claude-code.sandbox]\n\ncodex recommends read-only access for folders outside version control.[^agents.codex.permission_default] in the desktop app, an ai reviewer handles eligible approval requests by default.[^20]\n\ncommit work you want to keep before handing over the folder. you can recover a deleted file from a commit. claude code's rewind can't restore a file that only a shell command changed.[^21]"
     },
     {
       "h": "does my code stay on my computer?",

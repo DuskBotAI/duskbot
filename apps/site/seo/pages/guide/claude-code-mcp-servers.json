@@ -47,7 +47,10 @@
           "`claude mcp add` with `--transport http`",
           "verify the full url against the maker's instructions"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "a program on your computer",
@@ -55,7 +58,9 @@
           "`claude mcp add` with `--transport stdio`",
           "put the launch command after `--`"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "a block of json",
@@ -63,7 +68,9 @@
           "`claude mcp add-json`",
           "pass one server's settings from inside `mcpServers`"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "only me in this project",
@@ -71,7 +78,9 @@
           "`local` (default)",
           "the entry under your project's path in `~/.claude.json`"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "only me in every project",
@@ -79,7 +88,9 @@
           "`--scope user`",
           "the top-level `mcpServers` entry in `~/.claude.json`"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "everyone on this project",
@@ -87,7 +98,9 @@
           "`--scope project`",
           "commit `.mcp.json` at the project root without secrets"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "connection status",
@@ -95,7 +108,10 @@
           "`claude mcp list` in the terminal",
           "for browser sign-in, open `/mcp` inside claude code"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "context use",
@@ -103,7 +119,10 @@
           "`/context` inside claude code",
           "tool names and server instructions take space even before the first call"
         ],
-        "src": [8, 9]
+        "src": [
+          8,
+          9
+        ]
       }
     ]
   },
@@ -118,7 +137,7 @@
     },
     {
       "h": "what if the setup instructions start with npx?",
-      "md": "put `--` before `npx` so the flags that follow go to the local program. you can leave out `--transport stdio` because claude code uses it by default.[^1][^commands.claude-code-mcp.add_stdio]\n\nmicrosoft's playwright mcp server needs node.js 20 or later.[^7] claude can read pages and click buttons through playwright. use a test account because playwright saves sign-ins in a local browser profile by default.[^7]\n\nwatch for look-alikes of `@playwright/mcp`. the `-y` below lets `npx` install without asking. even without that flag, npm can assume yes outside an interactive terminal.[^1][^11] for more control, point claude code at a local copy you've reviewed.[^2]\n\n```sh\nclaude mcp add playwright -- npx -y @playwright/mcp@latest\n```\n\nlimit the folders the program can access. claude code's `Read` and `Edit` rules don't cover files an mcp server opens itself.[^6]"
+      "md": "put `--` before `npx` so the flags that follow go to the local program. you can leave out `--transport stdio` because claude code uses it by default.[^1][^commands.claude-code-mcp.add_stdio]\n\nmicrosoft's playwright mcp server needs node.js 20 or later.[^7] claude can read pages and click buttons through playwright. use a test account because playwright saves sign-ins in a local browser profile by default.[^7]\n\nwatch for look-alikes of `@playwright/mcp`. the `-y` below lets `npx` install without asking. even without that flag, npm can assume yes outside an interactive terminal.[^1][^11] for more control, point claude code at a local copy you've reviewed.[^2]\n\n```sh\nclaude mcp add playwright -- npx -y @playwright/mcp@latest\n```\n\na local server can run with the same access you have on your computer, even with bash sandboxing on.[^12] limit the folders the program can access. claude code's `Read` and `Edit` rules don't cover files an mcp server opens itself.[^6]"
     },
     {
       "h": "how do i add a server from json?",
@@ -209,6 +228,11 @@
     {
       "label": "npm on installation prompts when a program runs without a terminal",
       "url": "https://docs.npmjs.com/cli/v11/commands/npm-exec/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: bash sandboxing reference",
+      "url": "https://code.claude.com/docs/en/sandbox-reference",
       "checked": "2026-12-28"
     }
   ],

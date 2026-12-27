@@ -48,7 +48,9 @@
           "a separate model reads the conversation and decides claude still has work to do",
           "ask for the test output and set a turn limit. hitting that limit can leave tests failing"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "`/loop`",
@@ -57,7 +59,9 @@
           "a delay you set or let claude choose",
           "keep the session running. ask claude to cancel a fixed schedule when you're done"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "cloud scheduled task (formerly a routine)",
@@ -66,14 +70,17 @@
           "{{commands.claude-code-routines.triggers}}",
           "cloud runs use a fresh copy of the repository, so local edits won't be there"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "what do i type after /goal?",
-      "md": "put the result you want right after `/goal` in the claude code prompt. work starts as soon as you press enter.[^commands.claude-code-goal.set]\n\nfrom the docs, read 28 december 2026.[^1]\n\n```text\n/goal all tests in test/auth pass and the lint step is clean\n```\n\nask for fresh results **after the last edit**. if claude fixes a lint error after the tests pass, you still want to know whether the fix broke a test.\n\nhere's our wording for the part after `/goal`, using anthropic's example of a 20-turn limit.[^commands.claude-code-goal.bound]\n\n```text\nall tests in test/auth pass as written, with no skips, and lint reports no errors.\nshow the test count and lint result after the last code change.\nif you reach 20 turns first, stop and list what's still failing.\n```\n\nreplace `test/auth` with your test folder and name the command that runs that suite. {{commands.claude-code-goal.limit}}, so ask claude to read long logs separately.[^commands.claude-code-goal.limit]\n\nclaude code allows one active goal per session. sending a new goal replaces the old one.[^commands.claude-code-goal.set]"
+      "md": "put the result you want right after `/goal` in the claude code prompt. work starts as soon as you press enter.[^commands.claude-code-goal.set]\n\nfrom the docs, read 28 december 2026.[^1]\n\n```text\n/goal all tests in test/auth pass and the lint step is clean\n```\n\nask for fresh results **after the last edit**. if claude fixes a lint error after the tests pass, you still want to know whether the fix broke a test.\n\nhere's our wording for the part after `/goal`, using anthropic's example of a 20-turn limit.[^commands.claude-code-goal.bound]\n\n```text\nall tests in test/auth pass as written, with no skips, and lint reports no errors.\nshow the test count and lint result after the last code change.\nif you reach 20 turns first, stop and list what's still failing.\n```\n\nreplace `test/auth` with your test folder and name the command that runs that suite. from v2.1.354, the condition can be up to 8,000 characters. older versions stop at 4,000, so ask claude to read long logs separately.[^7]\n\nclaude code allows one active goal per session. sending a new goal replaces the old one.[^commands.claude-code-goal.set]"
     },
     {
       "h": "which model checks whether the goal is met?",
@@ -93,7 +100,7 @@
     },
     {
       "h": "what if i want the same job to run again tomorrow?",
-      "md": "use a [claude code routine](/guides/claude-code-routines) if the job needs to start with your laptop closed. {{commands.claude-code-routines.renamed}}.[^commands.claude-code-routines.renamed] use `/schedule` to set one up. `/routines` still works as an alias.[^commands.claude-code-routines.alias]\n\nclaude code offers cloud scheduled tasks in {{commands.claude-code-routines.status}} on pro, max, ultra, team and enterprise. claude code rejects cloud schedules that repeat more than once an hour.[^commands.claude-code-routines.minimum_interval] for shorter waits, `/loop` accepts intervals down to one minute in an open session.[^2]\n\ncloud tasks can run shell commands and make changes in connected apps under your name. remove any connections the job doesn't need. runs count toward your subscription usage. organizations that enable usage credits can pay for runs beyond that allowance.[^3]"
+      "md": "use a [claude code routine](/guides/claude-code-routines) if the job needs to start with your laptop closed. {{commands.claude-code-routines.renamed}}.[^commands.claude-code-routines.renamed] use `/schedule` to set one up. `/routines` still works as an alias.[^commands.claude-code-routines.alias]\n\nclaude code offers cloud scheduled tasks in {{commands.claude-code-routines.status}} on pro, max, ultra, team and enterprise. claude code rejects cloud schedules that repeat more than once an hour.[^commands.claude-code-routines.minimum_interval] for shorter waits, `/loop` accepts intervals down to one minute in an open session.[^2]\n\ncloud tasks can run shell commands and make changes in connected apps under your name. new cloud sessions start in auto mode when available, so most actions won't wait for your approval. remove any connections the job doesn't need. runs count toward your subscription usage. organizations that enable usage credits can pay for runs beyond that allowance.[^3]"
     }
   ],
   "faq": [
@@ -111,7 +118,7 @@
     },
     {
       "q": "why is /goal missing in claude code?",
-      "a": "claude code uses a stop hook for `/goal`, so the same workspace trust rules apply. the command is unavailable if `disableAllHooks` is true or your organization has set `allowManagedHooksOnly`.[^1]"
+      "a": "check your version first. `/goal` arrived in claude code v2.1.139.[^7] it runs on a stop hook, so the same workspace trust rules apply. the command is unavailable if `disableAllHooks` is true or your organization has set `allowManagedHooksOnly`.[^1]"
     }
   ],
   "sources": [
@@ -143,6 +150,11 @@
     {
       "label": "claude code command line flags and turn limits",
       "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: claude code changelog",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
       "checked": "2026-12-28"
     }
   ],

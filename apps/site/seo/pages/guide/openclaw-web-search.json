@@ -46,7 +46,9 @@
           "automatic, if you see native search",
           "no separate search key. the model provider can still charge for searches"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "occasional lookups",
@@ -54,7 +56,9 @@
           "duckduckgo, no account or key",
           "the unofficial plugin reads search pages. a layout change or a captcha can stop it"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "results from a date range",
@@ -62,7 +66,10 @@
           "brave search, with a brave api key",
           "you can narrow results by country and language too. searches use brave credits"
         ],
-        "src": [2, 12]
+        "src": [
+          2,
+          12
+        ]
       },
       {
         "label": "passages from several sources",
@@ -70,7 +77,9 @@
           "`parallel-free`, no key",
           "select it yourself. `parallel` needs a key and allows more requests"
         ],
-        "src": [4]
+        "src": [
+          4
+        ]
       },
       {
         "label": "a search engine you host",
@@ -78,7 +87,9 @@
           "searxng, no key",
           "enable json results on your server. the engines it queries still see your search terms"
         ],
-        "src": [5]
+        "src": [
+          5
+        ]
       },
       {
         "label": "a site filter without a key",
@@ -86,7 +97,9 @@
           "`tinyfish-free`",
           "tinyfish limits how often you can search. its page reader needs a key"
         ],
-        "src": [6]
+        "src": [
+          6
+        ]
       },
       {
         "label": "the text at a known url",
@@ -94,7 +107,9 @@
           "`web_fetch`, no search provider needed",
           "the built-in reader skips javascript and can't sign in for you"
         ],
-        "src": [8]
+        "src": [
+          8
+        ]
       },
       {
         "label": "read-only research",
@@ -102,14 +117,17 @@
           "a separate agent with only `web_search`",
           "a snippet can hide instructions. keep the agent from sending messages or running commands"
         ],
-        "src": [3, 9]
+        "src": [
+          3,
+          9
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "how do i set up duckduckgo or brave search in openclaw?",
-      "md": "install the plugin you want on the computer running the openclaw gateway. that's the service that connects your chats to providers.[^14] plugins run with the gateway's permissions, so match the full package name to avoid look-alikes.[^10]\n\nfor **duckduckgo**, install openclaw's unofficial plugin.[^1]\n\n```bash\nopenclaw plugins install @openclaw/duckduckgo-plugin\n```\n\nchoose `duckduckgo` under **settings → search**. don't leave it on **automatic**. openclaw never picks duckduckgo on its own.[^commands.openclaw-web-search.keyless][^1]\n\nfor **brave search**, install openclaw's brave plugin.[^2]\n\n```bash\nopenclaw plugins install @openclaw/brave-plugin\n```\n\nchoose **search** in the brave search api dashboard and generate a key. in openclaw, select `brave` under **settings → search** and enter the key.[^2][^commands.openclaw-web-search.setup]\n\nif you use environment variables, set `BRAVE_API_KEY` where the gateway runs. for a gateway service, you can put it in `~/.openclaw/.env` on that computer.[^3]"
+      "md": "install the plugin you want on the computer running the openclaw gateway. that's the service that connects your chats to providers.[^14] plugins run with the gateway's permissions, so match the full package name to avoid look-alikes.[^10]\n\nfor **duckduckgo**, install openclaw's unofficial plugin.[^1]\n\n```bash\nopenclaw plugins install @openclaw/duckduckgo-plugin\n```\n\nchoose `duckduckgo` under **settings → search**. **automatic** never picks duckduckgo.[^commands.openclaw-web-search.keyless][^1]\n\ninstalling a ready search plugin while the gateway runs can replace your current search provider. read the install result to see what changed and how to switch back.[^15]\n\nfor **brave search**, install openclaw's brave plugin.[^2]\n\n```bash\nopenclaw plugins install @openclaw/brave-plugin\n```\n\nchoose **search** in the brave search api dashboard and generate a key. in openclaw, select `brave` under **settings → search** and enter the key.[^2][^commands.openclaw-web-search.setup]\n\nif you use environment variables, set `BRAVE_API_KEY` where the gateway runs. for a gateway service, you can put it in `~/.openclaw/.env` on that computer.[^3]"
     },
     {
       "h": "how can i tell if openclaw is searching the web?",
@@ -211,6 +229,11 @@
     {
       "label": "how the openclaw gateway connects chats and providers",
       "url": "https://docs.openclaw.ai/concepts/architecture",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: manage plugins",
+      "url": "https://docs.openclaw.ai/plugins/manage-plugins",
       "checked": "2026-12-28"
     }
   ],

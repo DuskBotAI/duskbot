@@ -63,12 +63,18 @@
       {
         "label": "can you chat without paying?",
         "fact": "products.free_use",
-        "of": ["deepseek", "chatgpt"]
+        "of": [
+          "deepseek",
+          "chatgpt"
+        ]
       },
       {
         "label": "web search",
         "fact": "products.web_search",
-        "of": ["deepseek", "chatgpt"]
+        "of": [
+          "deepseek",
+          "chatgpt"
+        ]
       },
       {
         "label": "images",
@@ -76,7 +82,10 @@
           "reads uploaded images. deepseek describes image search, but doesn't list image creation",
           "creates and edits images on every plan in supported countries, with usage limits"
         ],
-        "src": [3, 4]
+        "src": [
+          3,
+          4
+        ]
       },
       {
         "label": "room in one chat",
@@ -84,7 +93,10 @@
           "deepseek lists {{products.deepseek.context_window}} for v4",
           "27,000 tokens on free with instant, up to 400,000 on pro with reasoning"
         ],
-        "src": [5, 6]
+        "src": [
+          5,
+          6
+        ]
       },
       {
         "label": "working across chats",
@@ -92,7 +104,10 @@
           "deepseek shows workspaces in harness, its separate desktop app",
           "projects keep chats, instructions and files together. up to 5 files per project on free"
         ],
-        "src": [7, 8]
+        "src": [
+          7,
+          8
+        ]
       },
       {
         "label": "where personal chat data goes",
@@ -100,7 +115,10 @@
           "china",
           "the us or countries where openai's affiliates, partners or service providers operate"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "training on chats",
@@ -108,7 +126,11 @@
           "deepseek can use your chats for training unless you opt out",
           "on by default with an opt-out on free, go, plus and pro. off by default on business, enterprise and edu"
         ],
-        "src": [1, 6, 9]
+        "src": [
+          1,
+          6,
+          9
+        ]
       },
       {
         "label": "can you run the model yourself?",
@@ -116,7 +138,11 @@
           "yes, deepseek v4.1 flash and v4 pro both have downloadable weights",
           "no for gpt-6.2 sol. gpt-oss is a separate family you can download"
         ],
-        "src": [10, 11, 12]
+        "src": [
+          10,
+          11,
+          12
+        ]
       },
       {
         "label": "our api example, 100,000 uncached tokens in and 10,000 billed tokens out",
@@ -124,7 +150,11 @@
           "v4.1 flash costs 2.1¢ off-peak or 4.2¢ at peak. v4 pro costs 8.58¢ off-peak or 17.16¢ at peak",
           "gpt-6.2 sol costs 30¢ at standard rates or 15¢ on openai's batch api at any hour"
         ],
-        "src": [13, 14, 18]
+        "src": [
+          13,
+          14,
+          18
+        ]
       },
       {
         "label": "peak api hours",
@@ -132,7 +162,10 @@
           "01:00 to 04:00 and 06:00 to 10:00 utc, monday through friday except chinese public holidays",
           "no peak hours for gpt-6.2 sol"
         ],
-        "src": [13, 14]
+        "src": [
+          13,
+          14
+        ]
       },
       {
         "label": "age rules in the us",
@@ -140,14 +173,17 @@
           "if you're under 18, read the terms with a legal guardian and get their consent",
           "at least 13, with a parent or guardian's permission if you're under 18"
         ],
-        "src": [15, 2]
+        "src": [
+          15,
+          2
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "where do deepseek and chatgpt store your chats?",
-      "md": "deepseek stores your personal data in china, including prompts, uploaded files and chat history.[^1] openai's us policy says chatgpt data can stay in the us or go to countries where its partners or providers operate.[^2] neither personal chat app guarantees us-only storage.\n\nboth companies call the training switch “improve the model for everyone”.[^15][^9] turning it off doesn't change where your chats go.\n\n- deepseek says it may use your prompts and its replies for training after removing identifying details. its terms say to turn off that switch to opt out.[^1][^15]\n- chatgpt turns sharing on by default for personal free, plus and pro accounts. you can turn it off under settings, then data controls, and keep your chat history.[^9]\n\nif you give a chatgpt reply a thumbs down after opting out, openai may still use the whole conversation for training.[^9]"
+      "md": "deepseek stores your personal data in china, including prompts, uploaded files and chat history.[^1] openai's us policy says chatgpt data can stay in the us or go to countries where its partners or providers operate.[^2] neither personal chat app guarantees us-only storage.\n\na us order published in october 2026 tells federal civilian agencies to remove deepseek from government systems. the order also covers outside products built with deepseek technology.[^21] check your employer's rules before using it for work.\n\nboth companies call the training switch “improve the model for everyone”.[^15][^9] turning it off doesn't change where your chats go.\n\n- deepseek says it may use your prompts and its replies for training after removing identifying details. its terms say to turn off that switch to opt out.[^1][^15]\n- chatgpt turns sharing on by default for personal free, plus and pro accounts. you can turn it off under settings, then data controls, and keep your chat history.[^9]\n\nif you rate a chatgpt reply after opting out, openai may still use the whole conversation for training.[^9]\n\nads may appear on chatgpt free and go. openai says it doesn't share your chats with advertisers.[^20]"
     },
     {
       "h": "can you use deepseek without sending your files to china?",
@@ -275,6 +311,16 @@
     {
       "label": "deepseek api guide, where an app sends your messages",
       "url": "https://api-docs.deepseek.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai: ads in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001047-ads-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "techcrunch: us order on deepseek in federal agencies",
+      "url": "https://techcrunch.com/2026/10/20/us-orders-federal-agencies-to-remove-chinas-deepseek-ai-from-their-systems/",
       "checked": "2026-12-28"
     }
   ],

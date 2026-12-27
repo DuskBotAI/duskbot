@@ -49,7 +49,10 @@
           "claude code gives claude recent messages, tool replies and any project notes it loads",
           "an earlier `Read` reply contains `README.md` with microquickjs at the top and quickjs at the bottom"
         ],
-        "src": [2, 4]
+        "src": [
+          2,
+          4
+        ]
       },
       {
         "label": "model",
@@ -57,7 +60,10 @@
           "claude chooses a tool and tells it what to change",
           "claude requests an edit to the quickjs credit in `README.md`"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "permissions",
@@ -65,7 +71,10 @@
           "claude code decides whether to allow the edit, ask you or block it",
           "the edit goes through. the transcript doesn't name the permission mode"
         ],
-        "src": [3, 5]
+        "src": [
+          3,
+          5
+        ]
       },
       {
         "label": "tools",
@@ -73,7 +82,10 @@
           "the `Edit` tool looks for the exact text claude wants to replace",
           "line 82 in the tool reply now credits fabrice bellard for microquickjs"
         ],
-        "src": [3, 6]
+        "src": [
+          3,
+          6
+        ]
       },
       {
         "label": "loop",
@@ -81,7 +93,10 @@
           "claude code returns the result to the model for its next decision",
           "claude then asks the `Bash` tool to update the local git commit"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "stop hook",
@@ -89,7 +104,10 @@
           "claude code can send feedback when the model tries to finish",
           "a hook flags the unpublished commit. claude asks for approval to push it"
         ],
-        "src": [3, 7]
+        "src": [
+          3,
+          7
+        ]
       },
       {
         "label": "different harness",
@@ -97,7 +115,10 @@
           "opencode, another coding agent, can use the same claude model with its own tools",
           "opencode's claude agent connection leaves out the claude code hook that sent the reminder"
         ],
-        "src": [3, 8]
+        "src": [
+          3,
+          8
+        ]
       }
     ]
   },
@@ -116,7 +137,7 @@
     },
     {
       "h": "why does the same claude model act differently in opencode?",
-      "md": "opencode, an {{agents.opencode.what_it_is}}, can give claude different instructions before you type a word.[^agents.opencode.what_it_is][^8]\n\nconsider a project with both [`CLAUDE.md` and `AGENTS.md`](/guides/claude-md-vs-agents-md) at the root. with default settings and no imports, claude code reads `CLAUDE.md` there. opencode picks `AGENTS.md` from that same folder.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file]\n\nwith opencode's **claude agent** connection, claude code still contacts the model. opencode handles tool calls and permissions. your claude code hooks and auto memory stay behind.[^8]\n\nif you [switch from claude code to opencode](/ai-plans/claude-code-vs-opencode), review opencode's permissions before relying on an approval prompt. by default, opencode's build agent can edit files outside the project without asking.[^agents.opencode.known_limit] outside a git repository, opencode can't restore files from snapshots.[^13]"
+      "md": "opencode, an {{agents.opencode.what_it_is}}, can give claude different instructions before you type a word.[^agents.opencode.what_it_is][^8]\n\nconsider a project with both [`CLAUDE.md` and `AGENTS.md`](/guides/claude-md-vs-agents-md) at the root. with default settings and no imports, claude code reads `CLAUDE.md` there. opencode picks `AGENTS.md` from that same folder.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file]\n\nwith opencode's **claude agent** connection, claude code still contacts the model. opencode handles tool calls and permissions. your claude code hooks and auto memory stay behind.[^8]\n\nif you [switch from claude code to opencode](/ai-plans/claude-code-vs-opencode), review opencode's permissions before relying on an approval prompt. by default, opencode's build agent can run shell commands and edit files outside the project without asking.[^agents.opencode.known_limit] outside a git repository, opencode can't restore files from snapshots.[^13]"
     },
     {
       "h": "how can i see what the harness did in my own session?",

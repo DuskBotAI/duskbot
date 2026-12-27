@@ -48,7 +48,10 @@
           "`tmux new -s mysession` on the server, then `claude` inside tmux",
           "[[Ctrl B]] then [[d]] detaches. reconnect over ssh and run `tmux attach -t mysession`"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "a new line with shift+enter",
@@ -56,7 +59,9 @@
           "`set -s extended-keys on` and `set -as terminal-features 'xterm*:extkeys'`",
           "without both settings, shift+enter can send the prompt. [[Ctrl J]] works right away"
         ],
-        "src": [4]
+        "src": [
+          4
+        ]
       },
       {
         "label": "desktop alerts",
@@ -64,7 +69,9 @@
           "`allow-passthrough` set to `on`",
           "ghostty, kitty and iterm2 can receive alerts from visible panes. hidden windows stay quiet"
         ],
-        "src": [4]
+        "src": [
+          4
+        ]
       },
       {
         "label": "keep typing while a command runs",
@@ -72,7 +79,9 @@
           "[[Ctrl B]] twice with the default tmux keys",
           "the command runs in the background. you stay in the chat"
         ],
-        "src": [5]
+        "src": [
+          5
+        ]
       },
       {
         "label": "leave claude code working without tmux",
@@ -80,7 +89,9 @@
           "`/bg` in the conversation, then `claude agents` from the shell",
           "agent view shows which chats need a reply. the machine must stay awake"
         ],
-        "src": [6]
+        "src": [
+          6
+        ]
       },
       {
         "label": "get a chat back after claude code exited",
@@ -88,7 +99,9 @@
           "`claude --resume` in the project folder",
           "choose a saved conversation. you'll need to rerun any interrupted tests"
         ],
-        "src": [7]
+        "src": [
+          7
+        ]
       }
     ]
   },
@@ -107,7 +120,7 @@
     },
     {
       "h": "do i still need tmux if claude code can run in the background?",
-      "md": "no. claude code can keep working after you close the terminal. use tmux if you also want to see the test output in the next pane when you return.[^2][^commands.claude-code-subagents-view.agent_view]\n\nafter your first message, send the conversation to the background from the claude code prompt. if a warning names a monitor you need, choose **stay** to keep it running.[^commands.claude-code-subagents-view.background_session]\n\n```\n/bg\n```\n\nback on the same machine, open agent view from the shell.[^commands.claude-code-subagents-view.agent_view]\n\n```sh\nclaude agents\n```\n\nlook under **needs input** for questions or permission requests. select a conversation and press [[Enter]] to join it. agent view is a research preview, so its shortcuts can change.[^commands.claude-code-subagents-view.research_preview]\n\nmoving an open chat with `/bg` keeps edits in the folder you were using.[^6] to start a separate task from the shell, use the background flag.[^10]\n\n```sh\nclaude --bg \"investigate the flaky test\"\n```\n\nin a regular git checkout, a new background session normally creates a separate working copy before editing. if you can't see the changes in your folder, look for that worktree under `.claude/worktrees/` in your project.[^6]\n\nclaude code v2.1.283 and later starts interactive terminal sessions in auto mode by default when available.[^agents.claude-code.permission_default] a model can approve edits and shell commands without asking you. moving a chat to the background keeps its permission mode.[^agents.claude-code.permission_default][^6]"
+      "md": "no. claude code can keep working after you close the terminal. use tmux if you also want to see the test output in the next pane when you return.[^2][^commands.claude-code-subagents-view.agent_view]\n\nafter your first message, send the conversation to the background from the claude code prompt. a shell command claude is running in the foreground stops when the chat moves. press [[Ctrl B]] first to keep it running, or twice inside tmux. if a warning names a monitor you need, choose **stay**.[^commands.claude-code-subagents-view.background_session]\n\n```\n/bg\n```\n\nback on the same machine, open agent view from the shell.[^commands.claude-code-subagents-view.agent_view]\n\n```sh\nclaude agents\n```\n\nlook under **needs input** for questions or permission requests. select a conversation and press [[Enter]] to join it. agent view is a research preview, so its shortcuts can change.[^commands.claude-code-subagents-view.research_preview]\n\nmoving an open chat with `/bg` keeps edits in the folder you were using.[^6] to start a separate task from the shell, use the background flag.[^10]\n\n```sh\nclaude --bg \"investigate the flaky test\"\n```\n\nin a regular git checkout, a new background session normally creates a separate working copy before editing. if you can't see the changes in your folder, look for that worktree under `.claude/worktrees/` in your project.[^6]\n\ncommit what you want to keep before deleting a session. deleting it in agent view removes the worktree claude created, including **uncommitted changes**.[^6]\n\nclaude code v2.1.283 and later starts interactive terminal sessions in auto mode by default when available.[^agents.claude-code.permission_default] a model can approve edits and shell commands without asking you. moving a chat to the background keeps its permission mode.[^agents.claude-code.permission_default][^6]"
     },
     {
       "h": "what if i reconnect and can't find my tmux session?",
@@ -115,7 +128,7 @@
     },
     {
       "h": "do i need the --tmux flag to run claude code in tmux?",
-      "md": "no. start claude code normally inside a pane. the `--tmux` flag opens a session for a separate git worktree. pair it with `--worktree` or its short form `-w` as shown here.[^commands.claude-code-tmux.worktree_flag]\n\n```sh\nclaude -w feature-auth --tmux\n```\n\nclaude code uses native iterm2 panes when available. use `--tmux=classic` for traditional tmux panes.[^commands.claude-code-tmux.worktree_flag]"
+      "md": "no. start claude code normally inside a pane. the `--tmux` flag opens a session for a separate git worktree. pair it with `--worktree` or its short form `-w` as shown here.[^commands.claude-code-tmux.worktree_flag]\n\n```sh\nclaude -w feature-auth --tmux\n```\n\nclaude code uses native iterm2 panes when available. use `--tmux=classic` for traditional tmux panes.[^commands.claude-code-tmux.worktree_flag]\n\na new worktree doesn't include ignored files such as `.env` unless you list them in `.worktreeinclude`. claude code doesn't count ignored files as work when you exit, so you can lose them. copy out any you need first.[^11]"
     }
   ],
   "faq": [
@@ -181,6 +194,11 @@
     {
       "label": "anthropic's claude code commands and launch flags",
       "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees",
       "checked": "2026-12-28"
     }
   ],

@@ -50,7 +50,9 @@
           "{{commands.claude-code-costs.average_day}}",
           "{{commands.claude-code-costs.ninety_percent}} in those deployments"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "average month",
@@ -58,7 +60,9 @@
           "{{commands.claude-code-costs.average_month}}",
           "model choice and project size affect the total. use a small pilot to set your team's budget"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "your session",
@@ -66,7 +70,9 @@
           "`/usage`",
           "see tokens and a local cost estimate by model. subscribers can also see plan limits"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "what claude sees now",
@@ -74,7 +80,10 @@
           "`/context`",
           "see how much space the chat, project instructions and tools take up"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "1. unrelated task",
@@ -82,7 +91,10 @@
           "`/clear`",
           "start a new chat so you stop sending files and logs from the last task"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "2. small edit on opus",
@@ -90,7 +102,9 @@
           "`/model`",
           "pick sonnet to pay less per token"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "3. long chat, same task",
@@ -98,7 +112,10 @@
           "`/compact`",
           "a summary costs tokens now and shortens later requests"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "4. simple task, high effort",
@@ -106,7 +123,9 @@
           "`/effort`",
           "lower effort for routine work. the api bills thinking as output"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "5. long project instructions",
@@ -114,7 +133,10 @@
           "`/memory`",
           "open `CLAUDE.md` and move rarely used instructions into a skill"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "6. unused connections",
@@ -122,7 +144,10 @@
           "`/mcp`",
           "turn off unused servers to skip their tool names and instructions"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       }
     ]
   },
@@ -141,7 +166,7 @@
     },
     {
       "h": "when should i switch from opus to sonnet?",
-      "md": "pick sonnet before starting a small edit you can describe precisely. sonnet costs less per token than opus. keep opus for complex changes that take several steps.[^commands.claude-code-costs.cheaper_model]\n\n```text\n/model\n```\n\nif you connect directly to the anthropic api, the picker shows [prices for each model](/guides/claude-api-pricing).[^8] each model has a separate cache. switch late in a long chat and the next request reads the entire history at the uncached rate.[^7]\n\n```text\n/effort\n```\n\na lower effort level can cut the tokens claude spends thinking through a routine edit. leave it higher if you're still tracking down the cause of a bug.[^commands.claude-code-costs.thinking]\n\nin the terminal, press `s` to use a model or effort level for this session alone. the effort slider supports this shortcut from claude code v2.1.257. pressing enter on a model or a low effort level saves that choice for future sessions.[^2][^8]"
+      "md": "pick sonnet before starting a small edit you can describe precisely. sonnet costs less per token than opus. keep opus for complex changes that take several steps.[^commands.claude-code-costs.cheaper_model]\n\n```text\n/model\n```\n\nif you connect directly to the anthropic api, the picker shows [prices for each model](/guides/claude-api-pricing).[^8] each model has a separate cache. switch late in a long chat and the next request reads the entire history at the uncached rate.[^7]\n\n```text\n/effort\n```\n\na lower effort level can cut the tokens claude spends thinking through a routine edit. leave it higher if you're still tracking down the cause of a bug.[^commands.claude-code-costs.thinking]\n\non older models, set effort before a long chat. changing it midway makes the next request read the whole history at the uncached rate.[^7] recent models usually keep the cache.[^7]\n\nin the terminal, press `s` to use a model or effort level for this session alone. the effort slider supports this shortcut from claude code v2.1.257. pressing enter on a model or a low effort level saves that choice for future sessions.[^2][^8]"
     },
     {
       "h": "why does a new chat already have tokens in it?",

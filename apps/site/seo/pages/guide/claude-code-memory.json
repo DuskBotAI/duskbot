@@ -147,7 +147,7 @@
     },
     {
       "q": "does clearing the conversation erase claude code memory?",
-      "a": "no. claude code keeps project memory when you start a fresh conversation.[^2] even when claude code cleans up old chat transcripts, the index and topic files stay until you or claude edit or delete them.[^1]"
+      "a": "no. claude code keeps project memory when you start a fresh conversation.[^2] even when claude code cleans up old chat transcripts, the index and topic files stay until you or claude edit or delete them.[^1]\n\nthe `claude purge` command is different. it deletes a project's auto memory along with its transcripts, after showing a plan and asking you to confirm.[^5]"
     },
     {
       "q": "can a claude.md rule stop claude code from running a command?",
@@ -177,6 +177,11 @@
     {
       "label": "which claude code settings apply to you or your team",
       "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: claude directory",
+      "url": "https://code.claude.com/docs/en/claude-directory",
       "checked": "2026-12-28"
     }
   ],

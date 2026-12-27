@@ -1,10 +1,16 @@
 {
   "path": "/vs/openclaw-vs-hermes-agent",
-  "title": "OpenClaw vs Hermes Agent: where dusk bot fits",
+  "type": "comparison",
+  "title": "OpenClaw vs Hermes Agent: which one should you run?",
   "nav": "openclaw vs hermes agent",
   "h1": "openclaw vs hermes agent: which one should you run?",
-  "description": "Compare OpenClaw, Hermes Agent and dusk bot on setup, agent teams, scheduling and hosting, with dated sources and no performance rankings.",
-  "answer": "**choose who handles the upkeep before choosing the agent.** openclaw and hermes can run on your machine or server. openclaw centres on chat channels and routing. hermes adds persistent memory and self-created skills.[^1][^3] both give you open-source code to change. dusk puts named bots with separate jobs in an app, with hosting available when you want it.",
+  "description": "OpenClaw reaches more chat apps. Hermes Agent writes its own skills and can be hosted from $20. Claude billing, phone apps, security and switching compared.",
+  "keyword": "hermes vs openclaw",
+  "keywords": [
+    "openclaw vs hermes",
+    "hermes agent vs openclaw",
+    "openclaw vs hermes agent"
+  ],
   "tags": [
     "openclaw",
     "hermes",
@@ -12,9 +18,10 @@
     "self-hosted"
   ],
   "related": [
-    "/vs/openclaw",
+    "/alternatives/openclaw",
     "/alternatives/hermes-agent",
-    "/ai-group-chat"
+    "/vs/openclaw-vs-claude",
+    "/alternatives/openclaw-hosting"
   ],
   "competitor": {
     "key": "openclaw",
@@ -22,253 +29,250 @@
     "url": "https://openclaw.ai/"
   },
   "art": {
+    "label": "OpenClaw / Hermes Agent",
     "props": [
       "s-server",
       "p-bubbles"
     ],
-    "label": "OpenClaw / Hermes Agent",
-    "bubble": "choose your setup"
+    "bubble": "reach or memory?"
   },
-  "og_line": "two open agents, a third way to work.",
+  "og_line": "more chat apps, or skills it writes itself.",
+  "answer": "pick openclaw if you want your assistant in the most chat apps, imessage included, with separate agents you route yourself. pick hermes agent if you want one that turns repeated jobs into its own skills, or one that somebody else hosts: nous runs it for you from $20 a month, and openclaw has no hosted plan. both are free, mit-licensed, and import each other's setup.[^1][^2][^3][^4][^5]",
   "verdict": {
-    "them_title": "openclaw or hermes agent",
+    "them_title": "openclaw",
     "them": [
-      "**you want code you can change.** both openclaw and hermes use the mit license.",
-      "**you want agents through chat apps.** compare openclaw's message routing with hermes' isolated subagents."
+      "you live in imessage, signal, teams or something rarer. it lists around 30 chat channels.[^1]",
+      "you want a work agent and a home agent kept apart, each with its own accounts and workspace.[^6]",
+      "you want to use a claude pro plan. hermes won't take one.[^7]"
     ],
+    "dusk_title": "hermes agent",
     "dusk": [
-      "**you want visible teammates.** each named bot keeps its own job, chats and memory.",
-      "**you want dusk to host the machine.** move the bots when overnight work starts to matter."
+      "you do the same kinds of jobs again and again and want it to get better at them.[^8]",
+      "you want it running tonight without renting a server.[^2]",
+      "you want one phone app that reaches your laptop, your pc and a cloud machine.[^9]"
     ]
   },
   "compare": {
-    "h": "three ways to keep an agent running",
-    "intro": "**pick the setup you want to live with every day.** as of 12 november 2026, hermes offers its own agent and hosting options. dusk is a separate app, not an open-source fork of either project.",
+    "h": "where they really differ",
+    "intro": "both have desktop apps, schedules, sub-agents and local models. those rows would only waste your time, so here are the ones that split them.",
     "cols": [
       "OpenClaw",
-      "Hermes Agent",
-      "dusk bot"
+      "Hermes Agent"
     ],
     "rows": [
       {
-        "label": "starting point",
+        "label": "hosted by its maker",
         "cells": [
-          "personal assistant reached through chat apps",
-          "agent with persistent memory and self-created skills",
-          "desktop app with a small team of bots"
+          "no. there is no paid tier or hosted service",
+          "yes. plus is $20 a month with usage and one cloud agent, 4 gb of ram"
         ],
         "src": [
-          1,
           3,
-          6
+          2
         ]
       },
       {
-        "label": "installation",
+        "label": "your chatgpt plan",
         "cells": [
-          "terminal onboarding or desktop installers",
-          "desktop download or terminal installer; connect a model provider",
-          "download, sign in to your ai, make a bot"
+          "works through chatgpt sign-in",
+          "works through chatgpt sign-in"
         ],
         "src": [
-          2,
-          4,
-          6
-        ]
-      },
-      {
-        "label": "hosting choice",
-        "cells": [
-          "your machine or server; no first-party hosted tier",
-          "your machine or server; paid nous portal plans include a cloud agent",
-          "your computer, your server or dusk cloud"
-        ],
-        "src": [
-          1,
-          3,
+          10,
           7
         ]
       },
       {
-        "label": "separate workers",
+        "label": "your claude plan",
         "cells": [
-          "isolated agents with workspaces and sessions; bindings route messages",
-          "isolated subagents; desktop lets you choose their model and provider",
-          "bots keep their own ai and permissions in group chats"
+          "reuses a claude cli login. anthropic may bill it as extra usage",
+          "max only, and only on extra credits you buy. pro is refused"
         ],
         "src": [
-          5,
-          3,
+          11,
+          7
+        ]
+      },
+      {
+        "label": "chat apps",
+        "cells": [
+          "about 30, with imessage, signal, teams, line and wechat among them",
+          "telegram, discord, slack, whatsapp, signal and email up front"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "on your phone",
+        "cells": [
+          "iphone (ios 26.2 or later) and android apps that need your own gateway running",
+          "iphone and android apps that also reach its cloud"
+        ],
+        "src": [
+          12,
+          13,
+          9
+        ]
+      },
+      {
+        "label": "learning",
+        "cells": [
+          "skills you install or write",
+          "writes a skill after a hard task and edits it as it goes"
+        ],
+        "src": [
+          14,
           8
         ]
       },
       {
-        "label": "recurring work",
+        "label": "moving in",
         "cells": [
-          "scheduler with recurring jobs and webhooks",
-          "natural-language scheduling through its gateway",
-          "routines made in chat, with a schedule card and run history"
+          "imports from hermes, claude and codex",
+          "imports from openclaw, with a preview first"
         ],
         "src": [
-          9,
-          3,
-          10
-        ]
-      },
-      {
-        "label": "software and ongoing costs",
-        "cells": [
-          "mit software is free; model usage is separate",
-          "mit software is free; nous portal paid plans start at $20 monthly",
-          "personal desktop use is free; cloud plus is $20 monthly; ai billed separately"
-        ],
-        "src": [
-          1,
-          3,
-          7,
-          11
+          15,
+          5
         ]
       }
     ]
   },
-  "method": "**try the same small job before moving your work.** we make dusk bot. this comparison uses product sources checked on 12 november 2026 and dusk docs.\n\nwe have not run head-to-head tasks or measured installation times. we leave out security rankings because disclosure counts cannot rank safety. the rows compare setup and features, not answer quality.",
   "sections": [
     {
-      "h": "start where you want to talk",
-      "md": "**start in the chat app you actually want to use.** openclaw and hermes both list whatsapp and telegram.[^1][^3] a desktop screenshot tells you little about that fit.\n\nopenclaw routes conversations to isolated agents through rules it calls bindings.[^5] hermes gives subagents their own conversations and terminals.[^3] compare the handoff you need. [openclaw vs dusk](/vs/openclaw) looks closer at that route."
+      "h": "start with the plan you already pay for",
+      "md": "this settles it for a lot of people, and most comparisons bury it.\n\n**on chatgpt:** either works.\n\n**on claude pro:** hermes says no. its docs call pro the plan that \"looks like it should work; it doesn't\".[^7] openclaw can use the claude login on your machine. its docs warn that anthropic may treat that as a third-party app and charge extra usage.[^11]\n\n**on claude max:** hermes connects, then spends only the extra credits you bought. the allowance in your plan stays untouched.[^7]\n\n**on an api key:** either works, and you pay by the token."
     },
     {
-      "h": "put the files where the agent runs",
-      "md": "**the job needs its files after the installer finishes.** decide where the work and source material should live.\n\n- both open projects can run on your server; paid nous portal plans also include a hermes cloud agent.[^1][^3]\n- both have desktop or terminal paths. don't assume openclaw needs docker or hermes needs a terminal.[^2][^4]\n- connect the model and read the terms for that exact use.\n- try a small job, such as comparing two files, before giving it sensitive material.\n\nif neither setup fits, see [hermes alternatives](/alternatives/hermes-agent)."
+      "h": "one is a switchboard, the other is a student",
+      "md": "openclaw's centre is its gateway, one process that holds your sessions and connects every chat app. agents hang off it. if you want the family group, the work slack and your own telegram answered by different agents, that is what it's for.[^6]\n\nhermes puts the agent first. it saves what it worked out as a skill, then reuses and rewrites it.[^8] good when your work repeats. watch it if you hand-tune things, because some reddit users complain it rewrote skills they had edited.[^16]"
     },
     {
-      "h": "choose a group when you want to join the conversation",
-      "md": "**visible roles help you follow the handoff.** in dusk, one bot can read a brief while another questions its assumptions.\n\nchoose only when mentioned to control replies, or leader to have one bot hand out work. each keeps its own ai and permissions.[^8] use a group when you want to question the handoff yourself.\n\nthe [group chat guide](/ai-group-chat) covers those choices. recurring reviews still need an awake machine with dusk open. use dusk cloud when they must run while your computer sleeps.[^10]"
+      "h": "what the security numbers can and cannot tell you",
+      "md": "on 28 december 2026 github showed 723 published advisories for openclaw, 14 of them critical, and 4 for hermes agent.[^17][^18]\n\nthat looks damning, and it's a poor way to choose. openclaw is the more examined project, and a published advisory usually means a hole was found and fixed. a short list can mean safe, or it can mean nobody has looked.\n\nthe useful move is the same for both. stay updated, read a skill before you add it, and don't put the machine on the open internet. more in [is openclaw safe](/guides/is-openclaw-safe)."
+    },
+    {
+      "h": "you can change your mind",
+      "md": "neither choice is a trap. to go to hermes, run `hermes import-agent openclaw`. it shows what will move (persona, memory, skills) and copies api keys only if you add a flag.[^5] to go the other way, `openclaw migrate` reads a hermes setup.[^15]\n\ntry both on one dull weekly job for a week each. keep the one you stopped thinking about."
+    },
+    {
+      "h": "if running a server is the part you dislike",
+      "md": "then hermes cloud is the closest fit. if you'd also rather have a chat app with a few named bots than an agent in telegram, [dusk bot](/alternatives/openclaw) is the one we make. it brings over openclaw or hermes bots, but it isn't open source."
     }
   ],
+  "method": "we read both projects' docs, prices and github pages on 28 december 2026. the advisory counts come straight from github that day. we haven't raced them on the same task. the point about edited skills is what users say on reddit, not something we tested.",
   "faq": [
     {
-      "q": "did anyone create a group chat of agents?",
-      "a": "**yes. choose whether you want to join in.** dusk has shared threads, mentions and a leader.[^8] openclaw lists isolated agents and group-chat use; hermes lists subagents.[^5][^3] choose between joining the conversation and handing work away."
+      "q": "is hermes agent better than openclaw?",
+      "a": "for repeated work and easy hosting, hermes has the edge. for chat apps, several separate agents and a claude pro plan, openclaw does.[^2][^1][^7]"
     },
     {
-      "q": "where do your agents actually run when your laptop is closed?",
-      "a": "**somewhere that stays on.** openclaw supports your server. hermes supports your server or a paid nous portal cloud agent.[^1][^3] dusk cloud hosts your dusk bots' machine.[^7]"
+      "q": "are both of them free?",
+      "a": "the software is, under the mit licence. you still pay for the ai and for any server. hermes also sells hosting from $20 a month with some ai included.[^3][^2]"
     },
     {
-      "q": "is hermes agent paid or free?",
-      "a": "**the mit software is free.** as of 12 november 2026, nous portal has a free tier and paid plans from $20 monthly. your model and hosting choices shape the ongoing cost.[^3]"
+      "q": "can openclaw and hermes run together?",
+      "a": "yes, they're separate programs with separate folders. some people let openclaw plan and hand the longer jobs to hermes.[^16] start with one, though. both reading one inbox gets confusing fast."
     }
   ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
   "sources": [
     {
-      "label": "openclaw homepage",
-      "url": "https://openclaw.ai/",
-      "checked": "2026-11-12"
+      "label": "openclaw chat channels",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
     },
     {
-      "label": "openclaw installation docs",
-      "url": "https://docs.openclaw.ai/start/getting-started",
-      "checked": "2026-11-12"
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
     },
     {
-      "label": "hermes agent homepage",
-      "url": "https://hermes-agent.nousresearch.com/",
-      "checked": "2026-11-12"
+      "label": "openclaw faq: what it is and who funds it",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
     },
     {
-      "label": "hermes agent repository and quickstart",
-      "url": "https://github.com/NousResearch/hermes-agent",
-      "checked": "2026-11-12"
+      "label": "openclaw: migrating from hermes",
+      "url": "https://docs.openclaw.ai/install/migrating-hermes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes: migrate from openclaw",
+      "url": "https://hermesagent.com/docs/guides/migrate-from-openclaw",
+      "checked": "2026-12-28"
     },
     {
       "label": "openclaw multi-agent routing",
       "url": "https://docs.openclaw.ai/concepts/multi-agent",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: first setup",
-      "url": "/docs/getting-started"
+      "label": "hermes model providers",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: hosting choices",
-      "url": "/docs/dusk-cloud"
+      "label": "hermes agent repository",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: group chats",
-      "url": "/docs/group-chats"
+      "label": "hermes mobile",
+      "url": "https://hermesagent.com/mobile",
+      "checked": "2026-12-28"
     },
     {
-      "label": "openclaw automations",
-      "url": "https://docs.openclaw.ai/automation/cron-jobs",
-      "checked": "2026-11-12"
+      "label": "openclaw model sign-in",
+      "url": "https://docs.openclaw.ai/concepts/oauth",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: routine schedules",
-      "url": "/docs/routines"
+      "label": "openclaw on claude billing",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: ai and app billing",
-      "url": "/docs/account-and-billing"
+      "label": "openclaw iphone app",
+      "url": "https://docs.openclaw.ai/platforms/ios",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw android app",
+      "url": "https://docs.openclaw.ai/platforms/android",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw",
+      "url": "https://openclaw.ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw migrate command",
+      "url": "https://docs.openclaw.ai/cli/migrate",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kilo: what reddit says about both",
+      "url": "https://kilo.ai/openclaw/vs-hermes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw security advisories",
+      "url": "https://github.com/openclaw/openclaw/security/advisories",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes security advisories",
+      "url": "https://github.com/NousResearch/hermes-agent/security/advisories",
+      "checked": "2026-12-28"
     }
-  ],
-  "type": "comparison",
-  "keyword": "openclaw vs hermes",
-  "keywords": [
-    "hermes agent vs openclaw",
-    "openclaw vs hermes agent"
-  ],
-  "updated": "2026-11-12",
-  "review": {
-    "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
-  },
-  "connectors": [],
-  "quick": {
-    "steps": [
-      "choose the chat app or interface you need",
-      "decide who will maintain the running machine",
-      "read the terms for your chosen model connection",
-      "try the same small file comparison"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "choosing from a desktop screenshot",
-      "fix": "try the chat channel and handoff you actually need."
-    },
-    {
-      "mistake": "treating more agents as better answers",
-      "fix": "try a job you can judge before adding helpers."
-    }
-  ],
-  "tip": {
-    "text": "the best setup is one you can keep running and understand."
-  },
-  "decide": {
-    "cols": [
-      "your priority",
-      "look at"
-    ],
-    "rows": [
-      [
-        "mit code you can modify",
-        "openclaw or hermes"
-      ],
-      [
-        "routing chat conversations to separate agents",
-        "openclaw"
-      ],
-      [
-        "memory, self-created skills and isolated subagents",
-        "hermes"
-      ],
-      [
-        "named bots in a shared app conversation",
-        "dusk bot"
-      ]
-    ]
-  },
-  "voice": 2
+  ]
 }

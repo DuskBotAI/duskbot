@@ -1,0 +1,174 @@
+{
+  "path": "/guides/uninstall-openclaw",
+  "type": "guide",
+  "title": "How to uninstall OpenClaw completely: Mac, Windows, Linux",
+  "nav": "uninstall openclaw",
+  "h1": "how to uninstall openclaw completely",
+  "description": "Back up, run openclaw uninstall --all, then remove the CLI. Exact commands for Mac, Windows and Linux, plus what to do when the gateway keeps coming back.",
+  "keyword": "uninstall openclaw",
+  "keywords": [
+    "how to uninstall openclaw",
+    "openclaw uninstall",
+    "remove openclaw",
+    "delete openclaw mac"
+  ],
+  "tags": [
+    "openclaw",
+    "uninstall",
+    "how to"
+  ],
+  "related": [
+    "/alternatives/openclaw",
+    "/guides/is-openclaw-safe",
+    "/vs/openclaw-vs-hermes-agent",
+    "/alternatives/openclaw-hosting"
+  ],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-parcel",
+      "p-folder"
+    ],
+    "bubble": "back it up first"
+  },
+  "og_line": "the exact commands, backup first.",
+  "answer": "to uninstall openclaw, run `openclaw backup create`, then `openclaw uninstall --all`, then `npm rm -g openclaw`. the first saves your agent. the second removes the background service, your data, the workspace and the mac app. the third removes the command itself, which the uninstaller leaves behind. deleted data can't be recovered, so don't skip the backup.[^1][^2]",
+  "table": {
+    "h": "the five things openclaw leaves on a computer",
+    "intro": "this is why dragging the app to the trash doesn't work. each piece goes separately.",
+    "cols": [
+      "piece",
+      "where it is",
+      "what removes it"
+    ],
+    "rows": [
+      {
+        "label": "the gateway service",
+        "cells": [
+          "runs in the background and starts again when you log in",
+          "`openclaw uninstall --service`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "your data and settings",
+        "cells": [
+          "`~/.openclaw`",
+          "`openclaw uninstall --state`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "the workspace: persona, memory, skills",
+        "cells": [
+          "`~/.openclaw/workspace`, unless you moved it",
+          "`openclaw uninstall --workspace`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "the mac app",
+        "cells": [
+          "`/Applications/OpenClaw.app`",
+          "`openclaw uninstall --app`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "the openclaw command",
+        "cells": [
+          "wherever npm, pnpm or bun put it",
+          "`npm rm -g openclaw`. the uninstaller does not do this"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "1. back up first, even if you are fed up with it",
+      "md": "months of memory and instructions live in that folder. run this somewhere outside it:\n\n```text\nopenclaw backup create --verify\n```\n\nyou get one `.tar.gz` file with settings, sign-ins, sessions and workspaces.[^4] it holds credentials, so keep it off shared drives.\n\nonly want the parts that matter? copy `AGENTS.md`, `SOUL.md`, `USER.md`, `MEMORY.md` and the `memory` folder out of the workspace.[^3] they're plain text.\n\nmoving to another agent? do the import now. hermes agent, rakazo and dusk bot all read the live openclaw folder, and that stops working once it's gone."
+    },
+    {
+      "h": "2. uninstall it, on any system",
+      "md": "open a terminal, or powershell on windows, and go in this order.\n\n```text\nopenclaw doctor --fix\nopenclaw uninstall --dry-run --all\nopenclaw uninstall --all\nnpm rm -g openclaw\n```\n\n- line one clears old update folders the uninstaller won't touch.[^2]\n- line two only lists what would go. read it.\n- line three asks, then deletes. to keep your workspace, run plain `openclaw uninstall` and pick from the list.\n- line four is for npm, the installer's default. use `pnpm remove -g openclaw` or `bun remove -g openclaw` if you installed it that way.[^2]\n\nopen a new terminal and run `command -v openclaw`. on windows it's `Get-Command openclaw`. no answer means it's gone. a path means a second copy is still there.[^2]"
+    },
+    {
+      "h": "3. if the command is gone but openclaw keeps coming back",
+      "md": "you deleted the program and left the service. remove it by hand.\n\n**mac**\n\n```text\nlaunchctl bootout gui/$UID/ai.openclaw.gateway\nrm -f ~/Library/LaunchAgents/ai.openclaw.gateway.plist\n```\n\n**linux**\n\n```text\nsystemctl --user disable --now openclaw-gateway.service\nrm -f ~/.config/systemd/user/openclaw-gateway.service{,.bak}\nsystemctl --user daemon-reload\n```\n\n**windows, in powershell**\n\n```text\nschtasks /Delete /F /TN \"OpenClaw Gateway\"\nRemove-Item -Force \"$env:USERPROFILE\\.openclaw\\gateway.cmd\" -ErrorAction SilentlyContinue\nRemove-Item -Force \"$env:USERPROFILE\\.openclaw\\gateway.vbs\" -ErrorAction SilentlyContinue\n```\n\nused a profile? its name is part of the label, like `ai.openclaw.work`.[^2] you can also run `npx -y openclaw uninstall --all --yes --non-interactive`, which fetches the uninstaller for one go. it doesn't ask first, so back up before you try it.[^2]"
+    },
+    {
+      "h": "4. the bits people miss",
+      "md": "- **the mac log.** it stays at `~/Library/Logs/openclaw/gateway.log`. delete it yourself.[^2]\n- **recovery copies.** updates can leave a folder called `~/.openclaw.update-captures`, and it may hold secrets.[^1]\n- **other profiles.** each has its own folder, such as `~/.openclaw-work`.[^2]\n- **a server.** if the gateway lived on another machine, uninstall it there too.[^2]\n- **very old installs.** linux machines from the clawdbot days can have a `clawdbot-gateway.service`. on versions 2026.12.15 and 2026.11.33, stop that service and take a backup before you remove anything.[^2]"
+    },
+    {
+      "h": "5. take back the keys",
+      "md": "deleting files on your computer doesn't cancel a key. anything openclaw could sign in to, it could sign in to from a copy.\n\nspend five minutes on the other side: delete the api keys you made for it, revoke its telegram bot in botfather, remove it from slack or discord, and end its session under linked devices in whatsapp. sign out any google or github access you granted."
+    },
+    {
+      "h": "before you go: was it openclaw, or the upkeep?",
+      "md": "if a broken update pushed you here, someone else can run it for you from about $5 a month. see [where to run openclaw](/alternatives/openclaw-hosting).\n\nif you're done with it, [openclaw alternatives](/alternatives/openclaw) lists what people move to and which ones import your setup. dusk bot is ours and it's one of them."
+    }
+  ],
+  "faq": [
+    {
+      "q": "does openclaw uninstall delete my files?",
+      "a": "it deletes what you select: with `--all` that includes openclaw's own data and its workspace, which can't be recovered. plain `openclaw uninstall` asks, and starts with only the background service ticked. files elsewhere on your computer are left alone unless your workspace points at them.[^2][^1]"
+    },
+    {
+      "q": "why does openclaw start again after i removed it?",
+      "a": "the background service is still installed. it's a launchagent on a mac, a systemd user service on linux and a scheduled task on windows. use the commands in step 3.[^5][^2]"
+    },
+    {
+      "q": "can i reinstall openclaw later and get my agent back?",
+      "a": "yes, if you kept the backup. install openclaw, then use `openclaw backup restore` with your archive and a folder to restore into.[^4]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "openclaw uninstall command",
+      "url": "https://docs.openclaw.ai/cli/uninstall",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw uninstall guide",
+      "url": "https://docs.openclaw.ai/install/uninstall",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw keeps its files",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw backup command",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw getting started",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-28"
+    }
+  ]
+}

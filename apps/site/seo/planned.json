@@ -4214,6 +4214,16 @@
   "/guides/openclaw-system-requirements",
   "/guides/openclaw-pairing-required",
   "/guides/hermes-agent-plugins",
-  "/guides/grok-bot-connectors"
+  "/guides/grok-bot-connectors",
+  "/is-claude-down",
+  "/is-claude-code-down",
+  "/is-chatgpt-down",
+  "/is-codex-down",
+  "/is-cursor-down",
+  "/is-grok-bot-down",
+  "/is-grok-down",
+  "/is-gemini-down",
+  "/tools/usage-reset",
+  "/tools/token-counter"
  ]
 }

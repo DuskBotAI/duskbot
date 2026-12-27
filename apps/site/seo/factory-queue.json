@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists and passes seo/factory/gate.mjs. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready.",
- "ready": 25,
+ "ready": 28,
  "pages": [
   {
    "order": 1,
@@ -554,7 +554,7 @@
    "search": "claude vs chatgpt vs gemini",
    "volume": 8100,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude vs chatgpt vs gemini vs grok 880/0",
     "chatgpt vs gemini vs claude"
@@ -576,7 +576,7 @@
    "search": "chatgpt work vs codex",
    "volume": 590,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex vs chatgpt work"
    ],
@@ -614,7 +614,7 @@
    "search": "cline vs claude code",
    "volume": 590,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs cline"
    ],
@@ -994,28 +994,6 @@
   },
   {
    "order": 48,
-   "page": "/guides/claude-code-status",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-code-status.json",
-   "cluster": "claude code help",
-   "search": "claude code status",
-   "volume": 5400,
-   "difficulty": 14,
-   "ready": false,
-   "also": [
-    "is claude code down",
-    "claude status",
-    "claude code statusline",
-    "claude code outage"
-   ],
-   "must_have": "three meanings on one page: is it down, what is my session using, and the status line at the bottom. a two-minute order of checks",
-   "facts": [
-    "commands.claude-code-status",
-    "commands.claude-code-install-errors"
-   ]
-  },
-  {
-   "order": 49,
    "page": "/guides/claude-code-agent-teams",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-agent-teams.json",
@@ -1037,7 +1015,7 @@
    ]
   },
   {
-   "order": 50,
+   "order": 49,
    "page": "/guides/uninstall-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/uninstall-claude-code.json",
@@ -1057,7 +1035,7 @@
    ]
   },
   {
-   "order": 51,
+   "order": 50,
    "page": "/vs/openclaw-vs-opencode",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-opencode.json",
@@ -1076,7 +1054,7 @@
    ]
   },
   {
-   "order": 52,
+   "order": 51,
    "page": "/vs/chatgpt-work-vs-chat",
    "type": "comparison",
    "record": "seo/pages/comparison/chatgpt-work-vs-chat.json",
@@ -1096,7 +1074,7 @@
    ]
   },
   {
-   "order": 53,
+   "order": 52,
    "page": "/guides/claude-code-exited-with-code-1",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-exited-with-code-1.json",
@@ -1116,7 +1094,7 @@
    ]
   },
   {
-   "order": 54,
+   "order": 53,
    "page": "/vs/openclaw-vs-nemoclaw",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-nemoclaw.json",
@@ -1136,7 +1114,7 @@
    ]
   },
   {
-   "order": 55,
+   "order": 54,
    "page": "/guides/install-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/install-claude-code.json",
@@ -1158,7 +1136,7 @@
    ]
   },
   {
-   "order": 56,
+   "order": 55,
    "page": "/guides/oh-my-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/oh-my-claude-code.json",
@@ -1179,7 +1157,7 @@
    ]
   },
   {
-   "order": 57,
+   "order": 56,
    "page": "/guides/claude-code-router",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-router.json",
@@ -1200,7 +1178,7 @@
    ]
   },
   {
-   "order": 58,
+   "order": 57,
    "page": "/vs/openclaw-vs-nanoclaw",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-nanoclaw.json",
@@ -1220,7 +1198,7 @@
    ]
   },
   {
-   "order": 59,
+   "order": 58,
    "page": "/vs/openclaw-vs-n8n",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-n8n.json",
@@ -1239,7 +1217,7 @@
    ]
   },
   {
-   "order": 60,
+   "order": 59,
    "page": "/guides/claude-code-plugins",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-plugins.json",
@@ -1258,7 +1236,7 @@
    ]
   },
   {
-   "order": 61,
+   "order": 60,
    "page": "/guides/openclaw-browser-relay",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-browser-relay.json",
@@ -1277,7 +1255,7 @@
    ]
   },
   {
-   "order": 62,
+   "order": 61,
    "page": "/alternatives/claude-code",
    "type": "alternative",
    "record": "seo/pages/alternative/claude-code.json",
@@ -1302,7 +1280,7 @@
    ]
   },
   {
-   "order": 63,
+   "order": 62,
    "page": "/guides/openclaw-hooks",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-hooks.json",
@@ -1322,7 +1300,7 @@
    ]
   },
   {
-   "order": 64,
+   "order": 63,
    "page": "/guides/openclaw-gmail",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-gmail.json",
@@ -1341,7 +1319,7 @@
    ]
   },
   {
-   "order": 65,
+   "order": 64,
    "page": "/guides/install-claude-code-windows",
    "type": "guide",
    "record": "seo/pages/guide/install-claude-code-windows.json",
@@ -1362,7 +1340,7 @@
    ]
   },
   {
-   "order": 66,
+   "order": 65,
    "page": "/guides/claude-md-vs-agents-md",
    "type": "guide",
    "record": "seo/pages/guide/claude-md-vs-agents-md.json",
@@ -1388,7 +1366,7 @@
    ]
   },
   {
-   "order": 67,
+   "order": 66,
    "page": "/guides/claude-code-cheat-sheet",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-cheat-sheet.json",
@@ -1411,7 +1389,7 @@
    ]
   },
   {
-   "order": 68,
+   "order": 67,
    "page": "/guides/openclaw-mission-control",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-mission-control.json",
@@ -1431,7 +1409,7 @@
    ]
   },
   {
-   "order": 69,
+   "order": 68,
    "page": "/vs/openclaw-vs-manus",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-manus.json",
@@ -1451,7 +1429,7 @@
    ]
   },
   {
-   "order": 70,
+   "order": 69,
    "page": "/vs/openclaw-vs-gemini-spark",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-gemini-spark.json",
@@ -1471,7 +1449,7 @@
    ]
   },
   {
-   "order": 71,
+   "order": 70,
    "page": "/guides/claude-code-channels",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-channels.json",
@@ -1491,7 +1469,7 @@
    ]
   },
   {
-   "order": 72,
+   "order": 71,
    "page": "/guides/claude-code-subagents",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-subagents.json",
@@ -1512,7 +1490,7 @@
    ]
   },
   {
-   "order": 73,
+   "order": 72,
    "page": "/guides/openclaw-obsidian",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-obsidian.json",
@@ -1532,7 +1510,7 @@
    ]
   },
   {
-   "order": 74,
+   "order": 73,
    "page": "/guides/claude-code-harness",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-harness.json",
@@ -1555,7 +1533,7 @@
    ]
   },
   {
-   "order": 75,
+   "order": 74,
    "page": "/vs/deepseek-vs-chatgpt",
    "type": "comparison",
    "record": "seo/pages/comparison/deepseek-vs-chatgpt.json",
@@ -1578,7 +1556,7 @@
    ]
   },
   {
-   "order": 76,
+   "order": 75,
    "page": "/guides/claude-code-mcp-servers",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-mcp-servers.json",
@@ -1598,7 +1576,7 @@
    ]
   },
   {
-   "order": 77,
+   "order": 76,
    "page": "/guides/claude-code-ollama",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-ollama.json",
@@ -1618,7 +1596,7 @@
    ]
   },
   {
-   "order": 78,
+   "order": 77,
    "page": "/guides/claude-code-memory",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-memory.json",
@@ -1639,7 +1617,7 @@
    ]
   },
   {
-   "order": 79,
+   "order": 78,
    "page": "/alternatives/cursor",
    "type": "alternative",
    "record": "seo/pages/alternative/cursor.json",
@@ -1664,7 +1642,7 @@
    ]
   },
   {
-   "order": 80,
+   "order": 79,
    "page": "/guides/claude-code-goal",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-goal.json",
@@ -1684,7 +1662,7 @@
    ]
   },
   {
-   "order": 81,
+   "order": 80,
    "page": "/vs/pi-vs-claude-code",
    "type": "comparison",
    "record": "seo/pages/comparison/pi-vs-claude-code.json",
@@ -1704,7 +1682,7 @@
    ]
   },
   {
-   "order": 82,
+   "order": 81,
    "page": "/guides/openclaw-qmd",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-qmd.json",
@@ -1724,7 +1702,7 @@
    ]
   },
   {
-   "order": 83,
+   "order": 82,
    "page": "/vs/cursor-vs-claude-code-vs-codex",
    "type": "comparison",
    "record": "seo/pages/comparison/cursor-vs-claude-code-vs-codex.json",
@@ -1745,7 +1723,7 @@
    ]
   },
   {
-   "order": 84,
+   "order": 83,
    "page": "/guides/claude-code-sandbox",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-sandbox.json",
@@ -1765,7 +1743,7 @@
    ]
   },
   {
-   "order": 85,
+   "order": 84,
    "page": "/vs/gpt-5-6-sol-vs-fable-5",
    "type": "comparison",
    "record": "seo/pages/comparison/gpt-5-6-sol-vs-fable-5.json",
@@ -1786,7 +1764,7 @@
    ]
   },
   {
-   "order": 86,
+   "order": 85,
    "page": "/guides/openclaw-web-search",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-web-search.json",
@@ -1805,7 +1783,7 @@
    ]
   },
   {
-   "order": 87,
+   "order": 86,
    "page": "/vs/openclaw-vs-perplexity-computer",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-perplexity-computer.json",
@@ -1824,7 +1802,7 @@
    ]
   },
   {
-   "order": 88,
+   "order": 87,
    "page": "/guides/claude-code-tmux",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-tmux.json",
@@ -1845,7 +1823,7 @@
    ]
   },
   {
-   "order": 89,
+   "order": 88,
    "page": "/guides/reduce-claude-code-token-usage",
    "type": "guide",
    "record": "seo/pages/guide/reduce-claude-code-token-usage.json",
@@ -1867,7 +1845,7 @@
    ]
   },
   {
-   "order": 90,
+   "order": 89,
    "page": "/guides/openclaw-plugins",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-plugins.json",
@@ -1886,7 +1864,7 @@
    ]
   },
   {
-   "order": 91,
+   "order": 90,
    "page": "/guides/openclaw-mcp",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-mcp.json",
@@ -1905,7 +1883,7 @@
    ]
   },
   {
-   "order": 92,
+   "order": 91,
    "page": "/guides/install-claude-code-ubuntu",
    "type": "guide",
    "record": "seo/pages/guide/install-claude-code-ubuntu.json",
@@ -1927,7 +1905,7 @@
    ]
   },
   {
-   "order": 93,
+   "order": 92,
    "page": "/guides/claude-code-openrouter",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-openrouter.json",
@@ -1947,7 +1925,7 @@
    ]
   },
   {
-   "order": 94,
+   "order": 93,
    "page": "/guides/claude-code-settings",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-settings.json",
@@ -1968,7 +1946,7 @@
    ]
   },
   {
-   "order": 95,
+   "order": 94,
    "page": "/guides/best-terminal-for-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/best-terminal-for-claude-code.json",
@@ -1989,7 +1967,7 @@
    ]
   },
   {
-   "order": 96,
+   "order": 95,
    "page": "/guides/openclaw-architecture",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-architecture.json",
@@ -2010,7 +1988,7 @@
    ]
   },
   {
-   "order": 97,
+   "order": 96,
    "page": "/guides/claude-code-rules",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-rules.json",
@@ -2031,7 +2009,7 @@
    ]
   },
   {
-   "order": 98,
+   "order": 97,
    "page": "/guides/claude-code-compact",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-compact.json",
@@ -2052,7 +2030,7 @@
    ]
   },
   {
-   "order": 99,
+   "order": 98,
    "page": "/guides/codex-usage-reset",
    "type": "guide",
    "record": "seo/pages/guide/codex-usage-reset.json",
@@ -2064,16 +2042,17 @@
    "also": [
     "codex reset tracker 1000/0",
     "codex usage reset 720/15",
-    "when does codex reset"
+    "when does codex reset",
+    "codex banked reset"
    ],
-   "must_have": "nobody needs a tracker site: the command that shows your own reset time, the kinds of reset, banked ones and how to spend them",
+   "must_have": "/tools/usage-reset on this site works out the time, so link it once. this page: the command that shows your own reset time, the kinds of reset, banked ones and how to spend them well, and why no site can predict a surprise reset",
    "facts": [
     "commands.codex-usage-reset",
     "commands.codex-status"
    ]
   },
   {
-   "order": 100,
+   "order": 99,
    "page": "/guides/codex-dangerously-skip-permissions",
    "type": "guide",
    "record": "seo/pages/guide/codex-dangerously-skip-permissions.json",
@@ -2094,7 +2073,7 @@
    ]
   },
   {
-   "order": 101,
+   "order": 100,
    "page": "/guides/install-codex-cli",
    "type": "guide",
    "record": "seo/pages/guide/install-codex-cli.json",
@@ -2117,7 +2096,7 @@
    ]
   },
   {
-   "order": 102,
+   "order": 101,
    "page": "/guides/codex-mcp",
    "type": "guide",
    "record": "seo/pages/guide/codex-mcp.json",
@@ -2137,7 +2116,7 @@
    ]
   },
   {
-   "order": 103,
+   "order": 102,
    "page": "/vs/grok-bot-vs-grok",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-bot-vs-grok.json",
@@ -2157,7 +2136,7 @@
    ]
   },
   {
-   "order": 104,
+   "order": 103,
    "page": "/guides/ai-agents-for-business",
    "type": "guide",
    "record": "seo/pages/guide/ai-agents-for-business.json",
@@ -2178,7 +2157,7 @@
    ]
   },
   {
-   "order": 105,
+   "order": 104,
    "page": "/vs/grok-bot-vs-chatgpt",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-bot-vs-chatgpt.json",
@@ -2198,7 +2177,7 @@
    ]
   },
   {
-   "order": 106,
+   "order": 105,
    "page": "/vs/hermes-agent-vs-claude-code",
    "type": "comparison",
    "record": "seo/pages/comparison/hermes-agent-vs-claude-code.json",
@@ -2219,7 +2198,7 @@
    ]
   },
   {
-   "order": 107,
+   "order": 106,
    "page": "/guides/hermes-agent-discord",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-discord.json",
@@ -2238,7 +2217,7 @@
    ]
   },
   {
-   "order": 108,
+   "order": 107,
    "page": "/guides/hermes-agent-use-cases",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-use-cases.json",
@@ -2258,7 +2237,7 @@
    ]
   },
   {
-   "order": 109,
+   "order": 108,
    "page": "/guides/codex-mobile",
    "type": "guide",
    "record": "seo/pages/guide/codex-mobile.json",
@@ -2278,7 +2257,7 @@
    ]
   },
   {
-   "order": 110,
+   "order": 109,
    "page": "/vs/hermes-agent-vs-opencode",
    "type": "comparison",
    "record": "seo/pages/comparison/hermes-agent-vs-opencode.json",
@@ -2298,7 +2277,7 @@
    ]
   },
   {
-   "order": 111,
+   "order": 110,
    "page": "/use-cases/data-analysis",
    "type": "use-case",
    "record": "seo/pages/use-case/data-analysis.json",
@@ -2315,7 +2294,7 @@
    "facts": []
   },
   {
-   "order": 112,
+   "order": 111,
    "page": "/guides/grok-bot-marketplace",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-marketplace.json",
@@ -2334,7 +2313,7 @@
    ]
   },
   {
-   "order": 113,
+   "order": 112,
    "page": "/guides/codex-plan-mode",
    "type": "guide",
    "record": "seo/pages/guide/codex-plan-mode.json",
@@ -2353,7 +2332,7 @@
    ]
   },
   {
-   "order": 114,
+   "order": 113,
    "page": "/guides/codex-plugin-for-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/codex-plugin-for-claude-code.json",
@@ -2372,7 +2351,7 @@
    ]
   },
   {
-   "order": 115,
+   "order": 114,
    "page": "/guides/grok-bot-prompts",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-prompts.json",
@@ -2392,7 +2371,7 @@
    ]
   },
   {
-   "order": 116,
+   "order": 115,
    "page": "/vs/grok-bot-vs-hermes-agent",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-bot-vs-hermes-agent.json",
@@ -2413,7 +2392,7 @@
    ]
   },
   {
-   "order": 117,
+   "order": 116,
    "page": "/guides/codex-subagents",
    "type": "guide",
    "record": "seo/pages/guide/codex-subagents.json",
@@ -2432,7 +2411,7 @@
    ]
   },
   {
-   "order": 118,
+   "order": 117,
    "page": "/guides/hermes-agent-dashboard",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-dashboard.json",
@@ -2451,7 +2430,7 @@
    ]
   },
   {
-   "order": 119,
+   "order": 118,
    "page": "/guides/codex-app-mac-linux",
    "type": "guide",
    "record": "seo/pages/guide/codex-app-mac-linux.json",
@@ -2473,7 +2452,7 @@
    ]
   },
   {
-   "order": 120,
+   "order": 119,
    "page": "/guides/grok-bot-review",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-review.json",
@@ -2495,7 +2474,7 @@
    ]
   },
   {
-   "order": 121,
+   "order": 120,
    "page": "/guides/openclaw-discord",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-discord.json",
@@ -2514,7 +2493,7 @@
    ]
   },
   {
-   "order": 122,
+   "order": 121,
    "page": "/guides/openclaw-whatsapp",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-whatsapp.json",
@@ -2533,7 +2512,7 @@
    ]
   },
   {
-   "order": 123,
+   "order": 122,
    "page": "/guides/best-model-for-hermes-agent",
    "type": "guide",
    "record": "seo/pages/guide/best-model-for-hermes-agent.json",
@@ -2556,7 +2535,7 @@
    ]
   },
   {
-   "order": 124,
+   "order": 123,
    "page": "/guides/openclaw-tutorial",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-tutorial.json",
@@ -2578,7 +2557,7 @@
    ]
   },
   {
-   "order": 125,
+   "order": 124,
    "page": "/guides/claude-code-modes",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-modes.json",
@@ -2599,7 +2578,7 @@
    ]
   },
   {
-   "order": 126,
+   "order": 125,
    "page": "/guides/openclaw-review",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-review.json",
@@ -2620,28 +2599,28 @@
    ]
   },
   {
-   "order": 127,
-   "page": "/guides/grok-bot-not-working",
+   "order": 126,
+   "page": "/guides/claude-code-status",
    "type": "guide",
-   "record": "seo/pages/guide/grok-bot-not-working.json",
-   "cluster": "hermes and grok bot help",
-   "search": "is grok bot down",
+   "record": "seo/pages/guide/claude-code-status.json",
+   "cluster": "claude code help",
+   "search": "claude code status line",
    "volume": 590,
-   "difficulty": 13,
+   "difficulty": 14,
    "ready": false,
    "also": [
-    "grok bot not working 70/9",
-    "grok bot failed to respond",
-    "grok bot login loop"
+    "claude code statusline",
+    "claude code /status",
+    "claude code status 5400/14"
    ],
-   "must_have": "the status page (it is not where you would look), then the named errors in the docs with their fixes, in order",
+   "must_have": "/is-claude-code-down and /is-claude-down (live pages on this site) answer whether it is down, so link there in one line and do not explain outages. this page is about seeing your own session: the /status page, the bar at the bottom, a small script to paste for it with every line explained, and why it can stay blank",
    "facts": [
-    "commands.grok-bot-not-working",
-    "commands.grok-bot-status-page"
+    "commands.claude-code-status",
+    "commands.claude-code-costs"
    ]
   },
   {
-   "order": 128,
+   "order": 127,
    "page": "/guides/openclaw-ollama",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-ollama.json",
@@ -2661,7 +2640,7 @@
    ]
   },
   {
-   "order": 129,
+   "order": 128,
    "page": "/guides/openclaw-heartbeat",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-heartbeat.json",
@@ -2680,7 +2659,7 @@
    ]
   },
   {
-   "order": 130,
+   "order": 129,
    "page": "/guides/openclaw-memory",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-memory.json",
@@ -2700,7 +2679,7 @@
    ]
   },
   {
-   "order": 131,
+   "order": 130,
    "page": "/guides/openclaw-imessage",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-imessage.json",
@@ -2719,7 +2698,7 @@
    ]
   },
   {
-   "order": 132,
+   "order": 131,
    "page": "/guides/is-grok-bot-safe",
    "type": "guide",
    "record": "seo/pages/guide/is-grok-bot-safe.json",
@@ -2740,7 +2719,7 @@
    ]
   },
   {
-   "order": 133,
+   "order": 132,
    "page": "/guides/openclaw-gui-501-gateway-error",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-gui-501-gateway-error.json",
@@ -2761,7 +2740,7 @@
    ]
   },
   {
-   "order": 134,
+   "order": 133,
    "page": "/guides/hermes-agent-vps",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-vps.json",
@@ -2783,7 +2762,7 @@
    ]
   },
   {
-   "order": 135,
+   "order": 134,
    "page": "/guides/hermes-agent-mobile",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-mobile.json",
@@ -2804,7 +2783,7 @@
    ]
   },
   {
-   "order": 136,
+   "order": 135,
    "page": "/for/sales",
    "type": "role",
    "record": "seo/pages/role/sales.json",
@@ -2821,7 +2800,7 @@
    "facts": []
   },
   {
-   "order": 137,
+   "order": 136,
    "page": "/guides/grok-bot-for-teams",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-for-teams.json",
@@ -2841,7 +2820,7 @@
    ]
   },
   {
-   "order": 138,
+   "order": 137,
    "page": "/guides/openclaw-sandbox",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-sandbox.json",
@@ -2861,7 +2840,7 @@
    ]
   },
   {
-   "order": 139,
+   "order": 138,
    "page": "/guides/hermes-agent-kanban",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-kanban.json",
@@ -2879,7 +2858,7 @@
    ]
   },
   {
-   "order": 140,
+   "order": 139,
    "page": "/guides/openclaw-change-model",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-change-model.json",
@@ -2900,7 +2879,7 @@
    ]
   },
   {
-   "order": 141,
+   "order": 140,
    "page": "/for/project-managers",
    "type": "role",
    "record": "seo/pages/role/project-managers.json",
@@ -2917,7 +2896,7 @@
    "facts": []
   },
   {
-   "order": 142,
+   "order": 141,
    "page": "/guides/hermes-agent-review",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-review.json",
@@ -2938,7 +2917,7 @@
    ]
   },
   {
-   "order": 143,
+   "order": 142,
    "page": "/guides/openclaw-raspberry-pi",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-raspberry-pi.json",
@@ -2957,7 +2936,7 @@
    ]
   },
   {
-   "order": 144,
+   "order": 143,
    "page": "/guides/openclaw-openrouter",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-openrouter.json",
@@ -2977,7 +2956,7 @@
    ]
   },
   {
-   "order": 145,
+   "order": 144,
    "page": "/guides/uninstall-hermes-agent",
    "type": "guide",
    "record": "seo/pages/guide/uninstall-hermes-agent.json",
@@ -2996,7 +2975,7 @@
    ]
   },
   {
-   "order": 146,
+   "order": 145,
    "page": "/guides/openclaw-commands",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-commands.json",
@@ -3017,7 +2996,7 @@
    ]
   },
   {
-   "order": 147,
+   "order": 146,
    "page": "/guides/openclaw-docker",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-docker.json",
@@ -3037,7 +3016,7 @@
    ]
   },
   {
-   "order": 148,
+   "order": 147,
    "page": "/guides/openclaw-home-assistant",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-home-assistant.json",
@@ -3057,7 +3036,7 @@
    ]
   },
   {
-   "order": 149,
+   "order": 148,
    "page": "/guides/grok-bot-for-windows",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-for-windows.json",
@@ -3078,7 +3057,7 @@
    ]
   },
   {
-   "order": 150,
+   "order": 149,
    "page": "/guides/openclaw-command-not-found",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-command-not-found.json",
@@ -3099,7 +3078,7 @@
    ]
   },
   {
-   "order": 151,
+   "order": 150,
    "page": "/guides/openclaw-system-requirements",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-system-requirements.json",
@@ -3120,7 +3099,7 @@
    ]
   },
   {
-   "order": 152,
+   "order": 151,
    "page": "/guides/openclaw-pairing-required",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-pairing-required.json",
@@ -3141,7 +3120,7 @@
    ]
   },
   {
-   "order": 153,
+   "order": 152,
    "page": "/guides/hermes-agent-plugins",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-plugins.json",
@@ -3160,7 +3139,7 @@
    ]
   },
   {
-   "order": 154,
+   "order": 153,
    "page": "/guides/grok-bot-connectors",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-connectors.json",
@@ -3180,6 +3159,27 @@
     "commands.grok-bot-mcp",
     "commands.grok-bot-slack",
     "commands.grok-bot-discord"
+   ]
+  },
+  {
+   "order": 154,
+   "page": "/guides/grok-bot-not-working",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-bot-not-working.json",
+   "cluster": "hermes and grok bot help",
+   "search": "grok bot not working",
+   "volume": 70,
+   "difficulty": 9,
+   "ready": false,
+   "also": [
+    "grok bot failed to respond",
+    "grok bot login loop",
+    "grok bot computer unreachable"
+   ],
+   "must_have": "/is-grok-bot-down on this site answers whether it is down, so link it once. this page is the named errors in the docs with their fixes, in the order to try them",
+   "facts": [
+    "commands.grok-bot-not-working",
+    "commands.grok-bot-status-page"
    ]
   }
  ]

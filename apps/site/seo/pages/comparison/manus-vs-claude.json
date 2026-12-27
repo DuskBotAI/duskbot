@@ -1,0 +1,295 @@
+{
+  "path": "/vs/manus-vs-claude",
+  "type": "comparison",
+  "title": "Manus vs Claude for research, writing and code",
+  "nav": "manus vs claude",
+  "h1": "manus vs claude",
+  "description": "Both Pro plans cost the same per month. Compare Manus task credits with Claude's weekly limits, see what happens at zero and find out who owns Manus now.",
+  "keyword": "manus vs claude",
+  "keywords": [
+    "claude vs manus",
+    "manus ai vs claude"
+  ],
+  "tags": [
+    "manus",
+    "claude",
+    "claude cowork",
+    "claude code",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/manus",
+    "/ai-plans/claude",
+    "/ai-plans/claude-limits",
+    "/guides/claude-subscription-vs-api"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "manus",
+    "name": "Manus",
+    "url": "https://manus.im"
+  },
+  "art": {
+    "label": "Manus / Claude",
+    "props": [
+      "s-coins",
+      "s-clock"
+    ],
+    "bubble": "what runs out first?"
+  },
+  "og_line": "task credits or a weekly allowance.",
+  "answer": "pick manus to turn a long list of companies into a finished comparison table.[^4] pick claude if you spend the week revising drafts or working on code.[^5] both pro plans cost the same each month.[^plans.manus.pro.month][^plans.claude.pro.month] manus deducts credits as it works, even before you get the file.[^plans.manus.facts.idle] claude pro gives you a weekly allowance with a separate five-hour limit.[^plans.claude.facts.five_hour]",
+  "verdict": {
+    "them_title": "manus",
+    "them": [
+      "you want to publish a website without arranging hosting yourself.[^products.manus.coding_tool]",
+      "you need to generate images or video as part of the job.[^products.manus.video_generation]",
+      "you want work to start when an invoice lands in your inbox.[^products.manus.scheduled_tasks]"
+    ],
+    "dusk_title": "claude",
+    "dusk": [
+      "you want to read the sources behind a web answer.[^products.claude.sources_shown]",
+      "you want to edit a document yourself between rounds of feedback.[^5]",
+      "you want to fix a bug across several files without leaving your code editor.[^10]"
+    ]
+  },
+  "compare": {
+    "h": "what do you get with manus and claude?",
+    "cols": [
+      "Manus",
+      "Claude"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "compare many products at once in a single report",
+          "work through a question, revise a draft or change existing code"
+        ],
+        "src": [
+          4,
+          5,
+          10
+        ]
+      },
+      {
+        "label": "pro, billed monthly",
+        "cells": [
+          "{{plans.manus.pro.month}} for {{plans.manus.pro.credits}} credits",
+          "{{plans.claude.pro.month}} for chat, cowork and claude code"
+        ],
+        "src": [
+          1,
+          2,
+          18
+        ]
+      },
+      {
+        "label": "how pro counts usage",
+        "cells": [
+          "each step costs credits. unused plan credits expire each month",
+          "chat and code share the same five-hour and weekly limits"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "when you run out",
+        "cells": [
+          "the last action can take you below zero. new tasks need a positive balance",
+          "wait for the limit to reset or use paid credits at api rates"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "free plan",
+        "cells": [
+          "{{plans.manus.free.usage}}",
+          "five-hour and weekly limits. {{plans.claude.free.no_tool}}"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "can it do the whole job?",
+        "cells": [
+          "yes. manus works on its own virtual computer or on yours in manus studio",
+          "yes. on paid plans, cowork can research and write a report for you"
+        ],
+        "src": [
+          17,
+          18
+        ]
+      },
+      {
+        "fact": "products.scheduled_tasks",
+        "of": [
+          "manus",
+          "claude"
+        ],
+        "label": "can it repeat a job?"
+      },
+      {
+        "fact": "products.known_limit",
+        "of": [
+          "manus",
+          "claude"
+        ],
+        "label": "what can go wrong"
+      },
+      {
+        "label": "who runs it",
+        "cells": [
+          "butterfly effect. manus resumed independent operations in september 2026",
+          "{{products.claude.maker}}"
+        ],
+        "src": [
+          7,
+          8,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what happens if manus runs out of credits mid-task?",
+      "md": "manus can finish the current step even if it takes your balance below zero. manus charges for each step when the next one starts.[^1] its credit rules don't promise that the whole task will finish or resume automatically after a refill.[^1][^7]\n\nyou can't start a new task at zero or below. a negative balance clears at the next credit refresh.[^1] if you can't wait, you need an active paid plan to use add-on credits.[^plans.manus.facts.addon]\n\nif a charge looks wrong, find it under usage in settings and send support the task link.[^11] manus returns the credits if a fault on its side caused the failure. hitting a resource limit or disliking the result generally doesn't qualify.[^12]"
+    },
+    {
+      "h": "how much work will manus pro cover?",
+      "md": "manus lists {{plans.manus.facts.chart}} credits for a basketball chart and {{plans.manus.facts.app}} for a web app that shows local sky events.[^plans.manus.facts.app] neither is a fixed price.[^7]\n\nin our example, you build four apps that each cost as much as the sky app. we count only the {{plans.manus.pro.credits}} monthly credits in [manus pro](/ai-plans/manus).[^plans.manus.pro.credits]\n\n```text\n4 × {{plans.manus.facts.app}} = 3,600 credits used\n{{plans.manus.pro.credits}} - 3,600 = 400 credits left\n{{plans.manus.facts.app}} - 400 = 500 credits short of a fifth app\n```\n\nfor your own budget, look up what a similar job cost you last time.[^11] manus warns that the agent can promise to stay under a credit limit it can't enforce.[^13]"
+    },
+    {
+      "h": "why can't i use claude again after five hours?",
+      "md": "you may have hit your weekly limit. on [claude pro](/ai-plans/claude), the five-hour clock starts with your first message.[^plans.claude.facts.five_hour] your weekly allowance resets on a fixed day at a fixed time. look under usage in settings to see when each [claude limit](/ai-plans/claude-limits) resets.[^plans.claude.facts.weekly]\n\nswitching from claude code to chat won't buy you more time.[^plans.claude.facts.shared] buying and enabling usage credits lets you keep working at standard api rates. you can cap that extra spending each month.[^plans.claude.facts.credits]\n\nanthropic is rolling out a short extension for claude code to finish the current step at the five-hour limit. on pro, you can get it at most once a week. the work still counts toward your weekly limit.[^plans.claude.facts.wrap_up]"
+    },
+    {
+      "h": "who owns manus now?",
+      "md": "butterfly effect pte. ltd. owns the manus service and trademark, according to the company's terms.[^7] the company is based in singapore.[^products.manus.maker]\n\nmeta acquired manus on 29 december 2025.[^14] on 1 september 2026, manus announced it was operating independently again under its founders.[^8] that announcement doesn't say who holds shares in butterfly effect."
+    },
+    {
+      "h": "which is better for research?",
+      "md": "use manus when you have the same questions about a long list of companies. wide research assigns each company to a separate agent, then brings the answers together.[^4] ask for a source link in each row and a blank wherever the source gives no answer. that makes gaps easy to spot.\n\nuse claude when each answer changes what you'll ask next. web search gives you links you can open alongside the answer.[^products.claude.sources_shown] for a direct quote, find the words in the original before you publish.[^products.claude.known_limit]\n\nneither pro plan guarantees a set number of finished reports for a fixed fee. a longer job can cost more credits on manus.[^1] on claude, larger files can eat into the week's allowance faster.[^2]"
+    }
+  ],
+  "method": "we compared the individual pro plans at us monthly prices on 28 december 2026. we used each company's own billing rules and product guides. the task costs come from manus. the four builds are our example.",
+  "faq": [
+    {
+      "q": "can claude finish work while my laptop is closed?",
+      "a": "yes. on paid plans, claude cowork can run scheduled reports in the cloud using connected apps and files saved to your account. a step that needs your approval can still wait for you or get skipped.[^products.claude.scheduled_tasks]"
+    },
+    {
+      "q": "can i use my claude pro subscription in manus?",
+      "a": "no. manus flex lets you connect an anthropic api key.[^15] anthropic bills [api use separately from claude pro](/guides/claude-subscription-vs-api).[^16] generating images or video in flex still costs manus credits.[^15]"
+    },
+    {
+      "q": "should i use manus or claude code to build a website?",
+      "a": "pick manus if you want to preview the site and publish it with the same tool. credits pay for building and editing. once the site goes live, manus bills hosting by usage.[^products.manus.coding_tool] pick claude code if you already have a site and want changes in your existing files.[^10]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "manus credit rules and what happens at zero",
+      "url": "https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude counts usage and resets limits",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how manus wide research divides up a list",
+      "url": "https://manus.im/docs/features/wide-research",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "writing and editing in claude",
+      "url": "https://claude.com/product/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude usage credits and spending limits",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus terms of use, ownership and credit rules",
+      "url": "https://manus.im/terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus announces its return to independent operations",
+      "url": "https://manus.im/blog/manus-resumes-independent-operations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on who makes claude",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code in an existing project",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how to find the credit charge for a manus task",
+      "url": "https://help.manus.im/en/articles/12520235-where-can-i-check-my-credit-consumption-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "when manus returns credits for a failed task",
+      "url": "https://help.manus.im/en/articles/12992237-how-does-our-ai-agent-s-credit-refund-policy-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus on the limits of credit estimates",
+      "url": "https://help.manus.im/en/articles/13185575-is-there-a-way-to-check-how-many-credits-a-task-will-cost-before-i-begin",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus on the date of meta's acquisition",
+      "url": "https://manus.im/blog/a-note-to-our-users",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus flex providers and billing",
+      "url": "https://manus.im/docs/models/manus-flex",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what claude pro includes",
+      "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how manus runs a task in the cloud or in studio",
+      "url": "https://manus.im/docs/introduction/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "recurring reports in claude cowork",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

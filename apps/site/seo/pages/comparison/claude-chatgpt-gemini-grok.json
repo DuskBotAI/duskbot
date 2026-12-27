@@ -1,0 +1,330 @@
+{
+  "path": "/vs/claude-chatgpt-gemini-grok",
+  "type": "comparison",
+  "title": "Claude vs ChatGPT vs Gemini vs Grok for work and study",
+  "nav": "claude vs chatgpt vs gemini vs grok",
+  "h1": "claude vs chatgpt vs gemini vs grok",
+  "description": "One table compares Claude, ChatGPT, Gemini and Grok for writing, research, images and code. See which to use for each job and which two to keep.",
+  "keyword": "claude vs chatgpt vs gemini",
+  "keywords": [
+    "claude vs chatgpt vs gemini vs grok",
+    "chatgpt vs gemini vs claude"
+  ],
+  "tags": [
+    "claude",
+    "chatgpt",
+    "gemini",
+    "grok",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/gemini-limits",
+    "/guides/chatgpt-scheduled-tasks",
+    "/vs/antigravity-vs-claude-code",
+    "/ai-plans/grok-limits"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "claude",
+    "name": "Claude",
+    "url": "https://claude.com"
+  },
+  "art": {
+    "label": "Claude / ChatGPT / Gemini / Grok",
+    "props": [
+      "p-newspaper",
+      "p-chart"
+    ],
+    "bubble": "which two would you keep?"
+  },
+  "og_line": "one pick per job and a pair worth keeping.",
+  "answer": "pick chatgpt for everyday questions, claude for reports and spreadsheets, and gemini for gmail and study notes. use grok to find public posts on x.[^products.grok.web_search] i'd keep gemini and claude on their free plans. gemini can work from a short recording.[^products.gemini.file_uploads] claude can turn the figures you pass along into an excel file with formulas you can edit.[^1]",
+  "verdict": {
+    "them_title": "claude and gemini",
+    "them": [
+      "the details you need are scattered across gmail and google drive. gemini can bring them together with your permission.[^products.gemini.connected_apps][^products.gemini.file_uploads]",
+      "someone else needs to edit the result. claude can save a word report or powerpoint presentation straight to google drive.[^1]"
+    ],
+    "dusk_title": "chatgpt and grok",
+    "dusk": [
+      "you cover a story as it breaks. grok can find the original posts on x alongside news coverage.[^products.grok.web_search]",
+      "you illustrate the story yourself. in chatgpt, you can mark a spot on a photo and describe the edit you want.[^products.chatgpt.image_generation]"
+    ]
+  },
+  "compare": {
+    "h": "how do the four ai assistants compare?",
+    "intro": "you can start with any of the four without paying. we compared personal accounts on 28 december 2026.",
+    "cols": [
+      "Claude",
+      "ChatGPT",
+      "Gemini",
+      "Grok"
+    ],
+    "rows": [
+      {
+        "label": "our first choice for",
+        "cells": [
+          "writing a report from spreadsheet data",
+          "everyday questions and local searches",
+          "turning course notes into quizzes",
+          "finding out who said what on x"
+        ],
+        "src": [1, 2, 15, 4]
+      },
+      {
+        "label": "which app to add",
+        "cells": [
+          "gemini for recordings",
+          "grok for original posts on x",
+          "claude for excel formulas and word reports",
+          "chatgpt for edits you mark on a photo"
+        ],
+        "src": [5, 4, 1, 6]
+      },
+      {
+        "label": "what you can do without paying",
+        "cells": [
+          "make a spreadsheet with working formulas",
+          "set a reminder for every morning",
+          "make and edit images",
+          "ask questions by text or voice"
+        ],
+        "src": [1, 16, 17, 7]
+      },
+      {
+        "label": "upload audio or video",
+        "cells": [
+          "neither is on claude's list of supported uploads",
+          "both on eligible paid plans and models",
+          "up to 10 minutes of audio or 5 minutes of video on the free plan",
+          "both. transcript quality varies"
+        ],
+        "src": [9, 8, 5, 7]
+      },
+      {
+        "label": "sources you can open",
+        "cells": [
+          "citations with every web search answer",
+          "citations and a sources list when available",
+          "sometimes includes links to your files and emails as well as websites",
+          "links to the sources behind web answers"
+        ],
+        "src": [19, 2, 20, 21]
+      },
+      {
+        "label": "make images",
+        "cells": [
+          "interactive charts and diagrams. no photos or illustrations",
+          "create or edit images on every plan",
+          "nano banana makes images. editing is for adults",
+          "create and edit in chat. the grok watermark stays"
+        ],
+        "src": [10, 6, 11, 7]
+      },
+      {
+        "label": "generate video footage",
+        "cells": [
+          "no. claude motion makes animations on team and enterprise",
+          "openai lists video analysis only",
+          "yes, with gemini omni on google ai plans for adults",
+          "yes, with the same watermark as images"
+        ],
+        "src": [12, 13, 14, 7]
+      },
+      {
+        "fact": "products.connected_apps",
+        "of": ["claude", "chatgpt", "gemini", "grok"],
+        "label": "apps you can connect"
+      },
+      {
+        "label": "repeat a task",
+        "cells": [
+          "{{products.claude.scheduled_tasks}}",
+          "up to once a day per task on the free plan",
+          "daily on the free plan for eligible personal accounts. gmail triggers need ai pro or ultra",
+          "{{products.grok.scheduled_tasks}}"
+        ],
+        "src": [22, 16, 23, 24]
+      },
+      {
+        "fact": "products.coding_tool",
+        "of": ["claude", "chatgpt", "gemini", "grok"],
+        "label": "coding tool"
+      },
+      {
+        "label": "easy to miss",
+        "cells": [
+          "claude skips images inside word files",
+          "a photo edit can change areas outside your selection",
+          "study notebooks need history on",
+          "making videos uses the same weekly supergrok allowance as chat"
+        ],
+        "src": [9, 6, 15, 7]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which two are worth keeping together?",
+      "md": "keep gemini and claude if you turn recordings into reports. for a summary alone, stay in gemini.[^products.gemini.file_uploads] if you already have a transcript, go straight to claude.[^products.claude.file_uploads]\n\nsay a venue sends a voice note with a room fee and a price per guest. ask gemini to list the charges, then listen back to confirm them. give claude those figures and ask for an excel budget that updates when you change the guest count.[^1]\n\nfor longer recordings, check [gemini's file limits](/ai-plans/gemini-limits) before you upgrade. google ai pro and ultra let you attach up to 3 hours of audio per prompt.[^products.gemini.file_uploads] the limit on each audio file stays at 100 mb.[^products.gemini.file_uploads]"
+    },
+    {
+      "h": "what if i only want one app for everyday use?",
+      "md": "i'd start with chatgpt. you can search the web without signing in.[^products.chatgpt.web_search] a free account adds image editing and [scheduled reminders](/guides/chatgpt-scheduled-tasks).[^products.chatgpt.image_generation][^products.chatgpt.scheduled_tasks] you can choose a time of day like morning, though you can't pick the exact minute.[^products.chatgpt.scheduled_tasks]\n\nchoose gemini if your questions often start with an email. with gmail and google calendar connected, gemini can summarize a thread and put the date on your calendar.[^products.gemini.connected_apps]\n\nif you keep gemini history off, you lose the gmail and calendar connections. google search still works.[^products.gemini.connected_apps]"
+    },
+    {
+      "h": "which is best for studying and research?",
+      "md": "pick gemini to study for an exam. on the web, a study notebook can quiz you on your course notes. gemini builds the next lesson around what you missed. if you change your study goal, you'll need a new notebook.[^products.gemini.projects_or_workspaces]\n\ni'd use claude for a research report. ask for the passage behind each claim so you can follow the citation back to the original.[^products.claude.sources_shown] once you've settled on the evidence, claude can turn the report into slides.[^1]\n\nif a chart matters to your argument, pull it out of the word document and attach it as an image. otherwise claude only gets the surrounding text.[^products.claude.file_uploads]"
+    },
+    {
+      "h": "which would you use for coding?",
+      "md": "i'd start with codex on a free account. openai is rolling out limited access in the chatgpt desktop app.[^18]\n\nif you pay for claude, you already have claude code for the terminal. a long coding session can leave less of your allowance for writing.[^products.claude.coding_tool]\n\non a mac, i'd pick [antigravity over claude code](/vs/antigravity-vs-claude-code) for planning a change. in the gemini app, you can comment on each step before antigravity edits your files.[^products.gemini.coding_tool]\n\nfor automatic reviews of incoming pull requests, i'd pick grok build. its bugbot looks for mistakes in each proposed change.[^products.grok.coding_tool]"
+    }
+  ],
+  "method": "we read all four makers' help pages and plan details on 28 december 2026. we based our picks on the files each app accepts, what you get back and which tasks cost extra. we didn't grade the writing or code.",
+  "faq": [
+    {
+      "q": "do i need gemini for recordings if i already pay for chatgpt?",
+      "a": "try chatgpt first. some paid plans and models can transcribe audio. ask for a transcript before you buy another subscription. seeing a preview of the recording in chatgpt only tells you the upload worked.[^products.chatgpt.file_uploads]"
+    },
+    {
+      "q": "is grok better than chatgpt for breaking news?",
+      "a": "yes, if the news is what someone posted on x. grok can search public posts directly.[^products.grok.web_search] for coverage elsewhere, chatgpt can search by date and source.[^products.chatgpt.web_search] if every article links back to the same post, you still have one source."
+    },
+    {
+      "q": "can i trust an answer if all four agree?",
+      "a": "no. claude and chatgpt can invent quotations.[^products.claude.known_limit][^products.chatgpt.known_limit] gemini can recommend a book that doesn't exist. grok can repeat errors from public sources.[^products.gemini.known_limit][^products.grok.known_limit] for a quote, find the words in the original recording or text."
+    },
+    {
+      "q": "should i use gemini or grok to make videos?",
+      "a": "i'd use gemini omni for repeated edits if you have a google ai plan.[^products.gemini.video_generation] for a clip built from photos, grok on the web takes up to 7 reference images.[^products.grok.video_generation] a high-quality video uses more of your [supergrok allowance](/ai-plans/grok-limits) than a chat message.[^products.grok.video_generation]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on creating excel, word and powerpoint files",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on search and local results",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on using gmail and calendar in gemini",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok on searching x and the web",
+      "url": "https://spacexsi.com/legal/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on audio and video limits in gemini",
+      "url": "https://support.google.com/gemini/answer/14903178?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on creating and editing images",
+      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok on uploads, watermarks and shared usage",
+      "url": "https://docs.grok.com/grok/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on which accounts can upload recordings",
+      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on file types and embedded images",
+      "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on charts and diagrams",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on making images with nano banana",
+      "url": "https://support.google.com/gemini/answer/14286560?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on what claude motion can animate",
+      "url": "https://support.claude.com/en/articles/17454997-get-started-with-claude-motion",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt's image and video tools",
+      "url": "https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on making videos with gemini omni",
+      "url": "https://support.google.com/gemini/answer/16126339?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on study notebooks and history",
+      "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on scheduling tasks by plan",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on features in gemini's free plan",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on codex access by chatgpt plan",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on citations in web search",
+      "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on sources and related links",
+      "url": "https://support.google.com/gemini/answer/14143489?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok on sources for web answers",
+      "url": "https://grok.com/product/grok",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on recurring tasks and plan access",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini schedules and gmail filters",
+      "url": "https://support.google.com/gemini/answer/17094710?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok on automations and triggers",
+      "url": "https://grok.com/product/grok/changelog",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

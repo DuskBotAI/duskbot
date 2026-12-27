@@ -93,6 +93,16 @@ Facts about products, models, coding agents and commands live in `seo/facts/prod
 
 A flag that removes a safety check comes after its risk, with the safer way beside it. "from the docs" or "from claude --help on macos" is said only when true. dusk bot is named once at most, with "we make it" and its limit.
 
+What an independent reviewer had to correct on the first 17 pages, so do not repeat it:
+
+- **Look at the other side before you call something exclusive.** ChatGPT also has an Excel add-in, OpenCode also takes a Claude plan, Claude also connects to Outlook on a personal account. Before "only x can" or a reason to pick x, open the other maker's page for the same feature. If both have it, it is not a reason.
+- **State a training default in the maker's own terms**: opt-out or opt-in, per plan, as its pricing table words it. "only with your permission" was wrong for Claude: its pricing table says opt-out on free, pro, max and ultra.
+- **Give the limit that decides the choice**: which plan, which country, what age, how many minutes or files, which operating system or chip. "on paid plans" is wrong when the cheapest paid plan leaves it out.
+- **Say when a plan pays extra.** If a model or feature runs on paid credits for some plans, name those plans.
+- **The risk comes before the command** that skips a permission, every time it appears, and so does the way to limit it (no internet access, a throwaway machine).
+- **A cited page must say what it is cited for.** Open it and find the line.
+- Never write "grok bot's own" (a repo test refuses it) or "nothing to report".
+
 `node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.
 
 ## claims the build refuses

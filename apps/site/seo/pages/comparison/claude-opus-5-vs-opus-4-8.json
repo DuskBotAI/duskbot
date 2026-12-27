@@ -1,0 +1,261 @@
+{
+  "path": "/vs/claude-opus-5-vs-opus-4-8",
+  "type": "comparison",
+  "title": "Claude Opus 5 vs Opus 4.8 | When to switch and what it costs",
+  "nav": "opus 5 vs opus 4.8",
+  "h1": "claude opus 5 vs opus 4.8",
+  "description": "Opus 5 and 4.8 cost the same per token. See what changes in your prompts and bill, how long both stay available and why Opus 5.6 can cost less.",
+  "keyword": "opus 5 vs opus 4.8",
+  "keywords": [
+    "claude opus 5 vs 4.8",
+    "opus 4.8 vs opus 5"
+  ],
+  "tags": [
+    "claude",
+    "claude opus",
+    "claude api",
+    "claude code",
+    "comparison"
+  ],
+  "related": [
+    "/guides/claude-api-pricing",
+    "/guides/update-claude-code",
+    "/ai-plans/claude-limits"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Opus 5 / 4.8",
+    "props": [
+      "p-receipt",
+      "p-magnifier"
+    ],
+    "bubble": "same price, different bill?"
+  },
+  "og_line": "same rates, different ways to spend tokens.",
+  "answer": "pick claude opus 5 for tricky fixes that span several files.[^1] keep claude opus 4.8 if your prompt already pulls the right fields from each document.[^2] the claude api charges the same per token for both.[^models.claude-opus-5.long_context_price] opus 5 can spend more tokens checking its work.[^1] neither has a scheduled retirement date.[^models.claude-opus-4-8.status] for new projects, choose the cheaper opus 5.6 if you can meet its data retention rules.[^models.claude-opus-5-6.api_input_per_mtok]",
+  "verdict": {
+    "them_title": "claude opus 5",
+    "them": [
+      "you want a code review that catches subtle bugs without a long list of false alarms.[^1]",
+      "you need to trace a formula through several sheets in a workbook.[^1]"
+    ],
+    "dusk_title": "claude opus 4.8",
+    "dusk": [
+      "you want short answers to simple lookups and more detail on open questions.[^2]",
+      "you want to turn thinking off in the claude app.[^7]"
+    ]
+  },
+  "compare": {
+    "h": "what changes on the claude api?",
+    "intro": "opus 5 turns thinking on by default even though the effort setting stays at `high`.[^3][^models.claude-opus-5.thinking_control] the standard rates below apply across the full context window as of 28 december 2026.[^models.claude-opus-5.long_context_price]",
+    "cols": [
+      "Claude Opus 5",
+      "Claude Opus 4.8",
+      "Claude Opus 5.6"
+    ],
+    "rows": [
+      {
+        "label": "when to pick it",
+        "cells": [
+          "hard bugs and changes across files",
+          "precise instructions and fixed fields",
+          "new projects and long coding jobs"
+        ],
+        "src": [1, 2, 9]
+      },
+      {
+        "label": "what can go wrong",
+        "cells": [
+          "can add work you didn't ask for",
+          "can skip a useful tool or miss an implied step",
+          "rejects requests that force a tool call"
+        ],
+        "src": [1, 2, 6]
+      },
+      {
+        "label": "what to change in your prompt",
+        "cells": [
+          "cut repeated requests to double-check",
+          "say which rules apply to every item",
+          "say when to call each tool"
+        ],
+        "src": [1, 2, 6]
+      },
+      {
+        "label": "if you omit `thinking`",
+        "cells": [
+          "adaptive thinking is on",
+          "thinking is off",
+          "adaptive thinking is always on"
+        ],
+        "src": [3]
+      },
+      {
+        "label": "suggested coding effort",
+        "cells": [
+          "`high`, the default",
+          "`xhigh`, above the default of `high`",
+          "`medium`, the default"
+        ],
+        "src": [10]
+      },
+      {
+        "fact": "models.api_input_per_mtok",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "input per million tokens"
+      },
+      {
+        "fact": "models.api_output_per_mtok",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "output per million tokens"
+      },
+      {
+        "fact": "models.cached_input_per_mtok",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "cache reads per million tokens"
+      },
+      {
+        "label": "shortest prompt you can cache",
+        "cells": [
+          "512 tokens",
+          "1,024 tokens",
+          "512 tokens"
+        ],
+        "src": [4]
+      },
+      {
+        "fact": "models.context_window",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "context window"
+      },
+      {
+        "fact": "models.max_output",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "maximum output per standard request"
+      },
+      {
+        "label": "maximum output with the batch beta",
+        "cells": [
+          "300,000 tokens",
+          "300,000 tokens",
+          "no extension beyond {{models.claude-opus-5-6.max_output}}"
+        ],
+        "src": [6]
+      },
+      {
+        "fact": "models.knowledge_cutoff",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "reliable knowledge through"
+      },
+      {
+        "fact": "models.status",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "claude api availability"
+      },
+      {
+        "fact": "models.api_id",
+        "of": ["claude-opus-5", "claude-opus-4-8", "claude-opus-5-6"],
+        "label": "claude api model id"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where is opus 5 better than opus 4.8?",
+      "md": "opus 5 is better at finishing a feature when the work spreads across a codebase. for a single edit, anthropic says the gap is smaller.[^1]\n\non small jobs, opus 5 can bring in extra agents or make changes you never asked for. tell opus 5 which files it can change and where to stop.[^1]\n\nopus 4.8 sticks closer to the wording of your request, especially at lower effort. it can also reason from what you gave it when you'd prefer it to look something up. if the answer depends on fresh information, tell 4.8 when to search.[^2]\n\nin code review, both models can leave smaller bugs out of the report if you ask for serious issues only. ask for all the findings first if you'd like to judge severity yourself.[^1][^2]"
+    },
+    {
+      "h": "why can opus 5 cost more if the price is the same?",
+      "md": "the api charges for thinking even when the answer you see is short.[^5] leave `thinking` out of a request and opus 4.8 skips it. opus 5 decides how much to think.[^3] those tokens count towards `max_tokens`, so the same limit can cut the answer short.[^5]\n\nthe bill can go the other way if you reuse the same opening instructions. opus 5 can cache as few as 512 tokens. opus 4.8 silently skips the cache below 1,024 tokens.[^4] the next response shows how many tokens you reused in `cache_read_input_tokens`.[^4]\n\ncompare the cost of a finished fix. include follow-up requests and the work of any extra agents. a cheap first reply loses its advantage if you have to send the job back."
+    },
+    {
+      "h": "what should i change when moving from opus 4.8 to opus 5?",
+      "md": "switch the model to `{{models.claude-opus-5.api_id}}` and keep your existing prompt as a starting point.[^models.claude-opus-5.api_id][^1]\n\n- keep the tests that tell you whether the fix works. cut blanket requests to double-check everything. opus 5 already reviews its own work.[^1]\n- start at `high` even if you used `xhigh` for coding on opus 4.8. opus 5 returns a 400 error if you turn thinking off at `xhigh` or `max`.[^models.claude-opus-5.thinking_control]\n- a thinking block can now come first. have your app look for the `text` blocks by type.[^11]\n- if replies get too long, give opus 5 a word limit. lowering effort can cut thinking without shortening the text you read.[^1]"
+    },
+    {
+      "h": "how much cheaper is opus 5.6?",
+      "md": "a million tokens read from the cache cost {{models.claude-opus-5-6.cached_input_per_mtok}} on opus 5.6 and {{models.claude-opus-5.cached_input_per_mtok}} on either older model.[^models.claude-opus-5.long_context_price]\n\nour example starts with 100,000 tokens already in the cache. each model reads those tokens, takes 10,000 fresh ones and produces 4,000 including thinking.[^5] the last line shows how much extra output would use up the saving.[^models.claude-opus-5-6.api_output_per_mtok]\n\n```text\nopus 5 or opus 4.8\ninput   10,000 × {{models.claude-opus-5.api_input_per_mtok}} ÷ 1,000,000 = $0.05\ncache  100,000 × {{models.claude-opus-5.cached_input_per_mtok}} ÷ 1,000,000 = $0.05\noutput   4,000 × {{models.claude-opus-5.api_output_per_mtok}} ÷ 1,000,000 = $0.10\ntotal   $0.05 + $0.05 + $0.10 = $0.20\n\nopus 5.6\ninput   10,000 × {{models.claude-opus-5-6.api_input_per_mtok}} ÷ 1,000,000 = $0.04\ncache  100,000 × {{models.claude-opus-5-6.cached_input_per_mtok}} ÷ 1,000,000 = $0.02\noutput   4,000 × {{models.claude-opus-5-6.api_output_per_mtok}} ÷ 1,000,000 = $0.08\ntotal   $0.04 + $0.02 + $0.08 = $0.14\n\nsaving  $0.20 - $0.14 = $0.06\nextra output on opus 5.6 to break even\n$0.06 ÷ {{models.claude-opus-5-6.api_output_per_mtok}} × 1,000,000 = 3,000 tokens\n```\n\nif you're filling the cache for the first time, include the [cost of writing to it](/guides/claude-api-pricing) too.[^4]"
+    },
+    {
+      "h": "can i go straight from opus 4.8 to opus 5.6?",
+      "md": "yes, you can skip opus 5. opus 5.6 requires 30 days of data retention unless your organisation qualifies for zero retention on that model.[^6]\n\nset the model to `{{models.claude-opus-5-6.api_id}}` and remove any request to disable thinking.[^6] if your app forces a particular tool call, switch `tool_choice` to `auto` and tell claude when to use the tool. handle the case where it replies without calling one.[^6]\n\nkeep longer batch jobs on opus 4.8 or 5 if you need more than {{models.claude-opus-5-6.max_output}} in one reply. opus 5.6 rejects a higher limit even with the batch beta.[^6]"
+    }
+  ],
+  "method": "we read anthropic's model references, prompting advice and migration guide on 28 december 2026. the bill uses standard claude api rates and the same invented token counts for each model. it leaves out cache writes, tool fees and batch discounts.",
+  "faq": [
+    {
+      "q": "when will anthropic retire opus 4.8 and opus 5?",
+      "a": "anthropic hasn't set a retirement date for either model. both still work on the claude api, though legacy models no longer get updates. anthropic promises at least 60 days' notice before retirement.[^models.claude-opus-4-8.status] amazon bedrock and the google-managed version of claude have their own schedules.[^models.claude-opus-5.status]"
+    },
+    {
+      "q": "can i turn off thinking in the claude app?",
+      "a": "yes on opus 4.8. opus 5 and 5.6 keep thinking on in the app. choose a lower effort level in the model menu to stretch your [claude usage limits](/ai-plans/claude-limits).[^7]"
+    },
+    {
+      "q": "does choosing opus in claude code give me opus 5?",
+      "a": "usually no. as of claude code v2.1.354, `opus` points to opus 5.6 on the anthropic api.[^8] fast mode and organisation settings can change that. use the full model id to stay on a particular version, especially after you [update claude code](/guides/update-claude-code).[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on prompting claude opus 5",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on prompting claude opus 4.8",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude api thinking defaults and supported settings",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude prompt caching, minimum lengths and usage fields",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how thinking tokens count towards context and cost",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's migration guide for claude opus 5.6",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on model choice, effort and thinking in the app",
+      "url": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code model aliases and version history",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude opus 5.6 model reference",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's recommended effort levels by model",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how to read claude api responses with thinking on",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

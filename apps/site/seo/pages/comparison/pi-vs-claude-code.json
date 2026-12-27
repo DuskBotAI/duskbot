@@ -1,0 +1,342 @@
+{
+  "path": "/vs/pi-vs-claude-code",
+  "type": "comparison",
+  "title": "Pi vs Claude Code when you already pay for Claude",
+  "nav": "pi vs claude code",
+  "h1": "pi vs claude code",
+  "description": "Pi starts with four tools. Claude Code includes plan mode and subagents. Compare context use, file permissions and what a Claude subscription covers.",
+  "keyword": "pi vs claude code",
+  "keywords": [
+    "pi coding agent vs claude code",
+    "claude code vs pi"
+  ],
+  "tags": [
+    "pi",
+    "claude code",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/guides/claude-code-subagents",
+    "/ai-plans/claude-code",
+    "/guides/claude-subscription-vs-api",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "pi",
+    "name": "Pi",
+    "url": "https://pi.dev"
+  },
+  "art": {
+    "label": "Pi / Claude Code",
+    "props": [
+      "p-laptop",
+      "p-shield"
+    ],
+    "bubble": "who approves the edit?"
+  },
+  "og_line": "same model. different permissions.",
+  "answer": "pick pi if you want a terminal coding agent that can switch model providers.[^agents.pi.models] pick claude code to use built-in subagents on your claude plan.[^agents.claude-code.subagents][^5] pi uses about 1,000 tokens for its instructions and four tool descriptions.[^1] pi can still run shell commands and delete files outside your project without asking.[^10][^7] signing in to pi with claude can cost extra.[^4]",
+  "verdict": {
+    "them_title": "pi",
+    "them": [
+      "you want to switch between a hosted model and one running on your laptop.[^12]",
+      "you'd like to write your own tools in typescript and decide when they ask for permission.[^26]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you want to review a plan before the agent starts editing.[^6]",
+      "you want a subagent to search the codebase without filling your chat with every file it reads.[^agents.claude-code.subagents][^2]"
+    ]
+  },
+  "compare": {
+    "h": "what do you get with each coding agent?",
+    "cols": [
+      "Pi",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "model choice",
+        "cells": [
+          "claude, models from other providers or a local model",
+          "anthropic supports claude models only"
+        ],
+        "src": [
+          3,
+          12,
+          28
+        ]
+      },
+      {
+        "label": "claude plan sign-in",
+        "cells": [
+          "pi offers pro and max sign-in and warns of per-token charges",
+          "pro, max and ultra include claude code. coding and chat share limits"
+        ],
+        "src": [
+          3,
+          4,
+          19
+        ]
+      },
+      {
+        "label": "starting context",
+        "cells": [
+          "about 1,000 tokens for the base prompt and four tool descriptions",
+          "4,200 tokens for the system prompt alone in anthropic's example"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "plan mode",
+        "cells": [
+          "no built-in plan mode. you can add one with a package",
+          "built in. shell commands can still change files while planning"
+        ],
+        "src": [
+          8,
+          6
+        ]
+      },
+      {
+        "fact": "agents.subagents",
+        "of": [
+          "pi",
+          "claude-code"
+        ],
+        "label": "subagents"
+      },
+      {
+        "label": "edits in the terminal",
+        "cells": [
+          "pi can change files without asking, anywhere your account can write",
+          "auto mode screens actions by default where available. manual mode asks before most edits"
+        ],
+        "src": [
+          7,
+          6
+        ]
+      },
+      {
+        "label": "shell sandbox",
+        "cells": [
+          "none built in. run pi inside a container or virtual machine",
+          "off by default. available on macos, linux and wsl2"
+        ],
+        "src": [
+          7,
+          9
+        ]
+      },
+      {
+        "fact": "agents.mcp",
+        "of": [
+          "pi",
+          "claude-code"
+        ],
+        "label": "mcp support"
+      },
+      {
+        "fact": "agents.open_source",
+        "of": [
+          "pi",
+          "claude-code"
+        ],
+        "label": "open source?"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what does pi leave out on purpose?",
+      "md": "pi leaves out plan mode and subagents so you can decide how they work.[^8] pi starts with four tools called `read`, `edit`, `write` and `bash`.[^10] `bash` alone lets pi run your tests or delete a file.[^7]\n\nasking pi for a plan leaves its editing tools available. claude code's plan mode usually blocks direct edits until you approve a change or the whole plan. a shell command can still change a file during planning.[^6]\n\nyou can write a pi extension that asks before each edit. that same extension can see your prompts, files and credentials.[^26] if you install someone else's version, look for copycat package names and read the code first."
+    },
+    {
+      "h": "how much context does pi save if both use opus?",
+      "md": "pi's shorter tool list leaves more room for code in the same context window. there's no fixed saving for opus. pi needs about 1,000 tokens for its base instructions and tool descriptions.[^1] anthropic's example uses 4,200 tokens for claude code's system prompt alone.[^2]\n\nthe two counts cover different parts of the request. both agents also load your project instructions. once the search starts, what matters is how much of each file stays in the conversation.[^11][^2]\n\nin pi, go back to the message before a long search and start a new branch. pi can carry over a summary while leaving the full search results on the old branch.[^11]\n\nclaude code can keep a long search out of the main chat from the start. in anthropic's example, a [subagent](/guides/claude-code-subagents) uses 9,890 tokens in its own window.[^2] the summary it sends back takes 420 tokens in the main chat.[^2] the subagent's work still counts against your plan limits.[^agents.claude-code.subagents]\n\nto compare your own project, start fresh sessions with the same model and instructions. pi shows context use at the bottom of the terminal.[^11] this command shows claude code's breakdown inside a session. from the docs, read 28 december 2026.[^2]\n\n```text\n/context\n```"
+    },
+    {
+      "h": "can you sign in to pi with claude pro or max?",
+      "md": "yes, pi offers claude pro and max sign-in, even though pi's subscription guide leaves claude off the list.[^3][^25] pi's terminal warns you to expect a separate charge per token.[^4]\n\nas of 28 december 2026, anthropic lets you use your own plan to sign in to unmodified [claude code](/ai-plans/claude-code). anthropic bars outside developers from adding claude.ai login to their apps or handling your session tokens.[^14]\n\nanthropic's agent sdk notice says third-party apps still drew on plan limits when it paused a billing change.[^27] anthropic says it may allow certain outside tools for paid subscribers who enable usage credits. it can charge those credits instead of counting requests against the plan.[^13] neither notice names pi. check anthropic's current terms before counting on coverage.\n\nfor claude in pi, use a claude console api key.[^13][^3] after seven days on max, ultra or team, eligible subscribers can claim monthly [api credits](/guides/claude-subscription-vs-api) for a linked console organization.[^15] pro doesn't include them. once the credits run out, requests draw on purchased credits or automatic reloads. without either, requests stop.[^15]"
+    },
+    {
+      "h": "can either agent delete files without asking?",
+      "md": "yes. neither agent confines shell commands to your project by default.[^7][^9] if you need a guarantee that files stay untouched, run neither agent against your only copy. back up uncommitted work first.\n\ndeclining pi's project trust prompt stops project extensions from loading. pi still reads instruction files such as `AGENTS.md` and `CLAUDE.md` by default.[^7] for unfamiliar code, run the whole agent inside a disposable container. give it a copy of the project and keep unrelated keys outside.[^7]\n\nclaude code 2.1.283 and later start interactive terminal sessions in auto mode when available.[^6] a model screens actions and can allow local edits without asking you. choose manual mode to review most edits and commands yourself.[^6]\n\nclaude code's optional sandbox limits shell commands. direct file tools and local mcp servers run outside it.[^9] claude code can restore files it tracked through its editing tools. if only a shell command touched a file, claude code's checkpoints can't bring it back.[^16]"
+    },
+    {
+      "h": "where do pi and claude code send your code?",
+      "md": "pi sends requests to the model provider you choose. by default, pi keeps sessions and saved keys on your machine. earendil says it doesn't train models on your data. each provider sets its own training policy.[^17]\n\nclaude code keeps a local transcript for 30 days by default and sends prompts to the model.[^18] anthropic can transfer personal data to the us and other countries.[^22] on pro, max and ultra, anthropic lists model training as opt-out.[^19]\n\nwith a direct anthropic api key in either agent, anthropic stores api data in the us. by default, anthropic excludes api inputs and outputs from training.[^23][^24]"
+    }
+  ],
+  "method": "we compared the terminal defaults in the makers' docs, read 28 december 2026. we read pi's sign-in code alongside anthropic's billing rules. pi gives an estimate for its base setup. anthropic gives an example session. that difference rules out a fixed percentage saving.",
+  "faq": [
+    {
+      "q": "is pi cheaper than claude code if both use opus?",
+      "a": "not necessarily. if the work fits your claude plan, claude code can finish it without another charge.[^19] pi's mit licence covers the software.[^agents.pi.open_source] if you use an anthropic api key, the model draws on your console balance.[^15]"
+    },
+    {
+      "q": "which account pays if i have both a claude login and an api key?",
+      "a": "pi prefers the saved login in `auth.json` over a key in your environment.[^12] in an interactive terminal, claude code uses `ANTHROPIC_API_KEY` ahead of a subscription once you approve that key.[^5]"
+    },
+    {
+      "q": "can i keep my claude.md file if i switch to pi?",
+      "a": "yes. both agents can read `CLAUDE.md`.[^agents.pi.instructions_file][^agents.claude-code.instructions_file] if you keep [both instruction files](/guides/claude-md-vs-agents-md), claude code normally skips `AGENTS.md` when it finds a project `CLAUDE.md` in your working folder or above it.[^agents.claude-code.instructions_file]"
+    },
+    {
+      "q": "does using pi change who can access claude?",
+      "a": "no. anthropic limits claude code and its api to supported regions.[^21] for personal claude accounts, anthropic requires you to be at least 18.[^20] pi can use a local model instead.[^12]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "pi cli and its starting token count",
+      "url": "https://pi.dev/cli",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code's example context window",
+      "url": "https://code.claude.com/docs/en/context-window",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's anthropic sign-in options in the source code",
+      "url": "https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/anthropic.ts#L71-L83",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's warning about per-token billing",
+      "url": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/interactive/interactive-mode.ts#L338-L339",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code sign-in and which key takes priority",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes and their defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi project trust and isolation",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's built-in features and optional packages",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what claude code's shell sandbox covers",
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's default tools",
+      "url": "https://docs.earendil.com/pi/latest/cli#tools",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's conversation branches and context display",
+      "url": "https://docs.earendil.com/pi/latest/sessions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's local models and which key takes priority",
+      "url": "https://docs.earendil.com/pi/latest/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's rules for third-party tools and usage credits",
+      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's rules for developers and claude code sign-in",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's monthly api credits and what happens when they run out",
+      "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "which file changes claude code can restore",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's privacy policy",
+      "url": "https://pi.dev/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code transcripts, retention and training",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plan limits and model training choices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's consumer terms and minimum age",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where anthropic offers claude code and the api",
+      "url": "https://www.anthropic.com/legal/supported-regions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's privacy policy and international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where anthropic stores api data",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's training policy for api requests",
+      "url": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's list of supported subscriptions",
+      "url": "https://docs.earendil.com/pi/latest/subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what a pi extension can access",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/extensions.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's note on agent sdk billing",
+      "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "which models anthropic supports through gateways",
+      "url": "https://code.claude.com/docs/en/llm-gateway",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

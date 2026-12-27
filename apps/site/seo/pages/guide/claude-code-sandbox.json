@@ -1,0 +1,215 @@
+{
+  "path": "/guides/claude-code-sandbox",
+  "type": "guide",
+  "title": "What the Claude Code sandbox blocks and what gets through",
+  "nav": "claude code sandbox",
+  "h1": "what does the claude code sandbox block?",
+  "description": "See which files, credentials and websites Claude Code can still reach. Learn how to turn on Bash sandboxing and when to use a container.",
+  "keyword": "claude code sandbox",
+  "keywords": [
+    "claude code sandboxing",
+    "sandbox claude code"
+  ],
+  "tags": [
+    "claude code",
+    "sandboxing",
+    "permissions",
+    "security"
+  ],
+  "related": [
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-code-dangerously-skip-permissions",
+    "/guides/install-claude-code-windows",
+    "/guides/claude-code-subagents"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-folder",
+      "s-key"
+    ],
+    "bubble": "can it read this?"
+  },
+  "og_line": "a read-only file can still give away a key.",
+  "answer": "the claude code sandbox {{commands.claude-code-sandbox.what}}.[^commands.claude-code-sandbox.what] for unattended work, run claude code inside a container.[^3] a sandboxed command can still read most of your files and delete code in your project.[^1][^7] {{commands.claude-code-sandbox.not_covered}}.[^commands.claude-code-sandbox.not_covered]",
+  "table": {
+    "h": "what can claude code still do with sandboxing on?",
+    "intro": "claude code can read a file even when the sandbox blocks a write to it.[^1] the limits cover commands from the bash, powershell and monitor tools, including programs those commands start. [subagents](/guides/claude-code-subagents) use the same sandbox.[^commands.claude-code-sandbox.what]",
+    "cols": [
+      "action in claude code",
+      "blocked by the sandbox?",
+      "terminal defaults with sandboxing on"
+    ],
+    "rows": [
+      {
+        "label": "write to a neighboring project",
+        "cells": [
+          "yes, by default",
+          "commands can write to the starting folder, working folders you add, the temp folder and paths such as `/tmp/claude` and `~/.npm/_logs`"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "overwrite or delete project files",
+        "cells": [
+          "no",
+          "commands can change your source code. writes to protected files such as `.git/config` and `.mcp.json` can fail"
+        ],
+        "src": [1, 7]
+      },
+      {
+        "label": "read files outside the project",
+        "cells": [
+          "only some files",
+          "{{commands.claude-code-sandbox.reads}}. both `~/.npmrc` and `~/.kube/config` stay readable"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "read ssh or cloud keys",
+        "cells": [
+          "partly",
+          "in claude code v2.1.341 and later, the sandbox hides `~/.aws` and most of `~/.ssh` by default. commands can still see secrets in exported variables"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "connect to a new website",
+        "cells": [
+          "yes, if direct",
+          "a local proxy checks the host. even with an empty list of allowed sites, manual mode asks you and auto mode can approve a new host"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "upload to an allowed site",
+        "cells": [
+          "no",
+          "a command can send anything it can read to that site, including credentials"
+        ],
+        "src": [1, 7]
+      },
+      {
+        "label": "use built-in file or web tools",
+        "cells": [
+          "no",
+          "`Read`, `Edit`, `Write` and `WebFetch` follow claude code's permission rules"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "run a command hook or local mcp server",
+        "cells": [
+          "no",
+          "both can access the same files and sites you can. use a container to limit the whole session for unattended work"
+        ],
+        "src": [1, 3]
+      },
+      {
+        "label": "retry outside the sandbox",
+        "cells": [
+          "no",
+          "auto mode or a matching allow rule can approve an unsandboxed retry without asking you"
+        ],
+        "src": [1, 7]
+      },
+      {
+        "label": "run commands from a malicious repository",
+        "cells": [
+          "no guarantee",
+          "a hostile project can get around the sandbox. {{commands.claude-code-sandbox.not_security_boundary}}"
+        ],
+        "src": [3, 9]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when should i run claude code in a container?",
+      "md": "use a container if your hooks or [local mcp servers](/guides/claude-code-mcp-servers) need the same limits as your shell commands. a development container runs claude code and its tools together in a separate environment.[^3][^4]\n\nsay a formatter tries to change a file in a neighboring project. the bash sandbox can stop the write when claude runs the formatter in the shell. if a hook starts the same formatter automatically after an edit, it has your access to both projects.[^commands.claude-code-sandbox.not_covered][^8]\n\n- share a **copy of the project** if you want to review changes first. edits to a shared, writable folder also change the files on your computer.[^4]\n- leave **personal keys** outside. if the job needs a key, use one that expires soon or works only for that repository.[^4]\n- limit **outgoing connections** to the destinations the job needs. claude code still sends prompts and the files it reads to your model provider.[^3]\n\nanthropic recommends dev containers only for repositories you trust.[^4] for code you don't trust, choose a disposable virtual machine and keep your personal files and keys off it.[^3]"
+    },
+    {
+      "h": "how do i turn on the claude code sandbox?",
+      "md": "start claude code in the project folder and choose a mode in the sandbox panel. the sandbox is {{commands.claude-code-sandbox.default}}.[^commands.claude-code-sandbox.default]\n\nmacos needs no extra packages.[^7] native windows can't run the bash sandbox. on windows, [start claude code in wsl2](/guides/install-claude-code-windows).[^commands.claude-code-sandbox.platforms]\n\n{{commands.claude-code-sandbox.linux_packages}}. on debian or ubuntu, run this in your linux terminal, then restart claude code.[^commands.claude-code-sandbox.linux_packages]\n\n```bash\nsudo apt-get install bubblewrap socat\n```\n\non all supported systems, type this at the claude code prompt.[^commands.claude-code-sandbox.enable]\n\n```text\n/sandbox\n```\n\non the **mode** tab, choose **regular permissions** and press enter. claude code saves your choice in the project's `.claude/settings.local.json` file. if you use auto mode, restart claude code so it can request access to sites for individual commands.[^7]\n\ncommands from the docs, read 28 december 2026.[^7]"
+    },
+    {
+      "h": "will claude code ask before it changes a file?",
+      "md": "no. even with regular permissions, claude code can edit files without asking. your permission mode decides which actions can start. the sandbox limits what a shell command can do once it starts.[^5][^commands.claude-code-sandbox.what]\n\non a fresh install of claude code v2.1.283 or later, interactive terminal sessions start in **auto mode** when available. a model reviews actions in the background. if auto mode is unavailable, claude code starts in manual mode.[^5]\n\nto review changes yourself, keep regular permissions and press [[Shift Tab]] until the status bar shows manual mode.[^5]\n\nbash commands can delete project files without a prompt if you choose **auto-allow**. in manual mode, auto-allow approves most sandboxed bash commands for you.[^commands.claude-code-sandbox.auto_allow]\n\nin claude code v2.1.345 and later, auto-allow leaves auto mode's review in place. on earlier versions, auto-allow can skip that review.[^7]\n\n[skipping permissions](/guides/claude-code-dangerously-skip-permissions) removes most safety checks across tools. keep those checks on. the bash sandbox alone can't protect the rest of your computer.[^commands.claude-code-skip-permissions.what_it_does][^3]"
+    },
+    {
+      "h": "how can i tell if sandboxing is working?",
+      "md": "with the default limits, a write to your home folder should fail if you started claude code in a project subfolder.[^7]\n\nuse manual mode and make sure `~/sandbox-probe` doesn't already exist. ask claude to run this through bash and approve the initial attempt if prompted. typing it yourself after `!` can run it outside the sandbox.[^1][^7]\n\n```bash\ntouch ~/sandbox-probe\n```\n\ndecline any **unsandboxed** retry and ask claude for the original error. expect `Operation not permitted` on macos or `Read-only file system` on linux and wsl2. command and expected errors from the docs, read 28 december 2026.[^7]\n\nif the file appears, open the sandbox panel again. a **dependencies** tab on its own means a required program is missing or blocked. by default, claude code can run commands without sandboxing when setup fails.[^7]"
+    },
+    {
+      "h": "how do i stop claude code from retrying outside the sandbox?",
+      "md": "turn on **strict sandbox mode** under **overrides** in the sandbox panel. claude can no longer request an unsandboxed retry. commands you've excluded can still run outside the sandbox.[^7]\n\nto require a working sandbox at startup, set `sandbox.failIfUnavailable` to `true` in your `~/.claude/settings.json` file. with sandboxing enabled, local sessions will then stop at startup if a dependency is missing.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does an empty list of allowed domains block internet access?",
+      "a": "no. the list starts empty. manual mode asks about new hosts by default. auto mode can approve hosts claude names for a command. to block unlisted hosts for sandboxed commands, set `sandbox.network.strictAllowlist` to `true` in your user settings. web tools still follow their own rules.[^1][^2]"
+    },
+    {
+      "q": "how do i keep claude code from reading a secret?",
+      "a": "keep the secret outside the environment where claude code runs. for local work, use `sandbox.credentials.files` to deny access to a file or `sandbox.credentials.envVars` to hide a variable. add a separate `Read` deny rule for the file to cover claude's built-in reader.[^2][^7]"
+    },
+    {
+      "q": "can claude code undo a file deletion by a sandboxed command?",
+      "a": "claude code's checkpoints can't restore a file that only bash touched. use a backup or version control. if claude's file tools edited the file earlier in the conversation, a checkpoint can also undo later shell changes.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on default sandbox access and exceptions",
+      "url": "https://code.claude.com/docs/en/sandbox-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code settings for files, network access and startup",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on choosing a sandbox, container or virtual machine",
+      "url": "https://code.claude.com/docs/en/sandbox-environments",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on development containers and shared files",
+      "url": "https://code.claude.com/docs/en/devcontainer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes and terminal defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "which shell changes claude code checkpoints can restore",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's bash sandbox setup and verification commands",
+      "url": "https://code.claude.com/docs/en/sandbox-setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude code starts hooks",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's overview of bash sandboxing in claude code",
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

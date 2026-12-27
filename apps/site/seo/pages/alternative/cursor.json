@@ -1,0 +1,345 @@
+{
+  "path": "/alternatives/cursor",
+  "type": "alternative",
+  "title": "Cursor alternatives after the move to Grok Build",
+  "nav": "cursor alternatives",
+  "h1": "which cursor alternatives are worth switching to?",
+  "description": "Cursor is now Grok Build. See when to keep Pro for Claude, which free editor replaces Tab, and which coding agents can import your Cursor rules.",
+  "keyword": "cursor alternatives",
+  "keywords": [
+    "cursor alternative",
+    "alternatives to cursor",
+    "grok build alternatives"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "coding agents",
+    "alternatives"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/ai-plans/antigravity",
+    "/ai-plans/github-copilot",
+    "/vs/opencode-vs-cursor",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "cursor",
+    "name": "Cursor",
+    "url": "https://docs.grok.com/build"
+  },
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "p-receipt",
+      "s-signpost"
+    ],
+    "bubble": "keep my plan?"
+  },
+  "og_line": "a new name doesn’t mean a new bill.",
+  "answer": "for a free cursor alternative with tab completion and cloud agents, pick google antigravity.[^agents.antigravity.free_way_in] if cursor pro already covers your claude use, keep your plan.[^1] cursor is now grok build, spacexsi’s coding app.[^agents.cursor.what_it_is] switching to the x subscription permanently drops the claude allowance.[^1] choose github copilot for suggestions in vs code or opencode to use chatgpt plus or pro.[^3][^agents.opencode.sign_in] devin desktop imports cursor rules.[^6] kiro lets you approve requirements before design.[^8]",
+  "verdict": {
+    "them_title": "grok build",
+    "them": [
+      "you want to finish a feature you started in cursor. your agent sessions still open in grok build.[^agents.cursor.what_it_is]",
+      "you rely on tab to jump to the next edit in another file. grok build still suggests those jumps.[^13]"
+    ],
+    "dusk_title": "a cursor alternative",
+    "dusk": [
+      "you want a cloud agent on a free plan. google antigravity can keep working while your laptop sleeps.[^agents.antigravity.runs_where]",
+      "you want to send uncommitted edits to a cloud agent. devin’s terminal can include them in the handoff. grok build’s move to cloud leaves them on your machine.[^agents.devin.runs_where][^agents.cursor.known_limit]"
+    ]
+  },
+  "compare": {
+    "h": "which cursor alternative fits the way i code?",
+    "intro": "if you’re on cursor pro, look at **other models** on your usage dashboard. that’s the allowance you’d lose by switching to the x subscription.[^1] if you barely touch it, compare the editors instead.",
+    "cols": [
+      "pick",
+      "what you get",
+      "where it falls short"
+    ],
+    "rows": [
+      {
+        "label": "i want to keep my claude allowance",
+        "cells": [
+          "keep legacy cursor pro, pro+ or ultra",
+          "a monthly allowance for claude and other third-party models in grok build",
+          "the switch to the x subscription is permanent. premium, super and ultra charge separately for claude"
+        ],
+        "src": [1, 10]
+      },
+      {
+        "label": "i want claude without buying prepaid credit",
+        "cells": [
+          "antigravity with paid google ai pro or ultra",
+          "claude sonnet and opus within your plan limits",
+          "no claude on google ai plus or a pro trial"
+        ],
+        "src": [2, 30]
+      },
+      {
+        "label": "i want tab and cloud agents on a free plan",
+        "cells": [
+          "google antigravity free",
+          "no cap on tab completions in the standalone editor, plus remote agents on a personal account",
+          "a weekly gemini limit. no scheduled cloud runs on free or google ai plus"
+        ],
+        "src": [2, 12]
+      },
+      {
+        "label": "i want to go back to vs code",
+        "cells": [
+          "github copilot free",
+          "up to 2,000 inline completions a month in your editor",
+          "copilot free picks the chat model for you"
+        ],
+        "src": [3, 4]
+      },
+      {
+        "label": "i already pay for chatgpt",
+        "cells": [
+          "opencode",
+          "an {{agents.opencode.what_it_is}} that accepts chatgpt plus or pro",
+          "requests count against your existing chatgpt allowance"
+        ],
+        "src": [5, 14]
+      },
+      {
+        "label": "i want to keep my cursor rules",
+        "cells": [
+          "devin desktop, formerly windsurf",
+          "a full editor that imports cursor’s `.mdc` files",
+          "on devin pro, cloud work uses the same daily and weekly allowance as the editor"
+        ],
+        "src": [6, 7]
+      },
+      {
+        "label": "i want a spec i can approve in stages",
+        "cells": [
+          "kiro’s requirements-first workflow",
+          "review the acceptance criteria before kiro drafts the design",
+          "kiro web requires pro, pro+, pro max or power"
+        ],
+        "src": [8, 31]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "did cursor pro change when cursor became grok build?",
+      "md": "no. when spacexsi renamed cursor on 30 november 2026, existing subscribers kept their plans.[^agents.cursor.what_it_is][^1] you keep your price and features until you change or cancel.[^1]\n\nlegacy cursor pro, pro+ and ultra give you separate monthly allowances for grok build’s models and other models. a subagent using claude can spend your **other models** allowance even when you pick grok in the main chat. on these individual plans, extra spending starts only if you enable on-demand usage.[^1]\n\nnew customers start on the x subscription. grok build’s {{agents.cursor.known_limit}}.[^agents.cursor.known_limit] neither plan lets you choose claude or gpt.[^agents.cursor.free_way_in]\n\nx premium, super and ultra share a weekly allowance across grok and grok build. that allowance covers grok and composer. grok build bills claude and gpt at api rates from the first request. the money comes out of your prepaid credit.[^agents.cursor.free_way_in]\n\nlook twice at **ultra** in the [cursor plan comparison](/ai-plans/cursor). legacy ultra includes third-party usage. x ultra doesn’t.[^1]"
+    },
+    {
+      "h": "which free cursor alternative comes closest to cursor tab?",
+      "md": "start with google’s standalone antigravity editor if you use tab all day. antigravity can spot a missing import and jump to the next edit in the same file.[^15] google puts a weekly limit on gemini agent work and no cap on tab completions.[^agents.antigravity.free_way_in]\n\nif you already use vs code, [github copilot free](/ai-plans/github-copilot) adds suggestions right there.[^3] github offers that tier to individuals who don’t already get copilot through an organisation.[^4]"
+    },
+    {
+      "h": "can i run a cloud agent for free with my laptop closed?",
+      "md": "yes. on a personal google account, antigravity free includes **remote agents**. google runs the job in the cloud. scheduling recurring cloud jobs takes google ai pro or ultra.[^agents.antigravity.runs_where] **remote control** sounds similar but needs your computer online.[^agents.antigravity.runs_where] antigravity requires a supported region and a minimum age of 18.[^agents.antigravity.known_limit]\n\nantigravity’s remote agents run commands without asking by default. choose **request review** in remote permissions if you want a say before sensitive actions. the desktop app starts in request review, but that choice doesn’t carry over to the cloud.[^32][^agents.antigravity.runs_where]"
+    },
+    {
+      "h": "can i use my chatgpt plan instead of buying more credits?",
+      "md": "yes. [opencode accepts a chatgpt plus or pro login](/vs/opencode-vs-cursor). those requests count against your plan, so switching won’t help if you’ve hit your chatgpt limit.[^agents.opencode.sign_in]\n\non grok build, x plus won’t let you bring an api key.[^agents.cursor.free_way_in] on x premium, super or ultra, openai bills you directly for chat requests made with your openai key. tab still uses grok build’s models.[^agents.cursor.models]\n\ndevin pro, max and teams also let you use chatgpt go, plus or pro for standard gpt requests. cloud computer time and fast or priority gpt requests still use your devin allowance or credits.[^17]"
+    },
+    {
+      "h": "which grok build alternatives can import my cursor rules?",
+      "md": "devin desktop and google antigravity both import cursor’s `.mdc` files.[^6][^11] devin puts them in `.devin/rules` and supports rules that apply only to matching files.[^6]\n\nantigravity leaves your original cursor files alone. the catch is that a project rule you import into the global plugin applies to every workspace. keep rules for one project in `.agents/rules` instead.[^11]\n\ncopy rules you wrote in cursor’s settings by hand. antigravity also skips cursor hooks and custom subagents.[^11] if your team uses cursor and antigravity side by side, both read [project instructions in AGENTS.md](/guides/claude-md-vs-agents-md) directly.[^agents.cursor.instructions_file][^11]"
+    },
+    {
+      "h": "which agent will ask before changing my files?",
+      "md": "devin’s terminal asks before edits and shell commands by default. file reads don’t need approval.[^agents.devin.permission_default] grok build’s terminal starts in auto where available and can approve actions on your behalf.[^agents.cursor.permission_default]\n\nin opencode’s build mode, {{agents.opencode.known_limit}} by default.[^agents.opencode.known_limit] opencode’s undo needs a git repository to restore files. snapshots miss ignored files and anything outside the active folder.[^16] back up work outside that folder before you start.\n\nkiro’s supervised mode writes changes to disk during the turn. rejecting the edits restores the previous files, including ones the agent deleted. shell commands have separate rules.[^28]"
+    },
+    {
+      "h": "can these coding agents use my code for training?",
+      "md": "yes, on some personal plans. even a local editor can send your code to a model provider.[^26]\n\n- **grok build** keeps cloud agent conversations on its servers indefinitely by default. cloud agents run in privacy mode, which keeps the code and conversation out of grok build’s training data.[^18]\n- **antigravity** runs remote agents in google’s cloud.[^agents.antigravity.runs_where] google processes data worldwide and can use personal interactions to improve models unless you opt out in settings.[^19][^20]\n- on **copilot free**, github may train models on code snippets unless you opt out in copilot settings. github stores personal data in the us and other countries.[^21][^22]\n- **opencode** keeps your chatgpt sign-in tokens on your device and sends prompts and code directly to openai.[^26] openai stores personal data in the us and other countries. you can opt out of training on personal plans.[^27]\n- **devin** may use your data for training by default. paid subscribers can opt out. cognition may store personal data in the us, uk, eu or elsewhere.[^24][^25]\n- **kiro** stores individual users’ prompts and responses in northern virginia. aws may use that content for training unless you opt out of content collection. switching off usage analytics alone won’t do it.[^23]"
+    }
+  ],
+  "method": "we read the makers’ plan terms, migration guides and permission defaults on 28 december 2026. we compared individual plans unless a row or answer names a team plan.",
+  "faq": [
+    {
+      "q": "can i stop antigravity from spending credits when i hit my limit?",
+      "a": "yes. on the [paid google ai pro and ultra plans](/ai-plans/antigravity), turn off ai credit overages in antigravity’s usage settings. requests then wait for your quota to refresh. with overages on, antigravity spends available ai credits automatically.[^agents.antigravity.free_way_in]"
+    },
+    {
+      "q": "is windsurf still an alternative to cursor?",
+      "a": "yes. cognition renamed windsurf to devin desktop on 2 june 2026.[^6] the agent command center opens first. the windsurf editor and shortcuts are still there, and you can stick to local agents.[^6] cognition requires users to be at least 18.[^25]"
+    },
+    {
+      "q": "what happens to uncommitted changes if i move a task to the cloud?",
+      "a": "grok build moves the conversation and starts from the remote repository. push the changes you want the agent to see before you move the task.[^agents.cursor.known_limit]\n\ndevin’s terminal handoff sends up to 100 kb of uncommitted changes, excluding local credential files.[^agents.devin.runs_where] review the changes first so you don’t send unrelated work. for a larger diff, devin asks to commit and push the changes.[^agents.devin.runs_where]"
+    },
+    {
+      "q": "do i need to switch to kiro to review a plan before coding?",
+      "a": "no. grok build’s plan mode lets you edit the proposed approach before the agent writes code.[^29] choose kiro if you want separate files for requirements, design and tasks. use a standard feature spec for approval at each stage. quick spec writes all the files in one pass.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build legacy plans and what changes when you switch",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity personal plans, quotas and credits",
+      "url": "https://antigravity.google/docs/plans/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github copilot in vs code and other editors",
+      "url": "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-in-ides",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github copilot plans and inline suggestion limits",
+      "url": "https://docs.github.com/en/copilot/get-started/plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode model providers and chatgpt sign-in",
+      "url": "https://opencode.ai/docs/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin desktop, windsurf and cursor rule imports",
+      "url": "https://docs.devin.ai/desktop/devin-desktop-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin self-serve plans and usage limits",
+      "url": "https://docs.devin.ai/admin/billing/self-serve",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro requirements-first workflow",
+      "url": "https://kiro.dev/docs/specs/feature-specs/requirements-first/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro quick spec and standard feature specs",
+      "url": "https://kiro.dev/docs/specs/quick-spec/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build models and charges on the x subscription",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity’s cursor migration guide",
+      "url": "https://antigravity.google/docs/migration/cursor/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity remote agents and cloud automations",
+      "url": "https://antigravity.google/docs/remote-agents/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build tab and cross-file suggestions",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode coding agent and supported apps",
+      "url": "https://opencode.ai/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "antigravity editor completion and tab navigation",
+      "url": "https://antigravity.google/docs/ide/tab/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode snapshots and file recovery limits",
+      "url": "https://opencode.ai/docs/snapshots",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin billing with a chatgpt subscription",
+      "url": "https://docs.devin.ai/admin/billing/chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build cloud agent storage and training",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity terms for personal accounts",
+      "url": "https://antigravity.google/terms/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google privacy policy and international processing",
+      "url": "https://policies.google.com/privacy?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github privacy statement and data storage",
+      "url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github copilot model training settings",
+      "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro data storage and opting out of content collection",
+      "url": "https://kiro.dev/docs/privacy-and-security/data-protection/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cognition’s devin training policy",
+      "url": "https://docs.devin.ai/admin/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cognition privacy policy, age and international transfers",
+      "url": "https://cognition.com/legal/privacy-policy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode privacy policy for provider sign-ins",
+      "url": "https://opencode.ai/legal/privacy-policy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai us privacy policy and training choices",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro supervised edits, deletion and recovery",
+      "url": "https://kiro.dev/docs/privacy-and-security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build plan mode",
+      "url": "https://docs.grok.com/build/agents-window/agent/plan-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity model availability by plan",
+      "url": "https://antigravity.google/docs/models/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro web plan requirements",
+      "url": "https://kiro.dev/docs/web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity local and remote permissions",
+      "url": "https://antigravity.google/docs/permissions/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

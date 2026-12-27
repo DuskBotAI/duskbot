@@ -1,0 +1,278 @@
+{
+  "path": "/vs/gpt-5-6-sol-vs-fable-5",
+  "type": "comparison",
+  "title": "GPT-5.6 Sol vs Claude Fable 5 and what they cost now",
+  "nav": "gpt-5.6 sol vs fable 5",
+  "h1": "gpt-5.6 sol vs claude fable 5",
+  "description": "See where GPT-5.6 Sol and Claude Fable 5 still run, what replaced them, and how their API prices compare with GPT-6.3 Astra and Claude Fable 5.2.",
+  "keyword": "gpt 5.6 sol vs fable 5",
+  "keywords": [
+    "fable 5 vs gpt 5.6 sol"
+  ],
+  "tags": [
+    "openai",
+    "claude",
+    "codex",
+    "claude code",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/claude",
+    "/ai-plans/claude-code-vs-codex",
+    "/guides/claude-api-pricing"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Sol / Fable",
+    "props": [
+      "p-receipt",
+      "s-coins"
+    ],
+    "bubble": "a cent apart?"
+  },
+  "og_line": "one code review, four api bills.",
+  "answer": "gpt-5.6 sol and claude fable 5 have replacements, but both models still run via api.[^4][^models.claude-fable-5.api_id] pick sol for lower rates or fable for long jobs in claude code.[^models.gpt-5.6-sol.api_input_per_mtok][^6] codex switches affected sol chats to gpt-6.2 sol.[^1] anthropic recommends fable 5.2.[^models.claude-fable-5.api_id] fable 5.2 and openai's flagship gpt-6.3 astra start at {{models.gpt-6.3-astra.api_input_per_mtok}} per million input tokens and {{models.gpt-6.3-astra.api_output_per_mtok}} per million output tokens.[^3][^models.claude-fable-5-2.api_input_per_mtok]",
+  "verdict": {
+    "them_title": "gpt-5.6 sol",
+    "them": [
+      "you send small patches for review. up to 272,000 input tokens per request, sol charges half what fable 5 does for uncached input.[^models.gpt-5.6-sol.api_input_per_mtok][^models.claude-fable-5.api_input_per_mtok]",
+      "you want to turn reasoning off for routine work. sol accepts `none` for reasoning effort. fable 5 always uses adaptive thinking.[^models.gpt-5.6-sol.thinking_control][^models.claude-fable-5.api_id]"
+    ],
+    "dusk_title": "claude fable 5",
+    "dusk": [
+      "you already pay for claude max or ultra and have fable usage left. you can spend it on the original fable 5 in claude code.[^5]",
+      "your app uses fable 5 to force a specific tool call. you'll need to change that before moving to fable 5.2.[^7]"
+    ]
+  },
+  "compare": {
+    "h": "how much do the old and new models cost?",
+    "intro": "of these four models, gpt-5.6 sol has the lowest base rates.[^models.gpt-5.6-sol.api_input_per_mtok][^models.claude-fable-5.long_context_price] claude fable 5.2 has the lowest input and output rates above 272,000 input tokens.[^models.gpt-6.3-astra.long_context_price][^models.claude-fable-5-2.long_context_price] prices are standard api rates in us dollars per million text tokens.",
+    "cols": [
+      "GPT-5.6 Sol",
+      "Claude Fable 5",
+      "GPT-6.3 Astra",
+      "Claude Fable 5.2"
+    ],
+    "rows": [
+      {
+        "label": "status today",
+        "cells": [
+          "codex switches affected chats to gpt-6.2 sol",
+          "still active. anthropic recommends fable 5.2",
+          "openai's current flagship",
+          "the current fable model"
+        ],
+        "src": [1, 2, 3]
+      },
+      {
+        "fact": "models.api_input_per_mtok",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "input per million (up to 272,000 input tokens)"
+      },
+      {
+        "fact": "models.api_output_per_mtok",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "output per million (up to 272,000 input tokens)"
+      },
+      {
+        "fact": "models.long_context_price",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "long requests, per million"
+      },
+      {
+        "fact": "models.cached_input_per_mtok",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "cache reads per million (up to 272,000 input tokens)"
+      },
+      {
+        "label": "when to pick it",
+        "cells": [
+          "short code reviews with reasoning off",
+          "long coding jobs on an existing claude plan",
+          "work that needs audio input",
+          "large code reviews without a higher rate for long prompts"
+        ],
+        "src": [17, 6, 18, 19]
+      },
+      {
+        "label": "where you can use it",
+        "cells": [
+          "openai api. chatgpt and codex for accounts that kept access, including daybreak blue",
+          "{{models.claude-fable-5.where_you_get_it}}. the apps require a paid plan",
+          "openai api, codex and eligible chatgpt accounts on plus, pro, business, enterprise or edu",
+          "{{models.claude-fable-5-2.where_you_get_it}}. the apps require a paid plan"
+        ],
+        "src": [2, 4, 5, 8]
+      },
+      {
+        "fact": "models.api_id",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "model id on the maker's api"
+      },
+      {
+        "fact": "models.context_window",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "api context window"
+      },
+      {
+        "fact": "models.max_output",
+        "of": ["gpt-5.6-sol", "claude-fable-5", "gpt-6.3-astra", "claude-fable-5-2"],
+        "label": "maximum output per reply"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "is gpt-5.6 sol cheaper than fable 5 for a large codebase?",
+      "md": "yes, for the same token counts. above 272,000 input tokens, gpt-5.6 sol and fable 5 charge the same for uncached input.[^models.gpt-5.6-sol.long_context_price][^models.claude-fable-5.long_context_price] sol's lower output rate makes the difference.\n\nopenai counts cached input toward that cutoff. once you cross it, gpt-5.6 sol and gpt-6.3 astra double the input rate for the entire request. the output rate rises by half.[^models.gpt-5.6-sol.long_context_price] neither fable model raises rates for long requests.[^models.claude-fable-5.long_context_price]\n\nour example is one code review with 300,000 input tokens and 2,000 billed output tokens per model. we assume no cache reads or writes, tool fees or batch discounts. that leaves a penny between the older models.[^models.gpt-5.6-sol.long_context_price][^models.claude-fable-5.long_context_price]\n\n```text\ninput    300,000 / 1,000,000 = 0.300 million\noutput     2,000 / 1,000,000 = 0.002 million\n\ngpt-5.6 sol\ninput    0.300 × {{models.gpt-5.6-sol.api_input_per_mtok}} × 2     = $3.00\noutput   0.002 × {{models.gpt-5.6-sol.api_output_per_mtok}} × 1.5  = $0.09\ntotal    $3.00 + $0.09      = $3.09\n\nclaude fable 5\ninput    0.300 × {{models.claude-fable-5.api_input_per_mtok}}        = $3.00\noutput   0.002 × {{models.claude-fable-5.api_output_per_mtok}}        = $0.10\ntotal    $3.00 + $0.10      = $3.10\n\ngpt-6.3 astra\ninput    0.300 × {{models.gpt-6.3-astra.api_input_per_mtok}} × 2     = $4.80\noutput   0.002 × {{models.gpt-6.3-astra.api_output_per_mtok}} × 1.5  = $0.12\ntotal    $4.80 + $0.12      = $4.92\n\nclaude fable 5.2\ninput    0.300 × {{models.claude-fable-5-2.api_input_per_mtok}}         = $2.40\noutput   0.002 × {{models.claude-fable-5-2.api_output_per_mtok}}        = $0.08\ntotal    $2.40 + $0.08      = $2.48\n```\n\nif a review only needs the changed files, leave the rest of the repository out. even the reply costs less if that brings the request back under openai's cutoff.[^models.gpt-5.6-sol.long_context_price]"
+    },
+    {
+      "h": "why did gpt-5.6 sol disappear from codex?",
+      "md": "openai removed gpt-5.6 sol from the [codex](/ai-plans/codex) picker for most users on 2 december 2026.[^1] on 23 december, codex began switching affected threads to gpt-6.2 sol. the switch happens on your next message if your chatgpt account has access.[^1][^4]\n\nin chatgpt, an affected chat continues at the same thinking level with the latest model available to you. daybreak blue accounts keep access to gpt-5.6 sol.[^4]\n\nthe openai api still accepts `{{models.gpt-5.6-sol.api_id}}`. the shorter name `gpt-5.6` also points to sol.[^models.gpt-5.6-sol.api_id] if your app sends `none` for reasoning effort, the gpt-6.2 sol api will reject the request.[^9]"
+    },
+    {
+      "h": "can i still pick fable 5 in claude code?",
+      "md": "yes. claude code supports fable 5 from version 2.1.170 and fable 5.2 from 2.1.321.[^5] in current versions, `fable` defaults to fable 5.2. claude apps gateway sessions still use fable 5 for that name.[^6]\n\nyour [claude plan](/ai-plans/claude) sets the same billing rules for both versions.[^5]\n\n- on pro, you pay with usage credits from the first request. standard seats on team and seat-based enterprise also need credits. on seat-based enterprise, your organization must enable them.[^5]\n- max and ultra include fable for up to half your weekly allowance. premium seats on team and seat-based enterprise get the same share. after that, continuing on fable costs usage credits.[^5]\n- usage-based enterprise pays [standard api rates](/guides/claude-api-pricing). team and enterprise owners decide which models you can select.[^5]"
+    },
+    {
+      "h": "which model should i use for coding?",
+      "md": "keep gpt-5.6 sol for short reviews if it already catches the bugs you care about. for a change that takes several sittings in claude code, start with fable 5.2.[^models.claude-fable-5-2.strongest_at][^6]\n\ncompare what you spend to get a patch you can merge, including retries. both apis charge for thinking as output, even when the reply looks short.[^10][^11] gpt-5.6 sol defaults to medium effort on the api. fable 5 defaults to high.[^models.gpt-5.6-sol.thinking_control][^models.claude-fable-5.thinking_control]\n\nfable 5.2 returns a 400 error when `tool_choice` forces a call with `any` or `tool`.[^7] if you only forced a call to get valid json, anthropic recommends structured output instead.[^7]\n\nif you pay by subscription, compare [what claude code and codex include](/ai-plans/claude-code-vs-codex) before budgeting by the token."
+    },
+    {
+      "h": "where does my code go if i use the api?",
+      "md": "openai stores eligible api content in the region you select for your project. supported regions include the us and europe.[^12] openai doesn't train its foundation models on api data by default. openai may use some customers' requests to train systems that detect abuse.[^13]\n\nanthropic stores direct claude api data in the us and can process requests elsewhere.[^14] anthropic leaves api content out of model training by default.[^15] fable 5 and 5.2 require 30 days of retention unless your organization qualifies for an exception.[^16]"
+    }
+  ],
+  "method": "we read the makers' model cards, pricing tables and retirement notices on 28 december 2026. the example gives each model the same token counts so you can see what the rates alone change. the totals say nothing about which model finds more bugs.",
+  "faq": [
+    {
+      "q": "is claude fable 5 shutting down in june 2027?",
+      "a": "anthropic hasn't scheduled a shutdown. 9 june 2027 is the earliest anthropic could retire fable 5 on platforms it operates.[^models.claude-fable-5.status] amazon bedrock and google-managed deployments follow their own schedules.[^models.claude-fable-5.status]"
+    },
+    {
+      "q": "can gpt-5.6 sol take a million input tokens?",
+      "a": "no. gpt-5.6 sol and gpt-6.3 astra each cap input at 922,000 tokens, even though each has a context window of {{models.gpt-5.6-sol.context_window}}.[^models.gpt-5.6-sol.context_window][^models.gpt-6.3-astra.context_window]"
+    },
+    {
+      "q": "can i send a recording straight to sol or fable 5?",
+      "a": "no. gpt-5.6 sol and claude fable 5 accept text and images.[^models.gpt-5.6-sol.api_id][^models.claude-fable-5.api_id] for audio, gpt-6.3 astra accepts a recording directly through the responses api.[^models.gpt-6.3-astra.api_id]"
+    },
+    {
+      "q": "can i get sol or fable 5 with a personal subscription in the us?",
+      "a": "a paid chatgpt plan alone won't restore gpt-5.6 sol.[^4] claude pro offers fable 5 with paid usage credits.[^5] claude requires you to be at least 18 and in a supported country.[^20] in the us, chatgpt starts at 13 with parental permission for anyone under 18.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai's replacement for gpt-5.6 sol in codex",
+      "url": "https://learn.chatgpt.com/docs/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's fable 5 reference and recommended upgrade",
+      "url": "https://platform.claude.com/docs/en/models/fable-5/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's current flagship and api models",
+      "url": "https://developers.openai.com/api/docs/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on model access in chatgpt and codex",
+      "url": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on fable access, usage credits and claude code versions",
+      "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude code chooses a fable model",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's guide to moving from fable 5 to fable 5.2",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's fable 5.2 reference",
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's gpt-6.2 sol reasoning settings",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openai bills reasoning tokens",
+      "url": "https://developers.openai.com/api/docs/guides/reasoning",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how anthropic counts thinking tokens",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai api storage regions",
+      "url": "https://developers.openai.com/api/docs/guides/data-residency",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on api data and model training",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where anthropic stores and processes api data",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on commercial data and model training",
+      "url": "https://privacy.claude.com/en/articles/7996885-how-do-you-use-personal-data-in-model-training",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude api retention requirements for fable",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's gpt-5.6 sol model card",
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's gpt-6.3 astra model card",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's standard and long request prices",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's age and location requirements for claude",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's age and parental permission rules for chatgpt",
+      "url": "https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

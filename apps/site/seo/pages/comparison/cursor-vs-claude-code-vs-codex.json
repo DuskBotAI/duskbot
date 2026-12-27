@@ -1,0 +1,333 @@
+{
+  "path": "/vs/cursor-vs-claude-code-vs-codex",
+  "type": "comparison",
+  "title": "Cursor vs Claude Code vs Codex and the cheapest pair to keep",
+  "nav": "cursor vs claude code vs codex",
+  "h1": "cursor vs claude code vs codex",
+  "description": "Cursor is now Grok Build. See which two coding agents you can keep without a subscription and when choosing Claude or GPT in Cursor costs extra.",
+  "keyword": "cursor vs claude code vs codex",
+  "keywords": [
+    "claude code vs codex vs cursor",
+    "codex vs claude code vs cursor"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "claude code",
+    "codex",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/codex-vs-cursor",
+    "/ai-plans/claude-code-vs-cursor",
+    "/ai-plans/claude-code-vs-codex",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "cursor",
+    "name": "Cursor",
+    "url": "https://docs.grok.com/build"
+  },
+  "art": {
+    "label": "Cursor / Claude Code / Codex",
+    "props": [
+      "p-laptop",
+      "p-receipt"
+    ],
+    "bubble": "which two stay?"
+  },
+  "og_line": "the cheapest pair for edits and code review.",
+  "answer": "pick cursor (now grok build) for autocomplete, claude code for terminal work on claude pro, or codex for code review in chatgpt.[^7][^8] the cheapest pair is grok build free and codex on chatgpt free if you can select gpt-6 luna in the desktop app.[^1][^2] claude free doesn't include claude code.[^agents.claude-code.free_way_in]",
+  "verdict": {
+    "them_title": "claude code",
+    "them": [
+      "you want claude beside your files in cursor. anthropic's extension lets you sign in with claude pro.[^3]",
+      "your project has no remote repository. claude code can upload a copy from your terminal for a cloud session on pro.[^agents.claude-code.runs_where]"
+    ],
+    "dusk_title": "codex",
+    "dusk": [
+      "you want to review edits you and the agent made in the same file. the codex desktop review pane lets you keep or undo individual changes.[^8]",
+      "you want to limit what commands can change in powershell. codex has a sandbox on native windows.[^agents.codex.windows_support] claude code needs wsl2 for that on windows.[^agents.claude-code.known_limit]"
+    ]
+  },
+  "compare": {
+    "h": "how do cursor, claude code and codex compare?",
+    "intro": "all three coding agents work in an editor and a terminal.[^agents.claude-code.runs_on][^agents.codex.what_it_is] when cursor became grok build on 30 november 2026, spacexsi kept the editor and your existing sessions.[^agents.cursor.what_it_is]",
+    "cols": [
+      "Cursor (now Grok Build)",
+      "Claude Code",
+      "Codex"
+    ],
+    "rows": [
+      {
+        "label": "pick it for",
+        "cells": [
+          "an editor that suggests several lines as you type",
+          "using claude in the terminal or right inside cursor",
+          "reviewing a change in the chatgpt desktop app before you commit"
+        ],
+        "src": [7, 3, 9, 8]
+      },
+      {
+        "label": "what you get without paying",
+        "cells": [
+          "limited tab suggestions, agent and chat with grok and composer",
+          "no access on claude free",
+          "gpt-6 luna at standard speed in the desktop app on chatgpt free, as access rolls out"
+        ],
+        "src": [1, 5, 2]
+      },
+      {
+        "label": "cheapest pair to keep",
+        "cells": [
+          "grok build free for edits and codex on chatgpt free for a second opinion, where available",
+          "already on claude pro? add grok build free for tab suggestions",
+          "already on chatgpt plus? add grok build free and use the codex extension in cursor"
+        ],
+        "src": [1, 5, 2, 4]
+      },
+      {
+        "label": "where cloud access starts for new subscribers",
+        "cells": [
+          "premium on the x subscription. no cloud agents on free or plus",
+          "claude pro. cloud sessions count against the same limits as claude chat",
+          "eligible chatgpt plus accounts as access rolls out. no cloud tasks on free or go"
+        ],
+        "src": [1, 9, 6]
+      },
+      {
+        "label": "what can cost extra",
+        "cells": [
+          "on premium, super and ultra, choosing claude or gpt draws on prepaid credit from the first request",
+          "on pro, the fable model costs usage credits",
+          "on plus and pro, codex can spend credits you already bought once you reach the plan limit"
+        ],
+        "src": [25, 5, 2]
+      },
+      {
+        "label": "what can run without asking in a new terminal session?",
+        "cells": [
+          "auto mode approves actions it judges safe. ask mode takes over if auto is unavailable",
+          "auto mode lets a model approve edits and commands in interactive sessions",
+          "in a trusted git project, codex can edit files and run commands inside the workspace"
+        ],
+        "src": [26, 27, 28]
+      },
+      {
+        "fact": "agents.sandbox",
+        "of": ["cursor", "claude-code", "codex"],
+        "label": "do shell commands run in a sandbox?",
+        "src": [24]
+      },
+      {
+        "label": "minimum age for a personal account",
+        "cells": [
+          "18 or the age of majority where you live, whichever is higher",
+          "18",
+          "13 or the local minimum if higher. under 18, you need a parent's or guardian's permission"
+        ],
+        "src": [10, 11, 12]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i keep two without paying twice?",
+      "md": "keep grok build free for tab suggestions and use codex on chatgpt free for a second opinion where available.[^1][^2] open the same git folder in both apps. codex can see your edits from grok build, so you can ask which cases you missed before you commit.[^8]\n\nif you already pay for an agent, the panel you type in matters.\n\n- on chatgpt plus, sign in to openai's codex extension in cursor with chatgpt.[^4][^agents.codex.sign_in] see [codex vs cursor prices](/ai-plans/codex-vs-cursor).\n- on claude pro, sign in to anthropic's claude code extension in cursor with your claude account.[^3] see [claude code vs cursor prices](/ai-plans/claude-code-vs-cursor).\n\nchoosing claude or gpt in grok build's own menu puts the request on your grok build bill. new individual subscribers need premium or higher and pay the model's api rate from the first request.[^agents.cursor.free_way_in]\n\nif you prefer your current editor, skip grok build and compare [claude code and codex prices and limits](/ai-plans/claude-code-vs-codex)."
+    },
+    {
+      "h": "should i switch my old cursor pro plan?",
+      "md": "keep cursor pro if you rely on its monthly allowance for other makers' models. grok build still honors that allowance on legacy plans.[^1] on the new x subscription, plus leaves those models out and premium bills them separately.[^agents.cursor.free_way_in]\n\nthe name change doesn't require a plan change. if you switch to the x subscription, you can't go back to cursor pro.[^1]"
+    },
+    {
+      "h": "will the cloud agent see my uncommitted changes?",
+      "md": "grok build leaves uncommitted edits behind. say you add a failing test to an existing file and move the chat to the cloud. grok build takes the conversation but starts from the remote repository without your new test.[^agents.cursor.known_limit]\n\ncodex carries local code changes over when you send a task to the cloud from its editor extension.[^22] codex {{agents.codex.known_limit}}.[^agents.codex.known_limit]\n\nclaude code can include uncommitted edits to tracked files when the terminal uploads a local repository.[^agents.claude-code.runs_where] on macos, linux and wsl, claude code skips edits to files with names that suggest keys or credentials. on native windows, even those edits can go up with the bundle.[^agents.claude-code.runs_where]"
+    },
+    {
+      "h": "can an agent change files without asking me?",
+      "md": "yes. grok build's desktop agent saves ordinary project edits immediately. changes to configuration files need approval.[^19] in desktop auto-review, commands on your allowlist can run outside the sandbox.[^24]\n\nclaude code starts new interactive terminal sessions in auto mode. a model can approve a command without asking you.[^agents.claude-code.permission_default] by default, that command can change any file you can edit.[^agents.claude-code.sandbox]\n\ncodex recommends read-only access for folders outside version control.[^agents.codex.permission_default] in the desktop app, an ai reviewer handles eligible approval requests by default.[^20]\n\ncommit work you want to keep before handing over the folder. you can recover a deleted file from a commit. claude code's rewind can't restore a file that only a shell command changed.[^21]"
+    },
+    {
+      "h": "does my code stay on my computer?",
+      "md": "no. if your code must stay on your machine, skip all three with their hosted models. even a local session can send code to a provider.[^14][^18]\n\n- grok build processes personal data in the us and elsewhere.[^13] privacy mode keeps code out of training. with privacy mode off, grok build can store code and use it for training.[^14]\n- anthropic stores personal data in the us and other countries.[^15] model training is opt-out on claude pro, max and ultra.[^5] on those plans, anthropic keeps claude code data for 30 days if you opt out, or five years if you allow training.[^18]\n- openai stores personal data in the us and other countries.[^16] codex follows your personal chatgpt training choice. on free, plus and pro you can opt out for new tasks in data controls.[^17]"
+    }
+  ],
+  "method": "we read the makers' plan tables, coding guides and privacy policies on 28 december 2026. we compared personal accounts in the us. the cheapest pair assumes you stay within the included usage and buy no credits. model availability in grok build varies by country.[^23]",
+  "faq": [
+    {
+      "q": "can claude code and codex work on the same project at once?",
+      "a": "yes. if both will edit files, give claude code and codex separate git worktrees. each gets its own copy of the files, so you can compare the changes before combining them.[^agents.claude-code.parallel_work][^agents.codex.parallel_work] if codex is reviewing claude code's edits, open the same folder instead.[^8]"
+    },
+    {
+      "q": "can i use the same project instructions with all three?",
+      "a": "yes. grok build and codex read `AGENTS.md` at the project root.[^agents.cursor.instructions_file][^agents.codex.instructions_file] if claude code finds a project `CLAUDE.md` or `CLAUDE.local.md`, it normally skips `AGENTS.md`. [import the shared rules into claude.md](/guides/claude-md-vs-agents-md) to keep one copy up to date.[^agents.claude-code.instructions_file]"
+    },
+    {
+      "q": "what happens when i run out of tab suggestions in cursor?",
+      "a": "on grok build free, tab stops suggesting code until your allowance resets. grok build's guide gives no fixed count of suggestions.[^29]"
+    },
+    {
+      "q": "can i keep using codex on an intel mac?",
+      "a": "yes. openai plans to leave existing installations working. support for the chatgpt desktop app, codex terminal tool and editor extension on intel macs ends on 15 january 2027.[^30]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build plans, tab access and switching from cursor",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's codex plans, desktop rollout and credits",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's claude code extension for cursor",
+      "url": "https://code.claude.com/docs/en/vs-code",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's codex extension for cursor",
+      "url": "https://learn.chatgpt.com/docs/codex/ide",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans, fable credits and model training",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's list of plans with codex cloud",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how grok build suggests edits with tab",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "reviewing and reverting changes in codex",
+      "url": "https://learn.chatgpt.com/docs/code-review",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code cloud sessions and local uploads",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cursor account eligibility",
+      "url": "https://cursor.com/terms-of-service",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's consumer terms",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's terms for personal accounts",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cursor's privacy policy",
+      "url": "https://cursor.com/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cursor's data use with privacy mode on and off",
+      "url": "https://cursor.com/data-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's privacy policy",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's us privacy policy",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai's training controls for codex tasks",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code data use and retention",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build desktop file permissions",
+      "url": "https://docs.grok.com/build/agents-window/agent/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "who reviews codex desktop requests",
+      "url": "https://learn.chatgpt.com/docs/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what claude code checkpoints can restore",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on sending local changes from the editor to the cloud",
+      "url": "https://learn.chatgpt.com/docs/prompting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build model availability by region",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/regions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how grok build handles shell commands in desktop auto-review",
+      "url": "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build model choices and prepaid credit",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build terminal permissions",
+      "url": "https://docs.grok.com/build/features/permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes and defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "codex workspace boundaries and approvals",
+      "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build tab limits",
+      "url": "https://docs.grok.com/build/agents-window/help/troubleshooting/tab-issues",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on intel mac support for chatgpt and codex",
+      "url": "https://help.openai.com/en/articles/20001756-end-of-intel-mac-support-for-chatgpt-and-codex",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

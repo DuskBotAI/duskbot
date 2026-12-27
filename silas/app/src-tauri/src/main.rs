@@ -23,6 +23,7 @@ mod rooms;
 mod routines;
 mod sandbox;
 mod speech;
+mod share;
 mod telegram;
 mod running;
 mod updates;
@@ -76,6 +77,13 @@ fn main() {
         pages::page_tick,
         pages::page_undo,
         pages::page_delete,
+        share::page_shares,
+        share::page_share,
+        share::page_share_live,
+        share::page_unshare,
+        share::cloudflare_connect,
+        share::cloudflare_address_set,
+        share::cloudflare_disconnect,
         replies::attachment_add,
         replies::attachment_paste,
         replies::attachment_remove,

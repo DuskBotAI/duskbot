@@ -59,6 +59,7 @@ pub struct AppState {
     pub speech: crate::speech::Speech,
     pub check_ins: crate::check_ins::CheckIns,
     pub telegram: crate::telegram::Telegram,
+    pub sharing: crate::share::Sharing,
 }
 
 impl AppState {
@@ -91,6 +92,7 @@ impl AppState {
             apps: crate::apps::Apps::default(),
             check_ins: crate::check_ins::CheckIns::default(),
             telegram: crate::telegram::Telegram::default(),
+            sharing: crate::share::Sharing::default(),
             speech: crate::speech::Speech::new(&data_dir),
             data_dir,
         })

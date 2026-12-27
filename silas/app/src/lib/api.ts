@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ActionOutcome,
+  CloudflareAccount,
+  Sharing,
   TelegramStatus,
   CheckInSettings,
   CheckInsChanged,
@@ -131,6 +133,16 @@ export const api = {
   pageTick: (id: string, tick: { block: number; item: number; text: string; done: boolean }) => invoke<Page>("page_tick", { id, tick }),
   pageUndo: (id: string) => invoke<Page>("page_undo", { id }),
   pageDelete: (id: string) => invoke<boolean>("page_delete", { id }),
+  pageShares: () => invoke<Sharing>("page_shares"),
+  /** `seen` is the `updatedAt` of the version on screen, so nothing newer goes online unseen. */
+  pageShare: (id: string, seen: number) => invoke<Sharing>("page_share", { id, seen }),
+  pageShareLive: (id: string, live: boolean) => invoke<Sharing>("page_share_live", { id, live }),
+  pageUnshare: (id: string) => invoke<Sharing>("page_unshare", { id }),
+  /** Gives the accounts to choose from when the token can use several. */
+  cloudflareConnect: (token: string, account: string | null) => invoke<CloudflareAccount[]>("cloudflare_connect", { token, account }),
+  cloudflareAddressSet: (name: string) => invoke<Sharing>("cloudflare_address_set", { name }),
+  /** Gives the name of what stayed online when Cloudflare no longer accepts the token. */
+  cloudflareDisconnect: () => invoke<string | null>("cloudflare_disconnect"),
 
   memoryList: (botId: string) => invoke<MemoryNote[]>("memory_list", { botId }),
   memorySave: (note: MemoryDraft) => invoke<MemoryNote>("memory_save", { note }),
@@ -306,6 +318,7 @@ export const events = {
     listen<PageChanged>("page:changed", (e) => handler(e.payload)),
   onPageRemoved: (handler: (event: { id: string }) => void): Promise<UnlistenFn> =>
     listen<{ id: string }>("page:removed", (e) => handler(e.payload)),
+  onPageShared: (handler: () => void): Promise<UnlistenFn> => listen("page:shared", () => handler()),
   /** A chat changed from outside this window, such as by a message from Telegram. */
   onChatChanged: (handler: (chat: Chat) => void): Promise<UnlistenFn> => listen<Chat>("chat:changed", (e) => handler(e.payload)),
   onCheckInChanged: (handler: (event: CheckInsChanged) => void): Promise<UnlistenFn> =>

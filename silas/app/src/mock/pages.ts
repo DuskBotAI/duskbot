@@ -1,5 +1,5 @@
 import { emit } from "@tauri-apps/api/event";
-import type { Chat, Message, Page, PageBlock } from "../lib/types";
+import type { Chat, Message, Page, PageBlock, Sharing } from "../lib/types";
 
 const HOUR = 3_600_000;
 const now = Date.now();
@@ -57,7 +57,44 @@ export function newPage(chat: Chat): Message["attachments"] {
   return [attachment(page)];
 }
 
+const sharing: Sharing = { account: null, address: null, problem: null, shares: [] };
+
+function sharingMock(cmd: string, args: Record<string, any>) {
+  const share = sharing.shares.find((s) => s.pageId === args.id);
+  const page = pages.find((p) => p.id === args.id);
+  let answer: unknown;
+  switch (cmd) {
+    case "cloudflare_connect":
+      if (args.token.length < 30) throw "That doesn't look like a Cloudflare token. Copy it again from the page where you made it.";
+      if (!args.account) return [{ id: "one", name: "Avery's account" }, { id: "two", name: "Side project" }];
+      sharing.account = "Avery's account";
+      answer = [];
+      break;
+    case "cloudflare_address_set":
+      if (args.name === "taken") throw "That address is taken. Try another one.";
+      sharing.address = args.name;
+      break;
+    case "cloudflare_disconnect":
+      Object.assign(sharing, { account: null, address: null, shares: [] });
+      answer = null;
+      break;
+    case "page_share":
+      if (share) share.pageUpdatedAt = page!.updatedAt;
+      else sharing.shares.push({ pageId: args.id, link: `https://silas-pages-1f0c2a7b.${sharing.address}.workers.dev/8c1d5e0f3b7a4926a1c4d2e8f6b09753`, pageUpdatedAt: page!.updatedAt, live: false });
+      break;
+    case "page_share_live":
+      share!.live = args.live;
+      if (args.live) share!.pageUpdatedAt = page!.updatedAt;
+      break;
+    case "page_unshare":
+      sharing.shares = sharing.shares.filter((s) => s !== share);
+  }
+  if (cmd !== "page_shares") void emit("page:shared");
+  return answer === undefined ? structuredClone(sharing) : answer;
+}
+
 export function pagesMock(cmd: string, args: Record<string, any>) {
+  if (/^cloudflare_|share/.test(cmd)) return sharingMock(cmd, args);
   if (cmd === "page_list") return pages.map(({ id, botId, title, updatedAt }) => ({ id, botId, title, updatedAt })).sort((a, b) => b.updatedAt - a.updatedAt);
   const page = pages.find((p) => p.id === args.id);
   if (!page) throw "This page was deleted.";

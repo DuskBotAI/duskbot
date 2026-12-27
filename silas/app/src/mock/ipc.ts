@@ -974,6 +974,13 @@ mockIPC(
       case "page_tick":
       case "page_undo":
       case "page_delete":
+      case "page_shares":
+      case "page_share":
+      case "page_share_live":
+      case "page_unshare":
+      case "cloudflare_connect":
+      case "cloudflare_address_set":
+      case "cloudflare_disconnect":
         return pagesMock(cmd, args);
       case "memory_list":
         return memory.filter((m) => m.botId === args.botId);

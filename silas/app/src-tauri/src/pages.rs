@@ -215,6 +215,7 @@ impl PageTools {
             if !changed.contains(&page.id) {
                 changed.push(page.id.clone());
             }
+            self.state.sharing.page_changed();
             let _ = self.app.emit("page:changed", PageEvent { page: &page, chat_id: Some(&self.chat_id), created });
         }
         Ok(answer)
@@ -290,7 +291,8 @@ pub async fn page_get(shared: State<'_, Shared>, id: String) -> Res<Page> {
     shared.get()?.store.page_get(&id).map_err(text)?.ok_or_else(|| "This page was deleted.".into())
 }
 
-fn changed_by_person(app: &AppHandle, page: Page) -> Page {
+fn changed_by_person(app: &AppHandle, state: &AppState, page: Page) -> Page {
+    state.sharing.page_changed();
     let _ = app.emit("page:changed", PageEvent { page: &page, chat_id: None, created: false });
     page
 }
@@ -306,19 +308,23 @@ pub struct Tick {
 
 #[tauri::command]
 pub async fn page_tick(app: AppHandle, shared: State<'_, Shared>, id: String, tick: Tick) -> Res<Page> {
-    let page = shared.get()?.store.page_tick(&id, tick.block, tick.item, &tick.text, tick.done).map_err(text)?;
-    Ok(changed_by_person(&app, page))
+    let state = shared.get()?;
+    let page = state.store.page_tick(&id, tick.block, tick.item, &tick.text, tick.done).map_err(text)?;
+    Ok(changed_by_person(&app, &state, page))
 }
 
 #[tauri::command]
 pub async fn page_undo(app: AppHandle, shared: State<'_, Shared>, id: String) -> Res<Page> {
-    let page = shared.get()?.store.page_undo(&id).map_err(text)?;
-    Ok(changed_by_person(&app, page))
+    let state = shared.get()?;
+    let page = state.store.page_undo(&id).map_err(text)?;
+    Ok(changed_by_person(&app, &state, page))
 }
 
 #[tauri::command]
 pub async fn page_delete(app: AppHandle, shared: State<'_, Shared>, id: String) -> Res<bool> {
-    let existed = shared.get()?.store.page_delete(&id).map_err(text)?;
+    let state = shared.get()?;
+    crate::share::take_down(&state, &id).await.map_err(|error| format!("{error:#}"))?;
+    let existed = state.store.page_delete(&id).map_err(text)?;
     let _ = app.emit("page:removed", json!({ "id": id }));
     Ok(existed)
 }

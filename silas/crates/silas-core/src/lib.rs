@@ -12,6 +12,7 @@ pub mod programs;
 pub mod prompt_import;
 pub mod routines;
 pub mod rules;
+pub mod shares;
 pub mod skills;
 pub mod store;
 pub mod triggers;

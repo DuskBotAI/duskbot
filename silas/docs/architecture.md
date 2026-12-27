@@ -362,6 +362,18 @@ New code goes in new files you own.
 - `PagePane.svelte` shows a page beside the chat and `pages.svelte.ts` keeps it current from `page:changed` and
   `page:removed`. Phones have the same view.
 
+# Page links
+
+- `app/share`: a shared page is one HTML file without scripts on the person's own Cloudflare account. Their token is kept in
+  the keychain. `share::html` draws every block again in Rust; buttons are left out and HTML in a page's text stays text.
+- One Worker of this computer (`silas-pages-<random>`) serves all shared pages as static assets, each at an address that
+  can't be guessed. Every upload replaces the whole set, so uploads take turns (`Sharing::turn`), and the HTML that each link
+  shows is kept in `page_shares` (store v10).
+- Only the person shares; bots have no tool for it. A link shows the version that the person saw until they update it or
+  turn on "Keep the link up to date". Then `share::run` uploads new versions and tries again after a failure.
+- Deleting a shared page takes it offline first and fails if that fails. When the last page goes, the Worker is deleted.
+- Preview addresses are off, because they would keep earlier versions online.
+
 # Always allow, replies and the sidebar
 
 - `silas-core::rules`: one saved rule is a bot, a tool and a scope. `approval::rule_for` decides what a step may offer:

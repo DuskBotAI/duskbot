@@ -10,8 +10,8 @@ import { strayBold } from './seo/quality.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, 'public', 'landing');
 const redirects = JSON.parse(fs.readFileSync(path.join(root, '_redirects.json'), 'utf8'));
-// files that deploy.sh and publish-downloads.sh put on the site, so they are not in the repo
-const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//];
+// files that deploy.sh and publish-downloads.sh put on the site, so they are not in the repo, and what server.js makes itself (status/)
+const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//, /^\/status(\/[a-z-]+)?\.(json|xml|svg)$/];
 // the account app (DUSK_APP_URL, the same default as build-pages.mjs) and its api are served beside the site on the same origin
 const APP_PATH = (process.env.DUSK_APP_URL || '/dashboard').replace(/\/+$/, '');
 const ELSEWHERE = APP_PATH.startsWith('/') ? [APP_PATH, '/v1'] : ['/v1'];
@@ -122,6 +122,10 @@ for (const file of pages.filter((f) => f.endsWith('.html'))) {
     } else if (d['@type'] === 'SoftwareApplication') {
       if (!d.name || !d.offers || d.offers.price === undefined) bad('needs a name and an offer with a price');
       if (d.aggregateRating || d.review) bad('carries ratings or reviews; only real ones may ever go here');
+    } else if (d['@type'] === 'WebPage') {
+      if (!d.name || !abs(d.url) || !isoDay(d.dateModified)) bad('needs a name, an absolute url and a dateModified');
+    } else if (d['@type'] === 'WebApplication') {
+      if (!d.name || !abs(d.url) || d.offers?.price === undefined || !d.applicationCategory) bad('needs a name, a url, a category and an offer with a price');
     } else if (d['@type'] === 'FAQPage') {
       if (!(d.mainEntity || []).length) bad('has no questions');
     } else problems.push(`${at}: structured data of a type this check doesn't know (${d['@type']}); add a rule for it`);

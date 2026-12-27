@@ -26,14 +26,14 @@ export function writeSitemaps({ site, SITE_URL, built, cohorts, today = localDay
   fs.mkdirSync(dir, { recursive: true });
   const groups = new Map();
   for (const p of built.filter((b) => b.index)) { const g = p.group || 'core'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
-  const order = ['core', 'hubs', ...cohorts.map((c) => c.id)];
+  const order = ['core', 'hubs', 'status', ...cohorts.map((c) => c.id)];
   for (const g of groups.keys()) if (!order.includes(g)) throw new Error(`a page is in sitemap group ${g}, which is not a cohort in seo/release.json`);
   const files = [];
   // a sitemap holds at most 50,000 addresses; files are cut at 40,000 to stay well inside that and the 50 mb limit
   const SHARD = 40000;
   for (const g of order.filter((x) => groups.has(x))) for (let i = 0, all = groups.get(g).sort((a, b) => a.address.localeCompare(b.address)); i < all.length; i += SHARD) {
     const list = all.slice(i, i + SHARD);
-    const name = (g === 'core' || g === 'hubs' ? g : `cohort-${g}`) + (i ? `-${i / SHARD + 1}` : '');
+    const name = (g === 'core' || g === 'hubs' || g === 'status' ? g : `cohort-${g}`) + (i ? `-${i / SHARD + 1}` : '');
     fs.writeFileSync(path.join(dir, `${name}.xml`), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.map((p) => `  <url><loc>${SITE_URL}${p.address}</loc><lastmod>${next[p.address].lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`);
     files.push([name, list.reduce((m, p) => (next[p.address].lastmod > m ? next[p.address].lastmod : m), '')]);
   }
@@ -58,6 +58,7 @@ export function llmsTxt(SITE_URL, pages) {
   const sections = [
     ['pages', by((p) => p.group === 'core' && !p.address.startsWith('/docs'))],
     ['docs', by((p) => p.group === 'core' && p.address.startsWith('/docs'))],
+    ['live ai status, checked about once a minute', by((p) => p.group === 'status')],
     ['guides', by((p) => p.group === 'hubs')],
   ].filter(([, l]) => l.length);
   return `# dusk bot\n\n> Your own team of AI bots, in a chat app, on the AI accounts you already have. Free on your computer for personal use, and on dusk cloud they keep working with your laptop off.\n\n${sections.map(([h, l]) => `## ${h}\n\n${l.join('\n')}\n`).join('\n')}`;

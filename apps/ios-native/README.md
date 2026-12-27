@@ -19,6 +19,10 @@ cd apps/ios-native
 xcodegen generate
 ```
 
+The AI logos in `App/Resources/Assets.xcassets/ProviderMarks` are written from the web app's own marks
+(`src/components/ProviderIcons.tsx`). After changing one there, run `node apps/ios-native/scripts/provider-marks.mjs` from
+the repo root.
+
 ## Build
 
 ```sh

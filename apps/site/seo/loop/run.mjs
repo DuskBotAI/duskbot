@@ -18,9 +18,11 @@ import { addDays, daysBetween, loadSettings, NeedsPerson, repoDir, RIVALS, siteD
 import { addLesson, dueLook, judge, lesson, reverts, untouched, windows } from './judge.mjs';
 import { measure, readPages } from './measure.mjs';
 import { nimbleClient } from './nimble.mjs';
-import { buildPlan, gateSnapshot, loopCohortId } from './plan.mjs';
+import { findOpenings } from './openings.mjs';
+import { buildPlan, gateSnapshot, isOurs, loopCohortId } from './plan.mjs';
+import { refreshPrices } from './prices.mjs';
 import { weeklyReport } from './report.mjs';
-import { buildAndCheck, checkRecord, draw, gitIn, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sh, Undo, waitLive } from './ship.mjs';
+import { buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
 import { writerFor } from './writer.mjs';
 import { refreshFacts, writeAndReview } from './write.mjs';
@@ -46,12 +48,18 @@ function context({ settings, today, dry, log }) {
 }
 
 const livePaths = () => [...readBuild().pages.keys()];
-const look = (ctx, extra = {}) => measure({ ...ctx, siteUrl: ctx.settings.siteUrl, paths: livePaths(), ...extra });
-const products = () => Object.values(readJson(path.join(seoDir, 'facts', 'competitors.json')).products).map((p) => p.name);
-function choose(ctx, snapshot, ledger) {
-  const { records, release: cohorts } = pagePlan({ preview: false });
-  return buildPlan({ snapshot, records, release: cohorts, ledger, tries: ctx.state.read('tries.json', []), growth: readJson(path.join(seoDir, 'growth.json')), today: ctx.today, siteUrl: ctx.settings.siteUrl, products: products(), planned: readJson(plannedFile).paths });
+const look = (ctx, extra = {}) => measure({ ...ctx, siteUrl: ctx.settings.siteUrl, paths: livePaths(), openings: (tracked) => findOpenings({ ...ctx, tracked, ours: isOurs }), ...extra });
+// pages of ours that are not seo records (docs, pricing, pages other tools make), so nothing is written twice
+function otherPages(records) {
+  const known = new Set(records.map((r) => r.path)), read = (html, re) => (re.exec(html)?.[1] || '').replace(/<[^>]+>/g, ' ');
+  return livePaths().filter((p) => !known.has(p)).map((p) => { const html = fs.readFileSync(fileOf(p), 'utf8'); return { path: p, type: 'page', title: read(html, /<title>([^<]*)/), h1: read(html, /<h1[^>]*>([\s\S]*?)<\/h1>/) }; });
 }
+const products = () => Object.values(readJson(path.join(seoDir, 'facts', 'competitors.json')).products).map((p) => p.name);
+function choose(ctx, snapshot, ledger, repriced = []) {
+  const { records, release: cohorts } = pagePlan({ preview: false });
+  return buildPlan({ snapshot, records, release: cohorts, ledger, tries: ctx.state.read('tries.json', []), growth: readJson(path.join(seoDir, 'growth.json')), today: ctx.today, siteUrl: ctx.settings.siteUrl, products: products(), planned: readJson(plannedFile).paths, others: otherPages(records), repriced });
+}
+const showFamilies = (families) => Object.entries(families).filter(([, f]) => f.pages).sort((a, b) => b[1].weight - a[1].weight).map(([n, f]) => `${n} ${f.weight} (${f.clicks} clicks, ${f.pages} pages${f.stopped ? ', no new ones' : ''})`).join('; ');
 const show = (a) => `  ${String(a.score).padStart(6)}  ${a.kind.padEnd(8)} ${a.path}${a.to ? ` into ${a.to}` : ''}  (${a.why})`;
 
 // puts a candidate record in the tree just long enough to hold it to the site's checks. a new page also needs its
@@ -145,8 +153,23 @@ async function day(ctx) {
     if (fresh) { fs.writeFileSync(facts, fresh.text); await buildAndCheck(); await commit(`seo loop: facts from the release notes up to ${fresh.version}`); state.write('notes.json', [...notes, ...fresh.outdated.map((l) => ({ at: today, text: `a release may have made this fact out of date: ${l}` }))].slice(-40)); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`facts: ${err.message}`); if (err instanceof ClaudeDown) { ctx.claudeDown = true; ctx.person.push(`claude is not available: ${err.message}`); } }
 
-  // 5. today's changes, one commit each
-  const plan = choose(ctx, snapshot, ledger), shipped = [];
+  // 5. what the ai plans cost today, when the plan tracker is there
+  let repriced = [], repricedPages = [];
+  try {
+    const named = await refreshPrices();
+    if (named) {
+      const files = (await git('status', '--porcelain', '--', 'apps/site')).split('\n').filter(Boolean);
+      if (files.length) { await draw({ python: settings.python }); await buildAndCheck(); await commit(`seo loop: ai plan prices, ${today}`); }
+      const built = new Set(livePaths()); repricedPages = named.filter((p) => built.has(p));
+      // a written page whose record the tracker did not change itself still says the old price
+      repriced = loadRecords().filter((r) => named.includes(r.path) && !files.some((f) => f.endsWith(r.file))).map((r) => r.path);
+      log(`plan prices: ${named.length ? `changed on ${named.join(', ')}` : 'nothing changed'}`);
+    }
+  } catch (err) { await clean(); log(`plan prices: ${err.message}`); state.write('notes.json', [...state.read('notes.json', []), { at: today, text: `the plan tracker failed: ${err.message.slice(0, 200)}` }].slice(-40)); }
+
+  // 6. today's changes, one commit each
+  const plan = choose(ctx, snapshot, ledger, repriced), shipped = [];
+  log(`page kinds: ${showFamilies(plan.families)}`);
   log(`today's plan (new pages: ${plan.room.why}):\n${plan.actions.map(show).join('\n') || '  nothing worth changing'}`);
   for (const action of ctx.claudeDown ? plan.actions.filter((a) => ['link', 'merge'].includes(a.kind)) : plan.actions) {
     const why = state.stopped(); if (why) throw new Stopped(why);
@@ -173,6 +196,7 @@ async function day(ctx) {
         }
       }
       await draw({ python: settings.python }); await buildAndCheck();
+      if (repriced.includes(action.path)) for (const e of ledger) if (e.path === action.path && !e.verdict) e.verdict = 'replaced';
       ledger = [...ledger, entry]; saveLedger(ledger);
       await commit(`seo loop: ${action.kind} ${action.path}`);
       shipped.push(entry); log(`  committed: ${entry.note}`);
@@ -185,16 +209,19 @@ async function day(ctx) {
       giveUp(action, [err.message]);
     }
   }
+  // the loop owns the seo files and nothing else, whatever went wrong above
+  const strays = (await git('diff', '--name-only', ref, 'HEAD')).split('\n').filter((f) => f && !/^apps\/site\/(?:seo|public\/landing|art-src\/og6)\//.test(f));
+  if (strays.length) throw new NeedsPerson(`the loop's branch changes files that are not its own: ${strays.slice(0, 5).join(', ')}`);
   await push();
   await pullRequest(ctx, ledger, git);
 
-  // 6. out, looked at, and back again if it is wrong
-  if (settings.deploy && (shipped.length || missing.length || ledger.some((e) => e.reverted_at === today))) {
+  // 7. out, looked at, and back again if it is wrong
+  if (settings.deploy && (shipped.length || missing.length || repricedPages.length || ledger.some((e) => e.reverted_at === today))) {
     const why = state.stopped(); if (why) throw new Stopped(why);
     let live = null, older = [];
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
-    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf), others = [...live.pages.keys()].sort().filter((_, i, all) => i % Math.ceil(all.length / 8) === 0).map((p) => ({ path: p }));
+    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.map((p) => ({ path: p }))), others = [...live.pages.keys()].sort().filter((_, i, all) => i % Math.ceil(all.length / 8) === 0).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
@@ -239,7 +266,7 @@ function report(ctx, { snapshot, plan, ledger, results }) {
 async function dryRun(ctx) {
   const { settings, today, log } = ctx, snapshot = await look(ctx);
   const ledger = fs.existsSync(ledgerFile) ? readJson(ledgerFile) : [], plan = choose(ctx, snapshot, ledger);
-  log(`\nplan for ${today}\nnew pages: ${plan.room.room ? `up to ${plan.room.room} today` : 'none today'} (${plan.room.why}${plan.room.numbers ? `, ${JSON.stringify(plan.room.numbers)}` : ''})\n${plan.actions.map(show).join('\n') || '  nothing worth changing'}\n\nnext in line\n${plan.found.filter((a) => !plan.actions.includes(a)).slice(0, 14).map(show).join('\n')}`);
+  log(`\nplan for ${today}\nnew pages: ${plan.room.room ? `up to ${plan.room.room} today` : 'none today'} (${plan.room.why}${plan.room.numbers ? `, ${JSON.stringify(plan.room.numbers)}` : ''})\n${plan.actions.map(show).join('\n') || '  nothing worth changing'}\n\npage kinds: ${showFamilies(plan.families)}\n\nnext in line\n${plan.found.filter((a) => !plan.actions.includes(a)).slice(0, 14).map(show).join('\n')}`);
   for (const e of ledger) if (dueLook(e, today)) log(`would judge ${e.kind} ${e.path} at day ${dueLook(e, today)}`);
   const older = olderThanLive(readBuild(), await readLive(settings.liveUrl));
   log(`\nmay this copy replace the live site? ${older.length ? `no: ${older.join('; ')}` : 'yes, it has everything that is live'}`);

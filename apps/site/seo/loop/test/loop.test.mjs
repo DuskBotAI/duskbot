@@ -11,7 +11,10 @@ import { fromCrumbs, names, nimbleClient } from '../nimble.mjs';
 import { claudeArgs, cleanEnv } from '../claude.mjs';
 import { addDays, NeedsPerson } from '../config.mjs';
 import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand } from '../measure.mjs';
-import { answers, buildPlan, demandOf, loopCohortId, newPageRoom, trackRecord } from '../plan.mjs';
+import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, loopCohortId, newPageRoom, trackRecord } from '../plan.mjs';
+import { weigh } from '../families.mjs';
+import { findOpenings } from '../openings.mjs';
+import { pagesIn, readOutput, refreshPrices } from '../prices.mjs';
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
@@ -182,6 +185,37 @@ test('new pages wait for the release gate, and for the loop\'s ten a week', () =
   assert.equal(room(recs(10, older, '2027-02-02'), [first, { id: older, released: '2027-02-02' }], false), 0);
   assert.equal(room(recs(9, monday, '2027-02-08'), [first, { id: monday, released: '2027-02-08' }]), 1);
   assert.equal(room(recs(10, monday, '2027-02-08'), [first, { id: monday, released: '2027-02-08' }]), 0);
+});
+test('price, versus, best and alternatives searches only fit a page about just that', () => {
+  const recs = [page('/guides/chatgpt-and-claude', { title: 'Use Claude and ChatGPT together' }), page('/vs/claude-vs-grok', { type: 'comparison', title: 'Claude vs Grok' }), page('/guides/claude-pricing', { title: 'Claude pricing' })];
+  assert.equal(bestFit('claude vs chatgpt', recs).fit, 0); assert.equal(bestFit('grok vs claude', recs).record.path, '/vs/claude-vs-grok'); assert.equal(bestFit('claude cost', recs).record.path, '/guides/claude-pricing');
+  assert.equal(slugOf('claude alternatives', 'alternative'), 'claude'); assert.equal(slugOf('best ai assistant', 'guide'), 'best-ai-assistant'); assert.equal(slugOf('claude code vs codex', 'comparison'), 'claude-code-vs-codex');
+  assert.equal(clusters(['claude code vs codex', 'claude code vs cursor', 'claude pricing', 'claude pro price'].map((q) => ({ q, weight: 1 }))).length, 3);
+});
+test('page kinds that earn get more, kinds that earn nothing after 28 days stop getting new pages', () => {
+  const make = (type, n, live_at = '2026-11-12') => Array.from({ length: n }, (_, i) => page(`/${type}/${i}`, { type, state: { status: 'live', cohort: '01', live_at } })), records = [...make('comparison', 6), ...make('glossary', 6), ...make('action', 6, '2027-01-20')];
+  const w = weigh({ records, today, pages: Object.fromEntries(make('comparison', 6).map((r) => [r.path, seenAt(100, 10, 5)])) });
+  assert.ok(w.versus.weight > 1.3); assert.ok(w.glossary.weight < 0.7); assert.ok(w.glossary.stopped); assert.ok(!w.versus.stopped); assert.equal(w.action.pages, 0, 'too young to count'); assert.equal(w.integration.weight, 0.3);
+  const keywords = [{ q: 'a vs b ai', volume: 5000, kd: 0, page: '/vs/new' }], pages = Object.fromEntries(make('glossary', 6).map((r) => [r.path, seenAt(100, 10, 3)]));
+  assert.equal(buildPlan(base({ records, snapshot: { pages, tracked: { keywords } } })).found.filter((a) => a.kind === 'new').length, 0);
+});
+test('a price that changed today puts its page first, rested or not', () => {
+  const p = buildPlan(base({ repriced: ['/guides/a'], ledger: [{ id: '1', path: '/guides/a', kind: 'improve', at: '2027-01-30', live_at: '2027-01-30' }] }));
+  assert.deepEqual(kinds(p), ['improve /guides/a']); assert.match(p.actions[0].why, /price/);
+  assert.deepEqual(pagesIn({ changed: [{ plan: 'x', pages: ['/guides/a', 'https://evil.example'] }], path: '/b', note: '/c' }), ['/guides/a', '/b']); assert.deepEqual(readOutput('log line\n{"ok":true}'), { ok: true });
+});
+test('without the plan tracker the day goes on; with it, its answer is read', async () => {
+  assert.equal(await refreshPrices({ file: '/nope/refresh.mjs' }), null);
+  assert.deepEqual(await refreshPrices({ file: new URL(import.meta.url).pathname, run: async () => '{"pages":["/a","/a"]}' }), ['/a']);
+});
+test('openings come from rivals once a week, with a key and without one', async () => {
+  const tracked = { keywords: [{ q: 'claude pricing' }], questions: [] }, xml = (urls) => ({ ok: true, text: async () => urls.map((u) => `<url><loc>${u}</loc></url>`).join('') });
+  const site = (u) => new URL(u).hostname, free = new State(temp(), { today });
+  const out = await findOpenings({ state: free, anyapi: null, tracked, today, log: quiet, ours: isOurs, fetchImpl: async (u) => xml([`https://${site(u)}/blog/claude-code-vs-codex-2026`, `https://${site(u)}/integrations/slack`, 'https://elsewhere.example/best-ai-agents', ...(site(u) === 'lindy.ai' ? ['https://lindy.ai/blog/best-ai-agent-for-cats'] : [])]) });
+  assert.deepEqual(out.keywords.map((k) => k.q), ['claude pricing', 'claude code vs codex']);
+  assert.equal(await findOpenings({ state: free, anyapi: null, tracked, today: '2027-02-03', log: quiet, ours: isOurs, fetchImpl: async () => { throw new Error('asked again'); } }), tracked);
+  const anyapi = { rankedKeywords: async () => [{ q: 'chatgpt pricing', volume: 9000, kd: 20 }, { q: 'lindy pricing', volume: 9000, kd: 1 }, { q: 'grok pricing', volume: 9000, kd: 70 }, { q: 'cake pricing', volume: 9000, kd: 1 }], topPages: async () => [{ url: 'https://lindy.ai/blog/claude-pricing', visits: 40 }] };
+  assert.deepEqual((await findOpenings({ state: new State(temp(), { today }), anyapi, tracked, today, log: quiet, ours: isOurs })).keywords.map((k) => k.q), ['claude pricing', 'chatgpt pricing']);
 });
 test('what won before counts for more', () => {
   const l = (v, n) => Array.from({ length: n }, () => ({ kind: 'improve', verdict: v }));

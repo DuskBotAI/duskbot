@@ -3,6 +3,7 @@
 import { evaluateGate, frozen, lastInLane } from '../jobs/release.mjs';
 import { decide } from '../jobs/prune-report.mjs';
 import { addDays, daysBetween, PACE } from './config.mjs';
+import { familyOf, familyOfPage, isMoneyFamily, weigh } from './families.mjs';
 import { isAssistant } from './measure.mjs';
 
 // the share of people who click, by place on google's first page; beyond it almost nobody does
@@ -12,19 +13,23 @@ export const ctrAt = (position) => (!position ? 0 : position <= 10 ? CTR[Math.ma
 const reachable = (position) => (position <= 10 ? Math.max(2, position / 2) : position <= 20 ? 7 : 10);
 
 const STOP = new Set('a an and are as at be best but by can could do does for from get give good have how i if in into is it its me my of on one or our should so some than that the their them then there these they this to up use uses using want was we what when where which who why will with without work works would you your vs versus free app apps tool tools'.split(' '));
-const stem = (w) => (w.length > 4 && w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+const SAME = { pricing: 'price', priced: 'price', cost: 'price', subscription: 'price', competitor: 'alternative' };
+const stem = (word) => { const w = singular(word); return SAME[w] || w; };
+const singular = (w) => (w.length > 4 && w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
 export const tokens = (text) => [...new Set((String(text).toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w)).map(stem))];
 const share = (need, have) => (need.length ? need.filter((t) => have.has(t)).length / need.length : 0);
 
 // what the site is about. a search with none of these words is not ours to answer
-const TOPIC = new Set(tokens('ai agent bot assistant claude chatgpt gpt gemini grok openclaw codex manus lindy poke zapier n8n automation automate routine gmail slack notion github inbox cowork hermes composio mcp llm coworker employee'));
+const TOPIC = new Set(tokens('ai agent bot assistant claude chatgpt gpt gemini grok openclaw codex manus lindy poke zapier n8n automation automate routine gmail slack notion github inbox cowork hermes composio mcp llm coworker employee cursor copilot perplexity opencode kimi antigravity devin supergrok muse genspark openrouter'));
+export const isOurs = (q) => tokens(q).some((t) => TOPIC.has(t));
 
 const wordCache = new WeakMap();
 const pageWords = (r) => { if (!wordCache.has(r)) wordCache.set(r, new Set(tokens([r.keyword, ...(r.keywords || []), r.title, r.h1, r.nav, ...(r.faq || []).map((f) => f.q)].join(' ')))); return wordCache.get(r); };
 export function bestFit(q, records) {
-  const need = tokens(q);
+  const need = tokens(q), family = familyOf(q), strict = isMoneyFamily(family);
   let best = { fit: 0, record: null };
-  for (const r of records) { const fit = share(need, pageWords(r)); if (fit > best.fit) best = { fit, record: r }; }
+  // a price, versus, best or alternatives search is only met by a page about just that, with every name in its headline
+  for (const r of records) { const fit = !strict ? share(need, pageWords(r)) : familyOfPage(r) === family && share(need, new Set(tokens(`${r.title} ${r.h1} ${r.keyword || ''} ${r.path}`))) === 1 ? 1 : 0; if (fit > best.fit) best = { fit, record: r }; }
   return best;
 }
 const allWords = (r) => new Set(tokens([...pageWords(r), r.answer, JSON.stringify(r.sections || [])].join(' ')));
@@ -47,9 +52,14 @@ const oncePerMeaning = (keywords) => { const by = new Map(); for (const k of key
 
 const TYPE_HOME = { guide: '/guides', alternative: '/alternatives', comparison: '/vs', glossary: '/glossary' };
 const typeOf = (path) => Object.keys(TYPE_HOME).find((t) => path.startsWith(`${TYPE_HOME[t]}/`)) || null;
-const slugOf = (q) => (q.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w) || /^(?:vs|for|from|with|without)$/.test(w)).slice(0, 6).join('-').replace(/(?:-(?:for|from|with|without|vs))+$/, '');
-export function pageKind(q, products) {
-  const known = products.some((p) => tokens(p).every((t) => tokens(q).includes(t)));
+const SMALL = /^(?:an?|the|is|are|am|do|does|how|what|which|where|why|when|to|of|my|me|i|it|if|by|there|that|we|you|your|should|can|could|would|will|be)$/;
+export function slugOf(q, type) {
+  const words = (q.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !SMALL.test(w) && !(type === 'alternative' && /^(?:alternatives?|best|free)$/.test(w)));
+  return words.slice(0, 7).join('-').replace(/(?:-(?:for|from|with|without|vs|in|on|and|or))+$/, '');
+}
+// what a rival is and does has to be known, or many people have to ask, before a page about it is worth trying
+export function pageKind(q, products, volume = 0) {
+  const known = volume >= 100 || products.some((p) => tokens(p).every((t) => tokens(q).includes(t)));
   if (/\balternatives?\b/i.test(q)) return known ? 'alternative' : null;
   if (/\b(?:vs|versus)\b/i.test(q)) return known ? 'comparison' : null;
   if (/^what (?:is|are) (?:an? )?\w+(?: \w+){0,2}\??$/i.test(q)) return 'glossary';
@@ -61,8 +71,9 @@ export function clusters(rows) {
   const out = [];
   for (const row of [...rows].sort((a, b) => b.weight - a.weight || a.q.localeCompare(b.q))) {
     const words = new Set(tokens(row.q));
-    const home = out.find((c) => { const both = [...words].filter((w) => c.words.has(w)).length; return both / (words.size + c.words.size - both) >= 0.5; });
-    if (home) { home.rows.push(row); home.weight += row.weight; } else out.push({ head: row.q, words, rows: [row], weight: row.weight });
+    const family = familyOf(row.q), alike = family === 'versus' ? 0.99 : 0.5;
+    const home = out.find((c) => { if (c.family !== family) return false; const both = [...words].filter((w) => c.words.has(w)).length; return both / (words.size + c.words.size - both) >= alike; });
+    if (home) { home.rows.push(row); home.weight += row.weight; } else out.push({ head: row.q, family, words, rows: [row], weight: row.weight });
   }
   return out;
 }
@@ -108,20 +119,26 @@ export function newPageRoom({ release, records, snapshot, growth, today, siteUrl
   return { room: gate.state === 'green' ? left : 0, why: `cohort ${last.id} is ${gate.state}: ${gate.why}`, numbers: gate.numbers };
 }
 
-export function buildPlan({ snapshot, records, release, ledger, tries = [], growth, today, siteUrl, products = [], planned = [] }) {
+export function buildPlan({ snapshot, records, release, ledger, tries = [], growth, today, siteUrl, products = [], planned = [], others = [], repriced = [] }) {
   const live = records.filter((r) => r.indexable), byPath = new Map(live.map((r) => [r.path, r])), known = new Set(records.map((r) => r.path));
   const rested = (r) => !resting(r.path, { ledger, tries, today });
   const old = (r, days) => r.state.live_at && daysBetween(r.state.live_at, today) >= days;
   const at = (p) => snapshot.pages[p] || { impressions: 0, clicks: 0, position: 0, queries: [] };
   const missed = [...new Set((snapshot.answers?.rows || []).filter((a) => !a.named && !a.cited).map((a) => a.q))];
   const found = [], homed = new Set();
-  const add = (a) => { const score = +(a.score * trackRecord(ledger, a.kind)).toFixed(2); if (score > 0) found.push({ ...a, score }); };
+  const families = weigh({ records, pages: snapshot.pages, today });
+  // a page's kind decides how much a change to it is worth, and whether more of them are written at all
+  const add = (a) => {
+    const family = a.family || (byPath.has(a.path) ? familyOfPage(byPath.get(a.path)) : 'guide'), f = families[family];
+    if (a.kind === 'new' && f.stopped) return;
+    const score = +(a.score * trackRecord(ledger, a.kind) * (a.kind === 'link' || a.kind === 'merge' ? 1 : f.weight)).toFixed(2); if (score > 0) found.push({ ...a, family, score });
+  };
   const list = (rows) => rows.slice(0, 15).map(({ q, impressions, clicks, position, volume, kd }) => ({ q, impressions, clicks, position, volume, kd }));
 
   // each tracked search belongs to the page named for it, else to the page that fits it best
-  const wanted = new Map(), homeless = [];
-  for (const k of oncePerMeaning((snapshot.tracked?.keywords || []).filter((o) => o.volume))) {
-    const fit = k.page ? null : bestFit(k.q, records), home = k.page || (fits(k.q, fit.fit) ? fit.record.path : null);
+  const all = [...records, ...others], wanted = new Map(), homeless = [];
+  for (const k of oncePerMeaning((snapshot.tracked?.keywords || []).filter((o) => o.volume || o.rivals))) {
+    const fit = k.page ? null : bestFit(k.q, all), home = k.page || (fits(k.q, fit.fit) ? fit.record.path : null);
     if (!home) { homeless.push(k); continue; }
     const seen = at(home).queries.find((q) => q.q === k.q), place = snapshot.ranks?.[k.q]?.rank || (seen && Math.max(seen.position, 11)) || 0;
     if (!wanted.has(home)) wanted.set(home, { score: 0, queries: [] });
@@ -129,8 +146,10 @@ export function buildPlan({ snapshot, records, release, ledger, tries = [], grow
     w.score += demandOf(k, place); w.queries.push({ q: k.q, volume: k.volume, kd: k.kd, position: place || undefined });
   }
 
+  // a price moved today: its pages are put right today, whatever else waits
+  for (const p of repriced) if (byPath.has(p)) found.push({ kind: 'improve', path: p, family: familyOfPage(byPath.get(p)), score: 10_000, queries: list(at(p).queries), why: 'a price or limit it names has changed; put the facts right everywhere on the page' });
   for (const r of live) {
-    if (!rested(r) || !old(r, 14)) continue;
+    if (repriced.includes(r.path) || !rested(r) || !old(r, 14)) continue;
     const p = at(r.path), w = wanted.get(r.path);
     const climbing = p.impressions >= 30 && p.position >= 4 && p.position <= 30 ? p.impressions * (ctrAt(reachable(p.position)) - ctrAt(p.position)) : 0;
     if (climbing > 0 || w?.score > 1) {
@@ -171,20 +190,20 @@ export function buildPlan({ snapshot, records, release, ledger, tries = [], grow
   // new pages: the ones named for tracked searches first, then groups of searches nothing of ours fits
   const room = newPageRoom({ release, records, snapshot, growth, today, siteUrl });
   const free = (path) => !known.has(path) && !resting(path, { ledger, tries, today });
-  for (const [path, w] of wanted) if (free(path) && typeOf(path) && w.score > 1) add({ kind: 'new', type: typeOf(path), path, score: w.score, queries: list(w.queries), questions: w.queries.map((q) => q.q).filter(isQuestion), why: `${w.queries.reduce((n, q) => n + q.volume, 0)} searches a month and no page for them` });
-  const loose = new Map(), ours = (q) => tokens(q).some((t) => TOPIC.has(t));
+  for (const [path, w] of wanted) if (free(path) && typeOf(path) && w.score > 1) add({ kind: 'new', family: familyOf(w.queries[0].q), type: typeOf(path), path, score: w.score, queries: list(w.queries), questions: w.queries.map((q) => q.q).filter(isQuestion), why: `${w.queries.reduce((n, q) => n + q.volume, 0)} searches a month and no page for them` });
+  const loose = new Map(), ours = isOurs;
   const note = (q, weight, extra = {}) => loose.set(q, { q, ...loose.get(q), ...extra, weight: (loose.get(q)?.weight || 0) + weight });
-  for (const p of Object.values(snapshot.pages)) for (const q of p.queries) if (!homed.has(q.q) && ours(q.q) && tokens(q.q).length >= 2 && !fits(q.q, bestFit(q.q, records).fit)) note(q.q, q.impressions * ctrAt(5) + (isAssistant(q.q) ? 2 : 0), { impressions: q.impressions, position: q.position });
-  for (const k of homeless) if (ours(k.q)) note(k.q, demandOf(k, 0), { volume: k.volume, kd: k.kd });
-  for (const q of missed) if (!fits(q, bestFit(q, records).fit)) note(q, 1);
+  for (const p of Object.values(snapshot.pages)) for (const q of p.queries) if (!homed.has(q.q) && ours(q.q) && tokens(q.q).length >= 2 && !fits(q.q, bestFit(q.q, all).fit)) note(q.q, q.impressions * ctrAt(5) + (isAssistant(q.q) ? 2 : 0), { impressions: q.impressions, position: q.position });
+  for (const k of homeless) if (ours(k.q)) note(k.q, demandOf(k, 0) + (k.rivals || 0) * 1.5, { volume: k.volume, kd: k.kd });
+  for (const q of missed) if (!fits(q, bestFit(q, all).fit)) note(q, 1);
   for (const c of clusters([...loose.values()])) {
-    const type = pageKind(c.head, products), slug = slugOf(c.head), path = `${TYPE_HOME[type]}/${slug}`;
+    const type = pageKind(c.head, products, c.rows[0].volume), slug = slugOf(c.head, type), path = `${TYPE_HOME[type]}/${slug}`;
     if (!type || !slug || !free(path) || planned.includes(path) || c.weight < (c.rows.length > 1 ? 1.5 : 3) || wanted.has(path)) continue;
-    add({ kind: 'new', type, path, score: c.weight, queries: list(c.rows), questions: c.rows.map((x) => x.q).filter(isQuestion).slice(0, 8), why: `${c.rows.length} searches no page of ours fits` });
+    add({ kind: 'new', family: c.family, type, path, score: c.weight, queries: list(c.rows), questions: c.rows.map((x) => x.q).filter(isQuestion).slice(0, 8), why: [`${c.rows.length} searches no page of ours fits`, ...(c.rows.some((r) => r.volume) ? [`${c.rows.reduce((n, r) => n + (r.volume || 0), 0)} searches a month`] : [])].join(', ') });
   }
 
   found.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path) || a.kind.localeCompare(b.kind));
-  return { actions: choose(found, room.room, ledger, today), found, room };
+  return { actions: choose(found, room.room, ledger, today), found, room, families };
 }
 
 // what a page folds into: its app's page, else the closest page of its kind that google has

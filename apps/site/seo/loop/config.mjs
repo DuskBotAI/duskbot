@@ -28,7 +28,7 @@ export function loadSettings(env = process.env) {
     claude: env.DUSK_SEO_CLAUDE || 'claude',
     model: env.DUSK_SEO_MODEL || 'opus',
     python: env.DUSK_SEO_PYTHON || 'python3',
-    caps: { claude: number(env.DUSK_SEO_CLAUDE_CAP, 24), codex: number(env.DUSK_SEO_CODEX_CAP, 24), nimble: number(env.DUSK_SEO_NIMBLE_CAP, 150), inspect: number(env.DUSK_SEO_INSPECT_CAP, 400) },
+    caps: { claude: number(env.DUSK_SEO_CLAUDE_CAP, 24), codex: number(env.DUSK_SEO_CODEX_CAP, 24), nimble: number(env.DUSK_SEO_NIMBLE_CAP, 300), inspect: number(env.DUSK_SEO_INSPECT_CAP, 400) },
   };
 }
 
@@ -37,9 +37,12 @@ export const PACE = { newPerDay: 2, newPerWeek: 10, improvePerDay: 4, pageRestDa
 // search console settles about three days late
 export const LAG_DAYS = 3;
 export const JUDGE_DAYS = [14, 28];
-export const TRACKED_MAX = { keywords: 100, questions: 24 };
-export const RANKS_PER_DAY = 40;
+export const TRACKED_MAX = { keywords: 200, questions: 24 };
+export const RANKS_PER_DAY = 120;
 export const RIVALS = ['OpenClaw', 'Rakazo', 'OpenBot', 'Turnstone', 'OpenMausBot', 'Hermes Agent', 'Claude Cowork', 'Manus', 'Lindy', 'Poke', 'Spiritt', 'Zapier', 'n8n', 'Gumloop', 'Relevance AI'];
+
+// whose searches and pages the weekly look for openings reads, three at a time
+export const RIVAL_SITES = ['lindy.ai', 'vellum.ai', 'spiritt.ai', 'rakazo.com', 'open.bot', 'simular.ai', 'composio.dev', 'turnstone.bot', 'mausbot.com'];
 
 export const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);

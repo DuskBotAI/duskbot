@@ -3,12 +3,11 @@
 // from the record's art.bubble, so the text stays with the page. a page not listed here gets scene.mjs's arrangement.
 // rivals are only ever a name on a plain tile, and no price is drawn, since a picture outlives a price.
 import { stage, C } from './stage.mjs';
+import { house, pane, jar } from './pieces.mjs';
+import { PLANS } from './own-plans.mjs';
 
 const hill = (c, half, rise) => [c, half, rise];
 const row = (s, list, foot) => list.forEach(([shape, colour, pose, size, x, o = {}]) => s.bot(shape, colour, pose, size, x, { ...(foot ? { foot } : {}), ...o }));
-const house = (s, x, w, h, c, roof, foot) => { const f = foot ?? s.at(x) + 6; s.box(x, w, h, c, { foot: f }); for (let i = 0; i < 4; i++) s.r(x - w / 2 - 18 + i * 24, f - h - i * 18 - 12, w + 36 - i * 48, 18, roof); return f - h; };
-const pane = (s, x, y, lit = true, k = 42) => { s.r(x - k / 2, y, k, k, lit ? C.lemon : '#3f5088'); s.r(x - 3, y, 6, k, C.purple); s.r(x - k / 2, y + k / 2 - 3, k, 6, C.purple); };
-const jar = (s, x, w, h, fill, c) => { const f = s.at(x) + 6; s.box(x, w, h, '#e8f8ff', { foot: f }); s.r(x - w / 2 + 12, f - 12 - (h - 36) * fill, w - 24, (h - 36) * fill, c); s.r(x - w / 2 - 6, f - h - 6, w + 12, 18, C.purple); return f; };
 
 export const OWN = {
   // ---- pillars ----
@@ -308,6 +307,10 @@ export const OWN = {
   },
 };
 
+Object.assign(OWN, PLANS);
+
+// a price or a limit changes sooner than a picture is redrawn, so a bubble that carries one gives way to the scene's own words
+const words = (path, bubble) => (/[\d$€£¥%]/.test(bubble || '') ? OWN[path].say || '' : bubble || OWN[path].say || '');
 export function ownScene(path) { return OWN[path] || null; }
-export function ownHtml(path, bubble, art) { const o = OWN[path], s = stage({ seed: path, ...o.set }); o.draw(s, bubble); return s.html(art); }
-export const ownAlt = (path, bubble) => OWN[path].alt + (bubble && !OWN[path].alt.includes(`"${bubble}"`) ? `. a bubble says "${bubble}"` : '');
+export function ownHtml(path, bubble, art) { const o = OWN[path], s = stage({ seed: path, ...o.set }); o.draw(s, words(path, bubble)); return s.html(art); }
+export const ownAlt = (path, bubble) => { const b = words(path, bubble), { alt } = OWN[path]; return alt + (b && !alt.includes(`"${b}"`) ? `. a bubble says "${b}"` : ''); };

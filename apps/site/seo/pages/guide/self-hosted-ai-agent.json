@@ -225,5 +225,9 @@
       "checked": "2026-12-28"
     }
   ],
-  "updated": "2026-12-28"
+  "updated": "2026-12-28",
+  "figures": [
+    {"kind":"route","at":"self-hosted doesn't mean private by itself","h":"what leaves the machine","items":[{"pic":"file","name":"your files","text":"stay where they are."},{"pic":"server","name":"the agent","text":"reads what the job needs."},{"pic":"cloud","name":"a rented ai model","text":"gets whatever the agent read."}],"note":"run the model on your own machine too, and nothing goes out for the thinking."},
+    {"kind":"pays","at":"what it costs","h":"what self-hosting costs, once the software is $0","items":[{"pic":"server","name":"a server","text":"your host's price, or a machine you own."},{"pic":"plan","name":"the ai","text":"by use, or a plan you have."},{"pic":"clock","name":"your evenings","text":"updates, backups and repairs."}]}
+  ]
 }

@@ -152,5 +152,8 @@
   "tip": {
     "text": "if you can't say what a reviewer adds in a sentence, improve the first job before adding a role."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"put a person at both ends","h":"a handoff with a person at both ends","items":[{"pic":"work","name":"you give the brief","text":"with the current notes attached."},{"pic":"file","name":"the bot prepares","text":"and a reviewer can compare it with the source."},{"pic":"looking","name":"a person accepts it","text":"or says what to fix."}]}
+  ]
 }

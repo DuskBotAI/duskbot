@@ -226,5 +226,8 @@
       "url": "https://docs.x.ai/x-subscription/usage-limits.md",
       "checked": "2026-11-20"
     }
+  ],
+  "figures": [
+    {"kind":"places","at":"a heavy month with the laptop shut","h":"where the bots and their files live","items":[{"pic":"computer","name":"dusk bot, your computer","text":"on your own disk. off when it sleeps."},{"pic":"cloud","name":"dusk bot, dusk cloud","text":"on a computer we host. your laptop can be shut."},{"pic":"cloud","name":"grok bot","text":"on one cloud computer all your bots share."}]}
   ]
 }

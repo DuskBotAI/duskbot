@@ -391,5 +391,8 @@
       "url": "https://rakazo.com/docs/import-an-agent",
       "checked": "2026-12-28"
     }
+  ],
+  "figures": [
+    {"kind":"pays","at":"you already pay for chatgpt or claude","h":"what you pay with a plan you already have","items":[{"pic":"plan","name":"your chatgpt or claude plan","text":"does the thinking."},{"pic":"computer","name":"your own computer","text":"runs the bots. $0 for personal use."}],"note":"grok bot puts the ai and the computer in one bill, from $30 a month."}
   ]
 }

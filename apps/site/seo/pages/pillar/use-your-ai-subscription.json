@@ -249,5 +249,9 @@
   "tip": {
     "text": "read the provider’s current wording before trusting last season’s sign-in tutorial."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"what runs when you send a message","h":"where your message goes","items":[{"pic":"chat","name":"your message","text":"goes to a bot, on the machine your bots live on."},{"pic":"computer","name":"the vendor's own app","text":"claude code or codex cli, signed in by you."},{"pic":"plan","name":"your ai provider","text":"answers, and counts it on your plan."}],"note":"it does not pass through dusk."},
+    {"kind":"places","at":"choose an api key or local model when it fits","h":"three ways to give a bot its ai","items":[{"pic":"plan","name":"a plan you have","text":"sign in yourself. the provider's rules and limits apply."},{"pic":"coins","name":"an api key","text":"the provider bills you by use."},{"pic":"computer","name":"a local model","text":"ollama or lm studio, on your own hardware."}]}
+  ]
 }

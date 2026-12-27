@@ -107,5 +107,8 @@
       "it can reach only the apps this job needs",
       "you know where the stop key is"
     ]
-  }
+  },
+  "figures": [
+    {"kind":"lanes","at":"dusk bot's answers, including the awkward one","h":"a new bot in dusk bot, before you change a setting","lanes":[{"mood":"go","h":"goes ahead","items":["commands and file changes","messages, comments and posts, up to 25 a day"]},{"mood":"ask","h":"waits for you","items":["emails through a connected app","purchases, bookings and payments"]},{"mood":"stop","h":"keep away from it","items":["your bank and tax account","your password manager"]}],"note":"to see every send first, set **Sending on your behalf** to **Ask every time**."}
+  ]
 }

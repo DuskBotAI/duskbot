@@ -198,5 +198,8 @@
     "at": "last",
     "alt": "The Permissions panel in dusk bot shows Ask for approval under Before it acts and Ask every time for emails, messages and posts.",
     "caption": "to review commands and file changes in dusk bot, set **Before it acts** to **Ask for approval**.[^13] under **Sending on your behalf**, choose **Ask every time** to review each send through a connected app."
-  }
+  },
+  "figures": [
+    {"kind":"places","at":"which setup do i need?","h":"where the work happens while you hold the phone","items":[{"pic":"computer","name":"remote control","text":"on your computer, which has to stay awake."},{"pic":"cloud","name":"a cloud session","text":"on anthropic's computers, from a fresh github copy."},{"pic":"phone","name":"dusk bot","text":"where the bot lives: your computer, your server or dusk cloud."}]}
+  ]
 }

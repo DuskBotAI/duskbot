@@ -291,5 +291,8 @@
       "label": "dusk bot: dusk cloud",
       "url": "/docs/dusk-cloud"
     }
+  ],
+  "figures": [
+    {"kind":"places","at":"what does managed hosting take off your hands?","h":"what's still yours to look after","items":[{"pic":"home","name":"a computer at home","text":"everything."},{"pic":"server","name":"a vps","text":"updates, security and backups."},{"pic":"cloud","name":"managed hosting","text":"which skills and accounts it gets."}]}
   ]
 }

@@ -193,5 +193,9 @@
       "url": "/docs/files-and-apps"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"pays","at":"what they cost","h":"what a bot at work costs, in parts","items":[{"pic":"work","name":"a work license","text":"$12 a month, or part of cloud pro."},{"pic":"plan","name":"the ai","text":"billed by your provider."},{"pic":"cloud","name":"a hosted computer","text":"optional. without one, the bot stops when yours sleeps."}]},
+    {"kind":"lanes","at":"what it may do without asking","h":"a new bot, before you change a setting","lanes":[{"mood":"go","h":"goes ahead","items":["reading and drafting","messages, comments and posts, up to 25 a day"]},{"mood":"ask","h":"waits for you","items":["emails through a connected app","purchases, bookings and payments"]}],"note":"to see every send first, set **Sending on your behalf** to **Ask every time**."}
+  ]
 }

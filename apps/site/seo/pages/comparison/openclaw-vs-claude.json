@@ -279,5 +279,8 @@
       "label": "dusk bot: getting started",
       "url": "/docs/getting-started"
     }
+  ],
+  "figures": [
+    {"kind":"places","at":"side by side","h":"where each one runs","items":[{"pic":"server","name":"openclaw","text":"on a machine you run."},{"pic":"cloud","name":"claude cowork","text":"in anthropic's cloud, with your laptop shut."},{"pic":"computer","name":"claude code","text":"on your computer, or in anthropic's cloud."}]}
   ]
 }

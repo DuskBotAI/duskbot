@@ -216,5 +216,9 @@
       "checked": "2026-12-28"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"night","at":"the four options side by side","h":"the same 7am brief, from two homes","times":["11pm","7am","9am"],"rows":[{"pic":"laptop","name":"on your laptop","steps":[{"text":"the lid shuts and the bot stops","on":false},{"text":"no brief","on":false},{"text":"you open it, and the brief runs late, once","on":true}]},{"pic":"cloud","name":"on dusk cloud","steps":[{"text":"your laptop can be shut","on":true},{"text":"the brief runs on time","on":true},{"text":"it's waiting in the chat","on":true}]}]},
+    {"kind":"places","at":"dusk cloud","h":"three ways past the lid, and who looks after each","items":[{"pic":"home","name":"a spare computer","text":"you do: power, updates and wi-fi."},{"pic":"server","name":"a server you rent","text":"you do: the bill, backups and the operating system."},{"pic":"cloud","name":"dusk cloud","text":"we do, with daily backups."}]}
+  ]
 }

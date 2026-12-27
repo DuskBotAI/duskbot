@@ -272,5 +272,8 @@
   "tip": {
     "text": "the assistant in the app you open every day has a head start."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"places","at":"a paired phone does not move the bot","h":"when your phone gets an answer","items":[{"pic":"phone","name":"poke","text":"any time. it runs in the cloud."},{"pic":"computer","name":"dusk bot, your computer","text":"while that computer is on."},{"pic":"cloud","name":"dusk bot, dusk cloud","text":"with your computer off."}]}
+  ]
 }

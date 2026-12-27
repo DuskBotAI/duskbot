@@ -236,5 +236,8 @@
       "url": "/docs/phone"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"pays","at":"the real monthly bill","h":"three things that can cost money","items":[{"pic":"computer","name":"the app","text":"openclaw and dusk bot are $0 for personal use."},{"pic":"plan","name":"the ai it thinks with","text":"a plan you have, or an api key."},{"pic":"cloud","name":"a computer that stays on","text":"only if you need one."}],"note":"with poke, grok bot and cowork, it's all one bill."}
+  ]
 }

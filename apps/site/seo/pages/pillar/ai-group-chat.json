@@ -176,5 +176,8 @@
   "tip": {
     "text": "if you cannot explain why a bot is in the room, take it out and see whether the work gets clearer."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"room one: a writing desk","h":"one draft, passed round the room","items":[{"pic":"notes","name":"the writer","text":"posts a draft and mentions the next bot."},{"pic":"looking","name":"the reviewer","text":"says what to fix, in the same thread."},{"pic":"chat","name":"you","text":"say yes, or send it back."}]}
+  ]
 }

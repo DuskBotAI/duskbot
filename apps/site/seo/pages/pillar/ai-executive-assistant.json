@@ -172,5 +172,8 @@
       "checked": "2026-12-28"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"lanes","at":"what it does without asking","h":"your mail and calendar, on day one","lanes":[{"mood":"go","h":"goes ahead","items":["reading mail and calendar","drafting replies","moving a meeting"]},{"mood":"ask","h":"waits for you","items":["sending an email through gmail"]},{"mood":"stop","h":"off, with read only","items":["moving a meeting","relabelling mail","sending anything"]}]}
+  ]
 }

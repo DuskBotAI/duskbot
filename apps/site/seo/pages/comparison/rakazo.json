@@ -298,5 +298,8 @@
     "id": "models",
     "at": "can i keep my chatgpt or claude subscription?",
     "caption": "the models screen in dusk bot shows which accounts you've connected."
-  }
+  },
+  "figures": [
+    {"kind":"places","at":"what does $20 a month buy on each cloud plan?","h":"what $20 a month buys","items":[{"pic":"coins","name":"rakazo","text":"ai, and $7.50 of computer time."},{"pic":"cloud","name":"dusk cloud","text":"the computer, with starter models. or bring your own ai."}]}
+  ]
 }

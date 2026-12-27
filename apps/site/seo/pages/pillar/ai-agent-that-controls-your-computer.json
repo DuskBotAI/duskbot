@@ -150,5 +150,9 @@
       "url": "/docs/getting-started"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"sign-ins, captchas and codes","h":"getting past a login without handing over the password","items":[{"pic":"computer","name":"it meets a login","text":"or a captcha, or a two-step code."},{"pic":"shield","name":"you take control","text":"and type the password yourself."},{"pic":"looking","name":"you hand it back","text":"the bot stays signed in and never sees what you typed."}]},
+    {"kind":"lanes","at":"how much it may do alone","h":"on Full access, where a new bot starts","lanes":[{"mood":"go","h":"goes ahead","items":["clicks, commands and file changes","messages, comments and posts, up to 25 a day"]},{"mood":"ask","h":"waits for you","items":["emails through a connected app","purchases, bookings and payments"]}],"note":"to see every send first, set **Sending on your behalf** to **Ask every time**."}
+  ]
 }

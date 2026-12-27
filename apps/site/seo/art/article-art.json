@@ -255,7 +255,7 @@
    "figures": [
     {
      "kind": "places",
-     "at": "which way do you need?",
+     "at": "which setup do i need?",
      "h": "where the work happens while you hold the phone",
      "items": [
       {
@@ -659,7 +659,7 @@
    "figures": [
     {
      "kind": "places",
-     "at": "if it was the upkeep",
+     "at": "can i keep openclaw and stop looking after the server?",
      "h": "who does the updates next",
      "items": [
       {
@@ -848,7 +848,7 @@
    "figures": [
     {
      "kind": "places",
-     "at": "the $20 plans are different things",
+     "at": "what does $20 a month buy on each cloud plan?",
      "h": "what $20 a month buys",
      "items": [
       {
@@ -859,7 +859,7 @@
       {
        "pic": "cloud",
        "name": "dusk cloud",
-       "text": "the computer. you bring the ai."
+       "text": "the computer, with starter models. or bring your own ai."
       }
      ]
     }
@@ -869,13 +869,13 @@
    "figures": [
     {
      "kind": "route",
-     "at": "2. uninstall it, on any system",
+     "at": "how do i uninstall openclaw on mac, windows or linux?",
      "h": "the three commands that matter",
      "items": [
       {
        "pic": "parcel",
        "name": "back it up",
-       "text": "`openclaw backup create`"
+       "text": "`openclaw backup create --verify`"
       },
       {
        "pic": "file",

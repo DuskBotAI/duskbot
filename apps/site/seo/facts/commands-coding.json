@@ -793,7 +793,7 @@
      "checked": "2026-12-28"
     },
     "quota": {
-     "value": "every session draws on your subscription quota separately",
+     "value": "all sessions share one subscription quota. ten at once use it roughly ten times as fast as one",
      "source": "https://code.claude.com/docs/en/agent-view",
      "label": "claude code help: agent view",
      "checked": "2026-12-28"

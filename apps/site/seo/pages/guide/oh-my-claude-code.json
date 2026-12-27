@@ -47,7 +47,10 @@
           "omc v5.30.0 lists 19 base agent roles and 196 skills",
           "pick a role like code reviewer for a single job, or a skill like autopilot for a whole feature"
         ],
-        "src": [3, 5]
+        "src": [
+          3,
+          5
+        ]
       },
       {
         "label": "hooks and tools",
@@ -55,7 +58,10 @@
           "node.js hooks and one local [mcp server](/guides/what-is-mcp) that gives claude tools",
           "omc looks for keywords in your prompts. its hooks can run as soon as a session starts"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "label": "team workflow",
@@ -63,7 +69,9 @@
           "claude code provides the teammates and shared task list",
           "omc picks agents to plan, code and review. failed reviews go back to the team for fixes"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "project setup",
@@ -71,7 +79,10 @@
           "writes `.claude/CLAUDE.md` and adds ignore rules to `.git/info/exclude`",
           "committing the instructions shares them with your team. the ignore rules stay on your machine"
         ],
-        "src": [8, 15]
+        "src": [
+          8,
+          15
+        ]
       },
       {
         "label": "global setup",
@@ -79,7 +90,10 @@
           "can overwrite your instructions for all projects in `~/.claude/CLAUDE.md`",
           "preserve mode puts the omc instructions in `~/.claude/CLAUDE-omc.md` instead"
         ],
-        "src": [3, 8]
+        "src": [
+          3,
+          8
+        ]
       },
       {
         "label": "licence",
@@ -87,7 +101,9 @@
           "omc's code uses the mit licence",
           "keep the copyright and permission notices if you distribute copies. some bundled libraries have separate terms"
         ],
-        "src": [4]
+        "src": [
+          4
+        ]
       },
       {
         "label": "removal",
@@ -95,7 +111,10 @@
           "choose disable or uninstall under **installed** in claude code's plugin panel.[^commands.claude-code-plugins.scopes]",
           "restore your instructions separately. save any plans and skills you want from `.omc/`"
         ],
-        "src": [1, 8]
+        "src": [
+          1,
+          8
+        ]
       }
     ]
   },
@@ -106,7 +125,7 @@
     },
     {
       "h": "how do i install omc for one project?",
-      "md": "choose **local** twice. in claude code, that limits the plugin to you in this repository. in omc, it tells setup where to write the instructions.[^commands.claude-code-plugins.scopes][^8]\n\nopen claude code in a git repository. omc setup needs `jq`. omc lists node.js 20 and 22 through 26 as supported versions.[^1]\n\nread the hooks before installing. claude code runs them outside its sandbox with your account's permissions. a hook can read files outside the project even with local scope.[^6][^14]\n\nall commands below are from the docs, read 28 december 2026. enter these lines separately inside claude code. type the plugin name without selecting an autocomplete suggestion so you can choose the scope.[^1][^commands.claude-code-plugins.install]\n\n```text\n/plugin marketplace add https://github.com/Yeachan-Heo/oh-my-claudecode\n/plugin install oh-my-claudecode\n```\n\nlook for **omc** as the marketplace.[^19] choose the option for you in this repository only. claude code saves that choice in `.claude/settings.local.json`. **project** would put it in the shared `.claude/settings.json` file.[^commands.claude-code-plugins.scopes]\n\nback up any existing `.claude/CLAUDE.md` before the next step. once the plugin is active, this updates the project's instructions and skips the rest of the wizard.[^3][^8]\n\n```text\n/oh-my-claudecode:omc-setup --local\n```"
+      "md": "choose **local** twice. in claude code, that limits the plugin to you in this repository. in omc, it tells setup where to write the instructions.[^commands.claude-code-plugins.scopes][^8]\n\nopen claude code in a git repository. omc setup needs `jq`. omc lists node.js 20 and 22 through 26 as supported versions.[^1]\n\nomc is made by yeachan heo, not anthropic. read the hooks before installing. one of them approves some shell commands it considers safe, so claude code won't ask you about those.[^20] claude code runs them outside its sandbox with your account's permissions. a hook can read files outside the project even with local scope.[^6][^14]\n\nall commands below are from the docs, read 28 december 2026. enter these lines separately inside claude code. type the plugin name without selecting an autocomplete suggestion so you can choose the scope.[^1][^commands.claude-code-plugins.install]\n\n```text\n/plugin marketplace add https://github.com/Yeachan-Heo/oh-my-claudecode\n/plugin install oh-my-claudecode\n```\n\nlook for **omc** as the marketplace.[^19] choose the option for you in this repository only. claude code saves that choice in `.claude/settings.local.json`. **project** would put it in the shared `.claude/settings.json` file.[^commands.claude-code-plugins.scopes]\n\nback up any existing `.claude/CLAUDE.md` before the next step. once the plugin is active, this updates the project's instructions and skips the rest of the wizard.[^3][^8]\n\n```text\n/oh-my-claudecode:omc-setup --local\n```"
     },
     {
       "h": "will omc change which instructions claude reads?",
@@ -132,7 +151,7 @@
     },
     {
       "q": "why does my terminal say omc command not found?",
-      "a": "the plugin gives you skills inside claude code. the terminal command comes from a separate, optional npm package called `oh-my-claude-sisyphus`.[^3][^10] if you installed that package globally and want it gone too, uninstall it through npm in global mode.[^18]"
+      "a": "the plugin gives you skills inside claude code. the terminal command comes from a separate, optional npm package called `oh-my-claude-sisyphus`.[^3][^10] don't install `oh-my-claudecode` from npm. that package belongs to a different project. if you installed that package globally and want it gone too, uninstall it through npm in global mode.[^18]"
     },
     {
       "q": "does omc use tokens even when i don't start a team?",
@@ -233,6 +252,11 @@
     {
       "label": "omc marketplace name and plugin identifier",
       "url": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-claudecode/v5.30.0/.claude-plugin/marketplace.json",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "omc permission hook source code",
+      "url": "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-claudecode/v5.30.0/src/hooks/permission-handler/index.ts",
       "checked": "2026-12-28"
     }
   ],

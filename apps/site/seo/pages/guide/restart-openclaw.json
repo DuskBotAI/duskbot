@@ -132,7 +132,7 @@
     },
     {
       "h": "how do i stop openclaw for now?",
-      "md": "stop the gateway from a terminal outside openclaw. use the account and profile that own the service.[^commands.openclaw-gateway-restart-stop.stop][^1]\n\n```sh\nopenclaw gateway stop\n```\n\nstill getting replies? the stop command can succeed even when there's no service installed.[^2] if you started the gateway by hand, press [[Ctrl C]] in its terminal.[^6] if an external process manager runs the gateway, stop it there.[^1]\n\nwhen you're ready for replies again, start the installed service. on windows, this also turns a disabled scheduled task back on.[^commands.openclaw-gateway-restart-stop.start]\n\n```sh\nopenclaw gateway start\n```"
+      "md": "a stop cuts off replies and background commands in progress, so let the current job finish first.[^5] stop the gateway from a terminal outside openclaw. use the account and profile that own the service.[^commands.openclaw-gateway-restart-stop.stop][^1]\n\n```sh\nopenclaw gateway stop\n```\n\nstill getting replies? the stop command can succeed even when there's no service installed.[^2] if you started the gateway by hand, press [[Ctrl C]] in its terminal.[^6] if an external process manager runs the gateway, stop it there.[^1]\n\nwhen you're ready for replies again, start the installed service. on windows, this also turns a disabled scheduled task back on.[^commands.openclaw-gateway-restart-stop.start]\n\n```sh\nopenclaw gateway start\n```"
     },
     {
       "h": "how do i keep openclaw from starting again at login?",
@@ -154,7 +154,7 @@
     },
     {
       "q": "will restarting openclaw delete my chats?",
-      "a": "no. openclaw keeps your chat history, but background commands end. an agent can repeat an action when a conversation resumes.[^5]\n\nsay the gateway restarted while your agent was sending an email. look in your sent folder before asking the agent to send it again."
+      "a": "no. openclaw keeps your chat history, but background commands end. scheduled jobs follow their own schedule and catch-up rules. an agent can repeat an action when a conversation resumes.[^5]\n\nsay the gateway restarted while your agent was sending an email. look in your sent folder before asking the agent to send it again."
     },
     {
       "q": "can i stop one openclaw task without stopping the gateway?",

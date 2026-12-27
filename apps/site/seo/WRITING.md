@@ -106,6 +106,9 @@ What an independent reviewer had to correct on the first 17 pages, so do not rep
 - **Charges outside the plan**: features billed in credits even for subscribers (a cloud review, some models, runs after a free allowance), with the usual amount if the maker gives one.
 - **What the tool can delete or change without asking**, at its default setting, and whether a deleted file can come back.
 - **Who can message a bot when a list is empty.** For every allowlist, say what an empty one means: nobody, or everybody.
+- **What runs without asking on a fresh install**, not only in the mode the page is about: Claude Code's terminal starts in auto mode, OpenClaw runs commands on its own computer without a prompt.
+- **Third-party add-ons**: name who makes it, say it is not the vendor's, say what passes through it (prompts, code, keys, telemetry), where it keeps a key, and warn about look-alike packages.
+- **What deleting or reinstalling does to saved chats**, memory and settings, whether there is an undo, and what the tool deletes by itself after some days.
 - Never write "grok bot's own" (a repo test refuses it) or "nothing to report".
 
 `node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.

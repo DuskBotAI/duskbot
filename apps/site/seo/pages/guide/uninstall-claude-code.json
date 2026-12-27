@@ -190,7 +190,7 @@
     },
     {
       "h": "what should i save before i uninstall claude code?",
-      "md": "export a chat as plain text from inside the conversation. save the file outside the folders you'll delete.[^4]\n\n```text\n/export\n```\n\nto resume the chat in claude code, keep its project folder under `~/.claude/projects/` too. transcripts can contain passwords or keys from command output.[^3]\n\nif you're handing over the computer, sign out in your terminal before uninstalling. this clears saved [mcp](/guides/what-is-mcp) logins and plugin secrets. skip this step to keep your connections.[^5]\n\n```sh\nclaude auth logout\n```\n\ndeleting `~/.claude/` can leave your claude code login in the mac keychain. on linux and windows, the folder contains your login in `.credentials.json` by default. keep backups private.[^6]"
+      "md": "export a chat as plain text from inside the conversation. save the file outside the folders you'll delete.[^4]\n\n```text\n/export\n```\n\nto resume the chat in claude code, keep its project folder under `~/.claude/projects/` too. make a copy somewhere else if you may reinstall later. by default, claude code deletes most transcripts older than 30 days when it runs again. transcripts can contain passwords or keys from command output.[^3]\n\nif you're handing over the computer, sign out in your terminal before uninstalling. this clears saved [mcp](/guides/what-is-mcp) logins and plugin secrets. skip this step to keep your connections.[^5]\n\n```sh\nclaude auth logout\n```\n\ndeleting `~/.claude/` can leave your claude code login in the mac keychain. on linux and windows, the folder contains your login in `.credentials.json` by default. keep backups private.[^6]"
     },
     {
       "h": "what files does claude code leave behind?",
@@ -202,7 +202,7 @@
     },
     {
       "h": "why does the .claude folder keep coming back?",
-      "md": "the vs code extension, jetbrains plugin and claude desktop each recreate `~/.claude/` the next time they run.[^commands.claude-code-uninstall.recreated]\n\nkeep the folder if you use those apps. otherwise, uninstall them first. in vs code, open **extensions**, choose **claude code**, then **uninstall**.[^1][^8]\n\nstop here to keep your data. the next commands permanently delete local chats, settings, tool permissions and mcp connections across projects. [save what you need](#what-should-i-save-before-i-uninstall-claude-code) first.[^commands.claude-code-uninstall.leftovers]\n\n**mac, linux or wsl** with default paths\n\n```sh\nrm -rf ~/.claude\nrm ~/.claude.json\n```\n\n**windows powershell** with default paths\n\n```powershell\nRemove-Item -Path \"$env:USERPROFILE\\.claude\" -Recurse -Force\nRemove-Item -Path \"$env:USERPROFILE\\.claude.json\" -Force\n```"
+      "md": "the vs code extension, jetbrains plugin and claude desktop each recreate `~/.claude/` the next time they run.[^commands.claude-code-uninstall.recreated]\n\nkeep the folder if you use those apps. otherwise, uninstall them first. in vs code, open **extensions**, choose **claude code**, then **uninstall**.[^1][^8]\n\nstop here to keep your data. the next commands permanently delete local chats, settings, tool permissions and mcp connections across projects. that includes chats from the vs code extension, plus the instructions, skills and memory in `~/.claude/`. there is no undo. [save what you need](#what-should-i-save-before-i-uninstall-claude-code) first.[^commands.claude-code-uninstall.leftovers]\n\n**mac, linux or wsl** with default paths\n\n```sh\nrm -rf ~/.claude\nrm ~/.claude.json\n```\n\n**windows powershell** with default paths\n\n```powershell\nRemove-Item -Path \"$env:USERPROFILE\\.claude\" -Recurse -Force\nRemove-Item -Path \"$env:USERPROFILE\\.claude.json\" -Force\n```"
     },
     {
       "h": "how do i remove the claude code repository on linux?",
@@ -212,7 +212,7 @@
   "faq": [
     {
       "q": "can i delete one project's claude code history without uninstalling?",
-      "a": "yes. replace `~/work/my-repo` with your project path in both commands. the first previews the files without deleting anything.[^commands.claude-code-uninstall.project_purge][^3]\n\n```sh\nclaude purge ~/work/my-repo --dry-run\n```\n\nstop at the preview to keep your data. confirming the next command permanently deletes that project's local chats, memory, tasks and file history. temporary images and older settings backups can remain.[^3]\n\n```sh\nclaude purge ~/work/my-repo\n```"
+      "a": "yes. replace `~/work/my-repo` with your project path in both commands. the first previews the files without deleting anything. versions before 2.1.288 call it `claude project purge` instead.[^commands.claude-code-uninstall.project_purge][^3]\n\n```sh\nclaude purge ~/work/my-repo --dry-run\n```\n\nstop at the preview to keep your data. confirming the next command permanently deletes that project's local chats, memory, tasks, file history and typed prompts. it also removes the project's entry in `~/.claude.json`, including its trust setting and mcp servers. your code stays. temporary images and older settings backups can remain.[^3]\n\n```sh\nclaude purge ~/work/my-repo\n```"
     },
     {
       "q": "why did the claude code extension reinstall itself in vs code?",

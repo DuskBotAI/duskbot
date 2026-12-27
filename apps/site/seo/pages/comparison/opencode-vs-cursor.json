@@ -147,7 +147,7 @@
     },
     {
       "h": "is opencode cheaper if i already pay for a model?",
-      "md": "opencode can save you a second subscription if you have room on a [chatgpt plus or pro plan](/ai-plans/chatgpt). sign in with chatgpt and the work counts against that plan. that's why opencode can show zero cost while your allowance falls.[^agents.opencode.sign_in]\n\nopencode also works with a claude subscription through [claude code](/ai-plans/claude-code). opencode's claude agent needs claude code version 2.1.248 or later on the same machine.[^14] that connection works in local workspaces only.[^14]\n\nin the grok build editor, plus doesn't let you bring your own api key.[^agents.cursor.free_way_in] on individual premium, super and ultra plans, your provider bills you directly for chats that use your key. those chats leave your grok build allowance and prepaid credit untouched.[^8]\n\nif all you want from cursor is autocomplete, start with the free plan. grok build includes limited tab suggestions there.[^6] adding a provider key won't get you more suggestions.[^8]"
+      "md": "opencode can save you a second subscription if you have room on a [chatgpt plus or pro plan](/ai-plans/chatgpt). sign in with chatgpt and the work counts against that plan. that's why opencode can show zero cost while your allowance falls.[^agents.opencode.sign_in]\n\nopencode also works with a claude subscription through [claude code](/ai-plans/claude-code). opencode's claude agent needs claude code version 2.1.248 or later on the same machine.[^14] that connection works in local workspaces only.[^14]\n\nanthropic lets you sign in to the unmodified claude code program with your own subscription. it doesn't let other apps offer claude.ai login themselves. check its current terms before you rely on this.[^17]\n\nin the grok build editor, plus doesn't let you bring your own api key.[^agents.cursor.free_way_in] on individual premium, super and ultra plans, your provider bills you directly for chats that use your key. those chats leave your grok build allowance and prepaid credit untouched.[^8]\n\nif all you want from cursor is autocomplete, start with the free plan. grok build includes limited tab suggestions there.[^6] adding a provider key won't get you more suggestions.[^8]"
     },
     {
       "h": "can i use opencode and cursor together?",
@@ -162,11 +162,11 @@
   "faq": [
     {
       "q": "does running opencode locally keep my code on my computer?",
-      "a": "no. if you choose a hosted model, opencode sends your prompts to that provider. opencode says tidepool alpha free stores data during its free period and uses it to improve the model.[^agents.opencode.free_way_in] to run the model on your computer too, connect opencode to a local ollama server.[^agents.opencode.models]"
+      "a": "no. if you choose a hosted model, opencode sends your prompts to that provider. several of opencode's free models, including tidepool alpha free and iceman free, keep what you send and use it to improve the model.[^agents.opencode.free_way_in] to run the model on your computer too, connect opencode to a local ollama server.[^agents.opencode.models]"
     },
     {
       "q": "does cursor send my provider key to its servers?",
-      "a": "yes. the grok build editor sends your key to grok build's servers over an encrypted connection with each request. grok build says it discards the key after the request.[^8]"
+      "a": "yes. the grok build editor sends your key to grok build's servers over an encrypted connection with each request. grok build says it discards the key after the request.[^8]\n\nyour code goes through those servers too. with privacy mode off, cursor's data page says prompts and code can be stored and used to train its models.[^16] privacy mode is on by default for teams. on your own plan, check it under **settings**, then **general**.[^15]"
     },
     {
       "q": "which terminal agent asks before every command?",
@@ -246,6 +246,21 @@
     {
       "label": "opencode claude agent requirements and billing",
       "url": "https://opencode.ai/docs/claude-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build privacy mode",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cursor on what it uses when privacy mode is off",
+      "url": "https://cursor.com/data-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on using a claude subscription login",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
       "checked": "2026-12-28"
     }
   ],

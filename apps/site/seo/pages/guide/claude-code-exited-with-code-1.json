@@ -45,77 +45,104 @@
         "cells": [
           "click **show logs** in vs code or run `claude` in the same project folder to see why it stopped"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "the terminal can't find `claude`",
         "cells": [
           "look for a standalone install first. the vs code extension includes a separate copy for chat"
         ],
-        "src": [3, 4]
+        "src": [
+          3,
+          4
+        ]
       },
       {
         "label": "missing current directory",
         "cells": [
           "open a new terminal in the project's current location"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "no prompt appears",
         "cells": [
           "run `claude doctor` for install and settings errors. if a managed policy won't load, contact your administrator"
         ],
-        "src": [5, 1]
+        "src": [
+          5,
+          1
+        ]
       },
       {
         "label": "a terms notice or expired login",
         "cells": [
           "review the notice with the account it names. for an expired login, sign in again with `/login`"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "invalid api key",
         "cells": [
           "use `/status` to see which login is active. if you intended to use a key, look for typos or a revoked key"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       },
       {
         "label": "403 after login",
         "cells": [
           "confirm your plan is active or your console role allows access. a work proxy can also block the request"
         ],
-        "src": [4]
+        "src": [
+          4
+        ]
       },
       {
         "label": "api error 500",
         "cells": [
           "wait a minute and retry. if the anthropic api still fails, look for an incident at `status.claude.com`"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "only one chat fails",
         "cells": [
           "start a fresh terminal chat and use `/resume` there. a failed retry leaves the new chat open"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "only the vs code panel fails",
         "cells": [
           "update the extension and reload the window. for missing cloud credentials, reopen vs code from the working terminal"
         ],
-        "src": [2, 4]
+        "src": [
+          2,
+          4
+        ]
       },
       {
         "label": "no clear error yet",
         "cells": [
           "start with `claude --debug` and look in `~/.claude/debug/` for the log from that launch"
         ],
-        "src": [9]
+        "src": [
+          9
+        ]
       }
     ]
   },
@@ -142,7 +169,7 @@
     },
     {
       "h": "what if claude code exits only when i reopen a chat?",
-      "md": "open a new terminal chat and pick the old conversation from there. if claude code can't read the transcript, your new chat stays open. starting with `claude --resume` can exit with code 1 on the same error.[^1]\n\n```text\n/resume\n```\n\nif claude code can't find the session id, use the computer where you started the chat. to [search across projects](/guides/restart-claude-code), open the picker from your shell and press [[Ctrl A]].[^1]\n\n```sh\nclaude --resume\n```\n\nif vs code says the chat didn't reopen, the conversation is intact. choose **open it anyway** to retry.[^2]"
+      "md": "open a new terminal chat and pick the old conversation from there. if claude code can't read the transcript, your new chat stays open. starting with `claude --resume` can exit with code 1 on the same error.[^1]\n\n```text\n/resume\n```\n\nif claude code can't find the session id, use the computer where you started the chat. claude code also deletes most transcripts after 30 days by default, so an old chat may be gone. to [search across projects](/guides/restart-claude-code), open the picker from your shell and press [[Ctrl A]].[^1]\n\n```sh\nclaude --resume\n```\n\nif vs code says the chat didn't reopen, the conversation is intact. choose **open it anyway** to retry.[^2]"
     },
     {
       "h": "what if the terminal still gives me no reason?",

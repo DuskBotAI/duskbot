@@ -68,7 +68,12 @@
           "organize files in cowork or review changes in the code tab",
           "fix a bug or pass a build log straight from a script"
         ],
-        "src": [5, 7, 3, 12]
+        "src": [
+          5,
+          7,
+          3,
+          12
+        ]
       },
       {
         "label": "files it can read",
@@ -77,7 +82,11 @@
           "connected folders in cowork. the project you choose in the code tab",
           "your working folder, including changes you haven't committed to git"
         ],
-        "src": [7, 3, 4]
+        "src": [
+          7,
+          3,
+          4
+        ]
       },
       {
         "label": "can it edit the original on disk?",
@@ -86,7 +95,12 @@
           "yes. cowork can save to connected folders. the code tab can edit your local project",
           "yes. commands can even change files outside the project"
         ],
-        "src": [5, 6, 3, 13]
+        "src": [
+          5,
+          6,
+          3,
+          13
+        ]
       },
       {
         "label": "where code runs",
@@ -95,7 +109,11 @@
           "in the cloud for new cowork tasks. on your computer for local code sessions",
           "on your computer, with your installed tools and tests"
         ],
-        "src": [5, 11, 4]
+        "src": [
+          5,
+          11,
+          4
+        ]
       },
       {
         "label": "can it click in desktop apps on pro, max or ultra?",
@@ -104,7 +122,11 @@
           "yes, with approval on windows or macos 14 and up. no on linux",
           "only in an interactive session on macos 14 and up, with your approval"
         ],
-        "src": [6, 3, 8]
+        "src": [
+          6,
+          3,
+          8
+        ]
       },
       {
         "label": "which personal plan?",
@@ -113,7 +135,10 @@
           "chat on every plan. cowork and code on pro, max or ultra",
           "pro, max or ultra with your claude login"
         ],
-        "src": [9, 1]
+        "src": [
+          9,
+          1
+        ]
       },
       {
         "label": "which usage limits apply?",
@@ -122,7 +147,11 @@
           "chat, cowork and code share the same limits",
           "the same account limits with a claude login. separate billing with an api key"
         ],
-        "src": [1, 2, 7]
+        "src": [
+          1,
+          2,
+          7
+        ]
       }
     ]
   },
@@ -141,7 +170,7 @@
     },
     {
       "h": "can claude code change files outside my project?",
-      "md": "yes. by default, a command that claude code runs locally can change any file you could edit yourself. the folder you picked tells claude where to start.[^agents.claude-code.sandbox][^4]\n\nchoose manual mode if you want claude code to ask before most edits and commands. in auto mode a model reviews actions for you.[^agents.claude-code.permission_default]\n\nif you want to compare a fix with your own work, give claude code a git worktree. that's a separate copy of the project with its own branch. the worktree keeps edits apart, but commands can still reach outside it.[^agents.claude-code.parallel_work][^agents.claude-code.sandbox]"
+      "md": "yes. by default, a command that claude code runs locally can change any file you could edit yourself. the folder you picked tells claude where to start.[^agents.claude-code.sandbox][^4]\n\nnew terminal sessions start in auto mode, so claude code edits files and runs commands without routine prompts. a second model checks actions and blocks the ones it judges risky. choose manual mode if you want claude code to ask before most edits and commands.[^agents.claude-code.permission_default]\n\nif you want to compare a fix with your own work, give claude code a git worktree. that's a separate copy of the project with its own branch. the worktree keeps edits apart, but commands can still reach outside it.[^agents.claude-code.parallel_work][^agents.claude-code.sandbox]"
     }
   ],
   "method": "we compared anthropic's help articles for personal plans with the claude code docs on 28 december 2026. for each way in, we looked at where commands run and which copy of a file claude can change.",
@@ -156,7 +185,7 @@
     },
     {
       "q": "does local claude code work offline?",
-      "a": "no. local means the files and commands are on your computer. claude code still sends prompts and relevant code to the model provider. neither web chat nor local claude code fits a project that has to stay entirely offline.[^3][^10]"
+      "a": "no. local means the files and commands are on your computer. claude code still sends prompts and relevant code to the model provider.\n\non free, pro, max and ultra, anthropic can train on your chats unless you opt out. on the paid three, the same setting covers claude code sessions.[^10][^14] neither web chat nor local claude code fits a project that has to stay entirely offline.[^3][^10]"
     },
     {
       "q": "can i use claude code without installing anything?",
@@ -227,6 +256,11 @@
     {
       "label": "what local claude code commands can change",
       "url": "https://code.claude.com/docs/en/sandboxing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude pricing and model training by plan",
+      "url": "https://claude.com/pricing",
       "checked": "2026-12-28"
     }
   ],

@@ -62,7 +62,10 @@
           "an {{agents.openclaw.what_it_is}}",
           "an {{agents.opencode.what_it_is}}"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "label": "where you ask",
@@ -70,7 +73,10 @@
           "whatsapp, telegram and other chat apps, or openclaw's own apps",
           "{{agents.opencode.runs_on}}"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "label": "when you use both",
@@ -78,7 +84,10 @@
           "starts opencode and passes along messages from a linked chat",
           "edits files on the computer running openclaw and replies in that chat"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "automating a task",
@@ -86,7 +95,10 @@
           "schedules jobs and sends results to chat while the gateway runs",
           "runs from a script or a github actions workflow you set up"
         ],
-        "src": [15, 4]
+        "src": [
+          15,
+          4
+        ]
       },
       {
         "label": "recovering code changes",
@@ -94,11 +106,17 @@
           "saves a snapshot before removing a git worktree it manages",
           "can roll back a prompt and the files it changed in a git project"
         ],
-        "src": [8, 5]
+        "src": [
+          8,
+          5
+        ]
       },
       {
         "fact": "agents.known_limit",
-        "of": ["openclaw", "opencode"],
+        "of": [
+          "openclaw",
+          "opencode"
+        ],
         "label": "file access by default"
       },
       {
@@ -107,11 +125,18 @@
           "run a local model or use a provider's plan or api key",
           "some chat models cost nothing inside opencode. that offer doesn't carry over to other apps"
         ],
-        "src": [6, 13, 16]
+        "src": [
+          6,
+          13,
+          16
+        ]
       },
       {
         "fact": "agents.open_source",
-        "of": ["openclaw", "opencode"],
+        "of": [
+          "openclaw",
+          "opencode"
+        ],
         "label": "open source?"
       }
     ]
@@ -123,15 +148,15 @@
     },
     {
       "h": "does picking opencode as a model provider start the coding agent?",
-      "md": "no. choosing a model from opencode zen or go tells openclaw where to send prompts. openclaw still handles the task.[^9]\n\nfor the coding agent, ask openclaw to start an opencode session through the agent client protocol (acp). that's how the `acpx` plugin talks to the coding app.[^1][^18]\n\nopencode reserves its free chat models for the opencode app.[^agents.opencode.free_way_in] [choosing a model for openclaw](/guides/best-model-for-openclaw) from those catalogs requires a paid zen model or a separate go subscription.[^16][^9]"
+      "md": "no. choosing a model from opencode zen or go tells openclaw where to send prompts. openclaw still handles the task.[^9]\n\nfor the coding agent, ask openclaw to start an opencode session through the agent client protocol (acp). that's how the `acpx` plugin talks to the coding app.[^1][^18]\n\nopencode reserves its free chat models for the opencode app.[^agents.opencode.free_way_in] some of them use what you send to improve the model, so keep private code out.[^16] [choosing a model for openclaw](/guides/best-model-for-openclaw) from those catalogs requires a paid zen model or a separate go subscription.[^16][^9]"
     },
     {
       "h": "can openclaw write code without opencode?",
-      "md": "yes. openclaw can edit files and run commands when you allow those tools.[^20] you can also ask openclaw to open a github pull request. you need write access and the workspace must be idle.[^10][^11]\n\nstart in opencode if you expect a few rounds of edits. you can go back to an earlier message, restore the files opencode changed and rewrite the request. file recovery needs a git repository and a successful snapshot.[^5]\n\nopenclaw can give a task its own copy of the project on a separate branch. that's a managed git worktree. before openclaw removes the worktree, it saves a snapshot so you can recover the changes later.[^8]"
+      "md": "yes. openclaw can edit files and run commands if its tool settings include them.[^20]\n\nby default, commands on the gateway computer run without asking you. set `tools.exec.mode` to `ask` if you want to approve commands that aren't on your allowlist.[^21] you can also ask openclaw to open a github pull request. you need write access and the workspace must be idle.[^10][^11]\n\nstart in opencode if you expect a few rounds of edits. you can go back to an earlier message, restore the files opencode changed and rewrite the request. file recovery needs a git repository and a successful snapshot.[^5]\n\nopenclaw can give a task its own copy of the project on a separate branch. that's a managed git worktree. before openclaw removes the worktree, it saves a snapshot so you can recover the changes later.[^8]"
     },
     {
       "h": "what can opencode change when openclaw starts it?",
-      "md": "opencode can change files its undo feature can't restore. by default, opencode can edit files outside the project without asking.[^agents.opencode.known_limit] its snapshots cover only the active folder in a git checkout.[^5]\n\nif you need a guarantee that edits stay in one folder, neither app gives you that by default.[^agents.openclaw.known_limit][^agents.opencode.known_limit] opencode uses its own permissions when openclaw starts a session through acp. openclaw blocks that launch from a sandboxed chat.[^2]\n\nset opencode to ask before accessing outside folders and limit which shell commands it can run.[^agents.opencode.known_limit] if the work needs to stay inside [openclaw's sandbox](/guides/is-openclaw-safe), use an openclaw sub-agent with sandboxing required.[^2]"
+      "md": "opencode can change files its undo feature can't restore. by default, opencode can run shell commands and edit files outside the project without asking.[^agents.opencode.known_limit] its snapshots cover only the active folder in a git checkout.[^5]\n\nif you need a guarantee that edits stay in one folder, neither app gives you that by default.[^agents.openclaw.known_limit][^agents.opencode.known_limit] opencode uses its own permissions when openclaw starts a session through acp. openclaw blocks that launch from a sandboxed chat.[^2]\n\nset opencode to ask before accessing outside folders and limit which shell commands it can run.[^agents.opencode.known_limit] if the work needs to stay inside [openclaw's sandbox](/guides/is-openclaw-safe), use an openclaw sub-agent with sandboxing required.[^2]"
     },
     {
       "h": "do i need openclaw to automate a code review?",
@@ -252,6 +277,11 @@
     {
       "label": "openclaw file edits and command tools",
       "url": "https://docs.openclaw.ai/tools",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's default approval settings for commands",
+      "url": "https://docs.openclaw.ai/tools/exec-approvals",
       "checked": "2026-12-28"
     }
   ],

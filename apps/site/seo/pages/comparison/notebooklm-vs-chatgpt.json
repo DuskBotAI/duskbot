@@ -46,7 +46,7 @@
     ],
     "dusk_title": "chatgpt",
     "dusk": [
-      "you want to compare what your files say with what's changed since you wrote them.[^products.chatgpt.web_search]",
+      "you want one general assistant for questions, writing and work tasks, as well as your files.[^products.chatgpt.what_it_is]",
       "you want to keep revising a draft across chats, with the same writing instructions each time.[^products.chatgpt.projects_or_workspaces]"
     ]
   },
@@ -144,7 +144,7 @@
     },
     {
       "h": "can gemini notebook look beyond my sources?",
-      "md": "yes. google's experimental chat tools can search the web and work without uploaded sources.[^products.notebooklm.projects_or_workspaces]\n\nto stick to your files, open gemini notebook in a browser. under configure chat, turn off the web app for that notebook. any web pages you've already added still count as sources, so leave them out of your selection.[^products.notebooklm.connected_apps][^products.notebooklm.projects_or_workspaces]\n\nopen the same notebook in the gemini app and the answer can include web results.[^11] if you'd prefer to start with the web, compare [google ai mode and chatgpt search](/vs/google-ai-vs-chatgpt)."
+      "md": "yes. google's experimental chat tools can search the web and work without uploaded sources.[^products.notebooklm.projects_or_workspaces]\n\nbefore you upload private files, check how each one uses them. google says it doesn't use your gemini notebook content to train its models unless you give feedback.[^8] personal chatgpt plans allow training by default. to opt out, turn off “Improve the model for everyone” under data controls.[^14]\n\nto stick to your files, open gemini notebook in a browser. under configure chat, turn off the web app for that notebook. any web pages you've already added still count as sources, so leave them out of your selection.[^products.notebooklm.connected_apps][^products.notebooklm.projects_or_workspaces]\n\nopen the same notebook in the gemini app and the answer can include web results.[^11] if you'd prefer to start with the web, compare [google ai mode and chatgpt search](/vs/google-ai-vs-chatgpt)."
     },
     {
       "h": "what if the answer is in the file and the chat missed it?",
@@ -235,6 +235,11 @@
     {
       "label": "google on making flashcards and reviewing missed questions",
       "url": "https://support.google.com/gemininotebook/answer/16958963?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on data controls and model training",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
       "checked": "2026-12-28"
     }
   ]

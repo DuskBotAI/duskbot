@@ -58,7 +58,10 @@
           "open work to have chatgpt carry out the steps",
           "open chat to ask how to do something yourself"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "one slider, no tabs",
@@ -66,7 +69,10 @@
           "on plus, pro and eligible business accounts, choose medium or higher in the same chat",
           "start on instant. chatgpt can suggest a switch or change levels for you"
         ],
-        "src": [1, 5]
+        "src": [
+          1,
+          5
+        ]
       },
       {
         "label": "files",
@@ -74,7 +80,10 @@
           "create slides or edit a spreadsheet in the cloud",
           "ask about an uploaded copy without changing the original"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       },
       {
         "label": "websites",
@@ -82,7 +91,10 @@
           "fill in forms on supported sites. the browser pauses for sign-in or approval",
           "look up information and follow links to the sources"
         ],
-        "src": [4, 7]
+        "src": [
+          4,
+          7
+        ]
       },
       {
         "label": "interactive answers with separate tabs",
@@ -90,7 +102,9 @@
           "the work tab lacks chatgpt's built-in interactive replies",
           "on web and mobile, gpt-6 and gpt-6.2 can show interactive elements alongside the text"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "free and go",
@@ -98,7 +112,9 @@
           "no work on the web or mobile",
           "ask for more thinking time on a single question"
         ],
-        "src": [5]
+        "src": [
+          5
+        ]
       },
       {
         "label": "what uses your shared allowance",
@@ -106,7 +122,10 @@
           "higher reasoning counts, even after an automatic switch. usage varies by task and model",
           "text replies on instant use none, even with web search or an uploaded file"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "at the shared limit",
@@ -114,7 +133,9 @@
           "wait for the reset or use credits for eligible tasks",
           "you can still start a new chat on instant"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       }
     ]
   },
@@ -137,7 +158,7 @@
     },
     {
       "h": "can chatgpt work keep going if i close my laptop?",
-      "md": "yes for a cloud browser task you start on the web or your phone. chatgpt pauses if a site needs you to sign in or approve an action.[^products.chatgpt.agent_actions]\n\nto change an original file on your computer, open its folder in the desktop app and give chatgpt permission to save there.[^1] {{agents.chatgpt-work.known_limit}}.[^agents.chatgpt-work.known_limit]"
+      "md": "yes for a cloud browser task you start on the web or your phone. chatgpt pauses if a site needs you to sign in or approve an action.[^products.chatgpt.agent_actions] read each approval before you accept it. pressing stop may not undo an action chatgpt has already finished.[^1]\n\npersonal chatgpt plans allow training on your chats by default. to opt out, turn off “Improve the model for everyone” under data controls.[^9]\n\nto change an original file on your computer, open its folder in the desktop app and give chatgpt permission to save there.[^1] {{agents.chatgpt-work.known_limit}}.[^agents.chatgpt-work.known_limit]"
     }
   ],
   "method": "we read openai's help articles, release notes and billing guides on 28 december 2026. openai's estimates for codex cover coding tasks. we left those numbers out because they can't tell you how many presentations you can make.[^2]",
@@ -198,6 +219,11 @@
     {
       "label": "openai on enterprise billing for chat and work",
       "url": "https://learn.chatgpt.com/docs/enterprise/chatgpt-work-usage-and-cost",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on data controls and model training",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
       "checked": "2026-12-28"
     }
   ],

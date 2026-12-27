@@ -111,7 +111,7 @@
   "sections": [
     {
       "h": "how do i set up claude code router with npm?",
-      "md": "if you already have claude code, install musistudio's npm package and create a separate profile. the package requires node.js 22 or newer.[^1][^7]\n\nleave the host set to `127.0.0.1` so only your computer can reach ccr. the browser link contains a key to your ccr settings. keep it out of screenshots.[^8][^9]\n\nall commands below are from the docs, read 28 december 2026.[^1]\n\n```sh\nnpm install -g @musistudio/claude-code-router@latest\nccr ui\n```\n\nby default, ccr opens the settings page on port `3458` and takes model requests at `http://127.0.0.1:3456`. the settings page can open even when the gateway is down.[^9]\n\n1. in **providers**, choose **add provider**. pick a preset, enter the provider's api key and choose a model. **check connection** sends a real request that can count against your quota. save the provider once it connects.[^10]\n2. under **api keys**, create a ccr client key. this key lets claude code reach ccr. the provider key stays with ccr.[^9]\n3. open **server**. if the gateway isn't running, select **start**.[^9]\n4. in **agent config**, add a claude code profile. name it `Claude Code - Work` to match the command below. choose **only opened from ccr** and **cli only**. pick your model, enable the profile and save.[^7]\n\nlaunch this profile from your project folder. opening claude code directly keeps your usual settings.[^7]\n\n```sh\nccr \"Claude Code - Work\"\n```"
+      "md": "ccr is made by musistudio, not anthropic. anthropic says it doesn't endorse, maintain or audit third-party gateways.[^commands.claude-code-ollama-and-gateways.non_claude_support] every prompt and piece of code you send through ccr passes through it. copy the package name exactly: `claude-code-router` without `@musistudio/` is someone else's package.\n\nif you already have claude code, install the package below and create a separate profile. the package requires node.js 22 or newer.[^1][^7]\n\nleave the host set to `127.0.0.1` so only your computer can reach ccr. the browser link contains a key to your ccr settings. keep it out of screenshots.[^8][^9]\n\nall commands below are from the docs, read 28 december 2026.[^1]\n\n```sh\nnpm install -g @musistudio/claude-code-router@latest\nccr ui\n```\n\nby default, ccr opens the settings page on port `3458` and takes model requests at `http://127.0.0.1:3456`. the settings page can open even when the gateway is down.[^9]\n\n1. in **providers**, choose **add provider**. pick a preset, enter the provider's api key and choose a model. **check connection** sends a real request that can count against your quota. save the provider once it connects.[^10]\n2. under **api keys**, create a ccr client key. this key lets claude code reach ccr. ccr stores the provider key on your computer, in `~/.claude-code-router` on mac and linux or `%APPDATA%\\claude-code-router` on windows. protect that folder and its backups. uninstalling the npm package leaves it there.[^8]\n3. open **server**. if the gateway isn't running, select **start**.[^9]\n4. in **agent config**, add a claude code profile. name it `Claude Code - Work` to match the command below. choose **only opened from ccr** and **cli only**. pick your model, enable the profile and save.[^7]\n\nlaunch this profile from your project folder. opening claude code directly keeps your usual settings.[^7]\n\n```sh\nccr \"Claude Code - Work\"\n```"
     },
     {
       "h": "how can i tell which model answered?",
@@ -135,7 +135,7 @@
     },
     {
       "h": "does changing the base url change who pays?",
-      "md": "no. if you set only `ANTHROPIC_BASE_URL`, claude code can still send your saved claude.ai login through that gateway. your plan limits and billing then apply. use only a gateway you trust with that login.[^commands.claude-code-ollama-and-gateways.gateway_env]\n\na gateway key takes those requests off your [claude subscription](/guides/claude-subscription-vs-api). the provider bills whoever owns the api key it receives from the gateway.[^commands.claude-code-ollama-and-gateways.gateway_billing]"
+      "md": "no. if you set only `ANTHROPIC_BASE_URL`, claude code can still send your saved claude.ai login through that gateway. your plan limits and billing then apply. anthropic doesn't allow other developers to collect, store or pass along claude.ai logins, so give ccr an api key instead.[^13] use only a gateway you trust.[^commands.claude-code-ollama-and-gateways.gateway_env]\n\na gateway key takes those requests off your [claude subscription](/guides/claude-subscription-vs-api). the provider bills whoever owns the api key it receives from the gateway.[^commands.claude-code-ollama-and-gateways.gateway_billing]"
     }
   ],
   "faq": [
@@ -215,6 +215,11 @@
     {
       "label": "anthropic on what fits in the context window",
       "url": "https://code.claude.com/docs/en/context-window",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude.ai logins and third-party tools",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
       "checked": "2026-12-28"
     }
   ],

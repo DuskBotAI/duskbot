@@ -46,7 +46,10 @@
           "an agent team. give each reviewer a different question and ask for one joint answer",
           "anthropic estimates about 7x the tokens of a standard claude code session when teammates run in plan mode"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "the cause of a failure buried in a long log",
@@ -54,7 +57,10 @@
           "a subagent. ask it to return the relevant lines",
           "the log stays out of your main chat, but the subagent still uses tokens"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "unrelated jobs you can return to separately",
@@ -62,7 +68,9 @@
           "background sessions. open each conversation in agent view",
           "{{commands.claude-code-subagents-view.quota}}"
         ],
-        "src": [4]
+        "src": [
+          4
+        ]
       },
       {
         "label": "several edits to the same file",
@@ -70,14 +78,17 @@
           "one regular session",
           "teammates can overwrite each other's edits because they share a working copy"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "how do i enable claude code agent teams?",
-      "md": "to enable teams for yourself in one project, add the setting below to `.claude/settings.local.json` at the repository root.[^5] claude code agent teams are {{commands.claude-code-agent-teams.status}}.[^commands.claude-code-agent-teams.status] once you turn them on, claude can start a team you didn't ask for when it names a subagent.[^2]\n\nif you already have an `env` block, add the key inside it without replacing your other settings. if you create the file by hand, add it to `.gitignore` to keep it out of commits.[^5]\n\nsettings and commands from the docs, read 28 december 2026.[^commands.claude-code-agent-teams.enable][^6]\n\n```json\n{\n  \"env\": {\n    \"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"\n  }\n}\n```\n\nstart an interactive claude code session in the project folder. use manual mode for the first review so claude asks before most edits.[^6]\n\n```sh\nclaude --permission-mode default\n```\n\nto turn teams off again, change the value to `\"0\"` and save. the next time claude names a subagent, the change applies without a restart.[^2]"
+      "md": "to enable teams for yourself in one project, add the setting below to `.claude/settings.local.json` at the repository root.[^5] claude code agent teams are {{commands.claude-code-agent-teams.status}}.[^commands.claude-code-agent-teams.status] once you turn them on, claude can start a team you didn't ask for when it names a subagent.[^2]\n\nif you already have an `env` block, add the key inside it without replacing your other settings. if you create the file by hand, add it to `.gitignore` to keep it out of commits.[^5]\n\nsettings and commands from the docs, read 28 december 2026.[^commands.claude-code-agent-teams.enable][^6]\n\n```json\n{\n  \"env\": {\n    \"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"\n  }\n}\n```\n\nstart an interactive claude code session in the project folder. use manual mode for the first review so claude asks before most edits.[^6] every new teammate starts in the lead's permission mode. if the lead skips permission checks, its teammates skip them too.[^2]\n\n```sh\nclaude --permission-mode default\n```\n\nto turn teams off again, change the value to `\"0\"` and save. the next time claude names a subagent, the change applies without a restart.[^2]"
     },
     {
       "h": "what's a good first prompt for a small team?",
@@ -99,7 +110,7 @@
   "faq": [
     {
       "q": "do i need tmux to run a claude code swarm?",
-      "a": "no. claude code agent teams run in your current terminal by default. select a teammate with the arrow keys below the prompt and press [[Enter]] to read its conversation or send a message.[^commands.claude-code-agent-teams.default_display] separate panes need tmux or iterm2 with the `it2` command line tool and the python api enabled.[^commands.claude-code-agent-teams.split_panes]"
+      "a": "no. claude code agent teams run in your current terminal by default. select a teammate with the arrow keys below the prompt and press [[Enter]] to read its conversation or send a message.[^commands.claude-code-agent-teams.default_display] separate panes need tmux or iterm2 with the `it2` command line tool and the python api enabled.\n\nyou also need to set `teammateMode` to `\"auto\"` in `~/.claude/settings.json`. on windows, run claude code and tmux inside wsl.[^commands.claude-code-agent-teams.split_panes]"
     },
     {
       "q": "can i use claude code agent teams with the agent sdk?",

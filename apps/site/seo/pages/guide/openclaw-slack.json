@@ -45,7 +45,10 @@
           "under **basic information**, open **app-level tokens**. generate a token with `connections:write`",
           "set `SLACK_APP_TOKEN` for `channels.slack.appToken`"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "bot token `xoxb-`",
@@ -53,7 +56,10 @@
           "under **oauth & permissions**, install the app and copy the **bot user oauth token**",
           "set `SLACK_BOT_TOKEN` for `channels.slack.botToken`"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "connection",
@@ -61,7 +67,9 @@
           "enable socket mode in the app",
           "the openclaw gateway connects to slack without a public address or tunnel"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "approval, if required",
@@ -69,7 +77,11 @@
           "explain why the bot needs to read history and post replies",
           "say where the gateway runs and which model receives messages"
         ],
-        "src": [4, 5, 9]
+        "src": [
+          4,
+          5,
+          9
+        ]
       },
       {
         "label": "first direct message",
@@ -77,7 +89,10 @@
           "send a direct message from the app's **messages** tab",
           "approve your sender id under **dm access requests**"
         ],
-        "src": [16, 17]
+        "src": [
+          16,
+          17
+        ]
       },
       {
         "label": "first channel reply",
@@ -85,7 +100,10 @@
           "add the bot to the channel and mention it with `@`",
           "list the channel id under `channels.slack.channels`"
         ],
-        "src": [6, 16]
+        "src": [
+          6,
+          16
+        ]
       }
     ]
   },
@@ -100,7 +118,7 @@
     },
     {
       "h": "where do i put the tokens so openclaw can use them?",
-      "md": "save both tokens in `~/.openclaw/.env` on the computer running the gateway. a background service won't see variables you set in a terminal.[^12] keep the file private.[^10]\n\nfor the default slack account, put `SLACK_APP_TOKEN` and `SLACK_BOT_TOKEN` on separate lines. follow each name with `=` and the full token, including its prefix.[^1][^2]\n\nby default, the tokens alone won't start the slack plugin.[^6] merge the settings below into `~/.openclaw/openclaw.json` and keep your existing channels.[^13] leave the token names as they are.[^2]\n\n- right-click your slack channel and choose **copy link**. replace `C12345678` with the channel id at the end of the link.[^6]\n- open your slack profile and choose **more**, then **copy member id**.[^14] replace `U123` with that id to limit channel requests to you.[^6][^8]\n\nwhen openclaw joins an allowed slack channel, it can read up to 100 recent messages to write its introduction.[^8] `joinIntro: false` turns off that greeting.[^6]\n\n```json5\n{\n  channels: {\n    slack: {\n      enabled: true,\n      mode: \"socket\",\n      appToken: { source: \"env\", provider: \"default\", id: \"SLACK_APP_TOKEN\" },\n      botToken: { source: \"env\", provider: \"default\", id: \"SLACK_BOT_TOKEN\" },\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n      joinIntro: false,\n      channels: {\n        C12345678: {\n          enabled: true,\n          requireMention: true,\n          users: [\"U123\"]\n        }\n      }\n    }\n  }\n}\n```\n\nfor direct messages only, set `groupPolicy` to `\"disabled\"` and leave out the inner `channels` block.[^6][^19]\n\nif the gateway runs as a service, restart it to pick up the new variables. wait for any active replies to finish first.[^15]\n\n```sh\nopenclaw gateway restart\n```\n\nif the gateway isn't running, you can start it in a terminal instead.[^2]\n\n```sh\nopenclaw gateway\n```"
+      "md": "save both tokens in `~/.openclaw/.env` on the computer running the gateway. a background service won't see variables you set in a terminal.[^12] keep the file private.[^10]\n\nfor the default slack account, put `SLACK_APP_TOKEN` and `SLACK_BOT_TOKEN` on separate lines. follow each name with `=` and the full token, including its prefix.[^1][^2]\n\nby default, the tokens alone won't start the slack plugin.[^6] merge the settings below into `~/.openclaw/openclaw.json` and keep your existing channels.[^13] leave the token names as they are.[^2]\n\n- right-click your slack channel and choose **copy link**. replace `C12345678` with the channel id at the end of the link.[^6]\n- open your slack profile and choose **more**, then **copy member id**.[^14] replace `U123` with that id to limit channel requests to you.[^6][^8] don't leave `users` out or empty: then any person in that channel can use the bot.[^20]\n\nwith `groupPolicy: \"allowlist\"`, an empty `channels` list means nobody can use the bot in channels.[^19] `dmPolicy: \"pairing\"` makes each new person wait for your approval. `dmPolicy: \"open\"` with `\"*\"` in `allowFrom` lets anyone send it direct messages.[^17]\n\nthe `users` list limits who can start a reply. by default, messages from other people can still reach the model as context.[^19]\n\nwhen openclaw joins an allowed slack channel, it can read up to 100 recent messages to write its introduction.[^8] `joinIntro: false` turns off that greeting.[^6]\n\n```json5\n{\n  channels: {\n    slack: {\n      enabled: true,\n      mode: \"socket\",\n      appToken: { source: \"env\", provider: \"default\", id: \"SLACK_APP_TOKEN\" },\n      botToken: { source: \"env\", provider: \"default\", id: \"SLACK_BOT_TOKEN\" },\n      dmPolicy: \"pairing\",\n      groupPolicy: \"allowlist\",\n      joinIntro: false,\n      channels: {\n        C12345678: {\n          enabled: true,\n          requireMention: true,\n          users: [\"U123\"]\n        }\n      }\n    }\n  }\n}\n```\n\nfor direct messages only, set `groupPolicy` to `\"disabled\"` and leave out the inner `channels` block.[^6][^19]\n\nif the gateway runs as a service, restart it to pick up the new variables. wait for any active replies to finish first.[^15]\n\n```sh\nopenclaw gateway restart\n```\n\nif the gateway isn't running, you can start it in a terminal instead.[^2]\n\n```sh\nopenclaw gateway\n```"
     },
     {
       "h": "why did openclaw send me a code instead of an answer?",
@@ -223,6 +241,11 @@
     {
       "label": "openclaw group settings for direct messages only",
       "url": "https://docs.openclaw.ai/channels/groups",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw source code for the slack sender list",
+      "url": "https://github.com/openclaw/openclaw/blob/main/extensions/slack/src/monitor/auth.ts",
       "checked": "2026-12-28"
     }
   ],

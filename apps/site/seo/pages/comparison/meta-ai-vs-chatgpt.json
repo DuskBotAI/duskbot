@@ -65,7 +65,11 @@
           "ask inside whatsapp or instagram, or open the meta ai app",
           "use the chatgpt app or website. chatgpt on whatsapp requires an eligible number from the european economic area or türkiye"
         ],
-        "src": [1, 2, 3]
+        "src": [
+          1,
+          2,
+          3
+        ]
       },
       {
         "label": "work you come back to",
@@ -73,7 +77,10 @@
           "reopen a presentation or plan and keep editing",
           "keep files and instructions together across chats. chatgpt free allows 5 files per project"
         ],
-        "src": [7, 8]
+        "src": [
+          7,
+          8
+        ]
       },
       {
         "label": "personal chats by default",
@@ -81,7 +88,10 @@
           "meta uses your conversations with the assistant to improve its ai",
           "training is opt-out on chatgpt free, go, plus and pro"
         ],
-        "src": [4, 5]
+        "src": [
+          4,
+          5
+        ]
       },
       {
         "label": "private chat options",
@@ -89,17 +99,26 @@
           "meta says it can't read incognito chats in whatsapp or the meta ai app",
           "temporary chats stay out of training and history. openai may keep a copy for up to 30 days for safety"
         ],
-        "src": [9, 6]
+        "src": [
+          9,
+          6
+        ]
       },
       {
         "label": "can you start without paying?",
         "fact": "products.free_use",
-        "of": ["meta-ai", "chatgpt"]
+        "of": [
+          "meta-ai",
+          "chatgpt"
+        ]
       },
       {
         "label": "can you search the web?",
         "fact": "products.web_search",
-        "of": ["meta-ai", "chatgpt"]
+        "of": [
+          "meta-ai",
+          "chatgpt"
+        ]
       },
       {
         "label": "who can fill out a web form?",
@@ -107,12 +126,19 @@
           "muse spark powers the meta ai assistant, while [muse](/vs/muse-vs-chatgpt) is meta's separate agent that can fill out forms",
           "chatgpt plus and pro include a cloud browser for supported sites in eligible regions. free and go don't"
         ],
-        "src": [1, 14, 15]
+        "src": [
+          1,
+          14,
+          15
+        ]
       },
       {
         "label": "what can go wrong?",
         "fact": "products.known_limit",
-        "of": ["meta-ai", "chatgpt"]
+        "of": [
+          "meta-ai",
+          "chatgpt"
+        ]
       }
     ]
   },
@@ -123,7 +149,7 @@
     },
     {
       "h": "how do i keep a chat out of training?",
-      "md": "for a single question, use incognito chat with meta ai or temporary chat with chatgpt.[^9][^products.chatgpt.training_on_your_chats]\n\nin whatsapp, incognito messages disappear by default.[^9] meta's help article lists no training switch for regular chats with meta ai. if the assistant can't answer, meta says it shares your question and details such as your region with selected partners.[^products.meta-ai.training_on_your_chats]\n\nif you want to keep your chatgpt history, open data controls in settings. turn off “Improve the model for everyone” to exclude new chats from training. the choice follows you across devices when you're signed in.[^products.chatgpt.training_on_your_chats]\n\non personal plans, there's an exception for feedback. even after you opt out, openai may use the whole conversation for training if you give a reply a thumbs down.[^products.chatgpt.training_on_your_chats]\n\nchatgpt business, enterprise and edu leave training off by default.[^products.chatgpt.training_on_your_chats]"
+      "md": "for a single question, use incognito chat with meta ai or temporary chat with chatgpt.[^9][^products.chatgpt.training_on_your_chats]\n\nin whatsapp, incognito messages disappear by default.[^9] meta's help article lists no training switch for regular chats with meta ai. if the assistant can't answer, meta says it shares your question and details such as your region with selected partners.[^products.meta-ai.training_on_your_chats]\n\nif you want to keep your chatgpt history, open data controls in settings. turn off “Improve the model for everyone” to exclude new chats from training. the choice follows you across devices when you're signed in.[^products.chatgpt.training_on_your_chats]\n\non personal plans, there's an exception for feedback. even after you opt out, openai may use the whole conversation for training if you give a reply a thumbs up or a thumbs down.[^products.chatgpt.training_on_your_chats]\n\nchatgpt business, enterprise and edu leave training off by default.[^products.chatgpt.training_on_your_chats]"
     },
     {
       "h": "when is chatgpt worth leaving instagram for?",

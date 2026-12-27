@@ -60,7 +60,10 @@
           "qwen3.5-4b for text and screenshots",
           "deepseek r1 8b for text-only reasoning"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "ollama download and maximum context",
@@ -68,7 +71,10 @@
           "`qwen3.5:4b` is 3.3 to 4.0 gb, up to 256k tokens",
           "`deepseek-r1:8b` is 5.2 gb, up to 128k tokens"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "licence for that model",
@@ -76,7 +82,10 @@
           "apache 2.0 for qwen3.5-4b",
           "mit for deepseek r1-0528-qwen3-8b"
         ],
-        "src": [5, 6]
+        "src": [
+          5,
+          6
+        ]
       },
       {
         "label": "larger open weights",
@@ -84,7 +93,11 @@
           "qwen4-35b-a3b under apache 2.0",
           "v4.1 flash and v4 pro under mit"
         ],
-        "src": [7, 8, 9]
+        "src": [
+          7,
+          8,
+          9
+        ]
       },
       {
         "label": "full repositories on hugging face",
@@ -92,7 +105,11 @@
           "qwen4-35b-a3b, 114 gb",
           "v4.1 flash (1214), 510 gb. v4 pro (0813), 893 gb"
         ],
-        "src": [10, 11, 12]
+        "src": [
+          10,
+          11,
+          12
+        ]
       },
       {
         "label": "who runs the chat app",
@@ -100,7 +117,10 @@
           "nth power global tech singapore pte. ltd.",
           "hangzhou deepseek artificial intelligence co., ltd."
         ],
-        "src": [13, 14]
+        "src": [
+          13,
+          14
+        ]
       },
       {
         "label": "what can i do in chat?",
@@ -108,7 +128,10 @@
           "search the web and make images or videos from a prompt",
           "search the web and ask questions about a link or a file"
         ],
-        "src": [25, 26]
+        "src": [
+          25,
+          26
+        ]
       },
       {
         "label": "api context window",
@@ -116,7 +139,10 @@
           "{{models.qwen3.8-flash.context_window}} on qwen3.8-flash and qwen4-max",
           "{{models.deepseek-flash.context_window}} on v4.1 flash and v4 pro"
         ],
-        "src": [4, 15]
+        "src": [
+          4,
+          15
+        ]
       },
       {
         "label": "maximum output per api call",
@@ -124,7 +150,11 @@
           "qwen3.8-flash allows {{models.qwen3.8-flash.max_output}}. qwen4-max allows {{models.qwen4-max.max_output}}. thinking uses part of that allowance",
           "up to 393,216 tokens on chat completions for either model, provided the prompt leaves enough room"
         ],
-        "src": [3, 4, 16]
+        "src": [
+          3,
+          4,
+          16
+        ]
       },
       {
         "label": "api pricing per million tokens",
@@ -132,26 +162,42 @@
           "alibaba cloud international (singapore). same rates at all hours",
           "deepseek's own api. peak hours run from 01:00 to 04:00 and 06:00 to 10:00 utc, monday to friday except chinese public holidays. all other hours are off-peak"
         ],
-        "src": [16, 17, 15]
+        "src": [
+          16,
+          17,
+          15
+        ]
       },
       {
         "fact": "models.api_input_per_mtok",
-        "of": ["qwen3.8-flash", "deepseek-flash"],
+        "of": [
+          "qwen3.8-flash",
+          "deepseek-flash"
+        ],
         "label": "flash input, uncached"
       },
       {
         "fact": "models.cached_input_per_mtok",
-        "of": ["qwen3.8-flash", "deepseek-flash"],
+        "of": [
+          "qwen3.8-flash",
+          "deepseek-flash"
+        ],
         "label": "flash input, cache hit"
       },
       {
         "fact": "models.api_output_per_mtok",
-        "of": ["qwen3.8-flash", "deepseek-flash"],
+        "of": [
+          "qwen3.8-flash",
+          "deepseek-flash"
+        ],
         "label": "flash output"
       },
       {
         "fact": "models.api_input_per_mtok",
-        "of": ["qwen4-max", "deepseek-v4-pro"],
+        "of": [
+          "qwen4-max",
+          "deepseek-v4-pro"
+        ],
         "label": "max vs pro input, uncached"
       },
       {
@@ -160,11 +206,17 @@
           "see the alibaba cloud console for qwen4-max",
           "{{models.deepseek-v4-pro.cached_input_per_mtok}}"
         ],
-        "src": [18, 15]
+        "src": [
+          18,
+          15
+        ]
       },
       {
         "fact": "models.api_output_per_mtok",
-        "of": ["qwen4-max", "deepseek-v4-pro"],
+        "of": [
+          "qwen4-max",
+          "deepseek-v4-pro"
+        ],
         "label": "max vs pro output"
       }
     ]
@@ -184,7 +236,7 @@
     },
     {
       "h": "where do my chats go?",
-      "md": "qwen sends your prompts to alibaba cloud for processing in singapore.[^13] deepseek says it collects, processes and stores personal data in china.[^14]\n\nqwen may train on content after removing identifying details.[^13] email `privacy@qwen.com` to opt out. qwen still trains on feedback you send after opting out.[^products.qwen.training_on_your_chats]\n\ndeepseek uses personal data for training. the right to opt out depends on where you live. deepseek takes requests at `privacy@deepseek.com`.[^14]\n\nif a file must stay on your computer, neither hosted chat fits. a [self-hosted ai agent](/guides/self-hosted-ai-agent) can still send prompts to a remote api. use a local model and keep the file out of web searches and remote tools."
+      "md": "qwen says it collects, processes and stores personal data in singapore. alibaba cloud processes your prompts there.[^13] qwen's terms set a minimum age of 18.[^products.qwen.training_on_your_chats] deepseek says it collects, processes and stores personal data in china.[^14]\n\nqwen may train on content after removing identifying details.[^13] email `privacy@qwen.com` to opt out. qwen still trains on feedback you send after opting out.[^products.qwen.training_on_your_chats]\n\ndeepseek uses personal data for training. the right to opt out depends on where you live. deepseek takes requests at `privacy@deepseek.com`.[^14]\n\nif a file must stay on your computer, neither hosted chat fits. a [self-hosted ai agent](/guides/self-hosted-ai-agent) can still send prompts to a remote api. use a local model and keep the file out of web searches and remote tools."
     }
   ],
   "method": "we read the makers' model cards, api rates and app policies on 28 december 2026. the laptop downloads come from ollama. the larger file sizes cover each maker's whole repository on hugging face. the example holds token counts constant to isolate the price difference.",

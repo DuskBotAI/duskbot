@@ -381,19 +381,19 @@
   "id": "ai-plans--openrouter",
   "seo": "/ai-plans/openrouter",
   "alt": "how much does openrouter cost?: an indigo pixel bot counting coins beside a plug and a tile saying Openrouter, on a hill under a blue pixel sky",
-  "hash": "84b09e0af71f7c3c"
+  "hash": "ba1f0c03db17ea24"
  },
  {
   "id": "ai-plans--perplexity",
   "seo": "/ai-plans/perplexity",
   "alt": "how much does perplexity cost?: a coral pixel bot counting coins beside a magnifying glass and a tile saying Perplexity, on a hill under a blue pixel sky",
-  "hash": "20d68209cd641fc6"
+  "hash": "593c333d99f48c15"
  },
  {
   "id": "ai-plans--zapier",
   "seo": "/ai-plans/zapier",
   "alt": "how much does zapier cost?: a mint pixel bot counting coins beside a plug and a tile saying Zapier, on a hill under a blue pixel sky",
-  "hash": "9ebd8b831f1c1aad"
+  "hash": "eba66350266b134a"
  },
  {
   "id": "ai-teammates",
@@ -549,7 +549,7 @@
   "id": "for--real-estate-agents",
   "seo": "/for/real-estate-agents",
   "alt": "an ai team for realtors: two pixel bots either side of a little house, on a hill under a blue pixel sky",
-  "hash": "6904b5ea5ac7f4d2"
+  "hash": "e5d617826335768f"
  },
  {
   "id": "for--recruiters",
@@ -705,7 +705,7 @@
   "id": "guides--claude-scheduled-tasks",
   "seo": "/guides/claude-scheduled-tasks",
   "alt": "claude scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "383a3f75359a9f1d"
+  "hash": "d8409b5d03c3c381"
  },
  {
   "id": "guides--claude-skills",
@@ -741,7 +741,7 @@
   "id": "guides--how-much-does-an-ai-agent-cost",
   "seo": "/guides/how-much-does-an-ai-agent-cost",
   "alt": "how much an ai agent costs: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "7f0854682d376fdc"
+  "hash": "6fdb5dd25cbf145c"
  },
  {
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
@@ -903,7 +903,7 @@
   "id": "integrations--github",
   "seo": "/integrations/github",
   "alt": "github, handled by your bots: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "245ce64ed3255849"
+  "hash": "a82b91e4c85ffc4b"
  },
  {
   "id": "integrations--github--add-labels-to-an-issue",
@@ -956,14 +956,14 @@
  {
   "id": "integrations--gmail--batch-modify-gmail-messages",
   "seo": "/integrations/gmail/batch-modify-gmail-messages",
-  "alt": "change message labels in bulk: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "8f53b2cfe87007c0"
+  "alt": "label and archive emails in bulk: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
+  "hash": "7d7abad5bc2c6337"
  },
  {
   "id": "integrations--gmail--create-email-draft",
   "seo": "/integrations/gmail/create-email-draft",
-  "alt": "create email draft in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "2328821df3d43441"
+  "alt": "draft a reply in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
+  "hash": "5ae92791f784f8c7"
  },
  {
   "id": "integrations--gmail--delete-draft",
@@ -1449,7 +1449,7 @@
   "id": "integrations--outlook",
   "seo": "/integrations/outlook",
   "alt": "outlook, handled by your bots: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "f3cc5054c4c97387"
+  "hash": "ce7985f842b8b7c6"
  },
  {
   "id": "integrations--outlook--create-calendar-event",
@@ -1551,7 +1551,7 @@
   "id": "integrations--slack",
   "seo": "/integrations/slack",
   "alt": "slack, handled by your bots: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "7c9fb7415ee32c1c"
+  "hash": "8cab4131cf66cbe0"
  },
  {
   "id": "integrations--slack--add-reaction-to-message",
@@ -1659,7 +1659,7 @@
   "id": "integrations--trello",
   "seo": "/integrations/trello",
   "alt": "trello, handled by your bots: a mint pixel bot standing beside the Trello mark on a hill under a blue pixel sky",
-  "hash": "5242e8151b224bfa"
+  "hash": "af483802ee2809a5"
  },
  {
   "id": "integrations--twitter",
@@ -1677,7 +1677,7 @@
   "id": "integrations--whatsapp",
   "seo": "/integrations/whatsapp",
   "alt": "whatsapp, handled by your bots: a coral pixel bot standing beside the WhatsApp mark on a hill under a blue pixel sky",
-  "hash": "0f5ed37ecf7c88e1"
+  "hash": "40c130b586d37819"
  },
  {
   "id": "integrations--youtube",
@@ -1809,7 +1809,7 @@
   "id": "routines--slack-channel-digest",
   "seo": "/routines/slack-channel-digest",
   "alt": "slack channel digest, on repeat: a coral pixel bot at work beside chat bubbles, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "3b89f2ff76891420"
+  "hash": "bae2f3e3ab225178"
  },
  {
   "id": "routines--stripe-failed-payments-check",
@@ -1881,7 +1881,7 @@
   "id": "use-cases--competitor-monitoring",
   "seo": "/use-cases/competitor-monitoring",
   "alt": "competitor monitoring, handed to a bot: a pink pixel bot with binoculars, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "a66eb702a8ea4c97"
+  "hash": "adac8794ac6cf019"
  },
  {
   "id": "use-cases--content-repurposing",
@@ -1899,7 +1899,7 @@
   "id": "use-cases--customer-support-inbox",
   "seo": "/use-cases/customer-support-inbox",
   "alt": "customer support inbox, handed to a bot: an orange pixel bot with a mailbox, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "6319dd2b405e2dc8"
+  "hash": "2c06a3174ac1a012"
  },
  {
   "id": "use-cases--daily-briefing",
@@ -1935,7 +1935,7 @@
   "id": "use-cases--invoice-follow-up",
   "seo": "/use-cases/invoice-follow-up",
   "alt": "invoice follow-up, handed to a bot: a yellow pixel bot with a receipt, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "676b64fe868e5a0b"
+  "hash": "e12b73a85583bdac"
  },
  {
   "id": "use-cases--job-applications",
@@ -1959,7 +1959,7 @@
   "id": "use-cases--meeting-notes",
   "seo": "/use-cases/meeting-notes",
   "alt": "meeting notes, handed to a bot: a blue pixel bot with an open notebook, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "49164c33ce0cd229"
+  "hash": "091d6e7212f87b7c"
  },
  {
   "id": "use-cases--newsletter",

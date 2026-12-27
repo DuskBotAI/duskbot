@@ -21,7 +21,7 @@ xai's status page has not answered us yet. open it yourself with the link below.
 
 ## if it still doesn't work for you
 
-1. check your plan. grok bot has a weekly allowance, and running out of it is not an outage.
+1. check your usage. grok bot and grok draw on one weekly pool on the x subscription, so a busy day in grok can stop your bots. that is not an outage.
 2. open it on another device. if it works there, update or reinstall the app.
 3. ask a second bot something small. if it answers, only the first one is stuck.
 

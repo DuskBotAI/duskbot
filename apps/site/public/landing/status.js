@@ -34,35 +34,48 @@ if (root) {
 
   const swap = (page) => {
     const next = new DOMParser().parseFromString(page, 'text/html').querySelector('[data-status]');
-    if (!next || next.dataset.status !== root.dataset.status) return;
+    // a page that is not one of ours, or an older copy kept somewhere on the way, never replaces what is shown
+    if (!next || next.dataset.status !== root.dataset.status || Number(next.dataset.at) < Number(root.dataset.at)) throw new Error('no newer page');
     const was = root.dataset.state;
     for (const el of root.querySelectorAll('[data-slot]')) { const n = next.querySelector(`[data-slot="${el.dataset.slot}"]`); if (!n) continue; for (const a of n.attributes) el.setAttribute(a.name, a.value); el.replaceChildren(...[...n.childNodes].map((x) => document.importNode(x, true))); }
-    root.dataset.rev = next.dataset.rev; if (next.dataset.state) root.dataset.state = next.dataset.state;
+    root.dataset.rev = next.dataset.rev; root.dataset.at = next.dataset.at; root.classList.remove('is-lost'); if (next.dataset.state) root.dataset.state = next.dataset.state;
     local(root); days();
     // new drawings are still pictures until the page is loaded again; that is fine for a tab left open
     if (was && was !== root.dataset.state) document.title = `${root.querySelector('[data-slot="answer"]').textContent.trim()} / dusk bot`;
   };
+  const slot = (name) => root.querySelector(`[data-slot="${name}"]`), put = (name, text) => { const el = slot(name); if (el) el.textContent = text; };
+  // nothing on the page may sound sure of itself once it can no longer be checked. an empty rev makes the next good
+  // answer fetch the whole page again
+  const lost = (headline, line) => { put('answer', headline); put('now', line); put('check', ''); root.classList.add('is-lost'); root.dataset.rev = ''; };
   let busy = false, lastAsk = Date.now(), good = Date.now();
   const ask = async () => {
     if (busy || document.hidden) return;
     busy = true; lastAsk = Date.now();
+    let now = null;
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      const r = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(r.status);
-      const now = await r.json(), rev = all ? now.services.map((s) => s.rev).join('') : now.rev;
+      now = await r.json();
+      const rev = all ? now.services.map((s) => s.rev).join('') : now.rev;
+      if (rev !== root.dataset.rev) {
+        const p = await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
+        if (!p.ok) throw new Error(p.status);
+        // the new page brings its own time
+        swap(await p.text());
+      } else if (now.checked_at && slot('check')) {
+        const t = Object.assign(document.createElement('time'), { dateTime: now.checked_at }); t.dataset.t = 'full';
+        slot('check').replaceChildren(now.stale ? 'last answer at ' : 'checked at ', t, '. '); local(slot('check')); root.dataset.at = `${Date.parse(now.checked_at)}`;
+      }
       good = Date.now();
-      if (rev !== root.dataset.rev) { const p = await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(10000) }); if (p.ok) swap(await p.text()); }
-      const check = root.querySelector('[data-slot="check"]');
-      if (now.checked_at && check) { const t = Object.assign(document.createElement('time'), { dateTime: now.checked_at }); t.dataset.t = 'full'; check.replaceChildren(now.stale ? 'last answer at ' : 'checked at ', t, '. '); local(check); }
     } catch {
-      const check = root.querySelector('[data-slot="check"]');
-      // a page that cannot reach us stops sounding sure of itself
-      if (Date.now() - good > 3 * 60000 && check) check.textContent = 'we lost the connection, so this may be old. ';
+      // the short answer came and says something else than the page does: show that, and say the rest is missing
+      if (now?.answer) lost(now.answer, 'something changed, and the rest of this page did not load. reload it for the details.');
+      else if (Date.now() - good > 3 * 60000) lost("we can't tell right now.", 'this page lost its connection, so what is below may be old. it tries again by itself.');
     } finally { busy = false; }
   };
   local(root); days(); moods(root);
   setInterval(ask, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastAsk > 45000) ask(); });
-  addEventListener('online', ask);
+  addEventListener('online', ask); addEventListener('offline', () => setTimeout(ask, 3 * 60000 + 1000));
 }
 }

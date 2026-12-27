@@ -44,7 +44,7 @@ the same feed carries cursor and grok bot. they have pages of their own: [cursor
 
 ## what we can and cannot see
 
-**we read xai's public feed of notices, not its status page.** the feed says when something is wrong. it has no line that says all is well, so "up" here means xai has no open notice.
+**we read xai's public feed of notices, not its status page.** the feed says when something is wrong. it has no line that says all is well, so the best news here is that xai has no open notice.
 
 ## questions
 

@@ -3,9 +3,12 @@ export const DAY = 86_400_000, HOUR = 3_600_000, MIN = 60_000;
 export const DAYS = 90;
 // a feed that has not answered for this long no longer speaks for now
 export const STALE = 5 * MIN;
-const RANK = { up: 0, maintenance: 1, degraded: 2, down: 3 };
-const worst = (states) => states.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'up');
-const IMPACT_STATE = { info: 'up', minor: 'degraded', major: 'degraded', critical: 'down' };
+// quiet: a feed that only lists notices has none open. that is all it can say, and it is never written as "up".
+// watching: the company says a fix is in and is watching it, so it is neither down nor over
+const RANK = { up: 0, quiet: 0, watching: 1, maintenance: 2, degraded: 3, down: 4 };
+const worst = (states, from = 'up') => states.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), from);
+const IMPACT_STATE = { info: 'degraded', minor: 'degraded', major: 'degraded', critical: 'down' };
+const watched = (i) => /watching/.test(i.stage || '');
 
 const names = (part) => part.feed || [part.name];
 // which of a service's own parts a notice touches. a notice that names its parts is believed; one that does not is read by
@@ -26,36 +29,40 @@ export function incidentsFor(service, incidents) {
   return out;
 }
 
+// what an open notice makes of a part it touches. a feed with no word of its own for its parts is all notice; where there is
+// one, it can lag behind the notice, so a major one counts at once, and so does one that names no part
+function noticeState(i, listsParts) {
+  if (i.kind === 'maintenance') return listsParts ? 'up' : 'maintenance';
+  if (watched(i)) return i.impact === 'info' && listsParts ? 'up' : 'watching';
+  if (!listsParts) return IMPACT_STATE[i.impact] || 'degraded';
+  return i.impact === 'major' || i.impact === 'critical' || (!i.parts && i.impact !== 'info') ? 'degraded' : 'up';
+}
 export function partStates(service, source) {
   // no answer yet says nothing about any part
   if (!source.checkedAt) return service.parts.map((p) => ({ id: p.id, state: 'unknown' }));
-  const open = incidentsFor(service, source.incidents.filter((i) => i.end === null && i.kind !== 'maintenance' && !i.planned));
+  const open = incidentsFor(service, source.incidents.filter((i) => i.end === null && !i.planned));
   return service.parts.map((p) => {
-    // the vendor's own word for the part, when its page has one
-    if (source.parts) {
-      const said = source.parts.filter((c) => (p.ids ? p.ids.includes(c.id) : names(p).includes(c.name)));
-      return { id: p.id, state: said.length ? worst(said.map((c) => c.state)) : 'unknown' };
-    }
-    return { id: p.id, state: worst(open.filter((i) => i.touches.includes(p.id) && !/watching/.test(i.stage)).map((i) => IMPACT_STATE[i.impact] || 'degraded')) };
+    const told = open.filter((i) => i.touches.includes(p.id)).map((i) => noticeState(i, Boolean(source.parts)));
+    if (!source.parts) return { id: p.id, state: worst(told, 'quiet') };
+    // the vendor's own word for the part, when its page has one. a part that is no longer on the page is unknown
+    const said = source.parts.filter((c) => (p.ids ? p.ids.includes(c.id) : names(p).includes(c.name)));
+    return { id: p.id, state: said.length ? worst([...said.map((c) => c.state), ...told]) : 'unknown' };
   });
 }
 
-// up, degraded, down, maintenance or unknown, for the parts people mean when they say the service's name
+// up, quiet, watching, maintenance, degraded, down or unknown, for the parts people mean when they say the service's name
 export function stateOf(service, source, now) {
-  const parts = partStates(service, source), checked = source.checkedAt || 0, stale = now - checked > STALE;
+  // a check dated in the future (the clock was set back) says as little about now as an old one
+  const parts = partStates(service, source), checked = source.checkedAt || 0, stale = Math.abs(now - checked) > STALE;
   const core = parts.filter((p) => service.parts.find((x) => x.id === p.id).core), known = core.filter((p) => p.state !== 'unknown');
   const open = incidentsFor(service, source.incidents.filter((i) => i.end === null && !i.planned));
   let state = 'unknown';
   if (checked && known.length) {
     const down = known.filter((p) => p.state === 'down').length;
-    state = down * 2 >= known.length ? 'down' : worst(known.map((p) => p.state));
-    if (state === 'down' && down * 2 < known.length) state = 'degraded';
+    state = down * 2 >= known.length ? 'down' : worst(known.map((p) => (p.state === 'down' ? 'degraded' : p.state)), source.parts ? 'up' : 'quiet');
   }
-  // the parts list can lag the notice, so an open notice about the main thing that names no parts counts as trouble
-  const loose = open.filter((i) => i.kind !== 'maintenance' && i.core && !i.parts && i.impact !== 'info' && !/watching/.test(i.stage));
-  if (state === 'up' && loose.length) state = 'degraded';
   const others = parts.filter((p) => !core.includes(p) && RANK[p.state] > 0);
-  return { state: stale ? 'unknown' : state, last: state, stale: Boolean(checked) && stale, checkedAt: checked || null, parts, open, others: others.map((p) => p.id) };
+  return { state: stale ? 'unknown' : state, last: state, stale: Boolean(checked) && stale, checkedAt: checked || null, reads: Boolean(source.parts), parts, open, others: others.map((p) => p.id) };
 }
 
 const dayStart = (t) => Math.floor(t / DAY) * DAY;

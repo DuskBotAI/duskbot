@@ -24,7 +24,7 @@ export function lint(r) {
   if (/\bdusk bot\b[^.\n]{0,40}\bis (?:an? )?(?:fully )?open[- ]source/i.test(text)) out.push('calls dusk bot open source');
   if (/\b(?:we|i)(?:'ve| have)? (?:tested|tried|measured|benchmarked|timed)\b|\bin our tests?\b/i.test(text)) out.push('says something was tested');
   if (/nothing to report/i.test(text)) out.push('says "nothing to report", which the publish check reads as an empty page');
-  if (/grok bot's own/i.test(JSON.stringify(r))) out.push('says "grok bot\'s own", which the repo\'s own test refuses');
+  if (/grok bot.s own/i.test(JSON.stringify(r))) out.push('says "grok bot\'s own", which the repo\'s own test refuses');
   const order = [r.answer, ...(r.verdict ? strings(r.verdict) : []), ...(r.table ? strings(r.table) : []), ...(r.compare ? strings(r.compare) : []), ...strings(r.sections), ...strings(r.steps), ...strings(r.faq)].filter(Boolean).join('\n');
   const danger = DANGER.exec(order), risk = RISK.exec(order);
   if (danger && (!risk || risk.index > danger.index)) out.push(`shows ${danger[0]} before it says what the risk is`);

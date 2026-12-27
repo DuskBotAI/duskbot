@@ -57,7 +57,7 @@ for row in "${SITES[@]}"; do
   cp "$HERE/server.js" "$HERE/release-mirror.js" "$HERE/waitlist-store.js" "$HERE/waitlist-mongo.js" "$HERE/unsubscribe.js" "$HERE/package.json" "$HERE/package-lock.json" "$dir/"
   # the live status pages: what the server runs, not the build's half or the tests
   mkdir -p "$dir/status" "$dir/seo"
-  cp "$HERE"/status/{index,poller,parse,compute,catalog,render}.js "$dir/status/"
+  cp "$HERE"/status/{index,poller,reader,parse,compute,catalog,render}.js "$dir/status/"
   cp "$HERE/seo/page-markdown.mjs" "$dir/seo/"
   cp -R "$HERE/public/landing" "$dir/public/landing"
   cp "$INSTALLER" "$dir/public/landing/install.sh"

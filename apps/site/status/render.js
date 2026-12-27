@@ -19,11 +19,17 @@ const dayOf = (t, year = true) => { const d = new Date(t); return `${d.getUTCDat
 // written in utc; status.js puts it in the reader's own time
 const date = (t, year) => `<time datetime="${iso(t)}" data-t="day">${dayOf(t, year)}</time>`;
 const stamp = (t) => `<time datetime="${iso(t)}" data-t="full">${hm(t)} on ${dayOf(t)}</time>`;
-const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+const list = (a, last = 'and') => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${last} ${a.at(-1)}`);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const its = (name) => `${name}'${name.endsWith('s') ? '' : 's'}`;
 
-export const STATE = { up: 'up', degraded: 'having trouble', down: 'down', maintenance: 'being worked on', unknown: 'no word' };
+export const STATE = { up: 'up', quiet: 'no open notice', watching: 'fix in, being watched', degraded: 'having trouble', down: 'down', maintenance: 'being worked on', unknown: 'no word' };
+// the same in the data, spelled for a program
+const CODE = { quiet: 'no_open_notice', watching: 'fix_being_watched' };
+const code = (state) => CODE[state] || state;
+const THEN = { up: 'was up', quiet: 'had no open notice', watching: 'had a fix in and was being watched', degraded: 'was having trouble', down: 'was down', maintenance: 'was being worked on' };
+// a service in one or two words, for lists and the badge
+const brief = (v) => (!v.others.length ? STATE[v.state] : v.state === 'up' ? 'mostly up' : v.state === 'quiet' ? 'side notice only' : STATE[v.state]);
 const officialName = (s) => s.officialName || `${its(s.vendor)} status page`;
 const partName = (s, id) => s.parts.find((p) => p.id === id)?.name || id;
 // a part's name inside a sentence
@@ -37,25 +43,30 @@ export function answer(s, v) {
   if (v.state === 'down') return ['yes.', `${name} is down.`];
   if (v.state === 'degraded') return ['partly.', `${name} is having trouble.`];
   if (v.state === 'maintenance') return ['partly.', `${name} is being worked on.`];
+  if (v.state === 'watching') return ['a fix is in.', `${name} is being watched.`];
+  // a feed of notices can only say that none is open, and with a side part in trouble only for the main thing
+  if (v.state === 'quiet') return ['no open notice', `for ${v.others.length || v.open.length ? s.main : name}.`];
   // trouble in a side part is told in the next line, so the answer stays short
   return ['no.', `${name} is up.`];
 }
 export function sentence(s, v, html = true) {
-  const at = html ? stamp : (t) => `${hm(t)} on ${dayOf(t)}`, seen = html ? '' : ` at ${at(v.checkedAt || 0)}`, from = officialName(s), core = s.parts.filter((p) => p.core), feedOnly = !v.reads;
+  const at = html ? stamp : (t) => `${hm(t)} on ${dayOf(t)}`, seen = html ? '' : ` at ${at(v.checkedAt || 0)}`, from = officialName(s), core = s.parts.filter((p) => p.core), named = (state) => v.parts.filter((p) => state.includes(p.state)).map((p) => saidName(s.parts.find((x) => x.id === p.id)));
   if (!v.checkedAt) return `${from} has not answered us yet. open it yourself with the link below.`;
-  if (v.state === 'unknown') return `we last got an answer from ${from} at ${at(v.checkedAt)}. ${v.last === 'unknown' ? 'it did not say how things were.' : `at that time ${word(s)} was ${v.last === 'up' ? 'up' : STATE[v.last]}.`} open the official page to be sure.`;
-  const bad = v.parts.filter((p) => p.state !== 'up' && p.state !== 'unknown').map((p) => saidName(s.parts.find((x) => x.id === p.id)));
-  if (v.state === 'up' && !bad.length) return feedOnly ? `${from} has no open notice for ${list(core.map(saidName))}${seen}.` : `${from} shows ${list(s.parts.map(saidName).filter((n) => !/ and /.test(n)).slice(0, 4))} working${seen}.`;
-  if (v.state === 'up') return `${from} shows ${list(core.map(saidName))} working, and trouble with ${list(bad)}${seen}.`;
-  return bad.length ? `${from} shows trouble with ${list(bad)}${seen}.` : `${from} has an open notice about ${word(s)}${seen}.`;
+  if (v.state === 'unknown') return `we last got an answer from ${from} at ${at(v.checkedAt)}. ${v.last === 'unknown' ? 'it did not say how things were.' : `at that time ${word(s)} ${THEN[v.last]}.`} open the official page to be sure.`;
+  const bad = named(['degraded', 'down', 'maintenance']), watching = named(['watching']), fix = watching.length ? `a fix is in for ${list(watching)} and is being watched` : '';
+  if (v.state === 'watching') return `${from} says ${fix}${seen}.${bad.length ? ` it also shows trouble with ${list(bad)}.` : ''}`;
+  if (v.state !== 'up' && v.state !== 'quiet') return bad.length ? `${from} shows trouble with ${list(bad)}${seen}.${fix ? ` ${fix}.` : ''}` : `${from} has an open notice about ${word(s)}${seen}.`;
+  const also = [bad.length ? `trouble with ${list(bad)}` : '', fix].filter(Boolean).join(', and '), minor = !also && v.open.length ? ' it has an open notice too, shown below.' : '';
+  if (v.state === 'quiet') return also || v.open.length ? `${from} lists nothing for ${list(core.map(saidName), 'or')}${seen}${also ? `, but ${also}` : ''}.${minor}` : `${from} has no open notice for ${list(core.map(saidName), 'or')}${seen}. it lists problems only, so it cannot tell us more than that.`;
+  return also ? `${from} shows ${list(core.map(saidName))} working, and ${also}${seen}.` : `${from} shows ${list(s.parts.filter((p) => v.parts.find((x) => x.id === p.id).state === 'up').map(saidName).filter((n) => !/ and /.test(n)).slice(0, 4))} working${seen}.${minor}`;
 }
 
 // ---- drawings ----
-const GLYPH = { up: 'M1 3h1v1h1v1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1z', degraded: 'M3.5 1h1v4h-1zM3.5 6h1v1h-1z', down: 'M2 2h1v1h2v-1h1v1h-1v2h1v1h-1v-1h-2v1h-1v-1h1v-2h-1z', maintenance: 'M2 2h4v1h-4zM2 5h4v1h-4z', unknown: 'M2 1h4v1h-4zM5 2h1v2h-1zM3 4h2v1h-2zM3 6h2v1h-2z' };
+const GLYPH = { up: 'M1 3h1v1h1v1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1z', degraded: 'M3.5 1h1v4h-1zM3.5 6h1v1h-1z', down: 'M2 2h1v1h2v-1h1v1h-1v2h1v1h-1v-1h-2v1h-1v-1h1v-2h-1z', maintenance: 'M2 2h4v1h-4zM2 5h4v1h-4z', quiet: 'M3 3h2v2h-2z', watching: 'M2 2h4v1h1v2h-1v1h-4v-1h-1v-2h1zM3 3v2h2v-2z', unknown: 'M2 1h4v1h-4zM5 2h1v2h-1zM3 4h2v1h-2zM3 6h2v1h-2z' };
 // the shape says it as well as the colour: a square, a tag cut at the corners, an eight-sided stop, an open frame
-const SHAPE = { up: 'M0 0h8v8h-8z', degraded: 'M3 0h2v1h1v2h1v2h1v3h-8v-3h1v-2h1v-2h1z', down: 'M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z', maintenance: 'M0 0h8v8h-8z', unknown: 'M1 0h6v1h1v6h-1v1h-6v-1h-1v-6h1z' };
+const SHAPE = { up: 'M0 0h8v8h-8z', degraded: 'M3 0h2v1h1v2h1v2h1v3h-8v-3h1v-2h1v-2h1z', down: 'M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z', maintenance: 'M0 0h8v8h-8z', quiet: 'M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z', watching: 'M0 0h8v8h-8z', unknown: 'M1 0h6v1h1v6h-1v1h-6v-1h-1v-6h1z' };
 export const mark = (state) => `<svg class="st-mark s-${state}" viewBox="0 0 8 8" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${SHAPE[state]}"/><path fill="#fff" d="${GLYPH[state]}"/></svg>`;
-const mood = (state) => (state === 'maintenance' ? 'degraded' : state);
+const mood = (state) => ({ maintenance: 'degraded', watching: 'degraded', quiet: 'up' })[state] || state;
 export function bot(art, id, state, attrs = '', cls = '') {
   const b = art.bots[id];
   return `<svg class="bot c-${b.colour}${cls ? ` ${cls}` : ''}" ${attrs || 'viewBox="0 0 100 100"'} shape-rendering="crispEdges" aria-hidden="true" data-px="${b.body}" data-mood="${mood(state)}">${b.moods[mood(state)]}</svg>`;
@@ -139,10 +150,10 @@ const history = (s, n) => n.recent.slice(0, 8).map((i) => `<li><time datetime="$
 
 export function serviceBody(art, s, v, src, { now, since, all }) {
   const l = days(s, src.incidents, src.from, now), n = numbers(s, src.incidents, src.from, now), [yes, rest] = answer(s, v), rec = record(s, n);
-  const trouble = ['degraded', 'down', 'maintenance'].includes(v.state), name = word(s), hist = history(s, n);
+  const trouble = ['degraded', 'down', 'maintenance', 'watching'].includes(v.state), name = word(s), hist = history(s, n);
   const feeds = s.source.map((id) => SOURCES[id].host);
   const model = `<section class="wrap st-dusk" aria-labelledby="dusk">${bot(art, 'kit', 'up')}<div><h2 id="dusk">${trouble ? `need to keep working while ${name} is out?` : 'work that is not tied to one ai'}</h2><p>in dusk bot, every bot has its own model, and you can change it at any time. when ${name} stops, switch that bot to another ai you are signed in to. it keeps its chats, files and memory. you make the switch yourself: it does not happen on its own.</p><p><a href="/docs/bots">how a bot changes its model</a></p></div></section>`;
-  return `<div class="st" data-status="${s.id}" data-state="${v.state}" data-rev="${revOf(v)}">
+  return `<div class="st" data-status="${s.id}" data-state="${v.state}" data-rev="${revOf(v)}" data-at="${v.checkedAt || 0}">
 <header class="st-top wrap">
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="/status">ai status</a><span aria-hidden="true">/</span>${esc(s.name)}</p>
 <h1>is ${esc(name)} down?</h1>
@@ -170,15 +181,14 @@ ${hist ? `<section class="wrap st-history" aria-labelledby="history"><h2 id="his
 <p>use it yourself: <a href="/status/${s.id}.json">json</a>, <a href="/status/${s.id}.xml">rss</a> or <a href="/status#badge">a badge for your page</a>.</p></section>
 </div>`;
 }
-const others = (art, all, not) => SERVICES.filter((s) => s.id !== not).map((s) => { const v = all[s.id]; return `<li><a href="${s.path}">${mark(v.state)}<span>${esc(s.short || s.name)}</span><em>${v.state === 'up' && v.others.length ? 'mostly up' : STATE[v.state]}</em></a></li>`; }).join('');
+const others = (art, all, not) => SERVICES.filter((s) => s.id !== not).map((s) => { const v = all[s.id]; return `<li><a href="${s.path}">${mark(v.state)}<span>${esc(s.short || s.name)}</span><em>${brief(v)}</em></a></li>`; }).join('');
 
 // ---- the page that lists them all ----
 export function hubAnswer(all) {
-  const bad = SERVICES.filter((s) => ['down', 'degraded', 'maintenance'].includes(all[s.id].state)), known = SERVICES.filter((s) => all[s.id].state !== 'unknown'), n = SERVICES.length;
-  if (!known.length) return ["we can't tell", 'right now.'];
-  if (!bad.length) return ['none.', known.length === n ? `all ${n} we watch are up.` : `the ${known.length} we can read are up.`];
-  const name = (s) => s.short || s.name;
-  return bad.length <= 3 ? [`${list(bad.map(name))}.`, `${known.length - bad.length} others are up.`] : [`${bad.length} of ${known.length}.`, 'the list is below.'];
+  const is = (...states) => SERVICES.filter((s) => states.includes(all[s.id].state)), bad = is('down', 'degraded', 'maintenance'), up = is('up').length, none = is('quiet').length, fix = is('watching').length, said = up + none + fix, name = (s) => s.short || s.name;
+  if (!said && !bad.length) return ["we can't tell", 'right now.'];
+  if (!bad.length) return ['none we know of.', [up ? `${up} ${up === 1 ? 'is' : 'are'} up` : '', none ? `${none} ${none === 1 ? 'has' : 'have'} no open notice` : '', fix ? `${fix} ${fix === 1 ? 'has' : 'have'} a fix being watched` : ''].filter(Boolean).join(', ') + '.'];
+  return bad.length <= 3 ? [`${list(bad.map(name))}.`, `the other ${said} report no outage.`] : [`${bad.length} of ${said + bad.length}.`, 'the list is below.'];
 }
 function crowd(art, all) {
   const step = W / SERVICES.length, cols = Array(W / CELL).fill(0), any = Object.values(all), bad = any.some((v) => ['down', 'degraded'].includes(v.state));
@@ -196,21 +206,21 @@ export function hubBody(art, all, { now, since, sourceFor, checkedAt }) {
   const [yes, rest] = hubAnswer(all);
   const rows = SERVICES.map((s) => {
     const v = all[s.id], src = sourceFor(s), n = numbers(s, src.incidents, src.from, now), last = n.recent[0];
-    return `<li><a href="${s.path}"><span class="st-who">${bot(art, s.id, v.state)}<b>${esc(s.name)}</b></span><span class="st-say">${mark(v.state)}${v.state === 'up' && v.others.length ? 'mostly up' : STATE[v.state]}</span>${mini(days(s, src.incidents, src.from, now))}<span class="st-last">${v.open.length ? (v.stale ? 'notice open when last seen' : 'notice open now') : last ? `last notice ${date(last.at, false)}` : n.days ? 'no notice in 90 days' : 'no record yet'}</span></a></li>`;
+    return `<li><a href="${s.path}"><span class="st-who">${bot(art, s.id, v.state)}<b>${esc(s.name)}</b></span><span class="st-say">${mark(v.state)}${brief(v)}</span>${mini(days(s, src.incidents, src.from, now))}<span class="st-last">${v.open.length ? (v.stale ? 'notice open when last seen' : 'notice open now') : last ? `last notice ${date(last.at, false)}` : n.days ? 'no notice in 90 days' : 'no record yet'}</span></a></li>`;
   }).join('');
   const code = (t) => `<div class="code"><pre><code>${esc(t)}</code></pre><button class="copy" type="button" data-copy>copy</button></div>`;
-  return `<div class="st st-hub" data-status="all" data-rev="${SERVICES.map((s) => revOf(all[s.id])).join('')}">
+  return `<div class="st st-hub" data-status="all" data-rev="${SERVICES.map((s) => revOf(all[s.id])).join('')}" data-at="${checkedAt || 0}">
 <header class="st-top wrap">
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>ai status</p>
 <h1>which ai is down right now?</h1>
 <p class="st-answer" data-slot="answer" aria-live="polite"><b>${esc(yes)}</b> ${esc(rest)}</p>
 <p class="st-now">${SERVICES.length} ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do.</p>
-<p class="st-check"><span data-slot="check">${checkedAt ? `${SERVICES.every((s) => all[s.id].stale) ? 'last answer' : 'checked'} at ${stamp(checkedAt)}. ` : ''}</span></p>
+<p class="st-check"><span data-slot="check">${checkedAt ? `${SERVICES.some((s) => all[s.id].stale) ? 'oldest answer' : 'checked'} at ${stamp(checkedAt)}. ` : ''}</span></p>
 </header>
 <div data-slot="scene">${crowd(art, all)}</div>
 <section class="wrap st-list" aria-labelledby="all"><h2 id="all">every one we watch</h2><p>the strip is the last 90 days. a gap in it is a day with a notice.</p><ul data-slot="rows">${rows}</ul></section>
 <div class="wrap st-about">
-<section><h2>down, partly down, or up</h2><p><strong>yes means the main thing does not work.</strong> for claude that is claude.ai, for chatgpt it is chats and sign-in. partly means the company reports errors or slow answers there.</p><p>trouble in a side part never turns the answer to yes. it is written next to it instead, because a broken image tool is no reason to stop a chat.</p></section>
+<section><h2>down, partly down, or up</h2><p><strong>yes means the main thing does not work.</strong> for claude that is claude.ai, for chatgpt it is chats and sign-in. partly means the company reports errors or slow answers there.</p><p>${list(SERVICES.filter((s) => !['claude', 'openai', 'github', 'perplexity', 'mistral', 'replit'].includes(s.source[0])).map((s) => s.short || s.name))} publish only their problems. for those the most we can say is that no notice is open.</p><p>trouble in a side part never turns the answer to yes. it is written next to it instead, because a broken image tool is no reason to stop a chat.</p></section>
 <section><h2>when a company says nothing</h2><p><strong>we only repeat what a company publishes.</strong> if its feed stops answering us for five minutes, its page says so and stops saying up. microsoft copilot and google ai studio have no public feed we can read, so they are not in the list.</p></section>
 </div>
 <section class="wrap st-use" aria-labelledby="badge"><h2 id="badge">put it on your own page</h2>
@@ -229,11 +239,11 @@ export const revOf = (v) => { let h = 5381; for (const c of JSON.stringify([v.st
 // ---- data for others ----
 export function serviceJson(s, v, src, { now, since }) {
   const n = numbers(s, src.incidents, src.from, now), out = (i) => ({ title: i.title, url: i.url, started_at: iso(i.at), ended_at: i.end === null || i.unsure ? null : iso(i.end), open: i.end === null, rated: i.impact || null, parts: i.touches.map((id) => partName(s, id)) });
-  return { id: s.id, name: s.name, state: v.state, answer: answer(s, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, stale: v.stale, last_known_state: v.last, rev: revOf(v), page: SITE + s.path, official_page: s.official, source: s.source.map((id) => SOURCES[id].host), parts: v.parts.map((p) => ({ name: partName(s, p.id), main: Boolean(s.parts.find((x) => x.id === p.id).core), state: v.stale ? 'unknown' : p.state })),
+  return { id: s.id, name: s.name, state: code(v.state), answer: answer(s, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, stale: v.stale, last_known_state: code(v.last), feed_lists: v.reads ? 'parts and notices' : 'notices only', rev: revOf(v), page: SITE + s.path, official_page: s.official, source: s.source.map((id) => SOURCES[id].host), parts: v.parts.map((p) => ({ name: partName(s, p.id), main: Boolean(s.parts.find((x) => x.id === p.id).core), state: v.stale ? 'unknown' : code(p.state) })),
     open: v.open.map(out), last_90_days: { days_on_record: n.days, notices: n.all.count, days_with_a_notice: n.all.days, main_notices: n.main.count, main_days: n.main.days, typical_minutes: n.main.typical === null ? null : Math.round(n.main.typical), longest_minutes: n.main.longest === null ? null : Math.round(n.main.longest) },
     recent: n.recent.slice(0, 10).map(out), watching_since: since ? iso(since) : null, note: 'read from the official status feed of each company. dusk bot is not affiliated with them.' };
 }
-export const hubJson = (all, { checkedAt }) => ({ checked_at: checkedAt ? iso(checkedAt) : null, services: SERVICES.map((s) => { const v = all[s.id]; return { id: s.id, name: s.name, state: v.state, answer: answer(s, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, rev: revOf(v), page: SITE + s.path, json: `${SITE}/status/${s.id}.json` }; }), note: 'read from the official status feed of each company. dusk bot is not affiliated with them.' });
+export const hubJson = (all, { checkedAt }) => ({ checked_at: checkedAt ? iso(checkedAt) : null, answer: hubAnswer(all).join(' '), services: SERVICES.map((s) => { const v = all[s.id]; return { id: s.id, name: s.name, state: code(v.state), answer: answer(s, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, rev: revOf(v), page: SITE + s.path, json: `${SITE}/status/${s.id}.json` }; }), note: 'read from the official status feed of each company. dusk bot is not affiliated with them.' });
 
 export function rss(entries, { title, path: at, page }) {
   const x = (v) => esc(v).replace(/&#39;/g, '&apos;'), when = (t) => new Date(t).toUTCString();
@@ -243,9 +253,9 @@ export function rss(entries, { title, path: at, page }) {
 
 // a badge in the site's own look. widths are worked out from rough letter widths, since a picture cannot measure text
 const wide = (t) => [...t].reduce((w, c) => w + (/[ilj.,'! ]/.test(c) ? 3.4 : /[mw]/.test(c) ? 10 : /[ft r]/.test(c) ? 4.8 : 6.9), 0);
-const BADGE = { up: '#0b7d47', degraded: '#b14e00', down: '#c2242c', maintenance: '#5b45b8', unknown: '#55555f' };
+const BADGE = { up: '#0b7d47', quiet: '#2c6e63', watching: '#8a5a00', degraded: '#b14e00', down: '#c2242c', maintenance: '#5b45b8', unknown: '#55555f' };
 export function badge(s, v) {
-  const name = s.short || s.name, say = v.state === 'up' && v.others.length ? 'mostly up' : STATE[v.state], a = Math.ceil(wide(name)) + 18, b = Math.ceil(wide(say)) + 34, w = a + b;
+  const name = s.short || s.name, say = brief(v), a = Math.ceil(wide(name)) + 18, b = Math.ceil(wide(say)) + 34, w = a + b;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="24" viewBox="0 0 ${w} 24" role="img" aria-label="${esc(name)}: ${say}"><title>${esc(name)}: ${say}</title><path fill="#131316" d="M4 0h${a - 4}v24h-${a - 4}v-2h-2v-2h-2v-16h2v-2h2z"/><path fill="${BADGE[v.state]}" d="M${a} 0h${b - 4}v2h2v2h2v16h-2v2h-2v2h-${b - 4}z"/><svg x="${a + 8}" y="6" width="12" height="12" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#fff" d="${GLYPH[v.state]}"/></svg><g fill="#fff" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="500"><text x="10" y="16.5" textLength="${a - 18}" lengthAdjust="spacingAndGlyphs">${esc(name)}</text><text x="${a + 25}" y="16.5" textLength="${b - 34}" lengthAdjust="spacingAndGlyphs">${say}</text></g></svg>`;
 }
 export const faqOf = (s) => s.faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: plain(q.a) } }));

@@ -13,8 +13,10 @@ import { pageMarkdown } from '../seo/page-markdown.mjs';
 export const HUB = '/status';
 const PER_MINUTE = 120;
 // a copy at the edge is at most this old: short enough that "up" is never kept through an outage
-const PAGE_CACHE = 'public, max-age=0, s-maxage=20, stale-while-revalidate=20, stale-if-error=300';
-const DATA_CACHE = 'public, max-age=30, s-maxage=30, stale-while-revalidate=30, stale-if-error=600';
+const PAGE_CACHE = 'public, max-age=0, s-maxage=20, stale-while-revalidate=20, stale-if-error=60';
+const DATA_CACHE = 'public, max-age=30, s-maxage=30, stale-while-revalidate=30, stale-if-error=60';
+// a file ending in .svg is one cloudflare keeps by itself and hands browsers for 4 hours, so a badge says it is private
+const BADGE_CACHE = 'private, max-age=30';
 const FILE = /^\/status(?:\/([a-z-]{2,20}))?\.(json|xml|svg)$/;
 
 export function createStatus({ root, dir, file, fetch, now = Date.now, log = console, every } = {}) {
@@ -37,9 +39,10 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
     const s = shells.get(at);
     return s.head ? s : null;
   }
-  const viewOf = (s) => { const src = poller.sourceFor(s), v = poller.view(s); v.reads = Boolean(src.parts); return v; };
+  const viewOf = (s) => poller.view(s);
   const all = () => Object.fromEntries(SERVICES.map((s) => [s.id, viewOf(s)]));
-  const oldest = (views) => { const t = Object.values(views).map((v) => v.checkedAt).filter(Boolean); return t.length ? Math.max(...t) : null; };
+  // the page with all of them is only as fresh as its oldest answer
+  const oldest = (views) => { const t = Object.values(views).map((v) => v.checkedAt).filter(Boolean); return t.length ? Math.min(...t) : null; };
   // the last time something was said about a service, for the sitemap: a notice, a word in it, or its end
   const movedAt = (s) => { const src = poller.sourceFor(s); let t = 0; for (const i of incidentsFor(s, src.incidents)) for (const x of [i.at, i.end, i.updates?.[0]?.at]) if (x && x <= now() && x > t) t = x; return t; };
 
@@ -108,7 +111,7 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
         if (tooMany(ip)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60', 'Cache-Control': 'no-store' }); res.end('too many requests, try again in a minute\n'); return true; }
         const entry = keep(`${m[1] || ''}.${m[2]}`, () => data(m[1], m[2]));
         if (!entry) return false;
-        return send(req, res, entry, { json: 'application/json; charset=utf-8', xml: 'application/rss+xml; charset=utf-8', svg: 'image/svg+xml; charset=utf-8' }[m[2]], DATA_CACHE);
+        return send(req, res, entry, { json: 'application/json; charset=utf-8', xml: 'application/rss+xml; charset=utf-8', svg: 'image/svg+xml; charset=utf-8' }[m[2]], m[2] === 'svg' ? BADGE_CACHE : DATA_CACHE);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return false;
       if (urlPath === '/sitemap.xml' || urlPath === '/sitemaps/status.xml') { const entry = keep(urlPath, () => sitemap(urlPath)); return entry ? send(req, res, entry, 'application/xml; charset=utf-8', 'public, max-age=300') : false; }

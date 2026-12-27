@@ -24,7 +24,7 @@ the status page cursor shares with xai has not answered us yet. open it yourself
 ## if it still doesn't work for you
 
 1. open cursor settings, network and run the diagnostics. it tests each connection it needs.
-2. behind an office network or vpn, turn on **disable http/2** in the settings and restart.
+2. behind an office network or vpn, set **http compatibility mode** to http/1.1 in the network settings and restart. newer versions call the page grok build settings.
 3. reload the window. an agent that hangs in one window can work in a fresh one.
 
 ## work that is not tied to one ai
@@ -49,7 +49,7 @@ we have not read the status page cursor shares with xai yet, so there is nothing
 
 ### why is cursor stuck on thinking?
 
-if the rows above are up, look for a proxy that holds back streamed answers. the network diagnostics in cursor settings show it.
+if no notice is open above, look for a proxy that holds back streamed answers. the network diagnostics in cursor settings show it.
 
 ### does a claude or gpt outage stop cursor?
 

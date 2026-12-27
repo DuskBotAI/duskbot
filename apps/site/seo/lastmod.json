@@ -1124,71 +1124,71 @@
   "lastmod": "2026-12-28"
  },
  "/status": {
-  "hash": "1e74d808266cf802",
+  "hash": "5ec98a43d4d334d1",
   "lastmod": "2026-12-28"
  },
  "/is-claude-down": {
-  "hash": "7b3218c45dc3acf8",
+  "hash": "f5e912237e505572",
   "lastmod": "2026-12-28"
  },
  "/is-chatgpt-down": {
-  "hash": "c9068f34b95ae236",
+  "hash": "9478d6bd7bfa83b8",
   "lastmod": "2026-12-28"
  },
  "/is-gemini-down": {
-  "hash": "e1bf7bb3d4933a8a",
+  "hash": "72fc49a2f693b7f6",
   "lastmod": "2026-12-28"
  },
  "/is-grok-down": {
-  "hash": "b8f35bb6df1c2b58",
+  "hash": "faa1528a23e5c1ac",
   "lastmod": "2026-12-28"
  },
  "/is-copilot-down": {
-  "hash": "75c6ed4c886abc6e",
+  "hash": "4bec2022e506a46f",
   "lastmod": "2026-12-28"
  },
  "/is-claude-code-down": {
-  "hash": "9fa51c9ab92c309e",
+  "hash": "338440368d8ce4c3",
   "lastmod": "2026-12-28"
  },
  "/is-codex-down": {
-  "hash": "dd3e1e77f2a08480",
+  "hash": "ed8f0615ccdad6b6",
   "lastmod": "2026-12-28"
  },
  "/is-cursor-down": {
-  "hash": "1ab75359d16852a1",
+  "hash": "89dd545395e35d33",
   "lastmod": "2026-12-28"
  },
  "/is-perplexity-down": {
-  "hash": "df1988042654712e",
+  "hash": "f9d6ac57cc84e3c1",
   "lastmod": "2026-12-28"
  },
  "/is-openai-down": {
-  "hash": "379d618a1b409e0c",
+  "hash": "010ce649d8a508e1",
   "lastmod": "2026-12-28"
  },
  "/is-deepseek-down": {
-  "hash": "ce6d3fadb77af960",
+  "hash": "698c338ebc094b8a",
   "lastmod": "2026-12-28"
  },
  "/is-openrouter-down": {
-  "hash": "eae182d8f2976338",
+  "hash": "d5d4f6505988e322",
   "lastmod": "2026-12-28"
  },
  "/is-mistral-down": {
-  "hash": "97e30b51907c8e5f",
+  "hash": "3e54cfd5ac2b4a53",
   "lastmod": "2026-12-28"
  },
  "/is-replit-down": {
-  "hash": "6778e01272ae3174",
+  "hash": "1e83e44cd67394e0",
   "lastmod": "2026-12-28"
  },
  "/is-grok-bot-down": {
-  "hash": "0832314fb2887148",
+  "hash": "d4b3ba6e6954a8a1",
   "lastmod": "2026-12-28"
  },
  "/tools/usage-reset": {
-  "hash": "acddd58cb8032528",
+  "hash": "1614f5c2a1ebbf7c",
   "lastmod": "2026-12-28"
  },
  "/tools/token-counter": {

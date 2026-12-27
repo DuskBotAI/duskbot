@@ -44,13 +44,13 @@ so a red row does not always mean a blank page. it can mean one model in the pic
 
 ## app trouble and api trouble
 
-**sign-in, billing and connector problems hit claude.ai alone.** those notices never touch the api. api errors have their own codes: 529 means anthropic's servers are overloaded for everyone, 429 means your own account hit a limit. only the first one is an outage.
+**sign-in and billing notices are usually about claude.ai alone.** notices about connectors, such as gmail or google calendar, can also name claude code and cowork. api errors have their own codes. 500 and 529 are on anthropic's side: an error in its systems, or too many people at once. 429 is a rate limit on your key.
 
 ## questions
 
 ### what does error 529 from claude mean?
 
-it is anthropic's code for overloaded: too many people at once. waiting and trying again is the fix. a 429 is different, that one is your own rate limit.
+it is anthropic's code for overloaded: too many people at once. wait a few minutes, or pick another model, since each one has its own room. it is not your usage limit. a 500 is also on their side.
 
 ### is claude down or did i hit my limit?
 

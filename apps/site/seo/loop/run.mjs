@@ -191,7 +191,9 @@ async function day(ctx) {
   const reasons = Object.fromEntries(repriced.map((p) => [p, moved]));
 
   // a week's share of the facts is held against its sources, and pages that still say an old one are put right first
-  repricedPages = [...new Set([...repricedPages, ...(await holdFacts(ctx, { commit, clean, rebuilt }))])];
+  // pages rebuilt from a changed number or fact stay on this list until a deploy has carried them
+  repricedPages = [...new Set([...state.read('undeployed.json', []), ...repricedPages, ...(await holdFacts(ctx, { commit, clean, rebuilt }))])];
+  state.write('undeployed.json', repricedPages);
   const old = outOfDate(pagePlan({ preview: false }).records), tried = state.read('tries.json', []);
   for (const [p, why] of Object.entries(old)) { reasons[p] = [reasons[p], why].filter(Boolean).join('; '); if (!repriced.includes(p) && !tried.some((t) => t.path === p && daysBetween(t.at, today) < 7)) repriced.push(p); }
 
@@ -249,7 +251,7 @@ async function day(ctx) {
     let live = null, older = [];
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
-    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.map((p) => ({ path: p }))), others = [...live.pages.keys()].sort().filter((_, i, all) => i % Math.ceil(all.length / 8) === 0).map((p) => ({ path: p }));
+    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = [...live.pages.keys()].sort().filter((_, i, all) => i % Math.ceil(all.length / 8) === 0).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
@@ -258,6 +260,7 @@ async function day(ctx) {
       baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) });
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
+      state.write('undeployed.json', []);
       log(`live and checked: ${checks.length} pages`);
       if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
       await commit(`seo loop: ${today} is live`); await push();

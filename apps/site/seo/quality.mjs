@@ -156,7 +156,7 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     if (v.passive > 0.15) vsay(`${Math.round(v.passive * 100)}% of sentences are passive (keep it under 15%)`);
     const mine = ownText(html), n = words(mine).length;
     if (n < type.words) say(r, `${n} words of its own (needs ${type.words})`);
-    if (r.state.status !== 'draft') own.set(r, shingles(mine));
+    if (r.state.status !== 'draft' || check) own.set(r, shingles(mine));
   }
   // every page search engines may index is linked from the text of enough other pages (seo/links.mjs adds what is missing)
   const out = rendered.filter(({ r }) => r.indexable), inbound = new Map(out.map(({ r }) => [r.path, 0]));
@@ -180,6 +180,12 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     const sim = jaccard(list[i][1], list[j][1]);
     if (sim > FAIL) problems.push(`${list[i][0].path} and ${list[j][0].path} are ${Math.round(sim * 100)}% alike (word 5-grams); merge them or give one more of its own`);
     else if (sim > WARN) warnings.push(`${list[i][0].path} and ${list[j][0].path} are ${Math.round(sim * 100)}% alike`);
+  }
+  // SEO_ALIKE_MAX=0.2 holds the pages being checked to a stricter limit, against every page of every kind
+  const max = Number(process.env.SEO_ALIKE_MAX);
+  if (check && max) for (const [r, mine] of list) if (checking.has(r.path)) {
+    const [other, sim] = list.filter(([o]) => o !== r).map(([o, theirs]) => [o.path, jaccard(mine, theirs)]).sort((a, b) => b[1] - a[1])[0];
+    (sim > max ? problems : warnings).push(`${r.path}: closest page is ${other}, ${Math.round(sim * 100)}% alike (the most allowed here is ${Math.round(max * 100)}%)`);
   }
   for (const { h, html } of hubPages) {
     if ((html.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${h.at}: not exactly one h1`);

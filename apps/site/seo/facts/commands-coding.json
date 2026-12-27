@@ -1,0 +1,4109 @@
+{
+ "checked": "2026-12-28",
+ "_about": "commands, settings and error facts for claude code and codex pages, from the maker pages read today",
+ "items": {
+  "claude-code-skip-permissions": {
+   "name": "claude code: skip permissions",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "facts": {
+    "flag": {
+     "value": "claude --dangerously-skip-permissions starts in bypasspermissions mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --dangerously-skip-permissions",
+     "os": "any",
+     "risk": "turns off most permission prompts and safety checks"
+    },
+    "mode_flag": {
+     "value": "claude --permission-mode bypasspermissions does the same thing",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode bypassPermissions",
+     "os": "any",
+     "risk": "turns off most permission prompts and safety checks"
+    },
+    "what_it_does": {
+     "value": "most permission prompts and safety checks are off, protected path writes included",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "risk": "prompt injection or mistakes can run unreviewed"
+    },
+    "allow_flag": {
+     "value": "a second flag adds bypass to the shift+tab cycle without turning it on",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --allow-dangerously-skip-permissions",
+     "os": "any"
+    },
+    "settings_default": {
+     "value": "permissions.defaultmode set to bypasspermissions enables it at launch",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "\"permissions\": {\"defaultMode\": \"bypassPermissions\"}",
+     "os": "any",
+     "risk": "turns off most permission prompts for every new session"
+    },
+    "warning_dialog": {
+     "value": "the first interactive use shows a warning you must accept",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "disable_setting": {
+     "value": "set permissions.disablebypasspermissionsmode to disable to block the mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "\"permissions\": {\"disableBypassPermissionsMode\": \"disable\"}",
+     "os": "any"
+    },
+    "root_refusal": {
+     "value": "refused as root or under sudo on linux and macos",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "os": "any"
+    },
+    "root_error": {
+     "value": "the error says it cannot be used with root/sudo privileges",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --dangerously-skip-permissions",
+     "os": "any"
+    },
+    "isolation_advice": {
+     "value": "only for isolated containers or vms, ideally without internet access",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "safer_choice": {
+     "value": "auto mode gives far fewer prompts and keeps background safety checks",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode auto",
+     "os": "any"
+    },
+    "auto_mode_limit": {
+     "value": "auto mode cuts prompts but does not guarantee safety",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "still_deny_rules": {
+     "value": "deny rules still block in bypass mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "still_prompts": {
+     "value": "explicit ask rules and recognized critical path removals still prompt",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "critical_paths": {
+     "value": "removals aimed at root, home or the working directory count as critical",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "restricted": {
+     "value": "a session started with --restricted refuses bypass mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --restricted",
+     "os": "any"
+    },
+    "rm_override": {
+     "value": "an environment variable removes even the critical path delete prompt",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "export CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1",
+     "os": "any",
+     "risk": "recursive deletes of your home folder can run without asking"
+    },
+    "cloud": {
+     "value": "cloud sessions ignore a bypass default from settings files",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-install": {
+   "name": "claude code: install",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/setup",
+   "facts": {
+    "native_unix": {
+     "value": "native installer script, the recommended way on macos, linux and wsl",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://claude.ai/install.sh | bash",
+     "os": "any"
+    },
+    "windows_powershell": {
+     "value": "native windows install from powershell with one line",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "irm https://claude.ai/install.ps1 | iex",
+     "os": "windows"
+    },
+    "windows_cmd": {
+     "value": "cmd has its own install command that downloads install.cmd",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd",
+     "os": "windows"
+    },
+    "homebrew": {
+     "value": "homebrew cask claude-code, the stable channel",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "brew install --cask claude-code",
+     "os": "macos"
+    },
+    "homebrew_latest": {
+     "value": "a second cask, claude-code@latest, gets releases as they ship",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "brew install --cask claude-code@latest",
+     "os": "macos"
+    },
+    "winget": {
+     "value": "winget package anthropic.claudecode",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "winget install Anthropic.ClaudeCode",
+     "os": "windows"
+    },
+    "linux_packages": {
+     "value": "signed apt, dnf and apk repositories with stable and latest channels",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "sudo apt install claude-code",
+     "os": "linux"
+    },
+    "npm_status": {
+     "value": "npm still works as a global package and ships the same native binary",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "npm install -g @anthropic-ai/claude-code@latest",
+     "os": "any"
+    },
+    "npm_node": {
+     "value": "the npm package needs node.js 18 or later",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "npm_sudo": {
+     "value": "never install it with sudo npm",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "risk": "sudo installs cause permission problems and security risks"
+    },
+    "os_requirements": {
+     "value": "macos 13+, windows 10 1809+, ubuntu 20.04+, debian 10+, alpine 3.19+",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "hardware": {
+     "value": "4 gb or more of ram and an x64 or arm64 processor",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "account": {
+     "value": "needs a paid claude plan or console account, not the free plan",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "wsl": {
+     "value": "run the linux installer inside the wsl terminal",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "windows_native": {
+     "value": "native windows needs no admin rights and git for windows is optional",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "windows_sandbox": {
+     "value": "sandboxing works on wsl 2 but not on native windows",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "verify": {
+     "value": "claude --version prints a version number when it works",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "claude --version",
+     "os": "any"
+    },
+    "doctor": {
+     "value": "claude doctor prints read only install and settings checks",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "claude doctor",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-update": {
+   "name": "claude code: update",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/setup",
+   "facts": {
+    "native_auto": {
+     "value": "native installs update themselves in the background",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "manual": {
+     "value": "claude update applies an update right away",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "claude update",
+     "os": "any"
+    },
+    "when_applied": {
+     "value": "downloaded updates take effect the next time you start it",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "package_managers": {
+     "value": "homebrew, winget, apt, dnf and apk do not auto update by default",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "brew": {
+     "value": "upgrade the cask you installed with brew upgrade",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "brew upgrade claude-code",
+     "os": "macos"
+    },
+    "winget": {
+     "value": "run winget upgrade with the package id",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "winget upgrade Anthropic.ClaudeCode",
+     "os": "windows"
+    },
+    "npm": {
+     "value": "reinstall the latest package, npm update -g can lag behind",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "npm install -g @anthropic-ai/claude-code@latest",
+     "os": "any"
+    },
+    "apt": {
+     "value": "apt installs upgrade with apt update then apt upgrade",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "sudo apt update && sudo apt upgrade claude-code",
+     "os": "linux"
+    },
+    "pm_auto": {
+     "value": "one environment variable lets claude code run brew or winget upgrades itself",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE=1",
+     "os": "any"
+    },
+    "channels": {
+     "value": "latest is the default channel, stable runs about a week behind",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "\"autoUpdatesChannel\": \"stable\"",
+     "os": "any"
+    },
+    "pin_minimum": {
+     "value": "minimumversion stops updates from going below a version",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "\"minimumVersion\": \"2.1.323\"",
+     "os": "any"
+    },
+    "specific_version": {
+     "value": "the native installer accepts an exact version number or channel",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://claude.ai/install.sh | bash -s 2.1.89",
+     "os": "any"
+    },
+    "disable_auto": {
+     "value": "set disable_autoupdater to 1 to stop background checks",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "\"env\": {\"DISABLE_AUTOUPDATER\": \"1\"}",
+     "os": "any"
+    },
+    "disable_all": {
+     "value": "disable_updates also blocks manual updates",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "DISABLE_UPDATES=1",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-uninstall": {
+   "name": "claude code: uninstall",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/setup",
+   "facts": {
+    "native_unix": {
+     "value": "delete the launcher and the version folder on macos, linux or wsl",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "rm -f ~/.local/bin/claude && rm -rf ~/.local/share/claude",
+     "os": "any",
+     "risk": "permanently deletes the installed binaries"
+    },
+    "native_windows": {
+     "value": "remove claude.exe and the version folder with powershell",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "Remove-Item -Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\" -Force; Remove-Item -Path \"$env:USERPROFILE\\.local\\share\\claude\" -Recurse -Force",
+     "os": "windows",
+     "risk": "permanently deletes the installed binaries"
+    },
+    "homebrew": {
+     "value": "uninstall whichever cask you installed",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "brew uninstall --cask claude-code",
+     "os": "macos"
+    },
+    "winget": {
+     "value": "winget uninstall with the package id",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "winget uninstall Anthropic.ClaudeCode",
+     "os": "windows"
+    },
+    "apt": {
+     "value": "remove the package plus the repo list and key files",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "sudo apt remove claude-code",
+     "os": "linux",
+     "risk": "also deletes the repository list and signing key"
+    },
+    "dnf": {
+     "value": "remove the package and the yum repo file",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "sudo dnf remove claude-code",
+     "os": "linux",
+     "risk": "also deletes the repository file"
+    },
+    "npm": {
+     "value": "npm uninstall of the global package",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "npm uninstall -g @anthropic-ai/claude-code",
+     "os": "any"
+    },
+    "leftovers": {
+     "value": "settings and history stay in ~/.claude and ~/.claude.json until deleted",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "rm -rf ~/.claude && rm ~/.claude.json",
+     "os": "any",
+     "risk": "deletes all settings, mcp configs and session history"
+    },
+    "recreated": {
+     "value": "ide extensions and the desktop app recreate ~/.claude if still installed",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "still_runs": {
+     "value": "if claude still runs, a second install or old alias is left",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28"
+    },
+    "project_purge": {
+     "value": "claude purge deletes one project's local transcripts and history",
+     "source": "https://code.claude.com/docs/en/cli-reference",
+     "label": "claude code help: cli reference",
+     "checked": "2026-12-28",
+     "command": "claude purge --dry-run",
+     "os": "any",
+     "risk": "permanently deletes that project's claude code data"
+    }
+   }
+  },
+  "claude-code-install-errors": {
+   "name": "claude code: install and startup errors",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/troubleshoot-install",
+   "facts": {
+    "exit_code_1": {
+     "value": "exit code 1 alone says nothing, run claude in a terminal for the real error",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code help: errors",
+     "checked": "2026-12-28",
+     "command": "claude doctor",
+     "os": "any"
+    },
+    "command_not_found": {
+     "value": "the install directory is missing from your path",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zshrc && source ~/.zshrc",
+     "os": "macos"
+    },
+    "path_linux": {
+     "value": "on linux add ~/.local/bin to ~/.bashrc and reload it",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc && source ~/.bashrc",
+     "os": "linux"
+    },
+    "syntax_error_html": {
+     "value": "syntax error near < means the download was a web page, not the script",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28"
+    },
+    "region": {
+     "value": "app unavailable in region means claude code is not offered in your country",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28"
+    },
+    "http_403": {
+     "value": "a bare 403 can be region blocking or a corporate proxy or firewall",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28"
+    },
+    "fallback_install": {
+     "value": "if the script fails, install with homebrew or winget instead",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "brew install --cask claude-code",
+     "os": "macos"
+    },
+    "wrong_shell": {
+     "value": "the && token error means you are in powershell, not cmd",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "irm https://claude.ai/install.ps1 | iex",
+     "os": "windows"
+    },
+    "irm_not_recognized": {
+     "value": "irm not recognized means you are in cmd, not powershell",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "killed_low_memory": {
+     "value": "killed during install on linux usually means out of memory, add swap",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "sudo fallocate -l 2G /swapfile",
+     "os": "linux"
+    },
+    "memory_needed": {
+     "value": "installing needs roughly 512 mb of free memory",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28"
+    },
+    "docker_hang": {
+     "value": "set a working directory before running the installer in docker",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "WORKDIR /tmp",
+     "os": "linux"
+    },
+    "native_binary_missing": {
+     "value": "claude native binary not installed means npm skipped or lost the postinstall step",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "npm i -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code",
+     "os": "any"
+    },
+    "permission_errors": {
+     "value": "if npm permission errors persist, switch to the native installer",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://claude.ai/install.sh | bash",
+     "os": "any"
+    },
+    "subscription_403": {
+     "value": "403 request not allowed after login: check subscription, console role or proxy",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "claude code help: troubleshoot install",
+     "checked": "2026-12-28"
+    },
+    "server_500": {
+     "value": "api 500 is server side and usually temporary, then check the status page",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code help: errors",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-status": {
+   "name": "claude code: status",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "status_command": {
+     "value": "/status shows version, model, account and connectivity",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "setting_sources": {
+     "value": "/status also names which managed settings source applies",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "status_page": {
+     "value": "service status is published at status.claude.com",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code help: errors",
+     "checked": "2026-12-28"
+    },
+    "statusline_what": {
+     "value": "a bar at the bottom that runs any shell script you configure",
+     "source": "https://code.claude.com/docs/en/statusline",
+     "label": "claude code help: statusline",
+     "checked": "2026-12-28"
+    },
+    "statusline_setup": {
+     "value": "/statusline writes the script from a plain language description",
+     "source": "https://code.claude.com/docs/en/statusline",
+     "label": "claude code help: statusline",
+     "checked": "2026-12-28",
+     "command": "/statusline show model name and context percentage with a progress bar",
+     "os": "any"
+    },
+    "statusline_manual": {
+     "value": "add a statusline field with type command to ~/.claude/settings.json",
+     "source": "https://code.claude.com/docs/en/statusline",
+     "label": "claude code help: statusline",
+     "checked": "2026-12-28",
+     "command": "\"statusLine\": {\"type\": \"command\", \"command\": \"~/.claude/statusline.sh\"}",
+     "os": "any"
+    },
+    "statusline_refresh": {
+     "value": "refreshinterval reruns the script every n seconds, minimum 1",
+     "source": "https://code.claude.com/docs/en/statusline",
+     "label": "claude code help: statusline",
+     "checked": "2026-12-28",
+     "command": "\"refreshInterval\": 1",
+     "os": "any"
+    },
+    "doctor": {
+     "value": "claude doctor shows install health without starting a session",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code help: setup",
+     "checked": "2026-12-28",
+     "command": "claude doctor",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-agent-teams": {
+   "name": "claude code: agent teams",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/agent-teams",
+   "facts": {
+    "status": {
+     "value": "experimental and disabled by default",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "enable": {
+     "value": "set claude_code_experimental_agent_teams to 1",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28",
+     "command": "\"env\": {\"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"}",
+     "os": "any"
+    },
+    "what": {
+     "value": "one lead session coordinates teammates that each have their own context",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "vs_subagents": {
+     "value": "teammates message each other, subagents only report back",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "cost": {
+     "value": "uses far more tokens than one session since each teammate is separate",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "split_panes": {
+     "value": "split panes need tmux or iterm2 with the it2 cli",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28",
+     "command": "\"teammateMode\": \"auto\"",
+     "os": "any"
+    },
+    "default_display": {
+     "value": "teammates run in-process until you change teammatemode",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "non_interactive": {
+     "value": "no teammates in -p or agent sdk runs",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "permissions": {
+     "value": "new teammates start with the lead's permission mode",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-subagents-view": {
+   "name": "claude code: seeing and managing agents",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/agent-view",
+   "facts": {
+    "agent_view": {
+     "value": "claude agents opens one screen for all background sessions",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28",
+     "command": "claude agents",
+     "os": "any"
+    },
+    "research_preview": {
+     "value": "agent view is a research preview, keys may change",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28"
+    },
+    "background_session": {
+     "value": "/bg or /background moves the current conversation into the background",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28",
+     "command": "/bg",
+     "os": "any"
+    },
+    "start_background": {
+     "value": "claude --bg starts a background session from the shell",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28",
+     "command": "claude --bg \"investigate the flaky test\"",
+     "os": "any"
+    },
+    "stop_delete": {
+     "value": "ctrl+x stops a session, pressing it again within two seconds deletes it",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28",
+     "risk": "the second press removes the session from the list"
+    },
+    "worktrees": {
+     "value": "background sessions move into their own git worktree before editing",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28"
+    },
+    "quota": {
+     "value": "every session draws on your subscription quota separately",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code help: agent view",
+     "checked": "2026-12-28"
+    },
+    "subagent_panel": {
+     "value": "running subagents and teammates show in a panel under the prompt",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    },
+    "agents_command": {
+     "value": "/agents no longer opens a wizard, ask claude or edit the agent files",
+     "source": "https://code.claude.com/docs/en/sub-agents.md",
+     "label": "claude code help: sub agents",
+     "checked": "2026-12-28",
+     "command": "/agents",
+     "os": "any",
+     "note": "renamed behavior: the wizard with running and library tabs exists only on v2.1.197 and earlier"
+    },
+    "custom_location": {
+     "value": "custom subagents live in .claude/agents/ or ~/.claude/agents/",
+     "source": "https://code.claude.com/docs/en/sub-agents.md",
+     "label": "claude code help: sub agents",
+     "checked": "2026-12-28"
+    },
+    "tasks_command": {
+     "value": "/tasks lists background work in the current session",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/tasks",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-channels": {
+   "name": "claude code: channels",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/channels",
+   "facts": {
+    "what": {
+     "value": "mcp servers that push events into your already running session",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "research preview",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "supported": {
+     "value": "telegram, discord and imessage plugins are included",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "providers": {
+     "value": "not available on bedrock, google cloud agent platform or foundry",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "org_enable": {
+     "value": "team and enterprise organizations must turn them on",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "start": {
+     "value": "start claude with --channels and the installed plugin name",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28",
+     "command": "claude --channels plugin:telegram@claude-plugins-official",
+     "os": "any"
+    },
+    "open_session_only": {
+     "value": "events arrive only while the session is open",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "requirement": {
+     "value": "each supported channel plugin needs bun installed",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "allowlist": {
+     "value": "direct messages are checked against a sender allowlist",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28",
+     "risk": "allowed senders can approve or deny tool use when permission relay is on"
+    }
+   }
+  },
+  "claude-code-sandbox": {
+   "name": "claude code: sandboxing",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/sandboxing",
+   "facts": {
+    "what": {
+     "value": "limits where shell commands can write and which hosts they reach",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "default": {
+     "value": "off until you turn it on",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "enable": {
+     "value": "run /sandbox and pick a sandbox mode",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28",
+     "command": "/sandbox",
+     "os": "any"
+    },
+    "platforms": {
+     "value": "macos, linux and wsl2, not native windows",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "linux_packages": {
+     "value": "linux and wsl2 need bubblewrap and socat first",
+     "source": "https://code.claude.com/docs/en/sandbox-setup",
+     "label": "claude code help: sandbox setup",
+     "checked": "2026-12-28",
+     "command": "sudo apt-get install bubblewrap socat",
+     "os": "linux"
+    },
+    "not_security_boundary": {
+     "value": "anthropic says it is not a security boundary",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "write_scope": {
+     "value": "writes are limited to the start folder and a claude temp folder",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "reads": {
+     "value": "sandboxed commands can still read most files, credentials included",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "not_covered": {
+     "value": "hooks, local mcp servers and file tools run outside the sandbox",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code help: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "auto_allow": {
+     "value": "an auto-allow mode approves most sandboxed commands without prompting",
+     "source": "https://code.claude.com/docs/en/sandbox-setup",
+     "label": "claude code help: sandbox setup",
+     "checked": "2026-12-28",
+     "risk": "fewer prompts for shell commands"
+    }
+   }
+  },
+  "claude-code-memory": {
+   "name": "claude code: memory",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/memory",
+   "facts": {
+    "claude_md": {
+     "value": "claude.md files hold instructions claude reads at every session start",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "user_file": {
+     "value": "~/.claude/claude.md applies to all your projects",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "project_file": {
+     "value": "./claude.md or ./.claude/claude.md is shared with the team",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "local_file": {
+     "value": "claude.local.md holds personal project notes, add it to gitignore",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "init": {
+     "value": "/init generates a starting claude.md from your codebase",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28",
+     "command": "/init",
+     "os": "any"
+    },
+    "size": {
+     "value": "aim for under 200 lines per file",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "imports": {
+     "value": "@path imports pull in other files, four hops deep at most",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "agents_md": {
+     "value": "reads agents.md when the repo uses it",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "auto_memory": {
+     "value": "claude saves its own notes, on by default in local sessions",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "auto_memory_load": {
+     "value": "the first 200 lines or 25 kb of memory.md load each session",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "auto_memory_location": {
+     "value": "notes live in ~/.claude/projects/<project>/memory/",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "auto_memory_off": {
+     "value": "toggle it in /memory or set claude_code_disable_auto_memory=1",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28",
+     "command": "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1",
+     "os": "any"
+    },
+    "command": {
+     "value": "/memory edits claude.md files and shows auto memory",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/memory",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-routines": {
+   "name": "claude code: routines (now cloud scheduled tasks)",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/routines",
+   "facts": {
+    "renamed": {
+     "value": "routines are now called cloud scheduled tasks",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28"
+    },
+    "where": {
+     "value": "run on anthropic cloud, so they work with your laptop closed",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28"
+    },
+    "triggers": {
+     "value": "a schedule, an api call or a github event",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "research preview",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28"
+    },
+    "create": {
+     "value": "use /schedule in the cli or claude.ai/code/routines",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28",
+     "command": "/schedule daily PR review at 9am",
+     "os": "any"
+    },
+    "alias": {
+     "value": "/routines still works as an alias of /schedule",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/routines",
+     "os": "any"
+    },
+    "minimum_interval": {
+     "value": "schedules more frequent than once per hour are rejected",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28"
+    },
+    "permissions": {
+     "value": "you pick no permission mode, runs are autonomous",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28",
+     "risk": "runs shell commands and connectors without you watching"
+    },
+    "branches": {
+     "value": "changes go to claude/ prefixed branches unless the prompt says otherwise",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28"
+    },
+    "local_options": {
+     "value": "desktop scheduled tasks and /loop schedule work on your machine",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code help: routines",
+     "checked": "2026-12-28",
+     "command": "/loop",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-ollama-and-gateways": {
+   "name": "claude code: ollama and llm gateways",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/llm-gateway",
+   "facts": {
+    "ollama_launch": {
+     "value": "ollama launch claude starts claude code against ollama models",
+     "source": "https://docs.ollama.com/integrations/claude-code",
+     "label": "ollama help: claude code",
+     "checked": "2026-12-28",
+     "command": "ollama launch claude",
+     "os": "any"
+    },
+    "ollama_base_url": {
+     "value": "set anthropic_base_url to the local ollama server on port 11434",
+     "source": "https://docs.ollama.com/integrations/claude-code",
+     "label": "ollama help: claude code",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_BASE_URL=http://localhost:11434",
+     "os": "any"
+    },
+    "ollama_token": {
+     "value": "set anthropic_auth_token to ollama and blank the api key",
+     "source": "https://docs.ollama.com/integrations/claude-code",
+     "label": "ollama help: claude code",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_AUTH_TOKEN=ollama; export ANTHROPIC_API_KEY=\"\"",
+     "os": "any"
+    },
+    "ollama_model": {
+     "value": "pick the model with --model at launch",
+     "source": "https://docs.ollama.com/integrations/claude-code",
+     "label": "ollama help: claude code",
+     "checked": "2026-12-28",
+     "command": "claude --model qwen3.5",
+     "os": "any"
+    },
+    "ollama_context": {
+     "value": "use a 64k or larger context window for bigger repositories",
+     "source": "https://docs.ollama.com/integrations/claude-code",
+     "label": "ollama help: claude code",
+     "checked": "2026-12-28"
+    },
+    "ollama_limits": {
+     "value": "ollama says hosted websearch and advanced tool controls are not fully supported",
+     "source": "https://docs.ollama.com/integrations/claude-code",
+     "label": "ollama help: claude code",
+     "checked": "2026-12-28"
+    },
+    "non_claude_support": {
+     "value": "anthropic does not support routing claude code to non claude models",
+     "source": "https://code.claude.com/docs/en/llm-gateway",
+     "label": "claude code help: llm gateway",
+     "checked": "2026-12-28"
+    },
+    "gateway_env": {
+     "value": "anthropic_base_url points claude code at a gateway",
+     "source": "https://code.claude.com/docs/en/llm-gateway",
+     "label": "claude code help: llm gateway",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_BASE_URL=https://llm-gateway.example.com",
+     "os": "any"
+    },
+    "gateway_token": {
+     "value": "a bearer credential goes in anthropic_auth_token",
+     "source": "https://code.claude.com/docs/en/llm-gateway-connect",
+     "label": "claude code help: llm gateway connect",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_AUTH_TOKEN=<your gateway key>",
+     "os": "any"
+    },
+    "gateway_billing": {
+     "value": "with a gateway credential active your subscription limits do not apply",
+     "source": "https://code.claude.com/docs/en/llm-gateway",
+     "label": "claude code help: llm gateway",
+     "checked": "2026-12-28"
+    },
+    "gateway_remote_control": {
+     "value": "remote control and voice dictation are unavailable with a gateway key",
+     "source": "https://code.claude.com/docs/en/llm-gateway-connect",
+     "label": "claude code help: llm gateway connect",
+     "checked": "2026-12-28"
+    },
+    "model_discovery": {
+     "value": "one variable adds the gateway model list to the /model picker",
+     "source": "https://code.claude.com/docs/en/llm-gateway-connect",
+     "label": "claude code help: llm gateway connect",
+     "checked": "2026-12-28",
+     "command": "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1",
+     "os": "any"
+    },
+    "channels_unsupported": {
+     "value": "channels are not available on bedrock, agent platform or foundry",
+     "source": "https://code.claude.com/docs/en/channels",
+     "label": "claude code help: channels",
+     "checked": "2026-12-28"
+    },
+    "ultrareview_unsupported": {
+     "value": "ultrareview is not available on bedrock, agent platform or foundry",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-openrouter": {
+   "name": "claude code with openrouter",
+   "maker": "OpenRouter",
+   "url": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration",
+   "facts": {
+    "base_url": {
+     "value": "set anthropic_base_url to https://openrouter.ai/api, without /v1",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_BASE_URL=\"https://openrouter.ai/api\"",
+     "os": "any"
+    },
+    "auth_token": {
+     "value": "put your openrouter key in anthropic_auth_token",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_AUTH_TOKEN=\"$OPENROUTER_API_KEY\"",
+     "os": "any"
+    },
+    "blank_api_key": {
+     "value": "anthropic_api_key must be set to an empty string",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_API_KEY=\"\"",
+     "os": "any"
+    },
+    "logout_first": {
+     "value": "run /logout once if you were signed in to anthropic",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "/logout",
+     "os": "any"
+    },
+    "verify": {
+     "value": "/status should show the openrouter base url",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "supported_models": {
+     "value": "only guaranteed to work with the anthropic first party provider",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28"
+    },
+    "model_override": {
+     "value": "anthropic_default_*_model variables choose the model for each tier",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "export ANTHROPIC_DEFAULT_SONNET_MODEL=\"~anthropic/claude-sonnet-latest[1m]\"",
+     "os": "any"
+    },
+    "subagent_model": {
+     "value": "claude_code_subagent_model picks the model for subagents",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "export CLAUDE_CODE_SUBAGENT_MODEL=\"~anthropic/claude-opus-latest[1m]\"",
+     "os": "any"
+    },
+    "billing": {
+     "value": "usage is billed to your openrouter credits",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28"
+    },
+    "model_picker": {
+     "value": "optional variable adds openrouter models to the model picker",
+     "source": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+     "label": "openrouter help: claude code integration",
+     "checked": "2026-12-28",
+     "command": "export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-settings": {
+   "name": "claude code: settings files",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/settings",
+   "facts": {
+    "user_file": {
+     "value": "~/.claude/settings.json applies to all your projects",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28"
+    },
+    "project_file": {
+     "value": ".claude/settings.json is committed and shared with the team",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28"
+    },
+    "local_file": {
+     "value": ".claude/settings.local.json is your personal override for one project",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28"
+    },
+    "managed_file": {
+     "value": "managed settings from your organization sit above everything",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28"
+    },
+    "precedence": {
+     "value": "managed, then command line, project local, shared project, user",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28"
+    },
+    "lists_merge": {
+     "value": "list keys like permissions.allow are combined across files",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28"
+    },
+    "cli_override": {
+     "value": "--settings passes json for a single session",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28",
+     "command": "claude --settings '{\"model\": \"sonnet\"}'",
+     "os": "any"
+    },
+    "config_command": {
+     "value": "/config opens the settings menu and accepts key=value",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/config theme=dark",
+     "os": "any"
+    },
+    "check_sources": {
+     "value": "/status shows which managed source applies",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "claude code help: settings",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-plugins": {
+   "name": "claude code: plugins",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/plugins-overview",
+   "facts": {
+    "what": {
+     "value": "a folder of skills, agents, hooks and mcp servers loaded as one unit",
+     "source": "https://code.claude.com/docs/en/plugins/overview",
+     "label": "claude code help: overview",
+     "checked": "2026-12-28"
+    },
+    "browse": {
+     "value": "run /plugin and install from the discover tab",
+     "source": "https://code.claude.com/docs/en/plugins/overview",
+     "label": "claude code help: overview",
+     "checked": "2026-12-28",
+     "command": "/plugin",
+     "os": "any"
+    },
+    "install": {
+     "value": "/plugin install name@marketplace inside a session",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "claude code help: install",
+     "checked": "2026-12-28",
+     "command": "/plugin install commit-commands@claude-plugins-official",
+     "os": "any"
+    },
+    "install_shell": {
+     "value": "claude plugin install works from the shell without a session",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "claude code help: install",
+     "checked": "2026-12-28",
+     "command": "claude plugin install formatter@your-org --scope project",
+     "os": "any"
+    },
+    "scopes": {
+     "value": "user scope by default, project or local with --scope",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "claude code help: install",
+     "checked": "2026-12-28"
+    },
+    "marketplace_add": {
+     "value": "add a marketplace from a github owner/repo",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "claude code help: install",
+     "checked": "2026-12-28",
+     "command": "/plugin marketplace add anthropics/claude-plugins-official",
+     "os": "any"
+    },
+    "list": {
+     "value": "claude plugin list prints version, scope and status",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "claude code help: install",
+     "checked": "2026-12-28",
+     "command": "claude plugin list",
+     "os": "any"
+    },
+    "components": {
+     "value": "can bundle skills, agents, hooks, mods and mcp servers",
+     "source": "https://code.claude.com/docs/en/plugins/overview",
+     "label": "claude code help: overview",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-rules": {
+   "name": "claude code: rules files",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/memory",
+   "facts": {
+    "location": {
+     "value": "markdown files in .claude/rules/ hold one topic each",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "discovery": {
+     "value": "all .md files are found recursively, subfolders included",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "path_specific": {
+     "value": "a paths field in frontmatter limits a rule to matching files",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "user_rules": {
+     "value": "~/.claude/rules/ applies to every project on your machine",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "symlinks": {
+     "value": "symlinks let projects share one set of rules",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "permission_rules": {
+     "value": "permission rules are separate and managed with /permissions",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/permissions",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-costs": {
+   "name": "claude code: costs",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/costs",
+   "facts": {
+    "average_day": {
+     "value": "about $13 per developer per active day in enterprise deployments",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "average_month": {
+     "value": "$150 to $250 per developer per month in enterprise deployments",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "ninety_percent": {
+     "value": "90% of users stay below $30 per active day",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "usage_command": {
+     "value": "/usage shows session token use and estimated cost",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/usage",
+     "os": "any"
+    },
+    "estimate": {
+     "value": "the dollar figure is a local estimate, not your bill",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "cost_alias": {
+     "value": "/cost is an alias for /usage",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/cost",
+     "os": "any"
+    },
+    "clear": {
+     "value": "clear between unrelated tasks",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/clear",
+     "os": "any"
+    },
+    "compact_focus": {
+     "value": "give /compact instructions on what to keep",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/compact Focus on code samples and API usage",
+     "os": "any"
+    },
+    "cheaper_model": {
+     "value": "use sonnet for lighter well scoped tasks",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/model",
+     "os": "any"
+    },
+    "mcp_overhead": {
+     "value": "disable mcp servers you are not using",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/mcp",
+     "os": "any"
+    },
+    "thinking": {
+     "value": "lower the effort level for simple tasks, thinking bills as output",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/effort",
+     "os": "any"
+    },
+    "skills": {
+     "value": "move workflow instructions out of claude.md into skills",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "team_cost": {
+     "value": "agent teams use about 7x more tokens when teammates run in plan mode",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "context_command": {
+     "value": "/context shows what is filling the context window",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28",
+     "command": "/context",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-mcp": {
+   "name": "claude code: mcp",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/mcp",
+   "facts": {
+    "add_http": {
+     "value": "add a remote server with --transport http",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28",
+     "command": "claude mcp add --transport http notion https://mcp.notion.com/mcp",
+     "os": "any"
+    },
+    "add_stdio": {
+     "value": "for local servers put the launch command after a double dash",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28",
+     "command": "claude mcp add --transport stdio myserver -- npx <package>",
+     "os": "any"
+    },
+    "sse": {
+     "value": "the sse transport is deprecated, use http",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28"
+    },
+    "list": {
+     "value": "claude mcp list shows each server with a health status",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28",
+     "command": "claude mcp list",
+     "os": "any"
+    },
+    "remove": {
+     "value": "claude mcp remove deletes a server",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28",
+     "command": "claude mcp remove notion",
+     "os": "any"
+    },
+    "project_file": {
+     "value": "commit .mcp.json at the project root to share servers",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28",
+     "command": "claude mcp add --scope project",
+     "os": "any"
+    },
+    "default_scope": {
+     "value": "new servers are saved to local scope unless you pick another",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28"
+    },
+    "session_command": {
+     "value": "/mcp manages connections and oauth sign in",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/mcp",
+     "os": "any"
+    },
+    "tool_search": {
+     "value": "mcp tool definitions are deferred until used",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    },
+    "trust": {
+     "value": "trust a server first, fetched content can inject prompts",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code help: mcp",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-themes": {
+   "name": "claude code: themes",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/terminal-config",
+   "facts": {
+    "command": {
+     "value": "/theme changes the color theme",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28",
+     "command": "/theme",
+     "os": "any"
+    },
+    "auto": {
+     "value": "auto follows your terminal's light or dark background",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "variants": {
+     "value": "light, dark, colorblind friendly and ansi themes",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28"
+    },
+    "custom_location": {
+     "value": "custom themes are json files in ~/.claude/themes/",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "custom_fields": {
+     "value": "a custom theme has a name, a base preset and color overrides",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "live_reload": {
+     "value": "theme files reload while a session is running",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-tmux": {
+   "name": "claude code: tmux",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/terminal-config",
+   "facts": {
+    "problem": {
+     "value": "inside tmux shift+enter submits and notifications do not get out",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "passthrough": {
+     "value": "add allow-passthrough on to ~/.tmux.conf",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28",
+     "command": "set -g allow-passthrough on",
+     "os": "any"
+    },
+    "extended_keys": {
+     "value": "turn extended keys on so shift+enter works",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28",
+     "command": "set -s extended-keys on",
+     "os": "any"
+    },
+    "reload": {
+     "value": "reload the config with tmux source-file",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28",
+     "command": "tmux source-file ~/.tmux.conf",
+     "os": "any"
+    },
+    "background_keys": {
+     "value": "press ctrl+b twice to background a task inside tmux",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28"
+    },
+    "worktree_flag": {
+     "value": "--tmux with --worktree opens a tmux session for the worktree",
+     "source": "https://code.claude.com/docs/en/cli-reference",
+     "label": "claude code help: cli reference",
+     "checked": "2026-12-28",
+     "command": "claude -w feature-auth --tmux",
+     "os": "any"
+    },
+    "agent_teams": {
+     "value": "agent team split panes need tmux or iterm2",
+     "source": "https://code.claude.com/docs/en/agent-teams",
+     "label": "claude code help: agent teams",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-terminals": {
+   "name": "claude code: terminals",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/terminal-config",
+   "facts": {
+    "any_terminal": {
+     "value": "works in any terminal without configuration",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "newline_universal": {
+     "value": "ctrl+j or backslash then enter adds a line in every terminal",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "shift_enter_native": {
+     "value": "shift+enter works as is in ghostty, kitty, iterm2, wezterm and warp",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "terminal_setup": {
+     "value": "/terminal-setup adds shift+enter in vs code, cursor, zed and older alacritty",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28",
+     "command": "/terminal-setup",
+     "os": "any"
+    },
+    "no_shift_enter": {
+     "value": "gnome terminal, older windows terminal and jetbrains cannot use shift+enter",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "option_key": {
+     "value": "macos needs option set as meta for option shortcuts",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28"
+    },
+    "bell": {
+     "value": "set preferrednotifchannel to terminal_bell for a bell anywhere",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code help: terminal config",
+     "checked": "2026-12-28",
+     "command": "\"preferredNotifChannel\": \"terminal_bell\"",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-restart-and-resume": {
+   "name": "claude code: restart and resume",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/sessions",
+   "facts": {
+    "continue": {
+     "value": "claude --continue reopens the latest session in this folder",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28",
+     "command": "claude --continue",
+     "os": "any"
+    },
+    "resume_picker": {
+     "value": "claude --resume opens a session picker",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28",
+     "command": "claude --resume",
+     "os": "any"
+    },
+    "resume_in_session": {
+     "value": "/resume switches sessions from inside one",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28",
+     "command": "/resume",
+     "os": "any"
+    },
+    "from_pr": {
+     "value": "claude --from-pr lists sessions linked to a pull request",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28",
+     "command": "claude --from-pr <number>",
+     "os": "any"
+    },
+    "saved": {
+     "value": "sessions are saved continuously, so /clear and exit are recoverable",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28"
+    },
+    "restores": {
+     "value": "history, model and an active goal come back",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28"
+    },
+    "flags_again": {
+     "value": "pass --mcp-config, --add-dir and similar flags again",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28"
+    },
+    "bypass_not_restored": {
+     "value": "bypass mode is not restored, enable it again at launch",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "claude code help: sessions",
+     "checked": "2026-12-28"
+    },
+    "rewind": {
+     "value": "/rewind or double esc on an empty prompt restores a checkpoint",
+     "source": "https://code.claude.com/docs/en/checkpointing",
+     "label": "claude code help: checkpointing",
+     "checked": "2026-12-28",
+     "command": "/rewind",
+     "os": "any"
+    },
+    "exit": {
+     "value": "press ctrl+d twice to exit",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-compact": {
+   "name": "claude code: compact",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/context-window",
+   "facts": {
+    "what": {
+     "value": "/compact swaps the conversation for a structured summary",
+     "source": "https://code.claude.com/docs/en/context-window",
+     "label": "claude code help: context window",
+     "checked": "2026-12-28",
+     "command": "/compact",
+     "os": "any"
+    },
+    "focus": {
+     "value": "add instructions to steer what the summary keeps",
+     "source": "https://code.claude.com/docs/en/context-window",
+     "label": "claude code help: context window",
+     "checked": "2026-12-28",
+     "command": "/compact focus on the auth bug fix",
+     "os": "any"
+    },
+    "auto": {
+     "value": "runs automatically as the context window fills",
+     "source": "https://code.claude.com/docs/en/context-window",
+     "label": "claude code help: context window",
+     "checked": "2026-12-28"
+    },
+    "autocompact": {
+     "value": "/autocompact sets the token point where it triggers",
+     "source": "https://code.claude.com/docs/en/context-window",
+     "label": "claude code help: context window",
+     "checked": "2026-12-28",
+     "command": "/autocompact 500k",
+     "os": "any"
+    },
+    "claude_md": {
+     "value": "the project root claude.md is re-read after compaction",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code help: memory",
+     "checked": "2026-12-28"
+    },
+    "instructions": {
+     "value": "a compact instructions section in claude.md sets what to keep",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "claude code help: how claude code works",
+     "checked": "2026-12-28"
+    },
+    "disable_auto": {
+     "value": "disable_auto_compact=1 stops automatic compaction only",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "claude code help: env vars",
+     "checked": "2026-12-28",
+     "command": "DISABLE_AUTO_COMPACT=1",
+     "os": "any"
+    },
+    "disable_all": {
+     "value": "disable_compact=1 also removes /compact",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "claude code help: env vars",
+     "checked": "2026-12-28",
+     "command": "DISABLE_COMPACT=1",
+     "os": "any"
+    },
+    "cost": {
+     "value": "compacting a large context is itself a large request",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code help: costs",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-modes": {
+   "name": "claude code: permission modes",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "facts": {
+    "list": {
+     "value": "manual, acceptedits, plan, auto, dontask and bypasspermissions",
+     "source": "https://code.claude.com/docs/en/cli-reference",
+     "label": "claude code help: cli reference",
+     "checked": "2026-12-28",
+     "note": "manual is shown in the ui for the config value default"
+    },
+    "default_start": {
+     "value": "auto is the built in starting mode from version 2.1.283",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "manual": {
+     "value": "manual asks before most edits, commands and network access",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode manual",
+     "os": "any"
+    },
+    "accept_edits": {
+     "value": "acceptedits also approves file edits and common filesystem commands",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode acceptEdits",
+     "os": "any"
+    },
+    "plan": {
+     "value": "plan mode researches and proposes before editing",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode plan",
+     "os": "any"
+    },
+    "auto": {
+     "value": "a classifier model reviews actions instead of prompting you",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode auto",
+     "os": "any"
+    },
+    "dont_ask": {
+     "value": "dontask denies anything that would prompt, for ci",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode dontAsk",
+     "os": "any"
+    },
+    "switch": {
+     "value": "shift+tab cycles modes during a session",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "dont_ask_cycle": {
+     "value": "dontask never appears in the shift+tab cycle",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    },
+    "set_default": {
+     "value": "set permissions.defaultmode in a settings file",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28",
+     "command": "\"permissions\": {\"defaultMode\": \"plan\"}",
+     "os": "any"
+    },
+    "plan_change": {
+     "value": "from february 16, 2027 plan mode may prompt in some sessions",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code help: permission modes",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-goal": {
+   "name": "claude code: /goal",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/goal",
+   "facts": {
+    "what": {
+     "value": "keeps claude working until a condition you write is met",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28"
+    },
+    "set": {
+     "value": "/goal followed by the condition, one per session",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28",
+     "command": "/goal all tests in test/auth pass and the lint step is clean",
+     "os": "any"
+    },
+    "evaluator": {
+     "value": "a model checks the condition after every turn",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28"
+    },
+    "clear": {
+     "value": "/goal clear removes it",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28",
+     "command": "/goal clear",
+     "os": "any"
+    },
+    "status": {
+     "value": "/goal with no argument shows time, turns and tokens",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28",
+     "command": "/goal",
+     "os": "any"
+    },
+    "limit": {
+     "value": "the condition can be up to 4,000 characters",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28"
+    },
+    "permissions": {
+     "value": "does not change your permission mode",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28"
+    },
+    "headless": {
+     "value": "works with -p to run the whole loop in one call",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28",
+     "command": "claude -p \"/goal CHANGELOG.md has an entry for every PR merged this week\" --permission-mode auto",
+     "os": "any"
+    },
+    "bound": {
+     "value": "add a turn or time clause to stop it running forever",
+     "source": "https://code.claude.com/docs/en/goal",
+     "label": "claude code help: goal",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-code-ultraplan": {
+   "name": "claude code: ultraplan (removed)",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "status": {
+     "value": "/ultraplan has been removed",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28"
+    },
+    "replacement": {
+     "value": "use plan mode instead",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "claude --permission-mode plan",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-ultracode": {
+   "name": "claude code: ultracode",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/workflows",
+   "facts": {
+    "what": {
+     "value": "a setting that makes claude plan a workflow for each substantial task",
+     "source": "https://code.claude.com/docs/en/workflows",
+     "label": "claude code help: workflows",
+     "checked": "2026-12-28"
+    },
+    "enable": {
+     "value": "/effort ultracode turns it on for the session",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "claude code help: model config",
+     "checked": "2026-12-28",
+     "command": "/effort ultracode",
+     "os": "any"
+    },
+    "disable": {
+     "value": "/effort ultracode off turns it off",
+     "source": "https://code.claude.com/docs/en/workflows",
+     "label": "claude code help: workflows",
+     "checked": "2026-12-28",
+     "command": "/effort ultracode off",
+     "os": "any"
+    },
+    "flag": {
+     "value": "claude --effort ultracode starts with it on at xhigh",
+     "source": "https://code.claude.com/docs/en/workflows",
+     "label": "claude code help: workflows",
+     "checked": "2026-12-28",
+     "command": "claude --effort ultracode",
+     "os": "any"
+    },
+    "not_effort_level": {
+     "value": "it is a toggle, not a model effort level",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "claude code help: model config",
+     "checked": "2026-12-28"
+    },
+    "keyword": {
+     "value": "the word ultracode in a prompt runs that one task as a workflow",
+     "source": "https://code.claude.com/docs/en/workflows",
+     "label": "claude code help: workflows",
+     "checked": "2026-12-28"
+    },
+    "cost": {
+     "value": "each request uses more tokens and takes longer",
+     "source": "https://code.claude.com/docs/en/workflows",
+     "label": "claude code help: workflows",
+     "checked": "2026-12-28",
+     "risk": "the concurrent subagent limit is not enforced while it is on"
+    }
+   }
+  },
+  "claude-code-ultrareview": {
+   "name": "claude code: ultrareview",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/ultrareview",
+   "facts": {
+    "command": {
+     "value": "now run as /code-review ultra, /ultrareview is an alias",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28",
+     "command": "/code-review ultra",
+     "os": "any"
+    },
+    "what": {
+     "value": "a multi agent code review that runs in the cloud",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "research preview",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28"
+    },
+    "verified": {
+     "value": "every reported finding is reproduced and verified",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28"
+    },
+    "account": {
+     "value": "needs a claude.ai account sign in, not an api key",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28"
+    },
+    "pr": {
+     "value": "pass a pull request number to review it",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28",
+     "command": "/code-review ultra 1234",
+     "os": "any"
+    },
+    "base": {
+     "value": "pass a branch, tag or commit to change the base",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "claude code help: ultrareview",
+     "checked": "2026-12-28",
+     "command": "/code-review ultra develop",
+     "os": "any"
+    },
+    "cli": {
+     "value": "claude ultrareview runs it from the shell and prints findings",
+     "source": "https://code.claude.com/docs/en/cli-reference",
+     "label": "claude code help: cli reference",
+     "checked": "2026-12-28",
+     "command": "claude ultrareview",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-keyboard-shortcuts": {
+   "name": "claude code: keyboard shortcuts",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/interactive-mode",
+   "facts": {
+    "interrupt": {
+     "value": "esc stops the current response or tool call",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Esc",
+     "os": "any"
+    },
+    "rewind": {
+     "value": "double esc clears a draft, or opens rewind when empty",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Esc Esc",
+     "os": "any"
+    },
+    "ctrl_c": {
+     "value": "ctrl+c interrupts, and pressed twice when idle exits",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+C",
+     "os": "any"
+    },
+    "modes": {
+     "value": "shift+tab cycles permission modes",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Shift+Tab",
+     "os": "any"
+    },
+    "transcript": {
+     "value": "ctrl+o toggles the transcript viewer",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+O",
+     "os": "any"
+    },
+    "history": {
+     "value": "ctrl+r searches earlier prompts",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+R",
+     "os": "any"
+    },
+    "background": {
+     "value": "ctrl+b moves running commands and agents to the background",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+B",
+     "os": "any"
+    },
+    "editor": {
+     "value": "ctrl+g edits your prompt in your text editor",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+G",
+     "os": "any"
+    },
+    "paste_image": {
+     "value": "ctrl+v pastes an image, alt+v on windows and wsl",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+V",
+     "os": "any"
+    },
+    "switch_model": {
+     "value": "option+p or alt+p switches model",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Option+P",
+     "os": "any"
+    },
+    "stop_agents": {
+     "value": "ctrl+x ctrl+k twice stops all background subagents",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "Ctrl+X Ctrl+K",
+     "os": "any"
+    },
+    "bash_mode": {
+     "value": "start a line with ! to run a shell command yourself",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "!",
+     "os": "any"
+    },
+    "files": {
+     "value": "@ autocompletes a file path",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code help: interactive mode",
+     "checked": "2026-12-28",
+     "command": "@",
+     "os": "any"
+    },
+    "customize": {
+     "value": "/keybindings edits ~/.claude/keybindings.json",
+     "source": "https://code.claude.com/docs/en/keybindings",
+     "label": "claude code help: keybindings",
+     "checked": "2026-12-28",
+     "command": "/keybindings",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-slash-commands": {
+   "name": "claude code: slash commands",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "help": {
+     "value": "show help and available commands",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/help",
+     "os": "any"
+    },
+    "clear": {
+     "value": "start a new conversation with empty context",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/clear",
+     "os": "any"
+    },
+    "compact": {
+     "value": "summarize the conversation to free up context",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/compact",
+     "os": "any"
+    },
+    "context": {
+     "value": "show context usage as a colored grid",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/context",
+     "os": "any"
+    },
+    "resume": {
+     "value": "reopen an earlier conversation or open the picker",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/resume",
+     "os": "any"
+    },
+    "rewind": {
+     "value": "roll the conversation or code back to a checkpoint",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/rewind",
+     "os": "any"
+    },
+    "model": {
+     "value": "switch model and save it as the default",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/model",
+     "os": "any"
+    },
+    "effort": {
+     "value": "set how much effort the model spends",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/effort",
+     "os": "any"
+    },
+    "config": {
+     "value": "open settings or set a key directly",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/config",
+     "os": "any"
+    },
+    "permissions": {
+     "value": "manage allow, ask and deny rules",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/permissions",
+     "os": "any"
+    },
+    "init": {
+     "value": "create a claude.md guide for the project",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/init",
+     "os": "any"
+    },
+    "memory": {
+     "value": "edit claude.md files and auto memory",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/memory",
+     "os": "any"
+    },
+    "mcp": {
+     "value": "manage mcp server connections",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/mcp",
+     "os": "any"
+    },
+    "plugin": {
+     "value": "install and manage plugins",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/plugin",
+     "os": "any"
+    },
+    "skills": {
+     "value": "list the available skills",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/skills",
+     "os": "any"
+    },
+    "hooks": {
+     "value": "view hook configurations",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/hooks",
+     "os": "any"
+    },
+    "plan": {
+     "value": "have claude write a plan before starting",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/plan",
+     "os": "any"
+    },
+    "status": {
+     "value": "show version, model, account and connectivity",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "usage": {
+     "value": "show session cost, plan limits and activity",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/usage",
+     "os": "any"
+    },
+    "code_review": {
+     "value": "review the diff or a pull request",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/code-review",
+     "os": "any"
+    },
+    "security_review": {
+     "value": "check branch changes for security problems",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/security-review",
+     "os": "any"
+    },
+    "simplify": {
+     "value": "review changed code for cleanups and apply them",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/simplify",
+     "os": "any"
+    },
+    "diff": {
+     "value": "review changes in the working tree",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/diff",
+     "os": "any"
+    },
+    "doctor": {
+     "value": "run a setup checkup that proposes fixes",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/doctor",
+     "os": "any"
+    },
+    "goal": {
+     "value": "keep working until a condition is met",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/goal",
+     "os": "any"
+    },
+    "loop": {
+     "value": "repeat a prompt while the session stays open",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/loop",
+     "os": "any"
+    },
+    "background": {
+     "value": "send the session to the background",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/background",
+     "os": "any"
+    },
+    "tasks": {
+     "value": "view background work in this session",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/tasks",
+     "os": "any"
+    },
+    "branch": {
+     "value": "branch the conversation to try another direction",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/branch",
+     "os": "any"
+    },
+    "btw": {
+     "value": "ask a side question without adding to the conversation",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/btw",
+     "os": "any"
+    },
+    "copy": {
+     "value": "copy the last response to the clipboard",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/copy",
+     "os": "any"
+    },
+    "export": {
+     "value": "export the conversation as plain text",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/export",
+     "os": "any"
+    },
+    "sandbox": {
+     "value": "toggle sandbox mode",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/sandbox",
+     "os": "any"
+    },
+    "statusline": {
+     "value": "set up the status line",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/statusline",
+     "os": "any"
+    },
+    "theme": {
+     "value": "change the color theme",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code help: commands",
+     "checked": "2026-12-28",
+     "command": "/theme",
+     "os": "any"
+    }
+   }
+  },
+  "codex-install": {
+   "name": "codex cli: install",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "unix_script": {
+     "value": "standalone installer script for macos and linux",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+     "os": "any"
+    },
+    "windows_script": {
+     "value": "standalone powershell installer for windows",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "powershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"",
+     "os": "windows",
+     "risk": "the command bypasses the powershell execution policy for this run"
+    },
+    "npm": {
+     "value": "global npm package @openai/codex",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "npm install -g @openai/codex",
+     "os": "any"
+    },
+    "brew": {
+     "value": "homebrew cask named codex",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "brew install --cask codex",
+     "os": "macos"
+    },
+    "non_interactive": {
+     "value": "an env variable runs the install script without prompts",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
+     "os": "any"
+    },
+    "release_binaries": {
+     "value": "release binaries for macos and linux are on github",
+     "source": "https://github.com/openai/codex/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28"
+    },
+    "wsl": {
+     "value": "inside wsl2, run the linux install script",
+     "source": "https://learn.chatgpt.com/docs/windows/wsl",
+     "label": "codex help: wsl",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+     "os": "windows"
+    },
+    "wsl1": {
+     "value": "wsl1 stopped being supported after codex 0.114",
+     "source": "https://learn.chatgpt.com/docs/windows/wsl",
+     "label": "codex help: wsl",
+     "checked": "2026-12-28"
+    },
+    "first_run": {
+     "value": "run codex and choose sign in with chatgpt or another method",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "codex",
+     "os": "any"
+    },
+    "node_requirement": {
+     "value": null,
+     "note": "codex/cli gives no node version for the npm install; only the claude code plugin readme names node 18.18 or later"
+    },
+    "verify_command": {
+     "value": null,
+     "note": "looked in codex/cli and the manual; no page gives a version check step (codex --help lists -V, --version)"
+    }
+   }
+  },
+  "codex-update": {
+   "name": "codex cli: update",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "built_in": {
+     "value": "codex update checks for and applies an update",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex update",
+     "os": "any",
+     "note": "works only when the installed release supports self update"
+    },
+    "unix_script": {
+     "value": "rerun the install script to update on macos and linux",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+     "os": "any"
+    },
+    "windows_script": {
+     "value": "rerun the powershell installer to update",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "powershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"",
+     "os": "windows",
+     "risk": "the command bypasses the powershell execution policy for this run"
+    },
+    "npm": {
+     "value": "rerun the global npm install",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "npm install -g @openai/codex",
+     "os": "any"
+    },
+    "brew": {
+     "value": "upgrade the homebrew cask",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex help: cli",
+     "checked": "2026-12-28",
+     "command": "brew upgrade --cask codex",
+     "os": "macos"
+    },
+    "auto_update": {
+     "value": null,
+     "note": "looked in codex/cli, the manual and config reference excerpts; no statement that the cli updates itself"
+    }
+   }
+  },
+  "codex-uninstall": {
+   "name": "codex cli: uninstall",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "standalone": {
+     "value": null,
+     "note": "looked in codex/cli, the manual and the github readme; no uninstall steps for the standalone installer"
+    },
+    "npm": {
+     "value": null,
+     "note": "no codex uninstall command is given on codex/cli or the github readme"
+    },
+    "brew": {
+     "value": null,
+     "note": "no codex uninstall command is given on codex/cli or the github readme"
+    },
+    "windows_sandbox": {
+     "value": "codex sandbox uninstall removes the legacy windows sandbox accounts and rules",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex sandbox uninstall",
+     "os": "windows",
+     "risk": "removes machine wide sandbox accounts and network rules"
+    },
+    "keeps_home": {
+     "value": "removing the windows sandbox keeps your codex home",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex sandbox uninstall",
+     "os": "windows"
+    },
+    "windows_app": {
+     "value": "uninstall the windows desktop app through windows settings",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "app_data": {
+     "value": "local chats and settings stay in codex_home by default",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-sign-in": {
+   "name": "codex: sign in",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/auth",
+   "facts": {
+    "methods": {
+     "value": "sign in with chatgpt, or with an api key",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28"
+    },
+    "cli_login": {
+     "value": "codex login opens a browser sign in flow",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "codex login",
+     "os": "any"
+    },
+    "api_key": {
+     "value": "pipe the key into codex login --with-api-key",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "printenv OPENAI_API_KEY | codex login --with-api-key",
+     "os": "any"
+    },
+    "access_token": {
+     "value": "enterprise access tokens can be piped in for automation",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "printenv CODEX_ACCESS_TOKEN | codex login --with-access-token",
+     "os": "any"
+    },
+    "device_code": {
+     "value": "codex login --device-auth is for headless or remote machines, still beta",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "codex login --device-auth",
+     "os": "any"
+    },
+    "status": {
+     "value": "codex login status shows the active method",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "codex login status",
+     "os": "any"
+    },
+    "logout": {
+     "value": "codex logout clears stored credentials",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "codex logout",
+     "os": "any"
+    },
+    "cloud_requirement": {
+     "value": "codex cloud needs a chatgpt sign in",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28"
+    },
+    "api_billing": {
+     "value": "api key use is billed at standard api rates",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28"
+    },
+    "credential_store": {
+     "value": "cached in ~/.codex/auth.json or the os credential store",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "risk": "auth.json holds tokens in plain text"
+    }
+   }
+  },
+  "codex-plan-mode": {
+   "name": "codex cli: plan mode",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "command": {
+     "value": "/plan switches the chat into plan mode",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/plan",
+     "os": "any"
+    },
+    "inline_prompt": {
+     "value": "add a prompt after /plan to start planning right away",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/plan Propose a migration plan for this service",
+     "os": "any"
+    },
+    "what": {
+     "value": "codex proposes an execution plan before implementing",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28"
+    },
+    "implement_fresh": {
+     "value": "you can clear context and implement the finished plan",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28"
+    },
+    "busy": {
+     "value": "/plan is unavailable while codex is already working",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-subagents": {
+   "name": "codex: subagents",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+   "facts": {
+    "default": {
+     "value": "enabled by default in current releases",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28"
+    },
+    "surfaces": {
+     "value": "visible in the desktop app, cli and ide extension",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28"
+    },
+    "trigger": {
+     "value": "ask for them directly, or from agents.md or a skill",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28"
+    },
+    "ultra": {
+     "value": "the ultra level lets it delegate without being asked",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28"
+    },
+    "inspect": {
+     "value": "/subagents inspects and switches between agent threads",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28",
+     "command": "/subagents",
+     "os": "any"
+    },
+    "cost": {
+     "value": "use more tokens than a single agent run",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28"
+    },
+    "custom_agents": {
+     "value": "custom agents go in ~/.codex/agents/ or .codex/agents/",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28"
+    },
+    "concurrency": {
+     "value": "agents.max_concurrent_threads_per_session caps open agent threads",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "codex help: subagents",
+     "checked": "2026-12-28",
+     "command": "agents.max_concurrent_threads_per_session",
+     "os": "any"
+    }
+   }
+  },
+  "codex-mcp": {
+   "name": "codex: mcp",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/extend/mcp",
+   "facts": {
+    "add_stdio": {
+     "value": "codex mcp add name, then the launch command after --",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28",
+     "command": "codex mcp add context7 -- npx -y @upstash/context7-mcp",
+     "os": "any"
+    },
+    "add_http": {
+     "value": "use --url for a streamable http server",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex mcp add <name> --url https://example.com/mcp",
+     "os": "any"
+    },
+    "list": {
+     "value": "codex mcp list shows configured servers",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28",
+     "command": "codex mcp list",
+     "os": "any"
+    },
+    "oauth": {
+     "value": "codex mcp login signs in to oauth servers",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28",
+     "command": "codex mcp login <name>",
+     "os": "any"
+    },
+    "remove": {
+     "value": "codex mcp remove deletes a server definition",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex mcp remove <name>",
+     "os": "any"
+    },
+    "config_file": {
+     "value": "stored in ~/.codex/config.toml, or .codex/config.toml for trusted projects",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28"
+    },
+    "shared": {
+     "value": "desktop app, cli and ide extension share the setup",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28"
+    },
+    "in_session": {
+     "value": "/mcp lists active servers inside the tui",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28",
+     "command": "/mcp",
+     "os": "any"
+    },
+    "transports": {
+     "value": "stdio and streamable http servers",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex help: mcp",
+     "checked": "2026-12-28"
+    },
+    "mcp_server_removed": {
+     "value": "the codex mcp-server command has been removed",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "note": "the source says to use the codex app server instead"
+    }
+   }
+  },
+  "codex-mac-app": {
+   "name": "codex app for mac (now the chatgpt desktop app)",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/app",
+   "facts": {
+    "name": {
+     "value": "codex on the desktop is now part of the chatgpt desktop app",
+     "source": "https://learn.chatgpt.com/docs/app",
+     "label": "codex help: app",
+     "checked": "2026-12-28"
+    },
+    "download": {
+     "value": "download chatgpt for macos from openai",
+     "source": "https://learn.chatgpt.com/docs/app",
+     "label": "codex help: app",
+     "checked": "2026-12-28",
+     "os": "macos"
+    },
+    "cli_launch": {
+     "value": "codex app opens it, or starts the installer if missing",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex app",
+     "os": "macos"
+    },
+    "workspace_path": {
+     "value": "on macos codex app can open a given folder",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex app .",
+     "os": "macos"
+    },
+    "sign_in": {
+     "value": "sign in with a chatgpt account",
+     "source": "https://learn.chatgpt.com/docs/app",
+     "label": "codex help: app",
+     "checked": "2026-12-28"
+    },
+    "mobile_host": {
+     "value": "the mac app can be controlled from the chatgpt phone app",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "codex help: remote connections",
+     "checked": "2026-12-28"
+    },
+    "system_requirements": {
+     "value": null,
+     "note": "looked in app and quickstart pages; no minimum macos version or chip stated"
+    }
+   }
+  },
+  "codex-linux-app": {
+   "name": "codex app for linux (chatgpt desktop app)",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/linux/linux-app",
+   "facts": {
+    "status": {
+     "value": "a preview release",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28"
+    },
+    "distros": {
+     "value": "ubuntu 24.04 and 26.04, debian 13, fedora 43 and 44, arch",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28"
+    },
+    "architectures": {
+     "value": "x64 and arm64 packages",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28"
+    },
+    "install_deb": {
+     "value": "download the .deb and install it with apt",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28",
+     "command": "sudo apt install ./chatgpt_amd64.deb",
+     "os": "linux"
+    },
+    "install_rpm": {
+     "value": "download the .rpm and install it with dnf",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28",
+     "command": "sudo dnf install ./chatgpt.x86_64.rpm",
+     "os": "linux"
+    },
+    "install_arch": {
+     "value": "download and run the arch install script",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28",
+     "command": "sudo bash install-arch.sh",
+     "os": "linux",
+     "risk": "performs a full system upgrade after you confirm"
+    },
+    "update": {
+     "value": "updates come through your package manager",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28",
+     "command": "sudo apt update && sudo apt install --only-upgrade chatgpt",
+     "os": "linux"
+    },
+    "computer_use": {
+     "value": "computer use is not available on linux yet",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "codex help: linux app",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-windows-app": {
+   "name": "codex app for windows (chatgpt desktop app)",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/windows/windows-app",
+   "facts": {
+    "download": {
+     "value": "download the chatgpt desktop app for windows",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "codex help: windows app",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "winget": {
+     "value": "install from the microsoft store with winget",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "codex help: windows app",
+     "checked": "2026-12-28",
+     "command": "winget install --id 9PLM9XGG6VKS -s msstore",
+     "os": "windows"
+    },
+    "native": {
+     "value": "runs natively with powershell and the windows sandbox",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "codex help: windows app",
+     "checked": "2026-12-28"
+    },
+    "wsl2": {
+     "value": "can be set to run the agent in wsl2",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "codex help: windows app",
+     "checked": "2026-12-28"
+    },
+    "features": {
+     "value": "worktrees, scheduled tasks, git, built in browser, plugins and skills",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "codex help: windows app",
+     "checked": "2026-12-28"
+    },
+    "full_access_warning": {
+     "value": "openai warns full access can cause destructive actions and data loss",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "codex help: windows app",
+     "checked": "2026-12-28",
+     "risk": "full access is not limited to the project folder"
+    }
+   }
+  },
+  "codex-mobile": {
+   "name": "codex on mobile",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/mobile",
+   "facts": {
+    "app": {
+     "value": "codex lives inside the chatgpt mobile app",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex help: mobile",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "tasks run in the cloud or on a connected computer",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex help: mobile",
+     "checked": "2026-12-28"
+    },
+    "pairing": {
+     "value": "set up in the desktop app and scan a qr code with your phone",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex help: mobile",
+     "checked": "2026-12-28"
+    },
+    "actions": {
+     "value": "start tasks, follow progress, approve commands and review diffs",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex help: mobile",
+     "checked": "2026-12-28"
+    },
+    "platforms": {
+     "value": "ios and android phones can control a host",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "codex help: remote connections",
+     "checked": "2026-12-28"
+    },
+    "hosts": {
+     "value": "hosts are the desktop app on macos and windows",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "codex help: remote connections",
+     "checked": "2026-12-28"
+    },
+    "no_cli_setup": {
+     "value": "cannot be set up from the cli or ide extension",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "codex help: remote connections",
+     "checked": "2026-12-28"
+    },
+    "awake": {
+     "value": "the host computer must stay awake and online",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex help: mobile",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-usage-reset": {
+   "name": "codex: usage limit resets",
+   "maker": "OpenAI",
+   "url": "https://help.openai.com/en/articles/20001498",
+   "facts": {
+    "plus_windows": {
+     "value": "plus and business standard have five hour and weekly limits",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help: 11369540 using codex with your chatgpt plan",
+     "checked": "2026-12-28"
+    },
+    "pro_weekly": {
+     "value": "pro and business premium have only a weekly limit",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help: 11369540 using codex with your chatgpt plan",
+     "checked": "2026-12-28"
+    },
+    "five_hour_start": {
+     "value": "a new five hour period starts at your first request after one ends",
+     "source": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+     "label": "openai help: 20001516 managing usage with gpt 6 astra in chatgpt and codex",
+     "checked": "2026-12-28"
+    },
+    "see_reset_time": {
+     "value": "settings > usage shows remaining allowance and reset times",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help: 11369540 using codex with your chatgpt plan",
+     "checked": "2026-12-28"
+    },
+    "cli_check": {
+     "value": "/status shows remaining limits during a cli session",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help: 11369540 using codex with your chatgpt plan",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "banked_reset": {
+     "value": "a free reset saved to your account until used or expired",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "global_reset": {
+     "value": "automatic resets apply directly and are not saved",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "buying_resets": {
+     "value": "purchases of instant resets are paused",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "redeem_cli": {
+     "value": "enter /usage and select redeem reset",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28",
+     "command": "/usage",
+     "os": "any"
+    },
+    "redeem_app": {
+     "value": "settings > usage & billing in the desktop app, or usage settings on web",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "redeem_threshold": {
+     "value": "needs a covered allowance under 80% remaining, or under 100% near expiry",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "restores": {
+     "value": "refills covered allowances below 100% to 100%",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "no_guarantee": {
+     "value": "free resets are promotional with no guaranteed schedule",
+     "source": "https://help.openai.com/en/articles/20001498",
+     "label": "openai help: 20001498",
+     "checked": "2026-12-28"
+    },
+    "referrals": {
+     "value": "some plus and pro referral promotions add a banked reset",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help: 11369540 using codex with your chatgpt plan",
+     "checked": "2026-12-28"
+    },
+    "support": {
+     "value": "openai support does not reset usage limits",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help: 11369540 using codex with your chatgpt plan",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-skip-permissions": {
+   "name": "codex: skip approvals and sandbox",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+   "facts": {
+    "flag": {
+     "value": "--dangerously-bypass-approvals-and-sandbox runs with no sandbox and no approvals",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28",
+     "command": "codex --dangerously-bypass-approvals-and-sandbox",
+     "os": "any",
+     "risk": "commands run with no approval and no sandbox"
+    },
+    "alias": {
+     "value": "--yolo is the alias",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28",
+     "command": "codex --yolo",
+     "os": "any",
+     "risk": "commands run with no approval and no sandbox"
+    },
+    "sandbox_modes": {
+     "value": "read-only, workspace-write and danger-full-access",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex --sandbox workspace-write",
+     "os": "any"
+    },
+    "approval_policies": {
+     "value": "on-request and never",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex --ask-for-approval on-request",
+     "os": "any"
+    },
+    "untrusted_retired": {
+     "value": "the untrusted approval policy is no longer supported",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28",
+     "note": "an old config with this value can stop codex from starting"
+    },
+    "never_keeps_sandbox": {
+     "value": "--ask-for-approval never stops prompts but keeps the sandbox you chose",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28",
+     "command": "codex --ask-for-approval never",
+     "os": "any",
+     "risk": "nothing pauses for your approval"
+    },
+    "full_access": {
+     "value": "danger-full-access removes filesystem and network limits",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex --sandbox danger-full-access",
+     "os": "any",
+     "risk": "removes filesystem and network boundaries"
+    },
+    "config_keys": {
+     "value": "sandbox_mode and approval_policy in config.toml",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "sandbox_mode = \"workspace-write\"\napproval_policy = \"on-request\"",
+     "os": "any"
+    },
+    "safer_choice": {
+     "value": "--approve-for-me sends approvals to automatic review inside workspace-write",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex --approve-for-me",
+     "os": "any"
+    },
+    "auto_preset": {
+     "value": "default auto preset edits and runs inside the workspace, asks beyond it",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28"
+    },
+    "network_default": {
+     "value": "network access is off by default",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28"
+    },
+    "protected_paths": {
+     "value": ".git, .agents, .codex and .aws stay read only in workspace-write",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex help: agent approvals security",
+     "checked": "2026-12-28"
+    },
+    "when_to_use": {
+     "value": "only inside an externally hardened environment",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28"
+    },
+    "hook_trust_flag": {
+     "value": "a separate flag runs enabled hooks without saved trust",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex --dangerously-bypass-hook-trust",
+     "os": "any",
+     "risk": "unreviewed hook commands can run"
+    }
+   }
+  },
+  "codex-agents-md": {
+   "name": "codex: agents.md",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+   "facts": {
+    "what": {
+     "value": "instructions codex reads before doing any work",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28"
+    },
+    "global": {
+     "value": "~/.codex/agents.md applies to every repository",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28"
+    },
+    "override": {
+     "value": "agents.override.md wins over agents.md at the same level",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28"
+    },
+    "project_walk": {
+     "value": "read from the project root down to your current folder",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28"
+    },
+    "order": {
+     "value": "files closer to your folder override earlier ones",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28"
+    },
+    "size_limit": {
+     "value": "combined files stop at 32 kib by default",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28",
+     "command": "project_doc_max_bytes",
+     "os": "any"
+    },
+    "init": {
+     "value": "/init creates an agents.md scaffold",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/init",
+     "os": "any"
+    },
+    "home_override": {
+     "value": "codex_home changes where the global file is read from",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex help: agents md",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-claude-code-plugin": {
+   "name": "codex plugin for claude code",
+   "maker": "OpenAI",
+   "url": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+   "facts": {
+    "what": {
+     "value": "run codex reviews or delegate tasks from inside claude code",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28"
+    },
+    "add_marketplace": {
+     "value": "add the openai/codex-plugin-cc marketplace",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/plugin marketplace add openai/codex-plugin-cc",
+     "os": "any"
+    },
+    "install": {
+     "value": "install codex@openai-codex, then /reload-plugins",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/plugin install codex@openai-codex",
+     "os": "any"
+    },
+    "setup": {
+     "value": "/codex:setup checks install and sign in",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:setup",
+     "os": "any"
+    },
+    "requirements": {
+     "value": "a chatgpt plan (free included) or api key, and node.js 18.18+",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28"
+    },
+    "review": {
+     "value": "/codex:review runs a read only review",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:review",
+     "os": "any"
+    },
+    "adversarial": {
+     "value": "/codex:adversarial-review challenges design choices",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:adversarial-review",
+     "os": "any"
+    },
+    "rescue": {
+     "value": "/codex:rescue hands a task to codex",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:rescue investigate why the tests started failing",
+     "os": "any"
+    },
+    "transfer": {
+     "value": "/codex:transfer turns the claude code session into a codex thread",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:transfer",
+     "os": "any"
+    },
+    "jobs": {
+     "value": "/codex:status, /codex:result and /codex:cancel manage background jobs",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:status",
+     "os": "any"
+    },
+    "uses_local_cli": {
+     "value": "uses your local codex cli, its sign in and config",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28"
+    },
+    "usage": {
+     "value": "counts toward your codex usage limits",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28"
+    },
+    "review_gate": {
+     "value": "an optional stop hook review gate can loop and drain limits",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai: github: readme",
+     "checked": "2026-12-28",
+     "command": "/codex:setup --enable-review-gate",
+     "os": "any",
+     "risk": "may drain usage limits quickly"
+    }
+   }
+  },
+  "codex-status": {
+   "name": "codex: status",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "status_command": {
+     "value": "/status shows session configuration and token usage",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "shows": {
+     "value": "model, approval policy, writable roots and remaining context",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28"
+    },
+    "usage_command": {
+     "value": "/usage shows account token use and redeems resets",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/usage",
+     "os": "any"
+    },
+    "statusline": {
+     "value": "/statusline picks and reorders footer fields",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/statusline",
+     "os": "any"
+    },
+    "doctor": {
+     "value": "codex doctor checks install, config, sign in and runtime health",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex doctor",
+     "os": "any"
+    },
+    "login_status": {
+     "value": "codex login status shows the sign in method",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex help: auth",
+     "checked": "2026-12-28",
+     "command": "codex login status",
+     "os": "any"
+    },
+    "status_page": {
+     "value": "service status is published at status.openai.com",
+     "source": "https://status.openai.com/",
+     "label": "openai status: status.openai.com",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex-resume": {
+   "name": "codex cli: resume",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "command": {
+     "value": "codex resume reopens a saved session by id or picker",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex resume",
+     "os": "any"
+    },
+    "last": {
+     "value": "--last resumes the latest chat from this folder",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex resume --last",
+     "os": "any"
+    },
+    "all": {
+     "value": "--all includes sessions from other folders",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex resume --all",
+     "os": "any"
+    },
+    "by_id": {
+     "value": "pass a session id or name",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex resume <session-id>",
+     "os": "any"
+    },
+    "in_session": {
+     "value": "/resume picks a saved chat from inside the cli",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/resume",
+     "os": "any"
+    },
+    "fork": {
+     "value": "codex fork branches a previous session into a new chat",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex fork --last",
+     "os": "any"
+    },
+    "non_interactive": {
+     "value": "exec sessions are hidden unless you add --include-non-interactive",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex resume --include-non-interactive",
+     "os": "any"
+    },
+    "delete": {
+     "value": "codex delete permanently removes a saved session",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "codex delete <session>",
+     "os": "any",
+     "risk": "permanently deletes the transcript"
+    }
+   }
+  },
+  "codex-slash-commands": {
+   "name": "codex cli: slash commands",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/developer-commands",
+   "facts": {
+    "permissions": {
+     "value": "set what codex can do without asking",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/permissions",
+     "os": "any"
+    },
+    "model": {
+     "value": "choose the model and reasoning effort",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/model",
+     "os": "any"
+    },
+    "plan": {
+     "value": "switch to plan mode",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/plan",
+     "os": "any"
+    },
+    "goal": {
+     "value": "set, pause, resume or clear a task goal",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/goal",
+     "os": "any"
+    },
+    "status": {
+     "value": "show session setup and token usage",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "usage": {
+     "value": "view token usage or use a reset",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/usage",
+     "os": "any"
+    },
+    "compact": {
+     "value": "summarize the chat to free tokens",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/compact",
+     "os": "any"
+    },
+    "clear": {
+     "value": "clear the terminal and start a fresh chat",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/clear",
+     "os": "any"
+    },
+    "new": {
+     "value": "start a new chat in the same session",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/new",
+     "os": "any"
+    },
+    "resume": {
+     "value": "resume a saved chat",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/resume",
+     "os": "any"
+    },
+    "fork": {
+     "value": "fork the current chat",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/fork",
+     "os": "any"
+    },
+    "review": {
+     "value": "review your working tree",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/review",
+     "os": "any"
+    },
+    "diff": {
+     "value": "show the git diff, untracked files included",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/diff",
+     "os": "any"
+    },
+    "init": {
+     "value": "generate an agents.md scaffold",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/init",
+     "os": "any"
+    },
+    "mcp": {
+     "value": "list mcp tools",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/mcp",
+     "os": "any"
+    },
+    "plugins": {
+     "value": "browse and manage plugins",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/plugins",
+     "os": "any"
+    },
+    "skills": {
+     "value": "browse and use skills",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/skills",
+     "os": "any"
+    },
+    "subagents": {
+     "value": "switch the active subagent thread",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/subagents",
+     "os": "any"
+    },
+    "agents": {
+     "value": "open the agent command center",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/agents",
+     "os": "any"
+    },
+    "import": {
+     "value": "import claude code or cursor setup and chats",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/import",
+     "os": "any"
+    },
+    "side": {
+     "value": "open a side chat without disrupting the main one",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/side",
+     "os": "any"
+    },
+    "mention": {
+     "value": "attach a file to the chat",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/mention",
+     "os": "any"
+    },
+    "copy": {
+     "value": "copy a response or code block",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/copy",
+     "os": "any"
+    },
+    "export": {
+     "value": "export the conversation as markdown",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/export",
+     "os": "any"
+    },
+    "config": {
+     "value": "search and change terminal preferences",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/config",
+     "os": "any"
+    },
+    "theme": {
+     "value": "choose a syntax highlighting theme",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/theme",
+     "os": "any"
+    },
+    "statusline": {
+     "value": "configure status line fields",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/statusline",
+     "os": "any"
+    },
+    "worktree": {
+     "value": "work in a managed git worktree",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/worktree",
+     "os": "any"
+    },
+    "logout": {
+     "value": "sign out of codex",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/logout",
+     "os": "any"
+    },
+    "quit": {
+     "value": "leave the cli",
+     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "label": "codex help: codex manual",
+     "checked": "2026-12-28",
+     "command": "/quit",
+     "os": "any"
+    }
+   }
+  }
+ }
+}

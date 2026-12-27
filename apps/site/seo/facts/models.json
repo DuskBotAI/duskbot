@@ -1,0 +1,4950 @@
+{
+ "checked": "2026-12-28",
+ "_about": "models from anthropic, openai, google, spacexsi (xai), deepseek, moonshot, alibaba and meta, read on the makers own pages. api prices are us dollars per 1 million tokens at the standard rate; long_context_price says when a higher rate applies",
+ "items": {
+  "claude-fable-5-2": {
+   "name": "Claude Fable 5.2",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 9, 2026",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, no retirement before november 9, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$8",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$40",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "june 2026",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-fable-5-2",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "demanding reasoning and long-running agent work",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/fable-5-2/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude code, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28",
+     "note": "claude code models: https://code.claude.com/docs/en/model-config; platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "label": "claude docs: claude fable 5.2",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-5-6": {
+   "name": "Claude Opus 5.6",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "december 21, 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, no retirement before december 21, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$4",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$20",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "october 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-5-6",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "long-running agentic coding and knowledge work, the suggested starting model",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default medium",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/opus-5-6/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude code, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28",
+     "note": "claude code models: https://code.claude.com/docs/en/model-config; platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+     "label": "claude docs: claude opus 5.6",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-sonnet-5-6": {
+   "name": "Claude Sonnet 5.6",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "december 21, 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, no retirement before december 21, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "october 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-sonnet-5-6",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "well-scoped coding, agent and enterprise work such as bug fixes and data analysis",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default medium",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/sonnet-5-6/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude code, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28",
+     "note": "claude code models: https://code.claude.com/docs/en/model-config; platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+     "label": "claude docs: claude sonnet 5.6",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-haiku-5-5": {
+   "name": "Claude Haiku 5.5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "october 7, 2026",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, no retirement before october 7, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "prompts over 100,000 tokens cost $0.50"
+    },
+    "api_output_per_mtok": {
+     "value": "$0.50",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "prompts over 100,000 tokens cost $2.50"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.01",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "prompts over 100,000 tokens cost $0.05"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 100,000 tokens: $0.50 input and $2.50 output",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "june 2026",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-haiku-5-5",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "high-volume, fast jobs such as classification, extraction and routing",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default medium",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/haiku-5-5/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude code, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "claude code models: https://code.claude.com/docs/en/model-config; platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "label": "claude docs: claude haiku 5.5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-mythos-5-2": {
+   "name": "Claude Mythos 5.2",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 9, 2026",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, verified organisations only, no retirement before november 9, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$8",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$40",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "june 2026",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-mythos-5-2",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "same model as fable 5.2, for verified cybersecurity and life science organisations",
+     "source": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+     "label": "anthropic: claude mythos 5.2 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/mythos-5-2/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude api and cloud platforms, only for verified organisations",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+     "label": "claude docs: claude mythos 5.2",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-fable-5-1": {
+   "name": "Claude Fable 5.1",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 1, 2026",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before september 1, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$10",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$50",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.25",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "june 2026",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-fable-5-1",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding, knowledge work and long-running problem solving",
+     "source": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
+     "label": "anthropic: claude fable 5.1 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/fable-5-1/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude code, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28",
+     "note": "claude code models: https://code.claude.com/docs/en/model-config; platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+     "label": "claude docs: claude fable 5.1",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-fable-5": {
+   "name": "Claude Fable 5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/fable-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "june 9, 2026",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before june 9, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$10",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$50",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$1",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "january 2026",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-fable-5",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "long software engineering jobs, complex analysis and vision tasks",
+     "source": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+     "label": "anthropic: claude fable 5 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/fable-5/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude code, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28",
+     "note": "claude code models: https://code.claude.com/docs/en/model-config; platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/fable-5/overview",
+     "label": "claude docs: claude fable 5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-5-5": {
+   "name": "Claude Opus 5.5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 22, 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before september 22, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$4",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$20",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "june 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-5-5",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "agentic coding, computer use and knowledge work",
+     "source": "https://www.anthropic.com/claude-opus-5-5",
+     "label": "anthropic: claude opus 5.5 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default medium",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/opus-5-5/overview; thinking cannot be turned off"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "label": "claude docs: claude opus 5.5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-5": {
+   "name": "Claude Opus 5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "july 24, 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before july 24, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$25",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "may 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-5",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding and knowledge work, close to claude fable 5 at half its price",
+     "source": "https://www.anthropic.com/news/claude-opus-5",
+     "label": "anthropic: claude opus 5 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/opus-5/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-5/overview",
+     "label": "claude docs: claude opus 5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-4-8": {
+   "name": "Claude Opus 4.8",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "may 28, 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before may 28, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$25",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "january 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-4-8",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "agent tasks, with better judgement than claude opus 4.7",
+     "source": "https://www.anthropic.com/news/claude-opus-4-8",
+     "label": "anthropic: claude opus 4.8 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/opus-4-8/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+     "label": "claude docs: claude opus 4.8",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-4-7": {
+   "name": "Claude Opus 4.7",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "april 16, 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before april 16, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$25",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "january 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-4-7",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "advanced software engineering, above all the hardest tasks",
+     "source": "https://www.anthropic.com/news/claude-opus-4-7",
+     "label": "anthropic: claude opus 4.7 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/opus-4-7/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+     "label": "claude docs: claude opus 4.7",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-4-6": {
+   "name": "Claude Opus 4.6",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "february 5, 2026",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before february 5, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$25",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "may 2025",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-4-6",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding in large codebases, code review and longer agent tasks",
+     "source": "https://www.anthropic.com/news/claude-opus-4-6",
+     "label": "anthropic: claude opus 4.6 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default is listed at https://platform.claude.com/docs/en/models/opus-4-6/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+     "label": "claude docs: claude opus 4.6",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-opus-4-5": {
+   "name": "Claude Opus 4.5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 24, 2025",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "deprecated, retires january 22, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "200,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "64,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$25",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, the window ends at 200,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "may 2025",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-opus-4-5-20251101",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": null,
+     "note": "the current model page and the models overview give no use case for this deprecated model"
+    },
+    "thinking_control": {
+     "value": "low, medium or high effort, default high; extended thinking budget",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+     "label": "claude docs: claude opus 4.5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-sonnet-5-5": {
+   "name": "Claude Sonnet 5.5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 28, 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before september 28, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "june 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-sonnet-5-5",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "well-scoped everyday tasks, bug fixes and polished documents, slides and spreadsheets",
+     "source": "https://www.anthropic.com/claude-sonnet-5-5",
+     "label": "anthropic: claude sonnet 5.5 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "label": "claude docs: claude sonnet 5.5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-sonnet-5": {
+   "name": "Claude Sonnet 5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "june 30, 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before june 30, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "january 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-sonnet-5",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "planning, using browsers and terminals, and running on its own",
+     "source": "https://www.anthropic.com/news/claude-sonnet-5",
+     "label": "anthropic: claude sonnet 5 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default on the claude api is listed at https://platform.claude.com/docs/en/models/sonnet-5/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+     "label": "claude docs: claude sonnet 5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-sonnet-4-6": {
+   "name": "Claude Sonnet 4.6",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "february 17, 2026",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before february 17, 2027",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "the docs promise no earlier retirement than this date; none is scheduled"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28",
+     "note": "up to 300,000 tokens on the batch api in beta"
+    },
+    "api_input_per_mtok": {
+     "value": "$3",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$15",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.30",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "same price across the whole 1 million token window",
+     "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "label": "claude docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "august 2025",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-sonnet-4-6",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding, computer use, long-context reasoning and knowledge work",
+     "source": "https://www.anthropic.com/news/claude-sonnet-4-6",
+     "label": "anthropic: claude sonnet 4.6 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high or max effort, default high",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "label": "claude docs: effort",
+     "checked": "2026-12-28",
+     "note": "the default is listed at https://platform.claude.com/docs/en/models/sonnet-4-6/overview"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+     "label": "claude docs: claude sonnet 4.6",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "claude-haiku-4-5": {
+   "name": "Claude Haiku 4.5",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://platform.claude.com/docs/en/models/overview",
+     "label": "claude docs: models overview",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "october 15, 2025",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still active, no retirement before october 15, 2026",
+     "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+     "label": "claude docs: model deprecations",
+     "checked": "2026-12-28",
+     "note": "that earliest date has passed but the docs still list the model as active with no retirement date"
+    },
+    "context_window": {
+     "value": "200,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "64,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$1",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$5",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, the window ends at 200,000 tokens",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": "february 2025",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28",
+     "note": "the date the docs call reliable knowledge cutoff"
+    },
+    "api_id": {
+     "value": "claude-haiku-4-5-20251001",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "near-frontier results at lower cost, for example computer use",
+     "source": "https://www.anthropic.com/news/claude-haiku-4-5",
+     "label": "anthropic: claude haiku 4.5 announcement",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "extended thinking with a token budget, no effort setting",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "claude apps, claude api, amazon bedrock, google cloud, microsoft foundry",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28",
+     "note": "platform list on the same page"
+    },
+    "open_weights": {
+     "value": "no, offered only through anthropic and cloud platforms",
+     "source": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+     "label": "claude docs: claude haiku 4.5",
+     "checked": "2026-12-28",
+     "note": "the platform list on this page has no download; anthropic does not state it in words"
+    }
+   }
+  },
+  "gpt-6.3-astra": {
+   "name": "GPT-6.3 Astra",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "december 11, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, the flagship model",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "label": "openai docs: gpt-6.3-astra",
+     "checked": "2026-12-28",
+     "note": "codex starts at 272,000 tokens by default"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "label": "openai docs: gpt-6.3-astra",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$8",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$40",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.40",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $16 input and $60 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "may 18, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "label": "openai docs: gpt-6.3-astra",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6.3-astra",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "label": "openai docs: gpt-6.3-astra",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex coding, visual design and research",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "label": "openai docs: gpt-6.3-astra",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, plus persistent reasoning",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "label": "openai docs: gpt-6.3-astra",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt on paid plans, codex, openai api",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6.2-astra": {
+   "name": "GPT-6.2 Astra",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 17, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, replaced by gpt-6.3 astra, still in the api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "label": "openai docs: gpt-6.2-astra",
+     "checked": "2026-12-28",
+     "note": "codex starts at 272,000 tokens by default"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "label": "openai docs: gpt-6.2-astra",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$8",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$40",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.40",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $16 input and $60 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "may 18, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "label": "openai docs: gpt-6.2-astra",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6.2-astra",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "label": "openai docs: gpt-6.2-astra",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding, computer use and document editing",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "label": "openai docs: gpt-6.2-astra",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "reasoning effort setting, none is not accepted",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "label": "openai docs: gpt-6.2-astra",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt, codex app and cli, openai api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6.2-sol": {
+   "name": "GPT-6.2 Sol",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 17, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, the everyday model",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "label": "openai docs: gpt-6.2-sol",
+     "checked": "2026-12-28",
+     "note": "codex starts at 500,000 tokens by default"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "label": "openai docs: gpt-6.2-sol",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $4 input and $15 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "june 1, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "label": "openai docs: gpt-6.2-sol",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6.2-sol",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "label": "openai docs: gpt-6.2-sol",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "everyday work, from coding to running agents at scale",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "label": "openai docs: gpt-6.2-sol",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "reasoning effort setting, none is not accepted",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "label": "openai docs: gpt-6.2-sol",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt, codex app and cli, openai api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6.1-terra": {
+   "name": "GPT-6.1 Terra",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "october 26, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, the fast mid-priced model",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "label": "openai docs: gpt-6.1-terra",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "label": "openai docs: gpt-6.1-terra",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$1",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$5",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.05",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $2 input and $7.50 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "june 1, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "label": "openai docs: gpt-6.1-terra",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6.1-terra",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "label": "openai docs: gpt-6.1-terra",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "visual reasoning, precise computer use and clear writing",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "label": "openai docs: gpt-6.1-terra",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "label": "openai docs: gpt-6.1-terra",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt, codex app and cli, openai api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6-luna": {
+   "name": "GPT-6 Luna",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 22, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, the low-cost model",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "label": "openai docs: gpt-6-luna",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "label": "openai docs: gpt-6-luna",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$0.50",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.01",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $0.20 input and $0.75 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "may 18, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "label": "openai docs: gpt-6-luna",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6-luna",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "label": "openai docs: gpt-6-luna",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "focused, high-volume tasks at low cost",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "label": "openai docs: gpt-6-luna",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "label": "openai docs: gpt-6-luna",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt including free and go, codex, openai api",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6.1-sol": {
+   "name": "GPT-6.1 Sol",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 29, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, replaced by gpt-6.2 sol, still in the api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "label": "openai docs: gpt-6.1-sol",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "label": "openai docs: gpt-6.1-sol",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $4 input and $15 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "april 30, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "label": "openai docs: gpt-6.1-sol",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6.1-sol",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "label": "openai docs: gpt-6.1-sol",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex coding, computer use and professional work",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "label": "openai docs: gpt-6.1-sol",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "label": "openai docs: gpt-6.1-sol",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt, codex, openai api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6-astra": {
+   "name": "GPT-6 Astra",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 3, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, replaced by newer astra models, still in the api",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "label": "openai docs: gpt-6-astra",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "label": "openai docs: gpt-6-astra",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$50",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$1",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $20 input and $75 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "april 30, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "label": "openai docs: gpt-6-astra",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6-astra",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "label": "openai docs: gpt-6-astra",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex reasoning, coding, computer use, research and document creation",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "label": "openai docs: gpt-6-astra",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "label": "openai docs: gpt-6-astra",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt, codex, openai api",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-6-sol": {
+   "name": "GPT-6 Sol",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 22, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, replaced by newer sol models, still in the api",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $4 input and $15 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "april 20, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-6-sol",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex coding and agent workflows",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "label": "openai docs: gpt-6-sol",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt chat on plus and eligible workspaces, openai api",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-5.6-sol": {
+   "name": "GPT-5.6 Sol",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "july 9, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy in the api, retired from most chatgpt and codex pickers",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+     "label": "openai docs: gpt-5.6-sol",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+     "label": "openai docs: gpt-5.6-sol",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the $4 input promotion of august 2026 is over, today the page shows $5"
+    },
+    "api_output_per_mtok": {
+     "value": "$30",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $10 input and $45 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "february 16, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+     "label": "openai docs: gpt-5.6-sol",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-5.6-sol",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+     "label": "openai docs: gpt-5.6-sol",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex professional work",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+     "label": "openai docs: gpt-5.6-sol",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+     "label": "openai docs: gpt-5.6-sol",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "openai api; chatgpt and codex only for accounts that keep access",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-5.6-terra": {
+   "name": "GPT-5.6 Terra",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "july 9, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy in the api, retired from most chatgpt and codex pickers",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+     "label": "openai docs: gpt-5.6-terra",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+     "label": "openai docs: gpt-5.6-terra",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$12",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $4 input and $18 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "february 16, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+     "label": "openai docs: gpt-5.6-terra",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-5.6-terra",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+     "label": "openai docs: gpt-5.6-terra",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "work that balances intelligence and cost",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+     "label": "openai docs: gpt-5.6-terra",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+     "label": "openai docs: gpt-5.6-terra",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "openai api; chatgpt work and codex only for some workspaces",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-5.6-luna": {
+   "name": "GPT-5.6 Luna",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "july 9, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy, still in the api, work and codex",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+     "label": "openai docs: gpt-5.6-luna",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+     "label": "openai docs: gpt-5.6-luna",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$1.20",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.02",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $0.40 input and $1.80 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "february 16, 2026",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+     "label": "openai docs: gpt-5.6-luna",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-5.6-luna",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+     "label": "openai docs: gpt-5.6-luna",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "cost-sensitive, high-volume work",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+     "label": "openai docs: gpt-5.6-luna",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high, xhigh or max effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+     "label": "openai docs: gpt-5.6-luna",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "chatgpt work, codex, openai api",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-5.5": {
+   "name": "GPT-5.5",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-5.5",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "april 24, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy in the api, retired from codex sign-in october 14, 2026",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+     "label": "openai docs: gpt-5.5",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+     "label": "openai docs: gpt-5.5",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$5",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$30",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $10 input and $45 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "december 1, 2025",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+     "label": "openai docs: gpt-5.5",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-5.5",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+     "label": "openai docs: gpt-5.5",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex professional work and coding",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+     "label": "openai docs: gpt-5.5",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high or xhigh effort, default medium",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+     "label": "openai docs: gpt-5.5",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "openai api, and codex with an api key",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gpt-5.4": {
+   "name": "GPT-5.4",
+   "maker": "OpenAI",
+   "url": "https://developers.openai.com/api/docs/models/gpt-5.4",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "march 5, 2026",
+     "source": "https://developers.openai.com/api/docs/changelog",
+     "label": "openai docs: changelog",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "legacy in the api, retired from codex sign-in august 31, 2026",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+     "label": "openai docs: gpt-5.4",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "128,000 tokens",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+     "label": "openai docs: gpt-5.4",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2.50",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$15",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.25",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "over 272,000 input tokens: $5 input and $22.50 output",
+     "source": "https://developers.openai.com/api/docs/pricing",
+     "label": "openai docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "august 31, 2025",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+     "label": "openai docs: gpt-5.4",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "gpt-5.4",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+     "label": "openai docs: gpt-5.4",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding and professional work at a lower price",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+     "label": "openai docs: gpt-5.4",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium, high or xhigh effort, default none",
+     "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+     "label": "openai docs: gpt-5.4",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "openai api, and codex with an api key",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "chatgpt docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, openai lists only gpt-oss-120b and gpt-oss-20b as open weight",
+     "source": "https://developers.openai.com/api/docs/models",
+     "label": "openai docs: models",
+     "checked": "2026-12-28",
+     "note": "read from the full model list"
+    }
+   }
+  },
+  "gemini-4-carbon": {
+   "name": "Gemini 4 Carbon",
+   "maker": "Google",
+   "url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+     "label": "google deepmind: gemini 4 carbon model card",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 10, 2026",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28",
+     "note": "date of general availability"
+    },
+    "status": {
+     "value": "current, the most capable gemini reasoning model",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+     "label": "gemini api docs: gemini-4-carbon",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+     "label": "gemini api docs: gemini-4-carbon",
+     "checked": "2026-12-28",
+     "note": "1,048,576 tokens, input and output together"
+    },
+    "max_output": {
+     "value": "65,536 tokens by default, up to 1.05 million",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+     "label": "gemini api docs: gemini-4-carbon",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$4",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$20",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+     "label": "gemini api docs: gemini-4-carbon",
+     "checked": "2026-12-28",
+     "note": "from january 12, 2027 cache writes on gemini 4 models cost 1.25 times the input rate"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://ai.google.dev/gemini-api/docs/batch-api",
+     "label": "gemini api docs: batch api",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://ai.google.dev/gemini-api/docs/pricing",
+     "label": "gemini api docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the price table for this model has a single input and output price"
+    },
+    "knowledge_cutoff": {
+     "value": "march 2026",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+     "label": "google deepmind: gemini 4 carbon model card",
+     "checked": "2026-12-28",
+     "note": "older knowledge in some domains, per the same card"
+    },
+    "api_id": {
+     "value": "gemini-4-carbon",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+     "label": "gemini api docs: gemini-4-carbon",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex software engineering, maths and science, and long multi-step agents",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
+     "label": "gemini api docs: gemini-4-carbon",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium or high thinking level, default medium",
+     "source": "https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-carbon",
+     "label": "gemini api docs: what's new",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "gemini app, ai studio, gemini api, antigravity, google ai mode",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+     "label": "google deepmind: gemini 4 carbon model card",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, offered only through google apps and apis",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+     "label": "google deepmind: gemini 4 carbon model card",
+     "checked": "2026-12-28",
+     "note": "the card lists apps and apis as the only channels"
+    }
+   }
+  },
+  "gemini-4-neon": {
+   "name": "Gemini 4 Neon",
+   "maker": "Google",
+   "url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "label": "google deepmind: gemini 4 neon model card",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 18, 2026",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28",
+     "note": "date of general availability"
+    },
+    "status": {
+     "value": "current, sits between hydrogen and carbon",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+     "label": "gemini api docs: gemini-4-neon",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+     "label": "gemini api docs: gemini-4-neon",
+     "checked": "2026-12-28",
+     "note": "1,048,576 tokens, input and output together"
+    },
+    "max_output": {
+     "value": "65,536 tokens by default, up to 1.05 million",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+     "label": "gemini api docs: gemini-4-neon",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$3",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$15",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.15",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+     "label": "gemini api docs: gemini-4-neon",
+     "checked": "2026-12-28",
+     "note": "from january 12, 2027 cache writes on gemini 4 models cost 1.25 times the input rate"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://ai.google.dev/gemini-api/docs/batch-api",
+     "label": "gemini api docs: batch api",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://ai.google.dev/gemini-api/docs/pricing",
+     "label": "gemini api docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the price table for this model has a single input and output price"
+    },
+    "knowledge_cutoff": {
+     "value": "march 2026",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "label": "google deepmind: gemini 4 neon model card",
+     "checked": "2026-12-28",
+     "note": "older knowledge in some domains, per the same card"
+    },
+    "api_id": {
+     "value": "gemini-4-neon",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+     "label": "gemini api docs: gemini-4-neon",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex coding, knowledge work and science with faster task completion",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+     "label": "gemini api docs: gemini-4-neon",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high or xhigh thinking level, default high",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "gemini app, ai studio, gemini api, antigravity",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "label": "google deepmind: gemini 4 neon model card",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, offered only through google apps and apis",
+     "source": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+     "label": "google deepmind: gemini 4 neon model card",
+     "checked": "2026-12-28",
+     "note": "the card lists apps and apis as the only channels"
+    }
+   }
+  },
+  "gemini-helium": {
+   "name": "Gemini Helium",
+   "maker": "Google",
+   "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://deepmind.google/models/model-cards/gemini-helium/",
+     "label": "google deepmind: gemini helium model card",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "december 18, 2026",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28",
+     "note": "date of general availability"
+    },
+    "status": {
+     "value": "current, succeeds gemini 4 hydrogen",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28",
+     "note": "1,048,576 tokens, input and output together"
+    },
+    "max_output": {
+     "value": "65,536 tokens by default, up to 1.05 million",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$1.50",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$7.50",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.075",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28",
+     "note": "from january 12, 2027 cache writes on gemini 4 models cost 1.25 times the input rate"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://ai.google.dev/gemini-api/docs/batch-api",
+     "label": "gemini api docs: batch api",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://ai.google.dev/gemini-api/docs/pricing",
+     "label": "gemini api docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the price table for this model has a single input and output price"
+    },
+    "knowledge_cutoff": {
+     "value": "march 2026",
+     "source": "https://deepmind.google/models/model-cards/gemini-helium/",
+     "label": "google deepmind: gemini helium model card",
+     "checked": "2026-12-28",
+     "note": "older knowledge in some domains, per the same card"
+    },
+    "api_id": {
+     "value": "gemini-helium",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "high-volume work, parallel subagents and complex everyday tasks",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+     "label": "gemini api docs: gemini-helium",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "minimal, low, medium, high or xhigh thinking level, default high",
+     "source": "https://ai.google.dev/gemini-api/docs/whats-new-gemini-helium",
+     "label": "gemini api docs: what's new",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "gemini app, ai studio, gemini api, antigravity, ai mode in search",
+     "source": "https://deepmind.google/models/model-cards/gemini-helium/",
+     "label": "google deepmind: gemini helium model card",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, offered only through google apps and apis",
+     "source": "https://deepmind.google/models/model-cards/gemini-helium/",
+     "label": "google deepmind: gemini helium model card",
+     "checked": "2026-12-28",
+     "note": "the card lists apps and apis as the only channels"
+    }
+   }
+  },
+  "gemini-3.5-flash-lite": {
+   "name": "Gemini 3.5 Flash-Lite",
+   "maker": "Google",
+   "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/",
+     "label": "google deepmind: gemini 3.5 flash-lite model card",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "july 21, 2026",
+     "source": "https://ai.google.dev/gemini-api/docs/changelog",
+     "label": "gemini api docs: release notes",
+     "checked": "2026-12-28",
+     "note": "date of general availability"
+    },
+    "status": {
+     "value": "current, the low-cost option for simple high-volume calls",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28",
+     "note": "1,048,576 tokens, input and output together"
+    },
+    "max_output": {
+     "value": "65,536 tokens",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.30",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$2.50",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.03",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "50% off",
+     "source": "https://ai.google.dev/gemini-api/docs/batch-api",
+     "label": "gemini api docs: batch api",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://ai.google.dev/gemini-api/docs/pricing",
+     "label": "gemini api docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the price table for this model has a single input and output price"
+    },
+    "knowledge_cutoff": {
+     "value": "march 2026",
+     "source": "https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/",
+     "label": "google deepmind: gemini 3.5 flash-lite model card",
+     "checked": "2026-12-28",
+     "note": "older knowledge in some domains, per the same card"
+    },
+    "api_id": {
+     "value": "gemini-3.5-flash-lite",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "high-volume, low-cost subagent tasks and document parsing",
+     "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+     "label": "gemini api docs: gemini-3.5-flash-lite",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "minimal, low, medium or high thinking level, default minimal",
+     "source": "https://ai.google.dev/gemini-api/docs/thinking",
+     "label": "gemini api docs: thinking",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "gemini app, ai studio, gemini api, gemini enterprise agent platform",
+     "source": "https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/",
+     "label": "google deepmind: gemini 3.5 flash-lite model card",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, offered only through google apps and apis",
+     "source": "https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/",
+     "label": "google deepmind: gemini 3.5 flash-lite model card",
+     "checked": "2026-12-28",
+     "note": "the card lists apps and apis as the only channels"
+    }
+   }
+  },
+  "grok-4.7": {
+   "name": "Grok 4.7",
+   "maker": "SpaceXSI (xAI)",
+   "url": "https://docs.grok.com/developers/models/grok-4.7",
+   "facts": {
+    "maker": {
+     "value": "spacexsi (xai)",
+     "source": "https://docs.grok.com/llms.txt",
+     "label": "spacexsi docs: index",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 21, 2026",
+     "source": "https://x.ai/news/grok-4-7",
+     "label": "spacexsi: introducing grok 4.7",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, the recommended model",
+     "source": "https://docs.grok.com/developers/models",
+     "label": "spacexsi docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "500,000 tokens",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "no text output limit",
+     "source": "https://docs.grok.com/developers/release-notes",
+     "label": "spacexsi docs: release notes",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$6",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.50",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "20% off",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "from 200,000 tokens: $4 input and $12 output",
+     "source": "https://docs.grok.com/developers/models",
+     "label": "spacexsi docs: models",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": "may 2026",
+     "source": "https://docs.grok.com/developers/models",
+     "label": "spacexsi docs: models",
+     "checked": "2026-12-28"
+    },
+    "api_id": {
+     "value": "grok-4.7",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding, agent tasks and knowledge work",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high or xhigh effort, default high",
+     "source": "https://docs.grok.com/developers/models/grok-4.7",
+     "label": "spacexsi docs: grok-4.7",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "cursor, grok build, grok api and third party coding tools",
+     "source": "https://x.ai/news/grok-4-7",
+     "label": "spacexsi: introducing grok 4.7",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not stated on the model page, the models page or the release notes"
+    }
+   }
+  },
+  "grok-4.3": {
+   "name": "Grok 4.3",
+   "maker": "SpaceXSI (xAI)",
+   "url": "https://docs.grok.com/developers/models/grok-4.3",
+   "facts": {
+    "maker": {
+     "value": "spacexsi (xai)",
+     "source": "https://docs.grok.com/llms.txt",
+     "label": "spacexsi docs: index",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": null,
+     "note": "no date on the model page or in the release notes: https://docs.grok.com/developers/release-notes"
+    },
+    "status": {
+     "value": "current, the cheapest listed text model",
+     "source": "https://docs.grok.com/developers/models",
+     "label": "spacexsi docs: models",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": null,
+     "note": "not stated on https://docs.grok.com/developers/models/grok-4.3"
+    },
+    "api_input_per_mtok": {
+     "value": "$1.25",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$2.50",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "20% off",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "from 200,000 tokens: $2.50 input and $5 output",
+     "source": "https://docs.grok.com/developers/models",
+     "label": "spacexsi docs: models",
+     "checked": "2026-12-28",
+     "note": "the higher rate applies to every token in that request"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "only grok 4.7 has a cut-off date on https://docs.grok.com/developers/models"
+    },
+    "api_id": {
+     "value": "grok-4.3",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "fast, reliable tool calling and following instructions",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "none, low, medium or high effort, default low",
+     "source": "https://docs.grok.com/developers/model-capabilities/text/reasoning",
+     "label": "spacexsi docs: reasoning",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "the grok api",
+     "source": "https://docs.grok.com/developers/models/grok-4.3",
+     "label": "spacexsi docs: grok-4.3",
+     "checked": "2026-12-28",
+     "note": "the model page lists only the api"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not stated on the model page, the models page or the release notes"
+    }
+   }
+  },
+  "deepseek-v4-pro": {
+   "name": "DeepSeek V4 Pro",
+   "maker": "DeepSeek",
+   "url": "https://api-docs.deepseek.com/quick_start/pricing",
+   "facts": {
+    "maker": {
+     "value": "deepseek",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "april 24, 2026, current version august 13, 2026",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, kept in the api with no end date given",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "384,000 tokens",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.66 off-peak, $1.32 peak",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28",
+     "note": "peak is 01:00 to 04:00 and 06:00 to 10:00 utc, monday to friday, except chinese public holidays"
+    },
+    "api_output_per_mtok": {
+     "value": "$1.98 off-peak, $3.96 peak",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.022 off-peak, $0.044 peak",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": null,
+     "note": "no batch api on the pricing page; the discount there is off-peak pricing: https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    "long_context_price": {
+     "value": "no higher rate, price depends on time of day only",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not in the pricing page, the change log or the hugging face model card"
+    },
+    "api_id": {
+     "value": "deepseek-v4-pro",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "agent work in production environments",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "thinking on or off, with low, high or max effort",
+     "source": "https://api-docs.deepseek.com/guides/thinking_mode",
+     "label": "deepseek api docs: thinking mode",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "deepseek app, web, api and downloadable weights",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "yes, mit licence",
+     "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
+     "label": "deepseek on hugging face: deepseek-v4-pro-0813",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "deepseek-flash": {
+   "name": "DeepSeek V4.1 Flash",
+   "maker": "DeepSeek",
+   "url": "https://api-docs.deepseek.com/quick_start/pricing",
+   "facts": {
+    "maker": {
+     "value": "deepseek",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 10, 2026, current version december 14, 2026",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, the newest deepseek model",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28",
+     "note": "the older names deepseek-v4-flash and deepseek-v4-flash-vision-exp now route to it"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "384,000 tokens",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.15 off-peak, $0.30 peak",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28",
+     "note": "peak is 01:00 to 04:00 and 06:00 to 10:00 utc, monday to friday, except chinese public holidays"
+    },
+    "api_output_per_mtok": {
+     "value": "$0.60 off-peak, $1.20 peak",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.003 off-peak, $0.006 peak",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": null,
+     "note": "no batch api on the pricing page; the discount there is off-peak pricing: https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    "long_context_price": {
+     "value": "no higher rate, price depends on time of day only",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not in the pricing page, the change log or the hugging face model card"
+    },
+    "api_id": {
+     "value": "deepseek-flash",
+     "source": "https://api-docs.deepseek.com/quick_start/pricing",
+     "label": "deepseek api docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "long computer use tasks and building whole projects from few prompts",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "thinking on or off, with low, high or max effort",
+     "source": "https://api-docs.deepseek.com/guides/thinking_mode",
+     "label": "deepseek api docs: thinking mode",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "deepseek app, web, api and downloadable weights",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek api docs: change log",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "yes, mit licence",
+     "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+     "label": "deepseek on hugging face: deepseek-v4.1-flash-1214",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "kimi-k3.1-pro": {
+   "name": "Kimi K3.1 Pro",
+   "maker": "Moonshot AI",
+   "url": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+   "facts": {
+    "maker": {
+     "value": "moonshot ai",
+     "source": "https://www.kimi.com/blog/kimi-k3-1-pro",
+     "label": "kimi: introducing kimi k3.1 pro",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "october 24, 2026",
+     "source": "https://www.kimi.com/blog/kimi-k3-1-pro",
+     "label": "kimi: introducing kimi k3.1 pro",
+     "checked": "2026-12-28",
+     "note": "the date in the page data of the announcement"
+    },
+    "status": {
+     "value": "current, the flagship kimi model",
+     "source": "https://platform.kimi.ai/docs/models",
+     "label": "kimi api docs: model list",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "131,072 tokens by default, up to 1.05 million",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+     "label": "kimi api docs: kimi k3.1 pro",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$2",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$10",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": "40% off",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28",
+     "note": "the price table has a single input and output price"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not in the quickstart, the announcement or the hugging face model card"
+    },
+    "api_id": {
+     "value": "kimi-k3.1-pro",
+     "source": "https://platform.kimi.ai/docs/models",
+     "label": "kimi api docs: model list",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "coding, 3d creation, and financial research and modelling",
+     "source": "https://platform.kimi.ai/docs/models",
+     "label": "kimi api docs: model list",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, high or max effort, default max, always on",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart",
+     "label": "kimi api docs: kimi k3.1 pro",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "kimi.com, kimi apps, kimi work, kimi code, kimi api",
+     "source": "https://www.kimi.com/blog/kimi-k3-1-pro",
+     "label": "kimi: introducing kimi k3.1 pro",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "yes, under the kimi k3.1 pro license",
+     "source": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+     "label": "moonshot ai on hugging face: kimi-k3.1-pro",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "kimi-k3.2-flash": {
+   "name": "Kimi K3.2 Flash",
+   "maker": "Moonshot AI",
+   "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+   "facts": {
+    "maker": {
+     "value": "moonshot ai",
+     "source": "https://www.kimi.com/blog/kimi-k3-1-pro",
+     "label": "kimi: introducing kimi k3.1 pro",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "december 22, 2026",
+     "source": "https://www.kimi.com/blog/kimi-k3-2-flash",
+     "label": "kimi: kimi k3.2 flash",
+     "checked": "2026-12-28",
+     "note": "in the kimi apps; the date is in the page data of the announcement"
+    },
+    "status": {
+     "value": "current in kimi apps, not yet open on the api",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://platform.kimi.ai/docs/pricing/chat",
+     "label": "kimi api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "131,072 tokens by default, up to 1.05 million",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.30",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28",
+     "note": "announced price, general api access has not opened"
+    },
+    "api_output_per_mtok": {
+     "value": "$1.20",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28",
+     "note": "announced price, general api access has not opened"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.006",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": null,
+     "note": "the pricing page names only kimi-k3.1-pro and kimi-k3 for batch: https://platform.kimi.ai/docs/pricing/chat"
+    },
+    "long_context_price": {
+     "value": "no higher rate, flat price across the whole window",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not in the quickstart or the announcement"
+    },
+    "api_id": {
+     "value": "kimi-k3.2-flash",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "fast, low-cost everyday work and parallel subagents",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "low, medium, high, xhigh or max effort, default max",
+     "source": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+     "label": "kimi api docs: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "kimi work, kimi code, kimi.com and the kimi app",
+     "source": "https://www.kimi.com/blog/kimi-k3-2-flash",
+     "label": "kimi: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "not yet, moonshot says weights will follow in weeks",
+     "source": "https://www.kimi.com/blog/kimi-k3-2-flash",
+     "label": "kimi: kimi k3.2 flash",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "qwen4-max": {
+   "name": "Qwen4-Max",
+   "maker": "Alibaba",
+   "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+   "facts": {
+    "maker": {
+     "value": "alibaba cloud",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "november 16, 2026",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+     "label": "alibaba cloud docs: newly released models",
+     "checked": "2026-12-28",
+     "note": "the date it opened in the international region"
+    },
+    "status": {
+     "value": "current, the flagship qwen model",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+     "label": "alibaba cloud docs: text generation",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "131,072 tokens, or 262,144 with thinking",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+     "label": "alibaba cloud docs: text generation",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$1.50",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28",
+     "note": "international deployment; the global and china deployments cost $1.413"
+    },
+    "api_output_per_mtok": {
+     "value": "$4.50",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28",
+     "note": "international deployment; the global and china deployments cost $4.24"
+    },
+    "cached_input_per_mtok": {
+     "value": null,
+     "note": "the page says qwen4-max cache prices do not follow the general ratios and are shown only in the console: https://www.alibabacloud.com/help/en/model-studio/context-cache"
+    },
+    "batch_discount": {
+     "value": "50% off, listed for the china (beijing) region",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price up to 1 million tokens",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not on the qwen4-max page or the newly released models page"
+    },
+    "api_id": {
+     "value": "qwen4-max",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex reasoning and coding, plus office work and front-end design",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/models",
+     "label": "alibaba cloud docs: models",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "thinking on or off, with low, high or xhigh effort, default high",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "alibaba cloud model studio api",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "label": "alibaba cloud docs: qwen4-max",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "the page does not say; the qwen hugging face account lists only the smaller qwen4-35b-a3b (apache 2.0): https://huggingface.co/Qwen"
+    }
+   }
+  },
+  "qwen3.8-flash": {
+   "name": "Qwen3.8-Flash",
+   "maker": "Alibaba",
+   "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+   "facts": {
+    "maker": {
+     "value": "alibaba cloud",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+     "label": "alibaba cloud docs: qwen3.8-flash",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "august 26, 2026",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+     "label": "alibaba cloud docs: newly released models",
+     "checked": "2026-12-28",
+     "note": "the date it opened in the international region"
+    },
+    "status": {
+     "value": "current, the low-cost qwen model",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+     "label": "alibaba cloud docs: text generation",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1 million tokens",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+     "label": "alibaba cloud docs: text generation",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "131,072 tokens",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+     "label": "alibaba cloud docs: qwen3.8-flash",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.15",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+     "label": "alibaba cloud docs: qwen3.8-flash",
+     "checked": "2026-12-28",
+     "note": "international deployment; the global deployment costs $0.113"
+    },
+    "api_output_per_mtok": {
+     "value": "$0.47",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+     "label": "alibaba cloud docs: qwen3.8-flash",
+     "checked": "2026-12-28",
+     "note": "international deployment; the global deployment costs $0.382"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.016",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+     "label": "alibaba cloud docs: qwen3.8-flash",
+     "checked": "2026-12-28",
+     "note": "international deployment"
+    },
+    "batch_discount": {
+     "value": "50% off, listed for the china (beijing) region",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+     "label": "alibaba cloud docs: model pricing",
+     "checked": "2026-12-28"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price up to 1 million tokens",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+     "label": "alibaba cloud docs: model pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not on the qwen3.8-flash page or the newly released models page"
+    },
+    "api_id": {
+     "value": "qwen3.8-flash",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+     "label": "alibaba cloud docs: text generation",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "fast, cost-effective reasoning and generation over long input",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+     "label": "alibaba cloud docs: qwen3.8-flash",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "thinking on or off, on by default",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/deep-thinking",
+     "label": "alibaba cloud docs: deep thinking",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "alibaba cloud model studio api",
+     "source": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+     "label": "alibaba cloud docs: text generation",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "the page does not say; the qwen hugging face account has qwen3.8-flash-next, a different name: https://huggingface.co/Qwen"
+    }
+   }
+  },
+  "muse-wonder-1.0": {
+   "name": "Muse Wonder",
+   "maker": "Meta",
+   "url": "https://dev.meta.ai/docs/muse-wonder",
+   "facts": {
+    "maker": {
+     "value": "meta",
+     "source": "https://dev.meta.ai/docs/models",
+     "label": "meta model api docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "october 12, 2026",
+     "source": "https://research.meta.ai/blog/introducing-muse-wonder/",
+     "label": "meta ai research: muse wonder",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, in preview",
+     "source": "https://dev.meta.ai/docs/muse-wonder",
+     "label": "meta model api docs: muse wonder",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://dev.meta.ai/docs/muse-wonder",
+     "label": "meta model api docs: muse wonder",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": null,
+     "note": "the model page gives a context window but no output limit: https://dev.meta.ai/docs/muse-wonder"
+    },
+    "api_input_per_mtok": {
+     "value": "$4",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$20",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.20",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": null,
+     "note": "no batch price on https://dev.meta.ai/docs/pricing-rate-limits"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not on the model page, the launch post or the model card"
+    },
+    "api_id": {
+     "value": "muse-wonder-1.0",
+     "source": "https://dev.meta.ai/docs/muse-wonder",
+     "label": "meta model api docs: muse wonder",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex software engineering and long-running agent work",
+     "source": "https://dev.meta.ai/docs/muse-wonder",
+     "label": "meta model api docs: muse wonder",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "minimal to max reasoning effort, default max",
+     "source": "https://dev.meta.ai/docs/reasoning",
+     "label": "meta model api docs: reasoning",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "meta model api and muse code",
+     "source": "https://dev.meta.ai/docs/muse-wonder",
+     "label": "meta model api docs: muse wonder",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, meta names muse spark open and muse glimmer as open weight",
+     "source": "https://dev.meta.ai/llms.txt",
+     "label": "meta model api docs: index",
+     "checked": "2026-12-28",
+     "note": "read from the model list"
+    }
+   }
+  },
+  "muse-spark-1.3": {
+   "name": "Muse Spark 1.3",
+   "maker": "Meta",
+   "url": "https://dev.meta.ai/docs/muse-spark",
+   "facts": {
+    "maker": {
+     "value": "meta",
+     "source": "https://dev.meta.ai/docs/models",
+     "label": "meta model api docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "september 2, 2026",
+     "source": "https://research.meta.ai/blog/introducing-muse-spark-1-3",
+     "label": "meta ai research: muse spark 1.3",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, recommended for new work",
+     "source": "https://dev.meta.ai/docs/muse-spark",
+     "label": "meta model api docs: muse spark 1.3",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://dev.meta.ai/docs/muse-spark",
+     "label": "meta model api docs: muse spark 1.3",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": null,
+     "note": "the model page gives a context window but no output limit: https://dev.meta.ai/docs/muse-spark"
+    },
+    "api_input_per_mtok": {
+     "value": "$1.25",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$4.25",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.15",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": null,
+     "note": "no batch price on https://dev.meta.ai/docs/pricing-rate-limits"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not on the model page, the launch post or the model card"
+    },
+    "api_id": {
+     "value": "muse-spark-1.3",
+     "source": "https://dev.meta.ai/docs/muse-spark",
+     "label": "meta model api docs: muse spark 1.3",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "agent and coding work at scale, at a lower price",
+     "source": "https://dev.meta.ai/docs/muse-spark",
+     "label": "meta model api docs: muse spark 1.3",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "minimal to max reasoning effort, default high",
+     "source": "https://dev.meta.ai/docs/reasoning",
+     "label": "meta model api docs: reasoning",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "meta model api and muse code",
+     "source": "https://dev.meta.ai/docs/muse-spark",
+     "label": "meta model api docs: muse spark 1.3",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, meta names muse spark open and muse glimmer as open weight",
+     "source": "https://dev.meta.ai/llms.txt",
+     "label": "meta model api docs: index",
+     "checked": "2026-12-28",
+     "note": "read from the model list"
+    }
+   }
+  },
+  "muse-ember-1.1": {
+   "name": "Muse Ember 1.1",
+   "maker": "Meta",
+   "url": "https://dev.meta.ai/docs/muse-ember",
+   "facts": {
+    "maker": {
+     "value": "meta",
+     "source": "https://dev.meta.ai/docs/models",
+     "label": "meta model api docs: models",
+     "checked": "2026-12-28"
+    },
+    "released": {
+     "value": "december 8, 2026",
+     "source": "https://research.meta.ai/blog/muse-ember-1-1",
+     "label": "meta ai research: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "status": {
+     "value": "current, recommended for new work",
+     "source": "https://dev.meta.ai/docs/muse-ember",
+     "label": "meta model api docs: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1.05 million tokens",
+     "source": "https://dev.meta.ai/docs/muse-ember",
+     "label": "meta model api docs: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "max_output": {
+     "value": "524,288 tokens",
+     "source": "https://dev.meta.ai/docs/muse-ember",
+     "label": "meta model api docs: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "api_input_per_mtok": {
+     "value": "$0.07",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "api_output_per_mtok": {
+     "value": "$0.35",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "cached_input_per_mtok": {
+     "value": "$0.002",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "batch_discount": {
+     "value": null,
+     "note": "no batch price on https://dev.meta.ai/docs/pricing-rate-limits"
+    },
+    "long_context_price": {
+     "value": "no higher rate, one price for any prompt length",
+     "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "label": "meta model api docs: pricing",
+     "checked": "2026-12-28"
+    },
+    "knowledge_cutoff": {
+     "value": null,
+     "note": "not on the model page, the launch post or the model card"
+    },
+    "api_id": {
+     "value": "muse-ember-1.1",
+     "source": "https://dev.meta.ai/docs/muse-ember",
+     "label": "meta model api docs: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "high-volume repeated work, subagent tasks and routing",
+     "source": "https://dev.meta.ai/docs/muse-ember",
+     "label": "meta model api docs: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "thinking_control": {
+     "value": "minimal to max reasoning effort, default max",
+     "source": "https://dev.meta.ai/docs/reasoning",
+     "label": "meta model api docs: reasoning",
+     "checked": "2026-12-28"
+    },
+    "where_you_get_it": {
+     "value": "meta model api and muse code",
+     "source": "https://dev.meta.ai/docs/muse-ember",
+     "label": "meta model api docs: muse ember 1.1",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "no, meta names muse spark open and muse glimmer as open weight",
+     "source": "https://dev.meta.ai/llms.txt",
+     "label": "meta model api docs: index",
+     "checked": "2026-12-28",
+     "note": "read from the model list"
+    }
+   }
+  }
+ },
+ "token_facts": {
+  "claude_words_per_million": {
+   "value": "1 million tokens is about 555,000 words on the current claude tokenizer",
+   "source": "https://platform.claude.com/docs/en/models/overview",
+   "label": "claude docs: models overview",
+   "checked": "2026-12-28",
+   "note": "models before claude opus 4.7 fit about 750,000 words"
+  },
+  "claude_tokenizer_change": {
+   "value": "claude 4.7 and later count about 30% more tokens for the same text",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28",
+   "note": "claude sonnet 4.6 and earlier use the older tokenizer; haiku 5.5 uses the newer one"
+  },
+  "claude_token_count_api": {
+   "value": "free token counting endpoint, and the count is an estimate",
+   "source": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+   "label": "claude docs: token counting",
+   "checked": "2026-12-28"
+  },
+  "claude_cache_write_5_minutes": {
+   "value": "1.25 times the input price",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "claude_cache_write_1_hour": {
+   "value": "2 times the input price",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "claude_cache_read": {
+   "value": "0.025 to 0.1 times the input price, depending on the model",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28",
+   "note": "0.025 on fable 5.1 and 5.2, 0.05 on opus and sonnet 5.5 and 5.6, 0.1 on the rest"
+  },
+  "claude_long_context": {
+   "value": "no surcharge from claude 4.6 on, except claude haiku 5.5",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "claude_haiku_5_5_threshold": {
+   "value": "prompts over 100,000 tokens pay five times the base rate",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28",
+   "note": "$0.10 becomes $0.50 for input, $0.50 becomes $2.50 for output"
+  },
+  "claude_web_search": {
+   "value": "$10 per 1,000 searches, plus tokens",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "claude_us_only": {
+   "value": "1.1 times the token price for us-only inference",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "claude_fast_mode": {
+   "value": "twice the standard token price, on supported models",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28",
+   "note": "worked out from the fast mode table, for example opus 5.6 at $8 and $40"
+  },
+  "claude_tool_prompt": {
+   "value": "285 extra tokens per request on claude opus 5.6 when tools are on",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "label": "claude docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "openai_words_per_token": {
+   "value": "100 tokens is about 75 english words",
+   "source": "https://developers.openai.com/api/docs/tokenizer",
+   "label": "openai docs: tokenizer",
+   "checked": "2026-12-28",
+   "note": "one token is about four characters"
+  },
+  "openai_cache_write": {
+   "value": "1.25 times input for 30 minutes, 2.5 times for 12 hours",
+   "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+   "label": "openai docs: prompt caching",
+   "checked": "2026-12-28",
+   "note": "gpt-5.6 and later"
+  },
+  "openai_cache_read": {
+   "value": "5% of the input price on gpt-6.1 sol, gpt-6.1 terra and gpt-6.2 and later",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "label": "openai docs: pricing",
+   "checked": "2026-12-28",
+   "note": "10% on gpt-6 astra, gpt-6 sol, gpt-6 luna and the gpt-5 models; worked out from the price table"
+  },
+  "openai_cache_minimum": {
+   "value": "1,024 tokens for gpt-5.6 and later",
+   "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+   "label": "openai docs: prompt caching",
+   "checked": "2026-12-28"
+  },
+  "openai_long_context": {
+   "value": "over 272,000 input tokens: 2 times input, 1.5 times output",
+   "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+   "label": "openai docs: gpt-5.6-sol",
+   "checked": "2026-12-28",
+   "note": "the pricing page shows the same ratio for the gpt-6 models"
+  },
+  "openai_web_search": {
+   "value": "$10 per 1,000 calls, plus tokens",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "label": "openai docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "openai_file_search": {
+   "value": "$2.50 per 1,000 calls",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "label": "openai docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "gemini_words_per_token": {
+   "value": "100 tokens is about 60 to 80 english words",
+   "source": "https://ai.google.dev/gemini-api/docs/tokens",
+   "label": "gemini api docs: tokens",
+   "checked": "2026-12-28"
+  },
+  "gemini_cache_read": {
+   "value": "95% off input on gemini 4 models, 90% off on 3.6 and 3.8 flash",
+   "source": "https://ai.google.dev/gemini-api/docs/caching",
+   "label": "gemini api docs: caching",
+   "checked": "2026-12-28"
+  },
+  "gemini_cache_write": {
+   "value": "free until january 12, 2027, then 1.25 times input on gemini 4",
+   "source": "https://ai.google.dev/gemini-api/docs/caching",
+   "label": "gemini api docs: caching",
+   "checked": "2026-12-28"
+  },
+  "gemini_web_search": {
+   "value": "5,000 free searches a month, then $14 per 1,000",
+   "source": "https://ai.google.dev/gemini-api/docs/pricing",
+   "label": "gemini api docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "gemini_thinking_tokens": {
+   "value": "billed as output tokens",
+   "source": "https://ai.google.dev/gemini-api/docs/pricing",
+   "label": "gemini api docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "grok_long_context": {
+   "value": "from 200,000 prompt tokens every token costs twice as much",
+   "source": "https://docs.grok.com/developers/models",
+   "label": "spacexsi docs: models",
+   "checked": "2026-12-28"
+  },
+  "grok_web_search": {
+   "value": "$5 per 1,000 calls",
+   "source": "https://docs.grok.com/developers/pricing",
+   "label": "spacexsi docs: pricing",
+   "checked": "2026-12-28"
+  },
+  "deepseek_peak_hours": {
+   "value": "off-peak tokens cost half the peak price",
+   "source": "https://api-docs.deepseek.com/quick_start/pricing",
+   "label": "deepseek api docs: models and pricing",
+   "checked": "2026-12-28",
+   "note": "peak is 01:00 to 04:00 and 06:00 to 10:00 utc, monday to friday"
+  },
+  "deepseek_web_search": {
+   "value": "no charge for search calls made by the model, only tokens",
+   "source": "https://api-docs.deepseek.com/quick_start/pricing",
+   "label": "deepseek api docs: models and pricing",
+   "checked": "2026-12-28",
+   "note": "the separate search api costs $0.75 per 1,000 requests"
+  },
+  "kimi_cache_write": {
+   "value": "same as input for 5 minutes, twice input for 1 hour",
+   "source": "https://platform.kimi.ai/docs/pricing/chat",
+   "label": "kimi api docs: pricing",
+   "checked": "2026-12-28",
+   "note": "kimi k3.1 pro"
+  },
+  "muse_web_search": {
+   "value": "$2.50 per 1,000 searches, plus tokens",
+   "source": "https://dev.meta.ai/docs/pricing-rate-limits",
+   "label": "meta model api docs: pricing",
+   "checked": "2026-12-28"
+  }
+ }
+}

@@ -1,0 +1,2069 @@
+{
+ "checked": "2026-12-28",
+ "_about": "What each AI assistant is and does, read on the maker's own pages on 28 december 2026. No prices or plan limits.",
+ "items": {
+  "claude": {
+   "name": "Claude",
+   "maker": "Anthropic",
+   "url": "https://claude.com",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+     "label": "claude help: get started",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant for questions, writing, code and whole tasks",
+     "source": "https://claude.com/product/overview",
+     "label": "claude: product overview",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, there is a free plan",
+     "source": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+     "label": "claude help: get started",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "claude sonnet 5.6 on the free plan; paid plans choose from the model menu",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "anthropic: opus 5.6 and sonnet 5.6",
+     "checked": "2026-12-28",
+     "note": "the page does not name a default for paid plans"
+    },
+    "context_window": {
+     "value": "up to 1m tokens on paid plans with the newest models",
+     "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+     "label": "claude help: usage and length limits",
+     "checked": "2026-12-28",
+     "note": "per model table: https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans. where chat and cowork are combined, sonnet 5.6 has 500k. no figure is given for the free plan"
+    },
+    "web_search": {
+     "value": "yes, searches the live web when it helps, free plan included",
+     "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+     "label": "claude help: web search",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, citations and source links in search answers",
+     "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+     "label": "claude help: web search",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "no photos or illustrations; it draws charts, diagrams and interactive visuals",
+     "source": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+     "label": "claude help: can claude produce images",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": null,
+     "note": "not mentioned in the claude help centre article list, the product overview or the image article (support.claude.com, claude.com/product/overview)",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, spoken conversations on phone, desktop and web, all plans",
+     "source": "https://support.claude.com/en/articles/11101966-use-voice-mode",
+     "label": "claude help: voice mode",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, spreadsheets and images",
+     "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+     "label": "claude help: upload files",
+     "checked": "2026-12-28",
+     "note": "audio and video are not on the supported list"
+    },
+    "memory": {
+     "value": "yes, on by default for individual plans, free included",
+     "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+     "label": "claude help: chat search and memory",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, projects with their own chats, files and instructions, free included",
+     "source": "https://support.claude.com/en/articles/9517075-what-are-projects",
+     "label": "claude help: projects",
+     "checked": "2026-12-28",
+     "note": "a new version of projects is rolling out in beta"
+    },
+    "connected_apps": {
+     "value": "yes, connectors such as google drive, slack and linear",
+     "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+     "label": "claude help: connectors",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, recurring tasks on paid plans",
+     "source": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+     "label": "claude help: scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, uses your files, browser and desktop apps, on paid plans",
+     "source": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
+     "label": "claude help: computer use",
+     "checked": "2026-12-28",
+     "note": "available on pro, max and ultra on mac and windows; beta on team and enterprise"
+    },
+    "coding_tool": {
+     "value": "yes, claude code, on paid plans",
+     "source": "https://claude.com/pricing",
+     "label": "claude: pricing",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac, windows and linux (beta)",
+     "source": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+     "label": "claude help: install claude desktop",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+     "label": "claude help: get started",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "used only if you allow it; switch under settings, privacy",
+     "source": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+     "label": "anthropic privacy: model training",
+     "checked": "2026-12-28",
+     "note": "chats flagged for safety review can still be used. how to change it: https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings. neither page says how the switch is set on a new account"
+    },
+    "open_weights": {
+     "value": "no, the weights are not given to users",
+     "source": "https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities",
+     "label": "anthropic: glm-5.3 research post",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "taking whole tasks off your desk, from data to first drafts",
+     "source": "https://claude.com/product/overview",
+     "label": "claude: product overview",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can show quotes that look real but are not grounded in fact",
+     "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on",
+     "label": "claude help: incorrect responses",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "chatgpt": {
+   "name": "ChatGPT",
+   "maker": "OpenAI",
+   "url": "https://chatgpt.com",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+     "label": "chatgpt help: data controls",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant for questions, writing, study and work tasks",
+     "source": "https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq",
+     "label": "chatgpt help: what is chatgpt",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, there is a free plan",
+     "source": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+     "label": "chatgpt help: free tier",
+     "checked": "2026-12-28",
+     "note": "can also be tried without an account in supported regions: https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq. ads may appear on the free plan in some countries"
+    },
+    "default_model": {
+     "value": "gpt-6 luna on free and go; gpt-6.2 sol on instant for paid plans",
+     "source": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
+     "label": "chatgpt help: choosing a model",
+     "checked": "2026-12-28",
+     "note": "openai pages disagree: the free tier faq (https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq, 13 days old) still says gpt-5.6 luna; the model page was updated yesterday. on paid plans the same page says chats start on instant, and names gpt-6.2 sol as the default at standard speed"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no current figure for chat. learn.chatgpt.com/docs/models gives codex defaults only (272,000 tokens for gpt-6.3 astra). the last chat figure in the release notes is 256k for thinking in february 2026, for a model since replaced: https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, on every plan and even when signed out",
+     "source": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+     "label": "chatgpt help: web search",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, search answers can carry citations and a sources list",
+     "source": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+     "label": "chatgpt help: web search",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, chatgpt images, on every plan",
+     "source": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+     "label": "chatgpt help: images",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "no, openai closed its sora video app in april 2026",
+     "source": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation",
+     "label": "chatgpt help: sora discontinuation",
+     "checked": "2026-12-28",
+     "note": "the chatgpt capabilities overview lists image generation but no video generation: https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview. chatgpt can analyze uploaded video on some paid plans"
+    },
+    "voice": {
+     "value": "yes, live voice on web, desktop and phone, free plan included",
+     "source": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+     "label": "chatgpt help: release notes",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, spreadsheets, slides and images; audio and video on paid plans",
+     "source": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+     "label": "chatgpt help: file uploads",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, from past chats and saved memories; can be turned off",
+     "source": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+     "label": "chatgpt help: memory",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, projects with their own chats, files and instructions",
+     "source": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+     "label": "chatgpt help: projects",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, apps such as google drive and slack",
+     "source": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
+     "label": "chatgpt help: connected apps",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, one-time and recurring tasks, free plan included",
+     "source": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+     "label": "chatgpt help: scheduled tasks",
+     "checked": "2026-12-28",
+     "note": "tasks triggered by an event, such as a new email, need a paid plan"
+    },
+    "agent_actions": {
+     "value": "yes, works on websites in a cloud or built-in browser, on paid plans",
+     "source": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+     "label": "chatgpt help: cloud browser",
+     "checked": "2026-12-28",
+     "note": "skydive, on some pro and business plans, also works in mac and windows apps: https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows"
+    },
+    "coding_tool": {
+     "value": "yes, codex, inside the chatgpt desktop app and in the cloud",
+     "source": "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+     "label": "chatgpt help: agentic tools",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac, windows and linux (preview)",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt docs: linux app",
+     "checked": "2026-12-28",
+     "note": "mac and windows: https://help.openai.com/en/articles/9275200-downloading-the-chatgpt-macos-app. support for intel macs ends 15 january 2027, and the old chatgpt classic app is due to retire 30 january 2027"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq",
+     "label": "chatgpt help: what is chatgpt",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "on by default; turn off improve the model for everyone in data controls",
+     "source": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+     "label": "chatgpt help: data controls",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "openai's open models are a separate family, gpt-oss",
+     "source": "https://huggingface.co/openai",
+     "label": "openai on hugging face",
+     "checked": "2026-12-28",
+     "note": "the chatgpt model page does not list gpt-oss as a choice: https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt"
+    },
+    "strongest_at": {
+     "value": "going from a quick question to finished work in one chat",
+     "source": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+     "label": "chatgpt help: chat and work together",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can sound confident when wrong, and can make up quotes or citations",
+     "source": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+     "label": "chatgpt help: does chatgpt tell the truth",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "gemini": {
+   "name": "Gemini",
+   "maker": "Google",
+   "url": "https://gemini.google.com",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://support.google.com/gemini/answer/17011627?hl=en",
+     "label": "gemini help: mac app",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant that also works across your google apps",
+     "source": "https://support.google.com/gemini/answer/13695044?hl=en",
+     "label": "gemini help: connected apps",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, there is a free plan",
+     "source": "https://gemini.google/subscriptions/",
+     "label": "gemini: subscriptions",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "auto, which picks gemini helium or a lighter model for each prompt",
+     "source": "https://support.google.com/gemini/answer/18648722?hl=en",
+     "label": "gemini help: about gemini models",
+     "checked": "2026-12-28",
+     "note": "stronger models (neon, carbon) come with google ai plans"
+    },
+    "context_window": {
+     "value": "32k tokens free, 128k on ai plus, 1m on ai pro and ultra",
+     "source": "https://support.google.com/gemini/answer/16275805?hl=en",
+     "label": "gemini help: limits and availability",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, can draw on google search for its answers",
+     "source": "https://gemini.google/overview/",
+     "label": "gemini: overview",
+     "checked": "2026-12-28",
+     "note": "the overview page dates from march 2025"
+    },
+    "sources_shown": {
+     "value": "sometimes; a sources button appears when an answer has links",
+     "source": "https://support.google.com/gemini/answer/14143489?hl=en",
+     "label": "gemini help: view related sources",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, with nano banana",
+     "source": "https://support.google.com/gemini/answer/14286560?hl=en",
+     "label": "gemini help: images",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, with gemini omni, on google ai plans",
+     "source": "https://support.google.com/gemini/answer/16126339?hl=en",
+     "label": "gemini help: videos",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, gemini live for spoken conversations",
+     "source": "https://support.google.com/gemini/answer/15274899?hl=en",
+     "label": "gemini help: gemini live",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, spreadsheets, photos and videos",
+     "source": "https://support.google.com/gemini/answer/14903178?hl=en",
+     "label": "gemini help: attach files",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, learns from past chats; can be turned off",
+     "source": "https://support.google.com/gemini/answer/16598469?hl=en",
+     "label": "gemini help: memory of past chats",
+     "checked": "2026-12-28",
+     "note": "needs a personal account, age 18 or over"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, notebooks with their own sources, instructions and chats",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "gemini help: notebooks",
+     "checked": "2026-12-28",
+     "note": "notebooks sync with gemini notebook, formerly notebooklm"
+    },
+    "connected_apps": {
+     "value": "yes, such as gmail, google calendar, spotify and whatsapp",
+     "source": "https://support.google.com/gemini/answer/13695044?hl=en",
+     "label": "gemini help: connected apps",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, on a time schedule or when something happens",
+     "source": "https://support.google.com/gemini/answer/17094710?hl=en",
+     "label": "gemini help: schedules for tasks",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, tasks can shop, book and fill in websites through a browser",
+     "source": "https://support.google.com/gemini/answer/17094507?hl=en",
+     "label": "gemini help: tasks",
+     "checked": "2026-12-28",
+     "note": "needs age 18 or over and a personal account"
+    },
+    "coding_tool": {
+     "value": "yes, google antigravity, also built into the mac app",
+     "source": "https://support.google.com/gemini/answer/18755601?hl=en",
+     "label": "gemini help: antigravity on mac",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac and windows",
+     "source": "https://gemini.google/desktop",
+     "label": "gemini: desktop",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://support.google.com/gemini/answer/14579026?hl=en",
+     "label": "gemini help: mobile app availability",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "used while the training setting is on; turn it off in gemini history",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "gemini help: privacy hub",
+     "checked": "2026-12-28",
+     "note": "the page does not say how the setting starts out. google also says people may review some chats, so not to enter confidential information"
+    },
+    "open_weights": {
+     "value": "google's open models are a separate family, gemma",
+     "source": "https://huggingface.co/google",
+     "label": "google on hugging face",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "being a personal assistant with direct access to google's newest models",
+     "source": "https://gemini.google/overview/",
+     "label": "gemini: overview",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can invent facts, such as a book that does not exist",
+     "source": "https://gemini.google/overview/",
+     "label": "gemini: overview",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok": {
+   "name": "Grok",
+   "maker": "SpaceXSI (xAI)",
+   "url": "https://grok.com",
+   "facts": {
+    "maker": {
+     "value": "spacex super intelligence (spacexsi), which also still uses the name xai",
+     "source": "https://grok.com/help",
+     "label": "grok: help center",
+     "checked": "2026-12-28",
+     "note": "docs.grok.com names the maker spacexsi, while the help center still says xai in places. no page we read explains the change"
+    },
+    "what_it_is": {
+     "value": "general ai assistant with direct access to x and the web",
+     "source": "https://apps.apple.com/us/app/grok/id6670324846",
+     "label": "grok: app store page",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free to start",
+     "source": "https://docs.grok.com/grok/overview",
+     "label": "grok docs: overview",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "grok 4.7 in expert mode, and in fast mode for subscribers",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok: changelog",
+     "checked": "2026-12-28",
+     "note": "the page does not name the fast model for free users"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure for the grok app in docs.grok.com/grok/faq or on grok.com. the developer page gives 256k standard and 500k long context for the grok 4.7 model: https://grok.com/help/models-and-usage/grok-4-7",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, the live web and public x posts",
+     "source": "https://spacexsi.com/legal/faq",
+     "label": "spacexsi: consumer faq",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, answers from the web come with their sources",
+     "source": "https://grok.com/product/grok",
+     "label": "grok: product page",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, inside the chat",
+     "source": "https://docs.grok.com/grok/faq",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "note": "images and videos carry a grok watermark that cannot be turned off"
+    },
+    "video_generation": {
+     "value": "yes, inside the chat",
+     "source": "https://docs.grok.com/grok/faq",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, spoken conversations on web, iphone and android",
+     "source": "https://docs.grok.com/grok/faq",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, images, code, audio and video",
+     "source": "https://docs.grok.com/grok/faq",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, with a memory summary you can correct",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok: changelog",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, projects with files, instructions and automations",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok: changelog",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, such as gmail, google drive, outlook, microsoft teams and salesforce",
+     "source": "https://docs.grok.com/grok/connectors",
+     "label": "grok docs: connectors",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, automations on a schedule or a trigger",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok: changelog",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, through grok bot, which has its own cloud computer, on paid plans",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps",
+     "label": "grok docs: grok bot computer",
+     "checked": "2026-12-28",
+     "note": "grok bot is a separate app from grok; plans: https://docs.grok.com/grok-bot/mobile"
+    },
+    "coding_tool": {
+     "value": "yes, grok build, the new name for cursor",
+     "source": "https://grok.com/product/build",
+     "label": "grok: grok build",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "not for grok chat; grok bot and grok build run on mac, windows and linux",
+     "source": "https://grok.com/product/download",
+     "label": "grok: download",
+     "checked": "2026-12-28",
+     "note": "the changelog mentions a grok desktop app in passing, but the download page does not offer one"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://docs.grok.com/grok/faq",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "may be used; turn off improve the model in data controls",
+     "source": "https://grok.com/safety",
+     "label": "grok: safety",
+     "checked": "2026-12-28",
+     "note": "private chat conversations are never used for training"
+    },
+    "open_weights": {
+     "value": "only older models; grok-1 and grok-2 are published",
+     "source": "https://huggingface.co/xai-org",
+     "label": "xai on hugging face",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "truthful answers and real-time information",
+     "source": "https://apps.apple.com/us/app/grok/id6670324846",
+     "label": "grok: app store page",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can repeat misleading or wrong facts found in public information",
+     "source": "https://spacexsi.com/legal/faq",
+     "label": "spacexsi: consumer faq",
+     "checked": "2026-12-28"
+    }
+   },
+   "note": "the docs now name the maker spacexsi; older pages and addresses still say xai"
+  },
+  "copilot": {
+   "name": "Microsoft Copilot",
+   "maker": "Microsoft",
+   "url": "https://copilot.microsoft.com",
+   "facts": {
+    "maker": {
+     "value": "microsoft",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+     "label": "microsoft support: copilot app",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant tied to microsoft 365 apps",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+     "label": "microsoft support: copilot app",
+     "checked": "2026-12-28",
+     "note": "not the same as github copilot, a separate product from github that helps you write, review and ship code: https://docs.github.com/en/copilot/get-started/about-github-copilot"
+    },
+    "free_use": {
+     "value": "yes, a personal account works without a microsoft 365 subscription",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+     "label": "microsoft support: copilot app",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "no single model; uses models from microsoft, openai and others",
+     "source": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note",
+     "label": "microsoft: copilot transparency note",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure on the support pages for the copilot app, its features or its limits (https://support.microsoft.com/en-us/microsoft-365-copilot/)",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, through bing",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/how-web-search-works-in-microsoft-365-copilot-chat-and-agents",
+     "label": "microsoft support: web search",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, a sources button under answers that used the web",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/how-web-search-works-in-microsoft-365-copilot-chat-and-agents",
+     "label": "microsoft support: web search",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, after signing in with a microsoft account",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/access-microsoft-365-copilot-on-windows",
+     "label": "microsoft support: copilot on windows",
+     "checked": "2026-12-28",
+     "note": "the create section of the app needs a microsoft 365 subscription"
+    },
+    "video_generation": {
+     "value": "not on personal accounts; work accounts can if clipchamp is turned on",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-create-in-the-microsoft-365-copilot-app",
+     "label": "microsoft support: create",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, spoken chat, plus a hey copilot wake word on windows",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/access-microsoft-365-copilot-on-windows",
+     "label": "microsoft support: copilot on windows",
+     "checked": "2026-12-28",
+     "note": "microsoft pages disagree on who gets voice: this one says any signed-in personal account, while https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-voice-features-in-microsoft-365-copilot says it needs an eligible subscription"
+    },
+    "file_uploads": {
+     "value": "yes, documents, images and other common files",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/add-content-to-microsoft-365-copilot-chat-prompts",
+     "label": "microsoft support: add content",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, on by default where offered; can be turned off",
+     "source": "https://support.microsoft.com/en-us/microsoft-copilot/privacy-faq-for-microsoft-copilot",
+     "label": "microsoft support: copilot privacy faq",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, copilot workspaces (formerly notebooks), with a copilot license",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-notebooks-to-copilot-workspaces",
+     "label": "microsoft support: copilot workspaces",
+     "checked": "2026-12-28",
+     "note": "license: https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-microsoft-365-copilot-notebooks"
+    },
+    "connected_apps": {
+     "value": "yes, such as onedrive and google drive",
+     "source": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note",
+     "label": "microsoft: copilot transparency note",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, scheduled prompts in cowork (preview)",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-cowork",
+     "label": "microsoft support: cowork",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, cowork uses websites, files and email for you (preview)",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-cowork",
+     "label": "microsoft support: cowork",
+     "checked": "2026-12-28"
+    },
+    "coding_tool": {
+     "value": "yes, copilot code (preview), on microsoft 365 premium or pro",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+     "label": "microsoft support: copilot code",
+     "checked": "2026-12-28",
+     "note": "united states and canada only for now. github copilot is a separate product: https://docs.github.com/en/copilot/get-started/about-github-copilot"
+    },
+    "desktop_apps": {
+     "value": "mac and windows",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+     "label": "microsoft support: copilot app",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+     "label": "microsoft support: copilot app",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "used unless you opt out under privacy, training on conversation activity",
+     "source": "https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls",
+     "label": "microsoft support: copilot privacy controls",
+     "checked": "2026-12-28",
+     "note": "chats in microsoft 365 copilot are not used for training"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not addressed on the copilot support, privacy or transparency pages",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "turning your microsoft 365 content into finished work",
+     "source": "https://www.microsoft.com/en-us/copilot",
+     "label": "microsoft: copilot",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can misstate what even good web sources say",
+     "source": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note",
+     "label": "microsoft: copilot transparency note",
+     "checked": "2026-12-28"
+    }
+   },
+   "note": "the consumer copilot and microsoft 365 copilot are now one microsoft copilot app; what you get depends on whether you sign in with a personal or a work account. facts here are for personal accounts unless they say otherwise"
+  },
+  "perplexity": {
+   "name": "Perplexity",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai",
+   "facts": {
+    "maker": {
+     "value": "perplexity ai",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+     "label": "perplexity help: what is perplexity",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "ai answer engine and work agent that shows its sources",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+     "label": "perplexity help: what is perplexity",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, there is a free standard plan",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help: plans",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "an unnamed default model tuned for quick searches",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354930-what-is-perplexity-s-default-language-model-and-how-does-it-compare-to-pro-options",
+     "label": "perplexity help: default model",
+     "checked": "2026-12-28",
+     "note": "paid plans can also pick models from openai, anthropic and google"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure in the help center articles on models, sessions, file uploads or pro (https://www.perplexity.ai/help-center/en)",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, searches the web to answer your questions",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+     "label": "perplexity help: what is perplexity",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, numbered citations on every answer",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+     "label": "perplexity help: how it works",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, using image models from openai, google and others",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help: generating images",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, on pro and max plans",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity",
+     "label": "perplexity help: generating videos",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, on web and mac for pro and max; phone apps have a voice assistant",
+     "source": "https://www.perplexity.ai/help-center/en/articles/2026110501-how-to-use-voice-mode-on-the-web-and-mac-app",
+     "label": "perplexity help: voice mode",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, code, images, audio and video",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help: file uploads",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, saved memories on paid plans; past searches only on free",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10968016-memory",
+     "label": "perplexity help: memory",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, projects with their own searches, files and instructions",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects",
+     "label": "perplexity help: projects",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, such as gmail, outlook, slack, notion and github",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: computer",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, automations in perplexity computer, on a schedule or a trigger",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11521526-perplexity-tasks",
+     "label": "perplexity help: automations",
+     "checked": "2026-12-28",
+     "note": "computer needs a plan that includes it"
+    },
+    "agent_actions": {
+     "value": "yes, perplexity computer uses browsers, files and apps, on paid plans",
+     "source": "https://www.perplexity.ai/help-center/en/articles/2026121402-use-the-in-app-browser-and-browser-control",
+     "label": "perplexity help: browser control",
+     "checked": "2026-12-28"
+    },
+    "coding_tool": {
+     "value": "yes, perplexity for engineering, on paid plans",
+     "source": "https://www.perplexity.ai/help-center/en/articles/2026121702-what-is-perplexity-for-engineering",
+     "label": "perplexity help: perplexity for engineering",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac and windows",
+     "source": "https://www.perplexity.ai/help-center/en/articles/19800001-about-the-app",
+     "label": "perplexity help: desktop app",
+     "checked": "2026-12-28",
+     "note": "the comet browser is a separate download"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://www.perplexity.ai/help-center/en/articles/2026121702-what-is-perplexity-for-engineering",
+     "label": "perplexity help: perplexity for engineering",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "on by default; turn off ai data retention in settings, preferences",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+     "label": "perplexity help: data collection",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not addressed in the help center articles we read on models (https://www.perplexity.ai/help-center/en)",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "direct answers from research you can check",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+     "label": "perplexity help: what is perplexity",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "reads the speech in video files, not what they show",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help: file uploads",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "deepseek": {
+   "name": "DeepSeek",
+   "maker": "DeepSeek",
+   "url": "https://chat.deepseek.com",
+   "facts": {
+    "maker": {
+     "value": "deepseek",
+     "source": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+     "label": "deepseek: privacy policy",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant for free chat",
+     "source": "https://www.deepseek.com/en/download/",
+     "label": "deepseek: download",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free to chat",
+     "source": "https://www.deepseek.com/en/download/",
+     "label": "deepseek: download",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "deepseek v4.1 flash, version of 14 december 2026",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek docs: change log",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "1m tokens across its official services",
+     "source": "https://api-docs.deepseek.com/news/news260424",
+     "label": "deepseek docs: v4 preview",
+     "checked": "2026-12-28",
+     "note": "stated in april 2026 for v4; the pricing page gives 1m for v4.1 flash on the api"
+    },
+    "web_search": {
+     "value": "yes, with its own search engine",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek docs: change log",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, search answers come with citations",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek docs: change log",
+     "checked": "2026-12-28",
+     "note": "described for the developer version of the features used in the app"
+    },
+    "image_generation": {
+     "value": null,
+     "note": "not mentioned on deepseek.com, the download page, the change log or the app store page",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": null,
+     "note": "not mentioned on deepseek.com, the download page, the change log or the app store page",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, voice interaction in the app and on the web",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek docs: change log",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, pdfs, office files and images",
+     "source": "https://api-docs.deepseek.com/updates",
+     "label": "deepseek docs: change log",
+     "checked": "2026-12-28",
+     "note": "described for the developer version of the features used in the app"
+    },
+    "memory": {
+     "value": null,
+     "note": "not mentioned on deepseek.com, the change log, the privacy policy or the app store page",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": null,
+     "note": "not mentioned for the chat app on deepseek.com or in the change log. deepseek harness, a separate app, shows workspaces: https://www.deepseek.com/en/harness/",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": null,
+     "note": "no list of connected apps for the chat app on deepseek.com or in the change log. deepseek harness, a separate app, has plugins: https://www.deepseek.com/en/harness/",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "only in deepseek harness, a separate app (experimental)",
+     "source": "https://www.deepseek.com/en/harness/",
+     "label": "deepseek: harness",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, in deepseek harness, a separate app that edits local files",
+     "source": "https://www.deepseek.com/en/download/",
+     "label": "deepseek: download",
+     "checked": "2026-12-28"
+    },
+    "coding_tool": {
+     "value": "yes, deepseek harness (preview), which is open source",
+     "source": "https://www.deepseek.com/en/harness/",
+     "label": "deepseek: harness",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "deepseek harness for mac and windows; chat itself runs in the browser",
+     "source": "https://www.deepseek.com/en/download/",
+     "label": "deepseek: download",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://www.deepseek.com/en/download/",
+     "label": "deepseek: download",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "used to train its models; the policy gives a right to opt out",
+     "source": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+     "label": "deepseek: privacy policy",
+     "checked": "2026-12-28",
+     "note": "the policy does not name a switch in the app"
+    },
+    "open_weights": {
+     "value": "yes, deepseek v4.1 flash can be downloaded",
+     "source": "https://huggingface.co/deepseek-ai",
+     "label": "deepseek on hugging face",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "long, complex agent tasks",
+     "source": "https://www.deepseek.com/en",
+     "label": "deepseek: home page",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "answers may have errors or gaps and are for reference only",
+     "source": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+     "label": "deepseek: terms of use",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "kimi": {
+   "name": "Kimi",
+   "maker": "Moonshot AI",
+   "url": "https://www.kimi.com",
+   "facts": {
+    "maker": {
+     "value": "moonshot ai",
+     "source": "https://www.kimi.com/en/help/agent/agent-overview",
+     "label": "kimi help: agent overview",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant with chat and agent modes",
+     "source": "https://www.kimi.com/en/help/others/product-comparison",
+     "label": "kimi help: product comparison",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free users get the instant model",
+     "source": "https://www.kimi.com/en/help/others/model-mode-selection",
+     "label": "kimi help: choosing a model",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "instant on free; kimi k3.1 pro for subscribers",
+     "source": "https://www.kimi.com/en/help/others/model-mode-selection",
+     "label": "kimi help: choosing a model",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "up to 1m tokens, with extra long context on pro and higher",
+     "source": "https://www.kimi.com/en/help/others/capability",
+     "label": "kimi help: what can kimi do",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, searches when it decides it needs to",
+     "source": "https://www.kimi.com/en/help/new-user-guide/overview",
+     "label": "kimi help: overview",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, reference links on every search answer",
+     "source": "https://www.kimi.com/en/help/features/search",
+     "label": "kimi help: agentic search",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, in agent mode",
+     "source": "https://www.kimi.com/en/help/others/capability",
+     "label": "kimi help: what can kimi do",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, short clips through creative design plugins",
+     "source": "https://www.kimi.com/en/help/others/capability",
+     "label": "kimi help: what can kimi do",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, voice calls in the phone app",
+     "source": "https://www.kimi.com/en/products/kimi-app",
+     "label": "kimi: mobile app",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, spreadsheets, slides, images and video",
+     "source": "https://www.kimi.com/en/help/others/capability",
+     "label": "kimi help: what can kimi do",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, from memory files and past chats; can be turned off",
+     "source": "https://www.kimi.com/en/help/features/memory-space",
+     "label": "kimi help: memory",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, projects with their own files, chats and instructions",
+     "source": "https://www.kimi.com/en/help/features/project",
+     "label": "kimi help: projects",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, plugins such as canva, notion and wps",
+     "source": "https://www.kimi.com/en/help/kimi-work/overview",
+     "label": "kimi help: kimi work",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, in kimi and the desktop app",
+     "source": "https://www.kimi.com/en/help/features/scheduled-tasks",
+     "label": "kimi help: scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, in the kimi work desktop app, once you enable it",
+     "source": "https://www.kimi.com/en/help/others/capability",
+     "label": "kimi help: what can kimi do",
+     "checked": "2026-12-28",
+     "note": "regular chats and agent tasks cannot operate your computer"
+    },
+    "coding_tool": {
+     "value": "yes, kimi code, in the terminal and code editors",
+     "source": "https://www.kimi.com/en/products/download",
+     "label": "kimi: downloads",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "kimi work for mac and windows",
+     "source": "https://www.kimi.com/en/help/kimi-work/overview",
+     "label": "kimi help: kimi work",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone, android and harmonyos",
+     "source": "https://www.kimi.com/en/blog/kimi-k3-2-flash",
+     "label": "kimi: k3.2 flash post",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "may be used once de-identified; email support to opt out",
+     "source": "https://www.kimi.com/en/help/others/data-usage",
+     "label": "kimi help: data usage",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "yes, kimi k3 and k3.1 pro can be downloaded",
+     "source": "https://huggingface.co/moonshotai",
+     "label": "moonshot ai on hugging face",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "complex coding, 3d work, financial research and long agent tasks",
+     "source": "https://www.kimi.com/en/help/new-user-guide/agentic-chat",
+     "label": "kimi help: getting started",
+     "checked": "2026-12-28",
+     "note": "said of k3.1 pro, the subscriber default"
+    },
+    "known_limit": {
+     "value": "the agent can forget early details in long back-and-forth work",
+     "source": "https://www.kimi.com/en/help/agent/agent-features-and-limits",
+     "label": "kimi help: agent limits",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "qwen": {
+   "name": "Qwen",
+   "maker": "Qwen (Alibaba)",
+   "url": "https://chat.qwen.ai",
+   "facts": {
+    "maker": {
+     "value": "qwen, whose terms name nth power global tech singapore as the operator",
+     "source": "https://qwen.ai/privacypolicy",
+     "label": "qwen: privacy policy",
+     "checked": "2026-12-28",
+     "note": "the site says powered by alibaba cloud, and the terms list both qwen and alibaba as the operator's marks: https://qwen.ai/termsservice"
+    },
+    "what_it_is": {
+     "value": "general ai assistant for everyone, built on the qwen models",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free to use",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": null,
+     "note": "no page names a default. the signed-out chat page showed qwen3.7-plus on 28 december 2026 (https://chat.qwen.ai); the newest announced model is qwen4-max (https://qwen.ai/blog?id=qwen4-max)",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": "up to 1m tokens when reading files",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, real-time web search",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": null,
+     "note": "the qwen chat page says answers are enriched with authoritative sources but does not say links are shown (https://qwen.ai/qwenchat)",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, from a prompt",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, from a prompt or an image",
+     "source": "https://qwen.ai/home",
+     "label": "qwen: home page",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, voice chat in the phone app",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, spreadsheets, images, audio and video",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28",
+     "note": "the same page says it can process audio, images and videos"
+    },
+    "memory": {
+     "value": null,
+     "note": "not mentioned on qwen.ai, the qwen chat page, the download page or the privacy policy",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": null,
+     "note": "not mentioned on qwen.ai, the qwen chat page or the download page",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": null,
+     "note": "no list of connected apps on qwen.ai or the download page. the desktop app is said to summarize emails, without naming services: https://qwen.ai/download",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": null,
+     "note": "not mentioned on qwen.ai, the qwen chat page or the download page",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, in the desktop app, which can organize your local files",
+     "source": "https://qwen.ai/download",
+     "label": "qwen: download",
+     "checked": "2026-12-28"
+    },
+    "coding_tool": {
+     "value": "yes, qwen code, which is open source",
+     "source": "https://github.com/QwenLM/qwen-code",
+     "label": "qwen code on github",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac and windows",
+     "source": "https://qwen.ai/download",
+     "label": "qwen: download",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://qwen.ai/download",
+     "label": "qwen: download",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "may be used to train models; email privacy@qwen.com to opt out",
+     "source": "https://qwen.ai/termsservice",
+     "label": "qwen: terms of service",
+     "checked": "2026-12-28",
+     "note": "the privacy policy says only de-identified content is used: https://qwen.ai/privacypolicy"
+    },
+    "open_weights": {
+     "value": "yes for some models, such as qwen4-35b-a3b",
+     "source": "https://huggingface.co/Qwen",
+     "label": "qwen on hugging face",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "reasoning through hard problems in math, science and coding",
+     "source": "https://qwen.ai/qwenchat",
+     "label": "qwen: qwen chat",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "may at times give inaccurate, inappropriate or offensive information",
+     "source": "https://qwen.ai/termsservice",
+     "label": "qwen: terms of service",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "muse": {
+   "name": "Muse",
+   "maker": "Meta",
+   "url": "https://muse.ai",
+   "facts": {
+    "maker": {
+     "value": "meta",
+     "source": "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/",
+     "label": "meta newsroom: muse in india",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "personal ai agent that does tasks for you, not only chat",
+     "source": "https://www.meta.com/help/superintelligence/1331373868832401/",
+     "label": "meta help: get started with muse",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free up to a usage limit",
+     "source": "https://ai.meta.com/muse/",
+     "label": "meta: muse",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "muse spark, meta's own model",
+     "source": "https://about.fb.com/news/2026/12/meta-2026-highlights-ai-glasses-data-centers-muse-youth-well-being/",
+     "label": "meta newsroom: 2026 highlights",
+     "checked": "2026-12-28",
+     "note": "the version in use is not stated"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure on muse.ai, ai.meta.com/muse or the muse help centre",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, searches and browses with its own web browser",
+     "source": "https://muse.ai/blog/how-we-designed-muse",
+     "label": "muse blog: how we designed muse",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, when you ask for them",
+     "source": "https://www.meta.com/help/artificial-intelligence/1385290430137537/",
+     "label": "meta help: guidance and approval",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, with muse image 2",
+     "source": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+     "label": "meta newsroom: muse image and video",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, with muse video 2, including sound",
+     "source": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+     "label": "meta newsroom: muse image and video",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, voice mode in some countries",
+     "source": "https://www.meta.com/help/superintelligence/1331373868832401/",
+     "label": "meta help: get started with muse",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, pdfs, spreadsheets, documents and images",
+     "source": "https://www.meta.com/help/superintelligence/1331373868832401/",
+     "label": "meta help: get started with muse",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, builds an understanding of you that you can edit",
+     "source": "https://www.meta.com/help/superintelligence/995796179982326/",
+     "label": "meta help: personality and memories",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "side chats for separate topics, with awareness shared across them",
+     "source": "https://www.meta.com/help/superintelligence/1331373868832401/",
+     "label": "meta help: get started with muse",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, connectors for email, calendar, instagram and more",
+     "source": "https://muse.ai/",
+     "label": "muse: home page",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, reminders and recurring tasks",
+     "source": "https://www.meta.com/help/superintelligence/1484325780075655/",
+     "label": "meta help: reminders and scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, works on its own cloud computer; desktop app handles your files",
+     "source": "https://muse.ai/",
+     "label": "muse: home page",
+     "checked": "2026-12-28",
+     "note": "desktop app: https://ai.meta.com/muse/download/"
+    },
+    "coding_tool": {
+     "value": "muse code (beta), a separate meta tool for the terminal",
+     "source": "https://developer.meta.com/ai/resources/blog/build-with-muse-code/",
+     "label": "meta developers: muse code",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac and windows",
+     "source": "https://ai.meta.com/muse/download/",
+     "label": "meta: download muse",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android; also inside whatsapp",
+     "source": "https://ai.meta.com/muse/download/",
+     "label": "meta: download muse",
+     "checked": "2026-12-28",
+     "note": "not in every country: the india launch began on iphone and whatsapp"
+    },
+    "training_on_your_chats": {
+     "value": "on by default; turn off in settings, data controls",
+     "source": "https://www.meta.com/en-gb/help/artificial-intelligence/2225571704857152/",
+     "label": "meta help: manage your muse data",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": "yes, meta publishes an open version, muse spark open",
+     "source": "https://huggingface.co/meta-models",
+     "label": "meta on hugging face",
+     "checked": "2026-12-28",
+     "note": "the page does not say how the open version compares with the muse spark that runs in the app"
+    },
+    "strongest_at": {
+     "value": "getting everyday tasks done for you, with your approval",
+     "source": "https://muse.ai/",
+     "label": "muse: home page",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can make mistakes or take unexpected actions",
+     "source": "https://www.meta.com/help/artificial-intelligence/1385290430137537/",
+     "label": "meta help: guidance and approval",
+     "checked": "2026-12-28"
+    }
+   },
+   "note": "muse is meta's personal agent, a separate app from meta ai. meta also uses the name muse for its models (muse spark, muse image, muse video) and for muse code"
+  },
+  "manus": {
+   "name": "Manus",
+   "maker": "Butterfly Effect (Manus)",
+   "url": "https://manus.im",
+   "facts": {
+    "maker": {
+     "value": "butterfly effect, a company headquartered in singapore",
+     "source": "https://manus.im/privacy",
+     "label": "manus: privacy policy",
+     "checked": "2026-12-28",
+     "note": "joined meta in december 2025 (https://manus.im/blog/manus-joins-meta-for-next-era-of-innovation) and resumed independent operations on 1 september 2026 (https://manus.im/blog/manus-resumes-independent-operations)"
+    },
+    "what_it_is": {
+     "value": "general ai agent that does whole tasks on its own computer",
+     "source": "https://manus.im/docs/introduction/welcome",
+     "label": "manus docs: welcome",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, a free plan with monthly credits",
+     "source": "https://manus.im/docs/introduction/plans",
+     "label": "manus docs: plans",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": null,
+     "note": "the docs list modes (manus 2.0 lite, 2.0, 2.0 max) but name neither a default nor the language models behind them: https://manus.im/docs/introduction/quickstart",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure in the manus docs, including the wide research page, which discusses context windows in general",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, its virtual computer has internet access and a browser",
+     "source": "https://manus.im/docs/introduction/quickstart",
+     "label": "manus docs: quickstart",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": null,
+     "note": "not stated in the docs pages we read (quickstart, wide research, cloud browser, features overview)",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, with built-in image models",
+     "source": "https://manus.im/docs/models/built-in-models",
+     "label": "manus docs: built-in models",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, with built-in models such as seedance and veo",
+     "source": "https://manus.im/docs/models/built-in-models",
+     "label": "manus docs: built-in models",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, voice instructions from the phone app; it can also create speech",
+     "source": "https://manus.im/docs/features/desktop",
+     "label": "manus docs: manus studio",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, images, video and audio",
+     "source": "https://manus.im/docs/features/multi-modal",
+     "label": "manus docs: multimedia",
+     "checked": "2026-12-28",
+     "note": "project files: https://manus.im/docs/features/projects"
+    },
+    "memory": {
+     "value": "yes, it can keep memory for later tasks where enabled",
+     "source": "https://manus.im/privacy",
+     "label": "manus: privacy policy",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, projects with shared instructions and files",
+     "source": "https://manus.im/docs/features/projects",
+     "label": "manus docs: projects",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, connectors such as gmail, notion, slack and github",
+     "source": "https://manus.im/docs/introduction/quickstart",
+     "label": "manus docs: quickstart",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, on a schedule or when something happens in an app",
+     "source": "https://manus.im/docs/automations",
+     "label": "manus docs: automations",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "yes, uses a cloud browser, and your files and apps in manus studio",
+     "source": "https://manus.im/docs/features/cloud-browser",
+     "label": "manus docs: cloud browser",
+     "checked": "2026-12-28"
+    },
+    "coding_tool": {
+     "value": "its website builder writes and publishes full web apps",
+     "source": "https://manus.im/docs/website-builder/getting-started",
+     "label": "manus docs: website builder",
+     "checked": "2026-12-28",
+     "note": "the docs name no separate coding agent. manus studio can run git, python and node.js in your terminal: https://manus.im/docs/features/desktop"
+    },
+    "desktop_apps": {
+     "value": "manus studio for mac and windows",
+     "source": "https://manus.im/docs/features/desktop",
+     "label": "manus docs: manus studio",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android",
+     "source": "https://manus.im/blog/manus-resumes-independent-operations",
+     "label": "manus: resumes independent operations",
+     "checked": "2026-12-28",
+     "note": "iphone app: https://apps.apple.com/us/app/manus-ai-agent-automation/id6740909540"
+    },
+    "training_on_your_chats": {
+     "value": "de-identified data may improve its models; contact manus to opt out",
+     "source": "https://manus.im/privacy",
+     "label": "manus: privacy policy",
+     "checked": "2026-12-28",
+     "note": "the opt-out depends on where you live. the team plan page says manus never allows model training on your data: https://manus.im/team"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not addressed in the manus docs or help center",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "finishing complete pieces of work on its own",
+     "source": "https://manus.im/docs/introduction/welcome",
+     "label": "manus docs: welcome",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "can miss slang, cultural references and subtle meaning",
+     "source": "https://manus.im/terms",
+     "label": "manus: terms",
+     "checked": "2026-12-28"
+    }
+   },
+   "note": "manus was bought by meta in december 2025 and has been independent again since 1 september 2026"
+  },
+  "meta-ai": {
+   "name": "Meta AI",
+   "maker": "Meta",
+   "url": "https://www.meta.ai",
+   "facts": {
+    "maker": {
+     "value": "meta",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "general ai assistant built into whatsapp, instagram, messenger and facebook",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free for everyday use",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "muse spark, meta's own model",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28",
+     "note": "the version in use is not stated; july 2026 posts say muse spark 1.1"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure on ai.meta.com/meta-ai or in the meta ai help centre articles we read",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, with real-time information from the web",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, in deep research reports; it can also cite public posts",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, from a prompt or by editing a photo",
+     "source": "https://www.meta.com/help/artificial-intelligence/1337455336906126/",
+     "label": "meta help: images and videos",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, short videos called vibes",
+     "source": "https://www.meta.com/help/artificial-intelligence/1337455336906126/",
+     "label": "meta help: images and videos",
+     "checked": "2026-12-28",
+     "note": "not available everywhere yet"
+    },
+    "voice": {
+     "value": "yes, voice mode in 13 languages",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, documents, spreadsheets and photos",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": null,
+     "note": "not described for meta ai on ai.meta.com/meta-ai or in the help articles we read; meta's december 2026 highlights name an active memory capability without saying where it applies",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": null,
+     "note": "not mentioned on ai.meta.com/meta-ai or in the help articles we read",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, email and calendar; google workspace for business accounts",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, set a task once and it repeats",
+     "source": "https://about.fb.com/news/2026/07/meta-ai-muse-spark-doesnt-just-think-it-acts/",
+     "label": "meta newsroom: meta ai acts",
+     "checked": "2026-12-28",
+     "note": "launched in july 2026 in select markets"
+    },
+    "agent_actions": {
+     "value": "partly; makes slides and documents and works with email and calendar",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28",
+     "note": "using a browser or computer for you is described for muse, not meta ai"
+    },
+    "coding_tool": {
+     "value": "muse code (beta), a separate meta tool for the terminal",
+     "source": "https://developer.meta.com/ai/resources/blog/build-with-muse-code/",
+     "label": "meta developers: muse code",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": "mac only (beta)",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android; also inside whatsapp, instagram and facebook",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "used to improve meta's ai; the help page names no switch",
+     "source": "https://www.meta.com/help/artificial-intelligence/",
+     "label": "meta help: start a chat with meta ai",
+     "checked": "2026-12-28",
+     "note": "incognito chats are processed where no one, including meta, can read them: https://ai.meta.com/meta-ai/assistant/"
+    },
+    "open_weights": {
+     "value": "yes, meta publishes an open version, muse spark open",
+     "source": "https://huggingface.co/meta-models",
+     "label": "meta on hugging face",
+     "checked": "2026-12-28",
+     "note": "the page does not say how the open version compares with the muse spark that runs in the app"
+    },
+    "strongest_at": {
+     "value": "everyday help inside the meta apps you already use",
+     "source": "https://ai.meta.com/meta-ai/assistant/",
+     "label": "meta: meta ai",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "replies may be inaccurate and should not guide important decisions",
+     "source": "https://www.meta.com/help/artificial-intelligence/",
+     "label": "meta help: start a chat with meta ai",
+     "checked": "2026-12-28"
+    }
+   },
+   "note": "meta ai is the assistant built into whatsapp, instagram, messenger and facebook; muse is meta's separate agent app"
+  },
+  "notebooklm": {
+   "name": "Gemini Notebook (formerly NotebookLM)",
+   "maker": "Google",
+   "url": "https://notebook.google",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://support.google.com/gemininotebook/answer/17004255?hl=en",
+     "label": "gemini notebook help: privacy",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "ai research assistant that works from the sources you give it",
+     "source": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+     "label": "gemini notebook help: overview",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": "yes, free without a google ai plan",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "gemini notebook help: plans",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "the latest gemini models; no version named",
+     "source": "https://notebook.google/",
+     "label": "gemini notebook: home page",
+     "checked": "2026-12-28"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no token figure. the help pages limit sources instead, at up to 500,000 words or 200mb each: https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, but to find sources you then add to a notebook",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "gemini notebook help: add sources",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, in-line citations to your own sources",
+     "source": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+     "label": "gemini notebook help: overview",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, infographics made from your sources",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "gemini notebook help: mobile app",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": "yes, video overviews of your sources",
+     "source": "https://support.google.com/gemininotebook/answer/16454555?hl=en",
+     "label": "gemini notebook help: video overviews",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "partly; you can talk to the hosts of an audio overview",
+     "source": "https://support.google.com/gemininotebook/answer/16212820?hl=en",
+     "label": "gemini notebook help: audio overviews",
+     "checked": "2026-12-28",
+     "note": "english only for now"
+    },
+    "file_uploads": {
+     "value": "yes, pdfs, office files, images, audio and links",
+     "source": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+     "label": "gemini notebook help: overview",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": null,
+     "note": "no memory across notebooks is described; the faq says only that conversation history is used to generate responses: https://support.google.com/gemininotebook/answer/16269187?hl=en",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, each notebook holds its own sources and chat",
+     "source": "https://support.google.com/gemininotebook/answer/16179559?hl=en",
+     "label": "gemini notebook help: chat",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, connected apps, on the web only",
+     "source": "https://support.google.com/gemininotebook/answer/18784282?hl=en",
+     "label": "gemini notebook help: connected apps",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": null,
+     "note": "not mentioned in the gemini notebook help centre index or overview",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "only research; deep research browses websites for you",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "gemini notebook help: add sources",
+     "checked": "2026-12-28"
+    },
+    "coding_tool": {
+     "value": null,
+     "note": "not mentioned in the gemini notebook help centre index or overview",
+     "checked": "2026-12-28"
+    },
+    "desktop_apps": {
+     "value": null,
+     "note": "the help centre covers the browser and the mobile app only; no desktop app is mentioned",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "iphone and android (early version)",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "gemini notebook help: mobile app",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "not used, unless you send feedback",
+     "source": "https://notebook.google/",
+     "label": "gemini notebook: home page",
+     "checked": "2026-12-28"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not addressed on the gemini notebook pages; it runs on gemini models",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "answers grounded in the documents you give it",
+     "source": "https://notebook.google/",
+     "label": "gemini notebook: home page",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "will not answer if the information is not in your sources",
+     "source": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+     "label": "gemini notebook help: faq",
+     "checked": "2026-12-28"
+    }
+   },
+   "note": "notebooklm was renamed gemini notebook in july 2026; same product, existing notebooks kept"
+  },
+  "google-ai-mode": {
+   "name": "Google AI Mode",
+   "maker": "Google",
+   "url": "https://google.com/ai",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help: ai mode",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "ai answers inside google search, with follow-up questions",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help: ai mode",
+     "checked": "2026-12-28"
+    },
+    "free_use": {
+     "value": null,
+     "note": "the ai mode help page lists countries and how to open it but does not say in words that it is free: https://support.google.com/websearch/answer/16011537?hl=en",
+     "checked": "2026-12-28"
+    },
+    "default_model": {
+     "value": "gemini 3.5 flash, as announced in may 2026",
+     "source": "https://blog.google/products-and-platforms/products/search/search-io-2026/",
+     "label": "google: search at i/o 2026",
+     "checked": "2026-12-28",
+     "note": "newest default we found; the ai mode page now says only the latest gemini models: https://search.google/ways-to-search/ai-mode/"
+    },
+    "context_window": {
+     "value": null,
+     "note": "no figure on the ai mode help or product pages",
+     "checked": "2026-12-28"
+    },
+    "web_search": {
+     "value": "yes, every answer is built on google search",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help: ai mode",
+     "checked": "2026-12-28"
+    },
+    "sources_shown": {
+     "value": "yes, links to web pages with the answer",
+     "source": "https://search.google/ways-to-search/ai-mode/",
+     "label": "google: ai mode",
+     "checked": "2026-12-28"
+    },
+    "image_generation": {
+     "value": "yes, with nano banana 3",
+     "source": "https://support.google.com/websearch/answer/16649374?hl=en",
+     "label": "google search help: images",
+     "checked": "2026-12-28"
+    },
+    "video_generation": {
+     "value": null,
+     "note": "not mentioned in the ai mode help pages, which cover images and files",
+     "checked": "2026-12-28"
+    },
+    "voice": {
+     "value": "yes, search live for spoken conversations",
+     "source": "https://support.google.com/websearch/answer/16329036?hl=en",
+     "label": "google search help: search live",
+     "checked": "2026-12-28"
+    },
+    "file_uploads": {
+     "value": "yes, pdfs, images, local files and google drive files",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help: ai mode",
+     "checked": "2026-12-28"
+    },
+    "memory": {
+     "value": "yes, from past searches; in the us, in english",
+     "source": "https://support.google.com/websearch/answer/17212611?hl=en",
+     "label": "google search help: personalization",
+     "checked": "2026-12-28"
+    },
+    "projects_or_workspaces": {
+     "value": "yes, notebooks shared with gemini and gemini notebook",
+     "source": "https://support.google.com/websearch/answer/17499802?hl=en",
+     "label": "google search help: notebooks",
+     "checked": "2026-12-28"
+    },
+    "connected_apps": {
+     "value": "yes, google apps such as gmail, calendar, drive and photos",
+     "source": "https://support.google.com/websearch/answer/16859283?hl=en",
+     "label": "google search help: connect apps",
+     "checked": "2026-12-28"
+    },
+    "scheduled_tasks": {
+     "value": "yes, tasks that watch a topic and send updates",
+     "source": "https://support.google.com/websearch/answer/18808852?hl=en",
+     "label": "google search help: stay updated",
+     "checked": "2026-12-28"
+    },
+    "agent_actions": {
+     "value": "partly; it can fill in forms, call businesses and buy from some shops",
+     "source": "https://support.google.com/websearch/answer/17104441?hl=en",
+     "label": "google search help: local availability",
+     "checked": "2026-12-28",
+     "note": "buying: https://support.google.com/websearch/answer/16833721?hl=en"
+    },
+    "coding_tool": {
+     "value": "builds small interactive tools and simulations inside its answers",
+     "source": "https://search.google/ways-to-search/ai-mode/",
+     "label": "google: ai mode",
+     "checked": "2026-12-28",
+     "note": "the pages name no separate coding agent"
+    },
+    "desktop_apps": {
+     "value": "the google app for windows; any browser elsewhere",
+     "source": "https://support.google.com/websearch/answer/16577498?hl=en",
+     "label": "google search help: google app for desktop",
+     "checked": "2026-12-28"
+    },
+    "mobile_apps": {
+     "value": "inside the google app on iphone and android",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help: ai mode",
+     "checked": "2026-12-28"
+    },
+    "training_on_your_chats": {
+     "value": "can be used; untick ai training in search services history",
+     "source": "https://support.google.com/websearch/answer/18989250?hl=en",
+     "label": "google search help: ai training",
+     "checked": "2026-12-28",
+     "note": "the setting is still rolling out"
+    },
+    "open_weights": {
+     "value": null,
+     "note": "not addressed on the ai mode pages; it runs on gemini models",
+     "checked": "2026-12-28"
+    },
+    "strongest_at": {
+     "value": "hard questions that need many searches at once",
+     "source": "https://search.google/ways-to-search/ai-mode/",
+     "label": "google: ai mode",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "experimental, and may make mistakes",
+     "source": "https://search.google/ways-to-search/ai-mode/",
+     "label": "google: ai mode",
+     "checked": "2026-12-28"
+    }
+   }
+  }
+ }
+}

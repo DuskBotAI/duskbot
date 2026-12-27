@@ -219,11 +219,13 @@ struct ChatView: View {
           ChatCallBar(call: call)
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
         } else {
-          ComposerBar(store: session.chat, attach: attach) { callBotId = botId }
+          ComposerBar(store: session.chat, attach: attach, onCall: openOverKeyboard { callBotId = botId })
             .transition(.opacity)
         }
       }
       .animation(ChatMotion.callSwap, value: call == nil)
+      // the bar coming in rides the falling keyboard with the one leaving, instead of waiting at its end
+      .geometryGroup()
       .readableColumn()
     }
     .overlay { SendFlightMirror() }
@@ -251,7 +253,7 @@ struct ChatView: View {
         callBotId = nil
       }
     }
-    .systemInbox(botId: botId) { callBotId = botId }
+    .systemInbox(botId: botId) { DispatchQueue.main.async { openOverKeyboard { callBotId = botId }() } }
     .background(DuskColor.app)
     .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, statusQuiet: showLine || turnSaysWorking, onProfile: onOpenProfile.map(openOverKeyboard),
                                       onConversations: openOverKeyboard { presented.sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
@@ -312,8 +314,8 @@ struct ChatView: View {
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification), perform: keyboardMoves)
   }
 
-  /// The profile opened while the field has the keyboard: the field lets go in the same tap, so the keyboard falls while
-  /// the sheet rises.
+  /// The profile or a call opened while the field has the keyboard: the field lets go in the same tap, so the keyboard
+  /// falls while the sheet rises or the call bar takes the composer's place.
   private func openOverKeyboard(_ open: @escaping () -> Void) -> () -> Void {
     {
       UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

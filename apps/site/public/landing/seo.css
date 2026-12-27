@@ -22,6 +22,7 @@
 .seo .table thead th { padding-top: 14px; font-weight: 550; color: var(--ink); white-space: nowrap; }
 .seo .table th[scope="row"], .seo .table thead th:first-child { position: sticky; left: 0; z-index: 1; width: 132px; min-width: 120px; max-width: 140px; white-space: normal; }
 .seo .table th[scope="row"] { font-weight: 550; color: var(--ink); }
+@media (min-width: 761px) { .seo .table table:has(thead th:nth-child(4)) :is(td, th) { padding-inline: 12px; } .seo .table table:has(thead th:nth-child(4)) td { min-width: 104px; overflow-wrap: break-word; } .seo .table table:has(thead th:nth-child(4)) thead th { white-space: normal; vertical-align: bottom; } .seo .table table:has(thead th:nth-child(4)) :is(th[scope="row"], thead th:first-child) { width: 112px; min-width: 104px; } }
 .seo .table tbody tr:last-child > * { padding-bottom: 14px; }
 .seo .table .stack td { min-width: 160px; }
 .seo .table .seo-refs { display: block; margin-top: 4px; line-height: 1.2; }

@@ -582,6 +582,28 @@
    ],
    "format": "html",
    "tries": 5
+  },
+  "manus-team": {
+   "url": "https://manus.im/team",
+   "label": "manus team",
+   "must": [
+    "How much does Manus Team cost?"
+   ]
+  },
+  "genspark-team": {
+   "url": "https://www.genspark.ai/helpcenter/team-enterprise-plans",
+   "label": "genspark help: team and enterprise plans",
+   "must": [
+    "Pick the number of seats"
+   ],
+   "tries": 6
+  },
+  "grok-token-rate": {
+   "url": "https://docs.x.ai/x-subscription/cursor-token-rate",
+   "label": "the x subscription: grok build token rate",
+   "must": [
+    "Teams and Enterprise accounts"
+   ]
   }
  },
  "vendors": {
@@ -1885,7 +1907,8 @@
       "history": []
      },
      "year": {
-      "value": null
+      "value": null,
+      "note": "offered, but no us price published"
      },
      "usage": {
       "value": "{usage_x}x the standard limits",
@@ -2573,6 +2596,13 @@
      "source": "x-limits",
      "checked": "2026-12-28",
      "history": []
+    },
+    "team_rate": {
+     "value": 0.25,
+     "source": "grok-token-rate",
+     "read": "Grok Build Token Rate of \\$([\\d,]+(?:\\.\\d+)?) per million tokens",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {
@@ -2905,6 +2935,13 @@
      "read": "\\$([\\d,]+(?:\\.\\d+)?) monthly total credits for Max",
      "checked": "2026-12-28",
      "history": []
+    },
+    "standalone": {
+     "value": 10,
+     "source": "copilot-plans",
+     "read": "\\$([\\d,]+(?:\\.\\d+)?) USD per user per month for Copilot Standalone",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {},
@@ -3166,10 +3203,6 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "year_month": {
-      "value": null,
-      "note": "17% off, total not published"
-     },
      "usage": {
       "value": "everything in pro, with team controls",
       "quote": "Includes all features of the Pro plan.",
@@ -3177,7 +3210,21 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "year": {
+      "value": 200,
+      "source": "manus-team",
+      "read": "per seat per month or US\\$([\\d,]+(?:\\.\\d+)?) per seat per year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 4000,
+      "source": "manus-team",
+      "read": "base level of ([\\d,]+(?:\\.\\d+)?) credits per seat per month",
+      "checked": "2026-12-28",
+      "history": []
+     }
     }
    },
    "facts": {
@@ -4807,6 +4854,12 @@
      "source": "hermes-plans",
      "checked": "2026-12-28",
      "history": []
+    },
+    "upfront": {
+     "value": "All plans are paid upfront.",
+     "source": "hermes-hostinger",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {},
@@ -4841,7 +4894,11 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "credits": {
+      "value": null,
+      "note": "daily credits, up to a lifetime cap"
+     }
     },
     "plus": {
      "name": "Plus",
@@ -4943,7 +5000,21 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "min_seats": {
+      "value": 2,
+      "source": "genspark-team",
+      "read": "number of seats you need \\(minimum ([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 150,
+      "source": "genspark-team",
+      "read": "\\(minimum \\d+, up to ([\\d,]+(?:\\.\\d+)?)\\)",
+      "checked": "2026-12-28",
+      "history": []
+     }
     }
    },
    "facts": {
@@ -4978,6 +5049,13 @@
      "value": 500,
      "source": "genspark-agent",
      "read": "Ultra: typically \\d+[-–]([\\d,]+(?:\\.\\d+)?) credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "refund_hours": {
+     "value": 72,
+     "source": "genspark-plans",
+     "read": "All other customers: ([\\d,]+(?:\\.\\d+)?) hours for both monthly and annual",
      "checked": "2026-12-28",
      "history": []
     }

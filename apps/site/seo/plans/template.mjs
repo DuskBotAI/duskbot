@@ -16,7 +16,7 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     usage: ['usage', (p) => (p.usage ? dated(esc(usageOf(p)), p.usage) : NONE)],
     tool: ['coding tool', (p) => (p.tool ? (p.tool.value ? dated(esc(toolOf(p)), p.tool) : esc(p.tool.note)) : 'none')],
     seats: ['seats', (p) => { const a = p.min_seats?.value, b = p.max_seats?.value; return dated(a && b ? `${a} to ${b}` : a ? `${a} or more` : b ? `up to ${b}` : p.kind === 'seat' || p.kind === 'team' ? NONE : 'one person', p.min_seats, p.max_seats); }],
-    credits: ['credits a month', (p) => (p.credits?.value ? dated(count(p.credits.value), p.credits) : NONE)],
+    credits: ['credits a month', (p) => (p.credits?.value ? dated(count(p.credits.value), p.credits) : none(p.credits))],
     api: ['api credit a month', (p) => (p.api_credit ? dated(money(p.api_credit.value), p.api_credit) : 'none')],
     first: ['first 24 months', (p) => (p.intro_month ? dated(`${money(p.intro_month.value)} a month, ${money(p.upfront.value)} up front`, p.intro_month) : '-')],
     renew: ['after that', (p) => (p.renew_month ? dated(`${money(p.renew_month.value)} a month`, p.renew_month) : '-')],

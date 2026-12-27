@@ -52,7 +52,7 @@
           "read"
         ]
       },
-      "md": "**try your usual errands on free for a week.** if you never have to put one off, stay there. meta doesn't say how many tokens the free limit holds.[^muse-plans]\n\nplans can vary by account and region. to [see your options in muse](https://www.meta.com/help/subscriptions/1627861775532967/), open **menu**, then **settings**. look for **menu** at the top left on your phone or the bottom left on the web."
+      "md": "**try your usual errands on free for a week.** if you never have to put one off, stay there. meta doesn't say how many tokens the free limit holds.[^muse-plans]\n\nmeta says muse is in limited testing and isn't available everywhere yet.[^muse-plans] plans can vary by account and region. to [see your options in muse](https://www.meta.com/help/subscriptions/1627861775532967/), open **menu**, then **settings**. look for **menu** at the top left on your phone or the bottom left on the web."
     },
     {
       "h": "should i buy extra muse tokens or subscribe?",
@@ -60,7 +60,7 @@
     },
     {
       "h": "is muse maximum worth it for phone calls?",
-      "md": "**stay on power if you keep hitting the hourly call limit.** maximum gives you {{muse.maximum.calls}} calls a day, and power {{muse.power.calls}}.[^muse-plans] both plans have the same [hourly limit and daily limit per business](https://www.meta.com/help/superintelligence/1355022073359111/).\n\nsay you're looking for a table tonight. maximum can help if you run out of calls for the day while trying different restaurants. it won't help if you've hit the limit for calling the same restaurant. midnight doesn't reset either daily limit.\n\nmuse can call businesses in the united states at publicly listed numbers. you approve each call. on the free plan, calling is available only to some people who requested early access."
+      "md": "**stay on power if you keep hitting the hourly call limit.** maximum gives you {{muse.maximum.calls}} calls a day, and power {{muse.power.calls}}.[^muse-plans] both plans have the same [hourly limit and daily limit per business](https://www.meta.com/help/superintelligence/1355022073359111/).\n\nsay you're looking for a table tonight. maximum can help if you run out of calls for the day while trying different restaurants. it won't help if you've hit the limit for calling the same restaurant. midnight doesn't reset either daily limit.\n\ncalling is for power and maximum subscribers in the united states. muse can call us businesses at publicly listed numbers. you approve each call. on the free plan, calling is available only to some people who requested early access."
     },
     {
       "h": "how much do alternatives to muse cost?",

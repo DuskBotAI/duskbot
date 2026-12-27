@@ -71,11 +71,11 @@
     },
     {
       "h": "when is it cheaper to pay for claude pro yearly?",
-      "md": "**pay yearly if you expect to use claude pro for more than {{months claude.pro}} months.** at {{months claude.pro}} months, your monthly payments exactly match the {{claude.pro.year}} annual fee. over a full year, you save {{save claude.pro}}.[^claude-pricing]\n\n```text\n6 months at {{claude.pro.month}}     {{times claude.pro.month 6}}\n12 months at {{claude.pro.month}}    {{year12 claude.pro}}\none year up front   {{claude.pro.year}}\nfull-year savings   {{save claude.pro}}\n```\n\nif you’re unsure how much you’ll use, try a month of pro first. max and ultra only bill monthly.[^claude-pricing]"
+      "md": "**pay yearly if you expect to use claude pro for more than {{months claude.pro}} months.** at {{months claude.pro}} months, your monthly payments exactly match the {{claude.pro.year}} annual fee. over a full year, you save {{save claude.pro}}.[^claude-pricing]\n\n```text\n6 months at {{claude.pro.month}}     {{times claude.pro.month 6}}\n12 months at {{claude.pro.month}}    {{year12 claude.pro}}\none year up front   {{claude.pro.year}}\nfull-year savings   {{save claude.pro}}\n```\n\nif you’re unsure how much you’ll use, try a month of pro first. max and ultra only bill monthly.[^claude-pricing] these are web prices. max can cost a different amount in the mobile apps.[^claude-max]"
     },
     {
       "h": "will claude charge me extra if i hit a limit?",
-      "md": "**on a personal plan, you only pay for work past the limit if you enable usage credits.** by the time claude says “now using credits”, you’ve already paid for a request at standard api rates.[^claude-credits]\n\nto cap monthly spending, open **settings**, then **usage**. under **usage credits**, choose **adjust limit**. leave auto-reload off if you want to approve each purchase yourself.[^claude-credits]\n\non pro, fable uses paid credits from the first request. for max and ultra, anthropic says “{{claude.facts.fable}}”.[^claude-pricing]\n\n**monthly api credits are separate.** max includes {{claude.max.api_credit}} a month and ultra includes {{claude.ultra.api_credit}} for building with the claude api.[^claude-pricing] you can’t spend those credits in claude code or the claude apps, even after you reach a limit.[^claude-code-plan]"
+      "md": "**on a personal plan, you only pay for work past the limit if you enable usage credits.** by the time claude says “now using credits”, you’ve already paid for a request at standard api rates.[^claude-credits]\n\nto cap monthly spending, open **settings**, then **usage**. under **usage credits**, choose **adjust limit**. leave auto-reload off if you want to approve each purchase yourself.[^claude-credits]\n\non pro, fable uses paid credits from the first request. for max and ultra, anthropic says “{{claude.facts.fable}}”.[^claude-pricing]\n\n**monthly api credits are separate.** max includes {{claude.max.api_credit}} a month and ultra includes {{claude.ultra.api_credit}} for building with the claude api.[^claude-pricing] you have to claim them, and new subscribers can do that after seven days on the plan.[^claude-api-credits] you can’t spend those credits in claude code or the claude apps, even after you reach a limit.[^claude-code-plan]"
     },
     {
       "h": "how do i know when my claude usage credits expire?",
@@ -85,7 +85,7 @@
           "claude"
         ]
       },
-      "md": "**claude shows the expiration date before you buy credits.** for credits you already own, open **usage** in claude’s settings. dates can vary by country.[^claude-credits]"
+      "md": "**claude shows the expiration date before you buy credits.** for credits you already own, open **usage** in claude’s settings. dates can vary by country. credits bought before december 7, 2026 don't expire. anthropic doesn't refund unused credits if you cancel, and you need an active paid plan to spend them.[^claude-credits]"
     },
     {
       "h": "how much does claude team cost for {{claude.team.min_seats}} people?",

@@ -78,7 +78,7 @@
     },
     {
       "h": "how many credits does a codex task use?",
-      "md": "**openai estimates {{chatgpt.facts.task_low}} to {{chatgpt.facts.task_high}} credits for a typical task on gpt-6.2 sol.** the price you pay per credit depends on your plan and any discounts.[^codex-pricing]\n\non plus and pro, eligible requests can automatically use credits you already have once you reach a limit. you can buy more without changing plans.[^codex-pricing]\n\non plus, fast mode doubles credit use for the same tokens on gpt-6.2 sol and gpt-6.3 astra.[^codex-pricing] higher reasoning can use more tokens for the same prompt.[^chatgpt-models]"
+      "md": "**openai estimates {{chatgpt.facts.task_low}} to {{chatgpt.facts.task_high}} credits for a typical task on gpt-6.2 sol.** the price you pay per credit depends on your plan and any discounts.[^codex-pricing]\n\non plus and pro, eligible requests can automatically use credits you already have once you reach a limit. you can buy more without changing plans.[^codex-pricing]\n\non plus, fast mode doubles credit use for the same tokens on gpt-6.2 sol and gpt-6.3 astra.[^codex-pricing] higher reasoning can use more of your included allowance.[^chatgpt-models]"
     },
     {
       "h": "when is chatgpt pro worth it for codex?",

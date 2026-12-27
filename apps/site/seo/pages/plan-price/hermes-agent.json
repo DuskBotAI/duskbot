@@ -106,7 +106,7 @@
           "read"
         ]
       },
-      "md": "**hostinger charges {{hermes.vm1.upfront}} up front for its managed hermes agent server.** the advertised {{hermes.vm1.intro_month}} a month is the average over the first term. you supply the model separately.[^hermes-hostinger]\n\nif you use an [api key](/ai-plans/api-or-plan), subtract hosting from the price of nous plus. what's left is your monthly model budget to break even.\n\n```text\nfirst term   {{hermes.plus.month}} - {{hermes.vm1.intro_month}} = {{diff hermes.plus.month hermes.vm1.intro_month}}\nat renewal   {{hermes.plus.month}} - {{hermes.vm1.renew_month}} = {{diff hermes.plus.month hermes.vm1.renew_month}}\n```\n\nif your model bill falls between those figures, the cheaper option changes at renewal. this assumes your work fits within the plus limits."
+      "md": "**hostinger charges {{hermes.vm1.upfront}} up front for its managed hermes agent server.** the advertised {{hermes.vm1.intro_month}} a month is the average over the first term. the renewal is another 24 months, also paid up front, so expect a {{times hermes.vm1.renew_month 24}} bill. you supply the model separately.[^hermes-hostinger]\n\nif you use an [api key](/ai-plans/api-or-plan), subtract hosting from the price of nous plus. what's left is your monthly model budget to break even.\n\n```text\nfirst term   {{hermes.plus.month}} - {{hermes.vm1.intro_month}} = {{diff hermes.plus.month hermes.vm1.intro_month}}\nat renewal   {{hermes.plus.month}} - {{hermes.vm1.renew_month}} = {{diff hermes.plus.month hermes.vm1.renew_month}}\n```\n\nif your model bill falls between those figures, the cheaper option changes at renewal. this assumes your work fits within the plus limits."
     },
     {
       "h": "what if i already pay for chatgpt plus?",
@@ -114,7 +114,7 @@
     },
     {
       "h": "how many messages do i get with hermes agent plus?",
-      "md": "**nous doesn't list a message count for hermes agent plus.** it gives the reset schedule instead. {{quote hermes.facts.resets}}\n\nsay hermes hits the daily limit on monday halfway through a batch of invoices. you could still have most of your monthly allowance left. if you also hit the weekly limit, the daily reset alone won't let you finish the batch."
+      "md": "**nous doesn't list a message count for hermes agent plus.** it gives the reset schedule instead. {{quote hermes.facts.resets}}\n\nsay hermes hits the daily limit on monday halfway through a batch of invoices. you could still have most of your monthly allowance left. if you also hit the weekly limit, the daily reset alone won't let you finish the batch. you can add pay-as-you-go credits by card to carry on.[^hermes-plans]"
     },
     {
       "h": "can i move my hermes agent setup to dusk bot?",
@@ -124,7 +124,7 @@
   "faq": [
     {
       "q": "is hermes agent free?",
-      "a": "yes. the hermes agent software is free under the mit license. you can use the desktop app or the terminal. nous portal free covers only free models and excludes hosting.[^hermes-plans]"
+      "a": "yes. the hermes agent software is free under the mit license. you can use the desktop app or the terminal. nous portal free covers only free models and excludes hosting. paid models and cloud machines there draw on credits you buy.[^hermes-plans]"
     },
     {
       "q": "does hermes agent plus include model use?",

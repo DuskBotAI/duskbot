@@ -57,7 +57,7 @@
           "read"
         ]
       },
-      "md": "**try go if you keep hitting the file upload limit on free.** for {{chatgpt.go.month}} a month, you can also make more images and use voice more often. go may show ads.[^chatgpt-pricing]\n\n**plus costs {{diff chatgpt.plus.month chatgpt.go.month}} more per month than go.** it adds advanced reasoning and [codex in your editor or terminal](/ai-plans/codex).[^chatgpt-pricing][^codex-pricing] adults in supported regions also get dots, chatgpt's personal assistants.[^chatgpt-plus]\n\ngo, plus and pro renew monthly. openai lists no annual option for these plans. you can cancel before the next renewal.[^chatgpt-pricing][^chatgpt-pro]"
+      "md": "**try go if you keep hitting the file upload limit on free.** for {{chatgpt.go.month}} a month, you can also make more images and use voice more often. free and go may show ads.[^chatgpt-ads]\n\n**plus costs {{diff chatgpt.plus.month chatgpt.go.month}} more per month than go.** it adds advanced reasoning and [codex in your editor or terminal](/ai-plans/codex).[^chatgpt-pricing][^codex-pricing] adults in supported regions also get dots, chatgpt's personal assistants.[^chatgpt-plus]\n\ngo, plus and pro renew monthly. openai lists no annual option for these plans. you can cancel before the next renewal.[^chatgpt-pricing][^chatgpt-pro]"
     },
     {
       "h": "when is it worth upgrading from chatgpt plus to pro?",

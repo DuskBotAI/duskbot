@@ -126,7 +126,7 @@
     },
     {
       "q": "can i pay for google ai pro yearly?",
-      "a": "yes. google one sells a year of google ai pro for {{gemini.pro.year}}.[^google-one] twelve monthly payments come to {{year12 gemini.pro}}, so the year saves you {{save gemini.pro}} if you stay past {{months gemini.pro}} months.[^google-plans] ultra is billed monthly only.[^google-one]"
+      "a": "yes. google one sells a year of google ai pro for {{gemini.pro.year}}.[^google-one] twelve monthly payments come to {{year12 gemini.pro}}, so the year saves you {{save gemini.pro}} if you'd stay for all twelve. it's already cheaper by your {{months gemini.pro}}th monthly payment.[^google-plans]\n\ngoogle's help page says [plus has a yearly option too](https://support.google.com/googleone/answer/16548195?hl=en), but we found no us price for it. ultra is billed monthly only.[^google-one]"
     }
   ],
   "holds": [

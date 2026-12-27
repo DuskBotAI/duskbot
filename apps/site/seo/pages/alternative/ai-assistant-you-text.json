@@ -1,10 +1,10 @@
 {
   "path": "/alternatives/ai-assistant-you-text",
   "type": "alternative",
-  "title": "AI assistants you text: iMessage, WhatsApp or their own app",
+  "title": "AI assistants you can text in iMessage and Google Messages",
   "nav": "ai you text",
-  "h1": "ai assistants you text: choose the channel and the computer",
-  "description": "Compare Poke, OpenClaw, Hermes Agent, Genspark Claw and dusk bot by messaging channel, setup and what stays running when your laptop is off.",
+  "h1": "which ai assistants can i text, and which text me first?",
+  "description": "Find an AI that texts you first in iMessage or WhatsApp, start a chat in Google Messages and see what 100 SMS exchanges cost with dusk bot.",
   "keyword": "ai assistant that texts you",
   "keywords": [
     "ai agent imessage",
@@ -12,12 +12,10 @@
     "ai assistant whatsapp",
     "personal ai assistant whatsapp"
   ],
-  "answer": "**texting your assistant from the couch should start with the chat app you already open.** poke feels like a contact; it's joining cognition, announced 23 july 2026.[^3] openclaw and hermes connect chat apps to agents you can run. genspark claw offers cloud or local work. dusk has its own app. choose where to text, then which computer stays awake.",
-  "updated": "2026-11-20",
+  "answer": "you can text dusk bot on telegram or use your own twilio number for sms.[^19] we make it for people who want separate bots on their computer.[^17] personal use costs $0, but twilio charges for texts.[^20][^31] for an ai that texts you first in imessage or whatsapp, pick poke.[^1][^3] in google messages, look for gemini under **start chat**.[^21]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "texting",
@@ -45,226 +43,200 @@
     "label": "AI you text",
     "bubble": "where should we talk?"
   },
-  "og_line": "pick the channel, then the computer.",
+  "og_line": "one reply can cost more than one text.",
   "verdict": {
-    "them_title": "a messaging-app assistant",
+    "them_title": "poke",
     "them": [
-      "**stay beside your contacts.** you want imessage, whatsapp or telegram without another inbox.",
-      "**use the channel you already open.** pick a tool whose hosting and setup you are willing to keep running.",
-      "**keep one place to talk.** a familiar messaging app matters more to you than a team of separate bots."
+      "you want an imessage contact without another app to install or a mac to keep awake.[^1][^3]",
+      "you want an assistant that can follow up about your email or calendar on its own.[^1][^11]"
     ],
     "dusk": [
-      "**give each bot a job.** you want separate names, memories and conversations.",
-      "**choose the ai per bot.** switch models while keeping its chats.",
-      "**pair to your own machine.** reach your bots on your computer, server or dusk cloud from a paired phone."
+      "you want to keep travel plans apart from project notes. each bot has its own name, job, chats and memory.[^17]",
+      "you already pay for chatgpt or claude. you can choose a different ai for each bot without losing its chats.[^13][^17]"
     ]
   },
   "compare": {
-    "h": "five ways to text an assistant",
-    "intro": "**pick the chat app, then the computer behind it.** channel details are from product pages as of 12 november 2026. the table shows both decisions.",
+    "h": "which ai assistants work in my messaging app?",
+    "intro": "for imessage without a mac, try poke.[^1][^23] in google messages, you can chat with gemini directly or text an assistant’s number.[^21][^22]",
     "cols": [
-      "poke",
-      "openclaw",
-      "hermes agent",
-      "genspark claw",
-      "dusk bot"
+      "who you can text",
+      "what you need"
     ],
     "rows": [
       {
-        "label": "where the messages go",
+        "label": "imessage",
         "cells": [
-          "apple messages (imessage), whatsapp, telegram, rcs",
-          "whatsapp, telegram, imessage, discord, slack, signal and other channels",
-          "telegram, whatsapp, discord, slack, signal, email, desktop or terminal",
-          "whatsapp, slack, teams, telegram and others; also its own email address",
-          "dusk's own desktop, iphone and android apps"
+          "poke, openclaw, rakazo",
+          "sign up and text poke. openclaw needs a mac signed in to messages.[^23] rakazo needs a server set up for imessage."
         ],
         "src": [
           1,
-          4,
-          7,
-          9,
-          12
+          25
         ]
       },
       {
-        "label": "how you start",
+        "label": "google messages",
         "cells": [
-          "sign up and message it; no install",
-          "onboard a gateway through terminal or desktop installers",
-          "desktop download or terminal installer, then connect a model provider",
-          "choose a cloud plan and connect apps in channels; local desktop mode also offered",
-          "download dusk, sign in to your ai, then pair the phone"
+          "gemini",
+          "the latest google messages app on android, a personal account and rcs chats turned on. you must be 18 or older."
+        ],
+        "src": [
+          21
+        ]
+      },
+      {
+        "label": "rcs",
+        "cells": [
+          "poke, rakazo",
+          "both sides need rcs.[^22] rakazo offers a link when the server uses linq."
         ],
         "src": [
           1,
-          5,
-          8,
-          9,
-          12,
-          13
+          25
         ]
       },
       {
-        "label": "where the work lives",
+        "label": "sms",
         "cells": [
-          "hosted cloud agent",
-          "your machine or server; no official hosted tier",
-          "your machine or server; optional cloud agent on paid nous plans",
-          "dedicated cloud computer or local mode in its desktop app",
-          "your computer, your own server or dusk cloud"
+          "dusk bot, openclaw, rakazo",
+          "a twilio number for dusk bot or openclaw. for rakazo, use the number your server operator gives you.[^25]"
         ],
         "src": [
-          3,
+          19,
+          24
+        ]
+      },
+      {
+        "label": "whatsapp",
+        "cells": [
+          "poke, openclaw, hermes agent[^7], genspark claw, rakazo",
+          "rakazo supports direct messages only.[^25] genspark excludes brazilian (+55) and indonesian (+62) numbers.[^9]"
+        ],
+        "src": [
+          1,
+          24
+        ]
+      },
+      {
+        "label": "telegram",
+        "cells": [
+          "dusk bot, poke, openclaw, hermes agent[^7], genspark claw[^9], rakazo",
+          "ask your dusk bot to connect telegram. paste the botfather token in the bot’s chat and claim it with the link or code.[^19] in rakazo, open **settings**, then **messaging**.[^25]"
+        ],
+        "src": [
+          1,
+          24
+        ]
+      },
+      {
+        "label": "separate phone app",
+        "cells": [
+          "dusk bot, openclaw, hermes agent",
+          "pair the dusk bot app with your computer or dusk cloud.[^12] openclaw needs a computer running its gateway. hermes offers a hosted option."
+        ],
+        "src": [
           4,
-          7,
-          9,
-          14
-        ]
-      },
-      {
-        "label": "how ai usage is paid",
-        "cells": [
-          "models included in poke plans; names not disclosed",
-          "your connected model provider bills the ai",
-          "your chosen provider, nous portal or local models",
-          "genspark models paid with shared credits",
-          "ai you sign in to, an api key or a local model; provider bills usage"
-        ],
-        "src": [
-          2,
-          6,
-          7,
-          10,
-          13,
-          18
-        ]
-      },
-      {
-        "label": "work that starts later",
-        "cells": [
-          "reminders and scheduled tasks; background automations on pro",
-          "built-in scheduler with delivery to chat channels",
-          "plain-language cron scheduling through the gateway",
-          "scheduled tasks and background monitoring consume credits",
-          "routines created in chat; local computer must be awake"
-        ],
-        "src": [
-          11,
-          16,
-          7,
-          9,
-          15
-        ]
-      },
-      {
-        "label": "can the laptop be off?",
-        "cells": [
-          "work runs in poke's cloud",
-          "run the agent on your server instead of the laptop",
-          "use a server or the optional hosted cloud agent",
-          "use the cloud computer rather than local mode",
-          "pair to dusk cloud; pairing to your computer needs it on with dusk running"
-        ],
-        "src": [
-          3,
-          4,
-          7,
-          9,
-          12,
-          14
+          28
         ]
       }
     ]
   },
-  "method": "**choose how you want to talk and who keeps it running.** we make dusk bot. we read the product pages and docs on 12 november 2026.\n\nwe didn't run identical tasks, time message delivery or test every channel ourselves. use the channel and hosting rows to choose your first trial.",
+  "method": "we compared messaging options, setup guides and prices on 28 december 2026. dusk bot’s sms and approval limits come from the code for version 0.2.50. the cost example uses twilio’s us rates. we didn’t run identical tasks, time replies or test every chat app.\n\non 23 july 2026, cognition announced that poke’s maker, the interaction company, was joining cognition. it said existing users could keep using poke as before.[^3]",
   "sections": [
     {
-      "h": "if imessage is the requirement, start there",
-      "md": "**want a contact in imessage? start with poke or openclaw.** poke lists apple messages, whatsapp, telegram and rcs.[^1] openclaw also lists imessage.[^4] compare their setup and hosting before choosing.\n\ndusk uses its own app. on iphone, get it from the app store. on android, download the .apk from [our download page](/download). it isn't on google play yet. both tell you when a reply or a question arrives.[^12]\n\nif imessage decides it for you, read the [poke comparison](/alternatives/poke)."
+      "h": "can i use the same ai in imessage and google messages?",
+      "md": "**poke supports imessage, and you can reach it in google messages if the chat uses rcs.**[^1][^22]\n\nto switch apps, open **settings** in poke and choose **messaging**. you can link one phone number to your account. poke may text you from a different number after you switch.[^26]\n\nin google messages, look at the empty message box before you type.[^22]\n\n- **rcs message** means both sides have rcs turned on.\n- **text message** means sms or mms. look under the send button to see which.\n\nto chat without adding a contact, tap **start chat**, then **gemini**. google is rolling this out gradually. google workspace and family link accounts don’t qualify. chats with gemini lack end-to-end encryption.[^21]"
     },
     {
-      "h": "whatsapp and telegram leave you another decision",
-      "md": "**the chat channel is only half the choice.** openclaw, hermes and genspark claw list whatsapp and telegram.[^4][^7][^9]\n\n- [openclaw](/alternatives/openclaw) runs on your machine or server[^4]\n- [hermes agent](/alternatives/hermes-agent) adds an optional cloud agent on paid nous plans[^7]\n- [genspark claw](/alternatives/genspark) offers a dedicated cloud computer or local desktop mode; connect chat apps under channels[^9]\n\nlocal mode still needs your computer on. check your model provider's current terms before relying on its sign-in."
+      "h": "which ai can text me first?",
+      "md": "**poke can text you first.** it can follow up on its own or send a reminder at a time you choose.[^3][^11]\n\npoke pro includes background automations for $19 a month.[^2] on the $0 plan, poke keeps replying in a lighter mode after you reach your allowance.[^27]\n\nopenclaw can deliver scheduled results to a chat.[^16] in hermes agent, describe the schedule in plain words. its gateway runs the job.[^7]\n\nfor a check-in from dusk bot, ask for a routine in the app. it arrives in the bot’s chat with a phone notification, separate from sms.[^15][^12]\n\n```text\nevery thursday at 6 pm, ask me in this chat what i still need to buy for the weekend.\n```\n\nthe schedule card shows the next runs. use **edit**, **pause** or **undo** to change it.[^15]\n\nlocal routines stop when your computer sleeps or you close dusk bot. a missed routine runs once if it’s less than 12 hours late. dusk skips older runs.[^15]\n\nsay your laptop sleeps through the 6 pm reminder. wake it at 9 pm and you’ll still get the question. wait until 7 am on friday and you won’t."
     },
     {
-      "h": "give the first text a clear boundary",
-      "md": "**start with a job you can inspect.** try: \"help me plan a weekly review of this project folder. show the schedule first. ask before changing anything.\"\n\nin dusk, a routine returns a card with next runs, **edit**, **pause** and **undo**.[^15] read it before relying on the timing.\n\nlocal routines stop when the app closes or the computer sleeps. a miss under 12 hours runs once when you return; older runs skip.[^15]"
+      "h": "how much does it cost to text a dusk bot by sms?",
+      "md": "**twilio’s base cost for 100 short exchanges in a month is $2.81, including us number rental.**[^31] dusk bot limits sms replies to 30 an hour and 640 characters each. at that length, one reply can cost you five sms segments.[^30]\n\nas of 28 december 2026, twilio charges $1.15 a month for a local us number. each sms segment costs $0.0083 to send or receive.[^31]\n\nwith basic english letters, digits and spaces, a short text fits in one 160-character segment. longer texts split into segments of 153 characters each.[^30]\n\n```text\n100 short questions and 100 short replies\n100 + 100 = 200 segments\n200 × $0.0083 + $1.15 = $2.81\n\n100 short questions, 640 characters per reply\n640 ÷ 153, rounded up = 5 segments per reply\n100 + (100 × 5) = 600 segments\n600 × $0.0083 + $1.15 = $6.13\n```\n\ncarrier fees, registration and any ai charges are extra.[^31][^20] even a curly quotation mark can cut the space in a long text to 67 characters per segment.[^30] for a full report, use the app."
+    },
+    {
+      "h": "which assistants still answer if i turn off my laptop?",
+      "md": "**poke, dusk cloud, hermes cloud and genspark’s cloud computer all work with your laptop off.** for [openclaw](/alternatives/openclaw), use a server. you’ll still need a mac signed in to messages for openclaw’s imessage connection.[^23]\n\n| assistant | where it runs | what the price covers |\n| --- | --- | --- |\n| dusk bot | your computer, your server or dusk cloud. cloud routines run on time even if your laptop sleeps.[^14][^15] | dusk cloud plus costs $20 a month. your ai provider bills you separately for paid usage.[^20] |\n| [poke](/alternatives/poke) | poke runs in the cloud.[^3] | plans start at $0 and include ai. poke doesn’t name the models.[^2] |\n| openclaw | run the gateway on your computer or server. set it up from the desktop app or terminal.[^4][^5] | openclaw has no hosted plan. you cover any server and model costs.[^29][^6] |\n| [hermes agent](/alternatives/hermes-agent) | your computer, a server or hermes cloud.[^7] for local use, install the desktop app or use the terminal, then connect a model.[^8] | nous portal plus includes cloud hosting and ai usage for $20 a month. you can also use your own provider or a local model.[^28][^18] |\n| [genspark claw](/alternatives/genspark) | choose a cloud plan and add apps under **channels**. local mode needs the desktop app open.[^9] | the dedicated cloud computer costs extra. scheduled jobs and background monitoring spend credits from your genspark account.[^9][^10] |\n\nif you sign in with an existing ai subscription, check your provider’s current terms before scheduling work."
+    },
+    {
+      "h": "can i approve a dusk bot’s actions by replying yes to a text?",
+      "md": "**no. dusk bot won’t accept approvals by sms.** someone can fake the sender’s number. use the approval card in the app instead.[^32]\n\na new bot starts on **Full access**. in connected apps, emails still wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.\n\nthat setting won’t stop a bot from clicking send or post on a web page."
     }
   ],
   "faq": [
     {
-      "q": "is there an ai agent for imessage?",
-      "a": "**yes, poke and openclaw list it.** poke hosts the agent. openclaw runs on your machine or server. compare that responsibility before choosing the shared channel.[^1][^3][^4]"
-    },
-    {
-      "q": "which ai assistants work in telegram?",
-      "a": "**openclaw, hermes agent and genspark claw list telegram.** as of 12 november 2026, all offer that channel. choose between their local and hosted routes.[^4][^7][^9]"
-    },
-    {
-      "q": "can an assistant text me first?",
-      "a": "**poke describes proactive messages, reminders and background automations.[^11]** try the trigger and channel you need before relying on that first nudge."
-    },
-    {
       "q": "does dusk bot work in whatsapp?",
-      "a": "**you talk to dusk bots in their own app.** there is an iphone app in the app store and an android .apk on our download page.[^12][^13]"
+      "a": "no. dusk bot doesn’t support whatsapp, imessage or signal. it can answer on telegram, in discord, by email from a connected mailbox or by sms on your twilio number.[^19] for whatsapp without a computer to manage, try poke.[^1][^3]"
+    },
+    {
+      "q": "how do i text a dusk bot from my phone?",
+      "a": "get the iphone app from the app store or the android `.apk` from [our download page](/download). the android app isn’t on google play yet. both apps alert you to replies, questions and approvals.[^12]\n\non your computer, install dusk bot and sign in to your ai. you can also use an api key or a local model.[^13]\n\nscan the pairing code with your phone. keep the computer awake with dusk bot running. with dusk cloud, sign in on your phone with the same email instead.[^12]"
+    },
+    {
+      "q": "how do i set up sms for dusk bot?",
+      "a": "ask your bot in the dusk app to connect your twilio number.[^19] enter your twilio account sid and auth token there. claim the bot with the pairing link or code. only you can talk to it until you allow someone else."
+    },
+    {
+      "q": "which assistants work in slack, discord or signal?",
+      "a": "openclaw and hermes agent support all three.[^24][^7] so does genspark claw, which also works in microsoft teams and has its own email address.[^9] a dusk bot can answer in discord.[^19]"
     }
   ],
   "sources": [
     {
       "label": "poke docs and messaging channels",
       "url": "https://poke.com/docs",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "poke pricing and model inclusion",
       "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "cognition: poke as a cloud agent",
       "url": "https://cognition.com/blog/interaction",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "openclaw homepage and channels",
       "url": "https://openclaw.ai/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "openclaw getting started",
       "url": "https://docs.openclaw.ai/start/getting-started",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "openclaw model connections",
       "url": "https://docs.openclaw.ai/concepts/oauth",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "hermes agent homepage",
       "url": "https://hermes-agent.nousresearch.com/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "hermes agent repository setup",
       "url": "https://github.com/NousResearch/hermes-agent",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "genspark claw help",
       "url": "https://www.genspark.ai/helpcenter/genspark-claw",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "genspark model pricing",
       "url": "https://www.genspark.ai/business/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "poke homepage and proactive tasks",
       "url": "https://poke.com/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: phone",
@@ -285,7 +257,7 @@
     {
       "label": "openclaw scheduled jobs",
       "url": "https://docs.openclaw.ai/automation/cron-jobs",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: bots",
@@ -294,53 +266,80 @@
     {
       "label": "hermes agent: model providers",
       "url": "https://hermes-agent.nousresearch.com/docs/integrations/providers",
-      "checked": "2026-11-12"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "write down the one chat app you require",
-      "choose two tools from that channel row",
-      "find where each runs with your laptop off",
-      "ask one small question before connecting more accounts"
-    ]
-  },
-  "decide": {
-    "cols": [
-      "your sticking point",
-      "start here"
-    ],
-    "rows": [
-      [
-        "imessage and no install",
-        "poke"
-      ],
-      [
-        "whatsapp with a machine you maintain",
-        "openclaw or hermes agent"
-      ],
-      [
-        "chat channels and a hosted computer",
-        "genspark claw"
-      ],
-      [
-        "separate bots on different ai models",
-        "dusk bot"
-      ]
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "choosing by the phone screenshot",
-      "fix": "find which machine does the work. a chat bubble can hide a sleeping laptop."
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "looking for dusk on google play",
-      "fix": "it isn't there yet. get the android .apk from our download page."
+      "label": "dusk bot changelog for sms, telegram and discord",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot personal use and ai billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "google messages help on starting a chat with gemini",
+      "url": "https://support.google.com/messages/answer/14599070?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google messages help on spotting rcs, sms and mms",
+      "url": "https://support.google.com/messages/answer/9592174?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw imessage requirements",
+      "url": "https://docs.openclaw.ai/channels/imessage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat channels and twilio sms",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo messaging options and linking limits",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke phone numbers and messaging settings",
+      "url": "https://poke.com/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke usage limits and resets",
+      "url": "https://poke.com/docs/usage-and-resets",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes mobile and nous portal pricing",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw hosting and fees",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio sms length, encoding and billable segments",
+      "url": "https://www.twilio.com/docs/glossary/what-sms-character-limit",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio us sms rates and local number rental",
+      "url": "https://www.twilio.com/en-us/sms/pricing/us",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot computer controls and approval cards",
+      "url": "/docs/computer"
     }
   ],
-  "tip": {
-    "text": "ask \"will it answer with my laptop off?\" before asking which model it uses."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "chat",
+    "at": "how much does it cost to text a dusk bot by sms?",
+    "caption": "a long reply in the dusk bot app. the itinerary and trip costs are demo data."
+  }
 }

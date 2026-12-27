@@ -1,21 +1,19 @@
 {
   "path": "/alternatives/gumloop",
   "type": "alternative",
-  "title": "Gumloop alternatives: a builder or a bot you text?",
+  "title": "Gumloop alternatives compared by price and usage limits",
   "nav": "gumloop",
-  "h1": "gumloop alternatives when you want to give a job in a message",
-  "description": "Compare Gumloop with dusk bot on browser work, credits, model choice and setup, with dated sources and reasons to choose either.",
+  "h1": "which gumloop alternative fits my workflow?",
+  "description": "Compare dusk bot, n8n and Zapier with Gumloop Pro. See how far 20,000 credits go and when using your own API key costs more.",
   "keyword": "gumloop alternative",
   "keywords": [
     "gumloop vs n8n",
     "gumloop vs zapier"
   ],
-  "answer": "**keep the builder if you like building. text a bot if you want to hand over the job.** gumloop already has chat, agents and browser work. dusk gives you named bots with standing jobs and a choice of where they live. choose by how you want to work, then add up both the hosting and ai bills.",
-  "updated": "2026-11-20",
+  "answer": "dusk bot, which we make, suits people who want weekly reports from files on their own computer.[^8][^9] personal use is free. a work license costs $12 a month plus any ai charges.[^6] keep gumloop if you need browser session replays.[^14] standard pro costs $37 a month.[^13] choose n8n for workflows with many steps or zapier for two-step jobs.[^10][^17]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "gumloop",
@@ -40,148 +38,147 @@
     "label": "Gumloop",
     "bubble": "builder or teammate?"
   },
-  "og_line": "choose how you give the job.",
+  "og_line": "one workflow, four ways to pay.",
   "verdict": {
     "them_title": "gumloop",
     "them": [
-      "you want a no-code builder with 400+ connectors for agents and workflows",
-      "you want a hosted browser with saved logins and up to 25 agent chats at once"
+      "your team needs a no-code builder with 400+ connectors. gumloop also supports its original visual workflows, now marked **legacy**.[^15]",
+      "you need to review what an agent did on a website. gumloop’s hosted browser saves logins and records sessions for replay.[^14]"
     ],
     "dusk": [
-      "you want each named bot's job, chats and memory together",
-      "you want to start on your computer and pay the ai provider separately",
-      "you want to describe a small repeating job and adjust it in conversation"
+      "you already pay for chatgpt or claude and want several bots. each has its own name, job, chats and memory.[^3][^11]",
+      "you want to choose a model for each bot. sign in, add an api key or use a local model.[^3][^11]"
     ]
   },
   "compare": {
-    "h": "what changes if you switch",
-    "intro": "**put the handoff beside the bill.** prices as of 12 november 2026. compare fees and credits before paying; the table covers features, not measured reply quality.",
+    "h": "how much do gumloop and its alternatives cost?",
+    "intro": "**a $12 dusk bot work license leaves you $25 a month for ai usage before you match gumloop pro’s $37 price.** that assumes you use your own computer and the job fits within gumloop’s included credits.[^6][^13]",
     "cols": [
-      "Gumloop",
-      "dusk bot"
+      "monthly price",
+      "what that covers"
     ],
     "rows": [
       {
-        "label": "starting point",
+        "label": "dusk bot on your computer",
         "cells": [
-          "build agents and workflows in a platform",
-          "text a small team of bots in a desktop app"
+          "$0 for personal use, $12 for work",
+          "all features. local routines need the app open and the computer awake"
         ],
         "src": [
-          1,
-          3
-        ]
-      },
-      {
-        "label": "browser work",
-        "cells": [
-          "a real browser with saved logins",
-          "each bot can use a separate browser and desktop"
-        ],
-        "src": [
-          1,
-          4
-        ]
-      },
-      {
-        "label": "where work lives",
-        "cells": [
-          "hosted cloud; optional virtual private cloud on enterprise",
-          "choose your computer, your server or dusk cloud"
-        ],
-        "src": [
-          2,
-          5
-        ]
-      },
-      {
-        "label": "model choice",
-        "cells": [
-          "pro has 35+ models; you can bring api keys",
-          "choose each bot's ai: sign-in, api key or local model"
-        ],
-        "src": [
-          2,
-          3,
-          11
-        ]
-      },
-      {
-        "label": "entry price",
-        "cells": [
-          "$37/month for pro after a 14-day trial; no ongoing free tier shown",
-          "personal use is free on your computer; work needs a license"
-        ],
-        "src": [
-          2,
           6,
-          12
+          9
         ]
       },
       {
-        "label": "usage charges",
+        "label": "dusk cloud",
         "cells": [
-          "20,000 monthly credits including bonuses; 8% orchestration fee; unused credits expire",
-          "your provider bills ai; cloud hosting costs $20 or $50/month"
+          "$20 for plus, $50 for pro",
+          "a hosted computer and daily backups. pro includes a work license for one person"
         ],
         "src": [
-          2,
           5,
           6
         ]
       },
       {
-        "label": "conversation channels",
+        "label": "Gumloop Pro",
         "cells": [
-          "chat, slack, teams, imessage and email on its homepage",
-          "desktop app, iphone app from the app store, android app from our download page"
+          "$37",
+          "20,000 credits a month, 35+ models and up to 25 simultaneous agent chats"
         ],
         "src": [
-          1,
-          7
+          13,
+          16
+        ]
+      },
+      {
+        "label": "n8n Cloud Starter",
+        "cells": [
+          "€20 a month, billed annually",
+          "2,500 workflow runs a month, up to 5 minutes each"
+        ],
+        "src": [
+          10
+        ]
+      },
+      {
+        "label": "Zapier Free",
+        "cells": [
+          "$0",
+          "100 tasks a month. each classic zap has one trigger and one action"
+        ],
+        "src": [
+          17,
+          19
+        ]
+      },
+      {
+        "label": "Zapier Professional",
+        "cells": [
+          "from $19.99 a month, billed annually",
+          "750 tasks a month at this price, with multi-step zaps"
+        ],
+        "src": [
+          17
         ]
       }
     ]
   },
-  "method": "**we make dusk bot. we haven't raced it against gumloop.** this comparison uses gumloop's homepage and pricing as of 12 november 2026, alongside dusk docs.\n\nwe have no matching-job measurements for speed, accuracy or cost per result. try your own small job before moving a workflow.",
+  "method": "we read the vendors’ prices and billing guides on 28 december 2026. gumloop’s pricing page shows custom enterprise terms. its credit guide lists standard pro at $37 a month.[^2][^13] older plans can have different rates.\n\nthe calculations use gumloop’s sample chat and zapier’s attachment example.[^13][^18] we haven’t measured speed, accuracy or cost per finished job across these products.",
   "sections": [
     {
-      "h": "chat and browser work are already there",
-      "md": "**gumloop already gives you agents and a browser.** it saves browser logins and lists chat, slack, teams, imessage and email on its homepage.[^1]\n\nuse its builder when you want to lay out the process. try dusk when you want to give a bot a standing job and adjust it in conversation.\n\nif the workflow is what you enjoy shaping, compare [n8n](/alternatives/n8n) and [zapier agents](/alternatives/zapier-agents) too."
+      "h": "how many runs do 20,000 gumloop credits buy?",
+      "md": "**gumloop pro covers 43 runs a month if each costs 459 credits, as in gumloop’s example.** to see what your job costs, open a finished chat. select the task title, then **Credits**.[^13]\n\nstandard pro includes 7,400 regular credits and 12,600 bonus credits. unused credits expire each month.[^13]\n\ngumloop charges 400 credits for the model in its example. computing time costs 10 credits and tools cost 15. the 8% orchestration fee adds 34 more.[^13]\n\nsuppose this is your only job on pro and you enable overages. at the standard rate, the 44th run brings your monthly bill to **$37.98**.[^13]\n\n```text\n44 × 459 = 20,196 credits\n20,196 − 20,000 = 196 extra credits\n196 × $0.005 = $0.98 extra\n$37 + $0.98 = $37.98\n```"
     },
     {
-      "h": "the credit terms belong beside the price",
-      "md": "**price the job, not just the $37 plan.** as of 12 november 2026, gumloop pro advertises 20,000 monthly credits. here's the split:[^2]\n\n```text\n7,400 regular credits\n+ 12,600 bonus credits\n= 20,000 credits\n```\n\n- standard orchestration fee: 8%\n- unused credits expire\n- bring your own api keys: model-use credits fall to zero, but the fee rises to 16%\n\ndusk bills hosting separately; your provider bills ai. personal desktop use is free, while work needs a license.[^5][^6][^12] add both bills and read your provider's current sign-in terms. we haven't measured what the same job costs in each."
+      "h": "does using my own api key make gumloop cheaper?",
+      "md": "**at the same model price, those 44 runs cost $125 with your own key.** gumloop charges zero model credits for eligible calls. your provider bills you directly.[^13]\n\nthe orchestration fee rises to 16%. gumloop still calculates it on all 425 credits, including the model use. each run now costs 93 gumloop credits, including 68 for the fee.[^13]\n\n```text\n44 × 93 = 4,092 gumloop credits\n400 × $0.005 = $2 per run for the model\n44 × $2 = $88 paid to your provider\n$37 + $88 = $125\n```\n\ncompare what your provider would charge with the overage you’d avoid. here you’d spend $88 to save 98 cents."
     },
     {
-      "h": "test the handoff on five files",
-      "md": "**give it a small job before rebuilding your workflow.** try: \"list the five newest files in this folder and explain each. leave the files alone.\" compare the list with the folder.\n\ndusk accepts attached documents. output lives in the bot's folder or a project folder you choose.[^8] if that works, consider a [routine](/scheduled-ai-tasks).\n\nlocal routines stop when dusk closes or your computer sleeps. use an awake machine or dusk cloud for work that must run on time.[^9]"
+      "h": "how do n8n and zapier count the same workflow?",
+      "md": "**saving an email attachment to dropbox and sending its link in slack uses one n8n run or two zapier tasks.** [n8n](/alternatives/n8n) counts the whole workflow once. zapier counts the two successful actions. the email that triggers them uses no tasks.[^10][^18]\n\nfor a classic zap, the free plan allows one action after the trigger. adding the slack message after the upload requires a paid plan.[^19] here’s the monthly capacity if this is your only job. assume one attachment per email and two successful actions each time.[^10][^17]\n\n```text\nzapier professional\n750 tasks ÷ 2 per email = 375 emails\n\nn8n starter\n2,500 runs ÷ 1 per email = 2,500 emails\n```\n\nzapier is moving [zapier agents](/alternatives/zapier-agents) into **AI by Zapier**. once you migrate, the model tier and tool calls also affect the task count.[^21]"
+    },
+    {
+      "h": "can i use my chatgpt or claude plan instead of gumloop credits?",
+      "md": "**yes. in dusk bot, sign in to chatgpt or claude from the first screen.** check your provider’s current terms before scheduling work.[^3] if you hit your plan’s limit, wait for it to reset or switch the bot to another model. it keeps its files, memory and chats.[^11]"
+    },
+    {
+      "h": "can i replace a weekly gumloop report with a dusk bot routine?",
+      "md": "**yes, if the job is to summarise a folder of files.** attach documents in chat for a one-off report. for a weekly report, give the bot a project folder with copies of five documents you know. the bot saves new files there or in its own folder.[^8]\n\n```\nevery friday at 4 pm, list the five newest files\nin this project folder, newest first.\ngive me one sentence about each in this chat.\nleave the files alone. don’t send the report.\n```\n\nopen the bot’s side panel, find the [routine](/scheduled-ai-tasks) and select **Run now**.[^9] compare the filenames and summaries with the originals. adjust the instructions in chat before turning off your gumloop schedule.\n\non your computer, the app must stay open and the computer awake. if you return less than 12 hours late, the routine runs once. dusk bot skips older runs. dusk cloud wakes up for scheduled work.[^9][^5]"
+    },
+    {
+      "h": "will dusk bot ask before it sends a report?",
+      "md": "**an email sent through a connected app waits for your approval by default.** a new bot starts on **Full access**. without a sending rule, messages, comments and posts can go out without asking, up to 25 a day.[^4]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting won’t stop a bot from clicking send on a web page.\n\neach bot can have a separate browser and desktop. select **Screen** to watch it work. choose **Take control** to sign in, then **Hand control back**.[^4]"
     }
   ],
   "faq": [
     {
-      "q": "is gumloop free or paid?",
-      "a": "**paid, after a trial.** as of 12 november 2026, pro starts at $37/month after 14 days. credits and an orchestration fee apply. no ongoing free tier appears.[^2]"
+      "q": "does gumloop have a free plan?",
+      "a": "gumloop lists no ongoing free plan. eligible first-time subscribers can try pro for 14 days. the trial requires a payment method and converts to paid pro unless you cancel. to cancel a personal trial, open **Your Usage** and select **Manage Subscription** before the trial ends.[^13]"
     },
     {
-      "q": "gumloop vs n8n: which should i compare first?",
-      "a": "**compare how they charge for your actual process.** gumloop uses credits and orchestration fees. n8n charges per workflow run. see the [n8n comparison](/alternatives/n8n) for its prices.[^2][^10]"
+      "q": "can i use gumloop without building a workflow?",
+      "a": "yes. describe the job to a gumloop agent in chat and set a schedule.[^15] agents can message you in chat, slack, teams, imessage and email.[^20]"
     },
     {
-      "q": "do i need a workflow builder for a weekly report?",
-      "a": "**a few files and a short report can start with a message.** test a narrow bot instruction. use a builder when you want control over the sequence. compare the output with the files before scheduling it."
+      "q": "can i run a gumloop alternative on my own server?",
+      "a": "yes. n8n offers a self-hosted community edition.[^10] dusk bot is source-available and runs on your computer, your server or dusk cloud. work use needs a license.[^5][^12]\n\ngumloop runs agents on a cloud computer. enterprise customers can opt for a virtual private cloud.[^1][^2]"
+    },
+    {
+      "q": "can i use dusk bot from my phone?",
+      "a": "yes. get the iphone app from the app store or the android `.apk` from [our download page](/download). both send notifications. if you pair your phone with your computer, the computer must stay awake with the app open. pair with dusk cloud to work with the computer off.[^7]"
     }
   ],
   "sources": [
     {
       "label": "gumloop homepage",
       "url": "https://www.gumloop.com/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "gumloop pricing",
       "url": "https://www.gumloop.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: getting started",
@@ -214,7 +211,7 @@
     {
       "label": "n8n pricing",
       "url": "https://n8n.io/pricing/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: bots",
@@ -223,52 +220,57 @@
     {
       "label": "dusk bot: work license",
       "url": "/docs/faq"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "pick one folder with five files you know",
-      "ask a dusk bot for the file list and one line about each",
-      "read its output beside the files, then inspect the usage charge"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "moving because you think gumloop lacks chat",
-      "fix": "test how you give and correct the job. both products offer conversation."
     },
     {
-      "mistake": "comparing only $37 with a hosting price",
-      "fix": "include credits, fees and your ai-provider bill on the same cost sheet."
+      "label": "gumloop credits, pro pricing and api key example",
+      "url": "https://docs.gumloop.com/core-concepts/credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop browser profiles and session replays",
+      "url": "https://www.gumloop.com/platform/browser",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop on connectors, scheduled agents and legacy workflows",
+      "url": "https://www.gumloop.com/blog/lead-enrichment-tools",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop pro models and concurrent chats",
+      "url": "https://www.gumloop.com/blog/best-ai-workflow-automation-tools",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier plans and task allowances",
+      "url": "https://zapier.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how zapier counts tasks",
+      "url": "https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier free plan limits",
+      "url": "https://help.zapier.com/hc/en-us/articles/32337438839565-What-s-included-in-Zapier-s-Free-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop changelog for agent messages",
+      "url": "https://www.gumloop.com/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "moving from zapier agents to ai by zapier",
+      "url": "https://help.zapier.com/hc/en-us/articles/47402591569805-Migrating-from-Agents-to-AI-by-Zapier",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "keep the old workflow until the replacement handles a small real job you can check."
-  },
-  "decide": {
-    "h": "which style fits the job",
-    "cols": [
-      "you need",
-      "try first"
-    ],
-    "rows": [
-      [
-        "a process laid out in a builder",
-        "gumloop"
-      ],
-      [
-        "saved browser logins in a hosted platform",
-        "gumloop"
-      ],
-      [
-        "named bots with separate jobs and your choice of ai",
-        "dusk bot"
-      ],
-      [
-        "personal work on your own machine",
-        "dusk bot"
-      ]
-    ]
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "routines",
+    "at": "can i replace a weekly gumloop report with a dusk bot routine?",
+    "caption": "use the switch beside a routine to pause it while you compare reports. this inbox uses demo data."
+  }
 }

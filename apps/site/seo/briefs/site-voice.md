@@ -24,3 +24,7 @@ Taken from how the owner writes, with the slang left out. WRITING.md holds the r
 ## The read-aloud test
 
 Read the answer paragraph out loud. A friend who asked the question should be able to act on it without reading further. If it sounds like an ad or a manual, rewrite it.
+
+## Also read aeo.md
+
+`seo/briefs/aeo.md`, beside this file, holds eight measured rules for being quoted by ChatGPT, Gemini and Google. Follow them on every page. The three that matter most: the first two sentences name the products, the plan and the price; each passage makes sense on its own and uses the product's name; say once what kind of thing dusk bot and any "Grok Bot" are.

@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ActionOutcome,
+  TelegramStatus,
   CheckInSettings,
   CheckInsChanged,
   CheckInsView,
@@ -106,7 +107,7 @@ export const api = {
   actionsResolve: (chatId: string, actionId: string, approve: boolean) =>
     invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve }),
   /** Shows an OS notification that a reply arrived. */
-  replyNotify: (title: string, body: string) => invoke<void>("reply_notify", { title, body }),
+  replyNotify: (chatId: string, title: string, body: string) => invoke<void>("reply_notify", { chatId, title, body }),
   /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
   /** `always` also saves the request's rule, so the same step runs without asking next time. */
   approvalResolve: (requestId: string, approve: boolean, always = false) => invoke<void>("approval_resolve", { requestId, approve, always }),
@@ -266,6 +267,12 @@ export const api = {
   checkInNow: () => invoke<void>("check_in_now"),
   suggestionAnswer: (id: number, accept: boolean) => invoke<CheckInsView>("suggestion_answer", { id, accept }),
 
+  telegramStatus: () => invoke<TelegramStatus>("telegram_status"),
+  telegramConnect: (token: string) => invoke<TelegramStatus>("telegram_connect", { token }),
+  telegramNewLink: () => invoke<TelegramStatus>("telegram_new_link"),
+  telegramAlertsSet: (on: boolean) => invoke<TelegramStatus>("telegram_alerts_set", { on }),
+  telegramDisconnect: () => invoke<TelegramStatus>("telegram_disconnect"),
+
   remoteStatus: () => invoke<RemoteStatus>("remote_status"),
   remoteSetEnabled: (enabled: boolean) => invoke<RemoteStatus>("remote_set_enabled", { enabled }),
   remoteNewCode: () => invoke<RemoteStatus>("remote_new_code"),
@@ -299,6 +306,8 @@ export const events = {
     listen<PageChanged>("page:changed", (e) => handler(e.payload)),
   onPageRemoved: (handler: (event: { id: string }) => void): Promise<UnlistenFn> =>
     listen<{ id: string }>("page:removed", (e) => handler(e.payload)),
+  /** A chat changed from outside this window, such as by a message from Telegram. */
+  onChatChanged: (handler: (chat: Chat) => void): Promise<UnlistenFn> => listen<Chat>("chat:changed", (e) => handler(e.payload)),
   onCheckInChanged: (handler: (event: CheckInsChanged) => void): Promise<UnlistenFn> =>
     listen<CheckInsChanged>("check_in:changed", (e) => handler(e.payload)),
   onVaultSaved: (handler: (event: VaultSaved) => void): Promise<UnlistenFn> =>

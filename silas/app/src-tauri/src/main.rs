@@ -23,6 +23,7 @@ mod rooms;
 mod routines;
 mod sandbox;
 mod speech;
+mod telegram;
 mod running;
 mod updates;
 
@@ -149,6 +150,11 @@ fn main() {
         check_ins::check_ins_set,
         check_ins::check_in_now,
         check_ins::suggestion_answer,
+        telegram::telegram_status,
+        telegram::telegram_connect,
+        telegram::telegram_new_link,
+        telegram::telegram_alerts_set,
+        telegram::telegram_disconnect,
         speech::speech_status,
         speech::speech_install,
         speech::speech_remove,

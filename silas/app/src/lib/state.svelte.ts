@@ -225,6 +225,7 @@ class AppStore {
         this.endTurn(chatId);
       }
     });
+    events.onChatChanged((chat) => this.upsertChat(chat));
     events.onReplyPickedUp((event) => this.pickedUp(event));
     events.onReplyError(({ chatId, error }) => {
       delete this.replies[chatId];
@@ -562,7 +563,7 @@ class AppStore {
     const bot = this.workspace.bots.find((b) => b.id === (botId ?? chat?.botId));
     const who = bot?.name ?? "Silas";
     const title = chat?.title ? `${who} replied in “${chat.title}”` : `${who} replied`;
-    if (away) void api.replyNotify(title, text).catch(() => {});
+    if (away) void api.replyNotify(chatId, title, text).catch(() => {});
     else this.toast(title);
   }
 

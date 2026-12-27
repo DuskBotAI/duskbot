@@ -229,9 +229,11 @@ fn deliver(app: &AppHandle, state: &AppState, found: Found) -> Result<Option<(us
     let chat_id = chat(state, &found.bot)?;
     let said = clip(&visible(&found.said), 600);
     let said = if said.is_empty() { "Here's something I could do for you.".to_owned() } else { said };
-    state.append(&chat_id, new_message("assistant", said))?;
+    state.append(&chat_id, new_message("assistant", said.clone()))?;
     let count = titles.len();
     let title = if count == 1 { format!("{} has a suggestion", found.bot.name) } else { format!("{} has {count} suggestions", found.bot.name) };
+    let list: Vec<String> = titles.iter().map(|title| format!("- {title}")).collect();
+    state.telegram.alert(app, &chat_id, &title, &format!("{said}\n\n{}\n\nOpen Silas to accept or dismiss, or reply here to talk about it.", list.join("\n")));
     notify(app, &Note { title, body: titles.join(" · ") });
     let ws = state.ws();
     let chat = ws.chats.iter().find(|c| c.id == chat_id).context("The check-ins chat was deleted.")?;

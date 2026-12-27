@@ -76,6 +76,7 @@ pub async fn run(app: AppHandle) {
     }
     tauri::async_runtime::spawn(super::events::run(app.clone(), state.clone()));
     tauri::async_runtime::spawn(crate::check_ins::run(app.clone(), state.clone()));
+    tauri::async_runtime::spawn(crate::telegram::run(app.clone(), state.clone()));
     loop {
         match take_due(&state.store, &state.routines, &clock) {
             Ok(due) => {

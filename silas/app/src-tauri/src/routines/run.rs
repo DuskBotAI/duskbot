@@ -199,6 +199,8 @@ impl RunGuard {
         match finish(&state.store, &self.routine, &self.run_id, &result, message_id.as_deref(), now_ms()) {
             Ok(finished) => {
                 notify(app, &finished.note);
+                let told = result.as_ref().ok().filter(|text| !text.trim().is_empty()).unwrap_or(&finished.note.body);
+                state.telegram.alert(app, chat_id, &finished.note.title, told);
                 emit_run(app, state, &finished.run);
             }
             Err(error) => eprintln!("Could not record the routine run: {error:#}"),

@@ -22,6 +22,7 @@ import type {
   ProviderStatus,
   Rule,
   SearchHit,
+  TelegramStatus,
   Skill,
   ToolEvent,
   VaultLogin,
@@ -800,6 +801,13 @@ function search(query: string): SearchHit[] {
 }
 
 let updateDismissed = false;
+const qrCells = Array.from({ length: 21 * 21 }, (_, i) => ((i * 7919) % 13 < 6 ? `<rect x="${i % 21}" y="${Math.floor(i / 21)}" width="1" height="1"/>` : "")).join("");
+const drawnQr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21">${qrCells}</svg>`;
+const telegram: TelegramStatus = { username: null, owner: null, alerts: true, link: null, qrSvg: null, problem: null };
+const telegramLink = () => {
+  telegram.link = "https://t.me/avery_silas_bot?start=0f3c";
+  telegram.qrSvg = drawnQr;
+};
 const checkInsMock = createCheckIns(workspace, id);
 const speech = { supported: true, ready: false, installing: false, downloadBytes: 144_997_820 };
 
@@ -832,10 +840,9 @@ const remote = {
 };
 
 function remoteCode() {
-  const cells = Array.from({ length: 21 * 21 }, (_, i) => ((i * 7919) % 13 < 6 ? `<rect x="${i % 21}" y="${Math.floor(i / 21)}" width="1" height="1"/>` : "")).join("");
   remote.code = "482913";
   remote.codeExpiresAt = Date.now() + 10 * 60_000;
-  remote.qrSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21">${cells}</svg>`;
+  remote.qrSvg = drawnQr;
 }
 
 mockWindows("main");
@@ -1283,6 +1290,26 @@ mockIPC(
       case "check_in_now":
       case "suggestion_answer":
         return checkInsMock(cmd, args);
+      case "telegram_status":
+        return { ...telegram };
+      case "telegram_connect":
+        if (!String(args.token).includes(":")) throw "That doesn't look like a bot token. BotFather gives one such as 123456789:AAE…";
+        telegram.username = "avery_silas_bot";
+        telegramLink();
+        setTimeout(() => {
+          telegram.owner = "Avery";
+          telegram.link = telegram.qrSvg = null;
+        }, 6000);
+        return { ...telegram };
+      case "telegram_new_link":
+        telegramLink();
+        return { ...telegram };
+      case "telegram_alerts_set":
+        telegram.alerts = Boolean(args.on);
+        return { ...telegram };
+      case "telegram_disconnect":
+        Object.assign(telegram, { username: null, owner: null, link: null, qrSvg: null });
+        return { ...telegram };
       case "remote_status":
         return { ...remote };
       case "remote_set_enabled":

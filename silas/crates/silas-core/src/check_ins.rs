@@ -163,14 +163,12 @@ fn same_words(a: &str, b: &str) -> bool {
 
 impl Store {
     pub fn check_in_settings(&self) -> Result<CheckInSettings> {
-        let saved: Option<String> = self.lock()?.query_row("SELECT value FROM settings WHERE key = ?1", [SETTINGS_KEY], |row| row.get(0)).optional()?;
-        Ok(saved.and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default())
+        self.setting_get(SETTINGS_KEY)
     }
 
     pub fn set_check_in_settings(&self, settings: &CheckInSettings) -> Result<()> {
         settings.validate()?;
-        self.lock()?.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![SETTINGS_KEY, serde_json::to_string(settings)?])?;
-        Ok(())
+        self.setting_set(SETTINGS_KEY, settings)
     }
 
     pub fn check_in_add(&self, at: i64, ok: bool, note: &str) -> Result<()> {

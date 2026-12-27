@@ -786,6 +786,18 @@ export interface RemoteStatus {
   error: string | null;
 }
 
+/** Silas's bot on Telegram, through which the person's phone reaches their bots. */
+export interface TelegramStatus {
+  username: string | null;
+  /** The person's name on Telegram, once their account is linked. */
+  owner: string | null;
+  alerts: boolean;
+  /** Opens the bot in Telegram and links the account that presses Start. */
+  link: string | null;
+  qrSvg: string | null;
+  problem: string | null;
+}
+
 export interface AllowedApp {
   botId: string;
   name: string;

@@ -58,6 +58,7 @@ pub struct AppState {
     pub apps: crate::apps::Apps,
     pub speech: crate::speech::Speech,
     pub check_ins: crate::check_ins::CheckIns,
+    pub telegram: crate::telegram::Telegram,
 }
 
 impl AppState {
@@ -89,6 +90,7 @@ impl AppState {
             sandbox: Arc::new(silas_sandbox::Sandbox::for_this_computer(data_dir.join("sandbox"))),
             apps: crate::apps::Apps::default(),
             check_ins: crate::check_ins::CheckIns::default(),
+            telegram: crate::telegram::Telegram::default(),
             speech: crate::speech::Speech::new(&data_dir),
             data_dir,
         })

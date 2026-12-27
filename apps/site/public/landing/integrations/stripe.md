@@ -25,7 +25,7 @@ ask for amounts, currencies and dates with read-only access. you get the evidenc
 | List Refunds | read | match this week's refunds to the charges they came from |
 | Retrieve Charge Details | read | read the charge behind a refund request |
 | List Payouts | read | review payout records separately from invoice totals |
-| Create Refund | send: asks first | make a specific refund only after you choose **Allow** |
+| Create Refund | send: emails wait for your yes, the rest can go out alone | make a specific refund only after you choose **Allow** |
 
 composio, the connection service behind dusk bot's apps, lists **435 Stripe actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 206 as reads, 64 as sends and 165 as changes.
 
@@ -92,7 +92,7 @@ these actions are ordinary writes and can act without that prompt:
 
 keep billing readers read only. a separate refund bot needs only create refund and the required reads.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [2]
+a new bot starts on **Full access**. payments and charges still wait for your tap there, but a refund can go out without asking, inside the 25 sends a day it's allowed. set **Sending on your behalf** to **Ask every time**. [2]
 
 ## what it cannot do
 

@@ -40,7 +40,7 @@ see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
 | if you stop paying [2] [3] | local bots carry on. dusk holds a canceled cloud machine for 30 days before deletion | access depends on a qualifying plan. account deletion is a separate decision that also deletes cursor |
 | what you can save first [6] [11] | password-protected full backup, excluding sign-ins and keys | download individual files or all files. a bot template leaves out conversations and memory |
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [poke vs dusk bot](https://dusk.bot/vs/poke)
 
 ![The Bring in from other apps screen in dusk bot's settings, with three steps: copy the prompt, paste it into Grok Bot, ChatGPT, Claude or Gemini, and save the file it makes.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
 
@@ -107,11 +107,11 @@ on grok, downloading files and sharing a bot template serve different purposes. 
 
 ## read next
 
-- [**poke vs dusk bot: where you text your assistant** a familiar contact or named bot roles.](https://dusk.bot/vs/poke)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
+- [**claude code remote control: how to use claude code from your phone** one command, one qr code, and the fixes.](https://dusk.bot/claude-code-from-your-phone)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -24,7 +24,7 @@ a confluence bot can read page versions, open inline comments and tasks from the
 | Get Child Pages | read | list the procedures directly under a handbook page |
 | Get Page Inline Comments | read | read unresolved questions attached to the procedure |
 | Get Tasks | read | gather unfinished action items from a page or space |
-| Create Inline Comment | send: asks first | ask the owner a reviewed question on the selected passage |
+| Create Inline Comment | send: emails wait for your yes, the rest can go out alone | ask the owner a reviewed question on the selected passage |
 
 composio, the connection service behind dusk bot's apps, lists **75 Confluence actions** (version 20261116_01, read 20 november 2026 [4]). dusk bot treats 42 as reads, 2 as sends and 31 as changes.
 
@@ -71,9 +71,9 @@ see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
 
 ## what it asks you first
 
-**choose between a question in dusk and a comment on the shared page.** creating an inline comment asks first by default. editing the runbook body is a write and can go ahead without a prompt. keep review access read only or add “ask me before you change anything” to an editing routine.
+**choose between a question in dusk and a comment on the shared page.** creating an inline comment counts as a send. editing the runbook body is a write and can go ahead without a prompt. keep review access read only or add “ask me before you change anything” to an editing routine.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

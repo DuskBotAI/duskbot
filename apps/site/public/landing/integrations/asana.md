@@ -103,7 +103,7 @@ if delivery also lives in [jira](https://dusk.bot/integrations/jira), connect it
 
 **one project and one decision are enough.** can we hand this off? what needs an answer? does the status note match the tasks?
 
-a workspace-wide summary buries the wrong assumptions. compare the early reports with their tasks, then edit or pause the schedule in automations.
+a workspace-wide summary buries the wrong assumptions. compare the early reports with their tasks, then edit or pause the routine from the bot's side panel.
 
 ## what it looks like
 

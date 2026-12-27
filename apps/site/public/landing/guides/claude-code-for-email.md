@@ -62,7 +62,7 @@ for this step, allow **modify email labels** and **create label**. leave deletio
 
 if the grouping is wrong, fix the criteria before widening the job. keep bulk deletion out.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [1] [4]
+an email waits for your yes before it goes, unless you set a daily amount. adding a label to a single email counts as a send too, so on **Ask every time** each one waits for a tap. [1] [4]
 
 ## know when a label job becomes an account-settings job
 

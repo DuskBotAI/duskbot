@@ -112,7 +112,7 @@ use attached notes. judge the handoff before granting wider access.
 
 ## read next
 
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
 - [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)

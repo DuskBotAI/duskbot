@@ -91,9 +91,9 @@ if you later allow moves, write "ask me before you change anything". moves and s
 
 - allow only the lookups, move file and create folder actions the job needs
 - broad write access can also allow deletion, emptying trash and public sharing without asking
-- comments and replies count as sends; those ask unless you allow a daily amount
+- comments and replies count as sends
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments and replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 
@@ -175,7 +175,7 @@ see also: [canva](https://dusk.bot/integrations/canva)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**gemini scheduled actions: how to set one up, and the limit of 10** 10 schedules, ready up to an hour early.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**sort a dropbox inbox without guessing where files belong** see both paths before a file moves.](https://dusk.bot/routines/dropbox-inbox-folder-sort)
 - [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
 

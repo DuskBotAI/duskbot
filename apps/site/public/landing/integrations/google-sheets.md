@@ -90,7 +90,7 @@ every friday at 2, read the weekly totals table in my sales sheet. report its co
 
 fridays at 14:00 · a date coverage check and a chart to approve
 
-see also: [clickup](https://dusk.bot/integrations/clickup), [price monitoring](https://dusk.bot/use-cases/price-monitoring), [mailchimp](https://dusk.bot/integrations/mailchimp)
+see also: [clickup](https://dusk.bot/integrations/clickup), [price monitoring](https://dusk.bot/use-cases/price-monitoring), [mailchimp](https://dusk.bot/integrations/mailchimp), [typeform](https://dusk.bot/integrations/typeform)
 
 ## what it asks you first
 
@@ -181,7 +181,7 @@ remove it from the exact action list; dusk counts it as a read.
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
-- [**gemini scheduled actions: what to expect at delivery** a digest with a delivery window.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**gemini scheduled actions: how to set one up, and the limit of 10** 10 schedules, ready up to an hour early.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

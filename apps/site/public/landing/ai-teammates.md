@@ -48,7 +48,7 @@ pin the agreed brief as the group's one pinned item. keep the room small. the [g
 - an exact action list narrows access further
 - dusk blocks forbidden changes before they reach the app [3]
 
-sends ask first unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [8]
+a new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [8]
 
 for app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask. [3] group learning stays off until you enable it for that bot. agree what should carry forward, then review notes in **memory** when jobs change. [4]
 
@@ -59,8 +59,8 @@ for app edits, keep read only access or add 'ask me before changing anything'. t
 as of 12 november 2026:
 
 - cloud pro costs $50 monthly or $500 yearly, including one person's work license
-- team plans start at $100 monthly, with a dedicated machine and shared bots
-- write to [hello@dusk.bot](mailto:hello@dusk.bot) about team plans and who needs access [7]
+- a team license is $30 monthly with 2 seats, and $20 for each extra member
+- with a dedicated cloud machine it's $119 monthly; write to [hello@dusk.bot](mailto:hello@dusk.bot) to set that machine up [7]
 
 your provider bills ai usage separately. ongoing work spends that allowance too. compare the [buying options](https://dusk.bot/ai-employees) with both costs in mind. ask about seats, roles, approvals and activity history before buying if your team needs them.
 
@@ -107,7 +107,7 @@ have the accepting person read the source before anything reaches the client.
 
 ### can a small team share bots?
 
-**yes, on team plans.** they start at $100 monthly with shared bots and a dedicated machine. ask [hello@dusk.bot](mailto:hello@dusk.bot) about the arrangement, seats and roles you need.
+**yes, on team plans.** a team license is $30 monthly with 2 seats. with a dedicated cloud machine it's $119. write to [hello@dusk.bot](mailto:hello@dusk.bot) about how sharing would work for you.
 
 ### do i need a work license if i run it on my own laptop?
 
@@ -132,8 +132,8 @@ have the accepting person read the source before anything reaches the client.
 
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 

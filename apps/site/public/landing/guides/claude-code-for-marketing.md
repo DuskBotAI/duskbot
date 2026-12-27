@@ -36,7 +36,7 @@ keep each job in its own thread and compare the answer with the files. need fres
 
 try: "every friday, read new briefs in the campaign folder. list claims missing from approved-facts.md here. ask before changing anything."
 
-describe that job in chat to create a dusk routine. its card has edit, pause, undo and next runs. automations holds the calendar and run history. [3] keep the final send separate, as in the [newsletter workflow](https://dusk.bot/use-cases/newsletter).
+describe that job in chat to create a dusk routine. its card has edit, pause, undo and next runs. open it from the bot's side panel for its recent runs. [3] keep the final send separate, as in the [newsletter workflow](https://dusk.bot/use-cases/newsletter).
 
 ## claude code has a separate cloud scheduler
 
@@ -50,7 +50,7 @@ that may suit a marketing site you manage as code. a dusk routine uses a differe
 
 **get the copy ready before giving it a way to publish.** reviewing files needs no social account. connect an app only when the job needs it, with access chosen for that bot.
 
-dusk reads and drafts freely. sends ask first unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [5] [2]
+dusk reads and drafts freely. a new bot starts on **Full access**, where emails still wait for you but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [5] [2]
 
 page edits follow different rules. keep access read only or say "ask me before you change anything". [social posting](https://dusk.bot/use-cases/social-media-posting) covers publication.
 
@@ -111,8 +111,8 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**claude code remote control: how to use claude code from your phone** one command, one qr code, and the fixes.](https://dusk.bot/claude-code-from-your-phone)
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)

@@ -24,8 +24,8 @@ a dusk bot can draft in chat, publish posts and read named posts, company detail
 | Get share statistics | read | bring the share statistics into your monday review |
 | Get organization page statistics | read | pull your organisation page statistics for the team meeting |
 | List reactions on entity | read | show who reacted to the post you named |
-| Create a LinkedIn post | send: asks first | publish the post you approved |
-| Create comment on LinkedIn post | send: asks first | add the comment you read and approved |
+| Create a LinkedIn post | send: emails wait for your yes, the rest can go out alone | publish the post you approved |
+| Create comment on LinkedIn post | send: emails wait for your yes, the rest can go out alone | add the comment you read and approved |
 
 composio, the connection service behind dusk bot's apps, lists **29 LinkedIn actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 15 as reads, 7 as sends and 7 as changes.
 
@@ -70,9 +70,9 @@ first day monthly at 10:00 · a comparison with the approved company description
 
 ## what it asks you first
 
-**read the public words while they're still a private draft.** posts and comments ask first by default. a daily amount lets them go out within that limit.
+**read the public words while they're still a private draft.** posts and comments count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where posts and comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 read only blocks uploads, publication and deletion. if you enable changes, allow the exact actions needed. for changes beyond sending, add 'ask me before changing anything'.
 
@@ -119,7 +119,7 @@ report the measure and period. keep causal guesses out.
 
 ### can a linkedin ai agent send connection requests and messages?
 
-**not through this toolkit.** neither appears among its 29 actions. it supports posts and comments, with sending approval by default.
+**not through this toolkit.** neither appears among its 29 actions. it supports posts and comments. set the bot to **Ask every time** to approve each one.
 
 ### can claude write my linkedin posts?
 

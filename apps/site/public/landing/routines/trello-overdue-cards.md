@@ -85,7 +85,7 @@ if your board barely uses due dates, dusk bot will miss most of your stuck work 
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
-- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

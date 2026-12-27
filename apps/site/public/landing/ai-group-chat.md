@@ -132,7 +132,7 @@ see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [openclaw
 - [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

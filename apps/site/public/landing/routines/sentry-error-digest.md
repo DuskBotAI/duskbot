@@ -87,6 +87,6 @@ see also: [sentry](https://dusk.bot/integrations/sentry)
 - [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
-- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

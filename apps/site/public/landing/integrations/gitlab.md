@@ -73,9 +73,9 @@ see also: [github](https://dusk.bot/integrations/github)
 
 ## what it asks you first
 
-**leave approval, merge and retry off the action list.** these actions change gitlab and can run without a send prompt. keep reviews read only. if you enable a change later, write “ask me before you change anything” into that routine. replying to a discussion counts as a send and asks first by default.
+**leave approval, merge and retry off the action list.** these actions change gitlab and can run without a send prompt. keep reviews read only. if you enable a change later, write “ask me before you change anything” into that routine. replying to a discussion counts as a send.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where replies and comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

@@ -73,9 +73,9 @@ see also: [google sheets](https://dusk.bot/integrations/google-sheets)
 
 ## what it asks you first
 
-**keep resend off the action list too.** send campaign asks first by default. resend campaign can also deliver mail, but dusk classifies that action as a change. the send rule does not cover it. a reporting bot only needs the named reads.
+**keep resend off the action list too.** send campaign counts as a send. resend campaign can also deliver mail, but dusk classifies that action as a change. the send rule does not cover it. a reporting bot only needs the named reads.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where a campaign can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

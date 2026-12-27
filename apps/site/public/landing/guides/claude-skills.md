@@ -101,11 +101,11 @@ want a desktop helper instead? start with the [non-developer guide](https://dusk
 
 ## read next
 
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**how much does claude cowork cost?** no separate price. it starts with pro.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

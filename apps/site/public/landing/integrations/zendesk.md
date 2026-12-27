@@ -24,7 +24,7 @@ a zendesk bot in dusk can read the ticket, follow its assignment history and pul
 | List Ticket Audits | read | follow the sequence of assignment changes for this ticket |
 | Get Ticket SLA Policy Metrics | read | look up the policy targets that apply to a particular ticket |
 | Get Zendesk Ticket Related | read | look for an associated issue or a follow-up source |
-| Reply to Zendesk Ticket | send: asks first | add a private note or a public reply after choosing the audience |
+| Reply to Zendesk Ticket | send: emails wait for your yes, the rest can go out alone | add a private note or a public reply after choosing the audience |
 
 composio, the connection service behind dusk bot's apps, lists **484 Zendesk actions** (version 20261120_00, read 20 november 2026 [4]). dusk bot treats 268 as reads, 3 as sends and 213 as changes.
 
@@ -73,9 +73,9 @@ see also: [zendesk urgent tickets](https://dusk.bot/routines/zendesk-urgent-tick
 
 ## what it asks you first
 
-**choose who can see the comment.** the ticket reply action defaults to public. both public and private comments through that action count as sends and ask first by default. for a handoff draft, stay in dusk chat. changing ticket tags is a write and can run without a prompt.
+**choose who can see the comment.** the ticket reply action defaults to public. both public and private comments through that action count as sends. for a handoff draft, stay in dusk chat. changing ticket tags is a write and can run without a prompt.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where ticket comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

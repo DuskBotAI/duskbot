@@ -32,7 +32,7 @@ thursdays at 4pm after the production meeting’s notes are ready
 
 notion page and block reads for the proposal, plus the append task blocks action for approved additions. use your own notes and follow-up page titles.
 
-see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes), [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment)
+see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
 ## what comes back
 

@@ -10,7 +10,7 @@ url: https://dusk.bot/integrations/outlook
 
 by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/outlook#how-made)
 
-an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe. connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; sends ask by default unless your sending settings allow them.
+an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe. connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; an email waits for your yes unless you set a daily amount.
 
 ## what a bot can do in Outlook
 
@@ -23,9 +23,9 @@ an outlook bot reads the calendar, finds related mail and hands you the last agr
 | List events | read | see which appointments need background today |
 | List mail folders | read | identify the folder you actually use for active projects |
 | List mail folder messages | read | review messages in a named project folder |
-| Create a draft reply | send: asks first | save a reply to an existing message for you to inspect (it counts as a send, so it asks first) |
+| Create a draft reply | send: emails wait for your yes, the rest can go out alone | save a reply to an existing message for you to inspect (it counts as a send) |
 | Move message to folder | change | file a specific message into the folder you named |
-| Send draft | send: asks first | send a reviewed draft through the bot's sending controls |
+| Send draft | send: emails wait for your yes, the rest can go out alone | send a reviewed draft through the bot's sending controls |
 
 composio, the connection service behind dusk bot's apps, lists **333 Outlook actions** (version 20261104_00, read 12 november 2026 [5]). dusk bot treats 139 as reads, 29 as sends and 165 as changes.
 
@@ -93,10 +93,10 @@ alternate fridays at 10:00 · unsent reply drafts after approval, plus missing d
 
 **keep the reply ready while you decide what to say.** a new email draft stays a draft. **create draft reply** counts as a send in dusk because its name includes reply. it follows sending controls even though it saves a draft.
 
-- sends show **Allow** and **Deny** by default
+- an email shows you the text before it goes
 - a daily amount can allow sends without individual approval
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**. an email still waits there for you to read it, but other sends can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 folder moves and calendar changes skip sending approval. keep a background reader read only. for supervised writes, say "ask me before you change anything".
 

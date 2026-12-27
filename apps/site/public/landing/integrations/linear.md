@@ -89,9 +89,9 @@ see also: [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap), 
 
 for maintenance later, restrict the action list and write "ask me before you change anything".
 
-comments count as sends and wait for **allow** unless you set a daily amount.
+comments count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

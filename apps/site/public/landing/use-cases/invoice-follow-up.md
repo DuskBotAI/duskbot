@@ -72,7 +72,7 @@ read only also blocks invoice edits and money movement. [3] emails, charges and 
 
 leave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep) for expenses.
 
-local runs need dusk open and the machine awake. if monday's review is missing, look at automations for its run history.
+local runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs.
 
 ## the guard rails
 

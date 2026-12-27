@@ -54,9 +54,9 @@ older tasks created before 6 october 2026 that ran on your computer stay local. 
 
 ## dusk routines start with a message
 
-**tell the bot what should repeat and read its card.** dusk returns the schedule and next runs. edit, pause or undo it there. automations shows a calendar and run history. [5]
+**tell the bot what should repeat and read its card.** dusk returns the schedule and next runs. edit, pause or undo it there. the bot's side panel shows recent runs. [5]
 
-a connected-app event can start a routine too. local dusk routines stop while the app closes or the computer sleeps. missed by less than 12 hours? they run once when you return. older runs skip. dusk cloud runs them on time. [5]
+for something that happens in an app, ask for a schedule that looks for it. local dusk routines stop while the app closes or the computer sleeps. missed by less than 12 hours? they run once when you return. older runs skip. dusk cloud runs them on time. [5]
 
 [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks) compares those homes. decide whether a delayed result is still useful before paying for an always-on machine.
 
@@ -119,11 +119,11 @@ see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## read next
 
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
+- [**claude code remote control: how to use claude code from your phone** one command, one qr code, and the fixes.](https://dusk.bot/claude-code-from-your-phone)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

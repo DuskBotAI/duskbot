@@ -41,7 +41,7 @@ openclaw suits people who want their assistant in existing chats. hermes can mak
 | memory [7] [12] [13] [15] [25] | edit a bot’s markdown notes directly | ask in chat to read or change a bot’s notes | separate workspaces and sessions per agent | persistent memory | no memory details in the sources below |
 | getting your setup out [7] [9] [12] [13] [15] [26] | export a password-protected backup. sign-ins and keys stay behind | download files. template copies omit history and memory | workspaces live on your host. export format unclear | can run locally. export format unclear | no export details in the sources below |
 
-see also: [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot), [grok tasks and automations](https://dusk.bot/guides/grok-tasks)
+see also: [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot)
 
 ![The Bring in from other apps screen in dusk bot's settings, with three steps: copy the prompt, paste it into Grok Bot, ChatGPT, Claude or Gemini, and save the file it makes.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
 
@@ -58,6 +58,8 @@ if the only job is a reminder in apple messages, poke can do that without a new 
 **a message count won't tell you how much grok bot you have left.** tool steps and tokens draw from a weekly pool shared with grok and cursor. usage limits fell in early november after elon musk said serving costs were too high for the revenue. [5] [8]
 
 if you need to choose the model doing that work, consider openclaw, hermes or dusk. read your provider's sign-in terms before choosing a connection. [10] [14] [22]
+
+see also: [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
 
 ## bring a grok bot into dusk
 
@@ -108,11 +110,11 @@ if you need to choose the model doing that work, consider openclaw, hermes or du
 
 ## read next
 
-- [**how much does grok bot cost?** find the plan and the cost after the pool.](https://dusk.bot/guides/grok-bot-pricing)
 - [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
 - [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
 - [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

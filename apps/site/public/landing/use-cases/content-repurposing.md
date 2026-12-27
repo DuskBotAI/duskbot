@@ -65,7 +65,7 @@ if your problem is an empty source article, interview the expert first. dusk bot
 
 - give google docs read only access. the approved article stays available to compare against the drafts.
 - reuse material you have permission to adapt. keep any required credit on the short version.
-- connected-app publishing asks first by default. drafting the copy in chat needs no publishing account. [4]
+- set **Sending on your behalf** to **Ask every time** before you connect a publishing account. drafting the copy in chat needs no publishing account. [4]
 
 ## what it looks like
 

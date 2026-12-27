@@ -1,113 +1,116 @@
 ---
-title: "Is OpenClaw safe to use with your files and accounts?"
-description: "Judge your OpenClaw setup by its version, installed skills and account access. See how to read a security advisory and choose a safer first task."
+title: "Is OpenClaw safe? The advisories, the bad skills, the fixes"
+description: "OpenClaw is safe enough if you update it, keep it private and vet every skill. What 723 advisories mean, which version fixes them, and how to test yours."
 url: https://dusk.bot/guides/is-openclaw-safe
 ---
 
-# is openclaw safe to use on your own computer?
+# is openclaw safe to use?
 
-**don't give an untested openclaw setup access to private files: it can read and write files and run shell commands.** [5]
+yes, with four conditions: you run version 2026.11.4 or later, only you can message it, you read each skill before installing it, and it lives on a computer without your private files.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/is-openclaw-safe#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-openclaw-safe#how-made)
 
-start with a separate workspace and a low-stakes reading job. compare your installed version with the project's advisories, and inspect each skill before connecting an account. [1] [2]
+skip any of those and the answer is no. openclaw can run commands and read files on its machine, so a mistake or a bad skill can do real damage.
 
-## what the advisory numbers tell you
+## where things stand
 
-**your installed version matters more than the headline number.** as of 12 november 2026, github lists 722 published advisories. [1]
+counted from openclaw's own advisory list on github on 28 december 2026.
 
-- critical: 14
-- high: 249
-- medium: 390
-- low: 69
-- first publication: 31 january 2026 [1]
-
-the history includes one-click remote code execution through stolen sign-in access. february to april brought gateway privilege-escalation and sandbox-escape reports. [1]
-
-find your version in each affected range, then apply its fix. the total alone tells you neither whether you are exposed nor whether your machine was compromised.
+| question | answer |
+| --- | --- |
+| published security advisories [1] | 723: 14 critical, 250 high, 390 medium, 69 low |
+| any without a fix? [1] | none. every one names a fixed version |
+| version that covers all of them [2] | **2026.11.4** or later. the newest advisory, from 19 november, is also fixed in 2026.10.33 |
+| last critical one [1] | 16 april 2026 |
+| known bad skills [3] | 341 found among 2,857 checked in february 2026 |
 
 see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
-## the malicious skills audit is a separate problem
+## is 723 a scary number?
 
-**read the skill before giving it your accounts.** koi audited 2,857 clawhub skills and found 341 malicious ones. the hacker news reported that audit on 2 february 2026. [2]
+less than it looks. it's every problem published since january 2026, all with a fix, not a list of open holes. a busy project that publishes its bugs has a long list.
 
-a skill can cause trouble even when the agent is patched. read its instructions and scripts. leave it out if you cannot explain why it needs a command or secret.
+what should worry you is an old install. each advisory tells an attacker exactly what to try on a version that hasn't been updated.
 
-those figures describe one audit, rather than today's whole catalog.
+## make yours safe in ten minutes
 
-## give the security work its due
+1. **find your version.** run `openclaw --version`. older than 2026.11.4? make a backup, then run `openclaw update`. [4]
+2. **run its own audit.** `openclaw security audit` looks for open chats, exposed ports, weak file permissions and risky tools. add `--fix` for the safe repairs. [5]
+3. **close the door.** the gateway listens only on your own machine by default. leave it that way, and never open its port to the internet. [6]
+4. **decide who can talk to it.** most channels send strangers a pairing code. don't change that to open. [6]
+5. **remove skills you can't explain.**
 
-**openclaw has added scanning and brought in outside auditors.** it says it added skill scanning with virustotal and nvidia and completed a trail of bits audit.
-
-keep following current advisories and updating your own machine. scanning and audits help you assess the work; they cannot vouch for every skill you add.
-
-if you want someone else to maintain it, compare the responsibilities in [openclaw alternatives](https://dusk.bot/alternatives/openclaw).
+```
+openclaw --version
+openclaw update --dry-run
+openclaw security audit
+openclaw security audit --fix
+```
 
 see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
-## a smaller first job for any agent
+## the skills problem
 
-**make the first mistake cheap.** use a separate machine or a workspace without private files. connect one account, read only for a summary. leave payments, publishing and broad file access out.
+a skill is instructions and sometimes scripts, written by a stranger, run by an agent with access to your computer. in february 2026 koi security went through 2,857 skills on clawhub and found 341 malicious ones. 335 of them used fake setup steps to install a password stealer on macs. [3]
 
-compare the answer with the sources it names. add access when the next job needs it. connected accounts still reach beyond a separate computer.
+clawhub now shows an audit result on each skill: pass, review, warn or malicious. its own docs say a pass is reassuring but no guarantee. [7]
 
-the [computer-use safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) covers watching and stopping the work.
+before you install one:
 
-## how to set a boundary in dusk bot
+- does it ask you to download or paste something into the terminal first? stop there. that was the february trick.
+- does it need a password or key that has nothing to do with its job?
+- could you say in one sentence what each script does?
 
-**in dusk, a read-only bot can bring you the summary without changing the account.** app access is off, read only, or read and write per bot. dusk blocks read-only changes before they reach the app. [3]
+## what no update can fix
 
-sending uses its own setting. [4] ordinary edits, such as labels or page changes, can happen without asking. keep the first job read only; require confirmation if you later permit edits.
+**hidden instructions.** a web page or an email can contain text that tells the agent to do something else. openclaw marks outside text and still says no model is immune. it advises against small or old models for agents that run tools. [8]
 
-add trusted servers under plugins, mcp servers. the [mcp explainer](https://dusk.bot/guides/what-is-mcp) covers that connection.
+**sharing one install.** everyone who can message an agent has its powers. openclaw says plainly that one gateway doesn't separate people who don't trust each other. [9]
 
-## try it in 2 minutes
+**accounts you connect.** a separate computer protects your files. it doesn't protect the inbox you signed in to.
 
-1. find the version you run
-2. open an advisory and compare its affected versions
-3. remove one add-on you cannot explain
-4. give the first reading task only read access
+## a first week that can't hurt much
 
-## mistakes people make
+use a spare machine or a fresh server. connect no accounts on day one. give it a public web page to summarise. on day three, connect one mailbox you wouldn't mind losing, read only if the connection allows it. leave payments and social accounts out until it has been boring for a month.
 
-**reading the advisory total as current open flaws**
+## if that sounds like too much work
 
-compare affected versions and fixes. the count alone cannot judge your installation.
+it's a fair reaction. openclaw suits people who like looking after a machine.
 
-**trusting a popular skill without reading it**
+dusk bot is a different app with less to maintain. each app you connect can be off, read only or read and write per bot, and a purchase waits for your tap. it needs care too: a new bot starts on **Full access**, so put it on **Ask for approval** for the first few days. [10]
 
-read its commands and access requests. skip anything you cannot explain.
-
-**thinking a separate machine protects connected accounts**
-
-it limits local files in reach. the account permissions still need their own limits.
+the general rules are in [is it safe to let ai control your computer](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer), and [other openclaw alternatives are here](https://dusk.bot/alternatives/openclaw).
 
 ## questions
 
-### is openclaw safe for non-technical users?
+### is openclaw safe to use on my main computer?
 
-**take on only the upkeep you understand.** start with a small reading job. get help before adding important accounts if versions, permissions or add-on code are unfamiliar.
+i wouldn't start there. it can run commands and read files, so a bad skill reaches everything you can. use a spare machine or a separate user account until you trust your setup.
 
-### does 722 advisories mean 722 open bugs?
+### is openclaw safe for beginners?
 
-**no, it is a historical published count.** that total comes from 12 november 2026. check affected versions and fixes to judge your install. [1]
+only if someone helps with updates and access. if a phrase like "exposed port" means nothing to you, a hosted product is a better first agent.
 
-### are all clawhub skills malicious?
+### has openclaw been hacked?
 
-**koi found 341 malicious skills among 2,857 examined.** that was the audit reported on 2 february 2026, rather than a rate for today's whole catalog. [2]
+researchers found 341 malicious skills on its public skill site in february 2026, and the project has published 723 advisories about its own code. all of those have fixes. [1] [3]
 
-### is openclaw safer on a separate computer?
+### which openclaw version is safe?
 
-**a separate machine helps keep your everyday files out of reach.** openclaw can still use accounts you connect there, including mail and calendar. for a first trial, leave those accounts disconnected and give it a folder of public documents. [5]
+2026.11.4 or later has the fixes for every advisory published up to 28 december 2026. new ones will come, so update monthly. [1] [2]
 
 ## sources
 
-1. [openclaw repository security advisories](https://github.com/openclaw/openclaw/security/advisories), checked 12 november 2026
-2. [the hacker news: koi clawhub audit](https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html), checked 12 november 2026
-3. [dusk bot docs: connected apps](https://dusk.bot/docs/files-and-apps)
-4. [dusk bot docs: sending and approval settings](https://dusk.bot/docs/computer)
-5. [openclaw: files, commands and connected accounts](https://openclaw.ai/), checked 12 november 2026
+1. [openclaw security advisories](https://github.com/openclaw/openclaw/security/advisories), checked 28 december 2026
+2. [openclaw advisory of 19 november 2026](https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2), checked 28 december 2026
+3. [the hacker news: koi security's clawhub audit](https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html), checked 28 december 2026
+4. [openclaw docs: updating](https://docs.openclaw.ai/install/updating), checked 28 december 2026
+5. [openclaw docs: running the security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026
+6. [openclaw docs: security defaults](https://docs.openclaw.ai/gateway/security), checked 28 december 2026
+7. [clawhub: security audits](https://docs.openclaw.ai/clawhub/security-audits), checked 28 december 2026
+8. [openclaw docs: prompt injection](https://docs.openclaw.ai/gateway/security/prompt-injection), checked 28 december 2026
+9. [openclaw docs: trust model](https://docs.openclaw.ai/gateway/security/trust-model), checked 28 december 2026
+10. [dusk bot docs: a bot's computer and approvals](https://dusk.bot/docs/computer)
 
 ## read next
 

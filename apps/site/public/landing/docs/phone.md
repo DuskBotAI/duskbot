@@ -34,7 +34,7 @@ paired with your computer, the phone only works while that computer is on and ru
 
 ## notifications
 
-the app tells you when a reply, a question or an approval arrives. a notification shows the bot's name and "new message", never the text.
+the app tells you when a reply, a question or an approval arrives. a notification shows the bot's name and what it said, sealed so only your phone can read it. on android before 12, or an older app, it just says "new message".
 
 ## paired devices
 

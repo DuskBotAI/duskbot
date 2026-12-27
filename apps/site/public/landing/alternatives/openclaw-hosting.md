@@ -121,7 +121,7 @@ choose apps and add-ons carefully. server care doesn't make those decisions.
 ## read next
 
 - [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
 - [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
 - [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)

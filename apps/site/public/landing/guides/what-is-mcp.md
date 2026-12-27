@@ -68,8 +68,6 @@ read the app’s and service’s current terms too. mcp defines the connection s
 
 keep the server if it saves you the repeated lookup. the [computer-use safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) covers supervision when you move on to more involved work.
 
-see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
-
 ## try it in 2 minutes
 
 1. write down the one task you need help with

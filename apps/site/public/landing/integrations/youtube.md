@@ -30,7 +30,7 @@ it also reads video details and playlists with the ai you choose. spoken-content
 | List Playlist Items | read | **review a lesson series.** list the videos in the playlist you give it. |
 | List captions | read | **find the caption track.** see what the connection returns for your video. |
 | Download YouTube caption track | change | **download an owned track.** get caption text when your account owns the video. |
-| Insert Comment Reply | send: asks first | **answer a viewer.** send a reviewed reply under the sending rule. |
+| Insert Comment Reply | send: emails wait for your yes, the rest can go out alone | **answer a viewer.** send a reviewed reply under the sending rule. |
 
 composio, the connection service behind dusk bot's apps, lists **68 YouTube actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 31 as reads, 6 as sends and 31 as changes.
 
@@ -81,9 +81,9 @@ thursdays at 15:00 · description mismatches beside the current wording
 
 ## what it asks you first
 
-**a viewer will read the reply as yours.** comments and replies ask first by default; a daily sending amount lets the bot send within it.
+**a viewer will read the reply as yours.** comments and replies count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments and replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 video edits, playlist changes and moderation use different rules. read-only access blocks them. if you allow writes, choose the exact actions and say "ask me before you change anything". the question notebook can stay read only.
 

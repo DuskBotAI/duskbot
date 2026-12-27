@@ -64,13 +64,11 @@ see also: [new typeform responses](https://dusk.bot/routines/typeform-new-respon
 
 if you need signed acceptance or a client portal, use your existing contract or onboarding system for that part.
 
-see also: [form filling](https://dusk.bot/use-cases/form-filling)
-
 ## the guard rails
 
 - keep the apps read only. changes to the agreement belong with the account owner.
 - use a separate brief for each engagement. leave access credentials out of both the form and the brief.
-- a connected-app send asks first by default, including a client invitation. [5]
+- set **Sending on your behalf** to **Ask every time**, so a client invitation waits for you. [5]
 
 ## what it looks like
 

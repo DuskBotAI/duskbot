@@ -67,7 +67,7 @@ a bot's morning inbox summary, in the app. the shop and its orders are demo data
 
 - keep zendesk read only. the handoff belongs in the bot chat.
 - leave attachments and customer contact details out of the summary. a ticket number gets the agent back to the original.
-- sending a customer reply through a connected app asks first by default. [4]
+- set **Sending on your behalf** to **Ask every time**, so each customer reply waits for you. [4]
 
 ## what it looks like
 

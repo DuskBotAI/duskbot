@@ -94,6 +94,8 @@ read your provider's current terms. they don't rule on a particular app here. th
 
 put the machine in the [always-on calculator](https://dusk.bot/tools/always-on-cost) and other costs in the [agent cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost).
 
+see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
 settings, models: connect the ai accounts you already have.
@@ -144,8 +146,8 @@ read the plan limits. dollars do not map to a fixed text allowance.
 
 ## read next
 
-- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)

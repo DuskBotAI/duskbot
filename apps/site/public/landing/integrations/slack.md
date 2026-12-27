@@ -25,7 +25,7 @@ you choose the ai behind it. keep a catch-up private in dusk chat, or let it pro
 | List pinned items in a channel | read | read the pinned instructions before drafting a channel update |
 | Lookup users by email | read | identify the teammate you mean before addressing a message |
 | Search Slack files | read | locate the file shared during a discussion |
-| Send message | send: asks first | post the wording you requested, subject to the bot's send controls |
+| Send message | send: emails wait for your yes, the rest can go out alone | post the wording you requested, subject to the bot's send controls |
 
 composio, the connection service behind dusk bot's apps, lists **171 Slack actions** (version 20261101_00, read 12 november 2026 [5]). dusk bot treats 67 as reads, 8 as sends and 96 as changes.
 
@@ -78,10 +78,10 @@ weekdays at 11:00 · a private catch-up with source links and proposals clearly 
 ### questions that still need a reply
 
 ```
-when a new message arrives in #cresselwick-help, see whether it asks a product question. read the thread before deciding whether it still needs a reply. if it does, show the question and suggested wording here. never post or react.
+every 30 minutes on weekdays, read new messages in #cresselwick-help and find the ones asking a product question. read each thread before deciding whether it still needs a reply. if one does, show the question and suggested wording here. if none do, stay quiet. never post or react.
 ```
 
-when a new message arrives in the named help channel · a suggested reply in dusk chat, after reading the thread
+weekdays, every 30 minutes · a suggested reply in dusk chat, after reading the thread
 
 ### friday handover
 
@@ -91,7 +91,7 @@ every friday at noon, read this week's #cresselwick-operations discussion and pi
 
 fridays at 12:00 · a handover draft with unfinished work and named owners
 
-see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
 
 ## what it asks you first
 
@@ -99,7 +99,7 @@ see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [cla
 
 want it to post? allow the send action and choose **Ask every time** for an **Allow** or **Deny** card. you can grant a daily amount instead.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where posts and replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 scheduling a message and editing a posted one count as writes, not sends. exclude them, or put "ask me before you change anything" in the routine. channel settings and other writes need that review rule too.
 
@@ -107,7 +107,7 @@ scheduling a message and editing a posted one count as writes, not sends. exclud
 
 - **find conversations the account cannot access.** a workspace search does not reveal every company discussion.
 - **post with reading access alone.** it can propose text in dusk chat. posting needs the allowed action and follows sending rules.
-- **work overnight on a sleeping desktop.** slack events arrive at once, but the bot needs a running machine. dusk cloud keeps routines running.
+- **work overnight on a sleeping desktop.** routines need a running machine. dusk cloud keeps routines running.
 
 see also: [discord](https://dusk.bot/integrations/discord)
 

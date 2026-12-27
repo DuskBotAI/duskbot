@@ -6,134 +6,119 @@ url: https://dusk.bot/agents-when-laptop-closed
 
 # where do ai agents run when your laptop is closed?
 
-nowhere. close the lid and an agent on your laptop stops: the 7am brief doesn't come, your phone can't reach it.
+on your laptop, they don't. close the lid and the agent stops: the 7am report doesn't come and your phone can't reach it.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
 
-to keep it working, it has to live on a computer that stays on. you have three choices: a spare machine at home, a server you rent and babysit, or a hosted computer like dusk cloud that someone else keeps running.
+to keep it working, it has to live on a computer that stays on. you have three choices: a spare machine at home, a server you rent and look after, or a hosted computer like dusk cloud that someone else keeps running.
 
 ## the four options side by side
 
-**dusk bot's own prices only.** a spare machine and a rented server cost whatever you or your host charge. every option still uses your own ai plan.
+these are dusk bot's own prices. a spare machine and a rented server cost whatever you or your host charge, and the ai is separate in every column.
 
 |  | your laptop | a spare computer at home | a server you rent | dusk cloud |
 | --- | --- | --- | --- | --- |
 | works with the lid shut [1] [2] | no | yes, while it stays on and online | yes | yes |
 | dusk bot's charge [2] [3] | free for personal use | free for personal use | free; you pay the server | $20 a month (plus) or $50 (pro) |
-| who keeps it running [2] [4] | you | you: power, updates, wi-fi | you: updates, backups, the bill | we do, with daily backups |
+| who keeps it running [2] [4] | you | you: power, updates, wi-fi | you: the bill, backups, the operating system | we do, with daily backups |
 | setting it up [2] [4] | install the app | install the app, set it never to sleep | ubuntu, one pasted line, about ten minutes | check out, sign in, about a minute |
 | your phone reaches it [5] | only while the laptop is awake | while that computer is on | yes | yes, with your computer off |
-| a browser for each bot [6] | your own screen, on purpose (mac) | your own screen, on purpose (mac) | a private desktop on the server | a desktop per bot: a good amount awake on plus, more on pro for heavy workloads |
+| a screen for the bot to click on [6] | your own screen, if you allow it | that computer's own screen | a private desktop on the server | its own desktop, which you can watch |
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
 settings, computer: bots can live on this computer, a dusk cloud or a server of your own.
 
-## why your laptop can't be the home
+## find out what your agent does now
 
-**an agent is just a program. programs stop when the computer sleeps.**
+before moving anything, see whether it's really a problem.
 
-in dusk bot you feel it two ways:
+1. set one routine for a time when the lid will be shut, like 7am.
+2. in the morning, open it in the bot's side panel and look at its recent runs.
+3. ran late, or not at all? your work depends on a machine that sleeps.
 
-- routines don't run while the laptop sleeps or the app is closed. missed by less than 12 hours? it runs once when you're back. longer than that, it's skipped.
-- your phone can't reach the bots until the laptop wakes up.
+in dusk bot, a run missed by less than 12 hours happens once when you're back. older ones are skipped. [1] if late is fine, stop here. you don't need to pay anyone.
 
-**Settings**, **Remote access**, **Keep this computer awake** helps at your desk. it can't help in a backpack.
+## keep the laptop awake for one night
 
-see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
+for a one-off long job, plug it in, leave the lid open and turn on **settings**, **remote access**, **keep this computer awake**. [5] it helps at a desk. it does nothing for a laptop in a bag.
 
 ## a spare computer at home
 
-**cheap, and it works, until it doesn't.** an old laptop that never sleeps can host your bots for the price of its power.
+an old machine that never sleeps can host your bots for the price of its power. it's the cheapest way to be always on.
 
-the catch is you're the ops team. a power cut, a flaky router, an update that reboots it at 3am. if it falls over while you're travelling, nothing runs until someone at home pokes it.
+you're the one who fixes it, though. a power cut, a flaky router or an update that restarts it at 3am all mean nothing runs until somebody at home pokes it.
 
 ## a server you rent
 
-**great if you like servers. a lost weekend if you don't.** [your own server](https://dusk.bot/docs/your-own-server) is free in dusk bot. you pay the host.
+[your own server](https://dusk.bot/docs/your-own-server) costs nothing in dusk bot beyond the server itself. you need ubuntu 22.04 or 24.04, 2 gb of memory or more, and root or sudo. paste one line, wait about ten minutes. no ports to open and no domain. [4]
 
-- ubuntu 22.04 or 24.04, 2 gb of memory or more
-- paste one line, wait about ten minutes
-- no ports, no domain; the app and server talk through a sealed relay
+dusk bot updates itself there. everything around it is yours: the operating system, backups and the bill. use a fresh server, never one holding things you wouldn't hand a bot.
 
-updates, backups and the bill are yours. use a fresh server, never one holding things you wouldn't hand a bot.
+want open source instead? openclaw and hermes agent run the same way. compare the self-hosted ones.
 
 ## dusk cloud
 
-**a computer we host and look after. your bots just keep going.** it has its own storage no one else can reach, backed up every day.
+a computer we host and look after, with daily backups. pick a plan, sign in under **settings**, **dusk cloud**, and bring your bots over with their chats, memory and routines. [2] plus and pro start with a 3-day free trial. [3]
 
-moving takes a minute: pick a plan, sign in under **settings**, **dusk cloud**, and the welcome brings your bots over with their chats, memory and routines. your ai sign-in stays yours. ai usage never lands on the dusk bill.
+it doesn't come with a bigger ai plan. a bot that works all night uses your claude or chatgpt allowance all night. for heavy use, a bigger plan or an api key works better. [2]
 
-one honest warning: a bot working around the clock uses your ai plan around the clock. for heavy use, a bigger plan or an api key works out better.
+## if it's not dusk bot you're running
 
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+the same question decides it: which computer is doing the work?
+
+- **claude code** has cloud sessions and cloud scheduled tasks that ignore your laptop. remote control doesn't; it needs the computer on. [7]
+- **chatgpt, claude and gemini schedules** run on their servers already.
+- **grok bot** runs in the cloud and keeps going with every device off. [8]
+- **openclaw or hermes on your laptop** stops with the laptop. put it on a server.
+
+see also: [claude code from your phone](https://dusk.bot/claude-code-from-your-phone), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ## which one fits you
 
-**pick by how much you'll miss the work when the lid's shut.**
+- **bots only while you're at your desk:** the laptop. it's free.
+- **a brief before you wake, or answers from your phone at night:** dusk cloud, or grok bot if you want the ai included.
+- **you run servers and enjoy it:** your own server.
+- **a spare computer that never leaves the house:** use it until it lets you down.
 
-- **bots only while you're at your desk?** stay on the laptop. it's free.
-- **want the brief before you wake, or replies from your phone at night?** that's the moment to move. most people pick dusk cloud because there's nothing to babysit.
-- **you already run servers and enjoy it?** your own server costs you only the server.
-- **spare computer that never leaves the house?** fine, as long as it stays on.
-
-you can keep more than one and switch from the top of the sidebar. start on the laptop. move the day a missed routine annoys you.
-
-## try it in 2 minutes
-
-1. open **Settings**, **Remote access** and turn on **Keep this computer awake** for tonight
-2. set one routine for 7am
-3. check in the morning whether it ran (**Automations** shows each run)
-4. if it didn't, that's your sign to move it off the laptop
-
-## mistakes people make
-
-**trusting a laptop with a 7am routine**
-
-a closed lid means no brief. move routines that must run on time.
-
-**a cheap server you never update**
-
-budget an hour a month for it, or don't rent one.
-
-**forgetting the ai plan runs all night too**
-
-watch your usage the first week on an always-on computer.
+you can keep more than one and switch from the top of the sidebar.
 
 ## questions
 
 ### can an ai agent run while my mac is asleep?
 
-not on that mac. a sleeping computer runs nothing. keep it awake while plugged in, or move the agent to a computer that stays on.
+not on that mac. a sleeping computer runs nothing. keep it awake while it's plugged in, or move the agent to a computer that stays on.
 
-### do i need to know linux to keep an agent running 24/7?
+### which ai agents keep working when i close my laptop?
 
-no. dusk cloud needs no server skills. running [your own server](https://dusk.bot/docs/your-own-server) is the option that needs some.
+the ones that run in the cloud: grok bot, claude code cloud sessions, scheduled tasks in chatgpt, claude and gemini, and bots on dusk cloud. openclaw, hermes agent and dusk bot also do it on your own server. [2] [7] [8]
+
+### do i need to know linux to keep an agent running all day?
+
+no. a hosted option needs no server skills. running [your own server](https://dusk.bot/docs/your-own-server) needs a little.
 
 ### what happens to my bots if i stop paying for dusk cloud?
 
-bots on your own computer carry on. the cloud computer is kept for 30 days after the plan ends, then deleted, and we email you a week before. move your bots back or export a backup first.
-
-### is it cheaper to run it on my own server?
-
-dusk bot charges nothing for it, so you pay only your hosting company. it's cheaper if your time looking after a server costs you nothing. the [always-on cost calculator](https://dusk.bot/tools/always-on-cost) puts the numbers side by side.
+bots on your own computer carry on. the cloud computer is kept for 30 days after the plan ends, then deleted, and we email you a week before. move your bots back or export a backup first. [2]
 
 ## sources
 
-1. [dusk bot docs: routines, your computer has to be on](https://dusk.bot/docs/routines)
-2. [dusk bot docs: dusk cloud, where bots can live](https://dusk.bot/docs/dusk-cloud)
+1. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+2. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
 3. [dusk bot pricing](https://dusk.bot/pricing)
 4. [dusk bot docs: your own server](https://dusk.bot/docs/your-own-server)
 5. [dusk bot docs: the phone app](https://dusk.bot/docs/phone)
 6. [dusk bot docs: a bot's computer](https://dusk.bot/docs/computer)
+7. [claude code docs: cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), checked 28 december 2026
+8. [grok bot faq](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
 
 ## read next
 
-- [**claude code from your phone: three ways in** your phone reaches the work.](https://dusk.bot/claude-code-from-your-phone)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
+- [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**grok tasks: how to schedule a daily grok bot routine** get the brief with your laptop shut.](https://dusk.bot/guides/grok-tasks)
-- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**grok bot routines: how to schedule a task, and what it costs you** one message, every morning, laptop shut.](https://dusk.bot/guides/grok-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

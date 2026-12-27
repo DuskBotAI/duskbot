@@ -23,7 +23,7 @@ give a dusk bot the microsoft teams thread and ask who agreed to what. it can re
 | List pinned messages | read | collect instructions pinned in a particular chat |
 | List meeting transcripts | read | find transcript records available for the meeting you named |
 | Get meeting transcript content | read | read the words behind a disputed meeting note |
-| Send Channel Message | send: asks first | publish a reviewed announcement as a fresh channel post |
+| Send Channel Message | send: emails wait for your yes, the rest can go out alone | publish a reviewed announcement as a fresh channel post |
 
 composio, the connection service behind dusk bot's apps, lists **253 Microsoft Teams actions** (version 20261120_00, read 20 november 2026 [4]). dusk bot treats 127 as reads, 7 as sends and 119 as changes.
 
@@ -70,9 +70,9 @@ mondays at 9 am · pinned instructions with dates worth revisiting
 
 ## what it asks you first
 
-**keep the decision note in dusk until someone chooses its audience.** posting a channel message asks first by default. the post action creates a new top-level message. it will not put the note under the proposal. editing an existing channel message is a change and has no send prompt.
+**keep the decision note in dusk until someone chooses its audience.** posting a channel message counts as a send. the post action creates a new top-level message. it will not put the note under the proposal. editing an existing channel message is a change and has no send prompt.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where channel messages can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

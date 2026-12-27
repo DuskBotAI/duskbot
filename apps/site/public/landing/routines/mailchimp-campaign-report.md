@@ -72,7 +72,7 @@ see also: [friday wins summary](https://dusk.bot/routines/friday-wins-summary)
 
 ### does reporting need permission to send campaigns?
 
-**read only is enough for this report.** a separate send asks first by default.
+**read only is enough for this report.** sending is a separate action the report never uses.
 
 ## sources
 

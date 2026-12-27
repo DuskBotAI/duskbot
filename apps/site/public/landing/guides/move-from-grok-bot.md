@@ -1,89 +1,148 @@
 ---
-title: "How to export your Grok Bot setup and move it to dusk bot"
-description: "Move skills, routines and memories into dusk bot one bot at a time. Check what came over, switch schedules safely and keep your Cursor account when you cancel."
+title: "Export your Grok Bot: move skills, memory and routines"
+description: "Grok Bot has no export button. Send it this message and it writes its skills, memory and routines to a file. What comes over, what doesn't, and how to switch."
 url: https://dusk.bot/guides/move-from-grok-bot
 ---
 
-# how to export your grok bot setup
+# how to export your grok bot, with the message to send it
 
-**ask your grok bot to write down its setup as a file.** there is no export button for the whole bot. [1] save the file in your downloads folder.
+grok bot has no export button, so you ask the bot to write its own setup down.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/guides/move-from-grok-bot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/move-from-grok-bot#how-made)
 
-in dusk bot, open settings and choose **start import** under general. grok bot has its own row there. after the move, dusk bot names each bot and counts its routines and memories.
+send it the message below and it saves a file with its instructions, skills, memories and routines. keep that file as a backup, or import it into dusk bot from settings, general, start import. chats, app sign-ins and the model never come over.
 
-## save files you still need to open
+## what comes over and what doesn't
 
-**save the bot’s work separately from its instructions.** if a bot made a spreadsheet you need next month, download the spreadsheet. grok offers individual file downloads and **download all**. for a call, you can export its transcript or recording. [1]
-
-**share → create a copy** publishes a bot template by link. it includes identity, skills and routines. it leaves out history and memory. to keep the preferences you taught the bot, follow the [import steps](https://dusk.bot/guides/move-from-grok-bot#move-a-bot-from-its-first-file-to-its-first-run). [1]
+| in grok bot | in dusk bot |
+| --- | --- |
+| name, title and instructions [3] | yes, as a new bot |
+| skills [3] | yes. one that looks risky to the skill scan stays off |
+| memories and facts about you [3] | yes, as notes you can read and edit |
+| routines on a schedule [3] | yes, **paused**, so nothing runs twice |
+| routines started by slack, github, email or another event [3] | no. the details are saved in the bot's memory so you can set them up again |
+| connected apps [3] | no. sign in to each one again |
+| chat history [3] | no |
+| files on the grok bot computer [3] | no. download them first |
 
 ![The Bring in from other apps screen in dusk bot's settings, with three steps: copy the prompt, paste it into Grok Bot, ChatGPT, Claude or Gemini, and save the file it makes.](https://dusk.bot/art/shots/import.webp?v=edd1eb38)
 
 settings, general, start import: copy a prompt, paste it into your old app, bring back one file.
 
-## check what came over
+## send each bot this message
 
-**look for the bot’s name first, then the counts.** a skill holds instructions you reuse. a routine says when a workflow should run. memories include preferences and rules you have taught the bot. after the move, each bot’s side panel lists its skills and routines. [1] [2]
+open a chat with the bot in grok bot and paste this. do it once per bot, so each file belongs to one of them. you'll also find a copy button for it in dusk bot's import screen.
 
-if the bot has a regular job and no routine came over, stop there. compare the file with the schedule in grok. for a missing preference, ask the original bot what it remembers. grok lets you inspect its memory in chat. [1]
+```
+I'm moving to another assistant and need a complete, machine-readable copy of your setup. Do not change, pause or delete anything.
 
-the move brings skills, routines and memories. it makes no promise about chat history, browser sessions or sign-ins. keep access to anything you still need to inspect.
+Write one JSON document with exactly this shape, then save it as grok-bot-export-<your name>.json (your name in lowercase, spaces as hyphens): in my Downloads folder if you can write to my computer, otherwise in your workspace, and attach it to your reply. If you cannot attach files, put the whole document in a single json code block instead.
 
-## give each routine a single home during the trial week
+{
+  "format": "grok-bot-export",
+  "version": 1,
+  "bots": [
+    {
+      "name": "your name",
+      "title": "your label/job title, or empty",
+      "instructions": "your full role, job description and lasting rules, verbatim where you can",
+      "memories": ["each thing you remember about the work, one string per fact"],
+      "user_facts": ["each fact you know about me (name, time zone, preferences), one per string"],
+      "skills": [
+        {"name": "skill name", "description": "when to use it",
+         "instructions": "the COMPLETE skill text, every step, rule and output format, verbatim"}
+      ],
+      "routines": [
+        {"name": "routine name",
+         "instruction": "the COMPLETE instruction the routine runs, verbatim",
+         "trigger": "schedule | slack | github | linear | sentry | pagerduty | email | webhook | other",
+         "schedule_cron": "5-field cron expression in the routine's time zone, e.g. 0 8 * * 1-5 (empty when not on a schedule)",
+         "schedule_text": "When to run, in words, as the app shows it",
+         "timezone": "IANA time zone, e.g. America/New_York",
+         "paused": false,
+         "skills": ["names of skills this routine uses"],
+         "trigger_details": "for event triggers: channel, repository, phrase, senders, etc."}
+      ],
+      "apps": [{"name": "connected app or MCP server name", "mcp_url": "remote MCP URL if any, else empty"}]
+    }
+  ]
+}
 
-**keep both apps for a week, with each schedule active in just one.** pick a routine whose result you can recognize. turn it off in grok before you turn it on in dusk. look at the next run on the dusk routine card. [3]
+Rules: include EVERY routine you own (paused ones too) and EVERY skill enabled for you, with full text, not summaries. If you cannot read something (a routine's schedule, a skill's text), leave it out and tell me in your reply what you left out; never guess or fill it in from memory. Never include passwords, API keys, tokens, webhook keys, cookies or card numbers: leave those out entirely. Output valid JSON only (no comments).
+If it is too long for one message or file, split it: send several documents, each complete and valid in this same shape with the same bot name, each holding the part the others do not. They are imported together.
+```
 
-for a desktop trial, leave dusk open and the computer awake when the job is due. look for the result in the bot’s chat. each run reports there, and the routine in the bot’s side panel lists its recent runs. if you need the old schedule back, pause the dusk routine first. [3]
+see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot), [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
 
-treat the week as your own comparison period. keeping both services may cost money. the [side-by-side comparison](https://dusk.bot/vs/grok-bot) covers phone access, storage and the monthly bill.
+## then bring the files in
 
-see also: [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)
+1. save each file in your downloads folder. the name has to begin with `grok-bot-export`.
+2. in the dusk bot desktop app, open **settings**, **general** and choose **start import**.
+3. find the grok bot row. it counts the bots it found and names any that haven't written a file yet.
+4. choose **bring in**. your bots land in their own section of the sidebar, and the first one tells you what came over. [3]
+5. pick an ai for each bot, and connect the apps it needs.
 
-## cancel the plan without deleting cursor
+if the bot refuses or says the file is too long, ask it to send the rest as a second file in the same shape. both are read together.
 
-**decide whether you still use the rest of the subscription.** grok bot comes with qualifying x or legacy plans. there is no separate bot subscription to cancel. if you still want cursor, find the plan that pays for it before changing billing. [4] [5]
+## switch routines over one at a time
 
-account deletion removes bots, chats, computers and connected apps. deleting the grok bot service also deletes your whole cursor account. cursor purges the data within 30 days. do not use deletion as a shortcut to stopping renewal. [4]
+turn a routine off in grok bot, then on in dusk bot. never both, or a client gets two emails.
 
-if continuing with grok looks easier than rebuilding a workflow, keep it. the [grok bot alternatives](https://dusk.bot/alternatives/grok-bot) compare what you can keep on each service.
+start with something harmless you'd notice, like a morning summary. watch it run twice. on your own computer, dusk bot has to be open and awake at that time. [2] [dusk cloud](https://dusk.bot/pricing) runs it on time with the laptop shut.
 
-see also: [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
+## just want a backup?
 
-## move a bot from its first file to its first run
+the same file works. keep it somewhere safe, one per bot, and make a new one after big changes. ask the bot what it remembers about you, too. there's no memory screen for a personal bot, so chat is the only way to see it. [1]
 
-1. **pick a bot you know well.** note a skill, a schedule and a preference you expect to find again.
-2. **open the importer.** in dusk settings, choose **start import** under general. grok bot has its own row. the import needs no sign-in.
-3. **message that bot in grok.** ask it to write its setup to a file for the move. work with one bot at a time so each file belongs to one bot.
-4. **save the setup file in your downloads folder.** the desktop app finds it there. bring it in, then check the bot’s name and counts against your notes.
-5. **hand over the schedules individually.** turn a routine off in grok, then on in dusk. look for its first result before retiring the old setup.
-6. **finish the trial week before changing the bill.** keep the files you need and confirm which subscription you would be canceling. [4] [5]
+grok bot's own **share**, **create a copy** makes a public template with the identity, skills and routines. it isn't a private backup, because anyone with the link can open it, and memory stays out. [1]
+
+deleting a bot deletes its memory, routines and chats for good. if you're unsure, use **hide from sidebar**. [1]
+
+## cancelling grok bot without losing your account
+
+there's no grok bot subscription to cancel. it's part of an x subscription or an older grok build plan, so you change or cancel that plan. [4]
+
+don't use **delete account** to stop paying. deleting grok bot deletes your grok build account with it, and everything is gone within 30 days. an app store or google play subscription keeps billing until you cancel it with apple or google. [4]
+
+## should you move at all?
+
+stay if you want the ai included in one bill, or if your work depends on slack and github events starting a routine by themselves. grok bot does that better today.
+
+move if you want to choose the ai, already pay for claude or chatgpt, or want your bots and their memory on your own disk. [grok bot next to dusk bot](https://dusk.bot/vs/grok-bot) has the details.
 
 ## questions
 
-### can i export all my grok bot conversations?
+### can i export my grok bot chats?
 
-**the grok bot docs list no full conversation export.** downloading files or exporting a call transcript saves those items. a shared bot template omits conversation history. keep the original account available if you still need old chats. [1]
+not in one go. grok bot's docs describe no full chat export, and the message above doesn't ask for history. copy out the conversations you need before you delete anything. [1]
 
-### does a week of testing mean my grok trial will renew?
+### does exporting change or stop my grok bot?
 
-**the offer matters.** the one-time cursor account credit expires within seven days and never converts. an ios app store trial converts to a paid apple subscription. read the offer you accepted before choosing the date to cancel. [4]
+no. the message tells the bot not to change, pause or delete anything. your routines keep running there until you pause them.
+
+### is it safe to put my grok bot export in another app?
+
+read it first. the message tells the bot to leave out passwords and keys, and dusk bot refuses a file that has fields that look like credentials. [3]
+
+### do i need to pay to move to dusk bot?
+
+no. the desktop app is free for personal use with every feature, and it comes with free models. work use needs a license. [5]
 
 ## sources
 
-1. [grok bot memory, downloads and template copies](https://docs.x.ai/grok-bot/bots.md), checked 20 november 2026
-2. [grok bot skills and routine schedules](https://docs.x.ai/grok-bot/skills-routines-and-automations.md), checked 20 november 2026
-3. [dusk bot routine cards and run history](https://dusk.bot/docs/routines)
-4. [grok bot faq on accounts, deletion and trials](https://docs.x.ai/grok-bot/faq.md), checked 20 november 2026
-5. [x subscription plan coverage](https://docs.x.ai/x-subscription/pricing.md), checked 20 november 2026
+1. [grok bot docs: create, share and delete bots, and memory](https://docs.x.ai/grok-bot/bots.md), checked 28 december 2026
+2. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+3. [dusk bot source: how the grok bot import works](https://github.com/DuskBotAI/duskbot/blob/main/docs/team-sharing.md), checked 28 december 2026
+4. [grok bot faq: plans, deleting and cancelling](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
+5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**an ai agent that controls a computer for you** a first task on a bot's own desktop.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
+- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

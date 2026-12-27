@@ -24,7 +24,7 @@ a reddit bot can search for posts, open the discussion and bring the unanswered 
 | Expand More Comments | change | retrieve additional replies under a collapsed branch when allowed |
 | Get subreddit rules | read | read rules about links or promotion before preparing a draft |
 | List subreddit post flairs | read | look up post flairs available to the connected account |
-| Post a comment | send: asks first | publish the reviewed text as a reply to the chosen post or comment |
+| Post a comment | send: emails wait for your yes, the rest can go out alone | publish the reviewed text as a reply to the chosen post or comment |
 
 composio, the connection service behind dusk bot's apps, lists **50 Reddit actions** (version 20261116_00, read 20 november 2026 [4]). dusk bot treats 37 as reads, 5 as sends and 8 as changes.
 
@@ -71,9 +71,9 @@ see also: [reddit mentions watch](https://dusk.bot/routines/reddit-mentions-watc
 
 ## what it asks you first
 
-**a draft in dusk chat stays there until you choose to publish.** posting a reddit comment or sending a private message asks first by default. read the destination and text before approving.
+**a draft in dusk chat stays there until you choose to publish.** posting a reddit comment or sending a private message counts as a send. read the destination and text before approving.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments and private messages can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

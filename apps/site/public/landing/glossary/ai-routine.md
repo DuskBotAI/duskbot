@@ -16,7 +16,7 @@ the useful part is the judgment you want each time, like spotting a shortage bef
 
 an ai routine pairs a repeatable task with a time or event that tells the bot when to do it.
 
-see also: [background agent](https://dusk.bot/glossary/background-agent), [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
+see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent), [background agent](https://dusk.bot/glossary/background-agent)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -61,7 +61,7 @@ pause the routine on its card. when term starts again, review the next run and u
 
 ## read next
 
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)

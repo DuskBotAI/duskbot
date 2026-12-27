@@ -69,6 +69,8 @@ see also: [openclaw setup](https://dusk.bot/alternatives/openclaw-no-setup)
 - **text a hosted assistant:** poke and genspark claw need nothing installed. the ai comes inside their plan, paid in their credits or tiers, not an ai account you already have.
 - **an app with a team of bots:** dusk bot. a few bots, one job each, own memory, the ai you picked. free on your computer; move to [dusk cloud](https://dusk.bot/docs/dusk-cloud) when you want them working with the lid shut.
 
+see also: [n8n alternatives](https://dusk.bot/alternatives/n8n)
+
 ## moving over from openclaw
 
 **there's no importer. you won't need much of one.**
@@ -132,7 +134,7 @@ no. its creator joined openai in february 2026 and the project moved to the open
 
 ## read next
 
-- [**is openclaw safe to use on your own computer?** look at access, versions and skills.](https://dusk.bot/guides/is-openclaw-safe)
+- [**is openclaw safe to use?** yes, with four conditions.](https://dusk.bot/guides/is-openclaw-safe)
 - [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**is it safe to let ai control your computer?** what can go wrong, and the limits that help.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)

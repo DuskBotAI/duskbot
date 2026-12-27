@@ -122,7 +122,7 @@ see also: [trello](https://dusk.bot/integrations/trello)
 ## read next
 
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**a personal ai agent that fits your actual day** choose around a job, not a promise.](https://dusk.bot/personal-ai-agent)
+- [**personal ai agent apps: which one should you use?** seven picks, one reason each.](https://dusk.bot/personal-ai-agent)
 - [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)

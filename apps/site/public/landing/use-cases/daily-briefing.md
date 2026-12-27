@@ -45,7 +45,7 @@ suggested: read your delivery note before the handover.
 could not read: ben’s attachment. its contents still need a look.
 ```
 
-see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
+see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant)
 
 ## join the right context, not every message
 
@@ -120,11 +120,11 @@ the missed attachment might be the thing your first meeting is about. keep that 
 
 ## read next
 
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

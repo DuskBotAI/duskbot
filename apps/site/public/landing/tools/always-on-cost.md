@@ -40,7 +40,7 @@ left out on purpose:
 - your internet bill
 - your ai plan, which every option uses and your ai provider bills
 
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7), [openclaw hosting](https://dusk.bot/alternatives/openclaw-hosting)
+see also: [openclaw hosting](https://dusk.bot/alternatives/openclaw-hosting), [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
 
 ## reading the result
 
@@ -48,7 +48,7 @@ see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7),
 
 **the other rows only matter when you want things to happen without you.** the morning brief at 7, a reply from your phone at midnight, a long job that finishes while you sleep.
 
-**then compare with your time switched on.** a $5 server that eats an evening a month isn't a $5 server. most people who run their own box underprice their evenings.
+**then compare with your time switched on.** a $5 server that eats an evening a month isn't a $5 server.
 
 want the full picture of each option, not just the money? read [where ai agents run when your laptop is closed](https://dusk.bot/agents-when-laptop-closed).
 
@@ -86,9 +86,9 @@ no. it runs in your browser and sends nothing.
 
 ## read next
 
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**how do always-on ai agents work when your laptop sleeps?** what it means, with an example.](https://dusk.bot/glossary/always-on-ai-agent)
-- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
+- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)

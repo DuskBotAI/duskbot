@@ -67,7 +67,7 @@ see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-ma
 
 set sending to **ask every time**, with no daily allowance. read the text and account before **allow**.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [4]
+a new bot starts on **Full access**, where posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [4]
 
 ## a draft is not a publishing strategy
 

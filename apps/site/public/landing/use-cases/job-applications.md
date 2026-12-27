@@ -67,7 +67,7 @@ if you want applications sent in bulk, dusk bot is the wrong pick for this job. 
 
 - leave the experience doc read only. rewrite your source material yourself if you spot an error.
 - answer eligibility, work authorization and personal declarations yourself. keep identity documents out of the writing sample.
-- sending through connected apps asks first by default. this routine needs no recruiter mailbox. [4]
+- an email through a connected app waits for your yes unless you set a daily amount. this routine needs no recruiter mailbox. [4]
 
 ## what it looks like
 

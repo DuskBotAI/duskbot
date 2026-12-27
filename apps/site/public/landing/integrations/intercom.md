@@ -23,7 +23,7 @@ an intercom bot can read the conversation, pick out what the customer still need
 | Get conversation | read | read the customer’s wording and the support replies in context |
 | Search for articles | read | find a published help article using the customer’s phrase |
 | Retrieve an article | read | read the actual instructions before drafting a reply |
-| Reply to conversation | send: asks first | send the reviewed answer to the original conversation |
+| Reply to conversation | send: emails wait for your yes, the rest can go out alone | send the reviewed answer to the original conversation |
 
 composio, the connection service behind dusk bot's apps, lists **138 Intercom actions** (version 20261104_00, read 20 november 2026 [4]). dusk bot treats 61 as reads, 3 as sends and 74 as changes.
 
@@ -72,9 +72,9 @@ see also: [unanswered intercom conversations](https://dusk.bot/routines/intercom
 
 ## what it asks you first
 
-**read the draft beside the customer’s latest message.** an intercom reply asks before sending by default. closing and assigning a conversation are changes. keep those actions off a drafting bot’s list so the thread stays open for the next shift.
+**read the draft beside the customer’s latest message.** an intercom reply counts as a send. closing and assigning a conversation are changes. keep those actions off a drafting bot’s list so the thread stays open for the next shift.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

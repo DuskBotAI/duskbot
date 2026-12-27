@@ -54,7 +54,7 @@ you talk in dusk. each bot has a conversation you can come back to, without anot
 
 **put the finished report where your team already reads.** dusk’s slack actions include message search and sending. prepare the result in the bot’s chat, then name its channel. see the [slack integration](https://dusk.bot/integrations/slack). [4]
 
-sends ask first unless you allow a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [8]
+a new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [8]
 
 reading jobs can stay read only. other app edits do not automatically ask; tell a writer “ask me before you change anything”. [5]
 

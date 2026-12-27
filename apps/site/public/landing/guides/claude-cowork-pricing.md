@@ -1,125 +1,112 @@
 ---
-title: "Claude pricing plans for Cowork: Pro, Max, Ultra and Team"
-description: "Cowork starts with Claude Pro at $20 a month before tax. Compare monthly and annual pricing, Team seat costs and what the higher plans buy."
+title: "Claude Cowork pricing: which plans include it, from $20"
+description: "Claude Cowork has no price of its own. It comes with every paid Claude plan, from Pro at $20 a month. See what each plan gives you and when to pay for more."
 url: https://dusk.bot/guides/claude-cowork-pricing
 ---
 
-# which claude pricing plans include cowork, and what do they cost?
+# how much does claude cowork cost?
 
-**cowork comes with every paid claude plan, starting with pro at $20 a month before tax.** the free plan leaves cowork out.
+claude cowork costs $20 a month, because the cheapest plan that includes it is claude pro. there is no separate cowork price, and the free plan doesn't have it.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-cowork-pricing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-cowork-pricing#how-made)
 
-as of 12 november 2026, max costs $100 and ultra costs $200 on monthly billing. team and enterprise also include cowork. if you already pay for one of those plans, there's no separate cowork charge. [1] [2]
+max at $100, ultra at $200, team and enterprise include it too. a bigger plan gives you the same cowork with more usage, so start with pro and move up only if you keep running out.
 
-## claude consumer plans as of 12 november 2026
+## what each plan costs
 
-**cowork has no separate add-on bill.** these are usd prices before tax, checked 12 november 2026. paid claude plans include it. [1] [2]
+us prices before tax, read on 28 december 2026.
 
-|  | monthly billing | annual option in the source | cowork included |
+| plan | per month | cowork | usage |
 | --- | --- | --- | --- |
-| free [1] [2] | $0 | not listed here | no |
-| pro [1] [2] | $20 | $200 up front, listed as $17/month | yes |
-| max [1] [2] | $100 | not listed here | yes |
-| ultra [1] [2] | $200 | not listed here | yes |
+| free [1] [2] | $0 | **no** | limited |
+| **pro** [1] [2] | $20, or $200 for a year ($17 a month) | yes | the base amount |
+| max [1] [2] | $100 | yes | 5x pro |
+| ultra [1] [2] | $200 | yes | 10x pro each week, no 5-hour limit on verified accounts |
+| team, standard seat [1] [2] | $25, or $20 paid yearly | yes | more than pro |
+| team, premium seat [1] [2] | $125, or $100 paid yearly | yes | 5x a standard seat |
+| enterprise [1] [2] | $20 a seat, paid yearly, 20 seats or more | yes | billed on top, at api rates |
 
-## cowork is part of the claude plan
+## is claude cowork free?
 
-**start with the smallest paid plan that covers your work.** anthropic includes cowork on pro, max, ultra, team and enterprise. prices here are usd before tax, checked 12 november 2026. [1] [2]
+no. anthropic's help page says cowork is for paid plans only: pro, max, ultra, team and enterprise. [2] the pricing page lists no trial of it either. [1]
 
-- pro: $20 with monthly billing
-- pro annual: $200 up front, shown as $17/month
-- max and ultra: monthly prices only
-- team: $20 per seat/month annually, or $25 monthly
-- enterprise: ask anthropic [1] [2]
+the free plan does let claude make files and run code inside a chat. [1] if all you want is a spreadsheet from some numbers you paste in, try that before paying.
 
-the annual pro price is a commitment, not a $17 monthly checkout. check the final checkout and current terms before paying.
+see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
 
-## the rename does not create a second product bill
+## why you might not see cowork in the app
 
-**keep using the access your paid plan already includes.** anthropic now describes cowork and chat as one claude. file work brings cowork in automatically. [3]
+chat and cowork are turning into one thing. if your message box has no **chat** and **cowork** choice, you have the new version and any conversation can take on a cowork task. nothing is missing, and there's nothing extra to buy. [2]
 
-older tutorials may show a separate tab or mac-only setup. compare their dates with your account before buying anything. the [platform guide](https://dusk.bot/guides/claude-cowork-windows) covers windows and linux too.
+on team and enterprise, an owner may have to switch it on for web and mobile. [2]
 
-see also: [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
+## which plan do you need?
 
-## the larger plan is about more than the sticker price
+- **a few jobs a week**, like tidying a folder or a short report: pro. anthropic describes pro's share of cowork as right for quick tasks. [3]
+- **you hit the limit most days:** max. it's five times pro, both per five hours and per week. [1]
+- **long jobs that run into the five-hour wall:** ultra. verified accounts have no five-hour limit, and the week is ten times pro. [1]
+- **two people or more on one bill:** team, from 2 to 150 people. you can mix standard and premium seats. [1]
 
-**buy more allowance only when allowance is the problem.** the current $200 tier is ultra, not the older max 20x name. max costs $100. [2]
+usage is shared with claude code, so a heavy coding week leaves less for everything else on the plan. [6]
 
-- max: 5x pro usage
-- ultra: 10x pro weekly usage; no five-hour limit for verified accounts [2]
+max and ultra also come with api credits each month, $100 and $200. those are for building on anthropic's platform. they don't add cowork usage. [1]
 
-those allowances don't promise unlimited work. first write down the task the smaller plan cannot finish. missing files or an unsuitable connection won't improve just because the plan costs more.
+see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
 
-## scheduled work still consumes usage
+## does a scheduled cowork task cost extra?
 
-**your scheduled job can run while the laptop sleeps.** cowork includes remote scheduled tasks on all paid plans, using your allowance. [6]
+there's no extra fee. each run uses your plan's allowance like any other task. scheduled tasks are on every paid plan and run in the cloud, so your computer can be off. [4]
 
-claude code has separate cloud scheduled tasks, formerly routines. they use plan allowance on pro, max, ultra, team and enterprise, with a minimum cloud interval of one hour. anthropic hosts them. [4]
+there's one exception. if you pick a folder on your computer, the task needs that computer awake with claude open. [4] a daily job over your own files can still be missed.
 
-read the [claude code scheduling guide](https://dusk.bot/guides/claude-code-routines) for code work. choose the task type you need before paying.
+## two ways people overpay
 
-## compare the costs of the workflow you want
+**buying the year to test it.** the $17 on the pricing page means $200 up front. pay $20 once, use it on real work for a month, then decide.
 
-**add the bills before comparing the price.** list the ai plan, extra services and where the work runs. in dusk, your ai provider bills usage separately from dusk. [5]
+**moving to max because a result was poor.** a bigger plan buys more runs. it won't find a file you didn't attach. fix the request first and upgrade when the limit is what stops you.
 
-dusk's desktop app is free for personal use. company work needs a work license, and dusk cloud has its own price. [5]
+## if the price is the sticking point
 
-the [cowork alternative guide](https://dusk.bot/alternatives/claude-cowork) compares that setup. put every part you need in the budget.
+cowork is hard to beat for one-off documents if you already pay for claude. keep it.
 
-## try it in 2 minutes
+dusk bot suits a different job: bots you text that each keep a role, a memory and a routine. the app is free for personal use on your own computer and comes with free models.
 
-1. open your account and find your current claude plan
-2. identify the task that hits its limit
-3. compare monthly billing with the annual commitment
-4. read the current checkout total before upgrading
-
-## which one fits
-
-| your situation | look at |
-| --- | --- |
-| you only need cowork access | pro includes it; start there |
-| you run out of usage | max and ultra allowances, not just their names |
-| you want scheduled file work | cowork scheduled tasks |
-| you want scheduled code work | claude code cloud task limits |
-
-see also: [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork)
+you can also use the claude plan you have by signing in to anthropic's own claude code app, under anthropic's terms. your provider bills the ai. [5] here is [cowork beside dusk bot](https://dusk.bot/vs/claude-cowork).
 
 ## questions
 
-### is claude cowork free or paid?
+### is claude cowork included in claude pro?
 
-**paid, with no separate cowork price.** anthropic includes it on pro, max, ultra, team and enterprise. free does not include it. [1]
+yes. pro costs $20 a month, or $200 for a year, and includes cowork. [1] [2]
 
-### is the $200 claude plan still max?
+### do i pay for cowork on top of my claude plan?
 
-**it is ultra on the current pricing page.** checked 12 november 2026: max costs $100 monthly and ultra costs $200, before tax. [2]
+no. it uses the same plan and the same limits. there is no cowork add-on. [2]
 
-### do i pay extra because cowork is becoming claude?
+### does a standard team seat include cowork?
 
-**the new name adds no separate cowork charge.** anthropic describes cowork and chat as one claude; access remains through paid plans. [1] [3]
+yes. a standard seat is $25 a month, or $20 a month paid yearly. [1] [2]
 
-### does a standard claude team seat include cowork?
+### is the $200 claude plan called max or ultra?
 
-**yes. both standard and premium team seats include cowork.** as of 12 november 2026, team pricing starts at $25 per seat on monthly billing, or $20 per seat per month billed annually. [1] [2]
+ultra. max is the $100 plan. [1]
 
 ## sources
 
-1. [anthropic: get started with cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 12 november 2026
-2. [claude pricing](https://claude.com/pricing), checked 12 november 2026
-3. [anthropic: cowork product page](https://claude.com/product/cowork), checked 12 november 2026
-4. [claude code: cloud scheduled tasks](https://code.claude.com/docs/en/routines), checked 12 november 2026
-5. [dusk bot docs: billing](https://dusk.bot/docs/account-and-billing)
-6. [anthropic: cowork scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), checked 12 november 2026
+1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+2. [claude help: get started with cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 28 december 2026
+3. [claude cowork product page](https://claude.com/product/cowork), checked 28 december 2026
+4. [claude help: scheduled tasks in cowork](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), checked 28 december 2026
+5. [dusk bot docs: questions](https://dusk.bot/docs/faq)
+6. [claude code docs: usage counts with the rest of your plan](https://code.claude.com/docs/en/claude-code-on-the-web), checked 28 december 2026
 
 ## read next
 
 - [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 - [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -10,7 +10,7 @@ hand one bot your inbox and one job: put what needs you on top, file the rest, d
 
 by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/email-triage#how-made)
 
-it never sends anything unless you tap allow, so the worst case is a draft you delete. most people get their mornings back within a week.
+an email waits for your tap before it goes, so a bad draft is one you delete.
 
 ## the routine
 
@@ -29,7 +29,7 @@ you're my inbox helper. every weekday at 7:30, read everything that came into my
 
 **when**
 
-weekdays at 7:30, or say "as mail arrives" for a version that runs on new mail
+weekdays at 7:30
 
 **needs**
 
@@ -69,13 +69,11 @@ keep it out of everything else. it doesn't need your slack or your files.
 
 1. for the first few days add "list what you would label, but don't label anything yet", and keep the bot on **Ask for approval**.
 2. correct it in the chat: "shorter", "skip newsletters", "the bank goes under receipts".
-3. once the list looks right, drop the dry-run line so it labels on its own. sending stays behind **Allow**.
+3. once the list looks right, drop the dry-run line and let it label. with gmail, adding a label to an email counts as a send, so on **Ask for approval** or **Ask every time** each label waits for a tap. for labels without taps, give the bot a daily amount, and know that emails can use that amount too.
 
-## morning or as mail arrives
+## once a morning, or every 15 minutes
 
-**pick a time, or pick a trigger.** a scheduled routine runs when you say. an event routine starts on new mail, like "whenever someone at @acme.com writes, draft a reply".
-
-gmail is checked about every 15 minutes, so "as it arrives" means within 15.
+**once a morning is enough for most inboxes.** if a client can't wait, ask for a shorter gap: "every 15 minutes on weekdays, look for new email from @acme.com and draft a reply". it looks on that schedule, so it's never instant.
 
 on your own computer it only runs while the laptop's awake and dusk bot is open. want triage done before you wake? put the bot on [dusk cloud](https://dusk.bot/docs/dusk-cloud).
 
@@ -87,10 +85,10 @@ the routine tells it to leave anything it's unsure about in the inbox and say so
 
 ## the guard rails
 
-- it never sends: sending stops at a card with **Allow** and **Deny**, unless you set a daily amount. keep this bot off **Full access**, where a bot with no sending rule can send up to 25 a day without asking
+- an email stops at a card you can read and edit, unless you set a daily amount. set **Sending on your behalf** to **Ask every time** to keep it that way
 - it never archives or deletes in this routine, so nothing disappears from your inbox
 - give it read and write access to your mail app only, and to no other app
-- start on **Ask for approval** and loosen up once a week of runs look right
+- a new bot starts on **Full access**. put this one on **Ask for approval** and loosen up once a week of runs look right
 - ⌘. stops it mid-run if something looks wrong
 
 ## mistakes people make

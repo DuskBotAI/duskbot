@@ -84,7 +84,7 @@ see also: [shopify low-stock alert](https://dusk.bot/routines/shopify-low-stock-
 
 inventory edits do not automatically ask first. if you add them later, say “ask me before you change anything” and allow only the actions needed.
 
-customer messages and other sends ask first unless you allow a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where customer messages can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

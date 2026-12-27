@@ -68,7 +68,7 @@ try:
 
 "every friday at 3pm, read this week's commitment tracker in my project folder. list resolved items, open items and missing owners. keep source filenames with findings. if the tracker lacks an outcome, call it unknown. ask me to confirm next week's priorities. return the review here and change nothing elsewhere."
 
-keep the tracker current. add specialist summaries as files when they belong in the review. missing context should become a question, not a confident update. the card offers edit, pause and undo; automations shows run history. [3]
+keep the tracker current. add specialist summaries as files when they belong in the review. missing context should become a question, not a confident update. the card offers edit, pause and undo; the bot's side panel shows recent runs. [3]
 
 ## set authority and operating hours
 

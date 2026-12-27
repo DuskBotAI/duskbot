@@ -84,7 +84,7 @@ see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals)
 
 **keep the review read only until you want record changes.** that blocks task creation and opportunity edits. if you later allow writes, put "ask me before you change anything" in the job. the sending setting does not hold record changes.
 
-sends ask by default unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [3]
+a new bot starts on **Full access**, where sends other than single emails can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
 ## what it cannot do
 

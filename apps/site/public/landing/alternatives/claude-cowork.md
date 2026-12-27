@@ -38,6 +38,8 @@ claude already supports windows and linux beta, alongside macos, web and phones.
 | recurring tasks [1] [9] | ask a bot for a routine; local runs depend on an awake app | schedule daily, weekly, monthly or another cadence |
 | separate jobs [1] [7] [10] | named bots with separate chats and memory, also able to share a group thread | agent mode works across chosen folders, apps and connectors |
 
+see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
+
 ## the name changed; the paid features still cost money
 
 **budget $20 a month for pro if you need hand-off and scheduling.** that is the monthly price as of 12 november 2026; the free plan has neither feature. [6]
@@ -121,11 +123,11 @@ match your distribution and version to the supported systems.
 
 ## read next
 
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**which apps can sign in to your chatgpt or claude plan?** a dated record of provider sign-in rules.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
+- [**using the ai you already sign in to for automation** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,153 +1,146 @@
 ---
-title: "Claude Code from your phone: 3 ways to run it on mobile"
-description: "Run Claude Code from an iPhone or Android phone: Remote Control, cloud sessions or a dusk bot you text. Plans, pairing steps and what has to stay on."
+title: "Claude Code remote control: use it from your phone"
+description: "Turn on Claude Code Remote Control in one command, connect your phone, and fix it when it doesn't work. Plus cloud sessions, Telegram and a bot you text."
 url: https://dusk.bot/claude-code-from-your-phone
 ---
 
-# claude code from your phone: three ways in
+# claude code remote control: how to use claude code from your phone
 
-**yes, you can run claude code from your phone, three ways.** remote control reaches claude code on your own computer.
+run `claude remote-control` in your project folder, press space for the qr code and scan it with your phone.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/claude-code-from-your-phone#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/claude-code-from-your-phone#how-made)
 
-anthropic cloud sessions run elsewhere, so the laptop can sleep. dusk lets you text a named bot that uses claude code, on iphone or android. as of 12 november 2026, all three exist. pick by where the work lives.
+it opens in the claude app and drives the session on your computer. you need a paid claude plan, and the computer has to stay on. if you want the laptop shut, start a cloud session from the app's code tab instead.
 
-## which computer is doing the work?
+## which way do you need?
 
-**choose the host that will still be on when you need it.** anthropic details are as of 12 november 2026. dusk access depends on which host you pair with.
-
-| option | where the session lives | what the phone reaches |
+| you want to | use | computer must stay on? |
 | --- | --- | --- |
-| anthropic remote control [1] | your machine, with the claude process running | claude.ai/code or the claude ios/android app connects to that local session |
-| anthropic cloud sessions [2] | anthropic cloud infrastructure | start in the mobile code tab or steer the session from another device |
-| dusk paired with your computer [3] [4] | the computer running dusk bot | a chat with your bot while that computer is on and dusk is running |
-| dusk paired with dusk cloud [3] [5] | your hosted dusk computer | your bots with your own computer off |
+| carry on a session that's on your computer [1] | remote control | yes |
+| start coding work with the laptop shut [2] | a cloud session, from the claude app's code tab | no |
+| message claude code from telegram, discord or imessage [3] | channels, a research preview | yes, with the session open |
+| text a bot that keeps a job and a memory [5] [6] | dusk bot, running claude code as one of its ais | yes, unless it lives on dusk cloud |
 
-see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
-## remote control still needs the machine at your desk
+## turn on remote control
 
-**pick up the session you left running at your desk.** remote control connects claude.ai/code or the claude ios/android app to claude code on your own machine. [1]
+1. update claude code, then run `claude` and sign in with `/login` if you haven't. it has to be your claude.ai account, not an api key. [1]
+2. go to your project folder and run `claude remote-control`. the short form is `claude rc`.
+3. answer `y` when it asks to enable remote control. it asks once.
+4. press the spacebar to show the qr code, and scan it with your phone. [1]
+5. no claude app yet? type `/mobile` in claude code for a code that opens the right app store. [4]
 
-leave that computer on with the claude process running. after sleep or a lost network, it reconnects when the machine returns; work pauses during the gap. [1]
+already in the middle of something? type `/remote-control` in that session and it carries on with its history. the same command works in vs code and in the desktop app's code tab, though vs code shows no qr code. [1]
 
-as of 12 november 2026, remote control supports pro, max, ultra, team and enterprise. api-key sign-in is not supported. team and enterprise need an owner to enable it. [1]
+to have it on every time, run `/config` and set **enable remote control for all sessions** to on. [1]
 
-choose this for work that belongs on your desk computer. leave it powered and connected before heading out.
+## what it is, and what it isn't
 
-## cloud sessions leave the laptop out of the job
+remote control is a window onto claude code on your own machine. your files, tools and mcp servers stay where they are, and the phone sends messages to them. your computer makes outbound connections only, so there are no ports to open. [1]
 
-**close the laptop and let a cloud session keep working.** anthropic hosts it elsewhere, so you can read or steer it from another device. [2]
+two things people miss:
 
-start from the mobile **code** tab, claude.ai/code, desktop or `claude --cloud`. usage counts toward your plan limits. as of 12 november 2026, plans include pro, max, ultra, team and eligible enterprise seats. [2]
+- while it's connected, the transcript is stored on anthropic's servers so your devices stay in sync. [1]
+- if the laptop sleeps, the work pauses. it reconnects by itself when the machine wakes. [1]
 
-cloud sessions clone your code from github. gitlab, bitbucket and other hosts come with restrictions, so read them before you rely on it. [2]
+it's included in pro, max, ultra, team and enterprise. on team and enterprise an owner has to turn it on first. [1]
 
-try this for a coding session while travelling before renting another machine. repeating work is a separate decision; see the [claude schedules guide](https://dusk.bot/guides/claude-scheduled-tasks).
+## approve things and get notified on your phone
 
-## dusk gives the work a named bot
+install the claude app, sign in with the same account, and allow notifications. then run `/config` in the terminal and turn on **push when actions required** for permission prompts and questions. **push when claude decides** covers finished work. [1]
 
-**text the same teammate tomorrow, with its memory intact.** a dusk bot has a name, a job, its own chats and memory, and the ai you choose. [4]
+you can also just ask: "notify me when the tests finish".
 
-choose claude code and dusk runs that official command-line app where the bot lives. you complete the sign-in yourself. [6]
+from the app you can pick manual, accept edits, plan or auto. bypass permissions can't be chosen from the phone. [4]
 
-keep planning and document review as separate jobs, with different memories or ais. changing a bot's ai keeps its chats, files and memory. [4]
+## remote control not working? match the message
 
-choose dusk for continuing work with a teammate you text. use remote control to reach a particular session.
-
-## phone access does not change provider terms
-
-**use your own sign-in in the unmodified claude code app.** anthropic's legal page, checked on 12 november 2026, permits that end-user setup. [7]
-
-it also sets conditions for platforms that host claude code. [7] read the current terms for your setup. phone access keeps the same subscription rules and provider limits.
-
-## what each route needs from your plan
-
-**remote control and cloud sessions both need a paid claude plan.** as of 12 november 2026, remote control works on pro, max, ultra, team and enterprise. it does not work with an api key. [1]
-
-cloud sessions cover pro, max, ultra, team and eligible enterprise seats. their usage counts toward your plan limits. [2]
-
-dusk is free for personal use on your own computer. a bot can use your claude sign-in, or an anthropic api key under **settings**, **api keys**. [6] your ai provider bills that usage, never dusk. [9]
-
-want the phone to work with your laptop off? dusk cloud plus is $20 a month or $200 a year. [5]
-
-see also: [personal ai agent](https://dusk.bot/personal-ai-agent)
-
-## pair once, then text it from the couch
-
-**scan the code and send your first message from the phone.** alternatives include a six-digit code, the nearby wi-fi list or tailscale. wi-fi and tailscale pairing need no account. secure pairing asks you to sign in by email. [3]
-
-on iphone, get dusk bot from the app store. on android, download the .apk from [the download page](https://dusk.bot/download); it is not on google play yet. either way, the app tells you when a reply, a question or an approval arrives. a notification shows the bot's name and “new message”, never the text. [3]
-
-your paired computer needs dusk running. **settings**, **remote access**, **keep this computer awake** helps it stay reachable. pair to dusk cloud for access with your own computer off. [3] [5]
-
-[overnight hosting](https://dusk.bot/run-claude-code-24-7) covers that choice. [telegram, discord and slack](https://dusk.bot/guides/claude-code-telegram-discord-slack) covers separate chat channels.
-
-## use the small screen for small decisions
-
-**get the next small decision off your desk.** ask for two assumptions to revisit in an attached proposal. have the bot leave the file alone. save the whole-document review for a bigger screen.
-
-dusk approval cards can reach your phone. allow apps per bot, read only where enough. for app writes, say 'ask me before you change anything'. [8]
-
-read the preview before allowing a command or file change. [8] if the phone makes it hard to read, wait until you can see it properly.
-
-## try it in 2 minutes
-
-1. keep dusk open on the host computer
-2. scan its phone-pairing code
-3. ask the bot a short question from your phone
-4. see which computer you paired with and leave it awake
-
-## which route fits the job?
-
-| you want | start with |
+| what you see | what to do |
 | --- | --- |
-| continue a session on your desk computer | remote control |
-| a coding session that survives laptop sleep | anthropic cloud sessions |
-| ongoing chats with separate named bots | dusk phone pairing |
-| dusk bots with your own computer off | pair with dusk cloud |
+| requires a claude.ai subscription | run `claude auth login`. if the message names `ANTHROPIC_API_KEY`, remove that variable and restart |
+| requires a full-scope login token | you're on a `setup-token` login. remove `CLAUDE_CODE_OAUTH_TOKEN`, then `claude auth login` |
+| isn't enabled for this account | run `claude auth logout`, then `claude auth login`, and update. common after changing plan |
+| only available via api.anthropic.com | you're on bedrock, google cloud, foundry or a proxy. unset what the message names |
+| disabled by your organization's policy | an owner must switch it on. on a personal plan, you're still signed in to an old work account: log out and in |
+| couldn't verify eligibility | you're offline, or a proxy or vpn is in the way |
+| unexpected server response | run `claude update`, then `claude --continue` and `/remote-control` |
+| remote control disconnected | look at the computer. asleep: wake it. closed: start it again |
+
+all of these come from anthropic's own page, which has a longer list. [1] `claude doctor` tells you which test failed.
+
+**phone says no mobile registered?** open the claude app once so it can refresh. on android, take the claude app off battery optimisation. on iphone, look at focus modes. [1]
+
+**closed the terminal by accident?** run `claude remote-control` again in the same folder within about four hours and the sessions come back. [1]
+
+see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
+
+## laptop shut: use a cloud session
+
+open the claude app, tap **code**, pick a github repository and a branch, and describe the task. it runs on anthropic's computers and keeps going when you close everything. [2] [4]
+
+it counts toward your plan's limits, and the cloud machine itself costs nothing extra. the catch is that it works on a fresh copy from github. it can't see files that only exist on your laptop. [2]
+
+## from telegram, discord or imessage
+
+claude code has **channels**, still a research preview. for telegram: make a bot with botfather, install the official plugin, give it the token, and restart with the channel on. [3]
+
+```
+/plugin install telegram@claude-plugins-official
+/telegram:configure <token>
+claude --channels plugin:telegram@claude-plugins-official
+```
+
+message your bot, then type the pairing code it sends back. set the policy to allowlist so only you can use it. messages arrive only while that session is open. [3]
+
+## where dusk bot fits
+
+remote control is the better pick for one coding session you've already started. it's made by anthropic and there's nothing else to install.
+
+dusk bot is for ongoing work. you text a named bot that keeps its job, its memory and its routines. it runs anthropic's own claude code app, unmodified, where the bot lives, and you sign in to it yourself. [5] anthropic's page sets conditions for that kind of setup, so read its current terms. [7]
+
+there's an iphone app in the app store and an android .apk on [the download page](https://dusk.bot/download). paired with your computer, it needs that computer awake. on [dusk cloud](https://dusk.bot/run-claude-code-24-7), from $20 a month, it doesn't. [6] [8]
 
 ## questions
 
 ### can i use claude code on my phone?
 
-**yes, three ways, as of 12 november 2026.** remote control opens a claude code session running on your own computer from the claude app. cloud sessions run on anthropic infrastructure and start from the mobile code tab. dusk lets you text a named bot that uses claude code where the bot lives. [1] [2] [3]
+yes. the claude app for iphone and android has a code tab. it can start cloud sessions, or control claude code on your computer through remote control. both need a paid claude plan. [1] [4]
 
-### does claude code remote control work with an api key?
+### does remote control work with an api key?
 
-**no.** as of 12 november 2026, anthropic says remote control is for pro, max, ultra, team and enterprise plans, and api keys are not supported. team and enterprise need an owner to turn it on. a dusk bot can use an anthropic api key instead of a subscription. [1] [6]
+no. it needs a claude.ai sign-in on pro, max, ultra, team or enterprise. [1]
 
-### why does it stop working when i leave my laptop?
+### does remote control keep working when my laptop sleeps?
 
-**the local host paused when you left it.** remote control needs the computer and claude process running. dusk paired to that computer needs dusk open too. [1] [3]
+no. the session pauses and reconnects when the computer wakes. for work that carries on with the lid shut, use a cloud session. [1] [2]
 
-### is there a dusk bot app for iphone and android?
+### can i start a new session from my phone?
 
-**yes.** on iphone, get dusk bot from the app store. on android, download the .apk from dusk.bot/download, because it is not on google play yet. the app tells you when a reply, question or approval arrives, and notifications show only the bot's name and “new message”. [3]
+yes, if `claude remote-control` is running in a folder on your computer, or the desktop app allows it. open the code tab, tap your computer under devices and choose the folder. [1]
 
-### can i use claude code from my phone with my computer off?
+### is remote control safe?
 
-**yes, if the work runs somewhere else.** an anthropic cloud session keeps going after you close the laptop. a dusk bot on dusk cloud also answers with your computer off. remote control and dusk paired to your own computer both need that computer on. [2] [3] [5]
+your computer opens no ports, and traffic goes through anthropic over an encrypted connection. anyone who gets into your claude account could steer the session, so turn on **require trusted devices** in your claude settings. [1]
 
 ## sources
 
-1. [anthropic: remote control](https://code.claude.com/docs/en/remote-control), checked 12 november 2026
-2. [anthropic: cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), checked 12 november 2026
-3. [dusk bot: phone pairing](https://dusk.bot/docs/phone)
-4. [dusk bot: bots](https://dusk.bot/docs/bots)
-5. [dusk bot: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-6. [dusk bot: getting started](https://dusk.bot/docs/getting-started)
-7. [anthropic: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 12 november 2026
-8. [dusk bot: computer and approvals](https://dusk.bot/docs/computer)
-9. [dusk bot: account and billing](https://dusk.bot/docs/account-and-billing)
+1. [claude code docs: remote control](https://code.claude.com/docs/en/remote-control), checked 28 december 2026
+2. [claude code docs: cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), checked 28 december 2026
+3. [claude code docs: channels](https://code.claude.com/docs/en/channels), checked 28 december 2026
+4. [claude code docs: mobile](https://code.claude.com/docs/en/mobile), checked 28 december 2026
+5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
+6. [dusk bot docs: the phone app](https://dusk.bot/docs/phone)
+7. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+8. [dusk bot pricing](https://dusk.bot/pricing)
 
 ## read next
 
+- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -20,10 +20,10 @@ your provider’s rules decide which route fits. as of 12 november 2026, those c
 | --- | --- | --- |
 | anthropic [1] | end users signing in to the unmodified claude code binary, including on a hosted platform | the legal page sets hosting conditions and bars developers from offering claude.ai login or routing requests through users' plan credentials |
 | openai [2] [3] | codex cli supports chatgpt sign-in and api-key sign-in | supported third-party apps share existing plan limits; connecting an app adds no allowance |
-| google [4] [5] | consumer gemini cli access ended on 18 june 2026; google announced a move to antigravity cli | antigravity's faq says wrapping agy in third-party agents or applications is not supported under consumer plans |
+| google [4] [5] | consumer gemini cli access ended on 18 june 2026; google announced a move to antigravity cli | as of 28 december 2026, running the unmodified antigravity cli is allowed, also when another tool calls it; using its sign-in directly in other software is not |
 | xai [6] [7] | grok build documents browser authentication, scripts, bots and acp use in other apps | consumer terms prohibit sharing credentials or making the account available to anyone else |
 
-see also: [grok tasks and automations](https://dusk.bot/guides/grok-tasks), [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot)
+see also: [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot)
 
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
@@ -61,9 +61,7 @@ read all three together before putting the job on a schedule.
 
 ## google and xai have different boundaries
 
-**protect your google account before wrapping its cli in another app.** as of 12 november 2026, antigravity’s terms call third-party software access a breach. google says it can suspend or terminate affected accounts. [11]
-
-its faq also says wrapping `agy` inside other coding agents or apps is unsupported under consumer plans. [5] take that seriously when choosing gemini access. an api key or local model offers another route.
+**google changed its rule, so ignore older posts.** as of 28 december 2026, you may run the unmodified antigravity cli, including when another tool starts it. you may not take its sign-in and use it directly in other software, or turn it into a model proxy. google says it can suspend antigravity access for that. [5] [11]
 
 xai’s grok build docs describe scripts, bots and acp use in other apps. [6] its consumer terms forbid sharing account credentials. [7] that does not settle every desktop app’s use of a sign-in.
 
@@ -115,13 +113,13 @@ choose around the task and the access your provider allows. [claude plans versus
 2. [openai: codex authentication](https://learn.chatgpt.com/docs/auth), checked 12 november 2026
 3. [openai: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 12 november 2026
 4. [google: gemini cli transition](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/), checked 12 november 2026
-5. [google: antigravity faq](https://antigravity.google/docs/faq), checked 12 november 2026
+5. [google: antigravity faq](https://antigravity.google/docs/faq), checked 28 december 2026
 6. [xai: grok build overview](https://docs.x.ai/build/overview), checked 12 november 2026
 7. [xai: consumer terms](https://x.ai/legal/terms-of-service), checked 12 november 2026
 8. [dusk bot: getting started](https://dusk.bot/docs/getting-started)
 9. [anthropic: agent sdk plan usage](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan), checked 12 november 2026
 10. [anthropic: account login](https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account), checked 12 november 2026
-11. [google: antigravity terms](https://antigravity.google/terms), checked 12 november 2026
+11. [google: antigravity terms](https://antigravity.google/terms), checked 28 december 2026
 12. [xai: the x subscription](https://x.ai/news/x-subscription), checked 12 november 2026
 13. [dusk bot: bots](https://dusk.bot/docs/bots)
 14. [dusk bot: about](https://dusk.bot/about)
@@ -132,7 +130,7 @@ choose around the task and the access your provider allows. [claude plans versus
 
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**hermes agent alternatives when upkeep is the question** open code and hosting are separate choices.](https://dusk.bot/alternatives/hermes-agent)
-- [**chatgpt scheduled tasks: how many can you run on each plan?** pick a useful task within your limit.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)

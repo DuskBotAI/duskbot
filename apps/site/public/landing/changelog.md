@@ -8,6 +8,49 @@ url: https://dusk.bot/changelog
 
 every release of dusk bot, newest first.
 
+## 0.2.50
+
+26 december 2026
+
+Windows starts reliably, messages never vanish, and fixes from your reports
+
+#### everywhere
+
+- A message that can't be sent after a reconnect comes back as Not sent, with its words, instead of disappearing. [#732](https://github.com/DuskBotAI/duskbot/issues/732) [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- A purchase you confirm goes through on the first try, and only for the bot and chat you confirmed it in. [#737](https://github.com/DuskBotAI/duskbot/pull/737)
+- Connect apps asks for a new Composio key when the old one stopped working, instead of failing every time. [#772](https://github.com/DuskBotAI/duskbot/pull/772)
+- Pi says when it isn't signed in and which command to run. Before, every message quietly went to the backup model. [#772](https://github.com/DuskBotAI/duskbot/pull/772)
+- The bots' browser restarts by itself after a tab crashes, and opens right away while a bot is busy in it. [#698](https://github.com/DuskBotAI/duskbot/issues/698) [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- Forms inside a page keep what was typed when a bot's browser checks for a human test. [#769](https://github.com/DuskBotAI/duskbot/pull/769)
+- Replying to a bot's message in a group gets the answer from that bot. [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- Antigravity stays connected after it updates itself, and the same Google account can't be added twice. [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- The Vault stops asking for a key you already gave. [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- A bot corrects its notes properly when you tell it something is not true. [#769](https://github.com/DuskBotAI/duskbot/pull/769)
+- Waits that have ended leave the Routines panel. [#741](https://github.com/DuskBotAI/duskbot/issues/741) [#769](https://github.com/DuskBotAI/duskbot/pull/769)
+- A routine that fails three times in a row pauses and tells you once. [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- Settings can hide the Connect apps button in the sidebar. [#745](https://github.com/DuskBotAI/duskbot/issues/745) [#770](https://github.com/DuskBotAI/duskbot/pull/770)
+- Connect Mint, QuestionPunk, Roam and Taskade from Connect apps. [#770](https://github.com/DuskBotAI/duskbot/pull/770)
+- Transcript exports no longer include file paths from your computer. [#769](https://github.com/DuskBotAI/duskbot/pull/769)
+
+#### desktop app
+
+- Fixed dusk bot refusing to open on Windows with "previous server process is still shutting down". [#771](https://github.com/DuskBotAI/duskbot/pull/771)
+- Voice calls on Windows use the speech service you picked in Settings, so your words come out right. [#701](https://github.com/DuskBotAI/duskbot/issues/701) [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- Settings can hide This Mac, or This computer, from the server menu. [#568](https://github.com/DuskBotAI/duskbot/issues/568) [#770](https://github.com/DuskBotAI/duskbot/pull/770)
+
+#### phone app
+
+- On the phone, the box for an AI key stays above the keyboard. [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+- The model list scrolls on Android. [#752](https://github.com/DuskBotAI/duskbot/issues/752) [#769](https://github.com/DuskBotAI/duskbot/pull/769)
+- The phone says when a computer is on but can't be reached, instead of saying it isn't running. [#735](https://github.com/DuskBotAI/duskbot/pull/735)
+
+#### your own server
+
+- Backups work while your phone is linked, and no longer stop on Codex's temporary files. [#738](https://github.com/DuskBotAI/duskbot/issues/738) [#769](https://github.com/DuskBotAI/duskbot/pull/769)
+- You can raise how many one-time routines a bot may have waiting. [#535](https://github.com/DuskBotAI/duskbot/issues/535) [#770](https://github.com/DuskBotAI/duskbot/pull/770)
+
+get it: [download page](https://dusk.bot/download) · [github release](https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.50)
+
 ## 0.2.49
 
 22 december 2026
@@ -36,7 +79,7 @@ Paused clouds that say so, steadier browser sign-ins, and fixes
 
 - A dusk cloud backup that gets cut off continues where it stopped. [#706](https://github.com/DuskBotAI/duskbot/pull/706)
 
-get it: [download page](https://dusk.bot/download) · [github release](https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.49)
+get it: [github release](https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.49)
 
 ## 0.2.48
 

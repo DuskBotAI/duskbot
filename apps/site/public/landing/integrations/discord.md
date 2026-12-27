@@ -21,7 +21,7 @@ schedule the account housekeeping you keep putting off. this toolkit has no chan
 | Get My User | read | find out which profile you connected before looking through its servers |
 | List My Guilds | read | bring back the server list you keep meaning to sort through |
 | Get my guild member | read | show your membership details for the server you name |
-| Resolve Invite | send: asks first | find where that invite leads before you pass it on |
+| Resolve Invite | send: emails wait for your yes, the rest can go out alone | find where that invite leads before you pass it on |
 | Get Guild Widget | read | read the widget for the server you are reviewing |
 | Get Guild Template | read | read the server template you want to review |
 | List My Connections | read | show the external accounts still linked to your discord |

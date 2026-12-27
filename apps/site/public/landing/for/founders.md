@@ -10,7 +10,7 @@ start small, one job per bot: an inbox helper that tells you what needs you, a r
 
 by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/for/founders#how-made)
 
-text them from your laptop or phone. they think with the ai you already use, and nothing goes out in your name without your yes.
+text them from your laptop or phone. they think with the ai you already use, and you decide what goes out in your name: set each bot to ask every time before it sends.
 
 ## a founder's day with a few bots
 
@@ -48,7 +48,7 @@ on its own computer it can open sites and click through them; you can watch, and
 every friday at 4, draft my weekly investor update: what shipped, numbers (ask me for any you can't find), what's next, and one ask. keep it under 250 words, plain, no hype. put it in a google doc and send me the link. don't email anyone.
 ```
 
-needs google docs or drive connected; it asks before sending anything
+needs google docs or drive connected; it only writes the draft
 
 ## small focused bots beat one big one
 
@@ -111,10 +111,10 @@ close. a lead bot in a group chat can hand work to the others, which is most of 
 
 ## read next
 
-- [**ai employees you can give a clear job** give a bot a job you can check.](https://dusk.bot/ai-employees)
+- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 

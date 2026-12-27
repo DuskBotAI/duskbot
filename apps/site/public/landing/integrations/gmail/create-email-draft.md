@@ -125,7 +125,7 @@ three lines about how you write beat ten corrections later.
 
 ### will it send the draft by itself?
 
-no. this action only saves a draft. sending is a different action; it asks you first by default, unless you set a daily amount or the bot is on **Full access** with no sending rule.
+no. this action only saves a draft. sending is a different action; it shows you the email first, unless you gave the bot a daily amount.
 
 ### can it reply inside the same gmail thread?
 

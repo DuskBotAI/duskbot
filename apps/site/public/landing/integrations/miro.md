@@ -24,7 +24,7 @@ it can read the notes, follow their tags and trace connectors between items. ask
 | Get Item Tags | read | distinguish a research quote from an interpretation using your tags |
 | Get Connectors | read | find the arrows on a process map |
 | Get Specific Item | read | read the item at either end of an arrow |
-| Share Board | send: asks first | invite a recipient to the board with the role you chose |
+| Share Board | send: emails wait for your yes, the rest can go out alone | invite a recipient to the board with the role you chose |
 
 composio, the connection service behind dusk bot's apps, lists **89 Miro actions** (version 20261113_00, read 20 november 2026 [4]). dusk bot treats 33 as reads, 1 as sends and 55 as changes.
 
@@ -73,9 +73,9 @@ see also: [figma](https://dusk.bot/integrations/figma), [monday.com](https://dus
 
 ## what it asks you first
 
-**keep the board private while preparing the recap.** sharing a board sends an email invitation and asks first by default. choose the recipient and role before approving. moving a sticky or changing its text is a write. read-only access keeps those actions out of a workshop review.
+**keep the board private while preparing the recap.** sharing a board sends an email invitation, which counts as a send. choose the recipient and role before approving. moving a sticky or changing its text is a write. read-only access keeps those actions out of a workshop review.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where board invitations can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

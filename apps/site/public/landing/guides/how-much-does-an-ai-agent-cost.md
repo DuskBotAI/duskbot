@@ -27,7 +27,7 @@ as of 12 november 2026, the choice runs from free personal desktop software to c
 
 n8n showed euros. keep that currency when comparing. manus credits, n8n executions and a provider's text usage aren't interchangeable units. a matching sticker price doesn't promise a matching result.
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
 
 ## the dusk bill and the ai bill
 
@@ -37,7 +37,7 @@ cloud choices:
 
 - **plus:** $20 monthly or $200 yearly; keeps a good amount of bots working
 - **pro:** $50 monthly or $500 yearly; for heavy workloads, with a work license for one person
-- **team:** from $100 monthly
+- **team:** a license for 2 seats is $30 monthly; with a dedicated cloud machine it's $119
 
 your ai provider bills usage separately. [1]
 
@@ -88,6 +88,8 @@ $4 + $5 = $9
 ```
 
 that workload is made up. [11] measure your own before budgeting from it. the same bot can do different amounts of work each month. see [claude plan versus api](https://dusk.bot/guides/claude-subscription-vs-api) for more calculations.
+
+see also: [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
 
 ## a budget you can compare with next month
 
@@ -157,10 +159,10 @@ measure the text sent and returned. the workload drives the usage bill.
 ## read next
 
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**how to run claude code 24/7** choose a home for overnight work.](https://dusk.bot/run-claude-code-24-7)
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 - [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
-- [**which claude pricing plans include cowork, and what do they cost?** the plan price, the limits, the name.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**how much does claude cowork cost?** no separate price. it starts with pro.](https://dusk.bot/guides/claude-cowork-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

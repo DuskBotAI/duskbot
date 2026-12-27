@@ -40,7 +40,7 @@ if you would rather describe the job, dusk gives you a bot to steer and a result
 | what the meter counts [2] [5] | cloud hosting has its own price; the ai provider bills usage | workflow executions, rather than each step or each user |
 | free use and license [1] [5] [6] | free personal use locally; source-available, with a work license required for work | free self-hosted community edition; fair-code sustainable use license, not osi open source |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [personal ai agent](https://dusk.bot/personal-ai-agent)
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ## first decide who should spell out the steps
 

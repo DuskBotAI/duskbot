@@ -22,7 +22,7 @@ that helps with a handoff, not individual canvas edits. give it one folder or de
 | List folder items by type with sorting | read | see what is actually in the handoff folder |
 | Fetch design metadata and access information | read | read the design’s name and access details before export |
 | Get design export formats | read | find whether this design can become the file the printer needs |
-| Start design export job | send: asks first | start the export you chose |
+| Start design export job | send: emails wait for your yes, the rest can go out alone | start the export you chose |
 | Get design export job result | read | wait for the export result to say the file is ready |
 | Retrieve asset metadata by id | read | read an asset’s details before renaming it |
 | Update asset s name and tags by id | change | rename and tag assets using your agreed naming rules |
@@ -78,9 +78,9 @@ first friday of the month at 13:00 · a rename proposal against your written nam
 
 ## what it asks you first
 
-**one of canva's two export actions counts as a send and asks first. the other doesn't.** limit the bot to post exports, or keep "ask me before you start an export" in the routine. a daily sending amount skips individual approvals. canva comments use sending controls too. [3]
+**one of canva's two export actions counts as a send. the other doesn't.** limit the bot to post exports, or keep "ask me before you start an export" in the routine. a daily sending amount skips individual approvals. canva comments use sending controls too. [3]
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [3]
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
 asset renames, moves and upload jobs do not automatically ask. keep an inventory bot on inspection actions; tell a writer to ask before making those changes. preparing an export leaves commenting, sharing and publishing as separate jobs.
 
@@ -138,7 +138,7 @@ name a ready-for-handoff folder and keep uncertain versions out.
 
 ### can it automatically export a set of designs?
 
-**it can start exports and follow their results.** name the designs and choose from their available formats. the send-type export asks by default. the other export action doesn't, so say "ask me first". [3]
+**it can start exports and follow their results.** name the designs and choose from their available formats. the send-type export waits for you once the bot is on **Ask every time**. the other export action never does, so say "ask me first". [3]
 
 ### do canva routines keep running when my laptop closes?
 

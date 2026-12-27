@@ -95,7 +95,7 @@ see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeti
 
 comments count as posts, so sending controls apply. leave comment creation disabled for a private review.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## what it cannot do
 

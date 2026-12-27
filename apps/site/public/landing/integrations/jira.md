@@ -85,9 +85,9 @@ see also: [asana](https://dusk.bot/integrations/asana)
 
 those edits don't wait for sending approval. if you enable writes, restrict the actions and put "ask me before you change anything" in the routine.
 
-comments count as sends and ask unless you grant a daily amount.
+comments count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [3]
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
 ## what it cannot do
 

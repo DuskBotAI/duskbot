@@ -25,7 +25,7 @@ ask for the decisions still open or a handoff inventory, using the ai you choose
 | Get file styles | read | collect the styles behind the screens in your handoff |
 | Get local variables | read | list the local variables behind the design library |
 | Get versions of a file | read | show which file version the review covers |
-| Add a comment to a file | send: asks first | post the review question you approved |
+| Add a comment to a file | send: emails wait for your yes, the rest can go out alone | post the review question you approved |
 
 composio, the connection service behind dusk bot's apps, lists **53 Figma actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 36 as reads, 2 as sends and 15 as changes.
 
@@ -72,9 +72,9 @@ see also: [miro](https://dusk.bot/integrations/miro)
 
 ## what it asks you first
 
-**keep the agenda in dusk until you want to post a comment.** comments count as sends and stop at **allow** or **deny** by default. a daily sending amount lets them go out within that limit.
+**keep the agenda in dusk until you want to post a comment.** comments count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 variable edits don't ask first. leave them disabled for reviews. for an editing job later, add 'ask me before changing anything'.
 

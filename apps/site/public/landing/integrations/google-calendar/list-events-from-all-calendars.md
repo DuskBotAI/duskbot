@@ -18,7 +18,7 @@ give it start and end times with your time zone. ask it to put calendar errors b
 - **a customer handover:** find their named appointments across calendars.
 - **class planning:** list recurring classes beside one-off workshops.
 
-see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview), [ai executive assistant](https://dusk.bot/ai-executive-assistant)
+see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
 ## the short version
 
@@ -31,6 +31,8 @@ see also: [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-pr
 the bot can expand recurring events into individual dates.
 
 only need busy times? [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability) answers without meeting details. for a deeper search inside one calendar, use [find event](https://dusk.bot/integrations/google-calendar/find-event).
+
+see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant)
 
 ## step by step
 

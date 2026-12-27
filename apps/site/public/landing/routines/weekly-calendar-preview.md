@@ -60,7 +60,7 @@ suggestion: move the 1:1 to wednesday, which is open.
 
 - change the window: "monday to sunday" or "just tomorrow" turns it into a daily look ahead
 - change what counts as prep: add the words that matter in your work, like "board", "demo" or "client"
-- send it somewhere else: "post it in my planning group chat", or "email it to me" (an email is a send, so it waits for **Allow** unless you set a daily amount; a bot on **Full access** with no sending rule may send up to 25 a day without asking, so set **Ask every time** for it) [4]
+- send it somewhere else: "post it in my planning group chat", or "email it to me" (an email waits for your yes unless you set a daily amount) [4]
 - let it act: "if two meetings clash, ask me which to move and then move it" (this needs write access to the calendar)
 - add the inbox: "also list emails from this week that mention a meeting next week" if mail is connected too
 
@@ -114,9 +114,9 @@ yes. the routine's card has **Pause**, and the bot's side panel lists its routin
 
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
-- [**scheduled ai tasks: what runs, where and when** a small job, done again tomorrow.](https://dusk.bot/scheduled-ai-tasks)
+- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -46,7 +46,7 @@ failed: weekend sessions blocked access. no rows from it.
 repair basics mentions materials but lists no separate materials price.
 ```
 
-see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown)
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## decide what belongs in each cell
 
@@ -59,6 +59,8 @@ start with pages you can inspect. compare the first table against them before ex
 **this reads pages one by one.** a bot can have its own browser. **screen** lets you watch, and **take control** lets you step in. [1] use that to inspect a difficult page. some sites will still block access.
 
 for what the pages mean, use [market research](https://dusk.bot/use-cases/market-research). for changes since a previous visit, use [competitor monitoring](https://dusk.bot/use-cases/competitor-monitoring).
+
+see also: [a bot's computer](https://dusk.bot/ai-agent-that-controls-your-computer)
 
 ## choose the pages you may read this way
 

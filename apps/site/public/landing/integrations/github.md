@@ -25,7 +25,7 @@ choose claude, chatgpt or another ai. a read-only bot brings the findings here. 
 | List reviews for a pull request | read | read reviewer feedback before summarising what is blocked |
 | List commits | read | gather commit messages for a release briefing |
 | Add labels to an issue | change | apply a triage label after you have agreed the rules |
-| Create an issue comment | send: asks first | post a requested follow-up through the sending approval setting |
+| Create an issue comment | send: emails wait for your yes, the rest can go out alone | post a requested follow-up through the sending approval setting |
 
 composio, the connection service behind dusk bot's apps, lists **905 GitHub actions** (version 20261104_00, read 12 november 2026 [5]). dusk bot treats 474 as reads, 13 as sends and 418 as changes.
 
@@ -61,10 +61,10 @@ the catalog lists what github can do. your bot can use only the actions you allo
 ### spot a duplicate report
 
 ```
-when an issue opens in amberquay/widget, read it and search earlier reports for the same error. tell me possible duplicates and missing reproduction details here. say when the evidence is thin. never label, assign, close or comment.
+every 30 minutes, look for new issues in amberquay/widget. for each one, search earlier reports for the same error. tell me possible duplicates and missing reproduction details here. say when the evidence is thin. never label, assign, close or comment.
 ```
 
-when a github issue opens · possible duplicates and missing details, with issue references
+every 30 minutes · possible duplicates and missing details, with issue references
 
 ### find who a review needs next
 
@@ -86,9 +86,9 @@ see also: [supabase](https://dusk.bot/integrations/supabase), [gitlab](https://d
 
 ## what it asks you first
 
-**let the bot read the queue before you let it run the queue.** comments count as sends and ask for **allow** or **deny** by default. a daily amount permits some sends on its own.
+**let the bot read the queue before you let it run the queue.** comments count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+a new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 labels, assignments, closures, merges and submitted reviews are other app changes. they don't wait for a send card. keep review bots read only; for writes, put 'ask me before you change anything' in the routine.
 

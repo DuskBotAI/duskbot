@@ -24,8 +24,8 @@ start read only while you review the results. [3] this uses whatsapp business, s
 | Get message templates | read | list existing templates before proposing new wording |
 | Get template status | read | find out whether the reminder template has the status you need |
 | Get media info | read | get the media details for a business attachment you name |
-| Send message | send: asks first | send an agreed customer message with the bot's sending approval |
-| Send template message | send: asks first | send an existing template message after reviewing the recipient and content |
+| Send message | send: emails wait for your yes, the rest can go out alone | send an agreed customer message with the bot's sending approval |
+| Send template message | send: emails wait for your yes, the rest can go out alone | send an existing template message after reviewing the recipient and content |
 
 composio, the connection service behind dusk bot's apps, lists **127 WhatsApp actions** (version 20261105_00, read 12 november 2026 [5]). dusk bot treats 51 as reads, 15 as sends and 61 as changes.
 
@@ -74,9 +74,9 @@ mondays at 9:00 · differences between the profile and approved contact details
 
 ## what it asks you first
 
-**read the customer reply before it leaves the business number.** messages and template sends ask first unless you allow a daily amount.
+**read the customer reply before it leaves the business number.** messages and template sends count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [3]
+a new bot starts on **Full access**, where messages and template sends can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
 creating a template counts as a send. editing one and changing the profile follow app-write rules instead. stay read only, or put 'ask me before you change anything' in the job. [1] [3]
 
@@ -89,7 +89,7 @@ creating a template counts as a send. editing one and changing the profile follo
 
 ## texting your bots is a separate connection
 
-**text your own bots through dusk phone pairing.** on iphone, pair the app from the app store to get reply notifications. on android, scan the pairing code and use the browser until dusk arrives on google play. [4]
+**text your own bots through dusk phone pairing.** on iphone, pair the app from the app store to get reply notifications. on android, download the .apk from [the download page](https://dusk.bot/download). it's not on google play yet, and it notifies you the same way. [4]
 
 if a customer answer needs [hubspot](https://dusk.bot/integrations/hubspot) records or a [shopify](https://dusk.bot/integrations/shopify) order, connect that app separately.
 
@@ -130,7 +130,7 @@ save the approved contact details in the bot’s memory notes.
 
 ### can i text my bots from my phone?
 
-**yes, use dusk phone pairing.** scan the code to pair the iphone app or the android browser. pairing to your computer needs that computer on with dusk running.
+**yes, use dusk phone pairing.** scan the code to pair the iphone or android app. pairing to your computer needs that computer on with dusk running.
 
 ### will it automatically answer customers?
 

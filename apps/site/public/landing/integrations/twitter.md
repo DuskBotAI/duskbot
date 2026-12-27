@@ -25,7 +25,7 @@ a focused source list is easier to review than an open-ended feed. say what kind
 | List posts timeline by list ID | read | read a named source list for a topic brief |
 | Get user posts | read | review your recent posts before proposing another angle |
 | Get Post analytics | read | bring the numbers for the post you want to discuss |
-| Create a post | send: asks first | publish an agreed post under the bot's sending approval setting |
+| Create a post | send: emails wait for your yes, the rest can go out alone | publish an agreed post under the bot's sending approval setting |
 
 composio, the connection service behind dusk bot's apps, lists **84 Twitter actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 39 as reads, 15 as sends and 30 as changes.
 
@@ -76,9 +76,9 @@ see also: [linkedin](https://dusk.bot/integrations/linkedin)
 
 ## what it asks you first
 
-**you choose which questions get a public answer.** posts and messages ask first by default. a daily sending amount lets them go out within that limit.
+**you choose which questions get a public answer.** posts and messages count as sends.
 
-careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**. [3]
+a new bot starts on **Full access**, where posts, messages, likes and retweets can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
 likes, retweets and bookmarks count as sends too. follows, mutes and list changes don't ask first. leave those disabled for research, or add 'ask me before changing anything'.
 
@@ -134,7 +134,7 @@ group the repeats and look for the original source.
 
 ### will it reply to every mention?
 
-**no. this routine only prepares a queue.** publication uses a separate send action and asks first by default. keep the researcher read only to block engagement.
+**no. this routine only prepares a queue.** publication uses a separate send action. keep the researcher read only to block engagement.
 
 ### can it alert me the second someone mentions me?
 

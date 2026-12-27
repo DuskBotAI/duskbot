@@ -68,7 +68,7 @@ if its answer conflicts with your notes, ask your lecturer or tutor. references 
 
 **the app costs nothing for personal use; budget for the ai separately.** every feature is included on your computer, without an account or card. your provider bills ai on your plan. you can also choose a local model through ollama or lm studio.
 
-leave dusk open and the laptop awake for evening routines. use automations to see run history, and keep the course's own deadline system as your reference.
+leave dusk open and the laptop awake for evening routines. open the routine in the bot's side panel to see its recent runs, and keep the course's own deadline system as your reference.
 
 ## what it looks like
 
@@ -115,7 +115,7 @@ keep a progress file that names the items you finished.
 
 ### can i text the study bot from my phone?
 
-**yes. pair your phone before heading to class.** on iphone, get dusk from the app store for reply alerts. on android, open the paired browser to read replies. it sends no notifications. bots on your computer answer only while it stays on with dusk running.
+**yes. pair your phone before heading to class.** on iphone, get dusk from the app store for reply alerts. on android, download the .apk from [the download page](https://dusk.bot/download); it notifies you too. bots on your computer answer only while it stays on with dusk running.
 
 ### will it know all my assignment deadlines?
 
@@ -137,6 +137,6 @@ keep a progress file that names the items you finished.
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**an ai executive assistant for inbox and calendar work** prepare the day without giving it away.](https://dusk.bot/ai-executive-assistant)
+- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/integrations/gmail
 
 # a gmail assistant that sorts, drafts and briefs you
 
-connect gmail once and a bot reads your mail, files it and writes replies in your voice. it drafts on its own. it never sends unless you tap allow.
+connect gmail once and a bot reads your mail, files it and writes replies in your voice.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/gmail#how-made)
 
-you pick the ai behind it: claude, chatgpt, gemini, whatever you already use. a routine can hand you the three emails that matter before your coffee's done.
+it drafts on its own, and an email waits for your tap before it goes, unless you give the bot a daily amount. you pick the ai behind it: claude, chatgpt, gemini, whatever you already use. a routine can hand you the three emails that matter before your coffee's done.
 
 ## what a bot can do in Gmail
 
@@ -21,17 +21,17 @@ you pick the ai behind it: claude, chatgpt, gemini, whatever you already use. a 
 | Fetch emails | read | search with gmail's own words, like `from:acme newer_than:7d` or `is:unread` |
 | Fetch Message by Thread ID | read | read a whole conversation before answering it, not just the last reply |
 | Get Gmail attachment | read | open the invoice or contract a message carries |
-| Modify email labels | send: asks first | file mail under labels like `needs me` or `receipts` |
+| Modify email labels | send: emails wait for your yes, the rest can go out alone | file mail under labels like `needs me` or `receipts` |
 | Create email draft | change | write a reply and leave it in drafts for you to read |
 | Update draft | change | fix a draft when you say "shorter" or "warmer" |
-| Send Email | send: asks first | send, only after you tap **Allow** (or within a daily amount you set) |
+| Send Email | send: emails wait for your yes, the rest can go out alone | send, only after you tap **Allow** (or within a daily amount you set) |
 | Move to Trash | change | clear out what you told it to clear; tell it to check with you first |
 
 composio, the connection service behind dusk bot's apps, lists **63 Gmail actions** (version 20261105_00, read 12 november 2026 [5]). dusk bot treats 25 as reads, 8 as sends and 30 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send email, and waits for your **Allow** unless you set a daily amount.
 
-see also: [real estate agents](https://dusk.bot/for/real-estate-agents), [ai executive assistant](https://dusk.bot/ai-executive-assistant), [claude code for email](https://dusk.bot/guides/claude-code-for-email)
+see also: [recruiters](https://dusk.bot/for/recruiters), [real estate agents](https://dusk.bot/for/real-estate-agents), [claude code for email](https://dusk.bot/guides/claude-code-for-email)
 
 ## more things a bot can do in Gmail
 
@@ -58,7 +58,7 @@ see also: [real estate agents](https://dusk.bot/for/real-estate-agents), [ai exe
 
 **more than one inbox? fine.** connect each gmail account with a label like `work` or `personal`, then tell the bot which one you mean. up to five accounts per app.
 
-on [dusk cloud](https://dusk.bot/docs/dusk-cloud) the connection is included. on your own computer it goes through dusk bot's own connection service, so there's no key to set up.
+gmail connects through your own free composio account, which you link once. you can also connect it with a gmail app password.
 
 ## routines to copy
 
@@ -75,10 +75,10 @@ weekdays at 8:00 · a short list in your chat, nothing changed in gmail
 ### draft replies to clients
 
 ```
-whenever an email arrives from anyone at @acme.com, read the whole thread and draft a reply in my voice: short, friendly, no exclamation marks. leave it in drafts and tell me it's there. never send it yourself.
+every 30 minutes on weekdays, look for new email from anyone at @acme.com. for each one, read the whole thread and draft a reply in my voice: short, friendly, no exclamation marks. leave it in drafts and tell me it's there. never send it yourself.
 ```
 
-when a matching email arrives (checked about every 15 minutes) · a draft in gmail and a one-line note in your chat
+weekdays, every 30 minutes · a draft in gmail and a one-line note in your chat
 
 ### friday receipts sweep
 
@@ -94,10 +94,10 @@ a bot's morning inbox summary, in the app. the shop and its orders are demo data
 
 ## what it asks you first
 
-**reading and drafting just happen. sending waits for you.** anything that leaves your outbox (send, reply, forward) stops at a card with **Allow** and **Deny**, in the app, on your phone or in a call.
+**reading and drafting just happen. an email waits for you.** you see the text on a card, in the app or on your phone, and you can edit it before it goes.
 
-- want it to send a few on its own? set a daily amount, per bot.
-- careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.
+- want it to send a few on its own? set a daily amount, per bot. that many go out without asking.
+- adding a label to a single email counts as a send in dusk's rules. on **Ask every time** each label waits for a tap too.
 - want it hands-off entirely? allow gmail for that bot as read only. dusk bot blocks every change before it reaches google.
 
 your google password never reaches a bot. you sign in on google's own page, composio holds the connection, and **Disconnect** removes it there too.
@@ -106,7 +106,7 @@ your google password never reaches a bot. you sign in on google's own page, comp
 
 - set filters, your vacation reply, imap, pop, forwarding or send-as. the standard connection doesn't get those google permissions. the bot tells you instead of retrying. your own composio project can add them.
 - work while your laptop sleeps. on your own computer, routines pause when it's asleep or dusk bot is closed. a run missed by less than 12 hours runs once when you're back. dusk cloud doesn't sleep.
-- jump the second mail lands. gmail is checked about every 15 minutes, so "when an email arrives" can take that long.
+- jump the second mail lands. the bot looks when its schedule says, so ask for every 15 or 30 minutes if a reply can't wait.
 - read more than five gmail accounts, or one you connected somewhere else. connect each one from dusk bot.
 - unsend. once you tap allow, it's gone, same as when you send it yourself.
 
@@ -122,9 +122,7 @@ what you say to the bot goes from your machine to that ai, on your plan with the
 
 **tell it once. it remembers.** "i sign off with just my first name." "dana approves anything over $500." "never reply to recruiters."
 
-those become notes you can read and edit under the bot's **Memory**. a week of small fixes ("shorter", "skip newsletters") and most people stop editing the drafts at all.
-
-see also: [recruiters](https://dusk.bot/for/recruiters)
+those become notes you can read and edit under the bot's **Memory**. small fixes in the first week ("shorter", "skip newsletters") are what teach it.
 
 ## what it looks like
 
@@ -175,7 +173,7 @@ yes. connect each one with its own label, like `work` and `personal`, and say wh
 
 ### will it send email without asking me?
 
-not unless you let it. sending asks first by default. you can set a daily amount a bot may send on its own, per bot, and change it back at any time.
+not unless you let it. an email waits on a card where you can read and edit it. if you set a daily amount, that many go out without asking. change it back at any time.
 
 ### does dusk bot see my email?
 
@@ -200,6 +198,6 @@ the app is free for personal use on your own computer. the ai is billed by your 
 - [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
 - [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

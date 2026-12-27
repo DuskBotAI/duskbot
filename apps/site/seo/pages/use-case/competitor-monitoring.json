@@ -131,15 +131,6 @@
       "interpretation stays separate from the wording"
     ]
   },
-  "saves": {
-    "estimate": "roughly 20 minutes a week under these assumptions",
-    "formula": "5 pages x 5 minutes checking by hand = 25 minutes\n25 minutes - 5 minutes reviewing the change note\n= 20 minutes a week",
-    "assumptions": [
-      "you review five pages weekly and each takes about five minutes",
-      "the bot's complete change note takes five minutes to review",
-      "this is a rough estimate, not a measured result; failed reads and initial setup take extra time"
-    ]
-  },
   "tip": {
     "text": "'read incomplete' tells you where to look. keep that line in the report."
   },

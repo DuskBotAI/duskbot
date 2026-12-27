@@ -70,15 +70,6 @@
     "before": "“foil might look better.” later: “paper for this run.” terence offers to order paper labels. someone asks if friday is possible.",
     "after": "the decision log gives the pilot a material and the order an owner. friday stays in the questions until terence accepts it."
   },
-  "saves": {
-    "estimate": "a possible 6 minutes per meeting",
-    "formula": "10 minutes writing the recap from notes\n- 4 minutes comparing entries with the notes\n= 6 minutes per recap",
-    "assumptions": [
-      "time a recap of a meeting you usually attend",
-      "include corrections in your review time",
-      "take the original notes in both cases"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "turning the agenda into minutes",

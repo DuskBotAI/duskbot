@@ -121,15 +121,6 @@
       "fix": "find the confirming reply and link it."
     }
   ],
-  "saves": {
-    "estimate": "roughly 35 minutes a week under these assumptions, not a measured result",
-    "formula": "10 minutes reading channels each day\n- 3 minutes checking the digest and source links\n= 7 minutes per day\nx 5 workdays\n= 35 minutes a week",
-    "assumptions": [
-      "your current catch-up takes 10 minutes on each workday",
-      "reading the digest and its important source links takes 3 minutes",
-      "setup and early corrections are extra time"
-    ]
-  },
   "tip": {
     "text": "the best catch-up is short enough to read before you open slack again."
   },

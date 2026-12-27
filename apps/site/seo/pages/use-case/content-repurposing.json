@@ -63,21 +63,12 @@
   "safeguards": [
     "give google docs read only access. the approved article stays available to compare against the drafts.",
     "reuse material you have permission to adapt. keep any required credit on the short version.",
-    "connected-app publishing asks first by default. drafting the copy in chat needs no publishing account.[^4]"
+    "set **Sending on your behalf** to **Ask every time** before you connect a publishing account. drafting the copy in chat needs no publishing account.[^4]"
   ],
   "worked": {
     "intro": "an invented editing decision at a clothing repair counter",
     "before": "sheila's article says the lining comes out on some jackets. an early counter card tells everyone to pull out the liner.",
     "after": "the card now says to remove a detachable liner only. the faq gives the longer explanation about separate care labels. both point the editor back to the same paragraph."
-  },
-  "saves": {
-    "estimate": "roughly 14 minutes for a pair of drafts under these assumptions",
-    "formula": "24 minutes adapting both pieces by hand\n- 10 minutes briefing, tracing and editing the drafts\n= 14 minutes per pair",
-    "assumptions": [
-      "time a pair based on an article you know well",
-      "include the work of putting omitted context back",
-      "compare versions that meet the same editorial standard"
-    ]
   },
   "mistakes": [
     {

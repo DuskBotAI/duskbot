@@ -63,21 +63,12 @@
   "safeguards": [
     "leave the experience doc read only. rewrite your source material yourself if you spot an error.",
     "answer eligibility, work authorization and personal declarations yourself. keep identity documents out of the writing sample.",
-    "sending through connected apps asks first by default. this routine needs no recruiter mailbox.[^4]"
+    "an email through a connected app waits for your yes unless you set a daily amount. this routine needs no recruiter mailbox.[^4]"
   ],
   "worked": {
     "intro": "an invented application for a stockroom lead",
     "before": "warren's notes say he trained incoming staff. the posting asks about line management. a cover letter that calls him a manager would misstate his role.",
     "after": "the answer describes the walkthrough and shelf guide. warren can now clarify his responsibilities or choose a vacancy that values training experience."
-  },
-  "saves": {
-    "estimate": "possibly 10 minutes on one written question",
-    "formula": "18 minutes locating and drafting an example\n- 8 minutes selecting evidence and editing the draft\n= 10 minutes per question",
-    "assumptions": [
-      "compare questions with similar length limits",
-      "include time spent preparing the experience doc across the applications that use it",
-      "count your final fact review in the drafting time"
-    ]
   },
   "mistakes": [
     {

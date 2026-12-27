@@ -74,7 +74,7 @@
         "label": "google",
         "cells": [
           "consumer gemini cli access ended on 18 june 2026; google announced a move to antigravity cli",
-          "antigravity's faq says wrapping agy in third-party agents or applications is not supported under consumer plans"
+          "as of 28 december 2026, running the unmodified antigravity cli is allowed, also when another tool calls it; using its sign-in directly in other software is not"
         ],
         "src": [
           4,
@@ -105,7 +105,7 @@
     },
     {
       "h": "google and xai have different boundaries",
-      "md": "**protect your google account before wrapping its cli in another app.** as of 12 november 2026, antigravity’s terms call third-party software access a breach. google says it can suspend or terminate affected accounts.[^11]\n\nits faq also says wrapping `agy` inside other coding agents or apps is unsupported under consumer plans.[^5] take that seriously when choosing gemini access. an api key or local model offers another route.\n\nxai’s grok build docs describe scripts, bots and acp use in other apps.[^6] its consumer terms forbid sharing account credentials.[^7] that does not settle every desktop app’s use of a sign-in.\n\nsince 12 october 2026, new customers get supergrok through the x subscription. existing standalone subscribers can keep their plan.[^12]\n\nthe [provider sign-in log](/guides/apps-that-use-your-ai-subscription) dates the changes, so you can place an old forum answer."
+      "md": "**google changed its rule, so ignore older posts.** as of 28 december 2026, you may run the unmodified antigravity cli, including when another tool starts it. you may not take its sign-in and use it directly in other software, or turn it into a model proxy. google says it can suspend antigravity access for that.[^5][^11]\n\nxai’s grok build docs describe scripts, bots and acp use in other apps.[^6] its consumer terms forbid sharing account credentials.[^7] that does not settle every desktop app’s use of a sign-in.\n\nsince 12 october 2026, new customers get supergrok through the x subscription. existing standalone subscribers can keep their plan.[^12]\n\nthe [provider sign-in log](/guides/apps-that-use-your-ai-subscription) dates the changes, so you can place an old forum answer."
     },
     {
       "h": "choose an api key or local model when it fits",
@@ -150,7 +150,7 @@
     {
       "label": "google: antigravity faq",
       "url": "https://antigravity.google/docs/faq",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "xai: grok build overview",
@@ -179,7 +179,7 @@
     {
       "label": "google: antigravity terms",
       "url": "https://antigravity.google/terms",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "xai: the x subscription",

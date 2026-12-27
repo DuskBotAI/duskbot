@@ -89,7 +89,7 @@
       "output": "differences between the profile and approved contact details"
     }
   ],
-  "asks": "**read the customer reply before it leaves the business number.** messages and template sends ask first unless you allow a daily amount.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^3]\n\ncreating a template counts as a send. editing one and changing the profile follow app-write rules instead. stay read only, or put 'ask me before you change anything' in the job.[^1][^3]",
+  "asks": "**read the customer reply before it leaves the business number.** messages and template sends count as sends.\n\na new bot starts on **Full access**, where messages and template sends can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\ncreating a template counts as a send. editing one and changing the profile follow app-write rules instead. stay read only, or put 'ask me before you change anything' in the job.[^1][^3]",
   "cannot": [
     "**use whatsapp business for this connection.** it cannot read family groups or an ordinary personal whatsapp inbox.",
     "**show the gaps when history is missing.** the bot should say what it could not read and leave the rest open.",
@@ -99,7 +99,7 @@
   "sections": [
     {
       "h": "texting your bots is a separate connection",
-      "md": "**text your own bots through dusk phone pairing.** on iphone, pair the app from the app store to get reply notifications. on android, scan the pairing code and use the browser until dusk arrives on google play.[^4]\n\nif a customer answer needs [hubspot](/integrations/hubspot) records or a [shopify](/integrations/shopify) order, connect that app separately.\n\nuse the order record for shipment status. the message history alone can't tell you the parcel shipped."
+      "md": "**text your own bots through dusk phone pairing.** on iphone, pair the app from the app store to get reply notifications. on android, download the .apk from [the download page](/download). it's not on google play yet, and it notifies you the same way.[^4]\n\nif a customer answer needs [hubspot](/integrations/hubspot) records or a [shopify](/integrations/shopify) order, connect that app separately.\n\nuse the order record for shipment status. the message history alone can't tell you the parcel shipped."
     },
     {
       "h": "give the reply a source it can point to",
@@ -113,7 +113,7 @@
     },
     {
       "q": "can i text my bots from my phone?",
-      "a": "**yes, use dusk phone pairing.** scan the code to pair the iphone app or the android browser. pairing to your computer needs that computer on with dusk running."
+      "a": "**yes, use dusk phone pairing.** scan the code to pair the iphone or android app. pairing to your computer needs that computer on with dusk running."
     },
     {
       "q": "will it automatically answer customers?",

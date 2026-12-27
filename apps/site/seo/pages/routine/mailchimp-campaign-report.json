@@ -69,7 +69,7 @@
     },
     {
       "q": "does reporting need permission to send campaigns?",
-      "a": "**read only is enough for this report.** a separate send asks first by default."
+      "a": "**read only is enough for this report.** sending is a separate action the report never uses."
     }
   ],
   "sources": [

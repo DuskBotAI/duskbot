@@ -62,7 +62,7 @@
     },
     {
       "h": "slack can receive the result",
-      "md": "**put the finished report where your team already reads.** dusk’s slack actions include message search and sending. prepare the result in the bot’s chat, then name its channel. see the [slack integration](/integrations/slack).[^4]\n\nsends ask first unless you allow a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^8]\n\nreading jobs can stay read only. other app edits do not automatically ask; tell a writer “ask me before you change anything”.[^5]\n\ndiscord’s action list covers account and server membership, with no message-posting action as of 12 november 2026. the [discord connection](/integrations/discord) handles different jobs from slack.[^6]"
+      "md": "**put the finished report where your team already reads.** dusk’s slack actions include message search and sending. prepare the result in the bot’s chat, then name its channel. see the [slack integration](/integrations/slack).[^4]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]\n\nreading jobs can stay read only. other app edits do not automatically ask; tell a writer “ask me before you change anything”.[^5]\n\ndiscord’s action list covers account and server membership, with no message-posting action as of 12 november 2026. the [discord connection](/integrations/discord) handles different jobs from slack.[^6]"
     },
     {
       "h": "choose the route you can keep running",

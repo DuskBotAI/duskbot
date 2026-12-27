@@ -75,7 +75,7 @@
   "faq": [
     {
       "q": "will it send the draft by itself?",
-      "a": "no. this action only saves a draft. sending is a different action; it asks you first by default, unless you set a daily amount or the bot is on **Full access** with no sending rule."
+      "a": "no. this action only saves a draft. sending is a different action; it shows you the email first, unless you gave the bot a daily amount."
     },
     {
       "q": "can it reply inside the same gmail thread?",

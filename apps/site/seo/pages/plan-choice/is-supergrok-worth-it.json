@@ -1,0 +1,111 @@
+{
+  "path": "/ai-plans/is-supergrok-worth-it",
+  "type": "plan-choice",
+  "title": "Is SuperGrok worth it now? Old plan vs X Premium",
+  "nav": "is supergrok worth it",
+  "h1": "is supergrok still worth it?",
+  "description": "SuperGrok is closed to new buyers. Premium at {{grok.premium.month}} took its place, with X and Grok Bot included. Whether to keep an old plan, switch, or pay for Grok at all.",
+  "keyword": "is supergrok worth it",
+  "keywords": [
+    "is supergrok worth it",
+    "supergrok price",
+    "supergrok vs x premium",
+    "is grok premium worth it"
+  ],
+  "answer": "you can't buy supergrok any more. premium at {{grok.premium.month}} a month replaced it, and it adds grok bot and x premium. it is worth it if you use x every day or want grok bot. for chat alone, plus at {{grok.plus.month}} is the better deal. if you already have supergrok and it does the job, keep it: xai lets old plans continue.[^x-pricing]",
+  "tags": [
+    "grok",
+    "supergrok",
+    "worth it"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok",
+    "/ai-plans/grok-limits",
+    "/guides/grok-bot-pricing",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Grok",
+    "props": [
+      "p-magnifier",
+      "p-megaphone"
+    ],
+    "bubble": "do you use x?"
+  },
+  "og_line": "the name is gone. is the plan?",
+  "sections": [
+    {
+      "h": "what you would buy today",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "grok.plus",
+          "grok.premium",
+          "grok.super"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "split the bill in three",
+      "md": "**premium is a bundle, so price the parts you'd use.**\n\n```text\ngrok chat, as sold on plus            {{grok.plus.month}}\neverything else in premium            {{diff grok.premium.month grok.plus.month}}\n  - grok bot\n  - x premium perks\n  - {{grok.premium.usage_x}}x the weekly pool, video, cloud agents\n```\n\nask what you would pay for that second line on its own. if the answer is under {{diff grok.premium.month grok.plus.month}}, buy plus."
+    },
+    {
+      "h": "keep your old plan, or switch?",
+      "md": "| you | do this |\n| --- | --- |\n| use grok to chat, and it is enough | keep supergrok |\n| also pay for x premium | switch, and stop paying twice |\n| want grok bot | see if your old plan can link to it first |\n| pay through apple | cancel there before you switch |\n\nwhen you switch, eligible old plans end and the unused part is refunded.[^x-pricing] [what grok bot costs](/guides/grok-bot-pricing) covers the linking rules."
+    },
+    {
+      "h": "against the other $20 plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "grok.premium",
+          "chatgpt.plus",
+          "claude.pro",
+          "gemini.pro"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**premium costs {{diff grok.premium.month chatgpt.plus.month}} more than chatgpt plus or claude pro.** x is what you get for the difference. if you don't use x, that money buys nothing."
+    },
+    {
+      "h": "worth it, or not",
+      "md": "- **yes:** x is part of your work, and live posts matter to your questions.\n- **yes:** you want a cloud bot with nothing to set up.\n- **no:** you want the best coding agent for the money. other companies' models cost extra in grok build.\n- **no:** you ask it things twice a week. the $0 plan does that."
+    },
+    {
+      "h": "grok without grok bot",
+      "md": "plus leaves grok bot out. you can still have a bot on it. dusk bot is free for personal use on your own computer, and takes grok with your own sign-in. you set it up yourself, and it stops when the computer sleeps.[^dusk-billing] that makes {{grok.plus.month}} a month the cheap way to try the idea."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what replaced supergrok?",
+      "a": "the x subscription: plus, premium, super and ultra. premium is the closest match.[^x-pricing]"
+    },
+    {
+      "q": "will my supergrok stop working?",
+      "a": "no. xai says existing plans continue unless you change or cancel them.[^x-pricing]"
+    },
+    {
+      "q": "is supergrok heavy still sold?",
+      "a": "no. the new top plan is ultra at {{grok.ultra.month}} a month.[^x-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -93,6 +93,7 @@ const NEEDS = {
   routine: (r) => [r.knobs?.length >= 3 || 'needs at least 3 ways to make it yours', r.fails?.length >= 2 || 'needs at least 2 ways it goes wrong'],
   guide: (r) => [r.sections?.length >= 3 || 'needs at least 3 sections', (r.sources?.length >= 1) || 'needs at least 1 source'],
   glossary: () => [],
+  plan: (r) => [...(r.broken || []),r.sections?.length >= 3 || 'needs at least 3 sections', r.sections?.some((s) => s.show) || 'needs a table drawn from seo/facts/plans.json', r.sources?.length >= 1 || 'needs at least 1 source'],
   action: (r) => [r.uses?.length >= 3 || 'needs at least 3 uses', r.steps?.length >= 3 || 'needs at least 3 steps', r.watch?.length >= 2 || 'needs at least 2 limits', r.routine?.message?.length > 80 || 'the routine message is too short', /^\/integrations\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r.path) || 'an action lives at /integrations/<app>/<action>'],
   tool: (r) => [fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'tools', `${r.tool}.html`)) || `no seo/tools/${r.tool}.html`],
 };

@@ -1,0 +1,110 @@
+{
+  "path": "/ai-plans/openclaw",
+  "type": "plan-price",
+  "vendor": "openclaw",
+  "title": "What OpenClaw costs to run: server, model and time",
+  "nav": "openclaw cost",
+  "h1": "how much does openclaw cost to run?",
+  "description": "OpenClaw has no fee, but it needs a computer and an AI. A small managed server is {{openclaw.vm1.renew_month}} a month at renewal, and the model costs more.",
+  "keyword": "openclaw pricing",
+  "keywords": [
+    "openclaw pricing",
+    "openclaw cost",
+    "is openclaw free",
+    "openclaw hosting cost",
+    "openclaw api cost"
+  ],
+  "answer": "openclaw itself costs nothing. you pay for two things: the computer it runs on and the ai it thinks with. on your own laptop the first is $0. a managed server is {{openclaw.vm1.intro_month}} a month for the first term and {{openclaw.vm1.renew_month}} after it. the model is the larger bill, from {{chatgpt.plus.month}} on a chatgpt plan to far more on an api key left running.[^openclaw-costs]",
+  "tags": [
+    "openclaw",
+    "pricing",
+    "hosting"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/hermes-agent",
+    "/alternatives/openclaw-hosting",
+    "/guides/best-model-for-openclaw",
+    "/ai-plans/api-or-plan"
+  ],
+  "art": {
+    "label": "Openclaw",
+    "props": [
+      "s-server",
+      "p-receipt"
+    ],
+    "bubble": "two bills, not one"
+  },
+  "og_line": "the app is $0. the model is not.",
+  "sections": [
+    {
+      "h": "the computer",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "openclaw.own",
+          "openclaw.vm1",
+          "openclaw.vm2"
+        ],
+        "cols": [
+          "first",
+          "renew",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**a managed server looks cheaper than it is.** hostinger is one host that sells it ready made. the low price needs two years paid up front."
+    },
+    {
+      "h": "the model",
+      "md": "**{{quote openclaw.facts.main}}**\n\nwith an api key, one of our example morning briefings costs {{job claude-sonnet-5-6 briefing}} on claude sonnet and {{job gpt-6-luna briefing}} on gpt-6 luna. the trouble starts when the bot wakes every few minutes.\n\n| how often it runs | runs a month | on claude sonnet | on gpt-6 luna |\n| --- | --- | --- | --- |\n| once a day | 30 | {{runs claude-sonnet-5-6 30}} | {{runs gpt-6-luna 30}} |\n| every hour | 720 | {{runs claude-sonnet-5-6 720}} | {{runs gpt-6-luna 720}} |\n| every 10 minutes | 4,320 | {{runs claude-sonnet-5-6 4320}} | {{runs gpt-6-luna 4320}} |\n\nsame job, same bot. only the clock changed."
+    },
+    {
+      "h": "three budgets",
+      "md": "```text\nto try it      laptop $0 + chatgpt plus {{chatgpt.plus.month}}          = {{chatgpt.plus.month}} a month\nsmall and on   server {{openclaw.vm1.renew_month}} + chatgpt plus {{chatgpt.plus.month}}      = {{sum openclaw.vm1.renew_month chatgpt.plus.month}} a month\nheavy          server {{openclaw.vm2.renew_month}} + chatgpt pro 100 {{chatgpt.pro_100.month}} = {{sum openclaw.vm2.renew_month chatgpt.pro_100.month}} a month\n```\n\nthe chatgpt route is allowed: openclaw's docs say openai permits it.[^openclaw-hosting] a plan also gives you something an api key doesn't, which is a ceiling."
+    },
+    {
+      "h": "what the server needs",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "openclaw.facts.min",
+            "the least"
+          ],
+          [
+            "openclaw.facts.rec",
+            "what to rent"
+          ],
+          [
+            "openclaw.facts.sleep",
+            "on a laptop"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "the bill nobody lists",
+      "md": "**your evenings.** updates, a gateway that won't start, a channel that signed out. put a price on two hours a month and add it.\n\nif that number is the big one, look at something that is looked after for you. dusk bot's app is free on your own computer, and dusk cloud is $20 a month with the upkeep done. it can bring openclaw bots over. it has fewer chat channels than openclaw, and no whatsapp.[^dusk-cloud]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is openclaw free?",
+      "a": "the software has no fee. the model and any server are your cost.[^openclaw-costs]"
+    },
+    {
+      "q": "what is the cheapest way to run openclaw?",
+      "a": "your own computer plus a plan you already pay for. it stops when the computer sleeps.[^openclaw-hosting]"
+    },
+    {
+      "q": "can openclaw use my chatgpt plan?",
+      "a": "yes. openclaw's docs say openai allows subscription sign-in in outside tools like it.[^openclaw-hosting]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

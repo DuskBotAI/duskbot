@@ -1,0 +1,113 @@
+{
+  "path": "/ai-plans/claude",
+  "type": "plan-price",
+  "vendor": "claude",
+  "title": "Claude pricing: every plan and what it allows",
+  "nav": "claude pricing",
+  "h1": "how much does claude cost?",
+  "description": "Claude costs {{claude.pro.month}} a month on Pro, {{claude.max.month}} on Max and {{claude.ultra.month}} on Ultra. What each plan allows, the yearly price, and what a dollar buys.",
+  "keyword": "claude pricing",
+  "keywords": [
+    "claude pricing",
+    "claude pro price",
+    "claude max plan",
+    "claude ultra price",
+    "claude plans"
+  ],
+  "answer": "claude pro costs {{claude.pro.month}} a month, or {{claude.pro.year}} for a year. max is {{claude.max.month}} and ultra is {{claude.ultra.month}}, both paid monthly. team seats start at {{claude.team.month}}. there is a plan for $0 with limited use, but it leaves out claude code. start with pro, and move up only when the limit stops real work.",
+  "tags": [
+    "claude",
+    "pricing",
+    "plans"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude-limits",
+    "/ai-plans/claude-pro-vs-max",
+    "/ai-plans/claude-code",
+    "/guides/claude-cowork-pricing"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-coins",
+      "p-receipt"
+    ],
+    "bubble": "what a dollar buys"
+  },
+  "og_line": "pro, max, ultra and team, side by side.",
+  "sections": [
+    {
+      "h": "what each plan costs",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "claude.free",
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**pro is the first plan with claude code in it.** the plan for $0 has chat, files and connectors, and stops there.\n\nmax and ultra have no yearly price. the only yearly saving on a personal plan is on pro."
+    },
+    {
+      "h": "a bigger plan buys more, not cheaper",
+      "show": {
+        "t": "value",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ]
+      },
+      "md": "**per dollar, pro, max and ultra give you the same weekly usage.** you pay more to get more at once, never to get it at a discount.\n\nso the reason to move up is the wall, not the rate. ultra adds one thing the others lack: no five-hour limit on verified accounts.[^claude-pricing]"
+    },
+    {
+      "h": "monthly or yearly?",
+      "md": "**a year of pro pays off after {{months claude.pro}} months.** it costs {{claude.pro.year}} up front and saves {{save claude.pro}}.\n\n```text\n12 months at {{claude.pro.month}} = {{year12 claude.pro}}\none year up front   = {{claude.pro.year}}\nyou keep            = {{save claude.pro}}\n```\n\npay one month first. if you hit the limit in week two, you wanted max, and max has no yearly deal."
+    },
+    {
+      "h": "what sits outside the price",
+      "md": "- **fable on pro.** it runs on paid usage credits. max and ultra include it, up to half the weekly limit.[^claude-pricing]\n- **work past the limit.** usage credits bill at api rates, and only if you turn them on.[^claude-credits]\n- **api credit on max and ultra.** {{claude.max.api_credit}} and {{claude.ultra.api_credit}} a month, for building on the api. it can't be spent in claude code or the apps.[^claude-code-plan]\n- **tax.** the listed prices leave it out.[^claude-pricing]"
+    },
+    {
+      "h": "what changed, and when",
+      "show": {
+        "t": "changes",
+        "vendors": [
+          "claude"
+        ]
+      }
+    },
+    {
+      "h": "get more from the plan you have",
+      "md": "**claude code comes with pro, and dusk bot can use it.** you sign in to claude code yourself, and your bots think on that plan. the app is free for personal use on your own computer, and it stops when the computer sleeps.[^dusk-billing] bots share the same limit as your own chats, so a busy routine leaves you less."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude pro {{peryear claude.pro}} or {{claude.pro.month}} a month?",
+      "a": "both. it is {{claude.pro.month}} paid monthly. paid by the year it is {{claude.pro.year}}, which works out at {{peryear claude.pro}} a month.[^claude-pricing]"
+    },
+    {
+      "q": "what happened to the $200 max plan?",
+      "a": "the {{claude.ultra.month}} plan is called ultra. max is the {{claude.max.month}} plan.[^claude-pricing]"
+    },
+    {
+      "q": "does claude have a student price?",
+      "a": "the plan pages we read list no standing discount for students. nonprofits can get lower team and enterprise prices through anthropic."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

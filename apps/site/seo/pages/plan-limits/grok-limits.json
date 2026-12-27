@@ -1,0 +1,126 @@
+{
+  "path": "/ai-plans/grok-limits",
+  "type": "plan-limits",
+  "title": "Grok usage limits: how the weekly pool really works",
+  "nav": "grok usage limits",
+  "h1": "grok usage limits, plan by plan",
+  "description": "Grok gives each paid seat one weekly pool for chat, Grok Build and Grok Bot. How big each plan is, what sits outside it, and how to cap charges.",
+  "keyword": "grok usage limits",
+  "keywords": [
+    "grok usage limits",
+    "supergrok limits",
+    "grok weekly limit",
+    "grok premium limits",
+    "grok build limits"
+  ],
+  "answer": "grok has one weekly pool per paid seat. chat, grok build and grok bot all draw on it. premium has {{grok.premium.usage_x}} times the plus pool, super {{grok.super.usage_x}} times and ultra {{grok.ultra.usage_x}} times. xai doesn't say how many messages that is. models from other companies sit outside the pool and cost credit from the first request.[^x-limits]",
+  "tags": [
+    "grok",
+    "x",
+    "usage limits"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok",
+    "/ai-plans/is-supergrok-worth-it",
+    "/guides/grok-bot-pricing",
+    "/ai-plans/cursor"
+  ],
+  "art": {
+    "label": "Grok",
+    "props": [
+      "s-clock",
+      "s-plug"
+    ],
+    "bubble": "claude in there costs extra"
+  },
+  "og_line": "one pool for chat, code and bots.",
+  "sections": [
+    {
+      "h": "the pool by plan",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "grok.free",
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra",
+          "grok.team"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "the rules, in xai's words",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "grok.facts.shared",
+            "what shares it"
+          ],
+          [
+            "grok.facts.pool",
+            "what it covers"
+          ],
+          [
+            "grok.facts.rates",
+            "why it moves unevenly"
+          ],
+          [
+            "grok.facts.third",
+            "other companies' models"
+          ],
+          [
+            "grok.facts.topup",
+            "automatic top-ups"
+          ],
+          [
+            "grok.facts.cap",
+            "your spending cap"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "there is no daily or hourly limit to wait out",
+      "md": "**this is the big difference from claude and chatgpt.** they stop you for a few hours. grok lets you spend a whole week in a day, then stops you for six.\n\n| | short clock | long clock |\n| --- | --- | --- |\n| claude pro | five hours | a week |\n| chatgpt plus | five hours | a week |\n| gemini pro | five hours | a week |\n| grok, any paid plan | none in the docs we read | a week |\n\nso pace is your job here. divide the week by five and look at the meter at noon."
+    },
+    {
+      "h": "\"limit reached\" with half the week left",
+      "md": "you were probably on another company's model. grok build shows the same message when your paid credit is empty.\n\nswitch the picker to grok, composer or auto, and it works again.[^x-limits]"
+    },
+    {
+      "h": "stop extra charges before they start",
+      "md": "1. leave auto top-up off. it is off until you save it.\n2. set a monthly spending cap at grok.com/dashboard/billing. left empty, there is none.[^x-credit]\n3. on a team, use auto in cost mode. the other modes can pick a paid model.[^x-limits]"
+    },
+    {
+      "h": "sharing the week with bots",
+      "md": "grok bot uses the same pool as you, so a bot that browses all day leaves you little to chat with.\n\ndusk bot lets each bot have its own ai. one can sit on your grok plan and the busy one on a different plan or a local model. your grok week then stays yours. the limits of each provider still apply.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does supergrok have a limit?",
+      "a": "yes. each paid seat has a weekly pool, and older supergrok plans continue under their own terms.[^x-pricing]"
+    },
+    {
+      "q": "when does the grok limit reset?",
+      "a": "weekly. the date is in the usage view at grok.com/dashboard.[^x-limits]"
+    },
+    {
+      "q": "is grok ultra unlimited?",
+      "a": "no. it is {{grok.ultra.usage_x}} times the plus pool, and still a pool.[^x-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

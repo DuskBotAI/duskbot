@@ -1,0 +1,94 @@
+{
+  "path": "/ai-plans/perplexity",
+  "type": "plan-price",
+  "vendor": "perplexity",
+  "title": "Perplexity pricing: Pro, Max and Enterprise compared",
+  "nav": "perplexity pricing",
+  "h1": "how much does perplexity cost?",
+  "description": "Perplexity Pro is {{perplexity.pro.year_month}} a month paid yearly and Max is {{perplexity.max.month}} a month. What each adds, the limits it states, and the price its page leaves out.",
+  "keyword": "perplexity pricing",
+  "keywords": [
+    "perplexity pricing",
+    "perplexity pro price",
+    "perplexity max price",
+    "perplexity enterprise pricing"
+  ],
+  "answer": "perplexity pro costs {{perplexity.pro.year_month}} a month when you pay for a year. max is {{perplexity.max.month}} a month, or {{perplexity.max.year}} a year. the pricing page shows no monthly price for pro. the $0 plan gives three pro searches a day, which is enough to find out if you need more.[^perplexity-plans]",
+  "tags": [
+    "perplexity",
+    "pricing",
+    "search"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/best-ai-subscription",
+    "/ai-plans/chatgpt",
+    "/ai-plans/gemini",
+    "/alternatives/perplexity-comet"
+  ],
+  "art": {
+    "label": "Perplexity",
+    "props": [
+      "p-magnifier",
+      "p-receipt"
+    ],
+    "bubble": "where is the monthly price?"
+  },
+  "og_line": "one price is missing from the page.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "perplexity.free",
+          "perplexity.pro",
+          "perplexity.max",
+          "perplexity.ent_pro"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**max costs about {{ratio perplexity.max.month perplexity.pro.year_month}} times pro.** the big thing it adds is computer, the agent that does tasks for you."
+    },
+    {
+      "h": "the limits it states, and those it doesn't",
+      "md": "**personal plans get words where enterprise gets numbers.** pro is \"average use\" and max is \"advanced use\". an enterprise pro seat is told 400 pro searches a week and 50 research queries a month.[^perplexity-plans]\n\nif you need a number to plan around, the enterprise table is the only one perplexity prints."
+    },
+    {
+      "h": "credits for computer",
+      "md": "- **pro:** {{perplexity.pro.bonus_credits}} bonus credits, once.\n- **max:** {{perplexity.max.bonus_credits}} bonus credits, then {{perplexity.max.credits}} every month.[^perplexity-pricing]\n\nso on pro, computer is a trial. to use it every week you either buy credits or move to max. price that before you build a habit on it."
+    },
+    {
+      "h": "the yearly trap on max",
+      "md": "**you can only buy max by the year as a new subscriber, on the web.** upgrade from pro and you get monthly billing with no yearly option.[^perplexity-max]\n\n```text\n12 months at {{perplexity.max.month}}  = {{year12 perplexity.max}}\none year up front   = {{perplexity.max.year}}\nthe difference      = {{save perplexity.max}}\n```\n\nif you are sure about max, don't go through pro first."
+    },
+    {
+      "h": "do you need it?",
+      "md": "- **you want cited answers a few times a day:** the $0 plan, or search inside claude or chatgpt.\n- **research is your job:** pro.\n- **you want an agent, not a search page:** compare the {{perplexity.max.month}} with a {{claude.pro.month}} claude or chatgpt plan plus a tool that runs it.\n\ndusk bot is one such tool. bots get a browser of their own and work on a schedule. it can't sign in with a perplexity plan, so it only fits if you hold another ai plan.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how much is perplexity pro monthly?",
+      "a": "the public pricing page shows only the yearly rate, {{perplexity.pro.year_month}} a month. we don't print a monthly price we could not read there."
+    },
+    {
+      "q": "is there a perplexity student discount?",
+      "a": "yes. education pro is {{perplexity.facts.edu}} a month with a verified student or teacher status.[^perplexity-plans]"
+    },
+    {
+      "q": "what does perplexity enterprise cost?",
+      "a": "enterprise pro starts at {{perplexity.ent_pro.month}} a seat each month, or {{perplexity.ent_pro.year}} a year.[^perplexity-plans]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

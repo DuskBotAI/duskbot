@@ -1,0 +1,106 @@
+{
+  "path": "/ai-plans/claude-code-vs-opencode",
+  "type": "plan-tools",
+  "title": "Claude Code vs OpenCode: one vendor or any model",
+  "nav": "claude code vs opencode",
+  "h1": "claude code vs opencode: one model maker, or all of them?",
+  "description": "OpenCode is open source and takes almost any model. Claude Code runs Claude on a Claude plan. What each costs, and the rule that keeps them apart.",
+  "keyword": "claude code vs opencode",
+  "keywords": [
+    "claude code vs opencode",
+    "opencode vs claude code",
+    "opencode go pricing"
+  ],
+  "answer": "claude code is the way to use a claude plan for coding, from {{claude.pro.month}} a month. opencode is open source, costs nothing itself, and works with many model makers. you bring an api key, a chatgpt plan, or its own go plan at {{opencode.go.month}}. take opencode if you want choice or a low bill. take claude code if you want claude models on a flat price.[^opencode-docs]",
+  "tags": [
+    "claude code",
+    "opencode",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/codex-vs-opencode",
+    "/ai-plans/claude-code",
+    "/ai-plans/claude-code-vs-codex",
+    "/ai-plans/openrouter"
+  ],
+  "art": {
+    "label": "Claude code",
+    "props": [
+      "s-computer",
+      "s-plug"
+    ],
+    "bubble": "bring your own model"
+  },
+  "og_line": "flat price, or free choice of model.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "opencode.go",
+          "opencode.go_plus"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "the rule that decides it",
+      "md": "**a claude plan belongs in claude code.** anthropic's terms say other developers may not route requests through a claude plan on your behalf.[^claude-code-legal] so in opencode, claude runs on an api key, by the token.\n\nopenai does the opposite. opencode is on its list of tools that may use a chatgpt plan.[^chatgpt-signin]"
+    },
+    {
+      "h": "what the go plan is",
+      "md": "go is opencode's own subscription to lower-cost models, most of them open-weight. it is optional.[^opencode-go]\n\n- the five-hour limit is {{opencode.facts.five_pct}}% of the month\n- the weekly limit is {{opencode.facts.week_pct}}% of it, reset on monday\n- it also works in other coding agents, claude code included[^opencode-go]\n\nso two heavy weeks use up a month. plan for that."
+    },
+    {
+      "h": "claude by the token in opencode",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "claude.pro"
+        ],
+        "models": [
+          "claude-opus-5-6",
+          "claude-sonnet-5-6"
+        ]
+      },
+      "md": "**past about {{jobs claude-sonnet-5-6 coding claude.pro.month}} example hours on sonnet, a claude plan is cheaper.** below that, a key in opencode is."
+    },
+    {
+      "h": "pick by situation",
+      "md": "| you | pick |\n| --- | --- |\n| want claude every day | claude code |\n| want to try five models this month | opencode |\n| already pay for chatgpt | opencode, or codex |\n| care about reading the source | opencode |\n| need one vendor to call when it breaks | claude code |"
+    },
+    {
+      "h": "running either in the background",
+      "md": "dusk bot can run both. a bot can use claude code on your plan, and the next one opencode with a different model. free models come with the app through opencode, so you can try a routine before you pay for any ai. those models are weaker, so start with something you can check at a glance.[^dusk-faq]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is opencode free?",
+      "a": "the tool is open source and has no fee. you pay for models, unless you pick one offered at no cost.[^opencode-go]"
+    },
+    {
+      "q": "can i use my claude subscription in opencode?",
+      "a": "anthropic says third-party developers may not route requests through plan credentials. use an api key there.[^claude-code-legal]"
+    },
+    {
+      "q": "is opencode go worth {{opencode.go.month}}?",
+      "a": "if you are happy with open-weight models, it is a cheap flat price. try a free model in opencode first."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

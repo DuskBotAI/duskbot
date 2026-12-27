@@ -1,0 +1,108 @@
+{
+  "path": "/ai-plans/claude-code-vs-codex",
+  "type": "plan-tools",
+  "title": "Claude Code vs Codex: price, limits and what $20 gets",
+  "nav": "claude code vs codex",
+  "h1": "claude code vs codex: which $20 goes further?",
+  "description": "Both start at {{claude.pro.month}} a month. Codex prints message ranges; Claude Code does not. The API cost of the same hour, and how the limits differ.",
+  "keyword": "claude code vs codex",
+  "keywords": [
+    "claude code vs codex",
+    "codex vs claude code",
+    "claude code or codex"
+  ],
+  "answer": "both cost {{claude.pro.month}} a month to start. codex on chatgpt plus is easier to plan around, because openai prints message ranges for each model, and plain chat doesn't eat the allowance. claude code on pro shares one limit with all your claude use. by the token, their mid-size models cost the same. so choose by which one does your own code better, not by price.[^codex-pricing]",
+  "tags": [
+    "claude code",
+    "codex",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude-code",
+    "/ai-plans/codex",
+    "/ai-plans/claude-pro-vs-chatgpt-plus",
+    "/ai-plans/claude-code-vs-opencode"
+  ],
+  "art": {
+    "label": "Claude code",
+    "props": [
+      "s-computer",
+      "p-magnifier"
+    ],
+    "bubble": "run one task on both"
+  },
+  "og_line": "the same price, down to the token.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "chatgpt.plus",
+          "claude.max",
+          "chatgpt.pro_100"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "api",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "by the token, it is a tie",
+      "show": {
+        "t": "rates",
+        "models": [
+          "claude-opus-5-6",
+          "gpt-6.3-astra",
+          "claude-sonnet-5-6",
+          "gpt-6.2-sol",
+          "claude-haiku-5-5",
+          "gpt-6-luna"
+        ]
+      },
+      "md": "**sonnet 5.6 and gpt-6.2 sol have the same list price in all three columns.** the top models differ: astra costs double opus."
+    },
+    {
+      "h": "the limits work differently",
+      "md": "| | claude code on pro | codex on plus |\n| --- | --- | --- |\n| short limit | five hours | five hours |\n| long limit | a week | a week |\n| numbers published | none | {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} messages on sol |\n| does chat use it up? | yes, all of it | not text on instant |\n| at {{claude.max.month}} a month | five-hour limit stays | five-hour limit goes |\n\nthat last row decides it for people who work in long stretches.[^chatgpt-pro]"
+    },
+    {
+      "h": "a fair test, in one afternoon",
+      "md": "1. take one real task from your backlog. not a toy.\n2. write the brief once and give both the same text.\n3. let each finish. don't help.\n4. count what you had to fix, and look at each usage page.\n\none month of both is {{sum claude.pro.month chatgpt.plus.month}}. that is less than a bad guess costs you over a year."
+    },
+    {
+      "h": "pick by situation",
+      "md": "- **you also want images, voice and a chat app:** codex, since chatgpt comes with it.\n- **you write long documents too:** claude code, since claude comes with it.\n- **your company blocks one vendor:** that settles it.\n- **you hit limits on either:** run both plans before you buy a {{claude.max.month}} one."
+    },
+    {
+      "h": "you don't have to choose for good",
+      "md": "both are command-line apps you sign in to yourself. dusk bot can run either one, and lets you switch a bot between them while it keeps its memory. handy when one is down or out of allowance. it doesn't merge the two limits, and each vendor's terms still apply.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is codex cheaper than claude code?",
+      "a": "the entry price is the same. codex also exists in a small form on chatgpt's $0 and go plans.[^codex-pricing]"
+    },
+    {
+      "q": "which has a yearly plan?",
+      "a": "claude pro, at {{claude.pro.year}}. chatgpt plus is billed monthly.[^claude-pricing]"
+    },
+    {
+      "q": "can i use both in one repo?",
+      "a": "yes. they are separate tools and don't know about each other, so commit between runs."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

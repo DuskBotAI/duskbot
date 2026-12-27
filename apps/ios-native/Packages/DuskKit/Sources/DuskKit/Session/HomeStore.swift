@@ -50,6 +50,8 @@ public final class HomeStore {
   public private(set) var previews: [String: ChatPreview] = [:]
 
   @ObservationIgnored var client: APIClient?
+  /// Runs when the session picks a place, with that place's cache.
+  @ObservationIgnored var onCache: ((DiskCache?) -> Void)?
   @ObservationIgnored private var savedSimpleOrder: [String] = []
 
   static let simpleOrderPref = "duskbot.sidebarSectionOrder.simple.v1"
@@ -138,6 +140,7 @@ public final class HomeStore {
     previews = [:]
     loaded = false
     recomputeFolderOrder()
+    onCache?(nil)
   }
 
   func apply(_ snapshot: BotsSnapshot) {

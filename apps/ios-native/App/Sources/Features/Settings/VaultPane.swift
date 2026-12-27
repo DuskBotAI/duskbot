@@ -5,13 +5,12 @@ import SwiftUI
 /// asks for a password, so it stays on the computer.
 struct VaultPane: View {
   @Environment(DuskSession.self) private var session
-  @State private var items: [VaultItem]?
-  @State private var failed = false
+  @State private var known = LastKnown<[VaultItem]>("vault", onDisk: false)
   @State private var problem: String?
 
   var body: some View {
     ProfileScroll {
-      if let items {
+      if let items = known.value {
         if items.isEmpty {
           VStack(alignment: .leading, spacing: 8) {
             Text("Your vault is empty")
@@ -41,33 +40,28 @@ struct VaultPane: View {
           .padding(.horizontal, 16)
           .fixedSize(horizontal: false, vertical: true)
         ProfileProblem(text: problem)
-      } else if failed {
+      } else if known.failed {
         ProfileGroup {
           ProfileNoteRow(text: "Couldn't open your vault. Your computer didn't answer in time. Check it's online, then try again.")
           ProfileActionRow(title: "Try again") { Task { await load() } }
         }
-      } else {
+      } else if known.waiting {
         ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
       }
     }
     .profilePage("Vault")
-    .task { await load() }
+    .onAppear { known.open(in: session) }
+    .refreshes(with: session) { await load() }
     .refreshable { await load() }
   }
 
   private func load() async {
-    guard let client = session.client else { failed = true; return }
-    do throws(DuskError) {
-      items = try await client.vault()
-      failed = false
-    } catch {
-      failed = items == nil
-    }
+    await known.load(from: session) { (client) async throws(DuskError) -> [VaultItem] in try await client.vault() }
   }
 
   private func row(_ item: VaultItem) -> some View {
     NavigationLink {
-      VaultItemPane(item: item) { items?.removeAll { $0.id == item.id } }
+      VaultItemPane(item: item) { known.change { $0.removeAll { $0.id == item.id } } }
     } label: {
       HStack(spacing: 12) {
         Image(systemName: item.kind == .login ? "key.horizontal" : "lock")

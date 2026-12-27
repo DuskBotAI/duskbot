@@ -12,24 +12,24 @@ struct AIUsagePane: View {
 /// How much of each AI's limits is used, for the place open now (`/api/plan-usage`). It names no plan and sells nothing.
 struct AIUsageGroup: View {
   @Environment(DuskSession.self) private var session
-  @State private var usage: [ProviderUsage]?
-  @State private var failed = false
+  @State private var known = LastKnown<[ProviderUsage]>("ai-usage")
 
   var body: some View {
     ProfileGroup(footnote: footnote) {
-      if let usage {
+      if let usage = known.value {
         if usage.isEmpty {
           ProfileNoteRow(text: "No AI is connected here yet.")
         }
         ForEach(usage) { provider in providerRow(provider) }
-      } else if failed {
+      } else if known.failed {
         ProfileNoteRow(text: "Your computer didn't answer in time. Check it's online, then try again.")
         ProfileActionRow(title: "Try again") { Task { await load(refresh: true) } }
       } else {
-        ProgressView().frame(maxWidth: .infinity).profileRowPadding()
+        ProfileWaitRow(waiting: known.waiting)
       }
     }
-    .task { await load(refresh: false) }
+    .onAppear { known.open(in: session) }
+    .refreshes(with: session) { await load(refresh: false) }
   }
 
   private var footnote: String? {
@@ -38,13 +38,7 @@ struct AIUsageGroup: View {
   }
 
   private func load(refresh: Bool) async {
-    guard let client = session.client else { failed = true; return }
-    do throws(DuskError) {
-      usage = try await client.planUsage(refresh: refresh)
-      failed = false
-    } catch {
-      failed = usage == nil
-    }
+    await known.load(from: session) { (client) async throws(DuskError) -> [ProviderUsage] in try await client.planUsage(refresh: refresh) }
   }
 
   private func providerRow(_ provider: ProviderUsage) -> some View {

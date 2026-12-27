@@ -1,30 +1,36 @@
 import DuskKit
 import SafariServices
 import SwiftUI
+import UIKit
 
 /// The apps bots can use (Gmail, Slack, GitHub, ...): connected first, then popular, then by category. An app's page
 /// connects it in a browser sheet and watches the place until the new account shows up, or disconnects an account.
 @MainActor
 @Observable
 final class ConnectorsModel {
-  private(set) var catalog: ConnectorCatalog?
-  private(set) var services: [String: ConnectedService] = [:]
-  private(set) var failed = false
+  /// The catalog with its connections: read together, so an app never moves from one group to another as they land.
+  nonisolated struct Apps: Codable, Sendable, Equatable {
+    var catalog: ConnectorCatalog
+    var services: [String: ConnectedService]
+  }
+
+  let known = LastKnown<Apps>("connected-apps")
+  var catalog: ConnectorCatalog? { known.value?.catalog }
+  var services: [String: ConnectedService] { known.value?.services ?? [:] }
 
   func load(_ session: DuskSession) async {
-    guard let client = session.client else { failed = true; return }
-    async let catalogRead = try? client.connectorCatalog()
-    async let servicesRead = try? client.connectedServices()
-    let (catalog, services) = await (catalogRead, servicesRead)
-    if let catalog { self.catalog = catalog }
-    if let services { self.services = services }
-    failed = catalog == nil && self.catalog == nil
+    await known.load(from: session) { [known] (client) async throws(DuskError) -> Apps in
+      async let servicesRead = try? client.connectedServices()
+      let catalog = try await client.connectorCatalog()
+      let services = await servicesRead
+      return Apps(catalog: catalog, services: services ?? known.value?.services ?? [:])
+    }
   }
 
   func isConnected(_ slug: String) -> Bool { !(services[slug]?.activeIds.isEmpty ?? true) }
 
   func update(_ slug: String, _ service: ConnectedService?) {
-    services[slug] = service
+    known.change { $0.services[slug] = service }
   }
 }
 
@@ -52,18 +58,19 @@ struct ConnectorsPane: View {
         } else {
           groups(catalog)
         }
-      } else if model.failed {
+      } else if model.known.failed {
         ProfileGroup {
           ProfileNoteRow(text: "Couldn't load your apps. Your computer didn't answer in time. Check it's online, then try again.")
           ProfileActionRow(title: "Try again") { Task { await model.load(session) } }
         }
-      } else {
+      } else if model.known.waiting {
         ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
       }
     }
     .profilePage("Connected apps")
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search apps")
-    .task { await model.load(session) }
+    .onAppear { model.known.open(in: session) }
+    .refreshes(with: session) { await model.load(session) }
     .refreshable { await model.load(session) }
   }
 
@@ -153,14 +160,23 @@ struct ConnectorsPane: View {
 struct ConnectorLogo: View {
   let card: ConnectorCard
   let size: CGFloat
+  /// Logos already fetched, so a page opened again draws them in its first frame.
+  private static let fetched = NSCache<NSURL, UIImage>()
+  @State private var logo: UIImage?
 
   var body: some View {
     Group {
-      if let logo = card.logo {
-        AsyncImage(url: logo) { image in image.resizable().scaledToFit() } placeholder: { letter }
+      if let logo = logo ?? card.logo.flatMap({ Self.fetched.object(forKey: $0 as NSURL) }) {
+        Image(uiImage: logo).resizable().scaledToFit()
       } else {
         letter
       }
+    }
+    .task(id: card.logo) {
+      guard let url = card.logo, Self.fetched.object(forKey: url as NSURL) == nil,
+            let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data) else { return }
+      Self.fetched.setObject(image, forKey: url as NSURL)
+      logo = image
     }
     .frame(width: size, height: size)
     .clipShape(.rect(cornerRadius: size * 0.25, style: .continuous))

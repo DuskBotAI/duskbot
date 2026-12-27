@@ -1,9 +1,10 @@
 import Foundation
+import Synchronization
 
 /// The last home list and the newest rows of recently opened threads, kept per place in the caches directory, so a
 /// cold open (offline, or before the place answers) shows the chats and their transcripts at once. Reads are small and
 /// synchronous; writes happen off the main thread. The system may clear caches at any time, which only costs a wait.
-public struct DiskCache: Sendable {
+public struct DiskCache: Sendable, Equatable {
   /// Rows kept per thread: enough for a screenful and some scroll-back.
   static let rowsPerThread = 40
 
@@ -61,6 +62,27 @@ public struct DiskCache: Sendable {
     return MessagesPage(messages: thread.messages, hasMore: thread.hasMore, activeLeafId: thread.activeLeafId)
   }
 
+  // MARK: what screens last showed
+
+  /// The same answers in memory, by place folder: a screen opened again reads no file, and what may not be written to
+  /// the phone lives only here.
+  private static let held = Mutex<[URL: [String: any Sendable]]>([:])
+
+  func keep<T: Codable & Sendable>(_ value: T, as name: String, onDisk: Bool) {
+    Self.held.withLock { $0[root, default: [:]][name] = value }
+    if onDisk { write(value, to: "last-\(Self.fileSafe(name)).json") }
+  }
+
+  func kept<T: Codable & Sendable>(_ name: String) -> T? {
+    if let value = Self.held.withLock({ $0[root]?[name] }) as? T { return value }
+    guard let value: T = read("last-\(Self.fileSafe(name)).json") else { return nil }
+    Self.held.withLock { $0[root, default: [:]][name] = value }
+    return value
+  }
+
+  /// Empties the memory copy, as a fresh launch finds it (tests).
+  func dropHeld() { _ = Self.held.withLock { $0.removeValue(forKey: root) } }
+
   /// The place's bots, for clearing what the app keeps per bot when the place is forgotten.
   public func cachedBots() -> [WireBot] {
     loadHome()?.bots ?? []
@@ -69,6 +91,7 @@ public struct DiskCache: Sendable {
   /// Deletes everything kept for this place (it was forgotten). Runs after any write already queued for it.
   public func remove() {
     let folder = root
+    dropHeld()
     Self.files.async {
       try? FileManager.default.removeItem(at: folder)
     }

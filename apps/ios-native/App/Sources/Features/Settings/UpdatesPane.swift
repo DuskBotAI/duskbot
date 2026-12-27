@@ -11,7 +11,6 @@ struct UpdatesPane: View {
   @Environment(\.openURL) private var openURL
   @State private var check: ServerUpdate?
   @State private var failed = false
-  @State private var checking = false
   @State private var updating = false
   @State private var copied = false
 
@@ -34,9 +33,9 @@ struct UpdatesPane: View {
   @ViewBuilder private var serverRow: some View {
     if updating {
       ProfileValueRow(title: title, hint: "Updating the server…", value: "")
-    } else if checking && check == nil {
+    } else if check == nil && !failed {
       ProfileValueRow(title: "Server", value: "Checking…")
-    } else if failed || check == nil {
+    } else if failed {
       ProfileNoteRow(text: "Couldn't check for updates. Try again.")
       ProfileActionRow(title: "Check again") { Task { await load() } }
     } else if let check {
@@ -71,8 +70,7 @@ struct UpdatesPane: View {
 
   private func load() async {
     guard let client = session.client else { failed = true; return }
-    checking = true
-    defer { checking = false }
+    if check == nil { failed = false }
     do throws(DuskError) {
       check = try await client.serverUpdate()
       failed = false
@@ -103,7 +101,7 @@ struct WhatsNewPane: View {
 
   @Environment(DuskSession.self) private var session
   @Environment(\.openURL) private var openURL
-  @State private var releases: [ReleaseNotes]?
+  @State private var known = LastKnown<[ReleaseNotes]>("release-notes")
   @State private var showAll = false
   @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -115,7 +113,7 @@ struct WhatsNewPane: View {
 
   var body: some View {
     ProfileScroll {
-      if let releases {
+      if let releases = known.value {
         if releases.isEmpty {
           ProfileGroup { ProfileNoteRow(text: "No release notes yet.") }
         }
@@ -149,11 +147,17 @@ struct WhatsNewPane: View {
         ProfileGroup {
           ProfileLinkRow(title: "All releases") { openURL(URL(string: "https://github.com/DuskBotAI/duskbot/releases")!) }
         }
-      } else {
+      } else if known.failed {
+        ProfileGroup {
+          ProfileNoteRow(text: "Couldn't load the release notes. Check your connection, then try again.")
+          ProfileActionRow(title: "Try again") { Task { await load() } }
+        }
+      } else if known.waiting {
         ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
       }
     }
     .profilePage("What's new")
+    .onAppear { known.open(in: session) }
     .task { await load() }
   }
 
@@ -176,15 +180,11 @@ struct WhatsNewPane: View {
   }
 
   private func load() async {
-    if let direct = try? await Self.readDirect() {
-      releases = ReleaseNotes.parse(direct)
-      return
+    await known.load { () async throws(DuskError) -> [ReleaseNotes]? in
+      if let direct = try? await Self.readDirect() { return ReleaseNotes.parse(direct) }
+      guard let client = session.client else { throw .network(code: -1, description: "not connected") }
+      return ReleaseNotes.parse(try await client.changelog())
     }
-    if let client = session.client, let raw = try? await client.changelog() {
-      releases = ReleaseNotes.parse(raw)
-      return
-    }
-    releases = []
   }
 
   private static func readDirect() async throws -> JSONObject {

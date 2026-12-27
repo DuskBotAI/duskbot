@@ -1,3 +1,4 @@
+import DuskKit
 import SwiftUI
 
 /// A group of profile rows: white segments 2pt apart on the grey page, 16pt corners on the ends and 4pt between, with an
@@ -61,6 +62,8 @@ struct ProfileNavRow: View {
   let title: String
   var value: String?
   var hint: String?
+  /// The AI whose logo stands before the value.
+  var engine: EngineInstance?
   let action: () -> Void
 
   var body: some View {
@@ -69,13 +72,19 @@ struct ProfileNavRow: View {
         HStack(spacing: 12) {
           ProfileRowTitle(title: title, hint: hint)
           Spacer(minLength: 8)
-          valueText?.lineLimit(1)
+          HStack(spacing: 8) {
+            logo
+            valueText?.lineLimit(1)
+          }
           chevron
         }
         HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 2) {
             ProfileRowTitle(title: title, hint: hint)
-            valueText
+            HStack(spacing: 8) {
+              logo
+              valueText
+            }
           }
           Spacer(minLength: 8)
           chevron
@@ -85,6 +94,10 @@ struct ProfileNavRow: View {
     }
     .buttonStyle(ProfileRowPress())
     .accessibilityElement(children: .combine)
+  }
+
+  @ViewBuilder private var logo: some View {
+    if let engine { EngineLogo(instance: engine, size: 16) }
   }
 
   private var valueText: Text? {
@@ -216,12 +229,15 @@ struct ProfileNoteRow: View {
 struct ProfileChoiceRow: View {
   let title: String
   var hint: String?
+  /// The AI whose logo leads the row.
+  var engine: EngineInstance?
   let selected: Bool
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
       HStack {
+        if let engine { EngineLogo(instance: engine, size: 20).padding(.trailing, 4) }
         ProfileRowTitle(title: title, hint: hint)
         Spacer()
         if selected {
@@ -234,6 +250,20 @@ struct ProfileChoiceRow: View {
     }
     .buttonStyle(ProfileRowPress())
     .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}
+
+/// The first wait of a group: an empty row that holds its place, with a spinner once the wait is worth showing.
+struct ProfileWaitRow: View {
+  let waiting: Bool
+
+  var body: some View {
+    ProgressView()
+      .opacity(waiting ? 1 : 0)
+      .frame(maxWidth: .infinity)
+      .profileRowPadding()
+      .accessibilityLabel("Loading")
+      .accessibilityHidden(!waiting)
   }
 }
 
@@ -272,6 +302,11 @@ extension View {
     padding(.horizontal, 16)
       .padding(.vertical, 12)
       .frame(minHeight: 52)
+  }
+
+  /// Reads the place when the screen shows, and again when the place comes back.
+  func refreshes(with session: DuskSession, _ read: @escaping () async -> Void) -> some View {
+    task(id: session.phase == .connected) { await read() }
   }
 
   /// A pushed profile page: the grey page with its groups 22pt apart.

@@ -81,7 +81,7 @@ public final class ChatStore {
   @ObservationIgnored private var heldParents: [String: String] = [:]
   @ObservationIgnored weak var home: HomeStore?
   /// The place's cached transcripts; set by the session when it picks a place.
-  @ObservationIgnored var cache: DiskCache?
+  @ObservationIgnored var cache: DiskCache? { didSet { home?.onCache?(cache) } }
   /// The open thread's history could not be fetched; it is fetched again when the place answers.
   @ObservationIgnored private var historyMissing = false
   /// Runs on a fetched page before its rows show (the app parses their markdown there, off the main thread).

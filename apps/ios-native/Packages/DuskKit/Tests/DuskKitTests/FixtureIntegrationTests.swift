@@ -107,7 +107,7 @@ struct FixtureIntegrationTests {
     #expect(!session.chat.visibleMessages.contains { $0.kind == "digest" })
 
     await session.models.load()
-    #expect(session.models.error == nil)
+    #expect(session.models.known.value != nil && !session.models.known.failed)
     await session.settings.load()
     #expect(session.settings.error == nil)
     #expect(!session.settings.prefs.isEmpty)

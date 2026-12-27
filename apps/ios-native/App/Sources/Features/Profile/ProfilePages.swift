@@ -189,22 +189,22 @@ struct ProfileModelPage: View {
     ProfileScroll {
       ProfileProblem(text: failed ? "Couldn't change the model. Try again." : nil)
       if store.available.isEmpty {
-        ProfileGroup {
-          if store.isLoading {
-            ProgressView().frame(maxWidth: .infinity).profileRowPadding()
-          } else if store.error == nil {
-            ProfileNoteRow(text: "No AI is connected on this computer yet.")
-          } else {
+        if store.known.value != nil {
+          ProfileGroup { ProfileNoteRow(text: "No AI is connected on this computer yet.") }
+        } else if store.known.failed {
+          ProfileGroup {
             ProfileNoteRow(text: "Your computer didn't answer. Check it's online, then try again.")
             ProfileActionRow(title: "Try again") { Task { await store.load(fresh: true) } }
           }
+        } else if store.known.waiting {
+          ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
         }
       } else {
         ForEach(store.available) { instance in
           ProfileGroup(label: store.available.count > 1 ? instance.displayName : nil) {
             ForEach(instance.models) { option in
               let selection = ModelSelection(instanceId: instance.instanceId, model: option.id)
-              ProfileChoiceRow(title: option.label ?? option.id,
+              ProfileChoiceRow(title: option.label ?? option.id, engine: instance,
                                selected: current?.instanceId == instance.instanceId && current?.model == option.id) {
                 guard let bot, choosing == nil, !(current?.instanceId == instance.instanceId && current?.model == option.id) else { return }
                 Haptics.play(.selection)
@@ -322,7 +322,7 @@ private struct ProfileInstructionsPage: View {
 
   init(model: ProfileModel) {
     self.model = model
-    _draft = State(initialValue: model.soul ?? "")
+    _draft = State(initialValue: model.lastSoul ?? "")
     _loaded = State(initialValue: model.soul != nil)
   }
 
@@ -332,6 +332,7 @@ private struct ProfileInstructionsPage: View {
         TextField("For example: keep replies short, and ask before sending anything.", text: $draft, axis: .vertical)
           .lineLimit(8...30)
           .font(DuskFont.geist(16))
+          .disabled(!loaded)
           .profileRowPadding()
       }
       Text("\(draft.count.formatted()) of \(Self.limit.formatted())")
@@ -343,8 +344,7 @@ private struct ProfileInstructionsPage: View {
       ToolbarItem(placement: .confirmationAction) {
         Button("Save") {
           consent.run(allowed: draft.isEmpty || AIConsentStore.shared.allows(session)) {
-            model.patch(["soul": .string(draft)])
-            model.soul = draft
+            model.saveSoul(draft)
             Haptics.play(.success)
             dismiss()
           }
@@ -379,7 +379,7 @@ private struct ProfileMemoryPage: View {
         ProfileSwitchRow(title: "Let this bot use memory", isOn: Binding(get: { on }, set: { model.patch(["memoryEnabled": .bool($0)]) }),
                          disabled: model.bot?.busy == true)
         if on {
-          ProfileNavRow(title: "Notes", value: model.memoryFailed ? "Couldn't read" : model.memory == nil ? nil : count == 0 ? "Nothing yet" : count == 1 ? "1 note" : "\(count) notes") {
+          ProfileNavRow(title: "Notes", value: model.knownMemory.failed ? "Couldn't read" : model.memory == nil ? nil : count == 0 ? "Nothing yet" : count == 1 ? "1 note" : "\(count) notes") {
             push(.memoryNotes)
           }
           ProfileActionRow(title: "Add a note") { adding = true }
@@ -407,13 +407,13 @@ private struct ProfileNotesPage: View {
     let notes = model.notes
     ProfileScroll {
       ProfileProblem(text: model.problem)
-      if model.memory == nil && model.memoryFailed {
+      if model.knownMemory.failed {
         ProfileGroup {
           ProfileNoteRow(text: "Couldn't read its notes. Your computer didn't answer. Check it's online, then try again.")
           ProfileActionRow(title: "Try again") { Task { await model.loadMemory() } }
         }
       } else if model.memory == nil {
-        ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
+        if model.knownMemory.waiting { ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() } }
       } else if notes.isEmpty {
         ProfileGroup { ProfileNoteRow(text: "Nothing yet. \(model.bot?.name ?? "It") writes notes here as it learns how you work.") }
       } else {
@@ -477,11 +477,11 @@ private struct ProfileSkillsPage: View {
                 }
             }
           }
-        } else if model.skillsFailed {
+        } else if model.knownSkills.failed {
           ProfileNoteRow(text: "Your computer didn't answer. Check it's online, then try again.")
           ProfileActionRow(title: "Try again") { Task { await model.loadSkills() } }
         } else {
-          ProgressView().frame(maxWidth: .infinity).profileRowPadding()
+          ProfileWaitRow(waiting: model.knownSkills.waiting)
         }
       }
       ProfileGroup(footnote: "A GitHub or skills.sh link, or owner/repo.") {

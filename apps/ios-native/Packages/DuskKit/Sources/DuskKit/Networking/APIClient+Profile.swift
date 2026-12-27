@@ -1,7 +1,7 @@
 import Foundation
 
 /// A routine as the profile lists it.
-public struct BotRoutine: Sendable, Hashable, Identifiable {
+public struct BotRoutine: Codable, Sendable, Hashable, Identifiable {
   public var id: String
   public var name: String
   public var botId: String
@@ -23,7 +23,7 @@ public struct BotRoutine: Sendable, Hashable, Identifiable {
 }
 
 /// One memory file: MEMORY.md or a topic file.
-public struct MemoryDoc: Sendable, Hashable {
+public struct MemoryDoc: Codable, Sendable, Hashable {
   public var path: String
   public var text: String
   public var hash: String
@@ -39,7 +39,7 @@ public struct MemoryDoc: Sendable, Hashable {
 }
 
 /// A skill installed on a bot.
-public struct BotSkill: Sendable, Hashable, Identifiable {
+public struct BotSkill: Codable, Sendable, Hashable, Identifiable {
   public var name: String
   public var description: String
   public var enabled: Bool
@@ -54,7 +54,7 @@ public struct BotSkill: Sendable, Hashable, Identifiable {
 }
 
 /// A voice the place can speak in.
-public struct TTSVoice: Sendable, Hashable, Identifiable {
+public struct TTSVoice: Codable, Sendable, Hashable, Identifiable {
   public var id: String
   public var label: String
 }
@@ -66,12 +66,6 @@ public enum MemorySave: Sendable {
 }
 
 extension APIClient {
-  /// `GET /api/routines`: every routine visible to this device.
-  public func routines() async throws(DuskError) -> [BotRoutine] {
-    let answer = try await decode(JSONObject.self, APIRequest("GET", "/api/routines"))
-    return (answer["routines"]?.arrayValue ?? []).compactMap { $0.objectValue.flatMap(BotRoutine.init(raw:)) }
-  }
-
   /// `PATCH /api/routines/:id {enabled}`.
   public func setRoutine(id: String, enabled: Bool) async throws(DuskError) {
     _ = try await data(.json("PATCH", "/api/routines/\(try pathId(id))", ["enabled": .bool(enabled)]))

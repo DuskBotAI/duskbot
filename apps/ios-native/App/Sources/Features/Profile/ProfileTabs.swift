@@ -17,7 +17,7 @@ struct ProfileDetailsTab: View {
     routines
     ProfileConversations(model: model, openThread: openThread)
     ProfileGroup {
-      ProfileNavRow(title: "Model", value: modelLabel) { push(.model) }
+      ProfileNavRow(title: "Model", value: modelLabel, engine: engine) { push(.model) }
       if !efforts.isEmpty {
         ProfileNavRow(title: "Thinking", value: selection?.effort.map(Self.effortName) ?? "Default") { push(.thinking) }
       }
@@ -45,20 +45,22 @@ struct ProfileDetailsTab: View {
             .profileRowPadding()
           }
         }
-      } else if model.routinesFailed {
+      } else if model.knownRoutines.failed {
         ProfileNoteRow(text: "Your computer didn't answer. Check it's online, then try again.")
         ProfileActionRow(title: "Try again") { Task { await model.loadRoutines() } }
       } else {
-        ProgressView().frame(maxWidth: .infinity).profileRowPadding()
+        ProfileWaitRow(waiting: model.knownRoutines.waiting)
       }
     }
-    .task { await model.loadRoutines() }
+    .refreshes(with: session) { await model.loadRoutines() }
   }
 
   private var selection: ModelSelection? {
     guard let bot = model.bot else { return nil }
     return session.models.selection(botId: bot.id, threadId: bot.threadId) ?? bot.modelSelection
   }
+
+  private var engine: EngineInstance? { session.models.instances.first { $0.instanceId == selection?.instanceId } }
 
   private var modelLabel: String {
     guard let selection else { return "Default" }
@@ -210,6 +212,7 @@ struct ProfileComputerTab: View {
 struct ProfileAdvancedTab: View {
   let model: ProfileModel
   let push: (ProfileRoute) -> Void
+  @Environment(DuskSession.self) private var session
   @State private var confirmDeleteAll = false
   @State private var deletingAll = false
   @State private var speed: Double
@@ -277,15 +280,15 @@ struct ProfileAdvancedTab: View {
     }
     ProfileGroup(label: "This bot") {
       ProfileNavRow(title: "Name and role", value: bot?.title.isEmpty == false ? bot?.title : nil) { push(.nameRole) }
-      ProfileNavRow(title: "Instructions", value: model.soul.map { $0.isEmpty ? "None" : "Set" }) { push(.instructions) }
+      ProfileNavRow(title: "Instructions", value: model.lastSoul.map { $0.isEmpty ? "None" : "Set" }) { push(.instructions) }
       ProfileNavRow(title: "What it remembers", value: memoryValue) { push(.memory) }
       ProfileNavRow(title: "Skills", value: skillsValue) { push(.skills) }
       ProfileNavRow(title: "Sessions", value: ProfileSessionsPage.summary(model)) { push(.sessions) }
     }
-    .task {
+    .refreshes(with: session) {
       if model.soul == nil { await model.loadSoul() }
-      if model.memory == nil { await model.loadMemory() }
-      if model.skills == nil { await model.loadSkills() }
+      await model.loadMemory()
+      await model.loadSkills()
     }
     ProfileGroup(label: "Access") {
       ProfileNavRow(title: "Working folder", value: model.string("cwd").map { ($0 as NSString).lastPathComponent } ?? "Private") { push(.folder) }

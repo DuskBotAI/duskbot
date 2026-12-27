@@ -6,18 +6,12 @@ import SwiftUI
 @MainActor
 @Observable
 final class RoutinesModel {
-  private(set) var list: RoutineList?
-  private(set) var failed = false
+  let known = LastKnown<RoutineList>("routines")
+  var list: RoutineList? { known.value }
   var problem: String?
 
   func load(_ session: DuskSession) async {
-    guard let client = session.client else { failed = true; return }
-    do throws(DuskError) {
-      list = try await client.routineList(since: .now.addingTimeInterval(-7 * 24 * 3600))
-      failed = false
-    } catch {
-      failed = list == nil
-    }
+    await known.load(from: session) { (client) async throws(DuskError) -> RoutineList in try await client.routineList(since: .now.addingTimeInterval(-7 * 24 * 3600)) }
   }
 
   func routine(_ id: String) -> BotRoutine? { list?.routines.first { $0.id == id } }
@@ -25,15 +19,15 @@ final class RoutinesModel {
   /// Shown at once; put back with a line when the place refuses.
   func setEnabled(_ routine: BotRoutine, _ on: Bool, session: DuskSession) {
     guard let client = session.client else { return }
-    replace(routine.id) { $0.enabled = on }
     Haptics.play(.selection)
     problem = nil
     Task {
       do throws(DuskError) {
-        try await client.setRoutine(id: routine.id, enabled: on)
+        try await known.change({ $0.setEnabled(routine.id, on) }, undo: { $0.setEnabled(routine.id, !on) }) { () async throws(DuskError) in
+          try await client.setRoutine(id: routine.id, enabled: on)
+        }
         await load(session)
       } catch {
-        replace(routine.id) { $0.enabled = !on }
         problem = "Couldn't change \(routine.name). Try again."
       }
     }
@@ -54,17 +48,19 @@ final class RoutinesModel {
     guard let client = session.client else { return false }
     do throws(DuskError) {
       try await client.deleteRoutine(id: routine.id)
-      list?.routines.removeAll { $0.id == routine.id }
+      known.change { $0.routines.removeAll { $0.id == routine.id } }
       Haptics.play(.success)
       return true
     } catch {
       return false
     }
   }
+}
 
-  private func replace(_ id: String, _ change: (inout BotRoutine) -> Void) {
-    guard let index = list?.routines.firstIndex(where: { $0.id == id }) else { return }
-    change(&list!.routines[index])
+extension RoutineList {
+  mutating func setEnabled(_ id: String, _ on: Bool) {
+    guard let index = routines.firstIndex(where: { $0.id == id }) else { return }
+    routines[index].enabled = on
   }
 }
 
@@ -92,18 +88,19 @@ struct RoutinesPane: View {
           }
           ProfileProblem(text: model.problem)
         }
-      } else if model.failed {
+      } else if model.known.failed {
         ProfileGroup {
           ProfileNoteRow(text: "Couldn't load routines. Your computer didn't answer in time. Check it's online, then try again.")
           ProfileActionRow(title: "Try again") { Task { await model.load(session) } }
         }
-      } else {
+      } else if model.known.waiting {
         ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
       }
     }
     .profilePage("Routines")
     .asksConsent(consent)
-    .task { await model.load(session) }
+    .onAppear { model.known.open(in: session) }
+    .refreshes(with: session) { await model.load(session) }
     .refreshable { await model.load(session) }
     .animation(.easeOut(duration: 0.2), value: model.problem)
     .confirmationDialog(deleting.map { "Delete \($0.name)?" } ?? "", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),

@@ -10,19 +10,33 @@ final class ProfileModel {
   let botId: String
   @ObservationIgnored private let session: DuskSession
 
-  var routines: [BotRoutine]?
-  var routinesFailed = false
-  var memory: [MemoryDoc]?
-  var memoryFailed = false
-  var skills: [BotSkill]?
-  var skillsFailed = false
-  var voices: [TTSVoice]?
-  var soul: String?
+  /// The place's routines, the same list Settings shows.
+  let knownRoutines = LastKnown<RoutineList>("routines")
+  let knownMemory: LastKnown<[MemoryDoc]>
+  let knownSkills: LastKnown<[BotSkill]>
+  private let knownVoices = LastKnown<[TTSVoice]>("voices")
+  private let knownSoul: LastKnown<String>
+  var routines: [BotRoutine]? { knownRoutines.value?.routines.filter { $0.botId == botId } }
+  var memory: [MemoryDoc]? { knownMemory.value }
+  var skills: [BotSkill]? { knownSkills.value }
+  var voices: [TTSVoice]? { knownVoices.value }
+  /// The instructions as last seen: to show, never to edit, since saving them replaces what the place has.
+  var lastSoul: String? { soul ?? knownSoul.value }
+  /// The instructions as the place has them now.
+  private(set) var soul: String?
   var problem: String?
 
   init(botId: String, session: DuskSession) {
     self.botId = botId
     self.session = session
+    knownMemory = LastKnown("memory-\(botId)")
+    knownSkills = LastKnown("skills-\(botId)")
+    knownSoul = LastKnown("instructions-\(botId)")
+    knownRoutines.open(in: session)
+    knownMemory.open(in: session)
+    knownSkills.open(in: session)
+    knownVoices.open(in: session)
+    knownSoul.open(in: session)
   }
 
   var bot: WireBot? { session.home.bot(botId) }
@@ -49,23 +63,18 @@ final class ProfileModel {
   // MARK: routines
 
   func loadRoutines() async {
-    guard let client else { routinesFailed = true; return }
-    routinesFailed = false
-    do throws(DuskError) {
-      routines = try await client.routines().filter { $0.botId == botId }
-      routinesFailed = false
-    } catch {
-      routinesFailed = routines == nil
-    }
+    await knownRoutines.load(from: session) { (client) async throws(DuskError) -> RoutineList in try await client.routineList(since: .now.addingTimeInterval(-7 * 24 * 3600)) }
   }
 
   func setRoutine(_ routine: BotRoutine, enabled: Bool) {
-    guard let client, let index = routines?.firstIndex(where: { $0.id == routine.id }) else { return }
-    routines?[index].enabled = enabled
+    guard let client else { return }
     Haptics.play(.selection)
     Task {
-      do throws(DuskError) { try await client.setRoutine(id: routine.id, enabled: enabled) } catch {
-        if let again = routines?.firstIndex(where: { $0.id == routine.id }) { routines?[again].enabled = !enabled }
+      do throws(DuskError) {
+        try await knownRoutines.change({ $0.setEnabled(routine.id, enabled) }, undo: { $0.setEnabled(routine.id, !enabled) }) { () async throws(DuskError) in
+          try await client.setRoutine(id: routine.id, enabled: enabled)
+        }
+      } catch {
         Haptics.play(.error)
         problem = "Couldn't change that routine. Try again."
       }
@@ -81,7 +90,7 @@ final class ProfileModel {
     guard let client else { return false }
     do throws(DuskError) {
       try await client.deleteRoutine(id: routine.id)
-      routines?.removeAll { $0.id == routine.id }
+      knownRoutines.change { $0.routines.removeAll { $0.id == routine.id } }
       return true
     } catch { return false }
   }
@@ -91,14 +100,7 @@ final class ProfileModel {
   static let memoryIndex = "MEMORY.md"
 
   func loadMemory() async {
-    guard let client else { memoryFailed = true; return }
-    memoryFailed = false
-    do throws(DuskError) {
-      memory = try await client.memoryDocs(botId: botId)
-      memoryFailed = false
-    } catch {
-      memoryFailed = true
-    }
+    await knownMemory.load(from: session) { [botId] (client) async throws(DuskError) -> [MemoryDoc] in try await client.memoryDocs(botId: botId) }
   }
 
   var notes: [MemoryNote] { MemoryNote.all(in: memory ?? []) }
@@ -148,22 +150,20 @@ final class ProfileModel {
   // MARK: skills
 
   func loadSkills() async {
-    guard let client else { skillsFailed = true; return }
-    skillsFailed = false
-    do throws(DuskError) {
-      skills = try await client.skills(botId: botId)
-      skillsFailed = false
-    } catch {
-      skillsFailed = skills == nil
-    }
+    await knownSkills.load(from: session) { [botId] (client) async throws(DuskError) -> [BotSkill] in try await client.skills(botId: botId) }
   }
 
   func setSkill(_ skill: BotSkill, enabled: Bool) {
-    guard let client, let index = skills?.firstIndex(where: { $0.id == skill.id }) else { return }
-    skills?[index].enabled = enabled
+    guard let client else { return }
+    let set = { (on: Bool) in { (skills: inout [BotSkill]) in
+      if let index = skills.firstIndex(where: { $0.id == skill.id }) { skills[index].enabled = on }
+    } }
     Task {
-      do throws(DuskError) { try await client.setSkill(botId: botId, name: skill.name, enabled: enabled) } catch {
-        if let again = skills?.firstIndex(where: { $0.id == skill.id }) { skills?[again].enabled = !enabled }
+      do throws(DuskError) {
+        try await knownSkills.change(set(enabled), undo: set(!enabled)) { () async throws(DuskError) in
+          try await client.setSkill(botId: botId, name: skill.name, enabled: enabled)
+        }
+      } catch {
         Haptics.play(.error)
         problem = "Couldn't change that skill. Try again."
       }
@@ -174,7 +174,7 @@ final class ProfileModel {
     guard let client else { return }
     do throws(DuskError) {
       try await client.removeSkill(botId: botId, name: skill.name)
-      skills?.removeAll { $0.id == skill.id }
+      knownSkills.change { $0.removeAll { $0.id == skill.id } }
     } catch {
       problem = "Couldn't remove that skill. Try again."
     }
@@ -196,13 +196,21 @@ final class ProfileModel {
   // MARK: voices and instructions
 
   func loadVoices() async {
-    guard voices == nil, let client else { return }
-    voices = (try? await client.voices()) ?? []
+    await knownVoices.load(from: session) { (client) async throws(DuskError) -> [TTSVoice] in try await client.voices() }
   }
 
   func loadSoul() async {
-    guard let client else { return }
-    if let loaded = try? await client.soul(botId: botId) { soul = loaded }
+    await knownSoul.load(from: session) { [botId] (client) async throws(DuskError) -> String in
+      let loaded = try await client.soul(botId: botId)
+      soul = loaded
+      return loaded
+    }
+  }
+
+  func saveSoul(_ text: String) {
+    patch(["soul": .string(text)])
+    soul = text
+    knownSoul.change { $0 = text }
   }
 
   // MARK: conversations

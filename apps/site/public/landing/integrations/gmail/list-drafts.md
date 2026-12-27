@@ -20,7 +20,7 @@ gmail returns long lists in batches without sorting them by date. the bot needs 
 
 **found the draft? finish it there.** the bot can [rework the saved copy](https://dusk.bot/integrations/gmail/update-draft) or [send it as it stands](https://dusk.bot/integrations/gmail/send-draft) once you've read it.
 
-see also: [email triage](https://dusk.bot/use-cases/email-triage), [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## when you would use it
 
@@ -28,6 +28,8 @@ see also: [email triage](https://dusk.bot/use-cases/email-triage), [daily briefi
 - **see what you might clear.** collect recipients and subjects before cleaning the folder yourself.
 - **check a lost compose window.** look for the saved proposal before writing it again.
 - **spot drafts with no recipient.** read the full details and flag any with an empty to line.
+
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## try it
 

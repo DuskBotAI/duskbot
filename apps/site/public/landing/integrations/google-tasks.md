@@ -123,7 +123,7 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
+- [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 - [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)

@@ -137,7 +137,7 @@ use them as discovery evidence. compare them with existing commitments before ch
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**find a linear issue from the words you remember** the ticket behind a half-remembered phrase.](https://dusk.bot/integrations/linear/search-linear-issues)

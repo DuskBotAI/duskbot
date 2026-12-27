@@ -35,8 +35,8 @@ side by side, with a date and a source on every claim. where another tool fits y
 ## one on one
 
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
+- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)

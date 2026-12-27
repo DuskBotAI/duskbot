@@ -139,7 +139,7 @@ list failures separately so the table's limits stay visible.
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
-- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

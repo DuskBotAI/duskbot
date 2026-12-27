@@ -79,7 +79,7 @@ see also: [update page properties in notion](https://dusk.bot/integrations/notio
 ## more a bot can do in Notion
 
 - [fetch comments](https://dusk.bot/integrations/notion/fetch-comments)
-- [get page markdown](https://dusk.bot/integrations/notion/get-page-markdown)
+- [summarise a page](https://dusk.bot/integrations/notion/get-page-markdown)
 - [create a page](https://dusk.bot/integrations/notion/create-notion-page)
 - [add content blocks](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 - [create comment](https://dusk.bot/integrations/notion/create-comment)
@@ -120,7 +120,7 @@ give it the odd word from the title. “supplier” finds less noise than “pol
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)

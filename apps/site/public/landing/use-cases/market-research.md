@@ -131,10 +131,10 @@ put it in the access gaps and leave its claims unconfirmed.
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
-- [**a reddit bot that reads the thread before you reply** bring the question back with its context.](https://dusk.bot/integrations/reddit)
+- [**how do i set up a reddit bot to find unanswered questions?** see which questions still need an answer.](https://dusk.bot/integrations/reddit)
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 

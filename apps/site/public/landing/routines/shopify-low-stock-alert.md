@@ -86,7 +86,7 @@ if you need to prevent an oversell during checkout, use a stock control in the c
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

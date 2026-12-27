@@ -19,8 +19,8 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 
 ## how it works, and the fine print
@@ -29,8 +29,8 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
-- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
+- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
@@ -49,5 +49,5 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
-- [**what is an ai agent, in plain english?** a goal, some tools, and your limits.](https://dusk.bot/guides/what-is-an-ai-agent)
+- [**what is an ai agent?** what it finds changes what it does next.](https://dusk.bot/guides/what-is-an-ai-agent)
 - [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)

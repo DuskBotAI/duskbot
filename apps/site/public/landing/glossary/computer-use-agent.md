@@ -56,7 +56,7 @@ a screenshot can answer a question about a visible detail. to open a menu or com
 
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
-- [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)

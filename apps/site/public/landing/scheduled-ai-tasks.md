@@ -1,122 +1,131 @@
 ---
-title: "Scheduled AI tasks: ChatGPT, Claude, Gemini and Grok compared"
-description: "How many scheduled tasks ChatGPT, Claude, Gemini and Grok Bot allow, how often they run, whether your laptop can be shut, and which one suits your job."
+title: "Claude scheduled tasks compared with ChatGPT, Gemini and Grok Bot"
+description: "Set up a recurring task in Claude, test a weekday prompt and compare prices, timing and missed runs across ChatGPT, Gemini, Grok Bot and dusk bot."
 url: https://dusk.bot/scheduled-ai-tasks
 ---
 
-# scheduled ai tasks: which app, how many, and what it costs
+# how do i schedule tasks in claude and other ai apps?
 
-chatgpt, claude, gemini and grok bot can all run a prompt on a schedule in the cloud, with your laptop shut.
+in claude chat, describe the job and when to repeat it, then click **Schedule**. [2] claude pro ($20 a month) supports hourly runs. [2] [3]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
 
-for free, use chatgpt (3 tasks, once a day each) or gemini (10 schedules). for hourly work, use claude or chatgpt on a paid plan. for a job that needs a browser, use grok bot from $30 a month. the table has the limits.
+cowork can run while your laptop sleeps unless you select a local folder. [2] dusk bot, the desktop app we make, runs several bots on your own computer. local routines stop when it sleeps. [8] for daily briefings, chatgpt free allows 3 active tasks, each once a day. [1]
 
-## the limits side by side
+## how many tasks can i schedule and what does it cost?
 
-each row comes from that company's own page, read on 28 december 2026.
+**chatgpt free allows 3 active tasks. gemini allows 10.** [1] [5] if you need a fourth daily digest, look for **Scheduled** in gemini before paying for an upgrade. you'll need history on. google is still rolling out schedules to personal accounts. [5]
 
-|  | how many | how often | cheapest plan | laptop can be shut? |
+monthly prices in us dollars as of 28 december 2026.
+
+| app | monthly cost | how often | limit | laptop asleep? |
 | --- | --- | --- | --- | --- |
-| chatgpt scheduled tasks [1] | 3 free and go, 5 plus, 10 business, 15 pro | once a day on free; hourly on eligible paid plans | free | yes |
-| claude scheduled tasks (chat and cowork) [2] [3] | no number given | hourly, daily, weekdays or weekly | pro, $20 a month | yes, unless it uses a folder on your computer |
-| claude code cloud tasks [4] [3] | counts toward your plan's usage | hourly at most, or on a github event or api call | pro, $20 a month | yes |
-| gemini schedules [5] | 10 active | daily, weekly, monthly | no paid plan named; still rolling out | yes |
-| grok bot routines [6] [7] | 50 per bot | every 5 minutes at most, or on an event | x premium, $30 a month | yes |
-| dusk bot routines [8] [9] | no plan limit listed | any schedule you ask for | free on your computer; $20 a month hosted | only on dusk cloud or your own server |
+| claude chat and cowork [2] [3] | pro $20 | hourly, daily, weekdays, weekly or on demand | no task count listed | yes, unless you select a local folder |
+| claude code cloud [4] [3] | pro $20 | once an hour at most per schedule, or on a github event or api call | 100 scheduled runs per hour across the account | yes |
+| claude code desktop (local) [10] [3] | pro $20 | up to hourly in the form, every minute if you ask claude | one catch-up run per task | no |
+| chatgpt scheduled tasks [1] | from $0 | once a day on free, up to hourly on eligible paid plans, or on a gmail, slack or github event from plus up | 3 on free or go, 5 on plus, 10 on business or edu, 15 on pro or enterprise | yes for cloud tasks |
+| gemini schedules [5] | no paid plan listed for personal accounts | daily, weekly or monthly | 10 active schedules | yes |
+| grok bot routines [6] [7] | $30 for premium on the x subscription | as often as every 5 minutes, or on an event | 50 routines per bot | yes |
+| dusk bot routines [8] [9] | $0 for personal use on your computer, $12 for a work license | set in chat, for example every 15 minutes | no routine count listed | yes on dusk cloud (from $20) or your own server |
 
-see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines)
+see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines), [ai routine](https://dusk.bot/glossary/ai-routine)
+
+## how do i set up a scheduled task in claude?
+
+**in claude chat, ask for the report and its schedule in one message.** if chat and cowork appear separately, open [Scheduled](https://claude.ai/scheduled-task) in cowork. choose **New task**, then **Create with Claude**. [2]
+
+for this example, connect google drive first. [11] the tricky part of a weekday report is monday. ask for files added “since yesterday” and you'll miss a proposal that came in at 4 pm on friday.
+
+```
+every weekday at 8 am london time, read the proposals folder in google drive.
+include files added since 8 am on the previous weekday and before 8 am today.
+on monday, start at 8 am on friday.
+give me one line per proposal in this chat.
+include a link, the sender, the deadline and one open question.
+if there are no new files, say “no new proposals”.
+if you can't read the folder, say so instead.
+don't edit files or send anything.
+```
+
+review the time and instructions, then click **Schedule**. open **Scheduled** to run the task on demand and see past results. [2] test it with a proposal you know arrived in that time window.
+
+## can claude run scheduled tasks when my computer is off?
+
+**yes, if claude can reach everything it needs in the cloud.** cowork can build a report from connected apps and files saved to your claude account. [2]
+
+on pro, max and ultra, cowork moves existing schedules from your computer to the cloud automatically. on team and enterprise, the same move happens if your organisation enables cowork in the cloud. [2]
+
+if your organisation allows computer access, choosing a local folder turns on **Require this computer**. leave the computer awake with claude desktop open for that task. [2]
+
+## which claude code scheduler should i use?
+
+**use a cloud task for a github repository and a local task for changes you haven't pushed.** [10]
+
+- **cloud tasks** start from a fresh copy of your repository and count towards your plan's usage. type `/schedule` in claude code. to review each new pull request, choose a github trigger. [4]
+- **local tasks** need claude desktop open and your computer awake. in the code tab, open **Scheduled**, then **New task**. turn on **Only on this computer** in **Advanced settings** and pick your folder. try **Run now** to catch permission prompts. [10]
+- **`/loop`** can watch a build every minute while you work. it needs an open session and an awake computer. [10]
+
+for a [claude code cloud task](https://dusk.bot/guides/claude-scheduled-tasks), the 100 scheduled runs per hour apply to the whole account. a single schedule still can't run every 15 minutes. [4]
+
+## what happens if my laptop sleeps through the 8 am run?
+
+**if you wake the laptop at 9 pm, claude code desktop still runs the 8 am job.** a local dusk bot skips it. [10] [8]
+
+claude code desktop looks back 7 days when the app opens or the computer wakes. if a daily task missed six mornings, it runs once for the last one. [10]
+
+on your computer, dusk bot only runs while the app is open. it catches up once if the run is less than 12 hours late. it skips older runs. [8]
+
+if the brief is for a 10 am meeting, add “skip the brief if it's already 10 am or later”.
+
+## why is my 8 am report late or out of date?
+
+**8 am is a start time in chatgpt and a delivery time in gemini.** [1] [5]
+
+| app | where to set the time | what to expect |
+| --- | --- | --- |
+| [chatgpt](https://dusk.bot/guides/chatgpt-scheduled-tasks) | open **Scheduled** on the web and select **New task** | free offers a window such as morning. on eligible paid plans, chatgpt can schedule the start up to 5 minutes early or late. delivery can take longer. [1] |
+| [gemini](https://dusk.bot/guides/gemini-scheduled-actions) | put the time in your prompt and review the schedule gemini returns | gemini can prepare an 8 am digest as early as 7 am. fine for news, poor for live prices or scores. [5] |
+| [grok bot](https://dusk.bot/guides/grok-tasks) | describe the routine in chat, then open **When to run** | if the hour is wrong, open **Settings**, then **Bot** and look at **Timezone**. [6] [12] |
+
+## when should i use a bot for a recurring job?
+
+**use a bot with a browser if you need to work on a site without a connector.** grok bot, xai's agent app, runs a browser in the cloud. [15] a dusk bot can use its [own browser and desktop](https://dusk.bot/docs/computer).
+
+both can remember your corrections. [15] [16] for an exact comparison with last week's report, save the report and name the file in the routine.
+
+## how do i schedule a routine in dusk bot?
+
+**ask for the routine in the bot's chat.** for a connected inbox, try “every weekday at 8 am, summarise my inbox here. leave the emails untouched.”
+
+1. read the next run times on the card. choose **Edit**, **Pause** or **Undo** there.
+2. open the routine in the bot's side panel and choose **Run now**.
+3. read the result in chat. the side panel keeps the recent runs. [8]
+
+[dusk cloud](https://dusk.bot/pricing) wakes up for the routine when your computer is off. [8] dusk cloud plus costs $20 a month for hosting. [9] if the bot uses your ai subscription, each run still counts towards that plan's limits. [14]
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
-a bot's routines sit beside its chat, each with its own switch. demo data.
-
-## pick by the job
-
-- **a morning digest from the web:** chatgpt or gemini, free. gemini writes it up to an hour early, so avoid it for prices or live scores. [5]
-- **a report built from your files and apps:** claude. it can make the document as well as the summary.
-- **anything in a code repository:** claude code cloud tasks. they start from a fresh copy of the repo and can react to a pull request. [4]
-- **clicking through a website that has no app connection:** grok bot, or a dusk bot with its own desktop.
-- **a job that should remember last week's answer and your corrections:** a bot with memory. that's grok bot or dusk bot.
-
-## write a task that stays useful
-
-four things turn a nice demo into something you still read in march:
-
-1. **a source that changes.** "read new files in this folder" beats "give me marketing tips".
-2. **a shape.** "five lines, link on each."
-3. **a quiet rule.** "if nothing changed, say so in one line."
-4. **a limit.** "don't send, delete or book anything."
-
-```
-every weekday at 8, read what's new in the proposals folder since yesterday.
-for each: who it's from, the deadline, and one question it leaves open.
-if there's nothing new, just say "nothing new".
-don't edit or send anything.
-```
-
-run it by hand once. fix the wording, then schedule it.
-
-## why a scheduled task didn't run
-
-| what happened | usual cause |
-| --- | --- |
-| nothing arrived at all | the computer was asleep, or the app was closed. applies to local tasks and dusk bot on your own computer |
-| it ran late | chatgpt may start up to 5 minutes either side of the time, and delivery can lag [1] |
-| the news was old | gemini prepared it in the hour before [5] |
-| it stopped after a few weeks | gemini turns off schedules it thinks you've stopped using [5] |
-| it's stuck | it's waiting for you to approve something |
-| wrong hour | the time zone. grok bot uses the one in settings, under bot [6] |
-
-## local or cloud: ask this first
-
-claude code has three schedulers and the names confuse everybody. **cloud** tasks run on anthropic's machines, once an hour at most. **desktop** tasks run on yours, and only while it's awake with the app open. **/loop** lasts as long as the session you typed it in. [10] [the claude guide](https://dusk.bot/guides/claude-scheduled-tasks) compares them.
-
-if the job has to happen, choose cloud. if it needs files that only exist on your computer, choose local and accept that a shut lid means a missed run.
-
-## scheduling in dusk bot
-
-say it in the chat: "every weekday at 8, summarise my inbox." a card shows the schedule and next runs, with edit, pause and undo. the bot's side panel lists its routines and their recent runs. [8]
-
-on your own computer, a run missed by less than 12 hours happens once when you're back. older ones are skipped. on [dusk cloud](https://dusk.bot/pricing) they run on time. [8]
-
-it uses the ai you already pay for, so ten routines a day eat into that plan. if chatgpt's or gemini's scheduler already does the job, keep it.
-
-see also: [ai routine](https://dusk.bot/glossary/ai-routine)
-
-**an 8am routine in dusk bot**
-
-**on your own computer**
-
-1. **11pm** the computer sleeps
-2. **8am** the routine is missed
-3. **10am** you're back, and it runs once
-
-**on dusk cloud**
-
-1. **11pm** your computer can be off
-2. **8am** it runs on time
-3. **10am** the result is in the chat
-
-a run missed by more than 12 hours is skipped.
+the top routine in this dusk bot demo reads the inbox every 2 hours. on a new install, ask the bot to look for new mail on a schedule.
 
 ## questions
 
-### which ai can run scheduled tasks for free?
+### are claude scheduled tasks free?
 
-chatgpt's free plan allows 3 active tasks, each once a day at most. gemini allows 10 schedules and its help page names no paid plan. dusk bot is free on your own computer while it's awake. [1] [5] [9]
+no. claude includes scheduling on every paid plan, starting with pro at $20 a month. [2] [3] chatgpt free suits a daily digest if any time in the morning will do. [1]
 
-### can ai run a task every hour?
+### can grok bot check a web page for changes every 5 minutes?
 
-yes. chatgpt on an eligible paid plan, claude's scheduled tasks and grok bot can all run hourly. grok bot goes down to every five minutes. [1] [2] [6]
+no. grok bot can run a scheduled task every 5 minutes. [6] its web page watcher looks for changes at most once every 15 minutes. you can watch up to 5 pages across all routines. [13]
 
-### can claude run scheduled tasks when my computer is off?
+### why did my scheduled task stop?
 
-yes, on any paid plan, as long as the task doesn't need a folder on your computer. [2]
+claude cowork can pause for approval or finish without using a tool that needs your permission. [2] chatgpt can pause a task if you archive its chat. [1] gemini can turn off an inactive schedule. open **Scheduled** to resume it. [5]
 
-### can a scheduled task send emails for me?
+### can a scheduled task send email without asking?
 
-some can, if you connect your mail and allow it. ask for drafts first. an unattended task that sends is the hardest kind of mistake to take back.
+yes, if you choose **Allow a daily amount** in dusk bot. a new bot starts on **Full access**. through connected apps, emails wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day.
+
+set **Sending on your behalf** to **Ask every time** to review each send through a connected app. this setting doesn't stop a bot clicking **Send** on a web page. for a first run, ask for drafts in chat.
 
 ## sources
 
@@ -130,14 +139,20 @@ some can, if you connect your mail and allow it. ask for drafts first. an unatte
 8. [dusk bot docs: routines](https://dusk.bot/docs/routines)
 9. [dusk bot pricing](https://dusk.bot/pricing)
 10. [claude code docs: desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks), checked 28 december 2026
+11. [claude help on connecting google drive](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities), checked 28 december 2026
+12. [grok bot schedules and time zones](https://docs.grok.com/grok-bot/skills-routines-and-automations.md), checked 28 december 2026
+13. [grok bot limits on watching web pages](https://docs.grok.com/grok-bot/routine-triggers), checked 28 december 2026
+14. [dusk cloud and ai usage](https://dusk.bot/docs/dusk-cloud)
+15. [grok bot faq on browsing and memory](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
+16. [dusk bot memory](https://dusk.bot/docs/memory)
 
 ## read next
 
-- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
-- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
-- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -146,11 +146,11 @@ every new page needs a parent. pick an existing page or database to hold it.
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
-- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
+- [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 - [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
-- [**ask ai to read a notion page for you** page text, with its gaps made visible.](https://dusk.bot/integrations/notion/get-page-markdown)
+- [**how do i get ai to read a notion page as markdown?** see the line behind each decision.](https://dusk.bot/integrations/notion/get-page-markdown)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -32,8 +32,6 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [zoom](https://dusk.bot/integrations/zoom)
-
 ## connect Calendly
 
 1. open **Connected apps** in the sidebar.
@@ -71,7 +69,7 @@ each thursday at 3, find tomorrow's group clinic. list its active invitees. list
 
 thursdays at 15:00 · a roster for the host to take into the clinic
 
-see also: [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep)
+see also: [zoom](https://dusk.bot/integrations/zoom), [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep)
 
 ## what it asks you first
 
@@ -129,6 +127,6 @@ an illustration with made-up names and numbers.
 - [**find the outlook appointment you can only partly remember** the right meeting from the clues you have.](https://dusk.bot/integrations/outlook/search-calendar-events)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

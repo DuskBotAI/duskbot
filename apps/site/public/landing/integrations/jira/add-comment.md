@@ -121,7 +121,7 @@ confirm the project role or group. stop if it can't apply the restriction.
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**a youtube assistant for the work around your videos** turn comments into a useful review list.](https://dusk.bot/integrations/youtube)
+- [**can i use a youtube comment bot for free?** find the questions you haven’t answered.](https://dusk.bot/integrations/youtube)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)

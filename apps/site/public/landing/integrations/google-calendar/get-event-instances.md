@@ -20,8 +20,6 @@ name the time zone and ask for cancellations beside the scheduled dates. a long 
 
 the series id comes from [find event](https://dusk.bot/integrations/google-calendar/find-event) first. to move one date, pass it to [patch event](https://dusk.bot/integrations/google-calendar/patch-event).
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
-
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -50,7 +48,7 @@ india time
 24 november is a week off.
 ```
 
-see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief), [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## good jobs for it
 
@@ -145,7 +143,7 @@ give a start and an end. an open window can return a huge list and hit google ra
 
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)

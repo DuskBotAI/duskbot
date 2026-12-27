@@ -48,6 +48,8 @@ every day at 9 am, review my gmail from 8 am yesterday to 8 am today. list only 
 
 for news, ask for each article's publication date and time beside its link. share prices can already be out of date when a briefing arrives. [1]
 
+see also: [schedule message in slack](https://dusk.bot/integrations/slack/schedule-message)
+
 ## why are my gemini scheduled actions not working?
 
 **open scheduled in the web sidebar and look for the latest reply.** gemini also marks the chat as unread under **all**. if the reply is there, the schedule ran. look at your phone's notification settings next. [1]
@@ -57,8 +59,6 @@ for news, ask for each article's publication date and time beside its link. shar
 - **no alert on android.** open **settings**, **notifications**, then **app notifications**. choose **google**, then **show unused categories** and **gemini**. turn on gemini notifications. [7]
 - **no alert on iphone.** search settings for **gemini**, open **notifications** and turn on **allow notifications**. [8]
 - **can't add another schedule.** once you reach 10 active chat schedules, hover over one in **scheduled**. click **more**, then **pause** or **delete**. a paused prompt won't run until you resume it. [1]
-
-see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
 
 ## can gemini run every hour or when an email arrives?
 
@@ -126,9 +126,9 @@ as of 28 december 2026, google allows other tools to call the unmodified cli. yo
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**a google drive assistant that finds the right file** find the file, then decide what moves.](https://dusk.bot/integrations/google-drive)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
+- [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
+- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)

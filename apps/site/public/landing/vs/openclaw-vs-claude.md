@@ -41,7 +41,7 @@ openclaw lets you switch models. [6] claude code and cowork share the five-hour 
 | what needs approval? [13] [2] | you choose who can reach the agent and which tools it may use | a scheduled run can pause for permission [12] | choose manual or auto approval. by default, permanent deletions in connected folders need your yes |
 | what licence applies? [27] [7] | open source under mit | proprietary [28] | proprietary |
 
-see also: [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## can openclaw write code like claude code?
 

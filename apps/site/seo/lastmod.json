@@ -252,7 +252,7 @@
   "lastmod": "2026-11-12"
  },
  "/for/founders": {
-  "hash": "141755af70a58ca3",
+  "hash": "33d86c9f6f3bedb6",
   "lastmod": "2026-12-28"
  },
  "/for/product-managers": {
@@ -272,7 +272,7 @@
   "lastmod": "2026-11-12"
  },
  "/for/students": {
-  "hash": "ed0f7e516783462e",
+  "hash": "e7b487bc04561943",
   "lastmod": "2026-12-28"
  },
  "/glossary/agent-memory": {
@@ -328,12 +328,12 @@
   "lastmod": "2026-12-28"
  },
  "/guides/claude-code-for-marketing": {
-  "hash": "ad4a5cd81465da25",
+  "hash": "927a141a9f4cbf3f",
   "lastmod": "2026-12-28"
  },
  "/guides/claude-code-for-non-developers": {
-  "hash": "baf510d8708bccd3",
-  "lastmod": "2026-11-12"
+  "hash": "4d879e31f4de8cff",
+  "lastmod": "2026-12-28"
  },
  "/guides/claude-code-routines": {
   "hash": "39b1f06405931ece",
@@ -408,8 +408,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/what-is-an-ai-agent": {
-  "hash": "5e5d85e6897bf5f2",
-  "lastmod": "2026-11-12"
+  "hash": "b68d0cf85f45183d",
+  "lastmod": "2026-12-28"
  },
  "/guides/what-is-mcp": {
   "hash": "86718aa6881e8975",
@@ -492,8 +492,8 @@
   "lastmod": "2026-11-27"
  },
  "/integrations/github/create-an-issue": {
-  "hash": "a05f297d45f76ab6",
-  "lastmod": "2026-11-12"
+  "hash": "9382835a8ff94bc8",
+  "lastmod": "2026-12-28"
  },
  "/integrations/github/create-an-issue-comment": {
   "hash": "f627ac6e841b9c55",
@@ -508,15 +508,15 @@
   "lastmod": "2026-11-27"
  },
  "/integrations/github/search-issues-and-pull-requests": {
-  "hash": "fd8bc609282f321f",
-  "lastmod": "2026-11-12"
+  "hash": "185de7a115fb2dcc",
+  "lastmod": "2026-12-28"
  },
  "/integrations/gitlab": {
   "hash": "53c50eb1e2dac56c",
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail": {
-  "hash": "6d05116abdc8f174",
+  "hash": "689572ba8a174da9",
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail/batch-modify-gmail-messages": {
@@ -572,8 +572,8 @@
   "lastmod": "2026-11-27"
  },
  "/integrations/google-calendar": {
-  "hash": "a232fe2a189d076b",
-  "lastmod": "2026-11-12"
+  "hash": "a3482ffb6fee0963",
+  "lastmod": "2026-12-28"
  },
  "/integrations/google-calendar/create-a-new-calendar": {
   "hash": "a067a9978a309704",
@@ -612,7 +612,7 @@
   "lastmod": "2026-11-20"
  },
  "/integrations/google-drive": {
-  "hash": "6cda6417796748fe",
+  "hash": "d1646ecb8498fe85",
   "lastmod": "2026-12-28"
  },
  "/integrations/google-drive/create-a-folder": {
@@ -640,8 +640,8 @@
   "lastmod": "2026-11-12"
  },
  "/integrations/google-sheets": {
-  "hash": "f82f14898bd7569d",
-  "lastmod": "2026-11-20"
+  "hash": "bc5eb04b64705bc4",
+  "lastmod": "2026-12-28"
  },
  "/integrations/google-sheets/append-values-to-spreadsheet": {
   "hash": "459ee72e625af4d7",
@@ -724,7 +724,7 @@
   "lastmod": "2026-11-12"
  },
  "/integrations/linkedin": {
-  "hash": "ec344720fff35109",
+  "hash": "520220c90e1d385f",
   "lastmod": "2026-12-28"
  },
  "/integrations/mailchimp": {
@@ -744,7 +744,7 @@
   "lastmod": "2026-11-20"
  },
  "/integrations/notion": {
-  "hash": "473eb8f7544bb879",
+  "hash": "94bd63540807386f",
   "lastmod": "2026-12-28"
  },
  "/integrations/notion/add-multiple-content-blocks": {
@@ -764,8 +764,8 @@
   "lastmod": "2026-11-27"
  },
  "/integrations/notion/get-page-markdown": {
-  "hash": "5616d217247cbfad",
-  "lastmod": "2026-11-27"
+  "hash": "ecaa09afda92ed1b",
+  "lastmod": "2026-12-28"
  },
  "/integrations/notion/insert-row-database": {
   "hash": "70192512061c32c6",
@@ -852,7 +852,7 @@
   "lastmod": "2026-11-27"
  },
  "/integrations/reddit": {
-  "hash": "847970e2a4db8b4c",
+  "hash": "cf694adb1e425a12",
   "lastmod": "2026-12-28"
  },
  "/integrations/salesforce": {
@@ -884,8 +884,8 @@
   "lastmod": "2026-11-12"
  },
  "/integrations/slack/create-slack-list-item": {
-  "hash": "c9b299c29ed17155",
-  "lastmod": "2026-11-12"
+  "hash": "9882121eb583f910",
+  "lastmod": "2026-12-28"
  },
  "/integrations/slack/fetch-conversation-history": {
   "hash": "5590c4fb453abf2f",
@@ -944,7 +944,7 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/youtube": {
-  "hash": "efcbfe953220e79f",
+  "hash": "2c5089500104660f",
   "lastmod": "2026-12-28"
  },
  "/integrations/zendesk": {
@@ -952,8 +952,8 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/zoom": {
-  "hash": "f6252d4357a1265a",
-  "lastmod": "2026-11-20"
+  "hash": "bc598cb599aec688",
+  "lastmod": "2026-12-28"
  },
  "/personal-ai-agent": {
   "hash": "6c3c61292dd68d29",
@@ -976,7 +976,7 @@
   "lastmod": "2026-11-20"
  },
  "/routines/github-issue-triage": {
-  "hash": "b59d802070b56ba7",
+  "hash": "fc13aa30d9eed181",
   "lastmod": "2026-12-28"
  },
  "/routines/github-pr-review-reminder": {
@@ -1004,11 +1004,11 @@
   "lastmod": "2026-11-20"
  },
  "/routines/mailchimp-campaign-report": {
-  "hash": "e3bbc9dfd8bd853a",
+  "hash": "e3f8559ff88ab365",
   "lastmod": "2026-12-28"
  },
  "/routines/meeting-prep-brief": {
-  "hash": "a861508508dad2cc",
+  "hash": "e45e8aa554198f7e",
   "lastmod": "2026-12-28"
  },
  "/routines/notion-meeting-notes-to-tasks": {
@@ -1060,11 +1060,11 @@
   "lastmod": "2026-11-20"
  },
  "/run-claude-code-24-7": {
-  "hash": "5a07380ea348cc90",
+  "hash": "2b61fefb94b4b080",
   "lastmod": "2026-12-28"
  },
  "/scheduled-ai-tasks": {
-  "hash": "a031821cad91d609",
+  "hash": "dda95a38ddf586cb",
   "lastmod": "2026-12-28"
  },
  "/tools/always-on-cost": {
@@ -1096,23 +1096,23 @@
   "lastmod": "2026-12-28"
  },
  "/use-cases/daily-briefing": {
-  "hash": "622c1eb9bee48947",
+  "hash": "de6048d8889eb867",
   "lastmod": "2026-12-28"
  },
  "/use-cases/email-triage": {
-  "hash": "8c2f9c57898d298c",
+  "hash": "7ec18b096071f8ea",
   "lastmod": "2026-12-28"
  },
  "/use-cases/expense-reports": {
-  "hash": "f448d6bba8a518db",
+  "hash": "09f99eeaa31b1951",
   "lastmod": "2026-12-28"
  },
  "/use-cases/file-organizer": {
-  "hash": "311b6e0c602d22ab",
-  "lastmod": "2026-11-20"
+  "hash": "ccda82365e0c7451",
+  "lastmod": "2026-12-28"
  },
  "/use-cases/form-filling": {
-  "hash": "c246b62b01c8e616",
+  "hash": "246f21c0e92b7ae8",
   "lastmod": "2026-12-28"
  },
  "/use-cases/invoice-follow-up": {
@@ -1160,12 +1160,12 @@
   "lastmod": "2026-12-28"
  },
  "/vs/chatgpt-agent": {
-  "hash": "33289efeda7f85af",
-  "lastmod": "2026-11-12"
+  "hash": "f3b8150813261175",
+  "lastmod": "2026-12-28"
  },
  "/vs/claude-cowork": {
-  "hash": "0d9d6bb10fb2de64",
-  "lastmod": "2026-11-12"
+  "hash": "51c73e53fcd47320",
+  "lastmod": "2026-12-28"
  },
  "/vs/grok-bot": {
   "hash": "da6a3179f87f9e68",
@@ -1216,23 +1216,23 @@
   "lastmod": "2026-12-28"
  },
  "/guides": {
-  "hash": "9b36af5958e7acdf",
+  "hash": "be0f81ed25f355a6",
   "lastmod": "2026-12-28"
  },
  "/alternatives": {
-  "hash": "7ea47f05518b51af",
+  "hash": "a7b02a74b6fb11b5",
   "lastmod": "2026-12-28"
  },
  "/integrations": {
-  "hash": "4470e4475090da7c",
+  "hash": "a0444c9580dcd385",
   "lastmod": "2026-12-28"
  },
  "/use-cases": {
-  "hash": "f24d1eac0f7520d2",
+  "hash": "749b301f6ed832a6",
   "lastmod": "2026-12-28"
  },
  "/routines": {
-  "hash": "01443c447e26a688",
+  "hash": "ebd9ddcfb4132d7c",
   "lastmod": "2026-12-28"
  },
  "/glossary": {

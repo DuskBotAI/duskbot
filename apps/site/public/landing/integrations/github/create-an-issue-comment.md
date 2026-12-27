@@ -58,14 +58,14 @@ question for lior: which device model has the connection drop?
 open the linked issue, read the question, then choose **Allow** or **Deny**.
 ```
 
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
+
 ## set it up
 
 1. **allow only the work it needs.** connect github with reading and commenting actions for this bot.
 2. **set the send rule.** choose **Ask every time**.
 3. **start with one issue link.** ask for a comment based on the discussion, with no extra promises.
 4. **read it where it will land.** confirm the repository and question, then choose **Allow**. early event runs appear in **automations**.
-
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## how dusk bot handles it
 

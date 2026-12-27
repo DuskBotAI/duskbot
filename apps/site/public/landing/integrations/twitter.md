@@ -46,8 +46,6 @@ see also: [youtube](https://dusk.bot/integrations/youtube)
 
 **x needs your own composio connection.** as of 12 november 2026, this toolkit has no composio-managed sign-in. add your own project key and auth config under **settings**, **api keys**. then ask the bot which x account it can see before saving a routine.
 
-see also: [linkedin](https://dusk.bot/integrations/linkedin)
-
 ## routines to copy
 
 **let the bot do the reading before you decide what deserves a reply.** gather mentions, read a specialist list or draft a follow-up in dusk chat. these routines don't publish.
@@ -75,6 +73,8 @@ every friday at 1, read this week's posts from my x account named in your memory
 ```
 
 fridays at 13:00 · one proposed follow-up for you to review
+
+see also: [linkedin](https://dusk.bot/integrations/linkedin)
 
 ## what it asks you first
 
@@ -152,10 +152,10 @@ group the repeats and look for the original source.
 ## read next
 
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**a reddit bot that reads the thread before you reply** bring the question back with its context.](https://dusk.bot/integrations/reddit)
+- [**how do i set up a reddit bot to find unanswered questions?** see which questions still need an answer.](https://dusk.bot/integrations/reddit)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

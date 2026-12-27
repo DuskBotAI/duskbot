@@ -69,10 +69,10 @@ never promise a fix date or close the issue. if the reporter already gave the mo
 question for lior: which device model has the connection drop?
 
 open the linked issue, read the question, then choose **Allow** or **Deny**.</code></pre></div>
+<p class="seo-see seo-boiler">see also: <a href="/routines/github-issue-triage">github issue triage</a></p>
 </section>
 <section class="seo-sec" aria-labelledby="set-it-up"><h2 id="set-it-up">set it up</h2>
 <ol class="seo-steps"><li><strong>allow only the work it needs.</strong> connect github with reading and commenting actions for this bot.</li><li><strong>set the send rule.</strong> choose <strong>Ask every time</strong>.</li><li><strong>start with one issue link.</strong> ask for a comment based on the discussion, with no extra promises.</li><li><strong>read it where it will land.</strong> confirm the repository and question, then choose <strong>Allow</strong>. early event runs appear in <strong>automations</strong>.</li></ol>
-<p class="seo-see seo-boiler">see also: <a href="/routines/github-issue-triage">github issue triage</a></p>
 </section>
 <section class="seo-sec" aria-labelledby="how-dusk-bot-handles-it"><h2 id="how-dusk-bot-handles-it">how dusk bot handles it</h2>
 <p>dusk bot counts <b>Create an issue comment</b> as a send: it reaches people or moves money, so it waits for your <b>Allow</b> (unless you set a daily amount, or the bot is on <b>Full access</b> with no sending rule, which lets it send up to 25 a day). a bot you allow only to read can never call it.</p><p class="seo-fact">the permissions GitHub asks for to run it: <code>repo</code>, <code>public_repo</code>.</p>

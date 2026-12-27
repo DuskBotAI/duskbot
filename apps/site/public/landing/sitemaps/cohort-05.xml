@@ -8,11 +8,11 @@
   <url><loc>https://dusk.bot/integrations/excel/search-drive-files</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/github/add-labels-to-an-issue</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://dusk.bot/integrations/github/close-an-issue</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://dusk.bot/integrations/github/create-an-issue</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://dusk.bot/integrations/github/create-an-issue</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://dusk.bot/integrations/github/create-an-issue-comment</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/github/get-a-pull-request</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/github/list-repository-issues</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://dusk.bot/integrations/github/search-issues-and-pull-requests</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://dusk.bot/integrations/github/search-issues-and-pull-requests</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://dusk.bot/integrations/gmail/batch-modify-gmail-messages</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/gmail/create-email-draft</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://dusk.bot/integrations/gmail/delete-thread</loc><lastmod>2026-11-27</lastmod></url>
@@ -59,7 +59,7 @@
   <url><loc>https://dusk.bot/integrations/notion/create-comment</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/notion/create-notion-page</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/notion/fetch-comments</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://dusk.bot/integrations/notion/get-page-markdown</loc><lastmod>2026-11-27</lastmod></url>
+  <url><loc>https://dusk.bot/integrations/notion/get-page-markdown</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://dusk.bot/integrations/notion/insert-row-database</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/notion/move-page</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/notion/query-database-with-filter</loc><lastmod>2026-11-27</lastmod></url>
@@ -82,7 +82,7 @@
   <url><loc>https://dusk.bot/integrations/slack/add-reaction-to-message</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://dusk.bot/integrations/slack/create-a-reminder</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://dusk.bot/integrations/slack/create-slack-canvas</loc><lastmod>2026-11-12</lastmod></url>
-  <url><loc>https://dusk.bot/integrations/slack/create-slack-list-item</loc><lastmod>2026-11-12</lastmod></url>
+  <url><loc>https://dusk.bot/integrations/slack/create-slack-list-item</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://dusk.bot/integrations/slack/fetch-conversation-history</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://dusk.bot/integrations/slack/list-unread-channel-messages</loc><lastmod>2026-11-12</lastmod></url>
   <url><loc>https://dusk.bot/integrations/slack/schedule-message</loc><lastmod>2026-11-27</lastmod></url>

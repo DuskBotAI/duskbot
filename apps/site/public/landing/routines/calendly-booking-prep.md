@@ -87,6 +87,6 @@ if guests only pick a time and never answer intake questions, the booking itself
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 - [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
 - [**turn typeform answers into a useful intake brief** a skipped question can be the right answer.](https://dusk.bot/integrations/typeform)
-- [**a zoom bot for finding what happened in the right session** same meeting series. different attendance.](https://dusk.bot/integrations/zoom)
+- [**does a zoom bot have to join my meeting?** see who joined without joining the call.](https://dusk.bot/integrations/zoom)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

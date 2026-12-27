@@ -20,7 +20,7 @@ need every training date? ask for each occurrence of repeating meetings within t
 
 found the right one? hand it to [patch event](https://dusk.bot/integrations/google-calendar/patch-event) for a change, or [delete event](https://dusk.bot/integrations/google-calendar/delete-event) to cancel it. for every date of a series, use [get event instances](https://dusk.bot/integrations/google-calendar/get-event-instances).
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
 
 ## when you would use it
 
@@ -148,7 +148,7 @@ see also: [fetch emails in gmail](https://dusk.bot/integrations/gmail/fetch-emai
 
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)

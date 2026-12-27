@@ -59,8 +59,6 @@ see also: [linkedin](https://dusk.bot/integrations/linkedin), [content repurposi
 
 keep recurring inputs in the release folder. for a one-off draft, paste the note directly. the [github guide](https://dusk.bot/integrations/github) covers a separate repository connection if you want one. this routine needs no code access.
 
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
-
 ## x needs a connection you configure
 
 **draft here first; connect x when you want to publish.** the twitter toolkit has a create-post action but no managed sign-in. use your own composio project key and auth configuration. [3] the [x guide](https://dusk.bot/integrations/twitter) covers the connection.
@@ -139,11 +137,11 @@ describe the actual change. ask before turning a possible benefit into a promise
 
 ## read next
 
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
+- [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
 - [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
 - [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

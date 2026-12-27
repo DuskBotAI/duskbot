@@ -53,7 +53,7 @@ date: 5 november 2026
 restore this message?
 ```
 
-see also: [send email in gmail](https://dusk.bot/integrations/gmail/send-email)
+see also: [send email in gmail](https://dusk.bot/integrations/gmail/send-email), [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## set it up
 
@@ -61,8 +61,6 @@ see also: [send email in gmail](https://dusk.bot/integrations/gmail/send-email)
 2. **find before restoring.** read only can find the message; restoration needs read and write.
 3. **choose the match.** read its sender, subject and date, then say yes to that email.
 4. **open gmail afterwards.** confirm the message has left trash and find its new location.
-
-see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email)
 
 ## how dusk bot handles it
 
@@ -140,11 +138,11 @@ permanent deletion skips trash. nothing here can bring it back.
 
 ## read next
 
+- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
 - [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
 - [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

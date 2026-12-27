@@ -76,7 +76,7 @@ the permissions Slack asks for to run it: `reactions:write`.
 - [send message](https://dusk.bot/integrations/slack/send-message)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 
@@ -134,7 +134,7 @@ look at who already added that emoji.
 
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)

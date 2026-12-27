@@ -20,8 +20,6 @@ name the calendars or let the bot list them first. it needs at least free-busy a
 
 picked a slot? [create event](https://dusk.bot/integrations/google-calendar/create-event) books it. need titles as well? [list events from all calendars](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars) shows the meetings themselves.
 
-see also: [find meeting times in outlook](https://dusk.bot/integrations/outlook/find-meeting-times)
-
 ## when you would use it
 
 - **choose between workshop rooms.** compare two calendars without collecting their meeting subjects.
@@ -57,6 +55,8 @@ friday, london time
 
 elodie needs access to studio west before choosing. no titles read and no room booked.
 ```
+
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## set it up
 
@@ -143,7 +143,7 @@ state it in the request. the response otherwise uses utc.
 
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)

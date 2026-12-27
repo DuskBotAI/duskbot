@@ -1,106 +1,137 @@
 ---
-title: "AI agents for founders and solopreneurs: a starter team"
-description: "A small team of AI bots for a founder running most things alone: inbox, investor updates, customer follow-ups, research. Routines to copy, and where to stop."
+title: "An AI assistant for startup founders from $12 a month"
+description: "Copy three routines for customer follow-ups, competitor pricing and investor updates. See what the $12 work license covers and which messages need approval."
 url: https://dusk.bot/for/founders
 ---
 
-# ai agents for founders and solopreneurs
+# what can an ai assistant do for a startup founder?
 
-start small, one job per bot: an inbox helper that tells you what needs you, a researcher that reads so you don't, and a writer that turns what you shipped into updates.
+dusk bot is a desktop app for running ai bots that draft customer replies and investor updates. a solo founder's work license costs $12 a month. [3]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/for/founders#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/founders#how-made)
 
-text them from your laptop or phone. they think with the ai you already use, and you decide what goes out in your name: set each bot to ask every time before it sends.
+your ai plan is separate. start with read-only gmail access. ask for a list of people you owe an answer, with your exact promise above each draft reply in chat. if you already pay for claude pro and only need a weekly draft, try claude cowork first. [16]
 
-## a founder's day with a few bots
+## what can i hand off in a typical week?
 
 | when | what a bot does |
 | --- | --- |
-| 7:30 | the inbox helper lists the 3 to 5 emails that need you, with drafts ready for clients |
-| 8:00 | a short brief: today's calendar, anything that clashes, and yesterday's new signups or payments if you connected [stripe](https://dusk.bot/integrations/stripe) |
-| during the day | you text the researcher from your phone: "find the five closest competitors to our pricing page and what each charges" |
-| after a release | the writer drafts the changelog note and two short posts from what you shipped. it posts nothing until you say so |
-| friday 4pm | the writer drafts the weekly investor update from your notes, numbers and the week's group chat |
-
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+| 7:30 am | matches promises you made to customers and investors with replies in sent mail. puts overdue follow-ups first. |
+| 8 am | flags clashes in today's google calendar. [12] if you connect [stripe](https://dusk.bot/integrations/stripe), it lists yesterday's new subscriptions separately from payments. [13] |
+| before a sales call | compares your quote with five competitors' prices for the same team size. shows which prices require annual billing. |
+| after a release | turns your release notes into a changelog entry and two short posts. ask for drafts in chat and publish them yourself. |
+| friday at 4 pm | compares your notes with last week's investor email. asks for missing figures before drafting the update. |
 
 ## the routines
 
-### the inbox helper
+### who's still waiting for an answer?
 
 ```
-you're my inbox helper. every weekday at 7:30, read what came in since yesterday. list the emails that need me first, one line each: who, what, by when. draft short replies to customers and investors in my voice and leave them in drafts. never send anything yourself.
+every weekday at 7:30 am, read the past week's customer and investor threads in my work gmail. include sent mail. sort each thread by time. don't count a draft as a reply.
+
+show me the 3 to 5 most urgent threads still waiting on me, fewer if that's all. put overdue promises first. name the person and the subject. quote what i promised. distinguish dates they requested from dates i agreed to.
+
+draft a short reply in my voice here. ask me before promising a new date. don't send anything.
 ```
 
-full version and guard rails on [ai email triage](https://dusk.bot/use-cases/email-triage)
+gmail can return messages out of order. [11] to save replies in gmail, add **Create email draft** to the read actions and change “here” to “in gmail drafts”. see [email triage](https://dusk.bot/use-cases/email-triage).
 
-### the researcher
-
-```
-you're my researcher. when i ask about a company, a market or a person, read their site, their pricing page and recent news, and come back with a straight answer, a short table and the links you used. say clearly when you couldn't find something instead of guessing.
-```
-
-on its own computer it can open sites and click through them; you can watch, and take the mouse
-
-### the weekly update
+### what would this customer pay a competitor?
 
 ```
-every friday at 4, draft my weekly investor update: what shipped, numbers (ask me for any you can't find), what's next, and one ask. keep it under 250 words, plain, no hype. put it in a google doc and send me the link. don't email anyone.
+ask me for our pricing page, the customer's seat count and the feature they need. find the five closest competitors. read their pricing pages and recent announcements.
+
+compare our offer with each company's cheapest plan that includes the feature. put the full team price, currency and billing period in a table. flag annual commitments. link each price. if a company requires a quote, say so and leave the amount blank.
 ```
 
-needs google docs or drive connected; it only writes the draft
+text the question from your phone before a call. if the researcher uses its own browser, open **Screen** to watch or **Take control** to click through yourself. [4]
 
-## small focused bots beat one big one
+### what should i tell investors on friday?
 
-**one bot doing everything does everything badly.** your investor voice bleeds into support replies, and you end up checking all of it.
+```
+every friday at 4 pm, use the notes, figures and previous investor update i attach here. tell me which promises from last week i haven't addressed. ask me for missing numbers.
 
-with one job each, each bot builds the right memory: your customers, your tone, your numbers. and each is easy to check.
+draft the update here in under 250 words. lead with what shipped. show each figure beside last week's. explain what's next and end with one specific request for help. don't email anyone.
+```
 
-when work passes between them, put them in a [group chat](https://dusk.bot/ai-group-chat). set it to **Leader** and one bot hands out the tasks while you approve the outputs.
+prefer a document? allow **Create a document** in google docs or **Create a File from Text** in google drive. [14] [15] ask for the link in chat and choose a private folder.
 
-see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai), [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
-## what it costs a founder
+## can dusk bot send a message without asking me?
 
-**free to try, and honest about work use.** the app is free for personal use on your own computer. using it for your company needs a work license; pro includes one for one person.
+**yes. a new bot starts on Full access.** with no sending rule, emails through connected apps wait for your approval. messages, comments and posts can go out without asking, up to 25 a day. [4]
 
-your ai is billed by your provider, on your plan.
+under **Sending on your behalf**, choose **Ask every time**. you can then review each message before the bot sends it through a connected app. this rule doesn't cover clicks on **Send** or **Post** on a website.
 
-want the 7:30 brief while your laptop is shut? that needs a computer that stays on: [dusk cloud](https://dusk.bot/pricing) at $20 (plus) or $50 (pro) a month, or [your own server](https://dusk.bot/docs/your-own-server).
+for the first few days, set **Before it acts** to **Ask for approval** too. [1] leave banking and payment apps off for the writer. handle payments, contracts and investor emails yourself.
 
-## what not to hand over yet
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
-**money, signatures and investors stay with you.**
+how the permissions look after you change both settings. each bot has its own.
 
-- keep payments, contracts and investor emails behind **Allow**
-- give the writer no access to your bank or payment apps; it doesn't need them
-- keep customer secrets out of bots' reach. the notes are plain files you control, but simpler not to feed them in
+## which plan do i need as a solo founder?
 
-## mistakes people make
+**choose the $12 work license if your morning brief can wait until you open your laptop.** dusk bot can use your existing ai plan. your provider bills you separately. [3]
 
-**hiring a whole team on day one**
+| option | per month | what it covers |
+| --- | --- | --- |
+| dusk bot on your computer | $0 | personal use only |
+| dusk bot work license | $12 | company work on your computer or [your own server](https://dusk.bot/docs/your-own-server). server costs and upkeep are yours |
+| dusk cloud plus | $20 | scheduled work while your laptop sleeps. company use still requires a separate work license |
+| dusk cloud pro | $50 | the 7:30 brief with your laptop shut, including a work license for one person. [9] |
+| claude pro | $20 | scheduled tasks in claude cowork. tasks using files on your computer still need it awake. [16] [17] |
 
-one bot until it earns its keep. then the second.
+[dusk bot prices](https://dusk.bot/pricing) and claude prices as of 28 december 2026.
 
-**letting the writer post**
+## what happens if my laptop is asleep at 7:30?
 
-drafts only. you post.
+**on your laptop, dusk bot catches up once if you reopen the app less than 12 hours late.** open it at 9 am and the 7:30 brief runs then. come back at 8 pm and dusk bot skips that morning's run. [5]
 
-the weekly investor update is the easiest win. it's the same shape every week, and the bot never forgets the numbers you gave it.
+## did i promise a monday start or an answer by friday?
+
+**you promised an answer by friday.** the only confirmation of monday is still in drafts.
+
+one gmail thread
+
+```
+tuesday, sent to leena
+“i'll let you know by friday whether we can start the pilot on monday.”
+
+thursday, unsent draft
+“monday works for us.”
+```
+
+friday's inbox brief
+
+```
+you owe leena an answer today. can you confirm monday?
+
+if you can, here's a draft.
+“hi leena, we can start the pilot on monday. what time suits you?”
+```
+
+an illustration with made-up names and numbers.
 
 ## questions
 
-### do i need to know how to code?
+### can i set up the inbox routine without coding?
 
-no. you make a bot with **New bot**, give it a job in plain words, and set up routines by texting them. connecting apps is a sign-in on the app's own page.
+yes. choose **New bot** and describe the inbox job in plain words. [10] open **Connect apps**. use a gmail app password or link your own composio account and sign in on google's page. give the bot read-only access. [6]
 
-### can i run it from my phone?
+paste the routine in chat. read the next run time on the schedule card, then try **Run now** in the bot's side panel. [5]
 
-yes. pair your phone once by scanning a code, then text any bot from anywhere. if your bots live on your laptop, the laptop has to be on; on dusk cloud they answer with it shut.
+### can i use dusk bot from my phone?
 
-### is this an ai chief of staff?
+yes. scan the pairing code to text your bots while your computer is awake and running dusk bot. for dusk cloud, sign in on your phone with the same email. you can then leave your laptop shut. [8]
 
-close. a lead bot in a group chat can hand work to the others, which is most of what people mean. see [ai chief of staff](https://dusk.bot/ai-chief-of-staff) for that setup.
+### can dusk bot work as an ai chief of staff?
+
+yes, for delegating work. choose **Leader** in a [group chat](https://dusk.bot/ai-group-chat) to have a lead bot assign tasks. [2] each bot keeps its own memory. bots don't learn from group chats, so send friday's figures and any relevant excerpts directly to the writer. [7] see the [ai chief of staff setup](https://dusk.bot/ai-chief-of-staff).
+
+### does my investor update need access to my inbox?
+
+no. attach last week's update and this week's figures directly to the writer's chat. leave out customer secrets. you can edit the bot's notes in **Memory** or open the plain text files yourself. [7]
 
 ## sources
 
@@ -108,6 +139,19 @@ close. a lead bot in a group chat can hand work to the others, which is most of 
 2. [dusk bot docs: group chats](https://dusk.bot/docs/group-chats)
 3. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 4. [dusk bot docs: a bot's computer](https://dusk.bot/docs/computer)
+5. [dusk bot routines and missed runs](https://dusk.bot/docs/routines)
+6. [dusk bot files and connected apps](https://dusk.bot/docs/files-and-apps)
+7. [what a bot remembers](https://dusk.bot/docs/memory)
+8. [dusk bot on your phone](https://dusk.bot/docs/phone)
+9. [dusk cloud plans](https://dusk.bot/docs/dusk-cloud)
+10. [creating a bot and choosing its ai](https://dusk.bot/docs/bots)
+11. [composio gmail threads and drafts](https://docs.composio.dev/toolkits/gmail), checked 12 november 2026
+12. [composio google calendar events](https://docs.composio.dev/toolkits/googlecalendar), checked 12 november 2026
+13. [composio stripe subscriptions and charges](https://docs.composio.dev/toolkits/stripe), checked 12 november 2026
+14. [composio google docs actions](https://docs.composio.dev/toolkits/googledocs), checked 20 november 2026
+15. [composio google drive actions](https://docs.composio.dev/toolkits/googledrive), checked 12 november 2026
+16. [anthropic plans and scheduled tasks](https://claude.com/pricing), checked 28 december 2026
+17. [anthropic on where claude cowork runs](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 28 december 2026
 
 ## read next
 

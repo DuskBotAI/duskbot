@@ -1,66 +1,86 @@
 ---
-title: "Create a GitHub issue with AI from a clear bug report"
-description: "Give a developer a GitHub issue they can start on: what happened, what you expected and the steps you tried, with a review before filing."
+title: "Create a GitHub issue with AI from bug notes or a screenshot"
+description: "Copy a bug report prompt, see a draft and search GitHub for duplicates. Set dusk bot to ask before filing, or use Copilot to fill in an issue form."
 url: https://dusk.bot/integrations/github/create-an-issue
 ---
 
-# turn your bug notes into a github issue with ai
+# how do i create a github issue with ai?
 
-**a useful bug report saves the next person a round of questions.** give your bot the repository and what you saw.
+**ask dusk bot to turn your bug notes into a github issue for `owner/repository`.** the desktop app costs $0 for personal use or $12 a month for work. [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/create-an-issue#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/github/create-an-issue#how-made)
 
-it can file an issue with a title, body, labels and assignees. the repository must allow issues. creation is a write, so say "show me before you file it" when you want a review.
+to file, give the bot read and write access to github. new bots start on **Full access** and can file without asking. choose **Ask for approval** to review first. [3]
 
 ## create an issue, in plain words
 
-**give the developer enough to start, without a follow-up interview.** the bot needs the repository owner, name and issue title. add what happened, what you expected and the steps you actually tried. leave unknown details as questions.
+**looking for dusk bot on github?** [browse the source code](https://github.com/DuskBotAI/duskbot) or [report a bug in dusk bot](https://github.com/DuskBotAI/duskbot/issues). dusk bot is [source-available](https://dusk.bot/license).
 
-labels, assignees and milestones are optional. github can quietly skip extras your account cannot set. open the finished issue to see which ones stuck.
+### what prompt should i use for a bug report?
+
+**ask for a title, the steps you tried and the expected and actual results.** replace the example repository and paste your notes below the prompt. if you attach a screenshot, say what you did just before taking it. [1]
+
+```
+draft a github issue for copperfinch/booking-desk. show it here without filing it.
+
+write a title that says what went wrong and when.
+list the steps i tried, in order.
+separate what i expected from what happened.
+leave out guesses about the cause.
+
+put questions for me below the draft. don't invent missing steps.
+```
+
+once you've [ruled out a duplicate](https://dusk.bot/integrations/github/create-an-issue#how-do-i-avoid-filing-the-same-bug-twice), say “file this draft in the same repository and give me the issue link.”
+
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage), [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## a routine to copy
 
 paste this into a chat with your bot
 
 ```
-every friday at 4, read bug notes added this week to the booking-desk bug reports folder. use only notes marked ready for copperfinch/booking-desk.
+every friday at 16:00, read this week's notes in the booking-desk bug reports folder. use only notes marked ready for copperfinch/booking-desk. skip notes that already link to a filed issue. stay quiet if none qualify.
 
-- prepare a title, observed result, expected result and reproduction steps from each note
-- search the repository for matching reports
-- show any matches and proposed issues here
+search that repository for each symptom. if the search fails, stop and tell me. if you find a likely match, show me the link and ask what to do.
 
-ask me before you change anything. create only the issues i confirm. don't invent steps or assign anyone. if a matching report exists, ask what to do. skip notes that already link to a filed issue.
+for each new bug, draft a title, steps, expected result and actual result here. use only the reporter's notes. list any questions below the draft.
+
+ask me before you change anything. file only the drafts i confirm. leave them unassigned and return the links here.
 ```
 
 **when**
 
-fridays at 16:00
+fridays at 16:00. on your computer, keep dusk bot open and the computer awake. [2]
 
 **needs**
 
-access to the bug reports folder; github read and write for issue search and creation in copperfinch/booking-desk
+access to the bug reports folder and permission to search and create issues in `copperfinch/booking-desk`
 
 what comes back looks like this (an example)
 
 ```
-issue proposal: booking confirmation loses the room name
-repository: copperfinch/booking-desk
+copperfinch/booking-desk · draft for review
 
-renata's note: choose a room, save a booking, reopen the confirmation.
-expected: the selected room name stays visible.
+room field is blank when i reopen a booking confirmation
+
+1. choose a room.
+2. save the booking.
+3. reopen the confirmation.
+
+expected: the confirmation shows the room i chose.
 actual: the room field is blank.
 
-search found no matching report. waiting before creation.
+no matching issue found.
+question for renata before filing: does the booking itself still show the room?
 ```
-
-see also: [bug triage](https://dusk.bot/use-cases/bug-triage), [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## good jobs for it
 
-- **save the demo failure.** turn your customer demonstration notes into steps someone can follow.
-- **make accessibility work concrete.** describe the missing behaviour and exactly how you found it.
-- **fix a docs gap.** file the small writing change in the repository that owns it.
-- **capture an agreed task.** leave the deadline and owner blank unless someone chose them.
+- **a bug during a demo.** include the last step that worked and the first one that failed.
+- **a keyboard accessibility bug.** name the key you pressed and which control you couldn't reach.
+- **a missing instruction.** link to the exact paragraph and say which step you had to work out yourself.
+- **an agreed task.** describe what counts as done. leave the assignee and deadline blank unless someone chose them.
 
 ## before it runs
 
@@ -68,19 +88,32 @@ dusk bot counts **Create an issue** as a change: it alters something in GitHub, 
 
 the permissions GitHub asks for to run it: `public_repo`, `repo`.
 
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+for github issues, choose **Ask for approval** under **Before it acts**. the sending setting below covers comments.
+
 ## how to start
 
-1. **name the repository exactly.** connect github and give its owner and repository, not just an internal nickname.
-2. **allow only needed actions.** issue search and creation need read and write. read only cannot file anything.
-3. **read the proposal first.** tell it to wait for your confirmation before creating the issue.
-4. **see what stuck.** open the new issue and look for the labels, assignees and milestone you requested.
+1. **connect github.** choose **Connect apps** in dusk bot, then [github](https://dusk.bot/integrations/github). use a github token or your own composio account. [1]
+2. **limit the bot to searching and creating issues.** your own github account can open issues with read access to the repository. [5] the bot needs read and write in dusk bot to file one. [1]
+3. **try one note.** mark it ready and put your folder and repository names in the routine. send the message, then choose **Run now** in the bot's side panel. [2]
+4. **read the title before you approve it.** the screenshot can show a blank room field. it can't tell you whether the booking still exists.
 
 ## limits worth knowing
 
-- **issues must already work there.** this action cannot create a repository or turn its issues on.
-- **success can hide skipped extras.** github can file the issue while dropping labels, assignees or a milestone your account cannot set.
-- **creation doesn't pause by itself.** keep an ask-first line in the routine if you want to review it.
-- **the issue starts the investigation.** your evidence gives a developer somewhere to begin; filing alone neither reproduces nor fixes the bug.
+- **the repository must exist and have issues enabled.** if issues are off, github returns `410 Gone`. [5] the bot can't create a repository or turn issues on with this action.
+- **filing a report doesn't reproduce the bug or fix it.** if the note skips a step, ask the reporter what they did between the last two screens.
+
+## how do i avoid filing the same bug twice?
+
+**[search github](https://dusk.bot/integrations/github/search-issues-and-pull-requests) for the symptom, then compare the steps.** for the booking example, try `repo:copperfinch/booking-desk is:issue "room name"`. this includes closed issues and excludes pull requests. [6]
+
+| what did you find? | what should you do? |
+| --- | --- |
+| same steps, same blank field on an open issue | use the existing report. add any new evidence there. |
+| same steps on a closed issue | read the closing note. if the bug came back after a fix, include the version you tried. |
+| the field goes blank before saving | try both sequences. if the failures differ, file separately and link the reports. |
+| no matches | broaden the search from `"room name"` to `room` before filing. |
 
 ## more a bot can do in GitHub
 
@@ -93,39 +126,37 @@ the permissions GitHub asks for to run it: `public_repo`, `repo`.
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
 
-## quick checklist
-
-- the repository has issues enabled
-- the steps describe what someone really tried
-- uncertain details remain questions
-- the final issue has the extras you requested
-
-## mistakes people make
-
-**filing a polished guess**
-
-leave missing evidence as questions. tidy wording cannot replace a reproduction step.
-
-**treating a successful create as a complete setup**
-
-open the issue. labels and assignments can disappear without stopping creation.
-
 ## questions
 
-### can it file an issue without assigning a developer?
+### can i create a github issue without assigning it to anyone?
 
-**yes, ownership can stay blank.** only the title, repository owner and repository name are required. assignees are optional.
+**yes.** github needs the repository owner, repository name and a title. the issue body, labels, assignees and milestone are optional. [5]
 
-### why did my new issue appear without its label?
+### why did github create the issue without my label?
 
-**github can quietly drop a label your account cannot set.** creation can still succeed. open the issue and look at its labels.
+**without push access, github can accept the issue and silently drop the label.** the same rule applies to assignees and milestones when you file through the github api. [5] open the issue link to see what github saved. ask a maintainer to add anything missing.
+
+### should i use github copilot or dusk bot?
+
+**choose github copilot if you want to fill out a repository's issue form.** name the repository in [copilot chat](https://github.com/copilot) and describe the bug or attach a screenshot. review the fields and click **Create**. github lists this feature as a public preview. [7]
+
+**choose dusk bot for a weekly review of bug notes.** a routine can read your folder and search for matching issues before you decide which drafts to file. [2]
+
+### can chatgpt or claude write the issue without posting it?
+
+**yes.** choose chatgpt or claude as the ai for your bot. [8] paste your notes into dusk bot and ask for a draft in chat. you can leave github disconnected. [1]
 
 ## sources
 
 1. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
 2. [dusk bot docs: routines](https://dusk.bot/docs/routines)
 3. [dusk bot docs: a bot's computer](https://dusk.bot/docs/computer)
-4. [composio, GitHub toolkit (catalog version 20261104_00)](https://docs.composio.dev/toolkits/github), checked 12 november 2026
+4. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
+5. [GitHub Docs: create an issue with the REST API](https://docs.github.com/en/rest/issues/issues#create-an-issue), checked 28 december 2026
+6. [GitHub Docs: searching issues and pull requests](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests), checked 28 december 2026
+7. [GitHub Docs: using GitHub Copilot to create or update issues](https://docs.github.com/en/copilot/how-tos/copilot-on-github/copilot-for-github-tasks/use-copilot-to-create-or-update-issues), checked 28 december 2026
+8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
+9. [composio, GitHub toolkit (catalog version 20261104_00)](https://docs.composio.dev/toolkits/github), checked 12 november 2026
 
 ## read next
 

@@ -22,6 +22,8 @@ have the bot read the owner’s latest reply before proposing closure. an old re
 
 explain the decision first with [a comment](https://dusk.bot/integrations/github/create-an-issue-comment). tidy the queue later with [labels](https://dusk.bot/integrations/github/add-labels-to-an-issue).
 
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
+
 ## when you would use it
 
 - **finish verified work.** close an issue after its acceptance test passes.
@@ -64,8 +66,6 @@ see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 2. **read the owner’s reply.** start read only and compare the bot’s proposal with the issue discussion.
 3. **keep the last word.** allow read and write, then say “ask me before you close anything”.
 4. **open the issue afterwards.** its state and reason should match your decision. pause the routine when the project ends.
-
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## how dusk bot handles it
 

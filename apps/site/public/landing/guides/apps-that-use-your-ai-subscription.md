@@ -99,8 +99,6 @@ grok and grok build share a weekly allowance for grok models. [6] on x premium, 
 
 for your own chats, drafts or occasional routines, start with a plan if the provider allows it. [compare claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api) before you schedule more. set a monthly spending limit where available.
 
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
-
 ## how does dusk bot use my subscription?
 
 **dusk bot runs the provider's own command-line app.** you sign in to openai's codex for chatgpt, claude code for claude or grok's own app for grok. your sign-in stays on the machine running your bots. [17] [18]
@@ -111,7 +109,7 @@ if you want a weekly chatgpt cap for the app, choose openclaw. dusk bot isn't on
 
 dusk bot has no model of its own. the desktop app comes with free models through opencode. [8] you can also add a key under **settings**, then **api keys**. for a local model, start ollama or lm studio and choose **use a local model**. [8]
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
@@ -161,11 +159,11 @@ yes. google can permanently withdraw pilot access if you use an unlisted app. [4
 
 ## read next
 
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

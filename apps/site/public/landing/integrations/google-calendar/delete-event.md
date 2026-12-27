@@ -20,7 +20,7 @@ google can email guests about the cancellation. choose who should hear, since th
 
 no reference handy? [find event](https://dusk.bot/integrations/google-calendar/find-event) returns it first. for one date in a series, [get event instances](https://dusk.bot/integrations/google-calendar/get-event-instances) gives that date its own id.
 
-see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant)
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
 
 ## when you would use it
 
@@ -139,10 +139,10 @@ a not-found reply can mean the event sits on another calendar. name the calendar
 ## read next
 
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
-- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

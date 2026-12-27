@@ -20,8 +20,6 @@ the connection needs permission to read the page's comments. a sharing problem c
 
 once the queue is clear, the bot can [reply in a thread](https://dusk.bot/integrations/notion/create-comment) you approve.
 
-see also: [reddit](https://dusk.bot/integrations/reddit)
-
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -50,6 +48,8 @@ cresswell pavilion proposal
 
 page comment list finished. block comments and resolved discussions excluded.
 ```
+
+see also: [update page properties in notion](https://dusk.bot/integrations/notion/update-page)
 
 ## good jobs for it
 
@@ -82,7 +82,7 @@ see also: [replace page content in notion](https://dusk.bot/integrations/notion/
 
 ## more a bot can do in Notion
 
-- [get page markdown](https://dusk.bot/integrations/notion/get-page-markdown)
+- [summarise a page](https://dusk.bot/integrations/notion/get-page-markdown)
 - [search pages and databases](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 - [add content blocks](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 - [create comment](https://dusk.bot/integrations/notion/create-comment)
@@ -142,11 +142,11 @@ name the paragraph when its comments matter. a page-level read does not cover ne
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**change a notion page property without rewriting its text** a precise property change on a known page.](https://dusk.bot/integrations/notion/update-page)
 - [**match a notion record before adding another row** match the reference before writing the record.](https://dusk.bot/integrations/notion/upsert-database-rows)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

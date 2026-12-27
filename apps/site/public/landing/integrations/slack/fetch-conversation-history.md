@@ -78,7 +78,7 @@ the permissions Slack asks for to run it: `channels:history`, `groups:history`, 
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
 - [search messages](https://dusk.bot/integrations/slack/search-messages)
@@ -140,7 +140,7 @@ this read returns the main channel only. replies need a separate thread read.
 ## read next
 
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)

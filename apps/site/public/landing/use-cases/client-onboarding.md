@@ -98,6 +98,8 @@ ask who can sign off. an assistant can complete intake on someone else's behalf.
 
 name the doc for this engagement. recurring clients can have several agreements in force.
 
+see also: [dropbox](https://dusk.bot/integrations/dropbox)
+
 ## questions
 
 ### what if the client just submitted the form?
@@ -122,7 +124,7 @@ tie the missing asset to the work that depends on it. the team might be able to 
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

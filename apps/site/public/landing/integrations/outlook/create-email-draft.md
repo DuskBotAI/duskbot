@@ -26,7 +26,7 @@ answering an existing conversation? use create draft reply instead. that keeps t
 
 the draft waits in outlook until you send it yourself. want a bot to answer someone directly instead? that is [reply to email](https://dusk.bot/integrations/outlook/reply-to-email), and a brand new message is [send email](https://dusk.bot/integrations/outlook/send-email). both follow your sending setting.
 
-see also: [email triage](https://dusk.bot/use-cases/email-triage), [create email draft in gmail](https://dusk.bot/integrations/gmail/create-email-draft)
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## step by step
 
@@ -60,6 +60,8 @@ body: a short introduction from vera’s studio brief
 recipient: blank
 ready for you to agree before it goes into drafts.
 ```
+
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
 
 ## what can go wrong
 
@@ -141,10 +143,10 @@ turn on html for formatted drafts. otherwise the tags show up as plain text.
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**a gmail assistant that sorts, drafts and briefs you** what a bot can really do in your inbox.](https://dusk.bot/integrations/gmail)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
+- [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -75,7 +75,7 @@ the permissions Slack asks for to run it: `channels:read`, `groups:read`, `im:re
 ## more a bot can do in Slack
 
 - [send message](https://dusk.bot/integrations/slack/send-message)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [search messages](https://dusk.bot/integrations/slack/search-messages)
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
@@ -117,7 +117,7 @@ the channel asks the question. the thread may already have the answer.
 ## read next
 
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)

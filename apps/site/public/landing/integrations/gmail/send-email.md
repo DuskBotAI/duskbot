@@ -32,7 +32,7 @@ still choosing the words? ask to see them in chat first.
 
 **want a second look first?** ask for [a draft instead](https://dusk.bot/integrations/gmail/create-email-draft). answering an existing conversation? [reply in the thread](https://dusk.bot/integrations/gmail/reply-to-email-thread) so it stays together.
 
-see also: [send message in slack](https://dusk.bot/integrations/slack/send-message), [restore trashed message in gmail](https://dusk.bot/integrations/gmail/untrash-message)
+see also: [send message in slack](https://dusk.bot/integrations/slack/send-message), [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## step by step
 
@@ -158,8 +158,8 @@ read to, cc and bcc separately before allow.
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
 - [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**bring a gmail message out of trash** recover the email you meant to keep.](https://dusk.bot/integrations/gmail/untrash-message)
 - [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

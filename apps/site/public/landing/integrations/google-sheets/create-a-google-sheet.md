@@ -20,6 +20,8 @@ folder names must match exactly. several matches return choices; no match return
 
 add headers with [update spreadsheet values](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values), then grow it row by row with [append values](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet).
 
+see also: [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
+
 ## when you would use it
 
 - **separate a grant period.** give the new ledger its own name and location.
@@ -64,7 +66,7 @@ file exists. no second copy created; cells remain empty.
 3. **put the pause in your request.** tell the bot to show the title and folder before creating anything.
 4. **open the file in drive.** confirm its folder. pause the routine while recovering from a successful create and failed move.
 
-see also: [create a folder in google drive](https://dusk.bot/integrations/google-drive/create-a-folder), [move a file in google drive](https://dusk.bot/integrations/google-drive/move-file)
+see also: [create a folder in google drive](https://dusk.bot/integrations/google-drive/create-a-folder)
 
 ## how dusk bot handles it
 
@@ -147,8 +149,8 @@ creation gives you a blank file. request headers and values as a separate step.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
-- [**match receipts to card lines for an expense report** account for every line before filing.](https://dusk.bot/use-cases/expense-reports)
-- [**let a bot fill a web form up to the review screen** review the fields before you submit.](https://dusk.bot/use-cases/form-filling)
+- [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
+- [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

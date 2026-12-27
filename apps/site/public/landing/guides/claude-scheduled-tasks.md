@@ -40,7 +40,7 @@ claude desktop supports macos, windows and linux beta on all paid plans. schedul
 
 new pro, max and ultra cowork tasks run in the cloud. the local-only option went away on 6 october 2026. [6] try the task with its source files before leaving it unattended.
 
-see also: [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork)
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## ten jobs that have a reason to repeat
 

@@ -1,22 +1,22 @@
 {
   "path": "/integrations/notion/get-page-markdown",
   "type": "action",
-  "title": "Read and summarise a Notion page with AI",
-  "nav": "get page markdown",
-  "h1": "ask ai to read a notion page for you",
-  "description": "Have a bot read a Notion page and turn it into a summary or checklist, without changing a word of it.",
+  "title": "How to summarise a Notion page with AI in chat",
+  "nav": "summarise a page",
+  "h1": "how do i get ai to read a notion page as markdown?",
+  "description": "Paste a Notion link to get the Markdown or a short AI summary in chat. See how to include a meeting transcript and spot text the bot missed.",
   "keyword": "read notion page markdown with ai",
   "keywords": [
     "chatgpt read notion page markdown",
     "claude get notion page text",
     "ai notion page markdown retrieval"
   ],
-  "answer": "**turn a long notion page into the few lines you need before the meeting.** paste its link or ask the bot to find the title. it reads the page as markdown and makes a summary, comparison or checklist. the source stays untouched. have it name shortened text and unreadable blocks so you know which parts still need opening.",
-  "updated": "2026-11-27",
+  "answer": "**connect notion to dusk bot with read-only access.** paste a page link in chat and ask for the markdown or a five-line summary. notion can cut a page short at about 20,000 blocks, so ask the bot to flag any missing sections.[^4] meeting transcripts stay out unless you request them.[^4]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "notion markdown",
@@ -40,47 +40,59 @@
     ],
     "bubble": "read the page text"
   },
-  "og_line": "page text, with its gaps made visible.",
+  "og_line": "see the line behind each decision.",
   "action": {
     "toolkit": "notion",
     "slug": "NOTION_GET_PAGE_MARKDOWN"
   },
-  "what": "**get the page text in one read, then ask your question.** the bot doesn't need to open every nested block separately. paste the link or let it search the title.\n\nmeeting transcripts stay out by default; ask for them when needed. the result names shortened text and blocks it couldn't turn into markdown. the summary should carry those gaps with it.\n\nwant to rewrite what it read? hand the approved text to [replace page content](/integrations/notion/replace-page-content). to discuss it instead, [leave a comment](/integrations/notion/create-comment).",
+  "what": "**the original page keeps its text and formatting.** notion treats each paragraph or list item as a block. the bot can read them together as markdown in one request, including nested lists.[^10] for the exact wording, send this with the link.\n\n```\nread the notion page.\nput the markdown in a code block.\nkeep the original wording.\nlist any gaps below the code block.\n```",
   "uses": [
-    "**carry a procedure as a checklist.** leave the original alone.",
-    "**spot changes in a brief.** compare it with earlier instructions you provide as a file.",
-    "**make an event plan easier to follow.** ask for plain words without edits to notion.",
-    "**recap a meeting privately.** ask to include its transcript."
+    "“did we agree to move opening night to friday? quote the decision if you can find it.”",
+    "“turn the setup instructions into a checklist in plain english. keep each exception beside the step it changes.”",
+    "“which deadlines changed since the brief i attached? show the old and new dates side by side.”"
   ],
   "routine": {
-    "message": "each tuesday at 11:50, read the current notion page titled alder ferry evacuation procedure. make a checklist from the instructions that come back. compare it with the previous version in your memory notes and flag changes. say if text was cut short or any blocks could not be read. leave transcripts out. never edit the page or guess missing safety instructions. if nothing changed, say so in one line.",
-    "when": "tuesdays at 11:50",
-    "needs": "notion connected as read only, with title search and access to the procedure page",
-    "output": "alder ferry procedure: reading checklist\n- gather at the marked assembly point.\n- report to ines, the coordinator named in the text.\none block could not be read. open it in notion for the remaining instructions."
+    "message": "every tuesday at 11:50 am, read the notion event plan i linked above. compare setup times with the agreed schedule in your memory notes. reply here with a checklist of changes. quote each new time. if part of the plan is missing, say which part. only report “no changes” if you could compare both schedules in full. leave notion untouched.",
+    "when": "tuesdays at 11:50 am, before the planning meeting. on your computer, keep dusk bot open and the computer awake.[^2]",
+    "needs": "read-only access to the notion page and the agreed times in the bot's [memory](/docs/memory)",
+    "output": "partial checklist for opening night\n- move soundcheck from 4 pm to 3 pm. the plan says “soundcheck at 3 pm sharp”.\n- confirm the lighting call in notion. i couldn't read the lighting schedule."
   },
   "steps": [
-    "connect notion as **read only** for this bot.",
-    "paste the link or give the exact title. confirm the match before reading.",
-    "ask whether the full text came back. have it list unreadable blocks.",
-    "try a checklist, then schedule a comparison with the last version. pause if the procedure moves."
+    "in dusk bot, open **Connect apps** and choose notion. use a notion token or your own composio account.[^1]",
+    "set notion to **read only** for the bot. for an internal notion connection, open the page menu and choose **Connections**, then **+ Add connection**.[^5]",
+    "paste the link and your question in chat. no link? ask the bot to [search by title](/integrations/notion/search-notion-pages-and-databases) and confirm the match.",
+    "for a weekly comparison, tell the bot which times to remember. then send the routine below. pause it if the plan moves to another page.[^2]"
   ],
   "watch": [
-    "**open the parts markdown couldn't read.** the answer should name unreadable blocks and say if text cut off.",
-    "**include transcripts when your question needs them.** they stay out of the default read.",
-    "**keep the original in notion.** read only access lets the bot work with its text without editing the page."
+    "**even a short page can come back incomplete.** notion sets `truncated` to `true` if it hits the size limit or can't access a child page.[^4]",
+    "**ask the bot to retry missing blocks by id.** notion lists them in `unknown_block_ids`. if the page was too long, a second request can recover the missing section. if notion returns `404`, check the link and the connection's access.[^4]",
+    "**look for `<unknown>` in the markdown.** a link preview can leave this tag even when the text doesn't cut off. follow the link in the tag to see the block in notion.[^10]"
   ],
+  "rules": "to [replace the page text](/integrations/notion/replace-page-content) or [leave a comment](/integrations/notion/create-comment), the bot needs write access. before you grant it, choose **Ask for approval** for edits. set **Sending on your behalf** to **Ask every time** for comments through the connection.[^3]",
+  "worked": {
+    "h": "did opening night move to friday?",
+    "intro": "**the notes only confirm that someone proposed friday.** the missing block is the one you need.",
+    "before_label": "markdown from the meeting notes",
+    "before": "## proposed dates\nzara suggests moving opening night from thursday to friday.\n\n## final decision\n<unknown url=\"…\" />",
+    "after_label": "summary in chat",
+    "after": "friday is unconfirmed.\n\n“zara suggests moving opening night from thursday to friday.”\n\nopen “final decision” in notion before you change the invitations."
+  },
   "faq": [
     {
-      "q": "will the bot change the formatting in notion?",
-      "a": "**no. this action only reads.** the bot gets text to work with. the source keeps its formatting."
+      "q": "can chatgpt or claude summarise a notion page in dusk bot?",
+      "a": "**yes.** dusk bot is a desktop app for running ai bots. choose chatgpt or claude for the bot that reads notion.[^6] on your computer, dusk bot costs $0 for personal use. a work license costs $12 a month. any ai provider charges are separate.[^7]"
     },
     {
-      "q": "can it include a meeting transcript?",
-      "a": "**yes, if you ask.** meeting transcripts stay out by default. name them when your recap needs them."
+      "q": "does the summary include meeting transcripts and comments?",
+      "a": "**no, unless you ask for them.** ask the bot to include the meeting transcript when it reads the page. that turns on `include_transcript`.[^4] to [read unresolved comments](/integrations/notion/fetch-comments), the bot needs a separate action and permission to read comments."
     },
     {
-      "q": "what if part of the page is missing?",
-      "a": "**the answer should show the gap.** ask which blocks it couldn't read and whether text came back cut short. inspect those parts yourself."
+      "q": "what if i want the summary on the notion page itself?",
+      "a": "**use notion ai if you already have it.** type `/AI Block` on the page and ask for a summary. select **Done**, then **Generate**. click **Generate** again to refresh it.[^8]"
+    },
+    {
+      "q": "can i download the markdown without connecting a bot?",
+      "a": "**yes.** on a computer, open the notion page menu and choose **Export**. select **Markdown & CSV**, then **Export**. unzip the download to find the markdown file. a full-page database exports as csv.[^9]"
     }
   ],
   "sources": [
@@ -95,41 +107,45 @@
     {
       "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect notion as read only",
-      "paste one page link",
-      "ask for a five-line summary that names any missing text",
-      "open any unreadable blocks in notion"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "assuming a successful read means complete text",
-      "fix": "have the summary name cut-off text and unreadable blocks."
     },
     {
-      "mistake": "repeating the same unchanged checklist each week",
-      "fix": "compare current text with memory notes. stay brief when nothing changed."
+      "label": "notion docs: retrieve a page as markdown",
+      "url": "https://developers.notion.com/reference/retrieve-page-markdown",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "notion docs: give an internal connection access to a page",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/internal-connections",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "notion help: ai blocks",
+      "url": "https://www.notion.com/help/notion-ai-faqs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "notion help: export your content",
+      "url": "https://www.notion.com/help/export-your-content",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "notion docs: markdown blocks and missing content",
+      "url": "https://developers.notion.com/guides/data-apis/working-with-markdown-content",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "ask for the decision and the paragraph behind it. that is often enough for the meeting."
+  "shot": {
+    "id": "apps",
+    "at": "step by step",
+    "caption": "find notion in connect apps. choose connect beside its name."
   },
-  "checklist": {
-    "h": "can you trust this reading?",
-    "items": [
-      "the title matches the intended page",
-      "the bot reports whether text cut off",
-      "unreadable blocks have a visible warning",
-      "transcripts appear only when requested"
-    ]
-  },
-  "voice": 2,
-  "worked": {
-    "before": "zara pastes the link to the warehouse safety procedure.\nthe page holds a long table and an embedded form.",
-    "after": "procedure as markdown: 31 steps.\nnote: one embedded form could not be shown.\nnote: text cut short near the end.\nnothing changed in notion."
-  }
+  "voice": 2
 }

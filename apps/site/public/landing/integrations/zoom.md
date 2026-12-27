@@ -1,38 +1,51 @@
 ---
-title: "Zoom AI assistant for attendance and meeting follow-up"
-description: "Match a recurring Zoom meeting to its attendance, available summary and cloud recording. Get a host's prep list without mixing up last week's session."
+title: "Can a Zoom bot check attendance without joining the call?"
+description: "Find out who attended a recurring Zoom meeting without adding a bot to the call. See how to count repeat joins and what a live transcript costs."
 url: https://dusk.bot/integrations/zoom
 ---
 
-# a zoom bot for finding what happened in the right session
+# does a zoom bot have to join my meeting?
 
-**last week's workshop has the same title as today's. it has a different attendance list.**
+dusk bot can show who attended a zoom call without joining it. on zoom pro ($16.99 per user, billed monthly) or higher, you can look back 15 months. [3] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/zoom#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/integrations/zoom#how-made)
 
-a zoom bot can find the ended session, look up who attended and retrieve its summary when available. give the bot the host and session date. get the follow-up in dusk chat without mixing two workshops together.
+for a recurring meeting, give the bot the date, time and time zone. for [live transcripts](https://dusk.bot/integrations/zoom#how-do-i-build-a-zoom-bot-that-transcribes-live) in your app, use recall.ai’s api to send a bot into the call. [5]
 
 ## what a bot can do in Zoom
 
-**keep the meeting id and the session identifier together.** one recurring meeting can have several ended instances. each instance has its own uuid. use that identifier when attendance, notes or a recording need to match a particular date.
+**the meeting id alone gives you the latest attendance list.** each class in a recurring series has its own code, called an instance uuid. use that code to match the names, summary and recording to the same date. [3]
+
+for a single list, [export it directly from zoom](https://dusk.bot/integrations/zoom#how-do-i-see-who-attended-a-zoom-meeting-without-a-bot). for a weekly report, connect the host’s zoom account in dusk bot, a desktop app for running ai bots. [1]
+
+```
+who attended my workshop last thursday at 10 am london time?
+ask me for the meeting id if you need it.
+show me the start time of the session you found.
+if several sessions fit, ask me which one. if none fit, stop.
+use that session’s uuid for attendance, the summary and the list of cloud recordings.
+keep the results here. leave out download links.
+```
+
+the approval steps below assume you’ve set **Sending on your behalf** to **Ask every time**.
 
 | action | dusk bot treats it as | what you would use it for |
 | --- | --- | --- |
-| List meetings | read | find upcoming scheduled workshops for the host |
-| Get a meeting | read | read the time and settings for a chosen occurrence |
-| List meeting registrants | read | count approved registrations for the upcoming workshop |
-| List past meeting instances | read | find the ended instance on the workshop date |
-| Get past meeting participants | read | read attendance for that specific instance |
-| Get a meeting summary (Paid accounts only) | read | retrieve the available summary using the session uuid |
-| Get meeting recordings | read | see which cloud recording files zoom returns for the session |
+| List past meeting instances | read | start with the numeric meeting id. match the local start time to an ended session’s uuid |
+| Get past meeting participants | read | read every page of names and join times for that session |
+| Get a meeting summary (Paid accounts only) | read | retrieve zoom’s summary if available. the series uuid won’t work here |
+| Get meeting recordings | read | list the cloud recording files for the same session. the numeric id alone selects the latest one |
+| List meetings | read | find the host’s upcoming workshops. instant meetings won’t appear |
+| Get a meeting | read | confirm the time and settings for the next workshop |
+| List meeting registrants | read | count approved signups for that date using its occurrence id. zoom returns up to 300 registrations per page |
 
-composio, the connection service behind dusk bot's apps, lists **111 Zoom actions** (version 20261120_00, read 20 november 2026 [3]). dusk bot treats 60 as reads, 3 as sends and 48 as changes.
+composio, the connection service behind dusk bot's apps, lists **111 Zoom actions** (version 20261120_00, read 20 november 2026 [16]). dusk bot treats 60 as reads, 3 as sends and 48 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create zra conversation comment.
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
+see also: [calendly](https://dusk.bot/integrations/calendly), [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
 ## connect Zoom
 
@@ -41,93 +54,158 @@ see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Zoom.
 4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
-**start with a workshop you hosted and a date you recognize.** connect zoom for the host account and allow the listed reads. tell the bot your time zone and meeting series. ask which ended instance it found before relying on the attendance list.
+**sign in as the workshop host.** in dusk bot, select **Connect apps** and link your own free composio account. give the bot read-only access to zoom. [1]
+
+try a date you recognise first. give the bot the series name, numeric meeting id and your time zone. compare the start time it found with your calendar.
+
+on your own computer, dusk bot costs $0 for personal use. a work license costs $12 a month, separate from your zoom plan. [14]
 
 ## routines to copy
 
-**build each run around one occurrence.** name your workshop series in chat. the prep list uses the upcoming occurrence. the two follow-ups start by finding the ended one.
+paste a message into the bot’s chat. the schedule card shows when it will run next. to try it now, open the routine in the bot’s side panel and choose **Run now**. [2]
 
-### host's prep list
-
-```
-each monday at 8, find my scheduled workshops for this week matching <series title>. list each start time in my zone and its approved registrant count. read all registrant pages for that occurrence. omit join links and passcodes.
-```
-
-mondays at 08:00 · workshop times and expected turnout for the host
-
-### attendance after class
+### how many people signed up for each workshop?
 
 ```
-every thursday at 5, find the ended instance of my workshop from today. read its participants by instance uuid. show names here, flag repeat entries and leave uncertain matches separate. if it hasn't ended, say so. never use last week's attendance.
+every monday at 8 am, find this week’s scheduled workshops in my zoom series. for each date, use its occurrence id to count approved registrations across all pages. show the start time in my time zone and the count here. leave out join links and passcodes.
 ```
 
-thursdays at 17:00 · an attendance sheet tied to a specific class
+mondays at 08:00 · approved signups by date
 
-### materials for the recap
+### who came to thursday’s class?
 
 ```
-on fridays at 10, look up this week's ended workshop. read its available zoom summary and cloud recording inventory. pull any promised follow-up materials from the summary. list the recording file types available. if either source is missing, label the gap. keep download links out of the recap.
+every thursday at 5 pm, find today’s session of my zoom workshop. if it hasn’t ended or there’s no match, tell me and stop. if several sessions match, ask which one. use its instance uuid to read every page of participants. list names and join times here. flag possible repeat joins. never merge people on name alone.
 ```
 
-fridays at 10:00 · promised materials and recording availability for the organizer
+thursdays at 17:00 · attendance for that class, with possible duplicates marked
+
+### what did we promise to send?
+
+```
+every friday at 10 am, find this week’s completed zoom workshops. for each session, use its uuid to read the zoom summary and list cloud recording file types. quote each promise to send materials. if the summary doesn’t say who promised, ask me. flag missing summaries or recordings. keep the recap here without download links.
+```
+
+fridays at 10:00 · a list of promises and available recordings for each date
 
 ## what it asks you first
 
-**give the bot read access for host reports.** it can retrieve details without changing the meeting. a schedule update or deletion is a write, outside send approval. if you let a scheduling bot edit meetings, put “ask me before you change anything” in its routine.
+**read-only access covers all three routines.** sending rules don’t cover moving or deleting meetings. if the bot can edit zoom, choose **Ask for approval** to review changes first. [7] you can also write “ask me before you change anything” in the routine.
 
-see also: [calendly](https://dusk.bot/integrations/calendly)
+a new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. choose **Ask every time** to review each send through a connected app. that setting doesn’t cover clicks on a website.
+
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+the top setting makes meeting changes wait for approval. the lower one makes each send through a connected app wait.
 
 ## what it cannot do
 
-- **produce zoom's summary for an ineligible session.** the host needs a paid plan and the relevant ai companion setting. end-to-end encrypted meetings don't support summaries.
-- **pull attendance for any meeting ever held.** the participant action needs a pro or higher account and covers the last 15 months. single-person meetings are excluded by default.
-- **recover a local recording through the cloud inventory.** an empty result means the lookup returned no cloud files. confirm the host account and session before declaring a recording lost.
+- **join a call or listen live through the zoom connection.** dusk bot reads the records zoom makes available.
+- **show a solo test meeting by default.** to include it in attendance results, enable **Show one person meetings and webinars on Dashboard and Reports** in zoom. [3]
+- **create a missing zoom summary.** the lookup needs a host on pro or higher with **Meeting Summary with AI Companion** enabled. end-to-end encrypted meetings don’t support summaries. [3]
+- **find a local recording in zoom’s cloud.** an empty list can also mean zoom couldn’t find the host account. confirm the account and session before assuming the recording is lost.
 
-## when you need someone in the call
+## how do i see who attended a zoom meeting without a bot?
 
-**use another tool if you need a live meeting participant.** these zoom actions retrieve meeting records. there is no join-and-listen action here. for an ended call, ask for promises the available summary actually contains and have the host confirm any owner it leaves unnamed.
+**open the participant report in zoom’s web portal.** sign in as the licensed host. [6]
 
-## what it looks like
+1. click your profile picture and choose **My account**. open **Reports**, then **Meetings & Webinars**.
+2. under **Usage reports**, open **Meeting and webinar history**. search by meeting id within a date range of up to one month.
+3. find the right start time and click the number under **Participants**.
+4. select **Show unique users** to combine repeat entries. choose **Export** for a csv file. [6]
 
-an example from a recurring workshop.
+if attendance is in dispute, look at the individual rows first. a guest whose only entries say **Yes** under **In waiting room** never got in. [6]
 
-before
+## how do i build a zoom bot that transcribes live?
+
+**use recall.ai’s zoom meeting bot api to join the call as a participant.** [5] put the zoom link in `meeting_url` in the [Create Bot request](https://docs.recall.ai/docs/bot-real-time-transcription).
+
+under `recording_config`, set `transcript.provider` and add a webhook or websocket to `realtime_endpoints`. subscribe to `transcript.data`. if you leave out the provider or the destination, your app won’t receive the transcript live. [8]
+
+## does a zoom bot cost money while it waits to get in?
+
+**yes. recall.ai counts waiting room time toward your bill.** by default, the bot leaves after 20 minutes if nobody admits it. [10] [15]
+
+on pay as you go, the first 5 recording hours are free. after that, a standard bot costs $0.50 per active hour. built-in transcription starts at $0.15 per hour. [9] [10]
+
+say the bot waits 10 minutes before a 20-minute workshop. at those rates, you pay for half an hour of bot time.
 
 ```
-rosalie hosted the same workshop on 4 and 11 june. the follow-up concerns the earlier class. the meeting id is the same.
+10 minutes waiting + 20 minutes in class = 30 active minutes
+30 minutes of bot time at $0.50 an hour = $0.25
+20 minutes of transcription at $0.15 an hour = $0.05
+recording and transcription = $0.30
 ```
 
-after the bot
+## which class did i promise the worksheet to?
+
+**the 4 june class.** rosalie used the same meeting id a week later. the latest summary would have sent her looking for the answer key.
+
+two zoom summaries
 
 ```
-4 june instance selected. use its participant list.
-materials promised in this summary: the worksheet. keep the 11 june recap separate.
+4 june, 10 am
+“rosalie will send the worksheet.”
+
+11 june, 10 am
+“we’ll send the answer key.”
+```
+
+follow-up in dusk chat
+
+```
+4 june · worksheet
+rosalie promised it. use the 4 june attendance list.
+
+11 june · answer key
+who agreed to send it?
 ```
 
 an illustration with made-up names and numbers.
 
 ## questions
 
-### why did i get attendance for the wrong week?
+### why did a bot join my zoom meeting without an invite?
 
-**a meeting id can select the latest instance.** resolve the date to an instance uuid and use that for the participant lookup.
+a calendar integration can send a bot to a scheduled meeting automatically. [5] as host or co-host on desktop, open **Participants**, click the three dots beside the bot and choose **Remove**. [11] for future calls, use the waiting room to review guests before you admit them. [12]
 
-### does a registration count tell me how many people attended?
+### can i get a zoom summary without a bot in the call?
 
-**registration counts signups.** after the meeting, use its participant records for attendance. someone can register and never join.
+yes. on an eligible plan, the host can open **Zoom AI** on desktop, select **Meeting summary** and click **Start Zoom AI**. it covers only the time it runs and skips breakout rooms. [13] zoom basic includes summaries for 3 hosted meetings a month. retrieving them through the api requires pro or higher. [4] [3]
+
+### why does the attendance list have more rows than people?
+
+zoom gives someone who leaves and rejoins a new entry with its own duration. [3] compare join and leave times before counting people. the registration list only tells you who signed up. someone can register and never attend.
+
+### why does zoom show zero minutes for someone who attended?
+
+zoom can return a duration of zero while it processes a large meeting. wait briefly and request the same session again before marking anyone absent. [3]
 
 ## sources
 
 1. [dusk bot docs: connected apps](https://dusk.bot/docs/files-and-apps)
 2. [dusk bot docs: routines](https://dusk.bot/docs/routines)
-3. [composio, Zoom toolkit (catalog version 20261120_00)](https://docs.composio.dev/toolkits/zoom), checked 20 november 2026
+3. [zoom meetings api, past sessions, participants and summaries](https://developers.zoom.us/docs/api/meetings/), checked 28 december 2026
+4. [zoom workplace, basic and pro pricing](https://zoom.us/pricing), checked 28 december 2026
+5. [recall.ai, zoom meeting bot api and calendar integration](https://www.recall.ai/product/meeting-bot-api/zoom), checked 28 december 2026
+6. [zoom, meeting history and attendance reports](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0073594), checked 28 december 2026
+7. [dusk bot docs, approval levels](https://dusk.bot/docs/computer)
+8. [recall.ai, real-time transcription setup](https://docs.recall.ai/docs/bot-real-time-transcription), checked 28 december 2026
+9. [recall.ai, recording and transcription prices](https://www.recall.ai/pricing), checked 28 december 2026
+10. [recall.ai, how waiting time counts toward usage](https://docs.recall.ai/docs/calculating-usage), checked 28 december 2026
+11. [zoom, removing a participant](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0065566), checked 28 december 2026
+12. [zoom, blocking bots from meetings](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0088381), checked 28 december 2026
+13. [zoom, starting meeting summary and what it covers](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0058013), checked 28 december 2026
+14. [dusk bot, personal use and work licenses](https://dusk.bot/pricing)
+15. [recall.ai, automatic waiting room timeout](https://docs.recall.ai/docs/automatic-leaving-behavior), checked 28 december 2026
+16. [composio, Zoom toolkit (catalog version 20261120_00)](https://docs.composio.dev/toolkits/zoom), checked 20 november 2026
 
 ## read next
 
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
+- [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 - [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**take the decisions out of a miro workshop frame** keep each decision tied to its sticky.](https://dusk.bot/integrations/miro)
 

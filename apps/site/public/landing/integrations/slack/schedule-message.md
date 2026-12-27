@@ -53,7 +53,7 @@ delivery: monday, 08:45 europe/london
 preview ready: the booking-list reminder will enter the queue after your agreement.
 ```
 
-see also: [create slack canvas in slack](https://dusk.bot/integrations/slack/create-slack-canvas)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 ## good jobs for it
 
@@ -86,7 +86,7 @@ the permissions Slack asks for to run it: `chat:write`.
 - [send message](https://dusk.bot/integrations/slack/send-message)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 - [search messages](https://dusk.bot/integrations/slack/search-messages)
@@ -142,10 +142,10 @@ state the time zone and compare it with the confirmed delivery time.
 
 ## read next
 
-- [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 

@@ -53,7 +53,7 @@ composio holds the connection; dusk stores no provider tokens. **disconnect** re
 - **excel:** list worksheets before choosing one to read. [22]
 - **discord:** review the servers your account belongs to. [23]
 
-see also: [find designs in canva](https://dusk.bot/integrations/canva/list-user-designs), [discord](https://dusk.bot/integrations/discord), [youtube](https://dusk.bot/integrations/youtube)
+see also: [youtube](https://dusk.bot/integrations/youtube), [find designs in canva](https://dusk.bot/integrations/canva/list-user-designs)
 
 ## one connection can be enough
 
@@ -137,9 +137,9 @@ start with one app and one result you can verify.
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)

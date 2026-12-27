@@ -68,7 +68,7 @@ send the prompt in dusk bot. the schedule card shows the next runs. open the rou
 
 pick a meeting someone asked to move. if you never agreed, the brief should show the original time and flag the request.
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
 
 ## how can i prepare for tomorrow's client calls?
 
@@ -189,8 +189,8 @@ only for part of the job. keep a person in charge of priorities and sensitive co
 
 ## read next
 
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)

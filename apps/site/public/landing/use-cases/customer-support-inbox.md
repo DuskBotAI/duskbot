@@ -87,6 +87,8 @@ the handoff leads with the tracking promise. the next agent looks up the replace
 
 an illustration with made-up names and numbers.
 
+see also: [reddit](https://dusk.bot/integrations/reddit)
+
 ## mistakes people make
 
 **sorting by the latest update alone**
@@ -116,7 +118,7 @@ keep the ticket number in the handoff. an agent can open the original before tak
 
 ## read next
 
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 - [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
 - [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)

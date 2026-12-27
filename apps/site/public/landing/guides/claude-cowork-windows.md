@@ -42,7 +42,7 @@ cowork comes with paid pro, max, ultra, team and enterprise plans at no extra pr
 
 match the feature you need to your plan and platform, then download the app. [4]
 
-see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork), [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork)
+see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork), [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## dusk bot has its own system requirements
 

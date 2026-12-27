@@ -52,7 +52,7 @@ to: events archive / winter fairs
 proposed move: this brief only, to the winter fairs archive.
 ```
 
-see also: [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown), [fetch comments in notion](https://dusk.bot/integrations/notion/fetch-comments)
+see also: [summarise a page in notion](https://dusk.bot/integrations/notion/get-page-markdown), [fetch comments in notion](https://dusk.bot/integrations/notion/fetch-comments)
 
 ## good jobs for it
 
@@ -140,7 +140,7 @@ require your go-ahead in the move request. sending approval covers a different a
 ## read next
 
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)

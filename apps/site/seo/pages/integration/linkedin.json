@@ -1,11 +1,11 @@
 {
   "path": "/integrations/linkedin",
   "type": "integration",
-  "title": "LinkedIn AI assistant for post reviews, not inbox outreach",
+  "title": "A bot for LinkedIn that can post but can't send direct messages",
   "nav": "linkedin",
-  "h1": "a linkedin assistant for posts worth reading",
-  "description": "See what a dusk bot can do in LinkedIn: draft and publish posts, read page stats and company details. No inbox messages or connection requests.",
-  "answer": "**turn a useful customer question into your next linkedin post.** a dusk bot can draft in chat, publish posts and read named posts, company details and selected statistics. as of 12 november 2026, the toolkit has 29 actions. it has no inbox messaging, connection requests or general people search. give it the source posts and choose the ai you already sign in to.",
+  "h1": "can claude post on linkedin for me?",
+  "description": "Use Claude in dusk bot to draft LinkedIn posts, review them before publishing and read company page stats. No direct messages or connection requests.",
+  "answer": "a dusk bot using claude can draft linkedin posts and publish them with write access. on your computer, dusk bot costs $0 for personal use or $12 a month for work.[^4] your claude plan is separate.[^6] the linkedin connection can't search for people, send connection requests or access your inbox. a new bot with write access can publish posts and comments without asking, up to 25 a day. choose **read only** for drafts in chat.",
   "tags": [
     "professional-social",
     "publishing",
@@ -27,98 +27,97 @@
     ],
     "bubble": "review before you publish"
   },
-  "og_line": "a content assistant with clear boundaries.",
+  "og_line": "drafts, comments and company page reports.",
   "app": {
     "name": "LinkedIn",
     "toolkit": "linkedin",
-    "intro": "**give it the post that deserves a follow-up.** it can read that post, look up a profile or company, and gather available statistics. bring the links you want reviewed; the connection has no general people search.",
+    "intro": "**you don't need to connect linkedin to write a post.** choose claude for your bot and sign in with your own account.[^5] paste a post you wrote, a customer question and the answer you're happy to share.\n\n```\nwrite a linkedin follow-up in my voice. start with the customer's question and answer it in the next sentence. use my old post for tone only. below the draft, list any facts you still need from me. keep the draft in chat.\n```\n\nbefore you allow publishing, set **Sending on your behalf** to **Ask every time**. the table and setup steps below assume you've chosen that setting.[^3]",
     "highlight": [
       {
         "slug": "LINKEDIN_GET_MY_INFO",
-        "use": "show which account your post would appear under"
+        "use": "confirm the name and headline on the profile you connected"
       },
       {
         "slug": "LINKEDIN_GET_COMPANY_INFO",
-        "use": "pull the company description before drafting a post about it"
+        "use": "confirm the company name and id before posting as a page"
       },
       {
         "slug": "LINKEDIN_GET_POST_CONTENT",
-        "use": "read the post you linked before writing a follow-up"
+        "use": "read the text and attachments of a specific post"
       },
       {
         "slug": "LINKEDIN_GET_SHARE_STATS",
-        "use": "bring the share statistics into your monday review"
+        "use": "compare weekly totals for impressions, clicks, likes, comments and shares on company posts"
       },
       {
         "slug": "LINKEDIN_GET_ORG_PAGE_STATS",
-        "use": "pull your organisation page statistics for the team meeting"
+        "use": "see how many times people viewed your company page or clicked its custom button"
       },
       {
         "slug": "LINKEDIN_LIST_REACTIONS",
-        "use": "show who reacted to the post you named"
+        "use": "see who reacted to the post and which reaction they chose"
       },
       {
         "slug": "LINKEDIN_CREATE_LINKED_IN_POST",
-        "use": "publish the post you approved"
+        "use": "publish up to 3,000 characters as yourself or a company you manage"
       },
       {
         "slug": "LINKEDIN_CREATE_COMMENT_ON_POST",
-        "use": "add the comment you read and approved"
+        "use": "comment on a post or reply to a particular comment"
       }
     ],
-    "setup": "**start by asking which account is connected.** connect linkedin, confirm the identity and give the bot reading access. add the post links or company you want reviewed. private company stats still depend on what your linkedin account can see."
+    "setup": "**link your own free composio account once.** in dusk bot, choose linkedin under **Connect apps** and start with read-only access.[^1] ask the bot to show your linkedin name and headline.\n\nthe default sign-in covers your profile, posts and comments. company details, page figures, reactions and reading a post back [need more linkedin permissions](#why-can-i-post-on-linkedin-but-not-see-company-page-views).[^8]\n\nif your connection has them and you manage several pages, ask for the company name and id too. **Get company info** returns the first match for your role and approval status.[^8] confirm the page before you use its numbers or publish under its name."
   },
-  "routines_intro": "**get the page review before the meeting and the draft before you need to post.** these jobs work from named posts and companies, with proposed copy kept in dusk. they need no feed reader or inbox watcher.",
+  "routines_intro": "**keep linkedin on read only for these routines.** the two page reviews need the extra linkedin permissions described below. save the company page id in the bot's memory for them. send a routine in chat, then choose **Run now** in the bot's side panel to try it.[^2]",
   "routines": [
     {
-      "name": "page review before the team meeting",
-      "message": "every monday at 11, read available linkedin page statistics for the organisation named in your memory notes. show each returned measure with its reporting period. flag missing data. don't claim a campaign caused a change without evidence. return the note here. never change or publish anything.",
+      "name": "what changed on our company page last week?",
+      "message": "every monday at 11 am, use the linkedin company page id in your memory. compare last monday through sunday with the week before. show page views and custom button clicks for each week, with dates. mark missing figures as unavailable. if you can't read the page, tell me why. don't guess what caused a change. report here only.",
       "when": "mondays at 11:00",
-      "output": "a page review with reporting periods and visible gaps"
+      "output": "two weeks side by side in chat"
     },
     {
-      "name": "follow-up from a post you pick",
-      "message": "every wednesday at 2, read the linkedin post links added this week to the content review file in our project folder. pick one with a useful unanswered question. show its source, the question and proposed follow-up wording here. if there are no new links, say so briefly. never publish or comment.",
+      "name": "which post needs a follow-up?",
+      "message": "every wednesday at 2 pm, read this week's entries in the content review file in our project folder. use the saved post text or linkedin post id. pick a question the post leaves open. show the link and draft a follow-up from our approved notes. ask me for any missing facts. if there are no new entries, say so. never publish or comment.",
       "when": "wednesdays at 14:00",
-      "output": "one follow-up proposal tied to a named source post"
+      "output": "a draft beside its source, or a question for you"
     },
     {
-      "name": "company wording check",
-      "message": "on the first day each month at 10, read linkedin company information for the company named in your memory notes. compare its returned description with the approved company description file in our project folder. list wording differences here. never edit the company page or claim you can.",
-      "when": "first day monthly at 10:00",
-      "output": "a comparison with the approved company description"
+      "name": "does our linkedin description still match?",
+      "message": "on the first day of each month at 10 am, look up our linkedin company details. compare the page id with the one in your memory. if it differs or the description is missing, stop and tell me. otherwise, compare the description with the approved version in our project folder. quote only the lines that differ. leave the page alone.",
+      "when": "first day of the month at 10:00",
+      "output": "a list of wording changes to review"
     }
   ],
-  "asks": "**read the public words while they're still a private draft.** posts and comments count as sends.\n\na new bot starts on **Full access**, where posts and comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.\n\nread only blocks uploads, publication and deletion. if you enable changes, allow the exact actions needed. for changes beyond sending, add 'ask me before changing anything'.",
+  "asks": "**with read-only access, a bot can't upload, publish or delete anything through the linkedin connection.** for [social posting](/use-cases/social-media-posting), allow only the actions you need.[^1]\n\na new bot starts on **Full access**. emails through connected apps still wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\ndusk bot counts deleting a linkedin post as a send. deleting a comment counts as a change. choose **Ask for approval** to review those changes too.[^3][^8]\n\nthe sending rule only covers connected apps. it won't stop a bot from clicking **Post** on a web page. linkedin's [user agreement](https://www.linkedin.com/legal/user-agreement) bans bots and other unauthorised automated ways to post, comment or send messages. linkedin's [user agreement](https://www.linkedin.com/legal/user-agreement) bans bots and other unauthorised automated ways to post, comment or send messages.",
   "cannot": [
-    "**no inbox outreach.** none of the 29 actions reads or sends linkedin direct messages.",
-    "**no connection requests or general people search.** ad targeting search doesn't replace either one.",
-    "**no full feed or comment-inbox digest.** you can read named posts and reactions, and create comments. there's no general feed reader or comment list.",
-    "**no linkedin event triggers.** use scheduled reads rather than promising instant alerts.",
-    "**no local review while your computer sleeps.** dusk cloud keeps schedules running with your desktop off."
+    "**read or send direct messages, or invite someone to connect.** use linkedin itself to follow up privately. composio's catalog grew from 29 actions on 12 november 2026[^8] to [31 on 28 december 2026](https://docs.composio.dev/toolkits/linkedin) without adding inbox access.",
+    "**find people by name or job title.** a profile lookup needs a member id. ad targeting can find a job title, but it won't tell you who holds it. for [lead research](/use-cases/lead-research), use another source for people's email addresses and phone numbers.",
+    "**watch your feed or alert you to every comment.** the linkedin connection has no feed reader, comment list or event triggers. schedule a review of specific posts instead.",
+    "**run locally while your computer sleeps or dusk bot is closed.** a routine less than 12 hours late runs once when you return. dusk bot skips older runs. dusk cloud wakes up for the schedule even with your computer off.[^2]"
   ],
   "sections": [
     {
-      "h": "give the writer facts it can point to",
-      "md": "**give the writer a fact worth saying in public.** keep approved wording and source post links in a file. tell the bot which facts it may use.\n\nfor [social posting](/use-cases/social-media-posting), decide who reviews before enabling publication. for [lead research](/use-cases/lead-research), use a separate workflow. this connection can't find people, email addresses or phone numbers."
+      "h": "why can i post on linkedin but not see company page views?",
+      "md": "**linkedin gives personal profiles and company pages different permissions.** as of 28 december 2026, [composio's default sign-in](https://docs.composio.dev/toolkits/linkedin#scopes) requests permission to post as you. it doesn't request access to page statistics.\n\nto see page views, you need the page administrator role and a connection with `rw_organization_admin`. posting as the page needs `w_organization_social`.[^8] the default sign-in requests neither, so you'd set up your own linkedin app in composio. changing a bot's access in dusk bot can't grant them.\n\nfor a weekly report, compare two full weeks and show the dates. a missing figure isn't a zero. a rise in reactions alone can't tell you whether sales went up."
     },
     {
-      "h": "keep the statistics brief small",
-      "md": "**put the measure and reporting period where the team can see them.** choose measures your team already uses. a reaction increase says people reacted; sales need their own evidence.\n\nhave the report name unavailable statistics so the team knows which questions remain open."
+      "h": "why can the bot see reactions but not the post itself?",
+      "md": "**a linkedin activity id works for reactions, but reading the post takes a different id.** the prefix tells you which one you have.[^8]\n\n| if the id starts with | what you can do with the right permissions |\n| --- | --- |\n| `urn:li:activity:` | list reactions |\n| `urn:li:share:` or `urn:li:ugcPost:` | read the post, list reactions or add a comment |\n\nif you only have a link, paste the post text into chat alongside it. claude can draft from the text and keep the link with the draft."
     }
   ],
   "faq": [
     {
-      "q": "can a linkedin ai agent send connection requests and messages?",
-      "a": "**not through this toolkit.** neither appears among its 29 actions. it supports posts and comments. set the bot to **Ask every time** to approve each one."
+      "q": "do i need a linkedin mcp server to use claude in dusk bot?",
+      "a": "**no.** dusk bot is a desktop app for running ai bots. choose claude for the bot and connect linkedin through your composio account. you can skip the connection if you only want help writing.[^1][^5]"
     },
     {
-      "q": "can claude write my linkedin posts?",
-      "a": "**yes. ask a dusk bot to draft in chat.** choose the ai and provide approved facts and source posts. publishing uses a separate action if you allow it later."
+      "q": "can claude read all the comments on my linkedin posts?",
+      "a": "**no.** the linkedin connection in dusk bot can count comments across company posts. it can't list what people wrote. paste the comment you want to answer into chat for a draft.[^8]"
     },
     {
-      "q": "can it monitor every new comment automatically?",
-      "a": "**no. there are no event triggers or comment-listing action.** ask for a scheduled review of specific posts instead."
+      "q": "can i post a job on linkedin from claude?",
+      "a": "**yes, if you're eligible for linkedin hiring pro in claude.** as of 28 december 2026, the plugin covers one free job listing. linkedin shows you the listing before you select **Agree and post**. the plugin doesn't manage applicants.[^7]"
     }
   ],
   "sources": [
@@ -133,6 +132,23 @@
     {
       "label": "dusk bot docs: permissions and sends",
       "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot docs: choosing your ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: who bills you for ai",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "anthropic: linkedin hiring pro in claude",
+      "url": "https://claude.com/marketplace/plugins/linkedin-hiring-pro",
+      "checked": "2026-12-28"
     }
   ],
   "keyword": "claude linkedin",
@@ -140,41 +156,16 @@
     "linkedin mcp",
     "linkedin ai agent"
   ],
-  "updated": "2026-11-12",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
-  "quick": {
-    "steps": [
-      "connect linkedin as read only",
-      "ask the bot to confirm the account",
-      "give it one post to review",
-      "ask for a follow-up draft in dusk chat only"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "planning a direct-message campaign here",
-      "fix": "the toolkit has no inbox messaging or connection requests."
-    },
-    {
-      "mistake": "calling a reaction increase a sales result",
-      "fix": "report the measure and period. keep causal guesses out."
-    }
-  ],
-  "checklist": {
-    "h": "before any public post",
-    "items": [
-      "the connected account is right",
-      "every company claim has a source",
-      "the wording has a human reviewer",
-      "sending is set to ask every time"
-    ]
-  },
-  "tip": {
-    "text": "one post worth answering beats a calendar full of copy with nothing to say."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "the lower setting makes each post through the linkedin connection wait for your approval. the upper one covers changes such as deleting a comment."
+  }
 }

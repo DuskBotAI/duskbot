@@ -49,7 +49,7 @@ review-status proposal
 one status to approve. body text and archive state stay as they are.
 ```
 
-see also: [get page markdown in notion](https://dusk.bot/integrations/notion/get-page-markdown), [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
+see also: [summarise a page in notion](https://dusk.bot/integrations/notion/get-page-markdown), [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 ## good jobs for it
 
@@ -142,7 +142,7 @@ tell it to leave archive state alone. that is a different decision.
 ## read next
 
 - [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)

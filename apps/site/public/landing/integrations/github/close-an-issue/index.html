@@ -55,6 +55,7 @@
 <p>it changes the state and optional reason. code still needs its own fix and merge; an explanation needs a separate comment.</p>
 <p>have the bot read the owner’s latest reply before proposing closure. an old report can still describe a live problem.</p>
 <p>explain the decision first with <a href="/integrations/github/create-an-issue-comment">a comment</a>. tidy the queue later with <a href="/integrations/github/add-labels-to-an-issue">labels</a>.</p>
+<p class="seo-see seo-boiler">see also: <a href="/routines/github-issue-triage">github issue triage</a></p>
 </section>
 <figure class="seo-hero"><img src="/art/seo/integrations--github--close-an-issue.webp?v=cad24f8d" srcset="/art/seo/integrations--github--close-an-issue-660.webp 660w, /art/seo/integrations--github--close-an-issue.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="pixel art: a lime pixel bot and a sky blue pixel bot beside the GitHub mark on a white tile, a folder of papers and a big button, on a lilac hill in front of snowy hills and green fields, one saying &quot;confirm then close&quot;" width="1320" height="528" loading="lazy" decoding="async"><i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i><i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>
 <section class="seo-sec" aria-labelledby="when-you-would-use-it"><h2 id="when-you-would-use-it">when you would use it</h2>
@@ -72,7 +73,6 @@ close #41 as completed? the owner’s comment is beside the proposal.</code></pr
 </section>
 <section class="seo-sec" aria-labelledby="set-it-up"><h2 id="set-it-up">set it up</h2>
 <ol class="seo-steps"><li><strong>name the repository.</strong> connect github and paste the full issue link, including its number.</li><li><strong>read the owner’s reply.</strong> start read only and compare the bot’s proposal with the issue discussion.</li><li><strong>keep the last word.</strong> allow read and write, then say “ask me before you close anything”.</li><li><strong>open the issue afterwards.</strong> its state and reason should match your decision. pause the routine when the project ends.</li></ol>
-<p class="seo-see seo-boiler">see also: <a href="/routines/github-issue-triage">github issue triage</a></p>
 </section>
 <section class="seo-sec" aria-labelledby="how-dusk-bot-handles-it"><h2 id="how-dusk-bot-handles-it">how dusk bot handles it</h2>
 <p>dusk bot counts <b>Close an issue</b> as a change: it alters something in GitHub, and the sending setting does not cover it. a bot you allow only to read can never call it.</p><p class="seo-fact">the permissions GitHub asks for to run it: <code>repo</code>, <code>public_repo</code>.</p>

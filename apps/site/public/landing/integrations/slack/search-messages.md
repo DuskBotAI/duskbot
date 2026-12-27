@@ -52,7 +52,7 @@ freight surcharge discussion
 replies returned: still discussing it; no agreement found.
 ```
 
-see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
+see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 ## set it up
 
@@ -60,8 +60,6 @@ see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retri
 2. give a phrase plus a channel or person. see whether the first matches fit.
 3. choose relevance or date order. ask for more results if the first batch leaves gaps.
 4. schedule the recurring search and read its next runs on the routine card.
-
-see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## how dusk bot handles it
 
@@ -80,7 +78,7 @@ the permissions Slack asks for to run it: `search:read`.
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
 - [send message](https://dusk.bot/integrations/slack/send-message)
@@ -142,8 +140,8 @@ say "oldest first" and compare the dates.
 
 ## read next
 
-- [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)

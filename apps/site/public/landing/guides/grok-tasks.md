@@ -24,6 +24,8 @@ each bot can have up to 50 routines. the shortest schedule is every 5 minutes. [
 | run history [2] | last 20 runs per routine |
 | x subscription [3] | premium $30, super $100 or ultra $200 a month |
 
+see also: [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)
+
 ## how do i set up a daily brief in grok bot?
 
 **send the bot a schedule in chat.** on your phone, tap **add routine** in its profile. [1]
@@ -109,8 +111,6 @@ local routines need dusk bot open and your computer awake. a run missed by less 
 
 if you already pay for premium and need overnight briefs, keep them in grok bot. [1] [3] for personal use, dusk bot costs $0 on your computer. [dusk cloud plus](https://dusk.bot/pricing) runs routines with your computer off for $20 a month. work requires a license. [8] [14]
 
-see also: [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)
-
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
 in dusk bot, the switch beside the inbox sweep pauses that routine alone. the shop and orders are demo data.
@@ -154,7 +154,7 @@ no. [chatgpt free](https://dusk.bot/guides/chatgpt-scheduled-tasks) allows 3 act
 ## read next
 
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)

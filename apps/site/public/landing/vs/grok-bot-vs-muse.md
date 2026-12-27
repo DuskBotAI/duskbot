@@ -39,7 +39,7 @@ chatgpt plus includes a dot. [4] the x subscription includes grok bot on premium
 | before it sends or pays [17] [10] [3] [15] | auto review checks each action. add an **ask first** rule to require approval | asks before sending an email or making a purchase | you approve every wallet purchase. email can go out once you've approved the message and recipients |
 | correcting a memory [9] [16] [3] [25] | ask the bot in chat to show or change it | read, edit or delete individual memories | to clear the dot's own saved memories, you have to delete the dot |
 
-see also: [grok bot vs claude](https://dusk.bot/vs/grok-bot-vs-claude)
+see also: [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt)
 
 ## can grok bot or muse call a restaurant for me?
 
@@ -142,11 +142,11 @@ a new bot starts on **Full access**. in connected apps, emails wait for your yes
 
 ## read next
 
+- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how do i export my grok bot setup?** save the setup. keep chats separately.](https://dusk.bot/guides/move-from-grok-bot)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
+- [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

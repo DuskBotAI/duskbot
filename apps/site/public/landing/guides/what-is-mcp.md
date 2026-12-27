@@ -24,8 +24,6 @@ mcp gives those pieces a common connection standard. [1] anthropic introduced an
 
 on 9 december 2025, anthropic donated mcp to the agentic ai foundation under the linux foundation. [3] the name describes the connection; each server decides what it offers.
 
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
-
 ## name the task before choosing the connection
 
 **start with the file or service you keep going back to.** name the task, then see whether your app already reaches that material. an existing connection may be enough.
@@ -41,6 +39,8 @@ reading a folder and changing a workspace are different jobs. keep that distinct
 for a trusted mcp server, open plugins, then mcp servers. [4] that is a separate route with the server’s own access. connected-app controls do not automatically apply to it.
 
 [claude connectors](https://dusk.bot/guides/claude-connectors) explains how anthropic’s connections also differ from dusk’s sign-in.
+
+see also: [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 ## five questions before adding one
 
@@ -84,6 +84,8 @@ look up who operates the server itself.
 **granting changes for a reading job**
 
 find a narrower option before connecting it.
+
+see also: [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
 
 ## questions
 

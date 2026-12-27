@@ -91,7 +91,7 @@ open the project too. repeated task names are an easy way to tell the wrong team
 
 say "comment only; leave dates and owners alone". a delivery note is not a reschedule.
 
-see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
+see also: [update claude code](https://dusk.bot/guides/update-claude-code)
 
 include who confirmed the date and when. a bare new date leaves the next reader guessing.
 

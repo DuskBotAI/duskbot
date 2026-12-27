@@ -1,0 +1,297 @@
+{
+  "path": "/vs/claude-vs-gemini",
+  "type": "comparison",
+  "title": "Claude vs Gemini for writing, coding, Gmail and video",
+  "nav": "claude vs gemini",
+  "h1": "claude vs gemini",
+  "description": "Choose Claude for long edits and code changes, Gemini for Gmail, Android and video. See what the same API job costs on Opus 5.6 and Gemini 4 Carbon.",
+  "keyword": "claude vs gemini",
+  "keywords": [
+    "gemini vs claude",
+    "is claude better than gemini"
+  ],
+  "tags": [
+    "claude",
+    "gemini",
+    "claude code",
+    "comparison"
+  ],
+  "related": [
+    "/guides/claude-connectors",
+    "/ai-plans/gemini",
+    "/ai-plans/claude-code",
+    "/ai-plans/api-or-plan"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "claude",
+    "name": "Claude",
+    "url": "https://claude.com"
+  },
+  "art": {
+    "label": "Claude / Gemini",
+    "props": [
+      "s-notebook",
+      "s-palette"
+    ],
+    "bubble": "what are you making?"
+  },
+  "og_line": "both can read a photo. one can make it.",
+  "answer": "pick claude to revise long drafts or fix code across files.[^1][^2] pick gemini for gmail, google docs and android, or to make images and videos.[^3][^4] claude can explain a photo or draw a diagram.[^products.claude.image_generation] gemini can create a photo from a description.[^products.gemini.image_generation] on a google ai plan, gemini can turn that photo into a video with sound.[^products.gemini.video_generation]",
+  "verdict": {
+    "them_title": "claude",
+    "them": [
+      "you want to mark the passages that need work and leave the rest of the draft alone.[^1]",
+      "you want claude code to fix a bug and run the project's tests from your editor.[^2]"
+    ],
+    "dusk_title": "gemini",
+    "dusk": [
+      "you want to start a google doc with the decisions buried in a gmail thread.[^3]",
+      "you want to ask about what's on your android screen without leaving the app.[^4]",
+      "you need to generate a video from a written brief.[^products.gemini.video_generation]"
+    ]
+  },
+  "compare": {
+    "h": "where does each assistant have the edge?",
+    "cols": [
+      "Claude",
+      "Gemini"
+    ],
+    "rows": [
+      {
+        "label": "photos and illustrations",
+        "cells": [
+          "can analyze photos and draw charts, but can't generate photos or illustrations",
+          "creates and edits images with nano banana"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "video",
+        "cells": [
+          "claude motion animates text and graphics on team and enterprise. it can't generate realistic footage",
+          "gemini omni generates video from text or photos. personal accounts need a google ai plan"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "gmail and google docs",
+        "cells": [
+          "search gmail from a chat. paid claude plans include a google docs extension in beta",
+          "draft from your emails inside google docs on google ai pro or ultra"
+        ],
+        "src": [
+          9,
+          10,
+          3
+        ]
+      },
+      {
+        "label": "android",
+        "cells": [
+          "draft messages and set alarms from a claude chat",
+          "ask your phone assistant about what's on screen in another app"
+        ],
+        "src": [
+          11,
+          4
+        ]
+      },
+      {
+        "label": "long drafts",
+        "cells": [
+          "mark passages in several markdown files and revise them together",
+          "edit a passage in canvas or go back to an earlier version"
+        ],
+        "src": [
+          1,
+          12
+        ]
+      },
+      {
+        "label": "coding",
+        "cells": [
+          "paid plans include claude code for editing files and running tests in your terminal or editor",
+          "antigravity edits and runs code from a desktop app, command line or editor extension, with a weekly quota on the free plan[^18]"
+        ],
+        "src": [
+          2,
+          13,
+          14
+        ]
+      },
+      {
+        "fact": "products.context_window",
+        "of": [
+          "claude",
+          "gemini"
+        ],
+        "label": "how much fits in a chat"
+      },
+      {
+        "label": "standard api price per million tokens",
+        "cells": [
+          "opus 5.6 costs {{models.claude-opus-5-6.api_input_per_mtok}} for input and {{models.claude-opus-5-6.api_output_per_mtok}} for output",
+          "gemini 4 carbon costs {{models.gemini-4-carbon.api_input_per_mtok}} for input and {{models.gemini-4-carbon.api_output_per_mtok}} for output"
+        ],
+        "src": [
+          15,
+          16
+        ]
+      },
+      {
+        "label": "example job, 20,000 uncached input tokens and 4,000 billed output tokens",
+        "cells": [
+          "$0.16 on opus 5.6",
+          "$0.16 on gemini 4 carbon"
+        ],
+        "src": [
+          15,
+          16
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "should i pick gemini if i use gmail and google docs?",
+      "md": "yes, if the details you need for a first draft are scattered across your inbox. in google docs on desktop, gemini can pull those details from gmail and match the style of an earlier document.[^3] [google ai pro and ultra](/ai-plans/gemini) include gemini in both apps.[^products.gemini.free_use]\n\nif you already have the draft, there's less reason to switch. claude's google docs extension can suggest edits you accept or reject one at a time. the beta needs a paid claude plan and permission to install the extension.[^9] [claude's connectors](/guides/claude-connectors) also let you search gmail and drive from a chat.[^9]\n\nandroid makes a stronger case for gemini. as your phone assistant, gemini can answer questions about the page you're reading in another app.[^4]\n\nif you keep gemini history off on a personal account, gmail drops out of gemini chats on the web and android. calls and messages still work on android.[^products.gemini.connected_apps]"
+    },
+    {
+      "h": "can claude make images and videos like gemini?",
+      "md": "gemini is the pick for new photos, illustrations and realistic footage. nano banana can also edit a picture you upload.[^products.gemini.image_generation] for video, gemini omni lets you change the camera angle or replace an object. on a personal account, video generation requires a google ai plan and a minimum age of 18.[^products.gemini.video_generation]\n\nclaude motion on team and enterprise writes code to animate text, charts and images. you can correct a number without remaking the rest of the animation, then export an mp4. motion can't generate realistic footage.[^7]\n\nif you want to ask about an existing recording, gemini accepts video in chat, up to 5 minutes in total or an hour on google ai pro and ultra.[^products.gemini.file_uploads] anthropic lists documents and images as chat uploads and leaves out video.[^products.claude.file_uploads]"
+    },
+    {
+      "h": "is claude better than gemini for writing?",
+      "md": "we'd pick claude for a long edit, especially when a change in one chapter affects another. a claude project keeps your style guide and sources handy across chats.[^products.claude.projects_or_workspaces] if claude drafts the chapters as separate markdown files, you can mark changes in each file. claude can then apply them in one pass.[^1]\n\ngemini notebooks also keep sources and instructions together.[^products.gemini.projects_or_workspaces] for a single document, gemini canvas lets you revise a passage and look back through saved versions.[^12]\n\njudge a rewrite by what you have to put back. a shorter draft costs you time if it drops exceptions or changes a direct quote."
+    },
+    {
+      "h": "which is better for coding?",
+      "md": "choose claude code for a fix that spans several files. from your editor or terminal, claude code can trace the problem, change the files and run the tests.[^2] [claude code and chat share a usage limit](/ai-plans/claude-code), so a long coding session leaves less room for writing.[^products.claude.coding_tool]\n\ngemini has an advantage when the bug is easier to show than to describe. the web app accepts screen recordings and can import a github repository.[^products.gemini.file_uploads]\n\nin gemini for mac, you can comment on antigravity's plan before the agent edits your code.[^products.gemini.coding_tool] antigravity also has its own desktop app, command line tool and editor extensions, and free accounts get a weekly quota.[^18]"
+    },
+    {
+      "h": "which api costs less per job?",
+      "md": "our example costs $0.16 on either claude opus 5.6 or gemini 4 carbon.[^models.claude-opus-5-6.api_input_per_mtok][^models.gemini-4-carbon.api_input_per_mtok] their standard rates match when you [pay by the token](/ai-plans/api-or-plan).\n\nfor a report rewrite, we chose 20,000 uncached input tokens and 4,000 billed output tokens. we assume one request and no paid tools. here's the math for either model.[^models.claude-opus-5-6.api_output_per_mtok][^models.gemini-4-carbon.api_output_per_mtok]\n\n```text\ninput    20,000 × {{models.claude-opus-5-6.api_input_per_mtok}}  / 1,000,000 = $0.08\noutput    4,000 × {{models.claude-opus-5-6.api_output_per_mtok}} / 1,000,000 = $0.08\nper job  $0.08 + $0.08 = $0.16\n```\n\nthe output costs as much as the entire draft you sent in. both providers bill thinking tokens as output, even when you only see the final answer.[^17][^models.gemini-4-carbon.api_output_per_mtok] that means a shorter answer can still cost more."
+    }
+  ],
+  "method": "we read anthropic's and google's product guides and api pricing on 28 december 2026. our picks reflect where you can do the work and how you can review it. the api example fixes the token counts so you can compare rates. either model could use more tokens on the same draft.",
+  "faq": [
+    {
+      "q": "which should i use without paying for a plan?",
+      "a": "claude's free plan includes projects for ongoing writing work.[^products.claude.projects_or_workspaces] gemini's free plan includes image generation.[^products.gemini.free_use] claude starts you on sonnet 5.6.[^products.claude.default_model] gemini's auto setting picks helium or a lighter model for each prompt.[^products.gemini.default_model]"
+    },
+    {
+      "q": "does gemini handle longer documents than claude?",
+      "a": "both apps can reach a million tokens, depending on your plan and model.[^products.claude.context_window][^13] gemini's free plan stops at 32,000.[^products.gemini.context_window] the file itself can matter more. claude reads a pdf's charts only when the file has 100 pages or fewer.[^products.claude.file_uploads] for a longer report, send the pages with charts separately."
+    },
+    {
+      "q": "can i trust either assistant to get quotes and sources right?",
+      "a": "neither is a substitute for the original. anthropic warns that claude can invent convincing quotes.[^products.claude.known_limit] google says gemini can suggest a book that doesn't exist.[^products.gemini.known_limit] open the source and find the passage before you cite it."
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude help on editing documents and markdown in artifacts",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's overview of claude code",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google docs help on drafting from gmail and drive",
+      "url": "https://support.google.com/docs/answer/15541879?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google help on using gemini as your android assistant",
+      "url": "https://support.google.com/gemini/answer/14579631?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the kinds of images claude can make",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google help on creating and editing images with nano banana",
+      "url": "https://support.google.com/gemini/answer/14286560?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude motion, animation and video exports",
+      "url": "https://support.claude.com/en/articles/17454997-get-started-with-claude-motion",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google help on video generation with gemini omni",
+      "url": "https://support.google.com/gemini/answer/16126339?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the google docs extension and workspace connectors",
+      "url": "https://support.claude.com/en/articles/16951679-use-claude-in-google-docs-sheets-and-slides",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai plans and the apps they include",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on using claude with android apps",
+      "url": "https://support.claude.com/en/articles/11869629-use-claude-with-android-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google help on editing and revisiting drafts in canvas",
+      "url": "https://support.google.com/gemini/answer/16047321?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude code and plan limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google help on antigravity in gemini for mac",
+      "url": "https://support.google.com/gemini/answer/18755601?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's rates for claude opus 5.6",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's standard rates for gemini carbon after introductory pricing",
+      "url": "https://ai.google.dev/gemini-api/docs/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on billing for thinking tokens",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "antigravity's plans, quotas and apps",
+      "url": "https://antigravity.google/docs/plans",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

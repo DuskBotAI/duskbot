@@ -28,5 +28,9 @@
  "/guides/openclaw-clawdbot-moltbot-explained": {"group":"thing","v":0,"look":1,"frame":3,"cast":10},
  "/guides/telegram-ai-agent": {"group":"chat","v":1,"look":2,"frame":1,"cast":12},
  "/guides/what-is-an-ai-agent": {"group":"thing","v":0,"look":2,"frame":4,"cast":14},
- "/guides/what-is-mcp": {"group":"plugs","v":3,"look":3,"frame":2,"cast":1}
+ "/guides/what-is-mcp": {"group":"plugs","v":3,"look":3,"frame":2,"cast":1},
+ "/vs/antigravity-vs-claude-code": {"group":"duo","v":7,"look":11,"frame":1,"cast":4},
+ "/vs/muse-vs-chatgpt": {"group":"duo","v":8,"look":4,"frame":4,"cast":2},
+ "/vs/muse-vs-claude": {"group":"duo","v":0,"look":0,"frame":3,"cast":15},
+ "/vs/opencode-vs-pi": {"group":"duo","v":4,"look":1,"frame":0,"cast":11}
 }

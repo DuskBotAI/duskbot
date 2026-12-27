@@ -20,7 +20,7 @@ manual setup offers hourly, daily, weekly, weekdays and manual. each run starts 
 
 on pro, max and ultra, scheduled tasks you made on your computer moved to the cloud automatically. one that uses a folder there still needs it awake and claude desktop open. scheduled tasks cannot use linked personal finance accounts. [1]
 
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+see also: [muse vs claude](https://dusk.bot/vs/muse-vs-claude), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ## claude code has three other meanings of schedule
 
@@ -39,8 +39,6 @@ loop needs the machine on and has a minimum interval of one minute. [4] the [cod
 claude desktop supports macos, windows and linux beta on all paid plans. schedules support pro, max, ultra, team and enterprise. [1] [6]
 
 new pro, max and ultra cowork tasks run in the cloud. the local-only option went away on 6 october 2026. [6] try the task with its source files before leaving it unattended.
-
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## ten jobs that have a reason to repeat
 
@@ -114,10 +112,10 @@ point the job at new or changed records and add a quiet rule.
 ## read next
 
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
+- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

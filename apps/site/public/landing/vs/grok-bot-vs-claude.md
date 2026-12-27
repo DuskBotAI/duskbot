@@ -39,6 +39,8 @@ claude duet is the closest match to grok bot for work that continues while your 
 | what about team seats? [3] [2] | premium costs $30 a seat each month, with no annual option | claude team standard costs $25 a seat each month, or $20 a month billed annually |
 | which limits apply? [10] [1] | grok bot shares a weekly allowance with grok and grok build | duet shares your claude pro five-hour and weekly limits |
 
+see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
+
 ## can a slack message trigger grok bot or claude duet?
 
 **a message in a slack channel can trigger grok bot.** duet looks through connected apps every few hours. it can catch a conversation nobody answered, but an urgent message might wait. [14] [1]
@@ -61,6 +63,8 @@ to skip drafts when reviewing the fix, install the claude github app on the repo
 
 you can choose the model for the task. a schedule or an api call can also start it while your laptop sleeps. [7] a local session still needs your computer awake, even if you use [remote control](https://dusk.bot/claude-code-from-your-phone) from your phone. [9]
 
+see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+
 ## should i use grok bot or claude cowork for reports?
 
 **use cowork if the job ends with a report or spreadsheet.** ask it to turn a folder of orders into a weekly sales report with failed payments on a separate tab. [6]
@@ -68,8 +72,6 @@ you can choose the model for the task. a schedule or an api call can also start 
 on claude pro, chat and cowork share a message box. there's no separate [cowork subscription](https://dusk.bot/guides/claude-cowork-pricing). [8] [2]
 
 you can choose the model and schedule the report in the cloud. [15] if the orders sit in a local folder, leave your laptop awake with claude desktop open. cowork needs the desktop app for your browser and screen too. [8]
-
-see also: [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse)
 
 ## what if i keep claude pro and add grok bot?
 
@@ -142,10 +144,10 @@ try grok build first. it's a separate coding tool included in the same x plan as
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**claude scheduled tasks: do they run with your laptop asleep?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
+- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

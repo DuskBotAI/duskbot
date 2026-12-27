@@ -22,7 +22,7 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 | cloud session [2] [4] | work on a github branch with the laptop off | nothing on your end |
 | channels [3] | send instructions by telegram, discord or imessage | claude code with the channel enabled |
 
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+see also: [update claude code](https://dusk.bot/guides/update-claude-code), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 **where the work happens while you hold the phone**
 
@@ -93,7 +93,7 @@ if you can't connect in the first place, run `claude doctor` to find the failed 
 | couldn't verify eligibility | get back online. see whether a proxy or vpn blocks the connection |
 | unexpected server response | exit claude code. run `claude update` and then `claude --continue` in the terminal. type `/remote-control` in the session |
 
-see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
+see also: [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 ## how do i message claude code from telegram or discord?
 
@@ -163,11 +163,11 @@ someone with your account could control the session. turn on **require trusted d
 
 ## read next
 
+- [**claude scheduled tasks: do they run with your laptop asleep?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

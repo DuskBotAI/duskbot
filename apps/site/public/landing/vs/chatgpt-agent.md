@@ -78,6 +78,8 @@ on pro, only the weekly limit applies to shared usage. [18] on either plan, elig
 
 text replies on **Instant** don’t count against shared usage. switching to higher reasoning for slides does. [2]
 
+see also: [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
+
 ## can i schedule a report to be ready by 8 am?
 
 **an 8 am schedule tells chatgpt when to start.** on eligible paid plans, the scheduled start can fall up to 5 minutes before or after your chosen time. delays can push it later. for an 8 am deadline, choose an earlier start. [5]
@@ -161,11 +163,11 @@ personal use on dusk cloud plus $20 + $20 = $40
 
 ## read next
 
-- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
+- [**muse vs chatgpt** both can message you first.](https://dusk.bot/vs/muse-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

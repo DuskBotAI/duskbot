@@ -129,6 +129,18 @@ node apps/site/seo/plans/refresh.mjs --json        # add --dry-run to write noth
 
 Exit 0: all read, nothing changed. 10: prices changed, commit `plans.json`. 20: something is held or a page failed; what was read is still written, and `held`, `failed` and `rewrite` in the JSON say what a person must look at. 1: it broke, nothing written. A changed price needs two reads that agree; a jump over half is always held. Run one at a time. New value: add it to `plans.json` with `checked: null`, a `read` pattern (one captured number) or a `quote`, then run the refresh.
 
+## pages that compare products or explain a command
+
+Facts about products, models, coding agents and commands live in `seo/facts/products.json`, `models.json`, `agents.json`, `commands-coding.json` and `commands-assistants.json`, each value with its source and the day it was read. Any record may name one, so one correction fixes every page (`seo/facts.mjs`):
+
+- `{{products.claude.context_window}}` prints it. `{{plans.claude.pro.month}}` prints a price from `plans.json`: never type a plan price.
+- `[^agents.codex.sandbox]` cites the page it was read from.
+- `{ "fact": "agents.sandbox", "of": ["claude-code", "codex"], "label": "sandbox" }` is a whole table row, sources included.
+
+A flag that removes a safety check comes after its risk, with the safer way beside it. "from the docs" or "from claude --help on macos" is said only when true. dusk bot is named once at most, with "we make it" and its limit.
+
+`node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.
+
 ## claims the build refuses
 
 Never imply that an AI vendor endorses, approves or partners with Dusk Bot, and never call any AI free or unlimited (the

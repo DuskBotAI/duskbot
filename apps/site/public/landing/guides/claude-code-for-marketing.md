@@ -45,7 +45,7 @@ orders open friday. first orders of $50 or more get free standard shipping.
 
 before publishing, compare the final [newsletter](https://dusk.bot/use-cases/newsletter) and [social posts](https://dusk.bot/use-cases/social-media-posting) with the offer. include subject lines, preview text and links.
 
-see also: [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
+see also: [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks), [replace page content in notion](https://dusk.bot/integrations/notion/replace-page-content)
 
 ## what else can marketers do with claude code?
 

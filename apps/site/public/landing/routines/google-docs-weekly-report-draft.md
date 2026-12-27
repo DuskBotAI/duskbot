@@ -32,7 +32,7 @@ fridays at 3pm in your time zone, after the last work-log update
 
 google docs reads by id, document search and permission to create a document from the approved draft
 
-see also: [google docs](https://dusk.bot/integrations/google-docs), [job applications](https://dusk.bot/use-cases/job-applications)
+see also: [google docs](https://dusk.bot/integrations/google-docs)
 
 ## what comes back
 
@@ -87,8 +87,8 @@ if the team needs an audited report with signed figures, use its reporting proce
 - [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
+- [**draft job application answers from work you actually did** every answer starts with your own work.](https://dusk.bot/use-cases/job-applications)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
-- [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

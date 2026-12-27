@@ -74,7 +74,7 @@ a new bot starts on **Full access**. here’s what each [approval level](https:/
 
 on **Full access**, messages, comments and posts through connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. if you choose **Allow a daily amount**, even emails can go out without asking.
 
-see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
+see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
 
 ## what jobs are worth handing over?
 

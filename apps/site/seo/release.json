@@ -57,6 +57,13 @@
    "label": "comparisons with rakazo, openmausbot, openbot, muse and claude, openclaw model and uninstall guides (28 december 2026)",
    "planned": "2026-12-28",
    "released": "2026-12-28"
+  },
+  {
+   "id": "09",
+   "week": "2026w53",
+   "label": "big comparisons, claude code help, ai plan prices and choices (28 december 2026)",
+   "planned": "2026-12-28",
+   "released": "2026-12-28"
   }
  ],
  "pages": {
@@ -1472,6 +1479,141 @@
   },
   "/vs/openclaw-vs-claude": {
    "cohort": "08",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/antigravity-vs-claude-code": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/claude-fable-vs-opus": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/claude-sonnet-vs-opus": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/claude-vs-chatgpt": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/claude-vs-copilot": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/claude-vs-gemini": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/copilot-vs-chatgpt": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/grok-vs-chatgpt": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/grok-vs-claude": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/muse-vs-chatgpt": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/muse-vs-claude": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/opencode-vs-pi": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/vs/perplexity-vs-claude": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/guides/claude-api-pricing": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/guides/claude-code-dangerously-skip-permissions": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/guides/update-claude-code": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/guides/use-claude-code-free": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/is-claude-pro-worth-it": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/is-claude-max-worth-it": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/best-ai-subscription": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/is-supergrok-worth-it": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/api-or-plan": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-pro-vs-chatgpt-plus": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/chatgpt-plus-vs-pro": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/is-chatgpt-plus-worth-it": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-pro-vs-max": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/chatgpt-limits": {
+   "cohort": "09",
    "status": "live",
    "live_at": "2026-12-28"
   }

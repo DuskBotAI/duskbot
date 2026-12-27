@@ -41,7 +41,7 @@ openclaw lets you switch models. [6] claude code and cowork share the five-hour 
 | what needs approval? [13] [2] | you choose who can reach the agent and which tools it may use | a scheduled run can pause for permission [12] | choose manual or auto approval. by default, permanent deletions in connected folders need your yes |
 | what licence applies? [27] [7] | open source under mit | proprietary [28] | proprietary |
 
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## can openclaw write code like claude code?
 
@@ -74,6 +74,8 @@ openclaw prefers the claude code login it finds on the same computer. [6] as of 
 openclaw recommends an api key for work you depend on. [6]
 
 if you already pay for chatgpt, openai lists openclaw as a supported app. usage counts against your existing allowance on eligible go, plus, pro and business plans. [20] check your provider's [current terms](https://dusk.bot/guides/apps-that-use-your-ai-subscription) before you connect.
+
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
 ## is openclaw cheaper than claude pro?
 
@@ -184,11 +186,11 @@ openclaw leaves sandboxing off by default. turn it on to limit which files its t
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
+- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -47,7 +47,7 @@ text: the proposal says friday delivery; the project brief says the following mo
 no comment posted yet.
 ```
 
-see also: [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases), [summarise a page in notion](https://dusk.bot/integrations/notion/get-page-markdown)
+see also: [search pages and databases in notion](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 ## good jobs for it
 
@@ -55,6 +55,8 @@ see also: [search pages and databases in notion](https://dusk.bot/integrations/n
 - **keep the decision together.** reply in the existing design-review discussion.
 - **question a forecast.** leave a page comment asking for the missing source.
 - **answer the reviewer after a fix.** once you [update the page](https://dusk.bot/integrations/notion/update-page), reply in the thread that raised it.
+
+see also: [youtube](https://dusk.bot/integrations/youtube)
 
 ## before it runs
 
@@ -141,7 +143,7 @@ read the existing discussion before writing the next comment.
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**how do i get ai to read a notion page as markdown?** see the line behind each decision.](https://dusk.bot/integrations/notion/get-page-markdown)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

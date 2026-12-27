@@ -37,7 +37,7 @@ for a paragraph rewrite, a conversation may be all you need. for a friday folder
 | checking progress [2] | you inspect the reply before using it | in dusk bot, tool activity is shown while the bot works; you can stop it |
 | memory and identity [2] [5] | a conversation interface alone says nothing about lasting memory | dusk bots have separate jobs and memory; memory can be turned off |
 
-see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw), [ai group chat](https://dusk.bot/ai-group-chat)
+see also: [ai group chat](https://dusk.bot/ai-group-chat), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 **"rename these files", said to each**
 
@@ -123,11 +123,11 @@ find where it runs. a local routine stops with the computer or app.
 
 ## read next
 
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
-- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
-- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

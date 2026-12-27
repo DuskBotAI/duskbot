@@ -24,6 +24,8 @@ personal use costs $0 on your computer, but it has to be awake when the job runs
 - you want separate bots for different jobs. each keeps its own chats and memory. [5] [11] attach your shortlist to the research bot’s chat. [10]
 - you want to switch models without starting over. the bot keeps its chats, files and memory. [25]
 
+see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+
 ## which comet alternative fits my setup?
 
 **if you want to stay in chrome, try perplexity’s extension.** install it in a profile that has only the logins you want the agent to use. [15]

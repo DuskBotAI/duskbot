@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolvePlanRecord } from './plans/data.mjs';
+import { resolveFacts } from './facts.mjs';
 
 export const seoDir = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -87,7 +88,10 @@ export function loadRecords() {
       }
       if (rec.type !== type) throw new Error(`seo/pages/${type}/${file}: type is "${rec.type}" but the file sits in ${type}/`);
       if (!/^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,2}$/.test(rec.path || '')) throw new Error(`seo/pages/${type}/${file}: path "${rec.path}" is not a lowercase /address`);
-      if (TYPES[type].kind === 'plan') rec = resolvePlanRecord(rec);
+      try { rec = TYPES[type].kind === 'plan' ? resolvePlanRecord(rec) : resolveFacts(rec); } catch (err) {
+        if (process.env.SEO_CHECK === '1' && !(process.env.SEO_CHECK_ONLY || '').includes(rec.path)) { console.log(`warning: skipped seo/pages/${type}/${file}: ${err.message}`); continue; }
+        throw err;
+      }
       out.push({ ...rec, kind: TYPES[type].kind, hub: TYPES[type].hub, file: `seo/pages/${type}/${file}` });
     }
   }

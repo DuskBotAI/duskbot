@@ -111,8 +111,6 @@ scheduling a message and editing a posted one count as writes, not sends. exclud
 - **post with reading access alone.** it can propose text in dusk chat. posting needs the allowed action and follows sending rules.
 - **work overnight on a sleeping desktop.** routines need a running machine. dusk cloud keeps routines running.
 
-see also: [discord](https://dusk.bot/integrations/discord)
-
 ## keep the source beside the claim
 
 **a useful summary lets you open the discussion.** ask for message links. keep decisions apart from ideas that nobody confirmed.

@@ -98,6 +98,8 @@ on windows, look at which computer the bot will use. if it’s set to **Auto**, 
 
 on a mac, you must first allow **Accessibility** and **Screen Recording** in system settings. ubuntu screen control is in beta on xorg. [2]
 
+see also: [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+
 ## questions
 
 ### which ai agent asks before sending an email in a browser?

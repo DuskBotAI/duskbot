@@ -68,7 +68,7 @@ ready to create after you approve this task.
 3. **preview one task.** confirm its title, dates and time zone before creation. task writes do not wait on email send approval.
 4. **inspect it in to do.** then set the routine’s closing-time schedule.
 
-see also: [create calendar event in outlook](https://dusk.bot/integrations/outlook/create-calendar-event), [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
+see also: [create calendar event in outlook](https://dusk.bot/integrations/outlook/create-calendar-event)
 
 ## how dusk bot handles it
 
@@ -123,6 +123,8 @@ leave the date blank or ask for a real deadline.
 
 look for the task in the list before creating another.
 
+see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+
 ## questions
 
 ### does this put an appointment on my calendar?
@@ -144,9 +146,9 @@ look for the task in the list before creating another.
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**ask ai to reply to a specific outlook email** a reply tied to the message you meant.](https://dusk.bot/integrations/outlook/reply-to-email)
-- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

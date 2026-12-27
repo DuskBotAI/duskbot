@@ -1,17 +1,17 @@
 {
   "path": "/ai-plans/claude-code-vs-codex",
   "type": "plan-tools",
-  "title": "Claude Code vs Codex: price, limits and what $20 gets",
+  "title": "Claude Code vs Codex: which is worth {{claude.pro.month}} a month?",
   "nav": "claude code vs codex",
-  "h1": "claude code vs codex: which $20 goes further?",
-  "description": "Both start at {{claude.pro.month}} a month. Codex prints message ranges; Claude Code does not. The API cost of the same hour, and how the limits differ.",
+  "h1": "claude code vs codex: which should i pay for?",
+  "description": "Claude Pro and ChatGPT Plus each cost {{claude.pro.month}} a month. Compare coding limits, annual costs and what you pay for the same hour of work with an API key.",
   "keyword": "claude code vs codex",
   "keywords": [
     "claude code vs codex",
     "codex vs claude code",
     "claude code or codex"
   ],
-  "answer": "both cost {{claude.pro.month}} a month to start. codex on chatgpt plus is easier to plan around, because openai prints message ranges for each model, and plain chat doesn't eat the allowance. claude code on pro shares one limit with all your claude use. by the token, their mid-size models cost the same. so choose by which one does your own code better, not by price.[^codex-pricing]",
+  "answer": "{{claude.pro.month}} a month buys claude pro with claude code or chatgpt plus with codex.[^claude-pricing][^codex-pricing] for coding alone, pick claude code if you'll use it all year. paying {{claude.pro.year}} up front saves {{save claude.pro}}.[^claude-pricing] pick codex for automatic github reviews.[^codex-pricing] text replies on chatgpt instant also leave your codex allowance intact.[^chatgpt-plus]",
   "tags": [
     "claude code",
     "codex",
@@ -33,10 +33,14 @@
     ],
     "bubble": "run one task on both"
   },
-  "og_line": "the same price, down to the token.",
+  "og_line": "some chats count against your coding time.",
   "sections": [
     {
-      "h": "side by side",
+      "h": "does chat count against my coding limit?",
+      "md": "**claude chat and claude code share an allowance.** if you spend the morning drafting a design document in claude, you'll have less left to build the feature that afternoon.[^claude-limits]\n\non chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation.[^chatgpt-plus]"
+    },
+    {
+      "h": "how many messages do i get with claude code or codex?",
       "show": {
         "t": "versus",
         "plans": [
@@ -52,10 +56,23 @@
           "api",
           "read"
         ]
-      }
+      },
+      "md": "**openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} local codex messages on gpt-6.2 sol.** that range covers the shorter usage window on chatgpt plus. cloud tasks draw on that allowance and can use more per request.[^codex-pricing] anthropic gives no comparable message count for claude code on pro.[^claude-code-plan]\n\non chatgpt plus, openai is rolling out {{chatgpt.plus.usage}}. you need room in both. if a feature still shows a separate reset time, follow that notice.[^chatgpt-plus]"
     },
     {
-      "h": "by the token, it is a tie",
+      "h": "should i upgrade or pay for both?",
+      "md": "**if you regularly run out and can switch tools, try both before upgrading.** first, see which limit stopped you. type `/usage` in [claude code](/ai-plans/claude-code) or `/status` in the [codex cli](/ai-plans/codex).[^claude-code-costs][^codex-pricing]\n\n```text\nclaude pro and chatgpt plus    {{sum claude.pro.month chatgpt.plus.month}} a month\nclaude max                     {{claude.max.month}} a month\nchatgpt pro 100                {{chatgpt.pro_100.month}} a month\n```\n\n- **you run out before lunch with plenty left for the week.** chatgpt pro 100 removes the session limit.[^chatgpt-pro] at {{claude.max.month}} a month, claude max keeps both limits. each rises to {{claude.max.usage_x}} times the allowance on claude pro.[^claude-pricing]\n- **you've used up the week by thursday.** a fresh session won't refill a weekly allowance. open **settings** and select **usage** in claude or chatgpt to find your weekly reset time.[^claude-limits][^chatgpt-plus]"
+    },
+    {
+      "h": "which costs less if i code all year?",
+      "md": "**claude pro's annual discount covers two months of chatgpt plus.** openai bills plus monthly only.[^claude-pricing][^chatgpt-plus]\n\nsay you use claude code year-round and want codex to review pull requests in your two busiest months.\n\n```text\nclaude pro, paid yearly           {{claude.pro.year}}\nplus for two months               {{times chatgpt.plus.month 2}}\ntotal for the year                {{sum claude.pro.year chatgpt.plus.month chatgpt.plus.month}}\n\nplus alone for 12 months          {{year12 chatgpt.plus}}\n```"
+    },
+    {
+      "h": "how can i tell which agent writes better code?",
+      "md": "**give both agents the same failing test from your project.** if your company only allows one provider, use that one.\n\n1. start from separate copies of the same commit. note how much usage you have left on each plan.\n2. give each agent the same bug report and test command. let it finish without hints.\n3. run the original test and the rest of the suite. reject any fix that weakens the test.\n4. compare how much of each plan the task used. if both patches pass, choose the one that took less of your time to review and fix."
+    },
+    {
+      "h": "what does an hour of coding cost with an api key?",
       "show": {
         "t": "rates",
         "models": [
@@ -67,38 +84,68 @@
           "gpt-6-luna"
         ]
       },
-      "md": "**sonnet 5.6 and gpt-6.2 sol have the same list price in all three columns.** the top models differ: astra costs double opus."
+      "md": "**our example hour costs {{job claude-sonnet-5-6 coding}} on either sonnet 5.6 or gpt-6.2 sol.** the table shows standard prices per million tokens. sonnet and sol match in all three columns. gpt-6.3 astra charges twice the opus 5.6 rate in each.[^claude-api][^openai-api]\n\nthe [calculation](/ai-plans/api-or-plan) assumes 3 million input tokens, 92% from cache, and 40,000 output tokens. the longest prompt is 90,000 tokens. we excluded cache writes and tool fees.\n\none large request can break the tie. above {{longfrom chatgpt sol}} input tokens, including cached ones, sol charges higher rates on the entire request. sonnet keeps its standard rates.[^openai-api][^claude-api]"
     },
     {
-      "h": "the limits work differently",
-      "md": "| | claude code on pro | codex on plus |\n| --- | --- | --- |\n| short limit | five hours | five hours |\n| long limit | a week | a week |\n| numbers published | none | {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} messages on sol |\n| does chat use it up? | yes, all of it | not text on instant |\n| at {{claude.max.month}} a month | five-hour limit stays | five-hour limit goes |\n\nthat last row decides it for people who work in long stretches.[^chatgpt-pro]"
-    },
-    {
-      "h": "a fair test, in one afternoon",
-      "md": "1. take one real task from your backlog. not a toy.\n2. write the brief once and give both the same text.\n3. let each finish. don't help.\n4. count what you had to fix, and look at each usage page.\n\none month of both is {{sum claude.pro.month chatgpt.plus.month}}. that is less than a bad guess costs you over a year."
-    },
-    {
-      "h": "pick by situation",
-      "md": "- **you also want images, voice and a chat app:** codex, since chatgpt comes with it.\n- **you write long documents too:** claude code, since claude comes with it.\n- **your company blocks one vendor:** that settles it.\n- **you hit limits on either:** run both plans before you buy a {{claude.max.month}} one."
-    },
-    {
-      "h": "you don't have to choose for good",
-      "md": "both are command-line apps you sign in to yourself. dusk bot can run either one, and lets you switch a bot between them while it keeps its memory. handy when one is down or out of allowance. it doesn't merge the two limits, and each vendor's terms still apply.[^dusk-start]"
+      "h": "can i use claude code and codex in one app?",
+      "md": "**yes. we make dusk bot, a desktop app that runs the official claude code and codex command-line apps.** you sign in to each yourself.[^dusk-start] if one service goes down or you reach its limit, [switch the bot to the other](/docs/bots). the bot keeps its chats, files and memory.\n\neach provider's terms apply. you can't transfer unused allowance between plans. dusk bot is free for personal use on your computer. work requires a license.[^dusk-billing]"
     }
   ],
   "faq": [
     {
-      "q": "is codex cheaper than claude code?",
-      "a": "the entry price is the same. codex also exists in a small form on chatgpt's $0 and go plans.[^codex-pricing]"
+      "q": "can i try codex or claude code without paying?",
+      "a": "chatgpt free ({{chatgpt.free.month}}) includes limited access to codex on desktop. chatgpt go ({{chatgpt.go.month}} a month) offers a limited trial.[^chatgpt-pricing][^codex-page] claude free doesn't include claude code.[^claude-pricing]"
     },
     {
-      "q": "which has a yearly plan?",
-      "a": "claude pro, at {{claude.pro.year}}. chatgpt plus is billed monthly.[^claude-pricing]"
+      "q": "why do i see an api cost when i pay for a plan?",
+      "a": "claude code's `/usage` shows an estimate even on a subscription.[^claude-code-costs] if `ANTHROPIC_API_KEY` is set, claude code uses it and you pay api rates. unset it before starting claude code to use your plan.[^claude-code-plan] openai bills api key sessions separately too. sign in to codex with chatgpt to use plus.[^codex-pricing]"
     },
     {
-      "q": "can i use both in one repo?",
-      "a": "yes. they are separate tools and don't know about each other, so commit between runs."
+      "q": "can i spend claude max api credits on more claude code time?",
+      "a": "no. the {{claude.max.api_credit}} in monthly api credits on max can't pay for extra claude code usage.[^claude-code-plan] if you enable usage credits to keep coding past your limit, anthropic charges separately at api rates.[^claude-credits]"
+    },
+    {
+      "q": "can i use both in the same repository?",
+      "a": "yes. commit the fix from claude code, then ask `@Codex` to review the pull request on github. include the original bug report. only reviews on github count as code review usage. a local review uses your general codex allowance.[^codex-pricing]"
     }
+  ],
+  "holds": [
+    [
+      "claude.pro.month",
+      "chatgpt.plus.month"
+    ],
+    [
+      "claude.max.month",
+      "chatgpt.pro_100.month"
+    ],
+    [
+      "12 * claude.pro.month - claude.pro.year",
+      "2 * chatgpt.plus.month"
+    ],
+    [
+      "claude.models.sonnet.in",
+      "chatgpt.models.sol.in"
+    ],
+    [
+      "claude.models.sonnet.cached",
+      "chatgpt.models.sol.cached"
+    ],
+    [
+      "claude.models.sonnet.out",
+      "chatgpt.models.sol.out"
+    ],
+    [
+      "2 * claude.models.opus.in",
+      "chatgpt.models.astra.in"
+    ],
+    [
+      "2 * claude.models.opus.cached",
+      "chatgpt.models.astra.cached"
+    ],
+    [
+      "2 * claude.models.opus.out",
+      "chatgpt.models.astra.out"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {

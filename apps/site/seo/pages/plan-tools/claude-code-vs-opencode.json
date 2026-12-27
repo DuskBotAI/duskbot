@@ -1,17 +1,17 @@
 {
   "path": "/ai-plans/claude-code-vs-opencode",
   "type": "plan-tools",
-  "title": "Claude Code vs OpenCode: one vendor or any model",
+  "title": "Claude Code vs OpenCode: do you need to pay for both?",
   "nav": "claude code vs opencode",
-  "h1": "claude code vs opencode: one model maker, or all of them?",
-  "description": "OpenCode is open source and takes almost any model. Claude Code runs Claude on a Claude plan. What each costs, and the rule that keeps them apart.",
+  "h1": "claude code vs opencode: which should i use?",
+  "description": "Use Claude Pro in OpenCode through Claude Agent. See which settings carry over, when an API key costs extra and what OpenCode Go buys for {{opencode.go.month}} a month.",
   "keyword": "claude code vs opencode",
   "keywords": [
     "claude code vs opencode",
     "opencode vs claude code",
     "opencode go pricing"
   ],
-  "answer": "claude code is the way to use a claude plan for coding, from {{claude.pro.month}} a month. opencode is open source, costs nothing itself, and works with many model makers. you bring an api key, a chatgpt plan, or its own go plan at {{opencode.go.month}}. take opencode if you want choice or a low bill. take claude code if you want claude models on a flat price.[^opencode-docs]",
+  "answer": "claude pro ({{claude.pro.month}} a month) includes claude code.[^claude-pricing] choose claude agent in opencode to use that subscription without buying opencode go ({{opencode.go.month}} a month).[^opencode-providers][^opencode-go] use claude code directly if your project relies on its hooks. choose opencode to switch model providers in the same session.",
   "tags": [
     "claude code",
     "opencode",
@@ -33,10 +33,18 @@
     ],
     "bubble": "bring your own model"
   },
-  "og_line": "flat price, or free choice of model.",
+  "og_line": "your claude plan works in both.",
   "sections": [
     {
-      "h": "side by side",
+      "h": "can i use my claude subscription in opencode?",
+      "md": "**yes. opencode's [Claude Agent](https://opencode.ai/docs/claude-agent) runs the copy of claude code on your computer.** it doesn't work in remote workspaces.[^opencode-providers]\n\n1. install claude code 2.1.248 or later on the computer running the opencode server.\n2. if your shell sets `ANTHROPIC_API_KEY`, unset it first. claude code gives the key priority and bills you separately.[^claude-code-plan]\n3. run `claude auth login` in your terminal and sign in with your claude account.\n4. in opencode, run `/connect` and choose **Claude Agent**. then run `/models` and pick a claude model.[^opencode-providers]\n\nanthropic allows you to sign in to an unmodified copy of claude code yourself.[^claude-code-legal] its terms bar other developers from offering a claude.ai login in their apps or routing requests through your plan credentials.[^claude-code-legal]"
+    },
+    {
+      "h": "what changes if i switch to opencode?",
+      "md": "**opencode controls the tools and permissions.** [claude agent](https://opencode.ai/docs/claude-agent) skips your claude code settings, hooks and memory. if a claude code hook normally runs tests after each edit, run them yourself in opencode.\n\nsay you hit your [weekly claude limit](/ai-plans/claude-limits) on thursday. opening opencode won't give you more claude usage. claude agent shares that limit with claude code and your claude chats.[^opencode-providers][^claude-limits] you can switch to another provider and keep the conversation."
+    },
+    {
+      "h": "how much do claude code and opencode cost?",
       "show": {
         "t": "versus",
         "plans": [
@@ -51,18 +59,15 @@
           "tool",
           "read"
         ]
-      }
+      },
+      "md": "**[claude code](/ai-plans/claude-code) comes with claude pro at {{claude.pro.month}} a month.**[^claude-pricing] opencode is open source and the app itself costs nothing.[^opencode-docs]\n\nthe optional opencode go subscription covers a selection of lower-cost models, mostly open-weight. kimi k3 is one example. go plus raises the limits on the same models.[^opencode-go]"
     },
     {
-      "h": "the rule that decides it",
-      "md": "**a claude plan belongs in claude code.** anthropic's terms say other developers may not route requests through a claude plan on your behalf.[^claude-code-legal] so in opencode, claude runs on an api key, by the token.\n\nopenai does the opposite. opencode is on its list of tools that may use a chatgpt plan.[^chatgpt-signin]"
+      "h": "how long does opencode go last?",
+      "md": "**two busy weeks can use up a month of opencode go.** all paid go models share a {{opencode.go.usage}}.[^opencode-go]\n\n- your first request against the allowance starts the shortest window. you can use up to {{opencode.facts.five_pct}}% of the monthly total in that time.\n- the weekly limit is {{opencode.facts.week_pct}}% of the monthly total. {{opencode.facts.reset}}[^opencode-go]\n\nsuppose your billing month starts on a monday. a migration takes your full weekly allowance twice in a row. on the third monday, the weekly limit resets but the month's allowance is gone. you can use a free model while you wait.[^opencode-go]\n\nto avoid extra charges, leave **Use balance** off under **Go subscription** in the opencode console. turn it on and requests past the limit draw from your workspace balance.[^opencode-go]"
     },
     {
-      "h": "what the go plan is",
-      "md": "go is opencode's own subscription to lower-cost models, most of them open-weight. it is optional.[^opencode-go]\n\n- the five-hour limit is {{opencode.facts.five_pct}}% of the month\n- the weekly limit is {{opencode.facts.week_pct}}% of it, reset on monday\n- it also works in other coding agents, claude code included[^opencode-go]\n\nso two heavy weeks use up a month. plan for that."
-    },
-    {
-      "h": "claude by the token in opencode",
+      "h": "is an api key cheaper than claude pro?",
       "show": {
         "t": "breakeven",
         "plans": [
@@ -73,29 +78,29 @@
           "claude-sonnet-5-6"
         ]
       },
-      "md": "**past about {{jobs claude-sonnet-5-6 coding claude.pro.month}} example hours on sonnet, a claude plan is cheaper.** below that, a key in opencode is."
+      "md": "**an api key can cost less for occasional coding if you don't already pay for pro.** in our example, {{claude.pro.month}} buys {{jobs claude-sonnet-5-6 coding claude.pro.month}} full hours of coding on sonnet 5.6 at api rates. at {{up1 claude-sonnet-5-6 coding claude.pro.month}} hours, pro costs less if the work fits your plan limits.[^claude-api][^claude-pricing]\n\nif you keep pro, the api bill comes on top. suppose you spend four hours fixing a bug with sonnet in opencode on saturday. here's the estimated total for that month.\n\n```text\nclaude agent on pro, within limits    {{claude.pro.month}}\npro plus four hours on an api key    {{withhours claude.pro.month claude-sonnet-5-6 4}}\n```\n\nanthropic charges by the token. our [coding example](/ai-plans/api-or-plan) assumes sonnet reads most of the input from cache. the estimate leaves out cache writes and tool fees.[^claude-api]"
     },
     {
-      "h": "pick by situation",
-      "md": "| you | pick |\n| --- | --- |\n| want claude every day | claude code |\n| want to try five models this month | opencode |\n| already pay for chatgpt | opencode, or codex |\n| care about reading the source | opencode |\n| need one vendor to call when it breaks | claude code |"
+      "h": "can i use my chatgpt plan in opencode?",
+      "md": "**yes. openai lists opencode as a supported integration.** in opencode, run `/connect`, select **OpenAI** and choose **Sign in with ChatGPT**. on plus or pro, allow the app to use your plan and pick a model with `/models`.[^chatgpt-signin][^opencode-providers]\n\nopencode spends the same allowance as [codex](/ai-plans/codex-vs-opencode). to limit its share, open **Settings** in chatgpt and select **Usage**. under **App limits**, choose a weekly percentage for opencode and select **Save**.[^chatgpt-signin]"
     },
     {
-      "h": "running either in the background",
-      "md": "dusk bot can run both. a bot can use claude code on your plan, and the next one opencode with a different model. free models come with the app through opencode, so you can try a routine before you pay for any ai. those models are weaker, so start with something you can check at a glance.[^dusk-faq]"
+      "h": "when would i use dusk bot?",
+      "md": "**use dusk bot, the desktop app we make, if you want separate bots for recurring jobs.** a bot can use claude code on your plan to review changes. another can use opencode to draft release notes. the app comes with free models through opencode, so you can try a routine before paying for ai.[^dusk-faq]\n\non your computer, [routines](/docs/routines) need the app open and the computer awake. dusk bot is free for personal use there. work requires a license.[^dusk-billing]"
     }
   ],
   "faq": [
     {
       "q": "is opencode free?",
-      "a": "the tool is open source and has no fee. you pay for models, unless you pick one offered at no cost.[^opencode-go]"
+      "a": "yes. the app is open source.[^opencode-docs] you can try a model at no charge, connect a subscription or pay by the token with an api key. read the data terms before sharing private code. for example, beam contributor can use your prompts and replies for training.[^opencode-go]"
     },
     {
-      "q": "can i use my claude subscription in opencode?",
-      "a": "anthropic says third-party developers may not route requests through plan credentials. use an api key there.[^claude-code-legal]"
+      "q": "can i use opencode go in claude code?",
+      "a": "yes. opencode lists claude code among the coding agents it has tested with go. you can keep the claude code interface and use a model from your go subscription.[^opencode-go]"
     },
     {
       "q": "is opencode go worth {{opencode.go.month}}?",
-      "a": "if you are happy with open-weight models, it is a cheap flat price. try a free model in opencode first."
+      "a": "try a free model in opencode first. pay for go if you want one of its models for regular work, or if you need a backup when claude runs out. you can use claude agent without go.[^opencode-go][^opencode-providers]"
     }
   ],
   "updated": "2026-12-28",

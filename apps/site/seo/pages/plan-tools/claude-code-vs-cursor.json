@@ -1,17 +1,17 @@
 {
   "path": "/ai-plans/claude-code-vs-cursor",
   "type": "plan-tools",
-  "title": "Claude Code vs Cursor: cost and limits after the change",
+  "title": "Claude Code vs Cursor: do you need both subscriptions?",
   "nav": "claude code vs cursor",
-  "h1": "claude code vs cursor: which one to pay for",
-  "description": "Claude Code comes with Claude Pro at {{claude.pro.month}}. Cursor is now sold as Grok Build, and Claude models in it cost extra. What the same week of work costs in each.",
+  "h1": "claude code vs cursor: which one should i pay for?",
+  "description": "Claude Pro covers Claude Code in Cursor for {{claude.pro.month}} a month. Compare ten hours of Opus in the extension with the same work in Cursor's own agent.",
   "keyword": "claude code vs cursor",
   "keywords": [
     "claude code vs cursor",
     "cursor vs claude code",
     "claude code or cursor"
   ],
-  "answer": "if you want claude models, pay for claude code. it comes with claude pro at {{claude.pro.month}} a month and claude is inside the plan. cursor is now sold as grok build in the x subscription, from {{grok.plus.month}}. there, claude costs extra from the first request, on top of premium at {{grok.premium.month}}. pick cursor if you want an editor built around the agent and grok's own models suit you.[^x-pricing]",
+  "answer": "claude pro ({{claude.pro.month}} a month) covers the claude code extension in cursor.[^claude-code-plan] on new plans, cursor's own agent charges extra for claude from the first request.[^x-pricing] selecting claude there requires premium ({{grok.premium.month}} a month) or higher.[^x-limits] pick claude code to delegate fixes. for tab completion, choose cursor, now grok build. plus includes grok for {{grok.plus.month}} a month.[^cursor-pricing]",
   "tags": [
     "claude code",
     "cursor",
@@ -33,10 +33,14 @@
     ],
     "bubble": "whose model, though?"
   },
-  "og_line": "claude inside cursor now costs extra.",
+  "og_line": "one editor, two ways to pay for claude.",
   "sections": [
     {
-      "h": "side by side",
+      "h": "can i use claude code in cursor without paying twice?",
+      "md": "**yes. pair claude pro with cursor's {{grok.free.month}} plan.** cursor still limits requests to its own agent.[^cursor-pricing]\n\n1. open **Extensions** in cursor and install **Claude Code** by anthropic.\n2. open the command palette, type `Claude Code` and select **Open in New Tab**.[^claude-code-docs]\n3. sign in with your claude account. send your request in that tab to use your claude plan.[^claude-code-plan]\n\nif you also code with grok, claude pro and grok plus together cost {{sum claude.pro.month grok.plus.month}} a month. use cursor's agent for grok and the extension for claude.[^x-pricing]"
+    },
+    {
+      "h": "what do claude pro and grok premium include?",
       "show": {
         "t": "versus",
         "plans": [
@@ -50,41 +54,42 @@
           "tool",
           "read"
         ]
-      }
+      },
+      "md": "**claude pro includes opus.**[^claude-pricing] **grok premium's weekly allowance covers grok and composer.**[^x-limits]\n\nthe multiplier for grok premium compares it with grok plus. grok build shares that allowance with grok chat and grok bot, xai's agent app.[^x-pricing]"
     },
     {
-      "h": "ten hours of coding on claude opus, both ways",
-      "md": "```text\nclaude code on pro    {{claude.pro.month}}, if the week's limit holds\ncursor on premium     {{grok.premium.month}} + 10 x {{job claude-opus-5-6 coding}} = {{withhours grok.premium.month claude-opus-5-6 10}}\ncursor on grok        {{grok.premium.month}}, from the weekly pool\n```\n\nthe hour is our example, at anthropic's list price. xai sets its own rates for other companies' models, so your bill there can differ."
+      "h": "what would ten hours of coding with claude opus cost?",
+      "md": "**on claude pro, you pay only the subscription if the work fits your limits.** with the x subscription, each opus request in cursor's agent draws on prepaid credit.[^x-pricing]\n\nsuppose you spend two hours a day on a refactor, monday through friday. it's your only coding job that month.\n\n```text\nmonthly cost including the plan\nclaude code on pro, opus within limits  {{claude.pro.month}}\ncursor on premium, opus                 {{withhours grok.premium.month claude-opus-5-6 10}}\ncursor on premium, grok within limits   {{grok.premium.month}}\n```\n\nour example hour costs about {{job claude-opus-5-6 coding}} at anthropic's standard opus 5.6 rates.[^claude-api] we assume 3 million input tokens per hour, 92% cached, and 40,000 output tokens.\n\nthe total uses unrounded rates and leaves out cache writes and tool fees. [grok build charges more for fast mode](https://docs.grok.com/build/agents-window/models/claude-opus-5-6)."
     },
     {
-      "h": "how they feel to use",
-      "md": "- **claude code** starts in a terminal. it also runs in vs code, jetbrains, a desktop app and the web.[^claude-code-docs] it works inside cursor too.\n- **cursor** is the editor. you see each change as it lands, and tab completion is part of it.\n\nif you review by reading diffs in an editor, cursor feels natural. if you hand over a task and come back, claude code does."
+      "h": "why does cursor ask me to buy credits when i have usage left?",
+      "md": "**claude can use up your prepaid credit while your weekly grok allowance is still full.** switch to **Grok** or **Composer** in the model picker to use what's left. look under **Cursor** in the usage breakdown for both desktop and terminal activity.[^x-limits]\n\non claude pro, a long planning chat on monday can leave less for claude code on tuesday. starting a new session won't reset the weekly limit. open **Settings > Usage** in claude to see when it resets.[^claude-limits]"
     },
     {
-      "h": "the move many people miss",
-      "md": "**you can keep the editor and change the engine.** claude code has an extension that runs in cursor.[^claude-code-plan] so a claude plan plus the $0 cursor tier gives you both.\n\nyou lose cursor's own agent features beyond the small $0 allowance. that can be a fair trade."
+      "h": "which is better for fixing a bug?",
+      "md": "**pick cursor if you know where to edit. pick claude code if you have a failing test and need to find the cause.**\n\nsay checkout applies a discount twice. if you can see the duplicate call, remove it in cursor. use tab completion as you write the regression test.\n\nif all you have is the wrong total, ask claude code to trace the discount, fix it and rerun the test. you can review the changes line by line in cursor.[^claude-code-docs]\n\n[claude code](/ai-plans/claude-code) also runs in vs code and jetbrains, in the terminal, on the desktop and in a browser.[^claude-code-docs]"
     },
     {
-      "h": "pick by situation",
-      "md": "| you | pick |\n| --- | --- |\n| want claude, all day | claude code on pro or max |\n| like tab completion most | cursor |\n| have an old cursor plan with claude in it | keep it, compare at renewal |\n| run agents on a server | claude code with an api key |"
-    },
-    {
-      "h": "when nobody is at the keyboard",
-      "md": "both are built for a person at a desk. for work that starts by itself, dusk bot can run claude code on a schedule and message you with the result. it doesn't run cursor. it uses your claude limit, so a big nightly job may cost you the morning.[^dusk-start]"
+      "h": "can i schedule a code review with cursor closed?",
+      "md": "**yes. claude code's desktop app can schedule recurring tasks on its own.**[^claude-code-docs]\n\nwe make dusk bot, a desktop app for running ai bots. in it, you can give each project its own bot and folder. ask the bot to [review changes every weekday](/docs/routines) and report back in its chat.\n\ndusk bot runs claude code with your sign-in. an overnight review uses part of your claude allowance.[^dusk-start] local reviews need dusk bot open and your computer awake."
     }
   ],
   "faq": [
     {
-      "q": "is claude code cheaper than cursor?",
-      "a": "for claude models, yes. they are included in claude pro and billed as extra in cursor.[^x-pricing]"
+      "q": "is claude code cheaper if i already pay for cursor?",
+      "a": "yes, if the claude requests you'd move cost more than {{claude.pro.month}} a month and fit within claude pro. if you're keeping premium either way, leave its {{grok.premium.month}} fee out. count only credit spent on claude. top-ups can also cover grok usage.[^x-credit]"
     },
     {
-      "q": "can i use claude code inside cursor?",
-      "a": "yes. anthropic lists cursor among the editors its extension supports.[^claude-code-plan]"
+      "q": "why did anthropic bill me separately for claude code?",
+      "a": "an api key or paid usage credits can add charges.[^claude-credits] run `/status` in claude code to see how you signed in. keep an api key for server jobs. to use pro locally, leave `ANTHROPIC_API_KEY` unset and run `/login` to select your claude account.[^claude-code-plan]"
     },
     {
-      "q": "is cursor owned by xai now?",
-      "a": "cursor's pricing page opens grok's, and xai's docs call the app grok build. that is as far as the pages we read go."
+      "q": "should i keep my old cursor pro plan?",
+      "a": "yes, if you use the claude allowance it includes. [legacy cursor pro](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) covers claude under **Other Models**. compare that allowance with [current cursor pricing](/ai-plans/cursor) before switching. your old plan continues until you change or cancel it.[^x-pricing]"
+    },
+    {
+      "q": "who owns cursor now?",
+      "a": "spacex [acquired cursor](https://cursor.com/blog/joining-spacex). cursor's pricing page now opens grok's plans. look for **Grok Build** to find the coding app.[^cursor-pricing]"
     }
   ],
   "updated": "2026-12-28",

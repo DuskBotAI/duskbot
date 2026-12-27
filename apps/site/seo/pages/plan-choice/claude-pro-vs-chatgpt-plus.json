@@ -1,0 +1,96 @@
+{
+  "path": "/ai-plans/claude-pro-vs-chatgpt-plus",
+  "type": "plan-choice",
+  "title": "Claude Pro vs ChatGPT Plus: same price, different limits",
+  "nav": "claude pro vs chatgpt plus",
+  "h1": "claude pro vs chatgpt plus: which $20 plan?",
+  "description": "Both cost {{claude.pro.month}} a month. ChatGPT Plus leaves everyday chat off the meter; Claude Pro counts it all but sells a cheaper year. Pick by your main job.",
+  "keyword": "claude pro vs chatgpt plus",
+  "keywords": [
+    "claude pro vs chatgpt plus",
+    "chatgpt plus vs claude pro",
+    "claude vs chatgpt subscription"
+  ],
+  "answer": "both cost {{claude.pro.month}} a month. pick chatgpt plus if you chat a lot, make images or use voice, because plain text on instant never touches its limit. pick claude pro if long documents and code are most of your work, and you can live with one shared meter for all of it. claude has a yearly price that saves {{save claude.pro}}. chatgpt lists none.[^claude-pricing]",
+  "tags": [
+    "claude",
+    "chatgpt",
+    "comparison",
+    "plans"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/is-claude-pro-worth-it",
+    "/ai-plans/is-chatgpt-plus-worth-it",
+    "/ai-plans/claude-code-vs-codex",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-signpost",
+      "p-bubbles"
+    ],
+    "bubble": "what do you do most?"
+  },
+  "og_line": "the same price, metered differently.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "chatgpt.plus"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "dusk",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "the meter is the real difference",
+      "md": "**chatgpt has a lane that is never metered. claude doesn't.**\n\non plus, text on instant is outside the allowance, within abuse rules.[^chatgpt-plus] on pro, each message, file and claude code run counts toward the same five hours and the same week.[^claude-limits]\n\nso a chatty day costs nothing on plus. on pro it leaves less for code."
+    },
+    {
+      "h": "by the job you do most",
+      "md": "| your main job | pick | why |\n| --- | --- | --- |\n| lots of short questions | chatgpt plus | instant is off the meter |\n| images and voice | chatgpt plus | it has both, and claude's plan list has no image making |\n| editing long documents | claude pro | projects, and a window up to 1m tokens on some models |\n| coding in a terminal | either | see the next section |\n| paying once a year | claude pro | {{claude.pro.year}} up front |"
+    },
+    {
+      "h": "for coding, openai prints numbers",
+      "md": "codex on plus comes with estimates: {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} messages in five hours on sol.[^codex-pricing] anthropic gives no count for claude code on pro.\n\nthat doesn't make one bigger. it means you can plan around one and must test the other. for the tools themselves, see [claude code vs codex](/ai-plans/claude-code-vs-codex)."
+    },
+    {
+      "h": "what about both?",
+      "md": "**{{sum claude.pro.month chatgpt.plus.month}} for two plans beats {{claude.max.month}} for one bigger one, for many people.** you get two separate limits. when one stops you, the other still works. you also stop caring which company had the better month.\n\nthe cost is context: neither knows what you told the other."
+    },
+    {
+      "h": "one app for both plans",
+      "md": "a bot can carry the context for you.\n\nin dusk bot you sign in to claude code and codex with your own accounts, and choose the ai per bot. each keeps its own memory, so you can move it from claude to chatgpt and it still knows the job. the plans keep their own limits, and the app is free for personal use on your computer.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude pro cheaper than chatgpt plus?",
+      "a": "by the month they cost the same. paid yearly, claude pro comes to {{peryear claude.pro}} a month.[^claude-pricing]"
+    },
+    {
+      "q": "which has higher limits?",
+      "a": "nobody outside the two companies can say. they measure differently and publish different things."
+    },
+    {
+      "q": "can i cancel either one any time?",
+      "a": "monthly plans stop at the end of the paid period. a yearly claude plan is paid up front."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

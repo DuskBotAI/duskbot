@@ -1,0 +1,21 @@
+/* the ai plan pages (seo/plans): the sortable index, the api calculator and the note on what the sums assume */
+.plan-index .table { max-width: none; }
+.plan-index .table .stack td { min-width: 130px; }
+.plan-index .table th[scope="row"], .plan-index .table thead th:first-child { width: 220px; max-width: 240px; }
+.plan-index thead button { all: unset; cursor: pointer; font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; }
+.plan-index thead button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.plan-index thead button::after { content: "↕"; font-size: 12px; color: var(--ink-3); }
+.plan-index thead [aria-sort="ascending"] button::after { content: "↑"; color: var(--ink); }
+.plan-index thead [aria-sort="descending"] button::after { content: "↓"; color: var(--ink); }
+.plan-index .seo-fact { max-width: 760px; }
+.seo .table small { color: var(--ink-3); font-size: 13px; }
+.seo .table time { white-space: nowrap; }
+.plan-how { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); }
+.plan-how summary { cursor: pointer; font-weight: 550; padding: 6px 0; }
+.plan-how ul { margin: 4px 0 0; }
+.plan-jobs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.plan-jobs button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: 500 14.5px var(--sans); cursor: pointer; }
+.plan-jobs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.plan-jobs button:focus-visible, .plan-calc input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.plan-out { margin-top: 16px; }
+.plan-out table td { min-width: 104px; font-variant-numeric: tabular-nums; }

@@ -10,6 +10,7 @@ import { templates, connector, day } from './templates.mjs';
 import { scene, sceneHtml, signature, altText, sceneId, PROPS } from './art/scene.mjs';
 const webpDims = (file) => { const b = fs.readFileSync(file), k = b.toString('ascii', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; };
 import { checkPages } from './quality.mjs';
+import { allPlans, plansCsv } from './plans/data.mjs';
 
 // the footer's links to the hubs, read before any page is written. live hubs only, so it never points at nothing
 export function seoFooter() {
@@ -96,7 +97,7 @@ export function buildSeo(ctx) {
       { '@context': 'https://schema.org', '@type': 'Article', headline: r.h1, description: r.description, image: `${SITE_URL}/art/seo/${sceneId(r.path)}.webp`,
         datePublished: r.state.live_at || r.created || updated, dateModified: updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r)];
     const html = layout({ title: r.title, description: r.description, body, page: r.path.slice(1), at: r.path, section: r.hub, kind: `p-doc p-seo p-seo-${r.kind}`,
-      og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : [], styles: ['seo.css'], jsonld, noindex: !r.indexable });
+      og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : r.kind === 'plan' ? ['plans.js'] : [], styles: r.kind === 'plan' ? ['seo.css', 'plans.css'] : ['seo.css'], jsonld, noindex: !r.indexable });
     rendered.push({ r, html, related });
   }
   // a hub with only a page or two is a thin list, so it stays out of search until it has three (or the hub's own min)
@@ -104,7 +105,7 @@ export function buildSeo(ctx) {
   const hubPages = hubs.map((h) => {
     const { body, pages } = t.hubPage(h);
     const html = layout({ title: h.title, description: h.description, body, page: h.id, at: h.at, section: h.id, kind: 'p-seo-hub', og: 'seo', ogImage: og6(h.at).image, ogAlt: og6(h.at).alt,
-      styles: ['seo.css'], jsonld: [crumb([['dusk bot', '/'], [h.nav[0].toUpperCase() + h.nav.slice(1), h.at]])], noindex: !hubIndexable(pages, h) });
+      ...(h.id === 'plans' ? { scripts: ['plans.js'], styles: ['seo.css', 'plans.css'] } : { styles: ['seo.css'] }), jsonld: [crumb([['dusk bot', '/'], [h.nav[0].toUpperCase() + h.nav.slice(1), h.at]]), ...(h.id === 'plans' ? [t.planDataset(SITE_URL)] : [])], noindex: !hubIndexable(pages, h) });
     return { h, html, pages };
   });
 
@@ -132,8 +133,12 @@ export function buildSeo(ctx) {
   const gonePaths = [...JSON.parse(fs.readFileSync(path.join(seoDir, 'planned.json'), 'utf8')).paths, ...Object.keys(fs.existsSync(rejectedFile) ? JSON.parse(fs.readFileSync(rejectedFile, 'utf8')).paths : {})];
   for (const at of gonePaths) if (!byPath.has(at)) unwrite(at);
   for (const h of Object.values(HUBS)) if (!hubs.some((x) => x.at === h.at)) unwrite(h.at);
-  for (const { r, html } of rendered) if (r.built) write(r.path, html, { index: r.indexable, group: r.state.cohort, lastmodKey: hash(JSON.stringify({ ...r, state: undefined, alt: undefined })) });
-  for (const { h, html, pages } of hubPages) write(h.at, html, { index: hubIndexable(pages, h), group: 'hubs' });
+  for (const { r, html } of rendered) if (r.built) write(r.path, html, { index: r.indexable, group: r.state.cohort, // a plan page's sources carry the day they were last read, which moves daily and is not a change to the page
+    lastmodKey: hash(JSON.stringify({ ...r, state: undefined, alt: undefined, ...(r.kind === 'plan' ? { sources: r.srcIds } : {}) })) });
+  for (const { h, html, pages } of hubPages) write(h.at, html, { index: hubIndexable(pages, h), group: 'hubs', ...(h.id === 'plans' ? { lastmodKey: hash(JSON.stringify([pages.map((o) => o.path), allPlans().map((x) => [x.ref, x.month?.value, x.year?.value, x.year_month?.value, x.usage?.value])])) } : {}) });
+  // the plan index as a file, beside the page that shows it
+  const csv = path.join(site, 'ai-plans.csv');
+  if (hubs.some((h) => h.id === 'plans')) fs.writeFileSync(csv, plansCsv()); else fs.rmSync(csv, { force: true });
 
   // pruned pages: merged ones send people on, removed ones answer 410
   const redirects = {}, gone = [];

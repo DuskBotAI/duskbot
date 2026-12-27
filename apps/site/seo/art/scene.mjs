@@ -39,6 +39,7 @@ const POOLS = {
   routine: ['s-clock', 'p-mug', 'p-newspaper', 'p-receipt', 's-mailbox'],
   glossary: ['s-books', 's-notebook', 'p-magnifier'],
   tool: ['s-coins', 'p-chart', 's-button', 's-computer'],
+  plan: ['s-coins', 'p-receipt', 'p-chart', 's-signpost', 'p-magnifier'],
   action: ['p-magnifier', 'p-folder', 's-notebook', 'p-chart', 's-mailbox', 'p-bubbles', 'p-megaphone', 's-parcel', 's-key', 's-plug'],
 };
 const GROUNDS = {

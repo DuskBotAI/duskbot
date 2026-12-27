@@ -1,0 +1,97 @@
+{
+  "path": "/ai-plans/claude-code-vs-github-copilot",
+  "type": "plan-tools",
+  "title": "Claude Code vs GitHub Copilot: a week or a credit pool",
+  "nav": "claude code vs github copilot",
+  "h1": "claude code vs github copilot: which is better value?",
+  "description": "Copilot Pro is {{copilot.pro.month}} with a monthly credit pool. Claude Code needs Claude Pro at {{claude.pro.month}} with a weekly limit. How far each goes, and why some people run both.",
+  "keyword": "claude code vs github copilot",
+  "keywords": [
+    "claude code vs github copilot",
+    "github copilot vs claude code",
+    "copilot vs claude code"
+  ],
+  "answer": "copilot is better value for typing help. {{copilot.pro.month}} a month buys completions without a cap and some agent work. claude code is better for handing over whole tasks, from {{claude.pro.month}} on claude pro. copilot pro's credits are worth {{copilot.facts.pro_dollars}} of model use a month, so heavy agent work empties it fast. the two also work well together, one for typing and one for whole tasks.[^copilot-pricing]",
+  "tags": [
+    "claude code",
+    "github copilot",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/github-copilot",
+    "/ai-plans/claude-code",
+    "/ai-plans/claude-code-vs-cursor",
+    "/ai-plans/codex"
+  ],
+  "art": {
+    "label": "Claude code",
+    "props": [
+      "s-computer",
+      "s-key"
+    ],
+    "bubble": "typing or delegating?"
+  },
+  "og_line": "typing help, or a task handed over.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "copilot.pro",
+          "claude.pro",
+          "copilot.max",
+          "claude.max"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "how much agent work fits in copilot",
+      "md": "**a github credit is one cent, so you can do the sum.** at list prices, our example coding hour on opus costs {{job claude-opus-5-6 coding}}.\n\n| plan | credits | example hours on opus | on sonnet |\n| --- | --- | --- | --- |\n| pro | {{copilot.pro.credits}} | {{credithours copilot.pro claude-opus-5-6}} | {{credithours copilot.pro claude-sonnet-5-6}} |\n| pro+ | {{copilot.pro_plus.credits}} | {{credithours copilot.pro_plus claude-opus-5-6}} | {{credithours copilot.pro_plus claude-sonnet-5-6}} |\n| max | {{copilot.max.credits}} | {{credithours copilot.max claude-opus-5-6}} | {{credithours copilot.max claude-sonnet-5-6}} |\n\npro leaves opus out, so read its opus cell as a yardstick. github's own rate per model can differ from list price."
+    },
+    {
+      "h": "a month's pool against a week's limit",
+      "md": "**copilot can run dry on the 9th.** then you wait three weeks or buy credits. claude's limit comes back every week, and the short one every five hours.[^claude-limits]\n\nif your work comes in bursts, a weekly limit forgives you. if it is steady and light, the monthly pool is simpler."
+    },
+    {
+      "h": "what each does that the other doesn't",
+      "md": "- **copilot:** completions as you type, code review on github, seats that pool credits. from pro it can also run claude code and codex as outside agents.[^copilot-pricing]\n- **claude code:** the full claude plan comes with it: chat, research, files, scheduled tasks."
+    },
+    {
+      "h": "the pair that works",
+      "md": "copilot pro and claude pro together cost {{sum copilot.pro.month claude.pro.month}}. that is less than copilot pro+ at {{copilot.pro_plus.month}}. you get completions from one and delegated work from the other.\n\nif you must pick one: copilot when you write most of the code, claude code when you review most of it."
+    },
+    {
+      "h": "for jobs with no developer in the room",
+      "md": "dusk bot can use either one. it signs in to the copilot cli or claude code with your account and runs a routine, such as sorting new issues each morning. on copilot that spends credits every time, so weekly may suit it better than hourly.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude code included in github copilot?",
+      "a": "copilot pro and up can use claude code as a third-party agent. it spends your copilot credits.[^copilot-pricing]"
+    },
+    {
+      "q": "is copilot's $0 plan enough?",
+      "a": "for completions, maybe. it stops at {{copilot.free.completions}} a month and limits agent use.[^copilot-plans]"
+    },
+    {
+      "q": "which is better for a team?",
+      "a": "copilot business costs {{copilot.business.month}} a seat and pools credits. claude team starts at {{claude.team.year_month}} a seat paid yearly, with a limit per person.[^copilot-plans]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

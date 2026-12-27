@@ -1,0 +1,109 @@
+{
+  "path": "/ai-plans/antigravity",
+  "type": "plan-price",
+  "title": "Antigravity pricing: which Google plan you need, from $0",
+  "nav": "antigravity pricing",
+  "h1": "how much does google antigravity cost?",
+  "description": "Antigravity is $0 with a weekly quota. Google AI Pro at {{gemini.pro.month}} refills every five hours and adds the bigger models. Which plan fits.",
+  "keyword": "antigravity pricing",
+  "keywords": [
+    "antigravity pricing",
+    "google antigravity cost",
+    "antigravity limits",
+    "is antigravity free",
+    "antigravity quota"
+  ],
+  "answer": "antigravity costs nothing to start, with a quota that refills once a week. google ai pro at {{gemini.pro.month}} a month refills every five hours and adds the bigger gemini models. ultra starts at {{gemini.ultra_5x.month}} for the highest quota. google ai plus gives you the same antigravity tier as paying nothing, so don't buy plus for it.[^antigravity-plans]",
+  "tags": [
+    "antigravity",
+    "google",
+    "coding",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini",
+    "/ai-plans/gemini-limits",
+    "/ai-plans/claude-code-vs-gemini-cli",
+    "/ai-plans/codex"
+  ],
+  "art": {
+    "label": "Antigravity",
+    "props": [
+      "s-computer",
+      "s-cloud"
+    ],
+    "bubble": "skip plus for this"
+  },
+  "og_line": "plus adds nothing here. pro does.",
+  "sections": [
+    {
+      "h": "what each plan gives antigravity",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "gemini.free",
+          "gemini.plus",
+          "gemini.pro",
+          "gemini.ultra_5x",
+          "gemini.ultra_20x"
+        ],
+        "cols": [
+          "month",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**the clock changes at pro.** a weekly quota means one hard monday can end your week."
+    },
+    {
+      "h": "which models come with it",
+      "md": "- **$0 and plus:** gemini helium and hydrogen, the lighter pair.\n- **pro:** adds neon and carbon, plus some models from other companies.\n- **ultra:** everything, at the highest limits.[^antigravity-plans]\n\na free trial of pro may get less than paid pro. google calls it a \"lower trial entitlement\".[^antigravity-plans] judge the plan on a paid month."
+    },
+    {
+      "h": "when the quota runs out",
+      "md": "**pro and ultra can buy ai credits. nobody else can.** overages are a switch. off means you wait for the refill. on means credits go at google's api-style prices until it comes.[^antigravity-plans]\n\nparallel agents burn quota faster, because each one makes its own calls. look at the meter before you start a big run."
+    },
+    {
+      "h": "by the token instead",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "gemini.pro"
+        ],
+        "models": [
+          "gemini-4-carbon",
+          "gemini-helium"
+        ]
+      },
+      "md": "**a gemini api key skips the plan.** there is no seat fee, and you pay for tokens.[^antigravity-plans]"
+    },
+    {
+      "h": "work accounts",
+      "md": "a normal google workspace seat does not include antigravity use.[^antigravity-plans] a company needs a gemini team seat, from {{gemini.team.year_month}} a month paid yearly, or pay as you go.[^google-plans]"
+    },
+    {
+      "h": "running it for you",
+      "md": "antigravity is an editor and a set of agents you start. for a job that runs each morning and tells you about it on your phone, you want something around it.\n\ndusk bot does that part and can think with gemini on your own sign-in. google's terms limit how a personal plan may be used by other software, so an api key is the safer choice there.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is antigravity free?",
+      "a": "yes, to start. the $0 tier has a weekly limit and two lighter gemini models.[^antigravity-plans]"
+    },
+    {
+      "q": "does google ai plus help with antigravity?",
+      "a": "not in the plan table. google lists free and plus together, with the same weekly quota.[^antigravity-plans]"
+    },
+    {
+      "q": "is antigravity the new gemini cli?",
+      "a": "for personal plans, yes. google moved free, pro and ultra accounts from gemini cli to the antigravity cli on june 18, 2026.[^gemini-cli]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

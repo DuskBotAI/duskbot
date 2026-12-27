@@ -246,6 +246,21 @@ export function toolCopy(name: string, args: Args): ToolCopy {
     }
     case "app_scroll":
       return { icon: "monitor", ask: "Scroll in an app", running: "Scrolling in an app", done: "Scrolled in an app" };
+    case "page_save": {
+      const title = str(args, "title");
+      const edit = !!str(args, "page");
+      return {
+        icon: "table",
+        ask: `${edit ? "Rewrite" : "Make"} the page ${quoted(title || "Untitled")}`,
+        running: edit ? "Rewriting a page" : "Making a page",
+        done: `${edit ? "Rewrote" : "Made"} the page ${quoted(title || "Untitled")}`,
+        note: "Pages stay on this computer. You can undo a change or delete the page.",
+      };
+    }
+    case "page_read":
+      return { icon: "table", ask: "Read a page", running: "Reading a page", done: "Read a page" };
+    case "page_edit":
+      return { icon: "table", ask: "Change a page", running: "Changing a page", done: "Changed a page", note: "You can undo the change from the page’s menu." };
     case "use_connector":
       return {
         icon: "link",

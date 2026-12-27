@@ -776,7 +776,8 @@ mod tests {
         let before = store.load()?;
         store.lock()?.execute_batch(
             "ALTER TABLE routines DROP COLUMN triggers; ALTER TABLE routine_runs DROP COLUMN event_count;
-             DROP TABLE routine_events; DROP TABLE routine_watches; DROP TABLE routine_hooks; UPDATE schema_version SET version = 5;",
+             DROP TABLE routine_events; DROP TABLE routine_watches; DROP TABLE routine_hooks;
+             DROP TABLE page_versions; DROP TABLE pages; UPDATE schema_version SET version = 5;",
         )?;
         drop(store);
 

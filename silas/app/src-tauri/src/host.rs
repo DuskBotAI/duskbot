@@ -9,7 +9,7 @@ use silas_browser::agent::web_url;
 use silas_browser::BrowserTools;
 use silas_connectors::framework::ConnectorHub;
 use silas_core::memory::MemoryNote;
-use silas_core::model::Bot;
+use silas_core::model::{Attachment, Bot};
 use silas_core::skills::{self, Skill};
 use silas_core::triggers::Triggers;
 use tauri::{AppHandle, Emitter};
@@ -20,6 +20,7 @@ use crate::commands::connectors::{open_browser, session};
 use crate::attachments;
 use crate::commands::replies::apply_action;
 use crate::documents::FileTools;
+use crate::pages::{self, PageTools};
 use crate::dto::BrowserEvent;
 use crate::routines::Proposal;
 use crate::sandbox::{self, CommandTools};
@@ -246,6 +247,7 @@ pub struct AppToolHost {
     pub connectors: Option<ConnectorHub>,
     /// The person's files folder, when bots may use it.
     pub files: Option<FileTools>,
+    pub pages: PageTools,
     /// The sandbox's tools, when this bot may run commands and the sandbox is ready.
     pub commands: Option<CommandTools>,
     /// The apps on this computer, when this bot may use them.
@@ -255,6 +257,13 @@ pub struct AppToolHost {
 }
 
 impl AppToolHost {
+    /// The documents and pages made or changed this turn, to attach to the bot's reply.
+    pub fn take_made(&self) -> Vec<Attachment> {
+        let mut made = self.files.as_ref().map(FileTools::take_made).unwrap_or_default();
+        made.extend(self.pages.take_changed());
+        made
+    }
+
     fn app_actions(&self) -> bool {
         self.own_chat && self.bot.connection.workspace_actions
     }
@@ -376,6 +385,7 @@ impl ToolHost for AppToolHost {
     fn specs(&self) -> Vec<ToolSpec> {
         let mut specs = all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref());
         specs.extend(self.files.as_ref().map(FileTools::specs).unwrap_or_default());
+        specs.extend(pages::specs());
         specs.extend(self.commands.as_ref().map(CommandTools::specs).unwrap_or_default());
         specs.extend(self.apps.as_ref().map(|_| apps::specs()).unwrap_or_default());
         specs.extend(self.ask_bot_spec());
@@ -407,6 +417,9 @@ impl ToolHost for AppToolHost {
             if let Some(result) = files.call(call).await {
                 return result;
             }
+        }
+        if pages::TOOLS.contains(&call.name.as_str()) {
+            return self.pages.call(call);
         }
         if let Some(commands) = self.commands.as_ref().filter(|_| sandbox::TOOLS.contains(&call.name.as_str())) {
             return commands.call(call).await;

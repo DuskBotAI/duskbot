@@ -765,6 +765,14 @@ export interface RemoteDevice {
 }
 
 /** Phones and tablets that use Silas through this computer. */
+export interface SpeechStatus {
+  /** There is a version of dictation for this computer. */
+  supported: boolean;
+  ready: boolean;
+  installing: boolean;
+  downloadBytes: number;
+}
+
 export interface RemoteStatus {
   enabled: boolean;
   running: boolean;

@@ -7,5 +7,7 @@
     <key>NSAllowsArbitraryLoadsInWebContent</key>
     <true/>
   </dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Silas turns what you say into text on this computer when you press the microphone button.</string>
 </dict>
 </plist>

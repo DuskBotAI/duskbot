@@ -5,6 +5,7 @@
   import AttachmentChip from "./AttachmentChip.svelte";
   import type { Chat, Message } from "../lib/types";
   import { remote } from "../lib/remote";
+  import { voice } from "../lib/voice.svelte";
   import { actionAsTool, appApproval } from "../lib/tools";
   import type { ToolRow } from "../lib/state.svelte";
   import type { ProposedAction } from "../lib/types";
@@ -238,6 +239,21 @@
   {/if}
 {/snippet}
 
+{#snippet readButton(message: Message)}
+  {#if voice.canRead && message.text.trim()}
+    {@const reading = voice.reading === message.id}
+    <button
+      class="reply"
+      class:reading
+      title={reading ? "Stop reading" : "Read aloud"}
+      aria-label={reading ? "Stop reading" : "Read aloud"}
+      onclick={() => (reading ? voice.hush() : voice.read(message.id, message.text))}
+    >
+      <Icon name={reading ? "stop" : "speaker"} size={14} />
+    </button>
+  {/if}
+{/snippet}
+
 {#snippet row(message: Message, previous: Message | undefined)}
   {@const divider = dayDivider(previous, message)}
   {#if divider}<div class="divider"><span>{divider}</span></div>{/if}
@@ -273,7 +289,7 @@
             {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
           </div>
         {/if}
-        {@render replyButton(message)}
+        <div class="tools">{@render replyButton(message)}{@render readButton(message)}</div>
       </div>
     </div>
   {/if}
@@ -477,6 +493,7 @@
 
   .user:hover .reply,
   .bot:hover .reply,
+  .reply.reading,
   .reply:focus-visible {
     opacity: 1;
   }
@@ -487,14 +504,17 @@
     }
   }
 
-  .content > .reply {
+  .tools {
+    display: flex;
+    flex-direction: column;
     position: absolute;
     top: -4px;
     right: -30px;
   }
 
   @media (max-width: 719px) {
-    .content > .reply {
+    .tools {
+      flex-direction: row;
       position: static;
       margin: 2px 0 0 -7px;
     }

@@ -62,6 +62,7 @@ import type {
   PageChanged,
   PageSummary,
   SavedRule,
+  SpeechStatus,
   UpdateInfo,
   UpdateOverview,
   VaultSaved,
@@ -250,6 +251,13 @@ export const api = {
   /** Takes one app away from a bot. */
   appsForget: (botId: string, exe: string) => invoke<AppsStatus>("apps_forget", { botId, exe }),
 
+  speechStatus: () => invoke<SpeechStatus>("speech_status"),
+  /** Downloads what dictation needs; `speech:progress` events follow it. */
+  speechInstall: () => invoke<SpeechStatus>("speech_install"),
+  speechRemove: () => invoke<SpeechStatus>("speech_remove"),
+  /** The words in a recording: base64 of 16 kHz mono 16-bit samples. */
+  speechTranscribe: (audio: string) => invoke<string>("speech_transcribe", { audio }),
+
   remoteStatus: () => invoke<RemoteStatus>("remote_status"),
   remoteSetEnabled: (enabled: boolean) => invoke<RemoteStatus>("remote_set_enabled", { enabled }),
   remoteNewCode: () => invoke<RemoteStatus>("remote_new_code"),
@@ -289,6 +297,8 @@ export const events = {
     listen<UpdateInfo>("update:available", (e) => handler(e.payload)),
   onUpdateProgress: (handler: (event: UpdateProgress) => void): Promise<UnlistenFn> =>
     listen<UpdateProgress>("update:progress", (e) => handler(e.payload)),
+  onSpeechProgress: (handler: (event: { downloaded: number; total: number }) => void): Promise<UnlistenFn> =>
+    listen<{ downloaded: number; total: number }>("speech:progress", (e) => handler(e.payload)),
   onAppsChanged: (handler: () => void): Promise<UnlistenFn> => listen("apps:changed", () => handler()),
   onSandboxChanged: (handler: () => void): Promise<UnlistenFn> => listen("sandbox:changed", () => handler()),
   onUpdateInstalling: (handler: () => void): Promise<UnlistenFn> => listen("update:installing", () => handler()),

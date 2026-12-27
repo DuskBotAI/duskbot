@@ -103,4 +103,6 @@ jobs:
           fi
 
       - name: Test
+        env:
+          SILAS_SPEECH_TESTS: "1"
         run: cargo test --workspace --locked

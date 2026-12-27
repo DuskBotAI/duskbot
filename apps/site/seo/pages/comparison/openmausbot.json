@@ -1,0 +1,261 @@
+{
+  "path": "/vs/openmausbot",
+  "type": "comparison",
+  "title": "OpenMausBot vs dusk bot: the original and the fork",
+  "nav": "openmausbot vs dusk bot",
+  "h1": "openmausbot vs dusk bot: we started as its fork",
+  "description": "dusk bot began as a fork of OpenMausBot (MausBot). What still matches, what differs on licence, price, phones and servers, and when to pick the original.",
+  "keyword": "openmausbot alternative",
+  "keywords": [
+    "openmausbot vs dusk bot",
+    "mausbot alternative",
+    "mausbot pricing",
+    "openmausbot review"
+  ],
+  "tags": [
+    "openmausbot",
+    "mausbot",
+    "comparison",
+    "open source"
+  ],
+  "related": [
+    "/vs/rakazo",
+    "/alternatives/grok-bot",
+    "/vs/openbot",
+    "/use-your-ai-subscription"
+  ],
+  "competitor": {
+    "key": "openmausbot",
+    "name": "OpenMausBot",
+    "url": "https://mausbot.com/"
+  },
+  "art": {
+    "label": "OpenMausBot",
+    "props": [
+      "s-books",
+      "p-bubbles"
+    ],
+    "bubble": "same roots"
+  },
+  "og_line": "the original and the fork, side by side.",
+  "answer": "dusk bot is a fork of openmausbot, so the two feel alike: bots as contacts in a chat app, your own ai sign-in, $0 on your own computer. pick openmausbot for its open licence, google play, slack, or the cheaper $15 cloud. pick dusk bot if you want to start with no ai account, join your own server by pasting one line, or pay for hosting by machine size and not by the hour.[^1][^2][^3][^4][^5][^6]",
+  "verdict": {
+    "them_title": "openmausbot",
+    "them": [
+      "the licence decides it. apache 2.0 means work use, changes and resale are fine, outside one enterprise folder.[^2]",
+      "you want to talk to a bot in slack, or install the android app from google play.[^3][^7]",
+      "you're buying for a team. $40 a month covers two people and their cloud machine.[^3]"
+    ],
+    "dusk": [
+      "you want to try it before you have any ai plan. it starts you on models that cost nothing.[^4]",
+      "you have a fresh ubuntu server and no ssh key set up.[^5]",
+      "you'd rather pay for hosting by the year. $200 buys twelve months of dusk cloud plus.[^6]"
+    ]
+  },
+  "compare": {
+    "h": "what differs today",
+    "intro": "chat, routines, memory, group chats, voice and a computer for each bot exist in both. we left those rows out.",
+    "cols": [
+      "dusk bot",
+      "OpenMausBot"
+    ],
+    "rows": [
+      {
+        "label": "licence",
+        "cells": [
+          "polyform noncommercial. public code, not open source",
+          "apache 2.0, except the enterprise folder"
+        ],
+        "src": [
+          8,
+          2
+        ]
+      },
+      {
+        "label": "using it for work",
+        "cells": [
+          "$12 a month for one person",
+          "$0"
+        ],
+        "src": [
+          9,
+          2
+        ]
+      },
+      {
+        "label": "first cloud plan",
+        "cells": [
+          "$20 a month: 2 vcpu, 4 gb of ram, 20 gb of disk",
+          "$15 a month: 100 computer-hours, up to 30 gb, and a cap on bots awake"
+        ],
+        "src": [
+          6,
+          3
+        ]
+      },
+      {
+        "label": "next one up",
+        "cells": [
+          "$50 a month: 4 vcpu, 8 gb, 60 gb, work licence included",
+          "$49 a month: 300 computer-hours, up to 100 gb"
+        ],
+        "src": [
+          6,
+          9,
+          3
+        ]
+      },
+      {
+        "label": "when nothing is happening",
+        "cells": [
+          "the cloud machine sleeps, then wakes by itself",
+          "the cloud machine stays on around the clock"
+        ],
+        "src": [
+          6,
+          3
+        ]
+      },
+      {
+        "label": "your own server",
+        "cells": [
+          "paste one line. no ports, no domain. ubuntu 22.04 or 24.04",
+          "the app installs it over ssh with your key. linux or macos, no root"
+        ],
+        "src": [
+          5,
+          10
+        ]
+      },
+      {
+        "label": "connecting gmail and other apps",
+        "cells": [
+          "many need your own composio account, gmail included, or an app password",
+          "connected apps come with the cloud plans"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "android",
+        "cells": [
+          ".apk from our download page",
+          "google play"
+        ],
+        "src": [
+          11,
+          7
+        ]
+      },
+      {
+        "label": "linux",
+        "cells": [
+          "ubuntu 24.04, .deb or appimage, beta",
+          "ubuntu .deb and appimage, plus an .rpm for fedora"
+        ],
+        "src": [
+          4,
+          12
+        ]
+      },
+      {
+        "label": "two people at work",
+        "cells": [
+          "$30 a month licence, on your own machines",
+          "$40 a month, cloud machine included"
+        ],
+        "src": [
+          9,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what being a fork means here",
+      "md": "milind soni and contributors wrote openmausbot. dusk bot took that code and has been built on separately since. the original parts are still apache 2.0 inside our app, and our about page says thank you for them.[^1]\n\nso don't expect a different species. if you've used one, you'll find your way around the other in a minute. features get added on each side, and a gap you read about here may be closed by spring."
+    },
+    {
+      "h": "the licence is the biggest difference",
+      "md": "openmausbot can be used at work, changed and shipped inside something else.[^2] our licence allows personal and other noncommercial use, and asks businesses to pay.[^8]\n\nwe chose that to fund the work. you may reasonably prefer the other choice. if you plan to build on the code, openmausbot is the right one."
+    },
+    {
+      "h": "reading the cloud plans",
+      "md": "openmausbot meters cloud computers by the hour. starter gives you 100 hours a month, and its page works that out to about three hours a day. pro gives 300.[^3] for bots that mostly read mail and write notes, that's plenty, and $15 beats our $20.\n\ndusk cloud is sold by machine size, and it goes to sleep between jobs.[^6] a bot that sits in a browser all afternoon is the case where that suits you better.\n\nneither price includes ai. your claude or chatgpt plan carries that on both.[^3][^9]"
+    }
+  ],
+  "method": "we make dusk bot, and we owe openmausbot our starting point. its facts come from its price page, download page, licence file and self-hosting guide on 28 december 2026. it ships new versions almost daily, so look at its own page before you pay.",
+  "faq": [
+    {
+      "q": "is mausbot the same as openmausbot?",
+      "a": "yes. openmausbot is the name of the project on github, and mausbot is the shorter name on its site and paid plans. it was once called opengrokbot.[^12]"
+    },
+    {
+      "q": "is dusk bot open source like openmausbot?",
+      "a": "no. dusk bot's code is public and you may change it for noncommercial use, but a business needs a licence. openmausbot is open source under apache 2.0, apart from its enterprise folder.[^8][^2]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "about dusk bot",
+      "url": "/about"
+    },
+    {
+      "label": "openmausbot licensing",
+      "url": "https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mausbot pricing",
+      "url": "https://mausbot.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "mausbot downloads",
+      "url": "https://mausbot.com/download",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot: billing and licenses",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "openmausbot self-hosting",
+      "url": "https://github.com/milind-soni/OpenMausBot/blob/main/docs/self-hosting.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "openmausbot repository",
+      "url": "https://github.com/milind-soni/OpenMausBot",
+      "checked": "2026-12-28"
+    }
+  ]
+}

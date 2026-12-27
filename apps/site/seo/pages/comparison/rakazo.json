@@ -1,0 +1,254 @@
+{
+  "path": "/vs/rakazo",
+  "type": "comparison",
+  "title": "Rakazo vs dusk bot: licence, hosting, AI plans, phones",
+  "nav": "rakazo vs dusk bot",
+  "h1": "rakazo vs dusk bot: an honest look from the dusk bot side",
+  "description": "Rakazo is open source, sits in both app stores and answers in WhatsApp and Slack. dusk bot is a simpler desktop app. Prices, setup and where Rakazo wins.",
+  "keyword": "rakazo alternative",
+  "keywords": [
+    "rakazo vs dusk bot",
+    "rakazo review",
+    "rakazo pricing",
+    "is rakazo open source"
+  ],
+  "tags": [
+    "rakazo",
+    "comparison",
+    "open source",
+    "hosting"
+  ],
+  "related": [
+    "/alternatives/grok-bot",
+    "/vs/openmausbot",
+    "/vs/openbot",
+    "/agents-when-laptop-closed"
+  ],
+  "competitor": {
+    "key": "rakazo",
+    "name": "Rakazo",
+    "url": "https://rakazo.com/"
+  },
+  "art": {
+    "label": "Rakazo",
+    "props": [
+      "p-laptop",
+      "s-server"
+    ],
+    "bubble": "docker or no docker?"
+  },
+  "og_line": "where each one wins, from our side.",
+  "answer": "pick rakazo if you want real open source, your bots in slack, whatsapp or telegram, or hosting with ai included. pick dusk bot if you want an ordinary desktop app that starts without docker or an account, and a server you can add by pasting one line. both cost $0 to run yourself for personal use, both take a chatgpt or claude plan, and both start at $20 a month hosted.[^1][^2][^3][^4][^5][^6]",
+  "verdict": {
+    "them_title": "rakazo",
+    "them": [
+      "you'll use it for work and don't want to think about a licence. apache 2.0 covers that.[^1]",
+      "you want to message a bot from slack, teams, whatsapp, telegram or imessage.[^2]",
+      "you want one bill, with ai in it.[^3]",
+      "you want the android app from google play.[^1]",
+      "you want to use it in a web page with nothing installed.[^1]"
+    ],
+    "dusk": [
+      "you'd like to be chatting with a bot in a few minutes, with no docker and no account.[^4]",
+      "you have no ai plan yet. dusk bot comes with models that cost nothing to use.[^4]",
+      "you want your own server without opening ports or buying a domain.[^5]"
+    ]
+  },
+  "compare": {
+    "h": "dusk bot and rakazo, row by row",
+    "cols": [
+      "dusk bot",
+      "Rakazo"
+    ],
+    "rows": [
+      {
+        "label": "licence",
+        "cells": [
+          "source-available. $0 for personal use, a work licence is $12 a month",
+          "apache 2.0, work included"
+        ],
+        "src": [
+          7,
+          8,
+          1
+        ]
+      },
+      {
+        "label": "on your own computer",
+        "cells": [
+          "download and open. macos 12+, windows 10 or 11, ubuntu 24.04 in beta",
+          "needs docker, except on apple silicon macs with macos 26 or later"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "cheapest hosting",
+        "cells": [
+          "$20 a month for a machine with 2 vcpu, 4 gb of ram and 20 gb of disk. bring your ai",
+          "$20 a month, or $16 paid yearly, with ai and $7.50 of computer time"
+        ],
+        "src": [
+          6,
+          3
+        ]
+      },
+      {
+        "label": "your own server",
+        "cells": [
+          "paste one line on ubuntu. no ports, no domain",
+          "docker on 2 vcpu and 4 gb of ram, with https in front"
+        ],
+        "src": [
+          5,
+          1
+        ]
+      },
+      {
+        "label": "your chatgpt or claude plan",
+        "cells": [
+          "through the vendors' own command-line apps, signed in by you",
+          "chatgpt sign-in, or claude pro and max sign-in"
+        ],
+        "src": [
+          4,
+          9
+        ]
+      },
+      {
+        "label": "on your phone",
+        "cells": [
+          "iphone from the app store, android as an .apk from our site",
+          "iphone and android, both in the stores"
+        ],
+        "src": [
+          10,
+          1
+        ]
+      },
+      {
+        "label": "where else you can talk to it",
+        "cells": [
+          "its own apps",
+          "a browser, slack, teams, telegram, whatsapp, imessage, sms, feishu"
+        ],
+        "src": [
+          10,
+          2
+        ]
+      },
+      {
+        "label": "moving in",
+        "cells": [
+          "from grok bot, openclaw and hermes agent",
+          "from grok bot, openclaw, hermes agent, chatgpt and claude"
+        ],
+        "src": [
+          11
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where rakazo is simply better",
+      "md": "it's open source and we aren't. if your company has a rule about that, the comparison ends here.\n\nit also reaches more places. there's a web app, both phone stores and a list of chat apps we don't match.[^2] and its $20 plan includes ai, while ours is the machine only.[^3][^6] if you pay for no ai today, hosted rakazo is one bill and dusk cloud can become two."
+    },
+    {
+      "h": "where dusk bot is the easier one",
+      "md": "the first ten minutes. rakazo runs a small stack of services, so on windows, linux and older macs you install docker first.[^1] that's normal for developers and a wall for everyone else.\n\nservers are the other place. rakazo's guide has you put https in front and harden the box.[^1] with dusk bot the app hands you a line, you paste it on a fresh ubuntu server, and the two find each other through a sealed relay.[^5]"
+    },
+    {
+      "h": "the $20 plans are different things",
+      "md": "read what the money buys before you compare the number.\n\nrakazo sells ai plus metered computer time. the clock runs only while a bot uses its computer, and rakazo says most work doesn't need one.[^3] if your bots browse for hours, the $7.50 allowance is the figure to watch.\n\ndusk cloud sells the machine. it sleeps when idle and wakes by itself when there's work.[^6] what your bots think with is your own plan, so heavy use shows up there."
+    },
+    {
+      "h": "before you sign in to claude anywhere",
+      "md": "anthropic's terms say other developers may not offer a claude login inside their own apps. they also say you may sign in to the real claude code program with your plan.[^12]\n\ndusk bot installs and runs claude code itself. rakazo's docs describe a sign in with claude button, say your use stays subject to anthropic's terms, and offer claude code as a route for people who host it themselves.[^9] an api key avoids the question in both."
+    }
+  ],
+  "method": "we make dusk bot. for rakazo we read its site, prices, docs and repository on 28 december 2026. we did not run its hosted plan. several older listings show $15, $49 and $99 for rakazo. its own page now says $20, $50, $100 and $200.",
+  "faq": [
+    {
+      "q": "is rakazo free?",
+      "a": "yes, if you host it yourself: the code is apache 2.0 and you bring the ai. hosted plans run from $20 to $200 a month with a 7-day trial.[^3]"
+    },
+    {
+      "q": "does rakazo work without docker?",
+      "a": "on apple silicon macs with macos 26 or later, yes. elsewhere its desktop app runs on docker and offers to download it. you can also skip all that and use hosted rakazo in a browser.[^1][^13]"
+    },
+    {
+      "q": "can i move from rakazo to dusk bot?",
+      "a": "not automatically. dusk bot's import covers grok bot, openclaw and hermes agent. for rakazo you'd copy each bot's instructions and memory across by hand."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "rakazo repository",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot: billing and licenses",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "rakazo import",
+      "url": "https://rakazo.com/docs/import-an-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo desktop app",
+      "url": "https://rakazo.com/docs/desktop-app",
+      "checked": "2026-12-28"
+    }
+  ]
+}

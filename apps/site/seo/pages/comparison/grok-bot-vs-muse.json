@@ -1,0 +1,316 @@
+{
+  "path": "/vs/grok-bot-vs-muse",
+  "type": "comparison",
+  "title": "Grok Bot vs Muse vs dots: price, limits, who gets it",
+  "nav": "grok bot vs muse vs dots",
+  "h1": "grok bot vs muse, and where openai's dots fit",
+  "description": "Grok Bot is a team of bots from $30 a month. Muse is one free-to-start agent from Meta. OpenAI's dots come with ChatGPT Plus. Limits, countries, privacy.",
+  "keyword": "grok bot vs muse",
+  "keywords": [
+    "muse vs grok bot",
+    "dots vs grok bot",
+    "grok bot vs muse vs dots",
+    "meta muse vs grok bot",
+    "dots vs muse vs grok bot"
+  ],
+  "tags": [
+    "grok bot",
+    "muse",
+    "dots",
+    "comparison"
+  ],
+  "related": [
+    "/alternatives/muse",
+    "/alternatives/grok-bot",
+    "/vs/grok-bot-vs-claude",
+    "/guides/grok-bot-pricing"
+  ],
+  "competitor": {
+    "key": "grok-bot",
+    "name": "Grok Bot",
+    "url": "https://x.ai/news/introducing-grok-bot"
+  },
+  "art": {
+    "label": "Grok Bot / Muse / dots",
+    "props": [
+      "p-bubbles",
+      "p-bag"
+    ],
+    "bubble": "errands or work?"
+  },
+  "og_line": "a team, an errand runner, or a dot.",
+  "answer": "muse is one personal agent for errands and starts free. grok bot is a team of bots for repeated work and starts at $30 a month. openai's dots sit in between: one proactive assistant inside chatgpt, included from the $20 plus plan. all three work on a cloud computer, so your laptop can be shut. none of them lets you bring another company's ai plan.[^1][^2][^3][^4]",
+  "verdict": {
+    "them_title": "grok bot",
+    "them": [
+      "the work repeats and splits into roles, like one bot for leads and one for reports.",
+      "you want a job to start when a slack message, github event or email lands.[^5]",
+      "your x subscription is already on premium."
+    ],
+    "dusk_title": "muse or dots",
+    "dusk": [
+      "**muse** if it's bookings, shopping and family admin, you live in whatsapp, or you want to try one for nothing.",
+      "**dots** if you already pay for chatgpt and want it to start from what chatgpt remembers about you.[^3]"
+    ]
+  },
+  "compare": {
+    "h": "what differs, line by line",
+    "cols": [
+      "Grok Bot",
+      "Muse",
+      "OpenAI dots"
+    ],
+    "rows": [
+      {
+        "label": "what you get",
+        "cells": [
+          "named bots with separate jobs, and group chats for up to six of them",
+          "one agent, which can also talk to the muses of people you invite",
+          "one personal dot"
+        ],
+        "src": [
+          6,
+          7,
+          3
+        ]
+      },
+      {
+        "label": "cheapest way in",
+        "cells": [
+          "premium tier of the x subscription, $30 a month",
+          "$0, with a usage limit",
+          "chatgpt plus, $20 a month"
+        ],
+        "src": [
+          2,
+          1,
+          4
+        ]
+      },
+      {
+        "label": "when you run out",
+        "cells": [
+          "super $100, ultra $200, or prepaid credits",
+          "wait for the reset, or pay $20 for 500m tokens a week or $100 for 3b",
+          "wait for the daily limit to reset, or move to pro"
+        ],
+        "src": [
+          2,
+          8,
+          1,
+          3
+        ]
+      },
+      {
+        "label": "where it is sold",
+        "cells": [
+          "the docs we read list no countries",
+          "us, uk, eu, india, australia and more. adults only",
+          "worldwide on plus, pro and business. adults only"
+        ],
+        "src": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "label": "where you talk to it",
+        "cells": [
+          "mac, windows, linux, iphone, android, x chat, slack",
+          "iphone, android, web, mac, whatsapp",
+          "chatgpt on web, desktop and phone, slack, voice calls"
+        ],
+        "src": [
+          9,
+          11,
+          16,
+          3
+        ]
+      },
+      {
+        "label": "whose model",
+        "cells": [
+          "it picks per task, from its maker or another company, and won't show which",
+          "meta's muse spark",
+          "openai's"
+        ],
+        "src": [
+          9,
+          10,
+          15
+        ]
+      },
+      {
+        "label": "sending and paying",
+        "cells": [
+          "auto review looks at each action. you add ask first rules",
+          "asks before an email or a purchase",
+          "you approve every purchase. it may send an email you already asked for"
+        ],
+        "src": [
+          17,
+          10,
+          3,
+          15
+        ]
+      },
+      {
+        "label": "fixing what it remembers",
+        "cells": [
+          "ask the bot in chat",
+          "read, edit or delete it",
+          "its own memories go only when you delete the dot"
+        ],
+        "src": [
+          9,
+          16,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "two facts older comparisons get wrong",
+      "md": "both moved in the last few weeks, and several comparisons we read still have them the old way.\n\n**dots no longer needs a $100 plan.** openai opened it to plus worldwide on 2 december, europe and the uk included.[^15] its help page adds that a few plus accounts may still be waiting.[^3]\n\n**muse is no longer north america only.** meta launched it in the uk in november, then the eu and india in december. india gets iphone and whatsapp first, with android to come.[^11][^12][^13]"
+    },
+    {
+      "h": "the part each one would rather you skimmed",
+      "md": "**grok bot:** all your bots share one computer, including browser logins. its own docs say not to treat separate bots as a security boundary.[^9] sign one bot in to your bank and you have signed in the lot.\n\n**muse:** meta is candid here. staff access is limited by policy, and the current design \"does not prevent Meta from accessing data when necessary\".[^18] cleaned-up conversations train its models unless you switch that off.[^18]\n\n**dots:** it can look through connected apps and form memories without being asked. you can't delete those one by one.[^3]"
+    },
+    {
+      "h": "a cheap way to decide",
+      "md": "start with muse, since it costs nothing. give it one real errand this week, like moving a booking.\n\nalready on chatgpt plus? make a dot too and ask for a morning brief. you'll know within days whether you want a helper like this at all.\n\npay for grok bot once you can name a second job for a second bot. until then you'd be buying a team to do one person's errands."
+    },
+    {
+      "h": "if none of the three fits",
+      "md": "all three choose the model for you and keep your data with them. if that's the sticking point, look at an app on your own computer.\n\nours is [dusk bot](/vs/grok-bot): a team of bots on the ai plan you already have, free for personal use. it stops when your computer sleeps unless you add hosting.[^19][^20] open source options are in [grok bot alternatives](/alternatives/grok-bot)."
+    }
+  ],
+  "method": "everything here comes from xai's docs, meta's newsroom and help centre, and openai's help centre, read on 28 december 2026. we haven't run the same job through all three, so we don't say which one is smarter. we make a competing app, which is why it gets one paragraph.",
+  "faq": [
+    {
+      "q": "is muse better than grok bot?",
+      "a": "for personal errands, probably: it starts free, works in whatsapp and is built to book and buy with your approval.[^1][^11] for repeated work with several roles, grok bot is the one designed for it."
+    },
+    {
+      "q": "are dots cheaper than grok bot?",
+      "a": "yes, to get in. dots come with chatgpt plus at $20 a month. grok bot needs the $30 premium plan.[^4][^2] both have usage limits, and neither company says how many jobs that buys."
+    },
+    {
+      "q": "do they keep working when my laptop is closed?",
+      "a": "yes, all three. each works on a computer in its maker's cloud. a dot can also use your own computer, and that part stops when the computer goes offline.[^9][^10][^3]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "muse plans, meta help centre",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: your dot",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: chatgpt plus",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot routines",
+      "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot chats and groups",
+      "url": "https://docs.x.ai/grok-bot/chat-and-collaboration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse network",
+      "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription usage limits",
+      "url": "https://docs.x.ai/x-subscription/usage-limits.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta introduces muse",
+      "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the eu",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in india",
+      "url": "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in australia",
+      "url": "https://about.fb.com/news/2026/11/muse-is-now-available-in-australia/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai brings dots to plus",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse security and privacy",
+      "url": "https://muse.ai/security-and-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot approvals",
+      "url": "https://docs.x.ai/grok-bot/approvals-security-and-privacy.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on how muse handles data",
+      "url": "https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    }
+  ]
+}

@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { LIST_PRICES, listPriceFor } from '../../../../server/model-prices.ts';
 import { entries } from './read.mjs';
 
+// today where the site is built (seo/quality.mjs has the same one, and reads this file's pages)
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'facts', 'plans.json');
 export const PLANS = JSON.parse(fs.readFileSync(file, 'utf8'));
 const SIGN = { USD: '$', EUR: '€', CNY: '¥' };
@@ -49,7 +52,7 @@ export function relative(p) { const x = p.usage_x?.value ?? 1; return p.usage_of
 // the models vendors sell today come from plans.json, read daily; older ones the app still prices come from the app's own
 // list (server/model-prices.ts), with the day that list was read
 export function models() {
-  const now = Object.values(PLANS.vendors).flatMap((v) => Object.values(v.models).map((m) => ({ id: m.id, name: m.name, vendor: v.name, in: m.in.value, cached: m.cached.value, out: m.out.value, source: m.in.source, checked: [m.in, m.cached, m.out].map((e) => e.checked).sort()[0] })));
+  const now = Object.values(PLANS.vendors).flatMap((v) => Object.values(v.models).map((m) => ({ id: m.id, name: m.name, vendor: v.name, in: m.in.value, cached: m.cached.value, out: m.out.value, ...(m.long ? { long: { over: m.long.over_k.value * 1000, in: m.long.in.value, cached: m.long.cached.value, out: m.long.out.value } } : {}), source: m.in.source, checked: [m.in, m.cached, m.out].map((e) => e.checked).sort()[0] })));
   const have = new Set(now.map((m) => m.id));
   const older = ['gpt-5.5', 'gpt-5.4-mini', 'claude-haiku-4-5', 'gemini-2.5-pro', 'gemini-3.8-flash', 'grok-4.5', 'minimax-m3'].filter((id) => LIST_PRICES[id] && !have.has(id)).map((id) => {
     const p = listPriceFor(id);
@@ -58,13 +61,15 @@ export function models() {
   return { now, older };
 }
 export const model = (id) => { const { now, older } = models(), m = [...now, ...older].find((x) => x.id === id); if (!m) throw new Error(`no api price for ${id}`); return m; };
-// the jobs the sums use. they are examples we chose, not measurements, and every page that uses them says so
+// the jobs the sums use. they are examples we chose, not measurements, and every page that uses them says so. prompt is the
+// longest single prompt in the job: some models charge a higher rate for the whole request once a prompt is long
 export const JOBS = {
-  question: { name: 'one chat question', input: 3000, cached: 0, output: 600 },
-  briefing: { name: 'one morning briefing', input: 150000, cached: 0.8, output: 3000 },
-  coding: { name: 'one hour of a coding agent', input: 3000000, cached: 0.92, output: 40000 },
+  question: { name: 'one chat question', input: 3000, cached: 0, output: 600, prompt: 3000 },
+  briefing: { name: 'one morning briefing', input: 150000, cached: 0.8, output: 3000, prompt: 150000 },
+  coding: { name: 'one hour of a coding agent', input: 3000000, cached: 0.92, output: 40000, prompt: 90000 },
 };
-export const jobCost = (m, job) => (job.input * (1 - job.cached) * m.in + job.input * job.cached * m.cached + job.output * m.out) / 1e6;
+export const isLong = (m, job) => Boolean(m.long && job.prompt > m.long.over);
+export const jobCost = (m, job) => { const r = isLong(m, job) ? m.long : m; return (job.input * (1 - job.cached) * r.in + job.input * job.cached * r.cached + job.output * r.out) / 1e6; };
 
 // ---- records ----
 const FN = {
@@ -101,12 +106,16 @@ const FN = {
   withhours: (price, id, hours) => money(Math.round((num(price) + Number(hours) * jobCost(model(id), JOBS.coding)) * 100) / 100),
   // a github ai credit is one cent of model use
   credithours: (p, id) => count(Math.floor(plan(p).credits.value / 100 / jobCost(model(id), JOBS.coding))),
+  // how much more a long prompt costs, and where long starts: {{longrate claude haiku}}, {{longfrom claude haiku}}
+  longrate: (v, m) => { const x = PLANS.vendors[v].models[m]; return count(Math.round(x.long.in.value / x.in.value * 10) / 10); },
+  longfrom: (v, m) => count(PLANS.vendors[v].models[m].long.over_k.value * 1000),
   perday: (a) => money(Math.round(num(a) / 30 * 100) / 100, currencyOf(a)),
   job: (id, job) => jobMoney(jobCost(model(id), JOBS[job])),
   jobs: (id, job, p) => count(Math.floor(num(p) / jobCost(model(id), JOBS[job]))),
 };
 export const jobMoney = (v) => (v < 0.01 ? 'under a cent' : money(Math.round(v * 100) / 100));
-const fill = (s) => s.replace(/\{\{([^}]+)\}\}/g, (_, body) => {
+// {{until 2027-01-03 a sentence that is true only until then}} leaves the page by itself on that day
+const fill = (s, today = localDay()) => s.replace(/ ?\{\{until (\d{4}-\d{2}-\d{2}) ([^}]+)\}\}/g, (all, day, words) => (today < day ? `${all[0] === ' ' ? ' ' : ''}${words}` : '')).replace(/\{\{([^}]+)\}\}/g, (_, body) => {
   const [head, ...args] = body.trim().split(/\s+/);
   if (head === 'quote') return `"${entry(args[0]).quote ?? entry(args[0]).value}"[^${entry(args[0]).source}]`;
   if (Object.hasOwn(FN, head)) return FN[head](...args);
@@ -150,7 +159,7 @@ export function brokenClaims(rec, vendors = PLANS.vendors) {
 
 // a record as written becomes a record as shown: numbers filled in, sources numbered, dates taken from the data
 export function resolvePlanRecord(rec) {
-  const r = deep(rec, fill), order = [];
+  const r = deep(rec, (s) => fill(s)), order = [];
   const number = (id) => { if (!DUSK_SOURCES[id] && !PLANS.sources[id]) throw new Error(`${rec.path}: no source called ${id}`); if (!order.includes(id)) order.push(id); return order.indexOf(id) + 1; };
   const cite = (s) => s.replace(/\[\^([a-z][a-z0-9-]*)\]/g, (_, id) => `[^${number(id)}]`);
   for (const k of ['answer', 'sections', 'faq', 'verdict', 'mistakes', 'decide']) if (r[k]) r[k] = deep(r[k], cite);

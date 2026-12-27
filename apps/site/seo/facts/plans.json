@@ -120,9 +120,11 @@
    "label": "google ai plans",
    "must": [
     "United States",
-    "Find the right Google AI plan"
+    "Find the right Google AI plan",
+    "Ultra 20x"
    ],
-   "min": 5000
+   "min": 5000,
+   "tries": 6
   },
   "gemini-limits": {
    "url": "https://support.google.com/gemini/answer/16275805?hl=en",
@@ -136,9 +138,12 @@
    "url": "https://aistudio.google.com/docs/pricing.md",
    "label": "gemini api pricing",
    "must": [
-    "Gemini Carbon"
+    "gemini-4-carbon Try it",
+    "gemini-helium Try it",
+    "Paid Tier, per 1M tokens in USD"
    ],
-   "min": 20000
+   "min": 20000,
+   "tries": 6
   },
   "gemini-cli": {
    "url": "https://github.com/google-gemini/gemini-cli",
@@ -372,14 +377,16 @@
    "must": [
     "All prices are in USD"
    ],
-   "min": 3000
+   "min": 3000,
+   "tries": 6
   },
   "genspark-pricing": {
    "url": "https://www.genspark.ai/business/pricing",
    "label": "genspark pricing",
    "must": [
     "Compare plans in detail"
-   ]
+   ],
+   "tries": 6
   },
   "claude-code-page": {
    "url": "https://claude.com/product/claude-code",
@@ -438,7 +445,8 @@
    "must": [
     "Credits and costs"
    ],
-   "min": 3000
+   "min": 3000,
+   "tries": 6
   },
   "codex-page": {
    "url": "https://chatgpt.com/codex/pricing/",
@@ -453,6 +461,83 @@
    "must": [
     "What is the Max plan"
    ]
+  },
+  "google-one": {
+   "url": "https://one.google.com/about/google-ai-plans/",
+   "label": "google one: google ai plans",
+   "must": [
+    "Google AI Ultra"
+   ],
+   "min": 5000
+  },
+  "gmail-features": {
+   "url": "https://support.google.com/docs/answer/13952129?hl=en",
+   "label": "google help: gemini features in workspace",
+   "must": [
+    "Compare Gemini features in Google AI plans"
+   ],
+   "min": 5000
+  },
+  "claude-api-credits": {
+   "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
+   "label": "claude help: monthly api credits",
+   "must": [
+    "Eligibility"
+   ]
+  },
+  "claude-holiday": {
+   "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+   "label": "claude help: holiday 2026 usage",
+   "must": [
+    "How does it work"
+   ]
+  },
+  "claude-pro": {
+   "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+   "label": "claude help: what is the pro plan",
+   "must": [
+    "What is the Pro plan"
+   ]
+  },
+  "chatgpt-api-credits": {
+   "url": "https://developers.openai.com/api/docs/guides/chatgpt-api-credits",
+   "label": "openai docs: api credits for chatgpt plans",
+   "must": [
+    "Eligibility"
+   ]
+  },
+  "chatgpt-ads": {
+   "url": "https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt",
+   "label": "openai help: ads in chatgpt",
+   "must": [
+    "Who will see ads"
+   ]
+  },
+  "chatgpt-plan-apps": {
+   "url": "https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites",
+   "label": "openai help: your chatgpt plan in other apps",
+   "must": [
+    "Availability"
+   ]
+  },
+  "zapier-monthly": {
+   "url": "https://zapier.com/pricing",
+   "label": "zapier pricing, pay monthly",
+   "must": [
+    "How task usage works on Zapier"
+   ],
+   "min": 3000,
+   "format": "html",
+   "click": "input[name=\"ngz-pricing-billing-interval\"][value=\"month\"]"
+  },
+  "n8n-data": {
+   "url": "https://n8n.io/pricing/",
+   "label": "n8n pricing",
+   "must": [
+    "annualPrice"
+   ],
+   "min": 20000,
+   "format": "source"
   }
  },
  "vendors": {
@@ -888,6 +973,30 @@
      "source": "claude-max",
      "checked": "2026-12-28",
      "history": []
+    },
+    "credits_wait": {
+     "value": "New subscribers can claim once they've been on an eligible plan for seven days",
+     "source": "claude-api-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "credits_expire": {
+     "value": "Unused credits expire at the end of each billing cycle.",
+     "source": "claude-api-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "holiday": {
+     "value": "Your usage counts at its usual rate again from January 3 at 4pm PT.",
+     "source": "claude-holiday",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "pro_priority": {
+     "value": "Priority access to Claude during high-traffic periods.",
+     "source": "claude-pro",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {
@@ -989,6 +1098,36 @@
       "read": "\\| Claude Haiku 5\\.5 \\(for prompts up to 100,000 tokens\\) (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$[\\d.]+ / MTok(?: \\d)? \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
       "checked": "2026-12-28",
       "history": []
+     },
+     "long": {
+      "over_k": {
+       "value": 100,
+       "source": "claude-api",
+       "read": "Claude Haiku 5\\.5 \\(for prompts over ([\\d,]+(?:\\.\\d+)?),000 tokens",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "in": {
+       "value": 0.5,
+       "source": "claude-api",
+       "read": "\\| Claude Haiku 5\\.5 \\(for prompts over [\\d,]+ tokens\\) \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "cached": {
+       "value": 0.05,
+       "source": "claude-api",
+       "read": "\\| Claude Haiku 5\\.5 \\(for prompts over [\\d,]+ tokens\\) (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "out": {
+       "value": 2.5,
+       "source": "claude-api",
+       "read": "\\| Claude Haiku 5\\.5 \\(for prompts over [\\d,]+ tokens\\) (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$[\\d.]+ / MTok(?: \\d)? \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+       "checked": "2026-12-28",
+       "history": []
+      }
      }
     }
    },
@@ -1299,11 +1438,11 @@
      "currency": "USD",
      "month": {
       "value": null,
-      "note": "contact sales"
+      "note": "not published; contact sales"
      },
      "year_month": {
       "value": null,
-      "note": "contact sales"
+      "note": "not published; contact sales"
      },
      "usage": {
       "value": "scales with credits on flexible pricing",
@@ -1444,6 +1583,24 @@
      "read": "Standard Business .{0,400}?GPT-6 Luna [\\d,]+[-–]([\\d,]+(?:\\.\\d+)?) ",
      "checked": "2026-12-28",
      "history": []
+    },
+    "api_credit_age": {
+     "value": "subscription that is at least seven days old",
+     "source": "chatgpt-api-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ads_who": {
+     "value": "Ads may appear for users on the Free and Go plans",
+     "source": "chatgpt-ads",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "apps_credits": {
+     "value": "an app or site can also use available ChatGPT credits after you reach your plan limits if you've explicitly allowed apps to use credits",
+     "source": "chatgpt-plan-apps",
+     "checked": "2026-12-28",
+     "history": []
     }
    },
    "models": {
@@ -1470,6 +1627,36 @@
       "read": "\\| gpt-6\\.3-astra \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
       "checked": "2026-12-28",
       "history": []
+     },
+     "long": {
+      "over_k": {
+       "value": 272,
+       "source": "openai-api",
+       "read": "requests with up to ([\\d,]+(?:\\.\\d+)?),000 input tokens",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "in": {
+       "value": 16,
+       "source": "openai-api",
+       "read": "\\| gpt-6\\.3-astra (?:\\| \\$[\\d.]+ ){5}\\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "out": {
+       "value": 60,
+       "source": "openai-api",
+       "read": "\\| gpt-6\\.3-astra (?:\\| \\$[\\d.]+ ){5}\\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "cached": {
+       "value": 0.8,
+       "source": "openai-api",
+       "read": "\\| gpt-6\\.3-astra (?:\\| \\$[\\d.]+ ){5}\\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      }
      }
     },
     "sol": {
@@ -1495,6 +1682,36 @@
       "read": "\\| gpt-6\\.2-sol \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
       "checked": "2026-12-28",
       "history": []
+     },
+     "long": {
+      "over_k": {
+       "value": 272,
+       "source": "openai-api",
+       "read": "requests with up to ([\\d,]+(?:\\.\\d+)?),000 input tokens",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "in": {
+       "value": 4,
+       "source": "openai-api",
+       "read": "\\| gpt-6\\.2-sol (?:\\| \\$[\\d.]+ ){5}\\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "out": {
+       "value": 15,
+       "source": "openai-api",
+       "read": "\\| gpt-6\\.2-sol (?:\\| \\$[\\d.]+ ){5}\\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "cached": {
+       "value": 0.2,
+       "source": "openai-api",
+       "read": "\\| gpt-6\\.2-sol (?:\\| \\$[\\d.]+ ){5}\\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      }
      }
     },
     "luna": {
@@ -1520,6 +1737,36 @@
       "read": "\\| gpt-6-luna \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
       "checked": "2026-12-28",
       "history": []
+     },
+     "long": {
+      "over_k": {
+       "value": 272,
+       "source": "openai-api",
+       "read": "requests with up to ([\\d,]+(?:\\.\\d+)?),000 input tokens",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "in": {
+       "value": 0.2,
+       "source": "openai-api",
+       "read": "\\| gpt-6-luna (?:\\| \\$[\\d.]+ ){5}\\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "out": {
+       "value": 0.75,
+       "source": "openai-api",
+       "read": "\\| gpt-6-luna (?:\\| \\$[\\d.]+ ){5}\\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "cached": {
+       "value": 0.02,
+       "source": "openai-api",
+       "read": "\\| gpt-6-luna (?:\\| \\$[\\d.]+ ){5}\\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+       "checked": "2026-12-28",
+       "history": []
+      }
      }
     }
    },
@@ -1631,7 +1878,11 @@
       "history": []
      },
      "year": {
-      "value": null
+      "value": 199.99,
+      "source": "google-one",
+      "read": "Annual \\(\\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
      },
      "usage": {
       "value": "{usage_x}x the standard limits",
@@ -1675,7 +1926,8 @@
       "history": []
      },
      "year": {
-      "value": null
+      "value": null,
+      "note": "monthly billing only"
      },
      "usage_x": {
       "value": 5,
@@ -1713,7 +1965,8 @@
       "history": []
      },
      "year": {
-      "value": null
+      "value": null,
+      "note": "monthly billing only"
      },
      "usage_x": {
       "value": 20,
@@ -1886,6 +2139,30 @@
     "payg": {
      "value": "Pay per token with $0 seat fees using a Google AI Studio Gemini API key or a Google Cloud project.",
      "source": "antigravity-plans",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ultra_monthly": {
+     "value": "Ultra plans are billed monthly only",
+     "source": "google-one",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "gmail_free": {
+     "value": "If you have a personal Google Account, you can use these Gemini in Gmail features at no charge",
+     "source": "gmail-features",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "gmail_search": {
+     "value": "AI Overview for Gmail search | * Google AI Pro * Google AI Ultra",
+     "source": "gmail-features",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "gmail_inbox": {
+     "value": "AI Inbox | * Google AI Plus * Google AI Pro * Google AI Ultra",
+     "source": "gmail-features",
      "checked": "2026-12-28",
      "history": []
     }
@@ -2272,6 +2549,36 @@
       "read": "grok-4\\.7500k - Input - \\$[\\d.]+ - Cached - \\$[\\d.]+ - Output - \\$([\\d,]+(?:\\.\\d+)?)",
       "checked": "2026-12-28",
       "history": []
+     },
+     "long": {
+      "over_k": {
+       "value": 200,
+       "source": "x-api",
+       "read": "grok-4\\.7500k - Input .{0,70}?Long context ≥ ([\\d,]+(?:\\.\\d+)?)k tokens",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "in": {
+       "value": 4,
+       "source": "x-api",
+       "read": "grok-4\\.7500k - Input .{0,70}?Long context ≥ \\d+k tokens - Input - \\$([\\d,]+(?:\\.\\d+)?)",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "cached": {
+       "value": 1,
+       "source": "x-api",
+       "read": "grok-4\\.7500k - Input .{0,70}?Long context ≥ \\d+k tokens - Input - \\$[\\d.]+ - Cached - \\$([\\d,]+(?:\\.\\d+)?)",
+       "checked": "2026-12-28",
+       "history": []
+      },
+      "out": {
+       "value": 12,
+       "source": "x-api",
+       "read": "grok-4\\.7500k - Input .{0,70}?Long context ≥ \\d+k tokens - Input - \\$[\\d.]+ - Cached - \\$[\\d.]+ - Output - \\$([\\d,]+(?:\\.\\d+)?)",
+       "checked": "2026-12-28",
+       "history": []
+      }
      }
     }
    },
@@ -2583,7 +2890,7 @@
      "currency": "USD",
      "month": {
       "value": null,
-      "note": "the pricing page shows only the yearly rate"
+      "note": "not published; the pricing page shows only the yearly rate"
      },
      "year_month": {
       "value": 17,
@@ -2704,7 +3011,11 @@
      "kind": "free",
      "currency": "USD",
      "month": {
-      "value": null
+      "value": 0,
+      "quote": "For Free users, you can upgrade to a Pro membership for more credits.",
+      "source": "manus-credits",
+      "checked": "2026-12-28",
+      "history": []
      },
      "credits": {
       "value": 1500,
@@ -2834,7 +3145,7 @@
      "currency": "USD",
      "month": {
       "value": null,
-      "note": "meta says plans exist and names no price"
+      "note": "not published; meta only says paid plans exist"
      },
      "year": {
       "value": null
@@ -2871,7 +3182,7 @@
    "maker": "Moonshot AI",
    "plans": {
     "go": {
-     "name": "Go",
+     "name": "Go (China)",
      "kind": "person",
      "currency": "CNY",
      "month": {
@@ -2902,7 +3213,7 @@
      "dusk": "no"
     },
     "plus": {
-     "name": "Plus",
+     "name": "Plus (China)",
      "kind": "person",
      "currency": "CNY",
      "month": {
@@ -2936,7 +3247,7 @@
      "dusk": "no"
     },
     "pro": {
-     "name": "Pro",
+     "name": "Pro (China)",
      "kind": "person",
      "currency": "CNY",
      "month": {
@@ -2970,7 +3281,7 @@
      "dusk": "no"
     },
     "max": {
-     "name": "Max",
+     "name": "Max (China)",
      "kind": "person",
      "currency": "CNY",
      "month": {
@@ -3004,7 +3315,7 @@
      "dusk": "no"
     },
     "ultra": {
-     "name": "Ultra",
+     "name": "Ultra (China)",
      "kind": "person",
      "currency": "CNY",
      "month": {
@@ -3605,20 +3916,23 @@
      "kind": "person",
      "currency": "USD",
      "month": {
-      "value": null,
-      "note": "the page opens on the yearly rate"
+      "value": 29.99,
+      "source": "zapier-monthly",
+      "read": "Professional Starting from \\$([\\d,]+(?:\\.\\d+)?) ?/month [\\d,]+ tasks",
+      "checked": "2026-12-28",
+      "history": []
      },
      "year_month": {
       "value": 19.99,
       "source": "zapier-pricing",
-      "read": "Professional Starting from \\$([\\d,]+(?:\\.\\d+)?)/month, billed annually",
+      "read": "Professional Starting from \\$([\\d,]+(?:\\.\\d+)?) ?/month, billed annually",
       "checked": "2026-12-28",
       "history": []
      },
      "tasks": {
       "value": 750,
       "source": "zapier-pricing",
-      "read": "Professional Starting from \\$[\\d.]+/month, billed annually ([\\d,]+(?:\\.\\d+)?) tasks",
+      "read": "Professional Starting from \\$[\\d.]+ ?/month, billed annually ([\\d,]+(?:\\.\\d+)?) tasks",
       "checked": "2026-12-28",
       "history": []
      },
@@ -3636,20 +3950,23 @@
      "kind": "team",
      "currency": "USD",
      "month": {
-      "value": null,
-      "note": "the page opens on the yearly rate"
+      "value": 103.5,
+      "source": "zapier-monthly",
+      "read": "Team Starting from \\$([\\d,]+(?:\\.\\d+)?) ?/month [\\d,]+ tasks",
+      "checked": "2026-12-28",
+      "history": []
      },
      "year_month": {
       "value": 69,
       "source": "zapier-pricing",
-      "read": "Team Starting from \\$([\\d,]+(?:\\.\\d+)?)/month, billed annually",
+      "read": "Team Starting from \\$([\\d,]+(?:\\.\\d+)?) ?/month, billed annually",
       "checked": "2026-12-28",
       "history": []
      },
      "tasks": {
       "value": 2000,
       "source": "zapier-pricing",
-      "read": "Team Starting from \\$[\\d.]+/month, billed annually ([\\d,]+(?:\\.\\d+)?) tasks",
+      "read": "Team Starting from \\$[\\d.]+ ?/month, billed annually ([\\d,]+(?:\\.\\d+)?) tasks",
       "checked": "2026-12-28",
       "history": []
      },
@@ -3722,8 +4039,11 @@
      "kind": "person",
      "currency": "EUR",
      "month": {
-      "value": null,
-      "note": "the page opens on the yearly rate"
+      "value": 24,
+      "source": "n8n-data",
+      "read": "\"[\\d]+\",\"([\\d,]+(?:\\.\\d+)?)\",\"2500\"",
+      "checked": "2026-12-28",
+      "history": []
      },
      "year_month": {
       "value": 20,
@@ -3753,8 +4073,11 @@
      "kind": "person",
      "currency": "EUR",
      "month": {
-      "value": null,
-      "note": "the page opens on the yearly rate"
+      "value": 60,
+      "source": "n8n-data",
+      "read": "\"[\\d]+\",\"([\\d,]+(?:\\.\\d+)?)\",\"10000\"",
+      "checked": "2026-12-28",
+      "history": []
      },
      "year_month": {
       "value": 50,
@@ -3784,8 +4107,11 @@
      "kind": "team",
      "currency": "EUR",
      "month": {
-      "value": null,
-      "note": "the page opens on the yearly rate"
+      "value": 800,
+      "source": "n8n-data",
+      "read": "\"[\\d]+\",\"([\\d,]+(?:\\.\\d+)?)\",\"40000\"",
+      "checked": "2026-12-28",
+      "history": []
      },
      "year_month": {
       "value": 667,
@@ -3886,7 +4212,7 @@
      },
      "month": {
       "value": null,
-      "note": "see the first-term and renewal prices"
+      "note": "first term and renewal cost different amounts"
      },
      "usage": {
       "value": "1 vcpu, 4 gb ram, 40 gb disk",
@@ -3924,7 +4250,7 @@
      },
      "month": {
       "value": null,
-      "note": "see the first-term and renewal prices"
+      "note": "first term and renewal cost different amounts"
      },
      "usage": {
       "value": "2 vcpu, 6 gb ram, 80 gb disk",
@@ -4094,7 +4420,7 @@
      },
      "month": {
       "value": null,
-      "note": "see the first-term and renewal prices"
+      "note": "first term and renewal cost different amounts"
      },
      "usage": {
       "value": "1 vcpu, 4 gb ram, 40 gb disk; no model use",
@@ -4140,9 +4466,9 @@
       "history": []
      },
      "usage": {
-      "value": "{credits_day} credits a day",
-      "quote": "100 credits per day",
-      "source": "genspark-pricing",
+      "value": "{credits_day} credits a day, up to a lifetime limit",
+      "quote": "100 / day, up to a lifetime limit",
+      "source": "genspark-plans",
       "checked": "2026-12-28",
       "history": []
      },

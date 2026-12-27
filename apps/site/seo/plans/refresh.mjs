@@ -26,8 +26,9 @@ export async function refresh(plans, { read = fetchPage, today = localDay(), con
     if (!bySource.has(e.entry.source)) bySource.set(e.entry.source, []);
     bySource.get(e.entry.source).push(e);
   }
-  // one read of a page: its text, or why there is none. a page that fails gets two more tries
-  const get = async (source, tries = 3) => { const got = await attempt(source); return got.problem && tries > 1 ? get(source, tries - 1) : got; };
+  // one read of a page: its text, or why there is none. a page that fails or comes in another layout is
+  // tried again: three times, or as often as its source says (gemini.google often leaves the plan table out)
+  const get = async (source, tries = source.tries || 3) => { const got = await attempt(source); return got.problem && tries > 1 ? get(source, tries - 1) : got; };
   const attempt = async (source) => {
     try { const text = await read(source), problem = whole(source, text); return problem ? { problem } : { text }; } catch (err) { return { problem: err.message }; }
   };

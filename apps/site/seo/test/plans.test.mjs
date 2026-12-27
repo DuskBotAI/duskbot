@@ -60,6 +60,26 @@ test('words that left the page are reported, never rewritten', async () => {
   assert.equal(r.report.held[0].ref, 'grok.facts.bot'); assert.match(r.report.held[0].why, /wording changed/);
   assert.equal(r.plans.vendors.grok.facts.bot.value, 'Plus includes Grok Bot since today.');
 });
+const saved = (name) => fs.readFileSync(new URL(`./fixtures/plans/${name}`, import.meta.url), 'utf8').trim();
+const live = JSON.parse(fs.readFileSync(PLANS_FILE, 'utf8'));
+test('zapier: the monthly price is read only from the page with its monthly switch pressed', () => {
+  const { pro, team } = live.vendors.zapier.plans, on = saved('zapier-monthly.txt'), off = saved('zapier-yearly.txt');
+  assert.deepEqual([readEntry(pro.month, on).value, readEntry(team.month, on).value], [29.99, 103.5]);
+  assert.deepEqual([readEntry(pro.year_month, off).value, readEntry(team.year_month, off).value], [19.99, 69]);
+  // a switch that did not take leaves the yearly page, and that is never taken for a monthly price
+  assert.equal(readEntry(pro.month, off).found, false); assert.equal(readEntry(team.month, off).found, false);
+  assert.ok(live.sources[pro.month.source].click);
+});
+test('n8n: the monthly price is read from the page\'s own price data, beside the yearly total', () => {
+  const p = live.vendors.n8n.plans, page = saved('n8n-data.txt');
+  assert.deepEqual([p.starter, p.pro, p.business].map((x) => readEntry(x.month, page).value), [24, 60, 800]);
+});
+test('gemini.google without its plan table is asked again until the table is there', async () => {
+  const start = { sources: { x: { ...live.sources['google-plans'], min: 50, must: ['Find the right Google AI plan', 'Ultra 20x'] } }, vendors: { gemini: { plans: { ultra: { month: { ...live.vendors.gemini.plans.ultra_20x.month, source: 'x', checked: '2026-12-01' } } } } } };
+  const text = (n) => flat(saved(n)), pages = ['gemini-no-table.md', 'gemini-no-table.md', 'gemini-no-table.md', 'gemini-table.md']; let i = 0;
+  const r = await refresh(start, { read: async () => text(pages[Math.min(i++, 3)]), today: '2026-12-28' });
+  assert.equal(r.report.code, 0); assert.equal(i, 4); assert.equal(r.plans.vendors.gemini.plans.ultra.month.checked, '2026-12-28');
+});
 test('saving replaces the file in one step', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plans-')), at = path.join(dir, 'plans.json');
   save(at, { a: 1 }); save(at, { a: 2 });
@@ -122,4 +142,14 @@ test('the app\'s own price list agrees with what the vendors charge today, where
   const both = data.models().now.filter((m) => LIST_PRICES[m.id]);
   assert.ok(both.length >= 3);
   for (const m of both) assert.deepEqual([m.id, LIST_PRICES[m.id].inputPerMillion, LIST_PRICES[m.id].cachedInputPerMillion, LIST_PRICES[m.id].outputPerMillion], [m.id, m.in, m.cached, m.out]);
+});
+test('a job with one long prompt pays the long prompt rate, and a job of short ones does not', () => {
+  const haiku = data.model('claude-haiku-5-5'), { briefing, coding } = data.JOBS;
+  assert.equal(data.isLong(haiku, briefing), true); assert.equal(data.isLong(haiku, coding), false);
+  assert.equal(data.jobCost(haiku, briefing).toFixed(6), ((30000 * haiku.long.in + 120000 * haiku.long.cached + 3000 * haiku.long.out) / 1e6).toFixed(6));
+  assert.equal(data.isLong(data.model('grok-4.7'), briefing), false);
+});
+test('a sentence with an end date leaves on that day', () => {
+  const said = (day) => data.resolvePlanRecord(record({ answer: `one. {{until ${day} two.}} three.` })).answer;
+  assert.equal(said('2999-01-01'), 'one. two. three.'); assert.equal(said('2020-01-01'), 'one. three.');
 });

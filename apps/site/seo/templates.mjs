@@ -158,7 +158,7 @@ export function templates(ctx) {
   // the body each kind of page is built around
   const BODY = {
     // sections that may open with a table drawn from seo/facts/plans.json (seo/plans/template.mjs)
-    plan: (r) => r.sections.map((s) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${s.md ? md(s.md) : ''}`)).join('\n'),
+    plan: (r) => { const first = r.sections.findIndex((s) => s.show); return r.sections.map((s, i) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${i === first ? plans.taxLine(r) : ''}${s.md ? md(s.md) : ''}`)).join('\n'); },
 
     guide: (r) => `${r.table ? section(r.table.h, `${r.table.intro ? md(r.table.intro) : ''}${table(r.table.cols.map(esc), r.table.rows.map((row) => [inline(row.label) + srcRefs(row.src), ...row.cells.map((c) => inline(c) || '')]), r.table.h)}`) : ''}${sections(r)}${r.steps ? section(r.steps.h, `<ol class="seo-steps">${r.steps.items.map((s) => `<li>${inline(s)}</li>`).join('')}</ol>`) : ''}`,
 

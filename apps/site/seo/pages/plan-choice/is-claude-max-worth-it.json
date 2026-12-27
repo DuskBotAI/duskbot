@@ -77,7 +77,7 @@
     },
     {
       "h": "who should not buy it",
-      "md": "- you hit the limit once a fortnight.\n- you mostly chat. pro already has the same models, bar fable.\n- you want it for the api credit alone. buy api credit.\n- your team pays per seat. a premium team seat is {{claude.team_premium.year_month}} a month paid yearly, with admin controls."
+      "md": "- you hit the limit once a fortnight.\n- you mostly chat. pro already has the same models, bar fable.\n- you want it for the api credit alone. buy api credit.\n- you buy for a group. a premium seat is {{claude.team_premium.year_month}} a month paid yearly, with admin controls."
     },
     {
       "h": "use the whole week",

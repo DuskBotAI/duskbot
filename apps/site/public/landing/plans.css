@@ -18,4 +18,6 @@
 .plan-jobs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .plan-jobs button:focus-visible, .plan-calc input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .plan-out { margin-top: 16px; }
-.plan-out table td { min-width: 104px; font-variant-numeric: tabular-nums; }
+/* five columns fit the article's width without scrolling on a desktop */
+@media (min-width: 761px) { .p-seo-plan .table .stack td { min-width: 84px; } .p-seo-plan .table th, .p-seo-plan .table td { padding-inline: 12px; } .p-seo-plan .table th[scope="row"], .p-seo-plan .table thead th:first-child { width: 112px; min-width: 104px; } .p-seo-plan .table thead th { white-space: normal; vertical-align: bottom; } }
+.p-seo-plan .plan-out table td { min-width: 84px; font-variant-numeric: tabular-nums; }

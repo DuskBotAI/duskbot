@@ -76,7 +76,7 @@
     },
     {
       "h": "how much usage to budget on enterprise",
-      "md": "**use anthropic's own number.** it reports {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} per developer per month for claude code in large companies.[^claude-code-costs]\n\n```text\nenterprise seat          {{claude.enterprise.year_month}}\n+ usage, low end        {{claude.facts.code_month_low}}\n= per developer, a month {{sum claude.enterprise.year_month claude.facts.code_month_low}}\nteam premium, yearly    {{claude.team_premium.year_month}}\n```\n\nfor heavy coders a premium seat is the cheaper line, while its limit holds. for people who ask a question a day, enterprise by the token can cost less than any seat with usage in it."
+      "md": "**use anthropic's own number.** it reports {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} per developer per month for claude code in large companies.[^claude-code-costs]\n\n```text\nenterprise seat          {{claude.enterprise.year_month}}\n+ usage, low end        {{claude.facts.code_month_low}}\n= per developer, a month {{sum claude.enterprise.year_month claude.facts.code_month_low}}\npremium seat, yearly    {{claude.team_premium.year_month}}\n```\n\nfor heavy coders a premium seat is the cheaper line, while its limit holds. for people who ask a question a day, enterprise by the token can cost less than any seat with usage in it."
     },
     {
       "h": "limits that surprise a team",

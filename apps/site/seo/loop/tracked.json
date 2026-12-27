@@ -117,7 +117,17 @@
   { "q": "best ai executive assistant", "volume": 210, "kd": 0 },
   { "q": "cursor pro limits", "volume": 210, "kd": 5 },
   { "q": "claude api vs subscription", "volume": 170, "kd": 0 },
-  { "q": "manus alternatives", "volume": 170, "kd": 0 }
+  { "q": "manus alternatives", "volume": 170, "kd": 0 },
+  { "q": "chatgpt alternatives", "volume": 27100, "kd": 9 },
+  { "q": "cursor alternatives", "volume": 1000, "kd": 10 },
+  { "q": "zapier pricing", "volume": 6600, "kd": 16 },
+  { "q": "ai agents for business", "volume": 3600, "kd": 9, "page": "/guides/ai-agents-for-business" },
+  { "q": "ai agents for small business", "volume": 390, "kd": 4, "page": "/guides/ai-agents-for-small-business" },
+  { "q": "ai sales agent", "volume": 390, "kd": 14, "page": "/guides/ai-sales-agent" },
+  { "q": "ai for real estate agents", "volume": 320, "kd": 15, "page": "/guides/ai-for-real-estate-agents" },
+  { "q": "ai agents for ecommerce", "volume": 170, "kd": 0, "page": "/guides/ai-agents-for-ecommerce" },
+  { "q": "ai agent for data analysis", "volume": 170, "kd": 0, "page": "/guides/best-ai-for-data-analysis" },
+  { "q": "ai project manager", "volume": 170, "kd": 7, "page": "/guides/ai-project-manager" }
  ],
  "questions": [
   { "q": "best free alternative to Grok Bot that uses my existing ChatGPT or Claude subscription" },

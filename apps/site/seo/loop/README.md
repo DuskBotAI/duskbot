@@ -15,6 +15,7 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
 4. **Facts.** New releases in the changelog may add lines to `seo/facts/dusk.md`, each resting on a quote from the notes.
 5. **Prices.** When the plan tracker (`seo/plans/refresh.mjs`) is there it runs. When a price or limit changed, the pages built from it
    go out again the same day, and written pages that still say the old one are put right the same day, before anything else.
+   **Facts**, every day a seventh of them: see "facts stay true" below.
 6. **Plan.** `plan.mjs` gives every possible change a score: the extra visits it could bring in 28 days, from Search Console and from
    search volume and difficulty. Each kind of page has a weight (`families.mjs`): price pages, x vs y, best lists and alternatives start
    high, app pages low, and what our own pages of 28 days and older earn moves it. A kind with twenty such pages and no click gets no
@@ -23,8 +24,8 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
    writer gets the page, the facts and the notes, can search the web, and has no shell, no keys and no way to reach the repo. The record
    must pass `seo/check.mjs` (two repairs, then it is dropped). Then a Claude that never sees the writer's words checks every claim
    against the facts and the sources. Only its yes, agreeing with its own findings, sets the page to approved.
-8. **Release.** New pages wait in stock once written and approved: the page factory's ready ones (`seo/factory-queue.json`, best first),
-   then the loop's own. 20 go out a day. When at least 10 of them are older than 10 days, Google decides: 30 a day while it has 60% of
+8. **Release.** New pages wait in stock once written and approved: the page factory's ready ones (`seo/factory-queue.json`),
+   and the loop's own, in one line, the most expected visits first. 20 go out a day. When at least 10 of them are older than 10 days, Google decides: 30 a day while it has 60% of
    those or more, 5 a day under 40%. `seo/growth.json` stays above that: its freeze, its caps, and its gate on the last cohort made by
    hand: 10 a day while that is under 7 days old, none when Google turns it down, until the loop's own pages can be measured. When the stock is under two days' worth, the next ones are written, the queue's open specs and
    the best groups of searches first, up to 12 a day. For every change the build, the link and
@@ -55,6 +56,29 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
 | `DUSK_SEO_IMPROVE_PER_DAY`, `DUSK_SEO_LINK_PER_DAY`, `DUSK_SEO_MERGE_PER_DAY` | 4, 1, 1 | changes to pages that are live; links and merges are part of the 4 |
 | `DUSK_SEO_PAGE_REST_DAYS`, `DUSK_SEO_RETRY_DAYS` | 28, 14 | rest after a change, and after a try that did not ship |
 
+## facts stay true
+
+Pages print facts from `seo/facts/{agents,products,models,commands-coding,commands-assistants}.json` by name and are written from `lists.json`.
+`truth.mjs` holds the ones on live and stocked pages against their sources again, each about once a week, longest ago first.
+
+- The text of a source is remembered as a hash in `sources.json`, not in git. Same hash, nothing to do, no model call. The first look only
+  remembers the page, unless its facts were checked more than two weeks ago.
+- When it changed, Codex gets that page and its facts, with no tools. A new value needs a quote that is really on the page, and a separate
+  Claude that agrees with a quote of its own. Then the file and its date change and the pages that print it are built the same day.
+- The old value stays beside the new one under `was`. A page that still types it is put right the same day, up to 10 a day, and a page in
+  stock does not go out while it does. A rewritten page keeps the names of its facts, so the next change reaches it by itself.
+- A source that is gone is reported and its facts stay. One that cannot be read changes nothing and is reported after two weeks. A new
+  command that runs something new is never taken over by itself. More than 15% of a file in one day: nothing changes and a person is called.
+
+`node seo/loop/run.mjs --dry-run --facts --most=100` looks and changes nothing. It may call the models for sources that changed.
+
+| name | is | what |
+| --- | --- | --- |
+| `DUSK_SEO_FACTS_EVERY_DAYS`, `_PER_DAY` | 7, 400 | how often a source is read, and how many facts a day |
+| `DUSK_SEO_FACTS_MINUTES`, `_CALLS` | 10, 12 | the most time, and changed sources given to the models, a day (inside the day's caps) |
+| `DUSK_SEO_FACTS_MOST_CHANGED` | 0.15 | the share of a file that may change in one day |
+| `DUSK_SEO_FACTS_EFFORT` | medium | how hard Codex thinks while reading |
+
 ## where things are
 
 In git, on `seo/auto`: the pages, `seo/loop/ledger.json` (every change, when it went live, how it was judged).
@@ -69,6 +93,7 @@ Not in git, because the repo is public and this is private: the state folder, `~
 | `tries.json` | what was dropped and why |
 | `work/<day>/<page>/` | what the writer and the reviewer saw and said |
 | `aeo.json` | the last answer of the ai answer tracker, when that script is there |
+| `sources.json` | when each fact source was last read, and the hash of its text |
 | `openings.json` | what rivals win, from the last weekly look |
 | `history.json`, `snapshots/`, `spend/` | the numbers, and what was spent |
 

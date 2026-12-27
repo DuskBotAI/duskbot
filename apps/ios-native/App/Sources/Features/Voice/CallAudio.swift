@@ -3,16 +3,15 @@ import DuskKit
 import Synchronization
 
 /// The call's audio session: play and record in voice-chat mode, speaker by default, Bluetooth headsets allowed.
-@MainActor
 enum CallAudioSession {
-  static func activate(speaker: Bool) throws {
+  nonisolated static func activate(speaker: Bool) throws {
     let session = AVAudioSession.sharedInstance()
     try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP, .allowBluetoothA2DP])
     try session.setActive(true)
     try route(speaker: speaker)
   }
 
-  static func route(speaker: Bool) throws {
+  nonisolated static func route(speaker: Bool) throws {
     try AVAudioSession.sharedInstance().overrideOutputAudioPort(speaker ? .speaker : .none)
   }
 
@@ -21,7 +20,7 @@ enum CallAudioSession {
     AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
   }
 
-  static func deactivate() {
+  nonisolated static func deactivate() {
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
 
@@ -32,6 +31,24 @@ enum CallAudioSession {
     case .denied: return false
     default: return await AVAudioApplication.requestRecordPermission()
     }
+  }
+}
+
+/// Where the audio session and the capture engine start and stop, one at a time and in the order asked: each call can
+/// block for a few hundred milliseconds, which on the main thread freezes the falling keyboard.
+enum AudioQueue {
+  private nonisolated static let queue = DispatchQueue(label: "bot.dusk.audio", qos: .userInitiated)
+
+  /// Nothing is queued for a cancelled task, so a stop posted after the cancel is always the last to run.
+  static func run<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
+    try Task.checkCancellation()
+    return try await withCheckedThrowingContinuation { continuation in
+      queue.async { continuation.resume(with: Result(catching: work)) }
+    }
+  }
+
+  static func post(_ work: @escaping @Sendable () -> Void) {
+    queue.async(execute: work)
   }
 }
 

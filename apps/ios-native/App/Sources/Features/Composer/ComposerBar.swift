@@ -144,6 +144,9 @@ struct ComposerBar: View {
                             imageRoom: UploadLimits.maxImages - model.imageCount) { picks in
       AttachmentIntake.accept(picks, into: model) { consent.upload($0, session: session) }
     })
+    .onChange(of: isFocused) { _, focused in
+      if !focused, !model.hasText, !model.text.isEmpty { model.text = "" }
+    }
     .onChange(of: reply.target?.id) { _, id in
       if id != nil, !dictation.isActive { isFocused = true }
     }
@@ -259,7 +262,7 @@ struct ComposerBar: View {
 
   private func startCall() {
     Haptics.play(.light)
-    isFocused = false
+    attach.close()
     onCall?()
   }
 
@@ -336,10 +339,10 @@ struct ComposerBar: View {
       proxy.frame(in: .global).insetBy(dx: 0, dy: ComposerTextView.verticalInset)
     } action: { flight?.field = $0 }
     .overlay(alignment: .leading) {
-      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.inAir != true {
+      if model.text.isEmpty, volatileTail(model).isEmpty, flight?.inAir != true {
         Text(placeholder)
           .font(DuskFont.bubble)
-          .foregroundStyle(DuskColor.placeholder)
+          .foregroundStyle(DuskColor.inkTertiary)
           .lineLimit(1)
           .truncationMode(.tail)
           .allowsHitTesting(false)
@@ -430,7 +433,7 @@ struct ComposerBar: View {
     if model.hasPendingUploads, !model.hasText { return "Attaching files…" }
     if talking { return talkCancels ? "Lift to cancel" : "Lift to send" }
     if dictation.isActive { return "Listening…" }
-    return name.isEmpty ? "Ask anything" : "Ask \(name)"
+    return name.isEmpty ? "Message" : "Message \(name)"
   }
 
   private var notice: ComposerNotice? {

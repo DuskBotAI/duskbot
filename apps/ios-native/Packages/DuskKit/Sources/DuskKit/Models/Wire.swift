@@ -407,7 +407,7 @@ public struct ModelOption: Codable, Sendable, Hashable, Identifiable {
 }
 
 /// One AI engine connected to the place (`GET /api/instances`, section 2.9).
-public struct EngineInstance: Decodable, Sendable, Hashable, Identifiable {
+public struct EngineInstance: Codable, Sendable, Hashable, Identifiable {
   public var instanceId: String
   public var driverKind: String
   public var displayName: String
@@ -431,6 +431,16 @@ public struct EngineInstance: Decodable, Sendable, Hashable, Identifiable {
     defaultModel = raw["models"]?["default"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
     models = (raw["models"]?["options"]?.arrayValue ?? []).compactMap { try? $0.decode(ModelOption.self) }
     self.raw = raw
+  }
+
+  /// The members this type reads, under their wire names.
+  public func encode(to encoder: any Encoder) throws {
+    let read: JSONObject = [
+      "instanceId": raw["instanceId"] ?? .string(instanceId), "driverKind": .string(driverKind), "displayName": .string(displayName),
+      "snapshot": raw["snapshot"] ?? .null, "models": raw["models"] ?? .null, "icon": raw["icon"] ?? .null,
+    ]
+    var container = encoder.singleValueContainer()
+    try container.encode(read)
   }
 }
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// One run of a routine (`RoutineRun`, shared/routines.ts).
-public struct RoutineRun: Sendable, Hashable, Identifiable {
+public struct RoutineRun: Codable, Sendable, Hashable, Identifiable {
   public var id: String
   public var routineId: String
   public var status: String
@@ -30,7 +30,7 @@ public struct RoutineRun: Sendable, Hashable, Identifiable {
 }
 
 /// Every routine with the runs since a moment.
-public struct RoutineList: Sendable, Hashable {
+public struct RoutineList: Codable, Sendable, Hashable {
   public var routines: [BotRoutine]
   public var runs: [RoutineRun]
 
@@ -44,7 +44,7 @@ public struct RoutineList: Sendable, Hashable {
 }
 
 /// An app a bot can connect to (`ToolkitCard`, server/composio.ts).
-public struct ConnectorCard: Sendable, Hashable, Identifiable {
+public struct ConnectorCard: Codable, Sendable, Hashable, Identifiable {
   public var slug: String
   public var label: String
   public var blurb: String
@@ -67,7 +67,7 @@ public struct ConnectorCard: Sendable, Hashable, Identifiable {
 }
 
 /// The catalog of apps: `configured` is false while the place has no connector service set up.
-public struct ConnectorCatalog: Sendable, Hashable {
+public struct ConnectorCatalog: Codable, Sendable, Hashable {
   public var configured: Bool
   public var cards: [ConnectorCard]
 
@@ -79,8 +79,8 @@ public struct ConnectorCatalog: Sendable, Hashable {
 }
 
 /// One app's connection on the place.
-public struct ConnectedService: Sendable, Hashable {
-  public struct Account: Sendable, Hashable, Identifiable {
+public struct ConnectedService: Codable, Sendable, Hashable {
+  public struct Account: Codable, Sendable, Hashable, Identifiable {
     public var id: String
     public var alias: String?
     public var status: String
@@ -112,8 +112,8 @@ public struct ConnectedService: Sendable, Hashable {
 }
 
 /// A login or secret the place keeps for its bots.
-public struct VaultItem: Sendable, Hashable, Identifiable {
-  public enum Kind: Sendable, Hashable { case login, secret }
+public struct VaultItem: Codable, Sendable, Hashable, Identifiable {
+  public enum Kind: Codable, Sendable, Hashable { case login, secret }
   public var id: String
   public var kind: Kind
   public var title: String
@@ -183,8 +183,8 @@ public struct ServerUpdate: Sendable, Hashable {
 }
 
 /// One release's notes (`Release`, shared/release-notes.ts).
-public struct ReleaseNotes: Sendable, Hashable, Identifiable {
-  public struct Item: Sendable, Hashable {
+public struct ReleaseNotes: Codable, Sendable, Hashable, Identifiable {
+  public struct Item: Codable, Sendable, Hashable {
     public var text: String
     public var area: String
     public var kind: String
@@ -231,8 +231,8 @@ public struct ReleaseNotes: Sendable, Hashable, Identifiable {
 }
 
 /// One AI provider's plan usage (`/api/plan-usage`, server/plan-usage-types.ts).
-public struct ProviderUsage: Sendable, Hashable, Identifiable {
-  public struct Window: Sendable, Hashable {
+public struct ProviderUsage: Codable, Sendable, Hashable, Identifiable {
+  public struct Window: Codable, Sendable, Hashable {
     public var label: String
     public var usedPercent: Double
     public var resetsAt: Date?

@@ -1,7 +1,7 @@
 import Foundation
 
 /// One entry of the place's notification inbox (`GET /api/notifications`).
-public struct WireNotification: Decodable, Sendable, Hashable, Identifiable {
+public struct WireNotification: Codable, Sendable, Hashable, Identifiable {
   public var id: String
   public var at: EpochMillis
   public var read: Bool

@@ -21,16 +21,17 @@ struct NotificationInboxPage: View {
     ProfileScroll {
       ProfileProblem(text: problem)
       switch inbox.state {
-      case .loading, .idle where inbox.entries.isEmpty:
+      case .idle: EmptyView()
+      case .loading:
         ProfileGroup {
           ProgressView().frame(maxWidth: .infinity).profileRowPadding()
         }
         .accessibilityLabel("Loading notifications")
-      case .failed where inbox.entries.isEmpty:
+      case .failed:
         ProfileGroup {
           VStack(alignment: .leading, spacing: 10) {
             ProfileRowTitle(title: "Notifications didn't load", hint: "Your computer didn't answer. Check it's online, then try again.")
-            Button("Try again") { Task { await inbox.load() } }
+            Button("Try again") { Task { await inbox.load(from: session) } }
               .font(DuskFont.geist(15, .semibold))
               .foregroundStyle(DuskColor.ink)
               .padding(.horizontal, 16)
@@ -41,7 +42,7 @@ struct NotificationInboxPage: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           .profileRowPadding()
         }
-      default:
+      case .loaded:
         if inbox.entries.isEmpty {
           ProfileGroup {
             ProfileRowTitle(title: "You're all caught up", hint: "Approvals, questions and finished work show up here.")
@@ -93,8 +94,8 @@ struct NotificationInboxPage: View {
         }
       }
     }
-    .refreshable { await inbox.load() }
-    .task { await inbox.load() }
+    .refreshable { await inbox.load(from: session) }
+    .refreshes(with: session) { await inbox.load(from: session) }
   }
 
   private var pushOn: Bool {

@@ -141,10 +141,13 @@ final class VoiceCall {
     speaker?.stop()
     speaker = nil
     microphone.setSink(nil)
-    microphone.stop()
     for observer in observers { NotificationCenter.default.removeObserver(observer) }
     observers = []
-    if script == nil { CallAudioSession.deactivate() }
+    let real = script == nil
+    AudioQueue.post { [microphone] in
+      microphone.stop()
+      if real { CallAudioSession.deactivate() }
+    }
   }
 
   // MARK: the turn loop
@@ -154,12 +157,12 @@ final class VoiceCall {
     if session.chat.botId != botId { await session.chat.open(botId: botId) }
     do {
       try await connectAudio()
-    } catch let problem as Problem {
-      return fail(problem)
     } catch {
-      return fail(.microphoneFailed)
+      guard !Task.isCancelled else { return }
+      return fail(error as? Problem ?? .microphoneFailed)
     }
     let speaker = CallSpeaker(place: script == nil ? await PlaceVoice.ready(session.client) : nil)
+    guard !Task.isCancelled else { return }
     speaker.silent = script != nil
     speaker.speed = BotVoicePrefs.speed(botId)
     speaker.fixedLanguage = BotVoicePrefs.language(botId)
@@ -193,9 +196,9 @@ final class VoiceCall {
     CallAudioSteps(
       microphoneAllowed: { await CallAudioSession.requestMicrophone() },
       inputAvailable: { AVAudioSession.sharedInstance().isInputAvailable },
-      activateSession: { [speakerOn] in try CallAudioSession.activate(speaker: speakerOn) },
+      activateSession: { [speakerOn] in try await AudioQueue.run { try CallAudioSession.activate(speaker: speakerOn) } },
       inputResponds: { await MicrophoneProbe.responds() },
-      startCapture: { [microphone] in try microphone.start() }
+      startCapture: { [microphone] in try await AudioQueue.run { try microphone.start() } }
     )
   }
 
@@ -206,13 +209,15 @@ final class VoiceCall {
     heard = ""
     activity.reset()
     do {
-      try await listener.begin(inputFormat: microphone.format) {
+      let format = try await AudioQueue.run { [microphone] in microphone.format }
+      try await listener.begin(inputFormat: format) {
         if !muted { microphone.setSink(listener.sink) }
       } onText: { [weak self] text in
         guard let self, !text.isEmpty, self.phase == .listening || self.phase == .hearing else { return }
         self.heard = text
       }
     } catch {
+      guard !Task.isCancelled else { return nil }
       fail(.speechOff)
       return nil
     }
@@ -349,8 +354,14 @@ final class VoiceCall {
 
   /// The system stops the capture engine when a headset joins or leaves; without a restart the call stops hearing.
   private func microphoneChanged() {
-    guard isLive, !microphone.isCapturing else { return }
-    do { try microphone.start() } catch { fail(.microphoneFailed) }
+    Task {
+      guard isLive, !microphone.isCapturing else { return }
+      do {
+        try await AudioQueue.run { [microphone] in try microphone.start() }
+      } catch {
+        if isLive { fail(.microphoneFailed) }
+      }
+    }
   }
 
   private func interrupted(_ type: AVAudioSession.InterruptionType?, resume: Bool) {

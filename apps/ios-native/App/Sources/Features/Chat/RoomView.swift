@@ -99,6 +99,7 @@ struct RoomView: View {
       .onScrollGeometryChange(for: CGFloat.self) { $0.visibleRect.height - $0.contentInsets.top - $0.contentInsets.bottom } action: { _, now in visibleHeight = now }
       .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - ($0.visibleRect.maxY - $0.contentInsets.bottom)) } action: { _, now in fromEnd = now }
       .onChange(of: focused) {
+        if !focused, draft.isBlank { draft = "" }
         // the keyboard takes the end's room: someone reading it keeps it in view
         guard focused, fromEnd < 120 else { return }
         Task {
@@ -250,6 +251,8 @@ struct RoomView: View {
     }
   }
 
+  private var placeholder: String { "Message \(group?.name ?? "the room")" }
+
   private var composer: some View {
     VStack(alignment: .leading, spacing: 6) {
       if !queued.isEmpty {
@@ -268,7 +271,8 @@ struct RoomView: View {
         mentionList
       }
       HStack(alignment: .bottom, spacing: 8) {
-        TextField("Message \(group?.name ?? "the room")", text: $draft, selection: $selection, axis: .vertical)
+        TextField(placeholder, text: $draft, selection: $selection,
+                  prompt: Text(placeholder).foregroundStyle(DuskColor.inkTertiary), axis: .vertical)
           .font(DuskFont.bubble)
           .lineLimit(1...6)
           .focused($focused)

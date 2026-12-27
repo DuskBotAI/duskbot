@@ -5,14 +5,16 @@ import Observation
 @MainActor
 @Observable
 public final class ModelStore {
-  public private(set) var instances: [EngineInstance] = []
-  public private(set) var isLoading = false
-  public private(set) var error: DuskError?
+  public let known = LastKnown<[EngineInstance]>("instances")
 
   @ObservationIgnored var client: APIClient?
-  @ObservationIgnored weak var home: HomeStore?
+  @ObservationIgnored weak var home: HomeStore? {
+    didSet { home?.onCache = { [known] in known.open($0) } }
+  }
 
   init() {}
+
+  public var instances: [EngineInstance] { known.value ?? [] }
 
   /// Instances that can run a turn now.
   public var available: [EngineInstance] { instances.filter(\.isAvailable) }
@@ -20,14 +22,7 @@ public final class ModelStore {
   /// Reads the instance list; `fresh` asks the place to re-check each engine.
   public func load(fresh: Bool = false) async {
     guard let client else { return }
-    isLoading = true
-    defer { isLoading = false }
-    do throws(DuskError) {
-      instances = try await client.instances(fresh: fresh)
-      error = nil
-    } catch {
-      self.error = error
-    }
+    await known.load { () async throws(DuskError) -> [EngineInstance]? in try await client.instances(fresh: fresh) }
   }
 
   /// The model a thread runs on: its own selection, else the bot's.

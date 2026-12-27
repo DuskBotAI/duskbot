@@ -112,7 +112,7 @@ struct SettingsView: View {
       await push.refreshAuthorization()
       if session.models.instances.isEmpty { await session.models.load() }
     }
-    .task { await session.inbox.load() }
+    .task { await session.inbox.load(from: session) }
     .task { await watch.watch(session) }
   }
 

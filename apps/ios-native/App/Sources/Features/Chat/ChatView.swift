@@ -78,6 +78,9 @@ struct ChatView: View {
   /// composer, less the column's own bottom padding), so it never sits on the last message.
   static let jumpRoom: CGFloat = 40
 
+  /// The end of a keyboard move that covers its last few points.
+  static let keyboardTail: TimeInterval = 0.2
+
   private var jumpShown: Bool { !following && !transcript.rows.isEmpty }
 
   init(botId: String, threadId: String? = nil, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
@@ -189,7 +192,7 @@ struct ChatView: View {
       } else if following && scroll.atRest && now.overflows {
         // a slow drag reports no phase until it ends (iOS 27.2): a column that moved with its sizes as they were was
         // moved by the reader's finger
-        if now.contentHeight == old.contentHeight && now.visibleHeight == old.visibleHeight && now.overflows == old.overflows {
+        if !keyboardMoving && now.contentHeight == old.contentHeight && now.visibleHeight == old.visibleHeight && now.overflows == old.overflows {
           if now.fromBottom > old.fromBottom { following = false }
           return
         }
@@ -219,11 +222,12 @@ struct ChatView: View {
           ChatCallBar(call: call)
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
         } else {
-          ComposerBar(store: session.chat, attach: attach) { callBotId = botId }
+          ComposerBar(store: session.chat, attach: attach, onCall: startCall)
             .transition(.opacity)
         }
       }
       .animation(ChatMotion.callSwap, value: call == nil)
+      .geometryGroup()
       .readableColumn()
     }
     .overlay { SendFlightMirror() }
@@ -251,7 +255,7 @@ struct ChatView: View {
         callBotId = nil
       }
     }
-    .systemInbox(botId: botId) { callBotId = botId }
+    .systemInbox(botId: botId) { DispatchQueue.main.async { startCall() } }
     .background(DuskColor.app)
     .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, statusQuiet: showLine || turnSaysWorking, onProfile: onOpenProfile.map(openOverKeyboard),
                                       onConversations: openOverKeyboard { presented.sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
@@ -319,6 +323,20 @@ struct ChatView: View {
       UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
       open()
     }
+  }
+
+  /// The composer rides down with the keyboard and turns into the call bar as it lands: the bar's first layout is a
+  /// long frame, which in the middle of the fall leaves the composer hanging over the transcript.
+  private func startCall() {
+    let call = openOverKeyboard { callBotId = botId }
+    openOverKeyboard {
+      let left = scroll.keyboardUntil - CACurrentMediaTime() - Self.keyboardTail
+      guard left > 0 else { return call() }
+      Task {
+        try? await Task.sleep(for: .seconds(left))
+        call()
+      }
+    }()
   }
 
   /// The open conversation's name beside the bot's, for a bot with two or more.

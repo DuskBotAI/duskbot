@@ -12,18 +12,18 @@ public enum CallAudioProblem: Error, Equatable, Sendable {
 public struct CallAudioSteps {
   public var microphoneAllowed: () async -> Bool
   public var inputAvailable: () -> Bool
-  public var activateSession: () throws -> Void
+  public var activateSession: () async throws -> Void
   /// False when the input does not answer in time. Capture is never started then: the audio unit aborts the process
   /// when its own setup call times out, so a hung input has to be caught before the engine touches it.
   public var inputResponds: () async -> Bool
-  public var startCapture: () throws -> Void
+  public var startCapture: () async throws -> Void
 
   public init(
     microphoneAllowed: @escaping () async -> Bool,
     inputAvailable: @escaping () -> Bool,
-    activateSession: @escaping () throws -> Void,
+    activateSession: @escaping () async throws -> Void,
     inputResponds: @escaping () async -> Bool,
-    startCapture: @escaping () throws -> Void
+    startCapture: @escaping () async throws -> Void
   ) {
     self.microphoneAllowed = microphoneAllowed
     self.inputAvailable = inputAvailable
@@ -39,13 +39,13 @@ public enum CallAudioStart {
     guard await steps.microphoneAllowed() else { return .microphoneOff }
     guard steps.inputAvailable() else { return .noMicrophone }
     do {
-      try steps.activateSession()
+      try await steps.activateSession()
     } catch {
       return .microphoneFailed
     }
     guard await steps.inputResponds() else { return .microphoneFailed }
     do {
-      try steps.startCapture()
+      try await steps.startCapture()
     } catch {
       return .microphoneFailed
     }

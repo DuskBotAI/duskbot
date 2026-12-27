@@ -119,13 +119,15 @@ struct ModelsPane: View {
   var body: some View {
     Form {
       if session.models.instances.isEmpty {
-        Section {
-          if session.models.isLoading {
-            HStack { Spacer(); ProgressView(); Spacer() }
-          } else if session.models.error != nil {
+        if session.models.known.waiting {
+          Section { HStack { Spacer(); ProgressView(); Spacer() } }
+        } else if session.models.known.failed {
+          Section {
             SettingsRowLabel(title: "Couldn't load your models", detail: "Your computer didn't answer in time. Check it's online, then try again.")
             Button("Try again") { Task { await session.models.load(fresh: true) } }
-          } else {
+          }
+        } else if session.models.known.value != nil {
+          Section {
             SettingsRowLabel(title: "No models yet", detail: "Connect an AI on your computer and it shows up here.")
           }
         }

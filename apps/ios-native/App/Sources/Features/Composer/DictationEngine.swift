@@ -102,7 +102,7 @@ final class DictationEngine {
   private func run(_ current: Int) async {
     let live = { [weak self] in self?.generation == current && !Task.isCancelled }
     if let problem = await DictationAudioStart.run(Self.audioSteps) {
-      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+      AudioQueue.post { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
       return live() ? fail(Failure(problem)) : ()
     }
     guard let locale = await Self.locale() else { return live() ? fail(.unsupportedLanguage) : () }
@@ -189,9 +189,11 @@ final class DictationEngine {
       },
       inputAvailable: { AVAudioSession.sharedInstance().isInputAvailable },
       activateSession: {
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
-        try session.setActive(true, options: .notifyOthersOnDeactivation)
+        try await AudioQueue.run {
+          let session = AVAudioSession.sharedInstance()
+          try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
+          try session.setActive(true, options: .notifyOthersOnDeactivation)
+        }
       },
       inputResponds: { await MicrophoneProbe.responds() },
       startCapture: {}

@@ -1,10 +1,10 @@
 {
   "path": "/agents-when-laptop-closed",
   "type": "pillar",
-  "title": "Where do AI agents run when your laptop is closed?",
+  "title": "Which AI agents keep working when your laptop is closed?",
   "nav": "when your laptop is closed",
-  "h1": "where do ai agents run when your laptop is closed?",
-  "description": "An AI agent on your laptop stops when the lid closes. The four places it can live instead, what each costs, who looks after it, and which one fits you.",
+  "h1": "which ai agents keep working when your laptop is closed?",
+  "description": "22 AI agent setups compared: which keep working with the laptop closed, on which plan, at what price a month. Checked 28 December 2026, with a CSV.",
   "keyword": "ai agent running while laptop is closed",
   "keywords": [
     "always on ai agent",
@@ -12,7 +12,7 @@
     "ai agent vps",
     "run ai agent while laptop sleeps"
   ],
-  "answer": "on your laptop, they don't. close the lid and the agent stops: the 7am report doesn't come and your phone can't reach it. to keep it working, it has to live on a computer that stays on. you have three choices: a spare machine at home, a server you rent and look after, or a hosted computer like dusk cloud that someone else keeps running.",
+  "answer": "grok bot ($30 a month), claude cowork and claude duet ($20), openai's dots ($20), muse and chatgpt scheduled tasks (free, with limits) keep working with your laptop closed, because they run in the maker's cloud. openclaw, hermes agent and dusk bot stop when the laptop sleeps, unless you put them on a server or pay for a hosted computer. dusk cloud is $20 a month.",
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
@@ -42,97 +42,12 @@
     "sky": "pond",
     "bubble": "still on it"
   },
-  "og_line": "four places a bot can live, and what each costs.",
-  "table": {
-    "h": "the four options side by side",
-    "intro": "these are dusk bot's own prices. a spare machine and a rented server cost whatever you or your host charge, and the ai is separate in every column.",
-    "cols": [
-      "",
-      "your laptop",
-      "a spare computer at home",
-      "a server you rent",
-      "dusk cloud"
-    ],
-    "rows": [
-      {
-        "label": "works with the lid shut",
-        "cells": [
-          "no",
-          "yes, while it stays on and online",
-          "yes",
-          "yes"
-        ],
-        "src": [
-          1,
-          2
-        ]
-      },
-      {
-        "label": "dusk bot's charge",
-        "cells": [
-          "free for personal use",
-          "free for personal use",
-          "free; you pay the server",
-          "$20 a month (plus) or $50 (pro)"
-        ],
-        "src": [
-          2,
-          3
-        ]
-      },
-      {
-        "label": "who keeps it running",
-        "cells": [
-          "you",
-          "you: power, updates, wi-fi",
-          "you: the bill, backups, the operating system",
-          "we do, with daily backups"
-        ],
-        "src": [
-          2,
-          4
-        ]
-      },
-      {
-        "label": "setting it up",
-        "cells": [
-          "install the app",
-          "install the app, set it never to sleep",
-          "ubuntu, one pasted line, about ten minutes",
-          "check out, sign in, about a minute"
-        ],
-        "src": [
-          2,
-          4
-        ]
-      },
-      {
-        "label": "your phone reaches it",
-        "cells": [
-          "only while the laptop is awake",
-          "while that computer is on",
-          "yes",
-          "yes, with your computer off"
-        ],
-        "src": [
-          5
-        ]
-      },
-      {
-        "label": "a screen for the bot to click on",
-        "cells": [
-          "your own screen, if you allow it",
-          "that computer's own screen",
-          "a private desktop on the server",
-          "its own desktop, which you can watch"
-        ],
-        "src": [
-          6
-        ]
-      }
-    ]
-  },
+  "og_line": "what keeps running, on which plan, at what price.",
   "sections": [
+    {
+      "h": "where a dusk bot can live",
+      "md": "dusk bot is a desktop app for running ai bots. the app is the same in all four places; what changes is who keeps the computer on.[^2][^3][^4]\n\n|  | your laptop | a spare computer at home | a server you rent | dusk cloud |\n| --- | --- | --- | --- | --- |\n| **works with the lid shut** | no | yes, while it stays on and online | yes | yes |\n| **dusk bot's charge** | free for personal use | free for personal use | free; you pay the server | $20 a month (plus) or $50 (pro) |\n| **who keeps it running** | you | you: power, updates, wi-fi | you: the bill, backups, the operating system | we do, with daily backups |\n| **setting it up** | install the app | install the app, set it never to sleep | ubuntu, one pasted line, about ten minutes | check out, sign in, about a minute |\n| **your phone reaches it** | only while the laptop is awake | while that computer is on | yes | yes, with your computer off |\n| **a screen for the bot to click on** | your own screen, if you allow it | that computer's own screen | a private desktop on the server | its own desktop, which you can watch |"
+    },
     {
       "h": "find out what your agent does now",
       "md": "before moving anything, see whether it's really a problem.\n\n1. set one routine for a time when the lid will be shut, like 7am.\n2. in the morning, open it in the bot's side panel and look at its recent runs.\n3. ran late, or not at all? your work depends on a machine that sleeps.\n\nin dusk bot, a run missed by less than 12 hours happens once when you're back. older ones are skipped.[^1] if late is fine, stop here. you don't need to pay anyone."
@@ -155,7 +70,7 @@
     },
     {
       "h": "if it's not dusk bot you're running",
-      "md": "the same question decides it: which computer is doing the work?\n\n- **claude code** has cloud sessions and cloud scheduled tasks that ignore your laptop. remote control doesn't; it needs the computer on.[^7]\n- **chatgpt, claude and gemini schedules** run on their servers already.\n- **grok bot** runs in the cloud and keeps going with every device off.[^8]\n- **openclaw or hermes on your laptop** stops with the laptop. put it on a server."
+      "md": "the same question decides it: which computer is doing the work?\n\n- **claude code** has cloud sessions and cloud scheduled tasks that ignore your laptop. remote control doesn't; it needs the computer on.[^7]\n- **chatgpt, claude and gemini schedules** run on their servers already.\n- **grok bot**, xai's agent app, runs in the cloud and keeps going with every device off.[^8]\n- **claude cowork** keeps working in the cloud, but a task that needs your own files or browser still wants the desktop app open.\n- **openclaw or hermes on your laptop** stops with the laptop. put it on a server, or pay for a hosted one."
     },
     {
       "h": "which one fits you",
@@ -216,5 +131,10 @@
       "checked": "2026-12-28"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "dataset": {
+    "id": "ai-agents-laptop-closed",
+    "h": "what runs with the laptop closed, and what it costs",
+    "intro": "cheapest plan that keeps working, billed monthly, in us dollars. sorted by price. each price was read on the maker's own page on 28 december 2026. we make dusk bot. [download the table as a csv](/data/ai-agents-laptop-closed.csv)."
+  }
 }

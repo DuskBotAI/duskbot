@@ -5,6 +5,7 @@ import { ExternalLink } from "../icons";
 import { SPOKEN_PROGRESS, spokenProgressOf } from "../../shared/spoken-progress";
 import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
+import { botsHaveNoVoice } from "@/lib/local-voice";
 import { friendlyError } from "@/lib/plain-error";
 import { putConfig } from "@/lib/sealed-send";
 import { api, useStore, type ConfigStatus } from "@/state/store";
@@ -18,11 +19,6 @@ type VoiceStatus = NonNullable<ConfigStatus["tts"]>;
 const VOICE_KEYS: Partial<Record<NonNullable<VoiceStatus["provider"]>, KeyId>> = {
   elevenlabs: "elevenlabs", fish: "fishAudio", gemini: "geminiTts", deepgram: "deepgram", cartesia: "cartesia", openai: "openai", xai: "xai",
 };
-
-/** True when the bots' server cannot speak at all: no key for its voice service, and no computer voice standing in. */
-export function botsHaveNoVoice(tts: ConfigStatus["tts"]): tts is VoiceStatus {
-  return Boolean(tts && !tts.configured && !tts.included && !tts.standIn);
-}
 
 /** The key that gives the bots a voice: the one their service needs, else ElevenLabs, which the server then switches to. */
 export function botVoiceKey(tts: VoiceStatus): { id: KeyId; switchTo?: "elevenlabs" } {

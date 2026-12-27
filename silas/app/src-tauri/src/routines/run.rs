@@ -3,7 +3,7 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{subscription, ToolHost};
-use silas_core::model::{Bot, Chat, Message, Routine};
+use silas_core::model::{Attachment, Bot, Chat, Message, Routine};
 use silas_core::routines::{RoutineRun, RunStatus};
 use silas_core::triggers::Event;
 use silas_core::Store;
@@ -16,6 +16,7 @@ use super::view::{detail, run_view};
 use crate::commands::replies::{answer_waiting, picked_up, skills_for};
 use crate::dto::{message_view, ReplyDelta, ReplyDone, ReplyError, ToolEvent};
 use crate::host::{AppToolHost, ApplicationBrowser};
+use crate::pages::PageTools;
 use crate::prompt::system_prompt;
 use crate::running::ChatInbox;
 use crate::state::{lock, new_id, new_message, now_ms, AppState};
@@ -168,12 +169,16 @@ struct RunGuard {
 }
 
 impl RunGuard {
-    fn complete(&mut self, bot_id: &str, result: Result<String>) {
+    fn complete(&mut self, bot_id: &str, result: Result<(String, Vec<Attachment>)>) {
         self.done = true;
+        let (result, made) = match result {
+            Ok((text, made)) => (Ok(text), made),
+            Err(error) => (Err(error), Vec::new()),
+        };
         let (app, state, chat_id) = (&self.app, &self.state, self.chat_id.as_str());
         let mut message_id = None;
         match &result {
-            Ok(text) if !text.trim().is_empty() => match state.append(chat_id, new_message("assistant", text.clone())) {
+            Ok(text) if !text.trim().is_empty() || !made.is_empty() => match state.append(chat_id, Message { attachments: made, ..new_message("assistant", text.clone()) }) {
                 Ok(saved) => {
                     message_id = Some(saved.id.clone());
                     let message = Some(message_view(&saved, &[]));
@@ -265,7 +270,7 @@ fn emit_event(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, ev
     let _ = app.emit("agent:tool", tool);
 }
 
-async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &Bot, chat_id: &str, run_id: &str, events: &[Event]) -> Result<String> {
+async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &Bot, chat_id: &str, run_id: &str, events: &[Event]) -> Result<(String, Vec<Attachment>)> {
     let title = if events.is_empty() { format!("Routine: {}", routine.name) } else { format!("Routine: {} · {}", routine.name, outside::started_by(events)) };
     let header = state.append(chat_id, new_message("app", title))?;
     let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: None, message: Some(message_view(&header, &[])), actions: Vec::new(), more: true });
@@ -311,7 +316,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
     let job_folder = state.ws().job_folder.clone();
     let connectors = state.connections.hub_for(&state.store, &job_folder, &bot.id).await.map_err(|error| eprintln!("Connectors are unavailable this run: {error:#}")).ok();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), commands, apps: apps.clone(), can_ask_bots: !asks_always };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), pages: PageTools::new(app, state, chat_id, &bot.id), commands, apps: apps.clone(), can_ask_bots: !asks_always };
     let inbox = ChatInbox { state: state.clone(), chat_id: chat_id.to_owned() };
     let (emitter, worker, id, bot_id) = (app.clone(), state.clone(), chat_id.to_owned(), bot.id.clone());
     let careful = asks_always.then(|| CarefulHost::new(&host, host.connectors.as_ref()));
@@ -325,7 +330,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     if !asks_always {
         state.tool_lessons.learn(&bot.id, &outcome.steps);
     }
-    Ok(outcome.text)
+    Ok((outcome.text, host.take_made()))
 }
 
 #[cfg(test)]

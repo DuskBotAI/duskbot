@@ -19,10 +19,10 @@ use tauri_plugin_opener::OpenerExt;
 use crate::approval::AppApprover;
 use crate::attachments;
 use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ReplyPickedUp, ToolEvent, WorkspaceView};
-use crate::documents::FileTools;
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::routines::Proposal;
 use crate::running::ChatInbox;
+use crate::pages::PageTools;
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::tool_lessons::with_note;
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
@@ -335,7 +335,8 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
     request.instructions = crate::apps::with_note(crate::sandbox::with_note(request.instructions, commands.as_ref()), apps.as_deref());
     let inbox: Box<dyn Inbox> = if own_chat && !asked { Box::new(ChatInbox { state: state.clone(), chat_id: chat_id.clone() }) } else { Box::new(NoInbox) };
     let worker = state.clone();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files, commands, apps: apps.clone(), can_ask_bots: !asked };
+    let pages = PageTools::new(app, state, &chat_id, &bot.id);
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files, pages, commands, apps: apps.clone(), can_ask_bots: !asked };
     let outcome = agent::run(request, &host, &approver, inbox.as_ref(), move |event| {
         crate::apps::notice_event(apps.as_deref(), &event);
         if !asked {
@@ -344,7 +345,7 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
     })
     .await?;
     state.tool_lessons.learn(&host.bot.id, &outcome.steps);
-    let files = host.files.as_ref().map(FileTools::take_made).unwrap_or_default();
+    let files = host.take_made();
     Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task, files })
 }
 

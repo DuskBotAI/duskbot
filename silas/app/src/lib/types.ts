@@ -73,6 +73,44 @@ export interface AttachmentView {
   readable: boolean;
 }
 
+/** One part of a page; bots write them, see `silas_core::pages::Block`. */
+export type PageBlock =
+  | { type: "heading"; text: string }
+  | { type: "text"; text: string }
+  | { type: "stats"; stats: { label: string; value: string; note: string }[] }
+  | { type: "table"; title: string; columns: string[]; rows: string[][] }
+  | PageChart
+  | { type: "checklist"; title: string; items: { text: string; done: boolean }[] }
+  | { type: "button"; label: string; routine: string };
+
+export interface PageChart {
+  type: "chart";
+  title: string;
+  kind: "bar" | "line" | "share";
+  labels: string[];
+  series: { name: string; values: number[] }[];
+}
+
+export interface PageSummary {
+  id: string;
+  /** The bot that made it. */
+  botId: string;
+  title: string;
+  updatedAt: number;
+}
+
+export interface Page extends PageSummary {
+  blocks: PageBlock[];
+  createdAt: number;
+  canUndo: boolean;
+}
+
+export interface PageChanged extends Page {
+  /** The chat a bot changed it from; absent when the person changed it. */
+  chatId?: string;
+  created: boolean;
+}
+
 export interface Chat {
   id: string;
   title: string;

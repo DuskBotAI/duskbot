@@ -10,8 +10,9 @@
     stripMarkdown,
     timeLabel,
   } from "../lib/format";
+  import { pages } from "../lib/pages.svelte";
   import { app, type Scope } from "../lib/state.svelte";
-  import type { Bot, Chat, SearchHit } from "../lib/types";
+  import type { Bot, Chat, PageSummary, SearchHit } from "../lib/types";
   import Brand from "./Brand.svelte";
   import BotAvatar from "./BotAvatar.svelte";
   import GroupAvatar from "./GroupAvatar.svelte";
@@ -82,6 +83,17 @@
     return app.bot(chat.botId)?.name ?? "Unassigned";
   }
 
+  const pageHits = $derived.by(() => {
+    const query = app.query.trim().toLowerCase();
+    return query ? pages.list.filter((p) => p.title.toLowerCase().includes(query)).slice(0, 8) : [];
+  });
+
+  function openPage(page: PageSummary) {
+    if (app.bot(page.botId)) app.selectBot(page.botId);
+    app.listOpen = false;
+    app.showPage(page.id);
+  }
+
   function openHit(hit: SearchHit) {
     const chat = app.chat(hit.chatId);
     if (!chat) return;
@@ -141,8 +153,8 @@
       bind:this={searchInput}
       bind:value={app.query}
       oninput={onQuery}
-      placeholder="Search all chats"
-      aria-label="Search all chats"
+      placeholder="Search"
+      aria-label="Search chats and pages"
       spellcheck="false"
     />
     {#if app.query}
@@ -171,6 +183,19 @@
 
   <div class="list">
     {#if hits !== null}
+      {#if pageHits.length}
+        <p class="section">Pages</p>
+        {#each pageHits as page (page.id)}
+          <button class="row lift" onclick={() => openPage(page)}>
+            <span class="page-icon"><Icon name="table" size={16} /></span>
+            <span class="text">
+              <span class="title">{page.title}</span>
+              <span class="sub">{app.bot(page.botId)?.name ?? "Removed bot"}</span>
+            </span>
+            <span class="time">{timeLabel(page.updatedAt)}</span>
+          </button>
+        {/each}
+      {/if}
       <p class="section">{hits.length ? `${hits.length} result${hits.length === 1 ? "" : "s"}` : "No matching chats"}</p>
       {#each hits as hit (hit.chatId + (hit.messageId ?? ""))}
         <button class="row lift" class:selected={activeId === hit.chatId} onclick={() => openHit(hit)}>
@@ -263,6 +288,17 @@
 </nav>
 
 <style>
+  .page-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--soft);
+  }
+
   .sidebar {
     display: flex;
     flex-direction: column;

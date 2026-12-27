@@ -58,6 +58,9 @@ import type {
   VaultLogin,
   VaultUse,
   Workspace,
+  Page,
+  PageChanged,
+  PageSummary,
   UpdateInfo,
   UpdateOverview,
   VaultSaved,
@@ -107,6 +110,13 @@ export const api = {
   /** An attached image as a data URL. */
   attachmentImage: (path: string) => invoke<string>("attachment_image", { path }),
   attachmentOpen: (path: string) => invoke<void>("attachment_open", { path }),
+
+  pageList: () => invoke<PageSummary[]>("page_list"),
+  pageGet: (id: string) => invoke<Page>("page_get", { id }),
+  /** `block` and `item` count from 0; `text` is the item as shown, so a changed list refuses the tick. */
+  pageTick: (id: string, tick: { block: number; item: number; text: string; done: boolean }) => invoke<Page>("page_tick", { id, tick }),
+  pageUndo: (id: string) => invoke<Page>("page_undo", { id }),
+  pageDelete: (id: string) => invoke<boolean>("page_delete", { id }),
 
   memoryList: (botId: string) => invoke<MemoryNote[]>("memory_list", { botId }),
   memorySave: (note: MemoryDraft) => invoke<MemoryNote>("memory_save", { note }),
@@ -260,6 +270,10 @@ export const events = {
     listen<{ id: string }>("routine:removed", (e) => handler(e.payload)),
   onRoutineRun: (handler: (event: RoutineRun) => void): Promise<UnlistenFn> =>
     listen<RoutineRun>("routine:run", (e) => handler(e.payload)),
+  onPageChanged: (handler: (event: PageChanged) => void): Promise<UnlistenFn> =>
+    listen<PageChanged>("page:changed", (e) => handler(e.payload)),
+  onPageRemoved: (handler: (event: { id: string }) => void): Promise<UnlistenFn> =>
+    listen<{ id: string }>("page:removed", (e) => handler(e.payload)),
   onVaultSaved: (handler: (event: VaultSaved) => void): Promise<UnlistenFn> =>
     listen<VaultSaved>("vault:saved", (e) => handler(e.payload)),
   onUpdateAvailable: (handler: (event: UpdateInfo) => void): Promise<UnlistenFn> =>

@@ -351,3 +351,13 @@ New code goes in new files you own.
   can reach (`outside::CarefulHost`) are never offered these tools.
 - `ToolOutput` carries pictures to the model. Only the last two stay in the running conversation and none is saved.
   OpenAI, Anthropic and MCP take them inside the tool result; the other providers get a user message after it.
+
+# Pages
+
+- `silas-core::pages`: a page is a title and up to 60 blocks (heading, text, stats, table, chart, checklist, button).
+  It is data, never HTML or script, so a page can do no more than the app draws. Store v7 keeps the last 20 versions
+  of each page for Undo.
+- `app/pages`: bots get `page_save`, `page_read` and `page_edit`. A button can only run a routine of the page's own bot,
+  and the person confirms each run.
+- `PagePane.svelte` shows a page beside the chat and `pages.svelte.ts` keeps it current from `page:changed` and
+  `page:removed`. Phones have the same view.

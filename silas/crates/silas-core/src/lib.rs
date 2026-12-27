@@ -4,6 +4,7 @@ pub mod import;
 pub mod memory;
 pub mod migration;
 pub mod model;
+pub mod pages;
 pub mod paths;
 pub mod profile;
 pub mod prompt_import;

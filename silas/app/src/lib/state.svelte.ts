@@ -3,6 +3,7 @@ import { api, errorText, events } from "./api";
 import { assignAvatars, type BotMotion } from "./avatars";
 import { chatActivity } from "./format";
 import { openExternal } from "./links";
+import { pages } from "./pages.svelte";
 import { remote } from "./remote";
 import type {
   ApprovalRequest,
@@ -105,6 +106,8 @@ class AppStore {
   /** Each bot's embedded browser, by bot id. */
   pane = $state<Record<string, PaneState>>({});
   paneOpen = $state(false);
+  /** The id of the page shown beside the chat, in place of the browser and the bot panel. */
+  pageOpen = $state<string | null>(null);
   /** Open dialogs and menus; the native browser webview hides while any could sit under it. */
   overlays = $state(0);
   approvals = $state<Record<string, ApprovalRequest[]>>({});
@@ -171,6 +174,7 @@ class AppStore {
       this.setWorkspace(workspace);
       this.selectedBotId = workspace.bots[0]?.id ?? null;
       this.refreshProviders();
+      void pages.start();
       this.booted = true;
     } catch (error) {
       this.bootError = errorText(error);
@@ -316,6 +320,7 @@ class AppStore {
   /** After a phone or tablet lost its connection: events were missed, so start again from the saved state. */
   resync() {
     this.replies = {};
+    void pages.load();
     void this.reloadWorkspace();
   }
 
@@ -431,6 +436,7 @@ class AppStore {
   }
 
   selectBot(botId: string) {
+    if (botId !== this.selectedBotId || this.activeChat?.isGroup) this.pageOpen = null;
     this.selectedBotId = botId;
     this.scope = "bots";
     this.view = "chats";
@@ -438,6 +444,7 @@ class AppStore {
   }
 
   openChat(chat: Chat) {
+    if (chat.isGroup ? chat.id !== this.activeChat?.id : chat.botId !== this.selectedBotId || this.activeChat?.isGroup) this.pageOpen = null;
     this.view = "chats";
     this.listOpen = false;
     if (this.scope === "bots" && chat.botId && !chat.isGroup) this.selectedBotId = chat.botId;
@@ -462,6 +469,7 @@ class AppStore {
   openPanel(tab: PanelTab) {
     this.panelOpen = true;
     this.paneOpen = false;
+    this.pageOpen = null;
     this.panelTab = tab;
   }
 
@@ -473,6 +481,7 @@ class AppStore {
   openPane() {
     this.paneOpen = true;
     this.panelOpen = false;
+    this.pageOpen = null;
     const botId = this.panelBot?.id;
     if (botId) void this.refreshPane(botId);
   }
@@ -480,6 +489,13 @@ class AppStore {
   togglePane() {
     if (this.paneOpen) this.paneOpen = false;
     else this.openPane();
+  }
+
+  showPage(id: string) {
+    this.view = "chats";
+    this.pageOpen = id;
+    this.paneOpen = false;
+    this.panelOpen = false;
   }
 
   async refreshPane(botId: string) {

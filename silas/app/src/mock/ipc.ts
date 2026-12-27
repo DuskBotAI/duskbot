@@ -30,6 +30,7 @@ import { routinesMock } from "./routines";
 import { createRooms, seedRoom } from "./rooms";
 import { createSandbox } from "./sandbox";
 import { createApps } from "./apps";
+import { addPageCards, newPage, pagesMock } from "./pages";
 
 const params = new URLSearchParams(location.search);
 
@@ -116,6 +117,8 @@ const chats: Chat[] = [
   },
 ];
 for (const b of bots) b.primaryThread = chats.find((c) => c.botId === b.id)?.id ?? "";
+
+addPageCards(chats);
 
 const migrations: MigrationRecord[] = [
   { id: "mig-1", source: "ChatGPT export", at: minutes(60 * 24 * 3), botIds: [], chatIds: ["chat-nova-2"], redactedSecrets: 2, undone: false },
@@ -724,6 +727,7 @@ function answer(c: Chat, text: string) {
   const wantsLinkedIn = /linkedin/i.test(text);
   const said = wantsLinkedIn ? "I'll open LinkedIn Jobs for you." : wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY;
   stream(c.id, c.botId!, said, (message) => {
+    if (/\bpage\b/i.test(text)) message.attachments = newPage(c);
     const actions: ProposedAction[] = wantsLinkedIn
       ? [{ id: id("act"), kind: "use_connector", task: "linked_in_jobs", label: "Open LinkedIn Jobs on this device", title: null, name: null, prompt: null, schedule: null }]
       : wantsAction
@@ -886,6 +890,12 @@ mockIPC(
         pending.resume(Boolean(args.approve));
         return null;
       }
+      case "page_list":
+      case "page_get":
+      case "page_tick":
+      case "page_undo":
+      case "page_delete":
+        return pagesMock(cmd, args);
       case "memory_list":
         return memory.filter((m) => m.botId === args.botId);
       case "memory_save": {

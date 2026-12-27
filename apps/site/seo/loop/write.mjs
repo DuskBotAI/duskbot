@@ -96,7 +96,7 @@ export async function writeAndReview({ action, before, livePages, folder, write,
     record = accepted.record;
     if (before && JSON.stringify({ ...record, review: 0, updated: 0 }) === JSON.stringify({ ...clean, review: 0, updated: 0 })) return { ok: false, why: ['the writer changed nothing'] };
     problems = [...accepted.problems, ...(accepted.problems.length ? [] : await check(record))];
-    log(`  round ${round + 1}: ${problems.length ? `${problems.length} problems` : 'all checks pass'}`);
+    log(`  round ${round + 1}: ${problems.length ? `${problems.length} problems: ${problems.slice(0, 3).join('; ').slice(0, 400)}` : 'all checks pass'}`);
     if (!problems.length) break;
   }
   if (problems.length) return { ok: false, why: [`still fails the checks after ${REPAIRS} repairs`, ...problems.slice(0, 6)] };

@@ -4,7 +4,7 @@
   "title": "Best open source AI assistants and what their licences cover",
   "nav": "open source ai assistant",
   "h1": "what is the best open source ai assistant?",
-  "description": "Compare six open source AI assistants by licence, last release and limits. See which work offline, which are free at work and which can delete files.",
+  "description": "Compare six open source AI assistants by licence, release date and limits. See which work offline, which cost nothing at work and which can delete files.",
   "keyword": "open source ai assistant",
   "keywords": [
     "open source ai assistant",
@@ -14,7 +14,7 @@
     "best open source ai agent",
     "open source personal ai assistant"
   ],
-  "answer": "choose jan for offline chat and openclaw for an assistant in whatsapp or slack. hermes agent can control your desktop on mac, windows and linux. pick rakazo to manage several bots from your phone. you'll need docker to host it yourself. goose works on files and code with a local model. librechat suits a household or team server. all six cost $0 in licence fees, even at work. models and hosting can cost extra.",
+  "answer": "pick jan for offline chat, openclaw for whatsapp or slack, and hermes agent for desktop control on mac, windows or linux. choose rakazo to manage bots from your phone. use goose to edit code with a local model. for a household or team that wants separate logins on one server, pick librechat. all six charge $0 in licence fees, even at work. models and hosting can cost extra.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -45,11 +45,11 @@
   "og_line": "read the licence before the feature list.",
   "table": {
     "h": "which ai assistants are open source?",
-    "intro": "all nine projects are open source. the first six are our picks. leon and khoj are worth watching. localagi is archived.\n\nwe read each maker's licence, pricing and help pages on 28 december 2026. we chose the apps based on their strengths and limits on paper, without running them side by side. we make dusk bot.",
+    "intro": "our six picks come first. we compared licences, release notes and project docs on 28 december 2026. we make dusk bot.",
     "cols": [
       "project",
       "licence",
-      "last release",
+      "release date",
       "where it falls short"
     ],
     "rows": [
@@ -58,7 +58,7 @@
         "cells": [
           "Apache 2.0",
           "28 oct 2026",
-          "it doesn't yet remember details between chats"
+          "jan lists memory across chats as a future feature"
         ],
         "src": [
           1,
@@ -71,7 +71,7 @@
         "cells": [
           "MIT",
           "25 dec 2026",
-          "only share a gateway with people you trust"
+          "anyone who can message your agent can use its tools"
         ],
         "src": [
           4,
@@ -83,7 +83,7 @@
         "label": "hermes agent",
         "cells": [
           "MIT",
-          "24 dec 2026",
+          "24 dec 2026 (stable)",
           "on linux, screen capture under Wayland requires XWayland"
         ],
         "src": [
@@ -97,7 +97,7 @@
         "cells": [
           "Apache 2.0",
           "27 dec 2026",
-          "you need docker and compose to host it yourself"
+          "the server installer uses docker and compose. some macs can skip both"
         ],
         "src": [
           10,
@@ -123,7 +123,7 @@
         "cells": [
           "MIT",
           "25 dec 2026 (release candidate)",
-          "no desktop installer. you host a web app"
+          "you host a web app. no desktop installer"
         ],
         "src": [
           16,
@@ -162,7 +162,7 @@
         "cells": [
           "MIT",
           "8 may 2026",
-          "the repository is read-only"
+          "the maintainer points new users to localai"
         ],
         "src": [
           25,
@@ -175,45 +175,45 @@
   "sections": [
     {
       "h": "how do i tell if an ai agent is really open source?",
-      "md": "read the `LICENSE` file before the feature list. does it let you use the software for any purpose, including paid work? you should also be able to change it and share your changes. then see which parts of the app those rights cover.\n\ngithub's automatic check missed the licence for **hermes agent**. open the file and the first line reads `MIT License`.[^7]\n\nwith **openbot**, mit covers the app template. the app also needs copilotkit intelligence, which isn't open source. even on a laptop you need a separate licence for that part. the local licence costs $0.[^28]\n\n**mausbot** draws the line at a folder. apache 2.0 covers the desktop and phone apps.[^30] the code in `enterprise/` has a separate, source-available licence.[^29]\n\n- **open webui** has its own server licence. once more than 50 people have access in any 30 days, removing the branding requires permission or an enterprise licence.[^31]\n- **n8n** calls its sustainable use licence fair-code. it allows internal business use, personal use and noncommercial use. n8n says it isn't open source.[^32][^33]\n- we left **dusk bot** out because it isn't open source. the code is source-available under polyform noncommercial. a work licence costs $12 a month.[^34][^35]"
+      "md": "**read the `LICENSE` file.** can anyone use the code for any purpose? can you change it and sell copies with or without your changes?[^51] look at what the licence covers.\n\n**hermes agent** puts its source code under mit.[^7] **openbot** uses mit for its template. it also needs copilotkit intelligence. the free local licence covers personal use and experiments. renew online every 30 days. production needs a separate licence.[^28]\n\n**mausbot** covers its desktop and phone apps under apache 2.0.[^30] the `enterprise/` folder is source-available. development and testing are free. production needs an organisation key. hosting it for others or putting your brand on it needs a partner agreement.[^29]\n\n- **open webui** restricts server branding changes from v0.6.6. if more than 50 people have direct access in any 30 days, get written permission first or an enterprise licence allowing the change.[^31][^47]\n- **n8n** allows internal business use under its sustainable use licence. you can only give others access or copies for free and for noncommercial use.[^32][^33]\n- **dusk bot** is source-available under polyform noncommercial. we left it out because it isn't open source. a work licence costs $12 a month.[^34][^35]"
     },
     {
       "h": "which ai assistants can i use at work for free?",
-      "md": "all six picks allow commercial use without a licence fee. to avoid a monthly bill, run jan on a computer you already own.[^1] choose a local model whose terms also allow free use at work.\n\nopenclaw has no paid tier. you still pay for any server you rent or model service you use.[^36] rakazo costs $0 to host yourself. rakazo cloud starts at $20 a month.[^37]\n\nfor a household or team, choose **librechat** if someone can look after the server. you open it in a browser. the usual setup uses docker.[^18] the [self-hosting guide](/guides/self-hosted-ai-agent) covers server setup."
+      "md": "**all six picks allow paid work without a licence fee.** to skip a model subscription, run jan on your own computer with a local model that's free for commercial use.[^1][^38] on a mac, you'll need apple silicon.[^40] openclaw has no paid tier. hosting and model fees depend on what you choose.[^36][^43]\n\nself-host **rakazo** for $0 in licence fees and supply the computer and model. rakazo cloud standard includes ai for $20 a month or $192 a year.[^37] on apple silicon with macos 26 or later, the desktop app can skip docker if it includes the server bundle.[^12]\n\n**librechat** gives everyone a separate login and lets you share agents with a group.[^52] you run the server. docker compose installs the services it needs.[^18]"
     },
     {
       "h": "which ai assistants work fully offline?",
-      "md": "jan can chat offline once you've downloaded a model.[^38] goose can work offline on local files and code. it loads the model inside the app, so you don't need a separate model server.[^39]\n\ntry the whole job with the internet disconnected. paste a train timetable into chat and ask when the last train leaves. now ask if it's running late. only the first answer is in the timetable.\n\nrakazo can use a model on your computer too.[^41] that alone won't keep your data there. rakazo warns that commands and web pages on a bot's computer can send data to public sites.[^42]"
+      "md": "**jan works offline once you download a model.**[^38] for offline coding in goose, stick to local tools and a supported local model. goose can load it without a separate model server.[^39]\n\na local model alone won't keep your data on your computer. **rakazo** can use one, but commands and web pages can still send data to public sites.[^41][^42]"
     },
     {
       "h": "which open source ai agent can i use from my phone?",
-      "md": "pick **openclaw** to message an assistant in an app you already use. it works in whatsapp, telegram, imessage, slack and discord.[^43]\n\n**rakazo** has its own iphone and android apps for managing several bots. you can start a job by email or put it on a schedule. rakazo keeps a record of each run.[^12]"
+      "md": "**openclaw** works in whatsapp, telegram, slack and discord.[^43] for imessage you need a mac signed in to messages, even if openclaw runs elsewhere.[^53]\n\n**rakazo** has iphone and android apps for managing several bots. start jobs by email or on a schedule and see each run.[^12]"
     },
     {
       "h": "are open source ai agents safe?",
-      "md": "being open source doesn't make an agent safe to leave unattended. **goose** starts in autonomous mode and can edit or delete files without asking.[^15] change that setting before you give it the only copy of your work.\n\nsuppose you ask for a summary of an email. the sender could hide instructions in it that the agent follows instead. **openclaw** calls this [prompt injection](/guides/is-openclaw-safe) and warns that no model is immune.[^45]\n\n**mausbot** starts with full access. you can turn on approval requests for each bot. the maker warns that some actions may still go ahead without asking.[^30]\n\nif you only want help rewriting a paragraph, paste it into jan and switch off the shell tool. it doesn't need to run commands to fix a sentence.[^2][^38]"
+      "md": "**goose can edit or delete files without asking by default.** check the mode in your current session. changing the default only affects new sessions.[^15]\n\neven an email you're summarising can hide instructions. openclaw warns that no model is immune to [prompt injection](/guides/is-openclaw-safe).[^45]\n\n**mausbot** starts with full access to the tools, folder and computer you give it. even with approvals on, some actions can go ahead without asking.[^30]\n\nrewriting a paragraph in **jan**? turn off the shell tool in chat so jan can't run commands through it.[^2]"
     },
     {
       "h": "how do i know if a project is still maintained?",
-      "md": "look for the latest stable release, then read the project's own status notice. **librechat** published a release candidate on 25 december. its last stable release came out on 17 november.[^17]\n\n**leon** and **rakazo** both put out updates on 27 december.[^20][^11] leon's was an alpha. the desktop app is still in pre-alpha.[^21]\n\n**khoj** released an update in december.[^23] it's in maintenance mode, so the team takes bug fixes and only a few feature requests.[^24] khoj cloud has closed, so you have to host it yourself.[^46]\n\n**localagi** is archived. its maker directs people to localai, which now includes localagi's features.[^27]"
+      "md": "**read the release label and the project's status notice.** librechat published a release candidate on 25 december.[^17] leon's 27 december release was an alpha.[^20] its desktop app is still in pre-alpha.[^21]\n\n**khoj** shipped an update in december despite being in maintenance mode.[^23][^24] khoj cloud has closed, so you'll need to host it yourself.[^46]\n\n**localagi** is archived. its features now live in localai.[^27]"
     }
   ],
   "faq": [
     {
       "q": "can i use jan offline on an intel mac?",
-      "a": "no. jan requires apple silicon to run a local model on a mac.[^40]"
+      "a": "not with current versions. since v0.8.5, jan needs apple silicon to run local models on a mac.[^40]"
     },
     {
-      "q": "what's the best open source ai agent for desktop control?",
-      "a": "hermes agent supports mac, windows and linux. on windows and linux, openclaw needs an experimental plugin to control the desktop.[^9][^44]"
+      "q": "which open source ai agents can control my desktop?",
+      "a": "hermes agent can click and type on mac, windows and linux.[^9] openclaw needs an experimental plugin on windows and linux. its windows hub can't control your desktop yet.[^44]"
     },
     {
       "q": "does open webui cost money above 50 users?",
-      "a": "no. businesses can use open webui internally for free at any size if they keep the branding.[^47] the server licence counts people with access over a rolling 30-day period.[^31] the desktop app has its own agpl-3.0 licence.[^48]"
+      "a": "no. internal use is free at any size with the original branding prominent and unchanged. if more than 50 people have direct access in any rolling 30 days, even adding your logo needs permission.[^31][^47] the desktop app uses agpl-3.0.[^48]"
     },
     {
       "q": "can an open source ai agent run a job on a schedule?",
-      "a": "yes. tell hermes agent in plain words when to run the job and how often to repeat it.[^49] librechat normally requires an hour between runs unless an administrator allows a shorter gap.[^50]"
+      "a": "yes. tell hermes agent when to repeat the job and leave its gateway running.[^49] librechat's experimental scheduled chats are off until an administrator enables them. the default minimum gap is one hour.[^50]"
     }
   ],
   "sources": [
@@ -463,6 +463,21 @@
     {
       "label": "librechat limits on scheduled chats",
       "url": "https://www.librechat.ai/docs/features/scheduled_chats",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "open source initiative's definition",
+      "url": "https://opensource.org/osd",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "librechat accounts and shared agents",
+      "url": "https://raw.githubusercontent.com/danny-avila/LibreChat/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw imessage setup",
+      "url": "https://docs.openclaw.ai/channels/imessage",
       "checked": "2026-12-28"
     }
   ]

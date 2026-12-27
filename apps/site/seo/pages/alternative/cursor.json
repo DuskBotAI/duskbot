@@ -1,0 +1,457 @@
+{
+  "path": "/alternatives/cursor",
+  "type": "alternative",
+  "title": "Best Cursor alternatives after the move to Grok Build",
+  "nav": "cursor alternatives",
+  "h1": "what are the best cursor alternatives after the move to grok build?",
+  "description": "Compare VS Code with Copilot, Zed and other Cursor alternatives by price, code completion and Claude access. See when it pays to keep your Cursor plan.",
+  "keyword": "cursor alternatives",
+  "keywords": [
+    "cursor alternative",
+    "best cursor alternatives",
+    "open source cursor alternative"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "code editors",
+    "claude code",
+    "alternatives"
+  ],
+  "related": [
+    "/alternatives/claude-code",
+    "/guides/claude-subscription-vs-api",
+    "/guides/apps-that-use-your-ai-subscription",
+    "/guides/open-source-ai-assistant",
+    "/claude-code-from-your-phone"
+  ],
+  "competitor": {
+    "key": "cursor",
+    "name": "Cursor",
+    "url": "https://grok.com/product/build"
+  },
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "p-laptop",
+      "s-key"
+    ],
+    "bubble": "editor or terminal?"
+  },
+  "og_line": "which plan pays for the next edit?",
+  "answer": "cursor became grok build on 30 november 2026.[^1] new customers buy an x subscription. its weekly allowance excludes claude, gpt and gemini.[^2][^3] existing subscribers keep their cursor plans.[^4] for code completion and an agent, vs code with github copilot pro comes closest at $10 a month.[^5][^6] zed is an open source editor at $0 plus model costs.[^7][^8] prefer the terminal? claude pro includes claude code for $20 a month.[^9][^10]",
+  "verdict": {
+    "them_title": "cursor (grok build)",
+    "them": [
+      "you're happy with cursor pro at $20 a month. you can keep that price on your existing plan.[^4]",
+      "you use grok or composer and the weekly allowance covers your work.[^3]"
+    ],
+    "dusk_title": "an alternative",
+    "dusk": [
+      "you want to use your claude pro plan inside an editor. zed can run claude code.[^11]",
+      "you want an editor that can run a local model. void lets you choose between local and hosted models.[^22]"
+    ]
+  },
+  "compare": {
+    "h": "which cursor alternative fits the way i code?",
+    "intro": "we read each maker's pricing, help and licence pages on 28 december 2026. we chose based on what each tool offers and where it falls short, without running them side by side. we make dusk bot.",
+    "cols": [
+      "pick it for",
+      "monthly price",
+      "what to watch for"
+    ],
+    "rows": [
+      {
+        "label": "VS Code with GitHub Copilot",
+        "cells": [
+          "code completion, next edit suggestions and an agent in one editor",
+          "$0 to start, $10 for copilot pro",
+          "chat and agents use credits. unused credits expire each month"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "Zed",
+        "cells": [
+          "an open source editor for your own keys or claude code",
+          "$0 with your own key, $10 for pro",
+          "on pro, hosted use beyond $5 costs api list price plus 10%"
+        ],
+        "src": [
+          7,
+          8,
+          11
+        ]
+      },
+      {
+        "label": "Devin Desktop (formerly Windsurf)",
+        "cells": [
+          "unlimited tab completions and inline edits on the $0 plan",
+          "$0 to start, $20 for pro",
+          "some extensions won't work, including other ai completion tools"
+        ],
+        "src": [
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "Google Antigravity",
+        "cells": [
+          "editor extensions, scheduled tasks and browser use",
+          "$0 for individuals",
+          "only gemini helium and hydrogen, with a weekly limit"
+        ],
+        "src": [
+          15,
+          16
+        ]
+      },
+      {
+        "label": "Kiro by AWS",
+        "cells": [
+          "an editor with command-line, web and mobile options",
+          "$0 for 50 credits, $20 for 1,000",
+          "you can't buy extra credits on the $0 plan"
+        ],
+        "src": [
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "label": "JetBrains with Junie",
+        "cells": [
+          "running an agent in your jetbrains editor through air",
+          "$0 for junie lite with a jetbrains account",
+          "more advanced models need your key or jetbrains ai credits"
+        ],
+        "src": [
+          21
+        ]
+      },
+      {
+        "label": "Void",
+        "cells": [
+          "an mit-licensed editor for running several agents with local models",
+          "$0 for individuals",
+          "a new editor with several releases a day in late december 2026"
+        ],
+        "src": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "label": "Kilo Code in VS Code",
+        "cells": [
+          "an mit-licensed agent using your chatgpt plan or api key",
+          "$0 for the extension, model costs vary",
+          "at your chatgpt limit, the request stops with an error"
+        ],
+        "src": [
+          25,
+          26,
+          27,
+          28
+        ]
+      },
+      {
+        "label": "Claude Code",
+        "cells": [
+          "using claude in the terminal",
+          "$20 with claude pro",
+          "claude chat and coding draw on the same limits"
+        ],
+        "src": [
+          9,
+          10,
+          29
+        ]
+      },
+      {
+        "label": "Codex CLI",
+        "cells": [
+          "working in the terminal on your chatgpt plan",
+          "$8 with chatgpt go",
+          "using an api key rules out codex cloud"
+        ],
+        "src": [
+          30,
+          31
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "texting bots from your phone while they run claude code or codex",
+          "$0 for personal use on your computer, plus any ai costs",
+          "no editor or tab completion. local bots stop when your computer sleeps"
+        ],
+        "src": [
+          32,
+          33,
+          34
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what happened to cursor?",
+      "md": "cursor's editor and agent sessions live on in grok build. spacex bought cursor in august 2026. the desktop app changed names on 30 november.[^1]\n\nnew customers can start at $0 with limited chat and agent use. that plan leaves out third-party models.[^2][^35] at $8 a month, x plus offers only grok and composer at fixed settings.[^2][^35]\n\npaid plans share a weekly allowance across grok build, grok bot and the grok apps.[^3]\n\nsuppose you pay $30 a month for x premium and ask claude to explain a failing test. even if it's your first request all week, it comes out of prepaid credit.[^2][^3] on premium and above, grok build charges api list prices for claude, gpt and gemini.[^3]"
+    },
+    {
+      "h": "do i need a new editor or would a terminal agent do?",
+      "md": "if you rely on tab completion, pick an editor first. say you add an argument to a function. you want a suggestion the next time you call it. copilot pro includes next edit suggestions even after you spend your last agent credit.[^6]\n\nif you'd hand over the whole change, keep the editor you like. you can run claude code or codex in a terminal beside it.[^10][^30] ask the agent to update every call and run the tests. compare [terminal agents](/alternatives/claude-code) if that's how you work."
+    },
+    {
+      "h": "which cursor alternative still includes claude models?",
+      "md": "claude pro includes claude code for $20 a month.[^9] you can use it inside vs code or a jetbrains editor.[^10] on pro, a long chat with claude can leave less room for code. both draw on the same five-hour and weekly limits.[^29]\n\nin **zed**, run claude code or claude agent to use your claude pro or max plan. that subscription won't pay for zed's own ai features.[^11]\n\nyour [claude subscription and api credits](/guides/claude-subscription-vs-api) are separate.[^11] if you use your own anthropic key in grok build, anthropic bills you directly for chat on individual plans.[^36]"
+    },
+    {
+      "h": "which cursor alternatives are open source?",
+      "md": "zed and void are open source editors. zed uses gpl 3.0 or later for most of its code, with some apache 2.0 components.[^8] void uses the mit licence.[^24]\n\nvoid calls its original vs code fork **old void**. today's void is a new editor for running several agents. you can use hosted models or run them locally.[^22]\n\nkilo code is an mit-licensed agent you can add to vs code.[^25][^28] microsoft publishes the vs code source under mit.[^37] the download comes under microsoft's own software licence terms.[^38]"
+    },
+    {
+      "h": "which cursor alternative costs the least?",
+      "md": "for tab completion, pick devin desktop at $0. you get unlimited completions and inline edits, though the agent allowance is small.[^13] copilot's $0 plan stops at 2,000 completions a month and chooses the model for you.[^6]\n\nif you already pay for chatgpt go, plus or pro, try kilo code in vs code. requests on your plan use no kilo credits and carry no extra api charges. when you reach the limit, kilo stops instead of switching to paid requests.[^27]\n\ncopilot pro and zed pro both cost $10 a month and include unlimited edit suggestions.[^6][^7] compare what you get for chat. copilot includes 1,500 credits, which also pay for agent work and code review.[^6] zed includes $5 of hosted model use, then charges the api price plus 10%.[^7]"
+    },
+    {
+      "h": "can i keep using cursor?",
+      "md": "yes. you can keep a legacy cursor plan, including pro at $20 a month. new customers can't buy it.[^4]\n\nif you want a different model for chat, you can add your own api key. tab completion still uses grok build's built-in models.[^36]\n\nusing your own key doesn't give you a direct connection. every request still goes through grok build's servers, with your key attached.[^36]"
+    }
+  ],
+  "method": "we compared monthly prices for one person. we counted a model as included only when the plan pays for its use. a place to paste an api key doesn't count.",
+  "faq": [
+    {
+      "q": "is windsurf still an alternative to cursor?",
+      "a": "yes, under the name devin desktop since 2 june 2026.[^12] before moving, look at the extensions you rely on. cognition lists other ai completion extensions and some proprietary ones as incompatible.[^14]"
+    },
+    {
+      "q": "what happened to continue?",
+      "a": "cursor bought continue.[^39] the team stopped maintaining the repository and made it read-only.[^40]"
+    },
+    {
+      "q": "can i use a cursor alternative without a github account?",
+      "a": "yes. vs code works with local models without a github sign-in. for ollama, install the extension. microsoft is phasing out the built-in ollama provider.[^41]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "cursor becomes grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.grok.com/x-subscription/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build weekly usage and prepaid credit",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "legacy cursor plans",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "agents in visual studio code",
+      "url": "https://code.visualstudio.com/docs/agents/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github copilot credits and completions for individuals",
+      "url": "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zed personal and pro pricing",
+      "url": "https://zed.dev/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zed source code and licences",
+      "url": "https://raw.githubusercontent.com/zed-industries/zed/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where claude code runs",
+      "url": "https://code.claude.com/docs/en/overview.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "using an existing subscription in zed",
+      "url": "https://zed.dev/docs/ai/use-an-existing-subscription",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cognition renames windsurf to devin desktop",
+      "url": "https://devin.ai/blog/windsurf-is-now-devin-desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin plans and tab completions",
+      "url": "https://devin.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin desktop extension compatibility",
+      "url": "https://docs.devin.ai/desktop/getting-started",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity prices and weekly quota",
+      "url": "https://antigravity.google/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "antigravity models and limits by plan",
+      "url": "https://antigravity.google/docs/plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro plans and extra credits",
+      "url": "https://kiro.dev/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro monthly credits and billing",
+      "url": "https://kiro.dev/docs/billing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "the kiro editor and command line",
+      "url": "https://kiro.dev/docs/cli",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "aws terms for the kiro editor",
+      "url": "https://kiro.dev/license",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jetbrains junie lite, api keys and ai credits",
+      "url": "https://junie.jetbrains.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "void's new editor and the old vs code fork",
+      "url": "https://raw.githubusercontent.com/voideditor/void/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "void individual and team prices",
+      "url": "https://voideditor.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "void licence",
+      "url": "https://raw.githubusercontent.com/voideditor/void/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kilo code for vs code and jetbrains",
+      "url": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kilo code prices and model options",
+      "url": "https://kilo.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how kilo code uses a chatgpt plan",
+      "url": "https://kilo.ai/docs/ai-providers/openai-chatgpt-plus-pro",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kilo code licence",
+      "url": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code and claude chat usage limits",
+      "url": "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai codex sign-in options",
+      "url": "https://learn.chatgpt.com/docs/auth",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "codex prices and cloud access",
+      "url": "https://developers.openai.com/codex/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "texting bots from your phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "coding tools on the machine running dusk bot",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot personal use and ai billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "grok build features by plan",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how grok build handles your api keys",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "visual studio code source licence",
+      "url": "https://raw.githubusercontent.com/microsoft/vscode/main/LICENSE.txt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft licence for the vs code download",
+      "url": "https://code.visualstudio.com/license",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "continue joins cursor",
+      "url": "https://continue.dev",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "continue repository maintenance notice",
+      "url": "https://raw.githubusercontent.com/continuedev/continue/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "local model providers in vs code",
+      "url": "https://code.visualstudio.com/docs/agent-customization/model-providers",
+      "checked": "2026-12-28"
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "path": "/guides/ai-agents-for-business",
+  "type": "guide",
+  "title": "AI agents for business compared by cost and permissions",
+  "nav": "ai agents for business",
+  "h1": "what are the best ai agents for business?",
+  "description": "Compare AI agents for a team of 25. See what seats, actions and credits cost, which plans include audit logs and how to run a 30-day trial.",
+  "keyword": "ai agents for business",
+  "keywords": [
+    "ai agents for business",
+    "ai agent for business",
+    "best ai agents for business"
+  ],
+  "answer": "start where your team keeps its records and sets permissions. google workspace studio comes with business and enterprise plans. microsoft's copilot studio costs $200 a month for 25,000 credits. for salesforce records, agentforce can charge $2 per conversation. choose chatgpt business for workspace agents in slack or claude team for long documents. both charge $25 per standard seat monthly. use dust for mixed tools, zapier or n8n for fixed workflows and glean for search across apps.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "business",
+    "buying-guide",
+    "pricing",
+    "permissions",
+    "teams"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/ai-agents-for-small-business",
+    "/ai-employees",
+    "/guides/how-much-does-an-ai-agent-cost",
+    "/guides/ai-sales-agent"
+  ],
+  "art": {
+    "props": [
+      "s-key",
+      "p-receipt"
+    ],
+    "bubble": "whose login?"
+  },
+  "og_line": "what will 25 people cost each month?",
+  "shot": {
+    "id": "computer",
+    "at": "when does dusk bot fit a business?",
+    "caption": "dusk bot's computer settings show where your bots run."
+  },
+  "table": {
+    "h": "how do the plans compare for a team of 25?",
+    "intro": "we read each maker's pricing, help and licence pages on 28 december 2026. we chose by comparing features and limits on paper, without running the tools side by side. we make dusk bot.",
+    "cols": [
+      "platform",
+      "choose it for",
+      "how it bills",
+      "monthly cost for 25 people",
+      "single sign-on (sso) and audit logs"
+    ],
+    "rows": [
+      {
+        "label": "google workspace studio",
+        "cells": [
+          "work in google workspace",
+          "included in business and enterprise. starter costs $7 per seat monthly",
+          "$175 for starter in the us with a one-year commitment. studio adds $0",
+          "business starter with a verified domain. confirm which studio events appear"
+        ],
+        "src": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "label": "microsoft copilot studio",
+        "cells": [
+          "approvals in microsoft workflows",
+          "$200 per pack of 25,000 credits for the whole company",
+          "$400 for 50,000 credits",
+          "entra sso in one-to-one teams chats. microsoft 365 business basic includes purview audit"
+        ],
+        "src": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "label": "salesforce agentforce",
+        "cells": [
+          "salesforce customer records",
+          "$0.10 per action in salesforce's examples or $2 per conversation",
+          "$500 for 5,000 actions at the example rate",
+          "enterprise for sso. ai audit data needs a qualifying einstein add-on"
+        ],
+        "src": [
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "chatgpt workspace agents",
+        "cells": [
+          "shared work in slack",
+          "$25 monthly per standard seat on business",
+          "$625 for seats",
+          "business for sso. enterprise for compliance logs"
+        ],
+        "src": [
+          16,
+          17,
+          18
+        ]
+      },
+      {
+        "label": "claude team",
+        "cells": [
+          "long documents and revisions",
+          "$25 per standard seat monthly",
+          "$625 for seats",
+          "team for sso. enterprise for audit logs"
+        ],
+        "src": [
+          19,
+          20
+        ]
+      },
+      {
+        "label": "dust business",
+        "cells": [
+          "work across several tools",
+          "€30 monthly per pro seat with 8,000 credits",
+          "€750 for pro seats",
+          "business offers sso on request from 5 seats. enterprise for logs"
+        ],
+        "src": [
+          21
+        ]
+      },
+      {
+        "label": "zapier team",
+        "cells": [
+          "fixed workflows between apps",
+          "by task. agent activities count separately",
+          "$103.50 for 2,000 tasks. $69 with annual billing",
+          "team includes both and keeps logs for 6 months"
+        ],
+        "src": [
+          23,
+          24,
+          25
+        ]
+      },
+      {
+        "label": "n8n business",
+        "cells": [
+          "self-hosted workflows",
+          "by workflow run, regardless of steps",
+          "€667 for 40,000 runs, billed yearly. hosting extra",
+          "business for sso. enterprise for audit logs"
+        ],
+        "src": [
+          26
+        ]
+      },
+      {
+        "label": "glean",
+        "cells": [
+          "search across company tools",
+          "ask for a quote",
+          "no public price",
+          "sso and admin logs for workflow runs. confirm both in your quote"
+        ],
+        "src": [
+          27,
+          29,
+          30
+        ]
+      },
+      {
+        "label": "dusk bot team",
+        "cells": [
+          "small teams choosing their own machines and ai plans",
+          "$30 for 2 seats, then $20 each",
+          "$490 for seats, plus ai and any hosting",
+          "choose another option if you need both"
+        ],
+        "src": [
+          31,
+          32,
+          33,
+          34
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what are ai agents for business good at?",
+      "md": "ai agents can match a request to a record and draft a change for review.\n\nsuppose a customer writes, “send our next order to the leeds office.” the agent should find the open order and draft new delivery instructions. the customer's usual address should stay put.\n\nfor a company of 10 to 500 people, the hard part is access. start where you keep the orders. can you share delivery details with the agent without exposing payment history?\n\n[ai employees](/ai-employees) covers jobs by role. if you run a shop, start with [ai agents for small business](/guides/ai-agents-for-small-business)."
+    },
+    {
+      "h": "how much do ai agents cost for 25 people?",
+      "md": "if you pay monthly, 25 standard chatgpt business seats cost $625.[^17] twice as many orders could double the actions while the seat bill stays the same.\n\neach example assumes 40 requests per person per month. totals cover seats or usage alone.\n\n- for copilot studio, assume 50 credits per request. actual usage varies by action and response.[^7]\n- for agentforce, assume five actions per request. salesforce's examples use 20 flex credits per action and exclude costs like data 360.[^12]\n\n```text\n25 people × 40 requests = 1,000 requests\n\nchatgpt business seats\n25 × $25 = $625\n\ncopilot studio credits\n1,000 × 50 = 50,000 credits\n50,000 ÷ 25,000 = 2 packs\n2 × $200 = $400\n\nagentforce actions\n1,000 × 5 = 5,000 actions\n5,000 × 20 = 100,000 flex credits\n100,000 flex credits cost $500\n$500 ÷ 5,000 = $0.10 per action\n```\n\nsalesforce also offers $2 per conversation. you can't combine conversations and flex credits in the same salesforce organisation.[^12]\n\n```text\n$2 ÷ $0.10 = 20 actions per conversation\n```\n\nthat break-even point assumes you use the whole pack. unused flex credits expire at the end of the term.[^12]"
+    },
+    {
+      "h": "which limits could interrupt a day's work?",
+      "md": "google workspace studio stops your active flows at the daily run limit. they wait until it resets.[^5] admins can require approval before a step shares data outside the company.[^6]\n\ndust schedules run at most hourly.[^22] skip dust for a queue that needs attention every few minutes. unused monthly seat credits expire.[^21]\n\nglean stops scheduled runs after about 30 minutes. if a tool needs manual approval, the scheduled run fails.[^28]"
+    },
+    {
+      "h": "what should i ask an ai agent vendor?",
+      "md": "ask the vendor to change a test order on the plan you're buying.\n\n- **whose login does it use?** openai warns that sharing your connection can let colleagues trigger actions through your account in slack.[^16]\n- **can we require approval before every change?** chatgpt workspace agents ask before writing to connected apps by default. builders can turn that off.[^16] copilot studio supports manual approval steps.[^8]\n- **what did the agent read?** openai says restricting actions doesn't filter the data an app returns.[^16] look for payment details in the result.\n- **can i see the audit log?** decline one change and approve another. look for who asked, who approved and which address changed.\n\nmicrosoft logs copilot interactions only when you license and use copilot.[^11] salesforce's einstein audit data can include prompts and responses.[^14] a session trace can show which actions the agent took.[^15]"
+    },
+    {
+      "h": "when does dusk bot fit a business?",
+      "md": "dusk bot suits small teams that want to pick their machines and use their own ai plans.[^33][^34] if you need single sign-on and audit logs, choose one of the others.\n\nthe [team licence](/pricing) costs $30 a month for 2 seats. extra seats cost $20 each, up to 50 seats total.[^31] your ai provider bills separately.[^32]"
+    },
+    {
+      "h": "how do i start using ai agents at work?",
+      "md": "give one team one job for 30 days. try delivery changes at the order desk.\n\n1. **week one.** time the work by hand. save examples of one-off and permanent changes.\n2. **week two.** give the agent those requests. ask for drafts only. count wrong orders and addresses.\n3. **weeks three and four.** review each draft against the customer's words. record correction time and usage charges.\n4. **day 30.** compare the cost per correct change with the old process. include review time and failed attempts. stop if the agent confuses one delivery with a permanent move."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need an ai agent to move data between apps?",
+      "a": "use a workflow if the same fields move every time. zapier team covers 25 users. agent activities count separately.[^24][^25] n8n business requires self-hosting and fewer than 100 employees.[^26]"
+    },
+    {
+      "q": "which plans include both single sign-on and audit logs?",
+      "a": "zapier team includes both and keeps six months of logs.[^23] claude team includes single sign-on. audit logs require enterprise. you pay the annual seat fee plus all usage at api rates.[^19][^20]"
+    },
+    {
+      "q": "can i pay for agentforce by the seat?",
+      "a": "yes. salesforce charges $150 a month per user for the sales add-on.[^12] budget $3,750 a month for 25 seats, plus your salesforce plan."
+    },
+    {
+      "q": "how many people can use a business plan?",
+      "a": "google workspace business plans take up to 300 users.[^2] claude team covers 2 to 150 people.[^19] dust business stops at 100.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google workspace studio and included plans",
+      "url": "https://workspace.google.com/studio/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google workspace us pricing and seat limits",
+      "url": "https://workspace.google.com/intl/en_us/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google workspace business editions, single sign-on and audit tools",
+      "url": "https://knowledge.workspace.google.com/admin/getting-started/editions/compare-business-editions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google workspace studio log events",
+      "url": "https://knowledge.workspace.google.com/admin/reports/workspace-studio-log-events",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google workspace studio flow limits",
+      "url": "https://support.google.com/workspace-studio/answer/16765942?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on approvals for external sharing in studio",
+      "url": "https://knowledge.workspace.google.com/admin/studio/require-user-approval-for-external-studio-flows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft copilot studio pricing and credit use",
+      "url": "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/copilot-studio",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on manual approvals in agent flows",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-advanced-approvals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on single sign-on for agents in teams",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sso-teams",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft purview auditing for copilot studio",
+      "url": "https://learn.microsoft.com/en-us/purview/ai-copilot-studio",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft 365 plans that include purview audit",
+      "url": "https://learn.microsoft.com/en-us/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-purview-service-description",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "salesforce agentforce prices, billing options and example actions",
+      "url": "https://www.salesforce.com/agentforce/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "salesforce editions with saml single sign-on",
+      "url": "https://help.salesforce.com/s/articleView?id=sf.identity_provider_about.htm&language=en_US&type=5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "salesforce on einstein audit data and required add-ons",
+      "url": "https://help.salesforce.com/s/articleView?id=ai.generative_ai_feedback.htm&language=en_US&type=5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "salesforce on agentforce session tracing",
+      "url": "https://help.salesforce.com/s/articleView?id=ai.generative_ai_session_trace_about.htm&language=en_US&type=5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on workspace agents, approvals and shared connections",
+      "url": "https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt business seats and billing",
+      "url": "https://help.openai.com/en/articles/8792828-what-is-chatgpt-business",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai plans with single sign-on and compliance logs",
+      "url": "https://openai.com/business/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude team seats and single sign-on",
+      "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude enterprise audit logs and usage charges",
+      "url": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dust business pricing, credits and enterprise controls",
+      "url": "https://dust.tt/home/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dust schedule limits",
+      "url": "https://docs.dust.tt/docs/user-documentation/agents/triggers/schedules",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier team task pricing and audit log retention",
+      "url": "https://zapier.com/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier team users",
+      "url": "https://zapier.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier agents activity limits",
+      "url": "https://help.zapier.com/hc/en-us/articles/26559132765325",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n workflow pricing, hosting and audit logs",
+      "url": "https://n8n.io/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "glean pricing",
+      "url": "https://www.glean.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "glean on scheduled runs and manual approvals",
+      "url": "https://docs.glean.com/agents/concepts/execution-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "glean on single sign-on",
+      "url": "https://docs.glean.com/administration/identity/people-data/troubleshooting/sso-vs-people-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "glean on audit logs for scheduled agents",
+      "url": "https://docs.glean.com/security/agents/background-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot team prices",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot licences and ai billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot and your ai plan",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "where dusk bot runs",
+      "url": "/docs/dusk-cloud"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { openStore } from './waitlist-store.js';
 import { openMongoStore } from './waitlist-mongo.js';
 import { emailFromToken } from './unsubscribe.js';
 import { serveMirrored, serveVoiceModel } from './release-mirror.js';
+import { createStatus } from './status/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = process.argv[2] || 'landing';
@@ -48,7 +49,7 @@ function resolveFile(urlPath) {
   let rel;
   try { rel = decodeURIComponent(urlPath); } catch { return null; }
   // a name that starts with _ is the build's note to this server (the redirects), not something to serve
-  if (rel.includes('\0') || rel === '/_redirects.json' || rel === '/_gone.json') return null;
+  if (rel.includes('\0') || rel === '/_redirects.json' || rel === '/_gone.json' || rel === '/_status.json') return null;
   let file = path.join(root, path.normalize(rel));
   if (file !== root && !file.startsWith(root + path.sep)) return null;
   if (statOf(file)?.isDirectory()) file = path.join(file, 'index.html');
@@ -100,6 +101,13 @@ if (waitlistFile.startsWith(path.join(here, 'public') + path.sep)) throw new Err
 const store = site !== 'landing' ? null
   : process.env.MONGODB_URI ? openMongoStore(process.env.MONGODB_URI, process.env.MONGODB_DB || 'dusk') : openStore(waitlistFile);
 if (store) console.log(`waitlist: stored in ${process.env.MONGODB_URI ? 'mongodb' : 'a jsonl file'}`);
+// the "is it down" pages (status/): one poller in this process, and a history file beside the waitlist's so a deploy keeps it
+// (DUSK_STATUS_DIR moves it). DUSK_STATUS=0 turns the live part off and the built pages stand as they are; "still" shows
+// what is on disk and asks nobody (the checks and tests)
+const statusMode = process.env.DUSK_STATUS || '1';
+const statusDir = path.resolve(here, process.env.DUSK_STATUS_DIR || path.dirname(waitlistFile));
+if (`${statusDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) throw new Error('DUSK_STATUS_DIR must not be inside public/');
+const isItDown = site !== 'landing' || HOME_ONLY || statusMode === '0' ? null : createStatus({ root, dir: statusDir, file: NO_INDEX ? 'ai-status-preview.json' : 'ai-status.json' });
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const JUNK = new Set(['mailinator.com', 'guerrillamail.com', 'guerrillamail.net', 'sharklasers.com', 'grr.la', '10minutemail.com', 'temp-mail.org',
   'tempmail.com', 'tempmail.dev', 'yopmail.com', 'trashmail.com', 'getnada.com', 'dispostable.com', 'throwawaymail.com', 'maildrop.cc',
@@ -288,6 +296,7 @@ function handle(req, res) {
   res.setHeader('X-Frame-Options', 'DENY');
   if (store && /^\/api\/waitlist(\/count)?$/.test((req.url || '/').split('?')[0])) return waitlist(req, res, (req.url || '/').split('?')[0]);
   if (store && (req.url || '/').split('?')[0] === '/unsubscribe') return unsubscribe(req, res);
+  if (isItDown?.handle(req, res, (req.url || '/').split('?')[0], { markdown: wantsMarkdown(req), ip: netOf(String(req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '')) })) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('method not allowed\n');
@@ -382,5 +391,5 @@ const server = http.createServer((req, res) => {
   try { Promise.resolve(handle(req, res)).catch((error) => failed(req, res, error)); } catch (error) { failed(req, res, error); }
 });
 
-server.listen(port, '127.0.0.1', () => console.log(`dusk ${site} on 127.0.0.1:${port}`));
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));
+server.listen(port, '127.0.0.1', () => { console.log(`dusk ${site} on 127.0.0.1:${port}`); if (statusMode === 'still') isItDown?.poller.load(); else isItDown?.start(); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { const saved = isItDown?.stop(); server.close(() => Promise.resolve(saved).finally(() => process.exit(0))); });

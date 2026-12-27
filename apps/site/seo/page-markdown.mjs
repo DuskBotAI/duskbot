@@ -3,7 +3,7 @@
 const LABEL = new Set(['span', 'b', 'strong', 'small', 'time', 'i', 'em']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const SKIP = new Set(['script', 'style', 'svg', 'figure', 'nav', 'button', 'template', 'form', 'dialog', 'video', 'iframe', 'select', 'noscript']);
-const SKIP_CLASS = /(?:^|\s)(?:hero-stage|crumb|toc|docs-jump|docs-side|doc-toc|seo-cta|side)(?:\s|$)/;
+const SKIP_CLASS = /(?:^|\s)(?:hero-stage|crumb|toc|docs-jump|docs-side|doc-toc|seo-cta|side|st-read)(?:\s|$)/;
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '...', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', middot: '·', rarr: '→', times: '×' };
 const decode = (s) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (all, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITIES[e] ?? all));
 

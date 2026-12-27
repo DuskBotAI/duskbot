@@ -50,12 +50,13 @@ enum LiveActivityCenter {
   // MARK: calls
 
   static func startCall(bot: WireBot, status: String = "Connecting…") {
-    startCall(botId: bot.id, name: bot.name, color: bot.color, status: status)
+    startCall(botId: bot.id, name: bot.name, color: bot.color, look: ChatBotLook(bot: bot), status: status)
   }
 
-  static func startCall(botId: String, name: String, color: String, environmentId: String? = nil, status: String = "Connecting…") {
+  static func startCall(botId: String, name: String, color: String, look: ChatBotLook? = nil, environmentId: String? = nil, status: String = "Connecting…") {
     end()
-    let attributes = DuskActivityAttributes(kind: .call, botId: botId, botName: name, color: color, environmentId: environmentId)
+    let attributes = DuskActivityAttributes(kind: .call, botId: botId, botName: name, color: color, environmentId: environmentId,
+                                            mascot: look.map { MascotBodies.resolve($0.body) }, face: look?.faceColor)
     call = request(attributes, status: status)
   }
 
@@ -84,16 +85,17 @@ enum LiveActivityCenter {
   // MARK: long turns
 
   static func startTurn(bot: WireBot, threadId: String? = nil, environmentId: String? = nil, client: APIClient? = nil, status: String = "Thinking") {
-    startTurn(botId: bot.id, name: bot.name, color: bot.color, threadId: threadId, environmentId: environmentId, client: client, status: status)
+    startTurn(botId: bot.id, name: bot.name, color: bot.color, look: ChatBotLook(bot: bot), threadId: threadId, environmentId: environmentId, client: client, status: status)
   }
 
-  static func startTurn(botId: String, name: String, color: String, threadId: String? = nil, environmentId: String? = nil,
+  static func startTurn(botId: String, name: String, color: String, look: ChatBotLook? = nil, threadId: String? = nil, environmentId: String? = nil,
                         client: APIClient? = nil, status: String = "Thinking") {
     if turns[botId] != nil {
       updateTurn(botId: botId, status: status)
       return
     }
-    let attributes = DuskActivityAttributes(kind: .turn, botId: botId, botName: name, color: color, environmentId: environmentId)
+    let attributes = DuskActivityAttributes(kind: .turn, botId: botId, botName: name, color: color, environmentId: environmentId,
+                                            mascot: look.map { MascotBodies.resolve($0.body) }, face: look?.faceColor)
     let pushed = threadId != nil && client != nil
     guard var running = request(attributes, status: status, pushType: pushed ? .token : nil) else { return }
     if let threadId, let client {

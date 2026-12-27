@@ -68,7 +68,8 @@ private struct SystemSync: ViewModifier {
       let threads = bot.tasks.filter { !$0.background }
       let last = threads.map { Double($0.lastThreadOrderAt ?? $0.updatedAt ?? $0.createdAt) }.max() ?? Double(bot.createdAt)
       return ShelfBot(id: bot.id, name: bot.name, color: bot.color, environmentId: environmentId, placeLabel: label,
-                      lastAt: last, unread: bot.unread, activity: bot.activity)
+                      lastAt: last, unread: bot.unread, activity: bot.activity,
+                      mascot: MascotBodies.resolve(bot.raw["mascotBody"]?.stringValue), face: bot.raw["mascotFaceColor"]?.stringValue)
     }
   }
 }

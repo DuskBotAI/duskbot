@@ -17,7 +17,7 @@ struct BotActivityWidget: Widget {
       let state = context.state
       return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          SystemSwatch(initial: attributes.initial, color: attributes.color, size: 40)
+          SystemSwatch(initial: attributes.initial, color: attributes.color, mascot: attributes.mascot, face: attributes.face, size: 40)
             .padding(.leading, 4)
         }
         DynamicIslandExpandedRegion(.center) {
@@ -46,12 +46,12 @@ struct BotActivityWidget: Widget {
           }
         }
       } compactLeading: {
-        SystemSwatch(initial: attributes.initial, color: attributes.color, size: 22)
+        SystemSwatch(initial: attributes.initial, color: attributes.color, mascot: attributes.mascot, face: attributes.face, size: 22)
       } compactTrailing: {
         Elapsed(state: state, ink: .white)
           .frame(maxWidth: 44)
       } minimal: {
-        SystemSwatch(initial: attributes.initial, color: attributes.color, size: 22)
+        SystemSwatch(initial: attributes.initial, color: attributes.color, mascot: attributes.mascot, face: attributes.face, size: 22)
       }
       .widgetURL(attributes.chatURL)
       .keylineTint(SystemLook.identity(attributes.color))
@@ -66,7 +66,7 @@ private struct ActivityLockScreen: View {
   var body: some View {
     VStack(spacing: 14) {
       HStack(spacing: 12) {
-        SystemSwatch(initial: attributes.initial, color: attributes.color, size: 40)
+        SystemSwatch(initial: attributes.initial, color: attributes.color, mascot: attributes.mascot, face: attributes.face, size: 40)
         VStack(alignment: .leading, spacing: 2) {
           Text(attributes.botName)
             .font(.system(size: 16, weight: .medium))

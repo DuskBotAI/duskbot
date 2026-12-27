@@ -108,6 +108,7 @@ targets:
     sources:
       - Widgets
       - Intents
+      - path: App/Sources/DesignSystem/MascotSprite.swift
     entitlements:
       path: Widgets/DuskWidgets.entitlements
       properties:
@@ -137,6 +138,7 @@ targets:
       - ShareExtension
       - path: Intents/SystemShelf.swift
       - path: Intents/SystemLook.swift
+      - path: App/Sources/DesignSystem/MascotSprite.swift
     entitlements:
       path: ShareExtension/DuskShare.entitlements
       properties:
@@ -174,6 +176,7 @@ targets:
       - NotificationService
       - path: Intents/SystemShelf.swift
       - path: Intents/SystemLook.swift
+      - path: App/Sources/DesignSystem/MascotSprite.swift
     dependencies:
       - package: DuskKit
     entitlements:

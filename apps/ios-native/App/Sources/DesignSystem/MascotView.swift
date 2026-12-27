@@ -2,23 +2,7 @@ import SwiftUI
 
 /// Mascot paint per bot colour: the electric palette (src/lib/mascot.ts `MASCOT_INK`), fixed in both modes.
 enum MascotInk {
-  static func body(_ botColor: String?) -> Color {
-    switch botColor?.lowercased() {
-    case "blue": hex(0x286EF9)
-    case "red": hex(0xEF3A3F)
-    case "orange": hex(0xFB7C01)
-    case "purple": hex(0x894EF0)
-    case "cyan": hex(0x04A2ED)
-    case "pink": hex(0xF12B93)
-    case "yellow": hex(0xE5A915)
-    case "teal": hex(0x26CB96)
-    case "coral": hex(0xF75E51)
-    case "brown": hex(0xA8672F)
-    case "silver": hex(0xA3AAB3)
-    case "chrome": hex(0xB3BAC4)
-    default: hex(0x10A760)
-    }
-  }
+  static func body(_ botColor: String?) -> Color { Color(uiColor: SystemLook.mascotUIColor(botColor)) }
 
   /// A bot's face colour; without one the eyes are cut out in the page colour.
   static func eyes(faceColor: String?) -> Color {

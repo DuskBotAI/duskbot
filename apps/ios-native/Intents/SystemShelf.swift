@@ -14,6 +14,9 @@ nonisolated struct ShelfBot: Codable, Hashable, Sendable, Identifiable {
   var unread: Bool
   /// `working|waiting-on-you|idle|…`, as the place sends it.
   var activity: String?
+  /// The mascot body and face colour; a list an older version saved has none, and the bot shows its initial.
+  var mascot: String?
+  var face: String?
 
   var initial: String { name.first.map { String($0).uppercased() } ?? "?" }
 
@@ -65,7 +68,7 @@ nonisolated enum SystemShelf {
   /// What a save changed for the system. A running turn moves a bot's time and state every few seconds; Spotlight, Siri
   /// and the controls hear only of names, the widgets only of what they draw.
   struct Change: Sendable, Equatable {
-    /// Bots that are new or look different by name, colour or place.
+    /// Bots that are new or look different by name, colour, face or place.
     var named: Set<String> = []
     /// Bots that are gone.
     var gone: Set<String> = []
@@ -81,10 +84,10 @@ nonisolated enum SystemShelf {
   static func change(from old: [ShelfBot], to new: [ShelfBot]) -> Change {
     func faces(_ bots: [ShelfBot]) -> [String: [String]] {
       let spans = spansPlaces(bots)
-      return Dictionary(bots.map { ($0.id, [$0.name, $0.color, $0.environmentId, spans ? $0.placeLabel : ""]) }, uniquingKeysWith: { $1 })
+      return Dictionary(bots.map { ($0.id, [$0.name, $0.color, $0.mascot ?? "", $0.face ?? "", $0.environmentId, spans ? $0.placeLabel : ""]) }, uniquingKeysWith: { $1 })
     }
     func drawn(_ bots: [ShelfBot]) -> [[String]] {
-      bots.sorted { $0.lastAt > $1.lastAt }.prefix(widgetBots).map { [$0.id, $0.name, $0.color, $0.environmentId, $0.stateWords ?? "", $0.unread ? "unread" : ""] }
+      bots.sorted { $0.lastAt > $1.lastAt }.prefix(widgetBots).map { [$0.id, $0.name, $0.color, $0.mascot ?? "", $0.face ?? "", $0.environmentId, $0.stateWords ?? "", $0.unread ? "unread" : ""] }
     }
     let before = faces(old), after = faces(new)
     return Change(named: Set(after.filter { before[$0.key] != $0.value }.keys), gone: Set(before.keys).subtracting(after.keys), widgets: drawn(old) != drawn(new))

@@ -79,6 +79,9 @@ nonisolated struct DuskActivityAttributes: ActivityAttributes {
   /// The identity colour name.
   var color: String
   var environmentId: String?
+  /// The mascot body and face colour.
+  var mascot: String?
+  var face: String?
 
   var initial: String { botName.first.map { String($0).uppercased() } ?? "?" }
 

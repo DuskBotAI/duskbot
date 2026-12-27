@@ -81,7 +81,9 @@
 		787525F56367C8287B89B872 /* AIUsagePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 877240FF56BFE0AB9C84FD46 /* AIUsagePane.swift */; };
 		788912FE4B6098ABDFD02783 /* BotsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56821090B52F7D9DE6312C6 /* BotsWidget.swift */; };
 		79098B270C142C03771B008F /* DuskWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658DC07836BACD043D2B227A /* DuskWatchApp.swift */; };
+		7986655806F63806742DF336 /* MascotSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */; };
 		80E4483B569010D9085514CB /* HomeSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE744F55530FB4CEA7745A9 /* HomeSearch.swift */; };
+		81156ED6BCE873950C53E4A2 /* MascotSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */; };
 		81D126184E454F98E5756852 /* SystemInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E60CE2CB4BACCDE75976B5 /* SystemInbox.swift */; };
 		8268F9B95213578280D3E216 /* MascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1563C739845AA381C1B6641B /* MascotView.swift */; };
 		85D414DF5ADF4C9A048C4F60 /* ReadableColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 136960EB7CA33AA7E83E9818 /* ReadableColumn.swift */; };
@@ -163,6 +165,7 @@
 		F4F1EDAD230CC49DAEDF2849 /* BotVoicePrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B88D84CD51CAA591EE4547C /* BotVoicePrefs.swift */; };
 		F521B7415A48846419006F6A /* HomeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F381EBC0C689C3BB49549F1 /* HomeRow.swift */; };
 		F63D5C6DC773CE9AA1FDFEB3 /* MascotSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */; };
+		F851E2864D1DDB7C7A560B7D /* MascotSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */; };
 		F96F443D5E5395F54FFE93FF /* pixel-mailbox.webp in Resources */ = {isa = PBXBuildFile; fileRef = 41E32DDA7CBE72C19873CBAB /* pixel-mailbox.webp */; };
 		F9B5016284850B9E6475DF19 /* TopPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC504CB5FC5B7BC1F5D07E8 /* TopPresenter.swift */; };
 		F9F8E1BF8FFD8F711DDD6918 /* CallControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = D798135B0660C2B55ABBC31D /* CallControl.swift */; };
@@ -1131,6 +1134,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F851E2864D1DDB7C7A560B7D /* MascotSprite.swift in Sources */,
 				910C416C50D250F2A1A98C20 /* ShareViewController.swift in Sources */,
 				47E5DFA7ECF308EFA4AB7C99 /* SystemLook.swift in Sources */,
 				381DDB2594A02E2BF455AB72 /* SystemShelf.swift in Sources */,
@@ -1160,6 +1164,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				81156ED6BCE873950C53E4A2 /* MascotSprite.swift in Sources */,
 				0545C5EF7283227C1FA55A09 /* NotificationService.swift in Sources */,
 				1F9A7642381D0C82E5B48C54 /* PushPresentation.swift in Sources */,
 				B6A05E071DB412FE4630ACE7 /* SystemLook.swift in Sources */,
@@ -1290,6 +1295,7 @@
 				F9F8E1BF8FFD8F711DDD6918 /* CallControl.swift in Sources */,
 				DCDF71FDE8851FB7D0C4E56C /* DuskActivity.swift in Sources */,
 				A56DE8A9FCD25606300D90E6 /* DuskWidgets.swift in Sources */,
+				7986655806F63806742DF336 /* MascotSprite.swift in Sources */,
 				14C00366F15BB314ACC62F70 /* SystemLook.swift in Sources */,
 				BC43292AAA9017D53F1F7A6F /* SystemShelf.swift in Sources */,
 			);

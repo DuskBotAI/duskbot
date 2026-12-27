@@ -10,6 +10,8 @@ struct BotEntity: AppEntity, IndexedEntity {
   let id: String
   let name: String
   let color: String
+  let mascot: String?
+  let face: String?
   let environmentId: String
   /// Shown under the name only when bots come from more than one place.
   let placeLabel: String?
@@ -18,13 +20,15 @@ struct BotEntity: AppEntity, IndexedEntity {
     id = bot.id
     name = bot.name
     color = bot.color
+    mascot = bot.mascot
+    face = bot.face
     environmentId = bot.environmentId
     placeLabel = placeShown && !bot.placeLabel.isEmpty ? bot.placeLabel : nil
   }
 
   var displayRepresentation: DisplayRepresentation {
     let initial = name.first.map { String($0).uppercased() } ?? "?"
-    let image = SystemLook.swatchPNG(initial: initial, color: color).map { DisplayRepresentation.Image(data: $0, isTemplate: false) }
+    let image = SystemLook.avatarPNG(initial: initial, color: color, mascot: mascot, face: face).map { DisplayRepresentation.Image(data: $0, isTemplate: false) }
     return DisplayRepresentation(title: "\(name)", subtitle: placeLabel.map { "\($0)" }, image: image)
   }
 

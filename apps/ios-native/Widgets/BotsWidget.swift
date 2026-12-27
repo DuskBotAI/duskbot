@@ -25,10 +25,10 @@ struct BotsProvider: TimelineProvider {
 
 extension BotsEntry {
   static let sample: [ShelfBot] = [
-    ShelfBot(id: "sample-1", name: "Nova", color: "purple", environmentId: "", placeLabel: "", lastAt: 4, unread: false, activity: "working"),
-    ShelfBot(id: "sample-2", name: "Quill", color: "green", environmentId: "", placeLabel: "", lastAt: 3, unread: true, activity: nil),
-    ShelfBot(id: "sample-3", name: "Rivet", color: "orange", environmentId: "", placeLabel: "", lastAt: 2, unread: false, activity: nil),
-    ShelfBot(id: "sample-4", name: "Tally", color: "blue", environmentId: "", placeLabel: "", lastAt: 1, unread: false, activity: nil),
+    ShelfBot(id: "sample-1", name: "Nova", color: "purple", environmentId: "", placeLabel: "", lastAt: 4, unread: false, activity: "working", mascot: "kit"),
+    ShelfBot(id: "sample-2", name: "Quill", color: "green", environmentId: "", placeLabel: "", lastAt: 3, unread: true, activity: nil, mascot: "hoot"),
+    ShelfBot(id: "sample-3", name: "Rivet", color: "orange", environmentId: "", placeLabel: "", lastAt: 2, unread: false, activity: nil, mascot: "bruin"),
+    ShelfBot(id: "sample-4", name: "Tally", color: "blue", environmentId: "", placeLabel: "", lastAt: 1, unread: false, activity: nil, mascot: "puff"),
   ]
 }
 
@@ -85,7 +85,7 @@ private struct SmallBot: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      SystemSwatch(initial: bot.initial, color: bot.color, size: 40)
+      SystemSwatch(initial: bot.initial, color: bot.color, mascot: bot.mascot, face: bot.face, size: 40)
         .widgetAccentable()
       Spacer(minLength: 8)
       Text(bot.name)
@@ -114,7 +114,7 @@ private struct MediumBots: View {
         ForEach(bots.prefix(SystemShelf.widgetBots)) { bot in
           Link(destination: chatURL(bot)!) {
             VStack(spacing: 6) {
-              SystemSwatch(initial: bot.initial, color: bot.color, size: 44)
+              SystemSwatch(initial: bot.initial, color: bot.color, mascot: bot.mascot, face: bot.face, size: 44)
                 .widgetAccentable()
                 .overlay(alignment: .topTrailing) {
                   if bot.unread || bot.activity == "waiting-on-you" {

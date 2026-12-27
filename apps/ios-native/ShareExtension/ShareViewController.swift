@@ -125,7 +125,7 @@ private struct SharePicker: View {
           ForEach(bots) { bot in
             Button { onPick(bot) } label: {
               HStack(spacing: 14) {
-                SystemSwatch(initial: bot.initial, color: bot.color, size: 44)
+                SystemSwatch(initial: bot.initial, color: bot.color, mascot: bot.mascot, face: bot.face, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                   Text(bot.name)
                     .font(.system(size: 17))

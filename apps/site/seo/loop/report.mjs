@@ -2,9 +2,9 @@
 const plus = (n) => (n > 0 ? `+${n}` : String(n));
 const table = (head, rows) => (rows.length ? `| ${head.join(' | ')} |\n| ${head.map(() => '---').join(' | ')} |\n${rows.map((r) => `| ${r.map((c) => String(c ?? '').replace(/\|/g, '/')).join(' | ')} |`).join('\n')}\n` : 'nothing yet.\n');
 
-export function weeklyReport({ today, from, snapshot, ledger, plan, history, tries, results, spent, notes = [] }) {
+export function weeklyReport({ aeo, today, from, snapshot, ledger, plan, history, tries, results, spent, notes = [] }) {
   const now = history.at(-1) || {}, then = history.filter((h) => h.day <= from).at(-1) || history[0] || now;
-  const week = (d) => d && d > from && d <= today, did = ledger.filter((e) => week(e.live_at) || week(e.at)), judged = ledger.filter((e) => week(e.judged_at));
+  const week = (d) => d && d > from && d <= today, all = ledger.filter((e) => week(e.live_at) || week(e.at)), did = all.filter((e) => e.kind !== 'new'), fresh = all.filter((e) => e.kind === 'new'), judged = ledger.filter((e) => week(e.judged_at));
   const ranks = Object.entries(snapshot.ranks).map(([q, r]) => ({ q, ...r, volume: snapshot.tracked.keywords.find((k) => k.q === q)?.volume || 0 })).sort((a, b) => (a.rank || 99) - (b.rank || 99) || b.volume - a.volume);
   const engines = [...new Set(snapshot.answers.rows.map((r) => r.engine))].map((engine) => { const rows = snapshot.answers.rows.filter((r) => r.engine === engine), count = {}; rows.flatMap((r) => r.rivals).forEach((r) => { count[r] = (count[r] || 0) + 1; }); return [engine, `${rows.filter((r) => r.named).length} of ${rows.length}`, rows.filter((r) => r.cited).length, Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([r, n]) => `${r} ${n}`).join(', ')]; });
   const cited = {}; snapshot.answers.rows.flatMap((r) => r.sources).forEach((h) => { cited[h] = (cited[h] || 0) + 1; });
@@ -16,6 +16,8 @@ on google's first page for ${now.pageOne} of ${now.tracked} tracked searches. ai
 ## what changed
 
 ${table(['page', 'what', 'live since', 'why'], did.map((e) => [e.path, e.kind, e.live_at || 'not live yet', e.note]))}
+new pages: ${fresh.length}. ${fresh.slice(0, 40).map((e) => e.path).join(', ')}
+
 ## what worked
 
 ${table(['page', 'what', 'result', 'clicks', 'views', 'against untouched pages'], judged.map((e) => { const n = results[e.id] || {}; return [e.path, e.kind, e.verdict + (e.reverted_at ? ', put back' : ''), n.clicks?.join(' to '), n.views?.join(' to '), n.times ? `${n.times} times` : '']; }))}
@@ -25,7 +27,7 @@ ${table(['search', 'place', 'before', 'searches a month', 'first now'], ranks.sl
 ## ai answers (${snapshot.answers.day || 'not asked yet'})
 
 ${table(['assistant', 'named us', 'linked us', 'named instead'], engines)}
-they read these most: ${Object.entries(cited).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, n]) => `${h} (${n})`).join(', ') || 'nothing yet'}.
+${aeo?.answer ? `the ai answer tracker's own look (${aeo.day}):\n\n\`\`\`json\n${JSON.stringify(aeo.answer.summary ?? aeo.answer, null, 1).slice(0, 1500)}\n\`\`\`\n\n` : ''}they read these most: ${Object.entries(cited).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, n]) => `${h} (${n})`).join(', ') || 'nothing yet'}.
 
 ## what each kind of page earns
 
@@ -33,7 +35,7 @@ ${table(['kind', 'pages', 'clicks', 'weight', 'new ones'], Object.entries(plan.f
 ## next
 
 ${table(['page', 'what', 'score', 'why'], plan.found.slice(0, 8).map((a) => [a.path, a.kind, a.score, a.why]))}
-new pages: ${plan.room.why}.
+new pages: ${plan.stock.length} in stock. ${plan.going.why}.
 
 ## did not ship
 

@@ -9,12 +9,13 @@ import { State, BudgetSpent } from '../state.mjs';
 import { anyapiClient } from '../anyapi.mjs';
 import { fromCrumbs, names, nimbleClient } from '../nimble.mjs';
 import { claudeArgs, cleanEnv } from '../claude.mjs';
-import { addDays, NeedsPerson } from '../config.mjs';
+import { addDays, NeedsPerson, PACE } from '../config.mjs';
 import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand } from '../measure.mjs';
-import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, loopCohortId, newPageRoom, trackRecord } from '../plan.mjs';
+import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, trackRecord } from '../plan.mjs';
 import { weigh } from '../families.mjs';
 import { findOpenings } from '../openings.mjs';
-import { pagesIn, readOutput, refreshPrices } from '../prices.mjs';
+import { pagesWith, refreshPrices, runJson } from '../prices.mjs';
+import { inStock, loopCohortId, markLive, readQueue, releasePace, toWrite } from '../stock.mjs';
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
@@ -120,7 +121,7 @@ test('a brand is only named as whole words', () => {
 // ── the plan ──
 const page = (at, extra = {}) => ({ path: at, type: 'guide', title: `${at} title`, h1: at, nav: at, keyword: at.split('/').pop().replace(/-/g, ' '), keywords: [], answer: '', faq: [], sections: [], tags: [], connectors: [], related: [], indexable: true, state: { status: 'live', cohort: '01', live_at: '2026-11-12' }, ...extra });
 const seenAt = (impressions, clicks, position, queries = []) => ({ impressions, clicks, position, queries });
-const base = (over = {}) => ({ records: [page('/guides/a')], release: { cohorts: [{ id: '01', released: '2026-11-12' }], pages: {} }, ledger: [], growth, today, siteUrl, products: ['OpenClaw'], ...over,
+const base = (over = {}) => ({ writing: { room: 2, why: '' }, records: [page('/guides/a')], ledger: [], growth, today, products: ['OpenClaw'], ...over,
   snapshot: { taken: today, pages: {}, index: Object.fromEntries((over.records || [page('/guides/a')]).map((r) => [r.path, { indexed: true, coverage: 'Submitted and indexed', checked: today }])), everClicks: {}, tracked: { keywords: [] }, ranks: {}, answers: { rows: [] }, ...over.snapshot } });
 const kinds = (p) => p.actions.map((a) => `${a.kind} ${a.path}`);
 
@@ -144,7 +145,7 @@ test('volume and difficulty weigh in: a big easy search beats a big hard one and
   const p = buildPlan(base({ records, snapshot: { pages: { '/guides/a': seenAt(9, 0, 3) }, tracked: { keywords } } }));
   assert.deepEqual(kinds(p), ['improve /guides/b']); assert.equal(p.actions[0].queries.length, 1, 'the same search in the plural counts once');
 });
-test('a tracked search with a page of its own that does not exist becomes a new page, two a day at most', () => {
+test('a tracked search with a page of its own that does not exist is written, as many as there is room for', () => {
   const keywords = ['one', 'two', 'three'].map((n) => ({ q: `ai agent ${n}`, volume: 5000, kd: 0, page: `/guides/${n}` }));
   const p = buildPlan(base({ snapshot: { pages: { '/guides/a': seenAt(9, 0, 3) }, tracked: { keywords } } }));
   assert.equal(p.actions.filter((a) => a.kind === 'new').length, 2); assert.equal(p.actions.find((a) => a.kind === 'new').type, 'guide');
@@ -175,38 +176,70 @@ test('a page is only folded away after day 120, after a refresh, and never with 
   const run = (day, over = {}) => buildPlan(base({ records, ledger, today: day, snapshot: { ...snapshot, ...over } })).found.filter((a) => a.kind === 'merge').map((a) => a.to);
   assert.deepEqual(run('2027-03-20'), ['/guides/b']); assert.deepEqual(run('2027-03-01'), []); assert.deepEqual(run('2027-03-20', { everClicks: { '/guides/a': 1 } }), []);
 });
-test('new pages wait for the release gate, and for the loop\'s ten a week', () => {
-  const day = '2027-02-10', monday = loopCohortId(day), older = loopCohortId(addDays(day, -7));
-  const recs = (n, cohort, live_at) => Array.from({ length: n }, (_, i) => page(`/guides/${cohort}-${i}`, { state: { status: 'live', cohort, live_at } }));
-  const room = (records, cohorts, indexed = true) => newPageRoom({ records, release: { cohorts }, growth, today: day, siteUrl, snapshot: { taken: day, pages: Object.fromEntries(records.map((r) => [r.path, seenAt(5, 0, 9)])), index: Object.fromEntries(records.map((r) => [r.path, { indexed, coverage: 'Crawled - currently not indexed' }])) } }).room;
-  const first = { id: '01', released: '2026-11-12' };
-  assert.equal(monday, 'auto-2027-02-08');
-  assert.equal(room(recs(10, older, '2027-02-02'), [first, { id: older, released: '2027-02-02' }]), 2);
-  assert.equal(room(recs(10, older, '2027-02-02'), [first, { id: older, released: '2027-02-02' }], false), 0);
-  assert.equal(room(recs(9, monday, '2027-02-08'), [first, { id: monday, released: '2027-02-08' }]), 1);
-  assert.equal(room(recs(10, monday, '2027-02-08'), [first, { id: monday, released: '2027-02-08' }]), 0);
+const day = '2027-02-10', older = loopCohortId(addDays(day, -20)), first = { id: '01', released: '2026-11-12' };
+const outOn = (n, live_at, cohort = older, taken = n) => Array.from({ length: n }, (_, i) => ({ ...page(`/guides/${cohort}-${live_at}-${i}`, { state: { status: 'live', cohort, live_at } }), taken: i < taken }));
+const paceOf = (records, cohorts = [first, { id: older, released: '2027-01-21' }], over = {}) => { const index = Object.fromEntries(records.map((r) => [r.path, { indexed: r.taken !== false, coverage: r.taken === false ? 'Crawled - currently not indexed' : 'Submitted and indexed' }]));
+  return releasePace({ records, release: { cohorts }, index, snapshot: { pages: Object.fromEntries(Object.entries(index).map(([p, v]) => [siteUrl + p, { ...v, impressions: 3 }])) }, growth, today: day, siteUrl, ...over }); };
+const many = outOn(100, '2026-11-12', '01');
+test('twenty new pages a day to start, thirty while google takes them, five when it does not', () => {
+  assert.equal(loopCohortId(day), 'auto-2027-02-08');
+  assert.equal(paceOf(many).room, 20); assert.equal(paceOf([...many, ...outOn(30, '2027-02-05')]).room, 20, 'too young to say');
+  assert.equal(paceOf([...many, ...outOn(20, '2027-01-21', older, 12)]).room, 30); assert.equal(paceOf([...many, ...outOn(20, '2027-01-21', older, 10)]).room, 20); assert.equal(paceOf([...many, ...outOn(20, '2027-01-21', older, 7)]).room, 5);
+  assert.equal(paceOf([...many, ...outOn(20, '2027-01-21', older, 12), ...outOn(25, day, loopCohortId(day))]).room, 5, 'a second run the same day only fills up');
+  assert.equal(paceOf(many, undefined, { pace: { ...PACE, releaseStart: 3 } }).room, 3);
+});
+test('growth.json stays above the pace: its freeze, its cap and its gate on the pages before the first ones', () => {
+  assert.equal(paceOf(many, undefined, { growth: { ...growth, freeze: [{ from: '2027-02-01', until: '2027-02-20', why: 'x' }] } }).room, 0);
+  assert.equal(paceOf(many, undefined, { growth: { ...growth, caps: { ...growth.caps, per_day: 8 } } }).room, 8);
+  assert.equal(paceOf(outOn(100, '2026-11-12', '01', 30), [first]).room, 0, 'the last hand-made cohort is red');
+});
+test('stock is the queue\'s ready pages in its order, then the loop\'s own; held, unreviewed and live ones never', () => {
+  const rec = (at, state, review = 'approved') => page(at, { review: { status: review }, state }), release = { cohorts: [{ id: 'h', hold: 'why' }], pages: {} };
+  const records = [rec('/a', { status: 'draft' }), rec('/b', { status: 'queued', cohort: 'f' }), rec('/c', { status: 'draft' }, 'needs_review'), rec('/d', { status: 'live' }), rec('/e', { status: 'queued', cohort: 'h' }), rec('/f', { status: 'queued', stock: 'loop', score: 2 }), rec('/g', { status: 'queued', stock: 'loop', score: 9 }), rec('/h', { status: 'draft' })];
+  assert.deepEqual(inStock({ records, release, queue: ['/b', '/a', '/c', '/d', '/e', '/none'].map((path) => ({ path, ready: true })).concat({ path: '/h', ready: false }) }), ['/b', '/a', '/g', '/f']);
+  assert.equal(toWrite({ stock: 60, daily: 20 }), 0); assert.equal(toWrite({ stock: 35, daily: 20 }), 5); assert.equal(toWrite({ stock: 0, daily: 20 }), 12);
+  const out = markLive({ cohorts: [], pages: { '/g': { status: 'queued', stock: 'loop', score: 9 } } }, ['/g', '/a'], day); assert.deepEqual(out.pages['/g'], { status: 'live', cohort: 'auto-2027-02-08', live_at: day }); assert.equal(out.cohorts[0].released, day);
+  assert.equal(markLive(out, ['/z'], addDays(day, 1)).cohorts.length, 1);
+});
+test('the factory queue is read in any of its likely shapes, and what is not ready becomes work for the writer', () => {
+  const file = path.join(temp(), 'q.json'); fs.writeFileSync(file, JSON.stringify({ pages: [{ page: '/guides/x', search: 'Claude Code channels', volume: 1900, difficulty: 12, ready: false }, { path: '/guides/y', keyword: 'b', status: 'ready' }, { page: 'https://evil.example/' }] }));
+  const queue = readQueue(file); assert.deepEqual(queue.map((q) => [q.path, q.ready]), [['/guides/x', false], ['/guides/y', true]]); assert.deepEqual(readQueue('/nope'), []);
+  assert.deepEqual(buildPlan(base({ queue, snapshot: { pages: { '/guides/a': seenAt(9, 0, 3) } } })).actions.map((a) => `${a.kind} ${a.type} ${a.path}`), ['new guide /guides/x']);
+  assert.equal(buildPlan(base({ queue, writing: { room: 0, why: '' }, snapshot: { pages: { '/guides/a': seenAt(9, 0, 3) } } })).actions.length, 0);
 });
 test('price, versus, best and alternatives searches only fit a page about just that', () => {
   const recs = [page('/guides/chatgpt-and-claude', { title: 'Use Claude and ChatGPT together' }), page('/vs/claude-vs-grok', { type: 'comparison', title: 'Claude vs Grok' }), page('/guides/claude-pricing', { title: 'Claude pricing' })];
   assert.equal(bestFit('claude vs chatgpt', recs).fit, 0); assert.equal(bestFit('grok vs claude', recs).record.path, '/vs/claude-vs-grok'); assert.equal(bestFit('claude cost', recs).record.path, '/guides/claude-pricing');
+  assert.equal(bestFit('claude pro price', recs).record.path, '/guides/claude-pricing'); assert.equal(bestFit('claude code pricing', recs).fit, 0, 'another product');
+  assert.equal(bestFit('claude pricing', [page('/guides/claude-cowork-pricing', { keywords: ['claude pricing'] }), page('/pricing')]).fit, 0); assert.equal(bestFit('openclaw vs hermes', [page('/vs/openclaw', { type: 'comparison' })]).fit, 0); assert.equal(bestFit('openclaw alternatives', [page('/alternatives/openclaw', { type: 'alternative' })]).fit, 1);
   assert.equal(slugOf('claude alternatives', 'alternative'), 'claude'); assert.equal(slugOf('best ai assistant', 'guide'), 'best-ai-assistant'); assert.equal(slugOf('claude code vs codex', 'comparison'), 'claude-code-vs-codex');
-  assert.equal(clusters(['claude code vs codex', 'claude code vs cursor', 'claude pricing', 'claude pro price'].map((q) => ({ q, weight: 1 }))).length, 3);
+  assert.equal(clusters(['claude code vs codex', 'claude code vs cursor', 'claude pricing', 'claude pro price', 'claude code pricing'].map((q) => ({ q, weight: 1 }))).length, 4);
+});
+test('one product\'s limits are not another\'s, and a search a page was written for stays with it', () => {
+  assert.equal(clusters(['claude usage limits', 'codex usage limits', 'claude weekly limit'].map((q) => ({ q, weight: 1 }))).length, 2);
+  assert.equal(bestFit('claude weekly limit', [page('/guides/claude-usage-limits', { keywords: ['claude weekly limits'] })]).fit, 1);
+  assert.equal(slugOf('is chatgpt plus worth it', 'guide'), 'chatgpt-plus-worth-it');
 });
 test('page kinds that earn get more, kinds that earn nothing after 28 days stop getting new pages', () => {
-  const make = (type, n, live_at = '2026-11-12') => Array.from({ length: n }, (_, i) => page(`/${type}/${i}`, { type, state: { status: 'live', cohort: '01', live_at } })), records = [...make('comparison', 6), ...make('glossary', 6), ...make('action', 6, '2027-01-20')];
+  const make = (type, n, live_at = '2026-11-12') => Array.from({ length: n }, (_, i) => page(`/${type}/${i}`, { type, state: { status: 'live', cohort: '01', live_at } })), records = [...make('comparison', 6), ...make('glossary', 20), ...make('role', 6), ...make('action', 6, '2027-01-20')];
   const w = weigh({ records, today, pages: Object.fromEntries(make('comparison', 6).map((r) => [r.path, seenAt(100, 10, 5)])) });
-  assert.ok(w.versus.weight > 1.3); assert.ok(w.glossary.weight < 0.7); assert.ok(w.glossary.stopped); assert.ok(!w.versus.stopped); assert.equal(w.action.pages, 0, 'too young to count'); assert.equal(w.integration.weight, 0.3);
+  assert.ok(w.versus.weight > 1.3); assert.ok(w.glossary.weight < 0.7); assert.ok(w.glossary.stopped); assert.ok(!w.versus.stopped); assert.ok(!w.work.stopped, 'six pages are too few to give up on a kind'); assert.ok(w.work.weight < 0.6); assert.equal(w.action.pages, 0, 'too young to count'); assert.equal(w.integration.weight, 0.3);
+  records.push(...make('comparison', 20));
   const keywords = [{ q: 'a vs b ai', volume: 5000, kd: 0, page: '/vs/new' }], pages = Object.fromEntries(make('glossary', 6).map((r) => [r.path, seenAt(100, 10, 3)]));
   assert.equal(buildPlan(base({ records, snapshot: { pages, tracked: { keywords } } })).found.filter((a) => a.kind === 'new').length, 0);
 });
 test('a price that changed today puts its page first, rested or not', () => {
   const p = buildPlan(base({ repriced: ['/guides/a'], ledger: [{ id: '1', path: '/guides/a', kind: 'improve', at: '2027-01-30', live_at: '2027-01-30' }] }));
   assert.deepEqual(kinds(p), ['improve /guides/a']); assert.match(p.actions[0].why, /price/);
-  assert.deepEqual(pagesIn({ changed: [{ plan: 'x', pages: ['/guides/a', 'https://evil.example'] }], path: '/b', note: '/c' }), ['/guides/a', '/b']); assert.deepEqual(readOutput('log line\n{"ok":true}'), { ok: true });
 });
-test('without the plan tracker the day goes on; with it, its answer is read', async () => {
+test('the plan tracker is optional, its exit codes are answers, and pages that say an old price are found', async () => {
   assert.equal(await refreshPrices({ file: '/nope/refresh.mjs' }), null);
-  assert.deepEqual(await refreshPrices({ file: new URL(import.meta.url).pathname, run: async () => '{"pages":["/a","/a"]}' }), ['/a']);
+  const file = path.join(temp(), 'r.mjs'); fs.writeFileSync(file, 'console.log(JSON.stringify({ changed: [], held: [{ ref: "a.b" }], failed: [] })); process.exitCode = 20;');
+  assert.match((await refreshPrices({ file })).notes[0], /1 old values/);
+  fs.writeFileSync(file, 'console.log("{}"); process.exitCode = 1;'); await assert.rejects(runJson(file));
+  const changed = [{ ref: 'claude.pro.monthly', from: 20, to: 22, url: 'https://claude.com/pricing' }], rec = (at, over) => page(at, over);
+  const records = [rec('/a', { answer: 'Claude Pro is $20 a month' }), rec('/b', { answer: 'Claude Pro is $200 a month' }), rec('/c', { answer: 'it costs $20', sources: [{ url: 'https://www.claude.com/pricing/' }] }), rec('/d', { answer: 'cursor is $20' })];
+  assert.deepEqual(pagesWith(changed, records), ['/a', '/c']);
 });
 test('openings come from rivals once a week, with a key and without one', async () => {
   const tracked = { keywords: [{ q: 'claude pricing' }], questions: [] }, xml = (urls) => ({ ok: true, text: async () => urls.map((u) => `<url><loc>${u}</loc></url>`).join('') });

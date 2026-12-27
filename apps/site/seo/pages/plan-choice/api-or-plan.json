@@ -1,10 +1,10 @@
 {
   "path": "/ai-plans/api-or-plan",
   "type": "plan-choice",
-  "title": "API or subscription? What the same AI work costs",
+  "title": "Claude API vs subscription cost calculator",
   "nav": "api or subscription",
-  "h1": "api or plan: what the same ai work costs",
-  "description": "Put in a job and see its cost by API on every current model, next to a {{chatgpt.plus.month}} and a {{claude.max.month}} plan. Prices are dated and the assumptions listed.",
+  "h1": "is the claude api cheaper than a subscription?",
+  "description": "Compare Claude API costs with Claude Pro, ChatGPT Plus ({{chatgpt.plus.month}}) and Claude Max ({{claude.max.month}}). Try a daily briefing or enter your own token counts.",
   "keyword": "claude api vs subscription",
   "keywords": [
     "claude api vs subscription",
@@ -13,7 +13,7 @@
     "llm cost calculator",
     "chatgpt api vs plus"
   ],
-  "answer": "a plan is cheaper if you use one ai most days. an api key is cheaper for small or rare jobs. one example morning briefing costs {{job claude-sonnet-5-6 briefing}} on claude sonnet by api, so thirty cost {{runs claude-sonnet-5-6 30}} a month, less than any {{claude.pro.month}} plan. an hour of coding on opus costs {{job claude-opus-5-6 coding}}, so {{up1 claude-opus-5-6 coding claude.pro.month}} hours a month already pass that price.",
+  "answer": "for a daily briefing alone, use the claude api. our example costs {{runs claude-sonnet-5-6 30}} for 30 briefings on sonnet versus {{claude.pro.month}} a month for claude pro.[^claude-api][^claude-pricing] at {{up1 claude-opus-5-6 coding claude.pro.month}} hours a month in our opus coding example, pro costs less if you stay within its limits. we make dusk bot, a desktop app for running several bots on your computer. if you only need help coding, use claude code directly.",
   "tags": [
     "api",
     "pricing",
@@ -35,10 +35,18 @@
     ],
     "bubble": "small jobs like the api"
   },
-  "og_line": "type in a job, see both bills.",
+  "og_line": "compare your api bill with claude pro.",
   "sections": [
     {
-      "h": "the calculator",
+      "h": "how many hours of coding does {{claude.pro.month}} buy on the claude api?",
+      "md": "**in our example, {{claude.pro.month}} buys {{jobs claude-opus-5-6 coding claude.pro.month}} full hours on opus or {{jobs claude-sonnet-5-6 coding claude.pro.month}} on sonnet.** anthropic charges by the token, a small piece of text. the cost of an hour depends on how much claude reads and writes.[^claude-api]\n\n| example job | api cost per run | runs for {{claude.pro.month}} |\n| --- | --- | --- |\n| an hour of coding on opus | {{job claude-opus-5-6 coding}} | {{jobs claude-opus-5-6 coding claude.pro.month}} |\n| an hour of coding on sonnet | {{job claude-sonnet-5-6 coding}} | {{jobs claude-sonnet-5-6 coding claude.pro.month}} |\n| a morning briefing on sonnet | {{job claude-sonnet-5-6 briefing}} | {{jobs claude-sonnet-5-6 briefing claude.pro.month}} |\n\nthese examples assume claude reads most of the input from cache. the calculator rounds the monthly total only after it adds up the runs."
+    },
+    {
+      "h": "how do i estimate my own monthly api bill?",
+      "md": "**use the token counts from one typical job.** in claude code, run `/usage` at the end of a session. under **session**, find **usage by model**. on pro, **estimated cost** shows what the session would cost at api rates. it doesn't mean you owe that amount.[^claude-code-costs]\n\n1. enter the total tokens read, including cache reads. give the share read from cache as a percentage.\n2. put the output tokens under **tokens written in one run**.\n3. set **runs a month**. for the coding example, enter hours here. switching examples keeps the previous count."
+    },
+    {
+      "h": "what would the same job cost on another model?",
       "show": {
         "t": "calc",
         "plans": [
@@ -61,41 +69,37 @@
           "deepseek-v4-pro"
         ]
       },
-      "md": "**\"runs for {{chatgpt.plus.month}}\" is the number to look at.** if you do more than that in a month, a {{chatgpt.plus.month}} plan costs less. one caveat: no vendor promises its plan covers that many."
+      "md": "**compare the models under “a month of runs”.** “runs for {{chatgpt.plus.month}}” shows how many api runs the monthly fee for chatgpt plus would buy. “runs for {{claude.max.month}}” uses the price of claude max. neither plan promises that many runs.\n\na coding agent can send the same files back to claude at each step. on sonnet, a cache read costs {{share claude.models.sonnet.cached claude.models.sonnet.in}} of the usual input price.[^claude-api] set **percent of those from cache** to zero to see what repeated reading would cost without caching."
     },
     {
-      "h": "why agents cost more than chats",
-      "md": "an agent sends the whole conversation back with each step. twenty steps means twenty readings of the same text.\n\nthat is why cached input matters. on claude sonnet a cached token costs a twentieth of a new one. take the cache share down to 0 in the calculator and watch the bill."
+      "h": "what if i already pay for claude pro?",
+      "md": "**use the plan first if you have room.** if you'd keep pro for chat, files or voice anyway, a briefing that fits costs you nothing extra.[^claude-pricing]\n\nclaude chat and claude code share [session and weekly limits](/ai-plans/claude-limits). suppose you hit your weekly limit on wednesday and your week resets on friday. starting a new session on thursday won't help. **settings > usage** shows your reset time.[^claude-limits]\n\nif you need to finish today, usage credits let you keep working at api rates. choose **adjust limit** under **settings > usage** to cap the extra spend.[^claude-credits] compare that extra spend with the cost of moving the briefing to the api."
     },
     {
-      "h": "what a plan gives you that a key can't",
-      "md": "- **a ceiling.** the worst month costs the plan price, unless you turn on extra credits.\n- **the chat app**, files, voice and the rest.\n- **a limit.** it stops you. an api key without a cap doesn't.\n\nand the other way round: a key has no weekly limit, runs on servers, and lets you change vendor in a minute."
+      "h": "why did claude code charge me for the api?",
+      "md": "**if `ANTHROPIC_API_KEY` is set, claude code uses that key even when you have a subscription.** to use your plan, unset that variable before starting claude code. if you signed in through claude console, run `/login` in claude code and choose your subscription.[^claude-code-plan]\n\nto stay within the monthly fee, turn off **usage credits** in **settings > usage**. decline the offer to switch to api billing when you reach a limit.[^claude-code-plan]"
     },
     {
-      "h": "the rule of thumb",
-      "md": "| your use | pay by |\n| --- | --- |\n| a job or two a day, small model | api |\n| coding a few hours a week | a {{claude.pro.month}} plan |\n| coding every day | a {{claude.max.month}} plan |\n| a product other people use | api, always |\n\na plan is for you alone. vendors don't allow a personal plan to power an app for others."
-    },
-    {
-      "h": "where the prices come from",
-      "md": "the current models are read on each vendor's api pricing page. older models at the end of the table come from the price list inside dusk bot, which uses it to estimate costs. their dates are older and we show them as they are.\n\ndeepseek is shown at its off-peak rate. gemini and gpt prices are for shorter prompts, because long ones cost more."
-    },
-    {
-      "h": "mix the two",
-      "md": "you don't have to choose once for everything. in dusk bot each bot has its own ai: your coding helper on a plan, the hourly watcher on a cheap key. usage goes straight to the provider you picked, on your own account. the app doesn't resell ai or add a fee to it.[^dusk-billing]"
+      "h": "can i use a plan for coding and an api key for briefings?",
+      "md": "**yes. in dusk bot, you choose the ai for each bot.** sign in to claude code with your plan for the coding bot. add an anthropic key under **settings > api keys** for the briefing bot.[^dusk-start]\n\nthe briefing then uses your api budget. your requests go straight to your provider, who bills your account. dusk bot adds no fee to ai usage.[^dusk-billing] if your computer runs the briefing, it needs to be awake at the scheduled time."
     }
   ],
   "faq": [
     {
-      "q": "is the claude api cheaper than claude pro?",
-      "a": "for light use, yes. at our example sizes, {{claude.pro.month}} buys {{jobs claude-sonnet-5-6 briefing claude.pro.month}} briefings on sonnet, far more than one a day.[^claude-api]"
+      "q": "does claude pro include api credits?",
+      "a": "no. claude max includes {{claude.max.api_credit}} a month in api credits and ultra includes {{claude.ultra.api_credit}}.[^claude-pricing] those credits can't pay for extra time in claude code or the claude apps.[^claude-code-plan]"
     },
     {
-      "q": "does a subscription include api access?",
-      "a": "no. claude pro and chatgpt plus leave it out. claude max, ultra and chatgpt pro come with some monthly api credit.[^claude-pricing]"
+      "q": "does chatgpt plus cover openai api calls?",
+      "a": "no. openai bills api calls separately from the {{chatgpt.plus.month}} monthly chatgpt plus fee.[^chatgpt-plus] eligible chatgpt pro subscribers can activate monthly api credits.[^chatgpt-pricing]"
     },
     {
-      "q": "how accurate is this calculator?",
-      "a": "the prices are the vendors' list prices. the size of your job is the guess. look at the token count of one real run and type that in."
+      "q": "can i use my claude subscription to run an app for customers?",
+      "a": "no. use the claude api for customer requests. anthropic bars developers from routing other people's requests through a personal subscription. check anthropic's current terms before you build.[^claude-code-legal]"
+    },
+    {
+      "q": "why might my api bill differ from the calculator?",
+      "a": "the calculator leaves out cache writes, web searches, other tool fees and tax. it uses deepseek's off-peak rates and short prompt rates for gemini and gpt. current prices come from each vendor. older models at the bottom use dusk bot's price list. the last column dates each rate."
     }
   ],
   "updated": "2026-12-28",

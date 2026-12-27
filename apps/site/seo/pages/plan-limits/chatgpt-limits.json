@@ -1,10 +1,10 @@
 {
   "path": "/ai-plans/chatgpt-limits",
   "type": "plan-limits",
-  "title": "ChatGPT and Codex limits: what counts, what resets",
+  "title": "ChatGPT Plus limits and how Codex counts toward them",
   "nav": "chatgpt and codex limits",
-  "h1": "chatgpt and codex usage limits",
-  "description": "ChatGPT Plus has a five-hour and a weekly limit, shared with Codex. Pro has only the weekly one. What uses it up and what never does.",
+  "h1": "what are the chatgpt plus limits?",
+  "description": "Find out which ChatGPT Plus limit you hit, what still works on Instant and how many local Codex messages to expect on Astra, Sol and Luna.",
   "keyword": "chatgpt plus limits",
   "keywords": [
     "chatgpt plus limits",
@@ -13,7 +13,7 @@
     "codex weekly limit",
     "chatgpt pro limits"
   ],
-  "answer": "on chatgpt plus you have a five-hour limit and a weekly limit, and you need room in both. pro has only the weekly one. plain text chat on instant doesn't count at all. what counts is higher reasoning, voice, image making and codex. on gpt-6.2 sol, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} codex messages every five hours on plus.[^codex-pricing]",
+  "answer": "on chatgpt plus ({{chatgpt.plus.month}} a month), openai is rolling out {{chatgpt.plus.usage}}. you need usage left in both.[^chatgpt-plus] text replies on instant don't count. higher reasoning, voice and image generation do.[^chatgpt-plus] for the shorter window, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} local codex messages on gpt-6.2 sol.[^codex-pricing] chatgpt pro has only the weekly limit.[^chatgpt-pro]",
   "tags": [
     "chatgpt",
     "codex",
@@ -34,10 +34,22 @@
     ],
     "bubble": "instant is off the meter"
   },
-  "og_line": "some chat never counts. codex always does.",
+  "og_line": "your weekly allowance resets separately.",
   "sections": [
     {
-      "h": "the limits by plan",
+      "h": "why am i still at my limit after a reset?",
+      "md": "**your weekly allowance resets separately.** in chatgpt, open **Settings**, then **Usage**. look for the limit you've reached and the reset time beside it.[^chatgpt-plus]\n\nsuppose it's wednesday. the shorter limit resets at noon and the weekly limit resets on friday.\n\n- if you still have weekly usage left, you can use codex again at noon.\n- if you've used up the week, the noon reset won't help. you can still chat on instant while you wait for friday.[^chatgpt-plus]\n\nin the codex cli, type `/status` during a session to see what's left.[^codex-pricing]"
+    },
+    {
+      "h": "why is send greyed out on instant?",
+      "md": "**after you hit a shared limit, picking instant from the model menu may leave Send disabled.** choose **Continue with Instant** in the chat. if that option is missing, start a new chat on instant.[^chatgpt-plus]\n\na new chat won't reset your allowance or restart a paused task. openai support can't reset your limits either.[^chatgpt-pro]"
+    },
+    {
+      "h": "how many codex messages do i get on chatgpt plus?",
+      "md": "**there's no fixed message count.** openai estimates how many local codex messages fit in the shorter window on plus and business standard.[^codex-pricing]\n\n| model | estimated local messages |\n| --- | --- |\n| gpt-6.3 astra | {{chatgpt.facts.astra_low}} to {{chatgpt.facts.astra_high}} |\n| gpt-6.2 sol | {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} |\n| gpt-6 luna | {{chatgpt.facts.luna_low}} to {{chatgpt.facts.luna_high}} |\n\none message can ask codex to fix a typo or trace a bug across several files. tracing the bug can use far more of your allowance. cloud tasks share that allowance and can use more than local work.[^codex-pricing]\n\non plus, **Fast** uses your allowance at twice the **Standard** rate on gpt-6.3 astra and gpt-6.2 sol.[^codex-pricing]"
+    },
+    {
+      "h": "which chatgpt plans have a weekly limit only?",
       "show": {
         "t": "plans",
         "plans": [
@@ -54,10 +66,11 @@
           "usage",
           "read"
         ]
-      }
+      },
+      "md": "**chatgpt pro and business premium have only a weekly limit on shared usage.** business standard works like plus. if chatgpt shows a separate notice for a model or feature, use the reset time in that notice.[^chatgpt-models]"
     },
     {
-      "h": "what uses it up",
+      "h": "what counts toward my chatgpt plus limit?",
       "show": {
         "t": "facts",
         "facts": [
@@ -82,37 +95,34 @@
             "the codex numbers"
           ]
         ]
-      }
+      },
+      "md": "**chatgpt can use your allowance even if you start on instant.** ask instant for the wording on a party invitation and the text reply doesn't count. ask it to draw the invitation and the image does.[^chatgpt-plus]\n\nchatgpt can also switch to higher reasoning on its own. that step counts. a deep research report can use your allowance too.[^chatgpt-plus]"
     },
     {
-      "h": "codex messages in five hours",
-      "md": "**pick the model and you pick your limit.** these are openai's estimates for plus and a standard business seat.\n\n| model | from | to |\n| --- | --- | --- |\n| gpt-6.3 astra | {{chatgpt.facts.astra_low}} | {{chatgpt.facts.astra_high}} |\n| gpt-6.2 sol | {{chatgpt.facts.sol_low}} | {{chatgpt.facts.sol_high}} |\n| gpt-6 luna | {{chatgpt.facts.luna_low}} | {{chatgpt.facts.luna_high}} |\n\nthe range is wide because one message can mean a typo fix or an hour of work.[^codex-pricing]"
+      "h": "can i set a usage limit for a connected app?",
+      "md": "**yes, you can cap a participating app's share of your weekly allowance.** signing in with chatgpt and letting an app use your plan are separate choices. if you allow both, the app draws from your existing allowance.[^chatgpt-plus]\n\n1. in chatgpt, open **Settings**, then **Usage**.\n2. under **App limits**, open the percentage menu beside the app.\n3. choose a weekly percentage and select **Save**.[^chatgpt-signin]\n\nthe cap doesn't reserve any usage for the app. you can also stop connected apps from spending credits after you reach your limit.[^chatgpt-signin]"
     },
     {
-      "h": "why send is greyed out",
-      "md": "you hit the shared limit in that chat. picking instant may not bring the button back.\n\n1. look for **continue with instant** and choose it.\n2. if it isn't there, open a new chat on instant.\n3. a paused task stays paused until the reset.[^chatgpt-plus]\n\nsupport can't reset it for you. openai says so plainly.[^chatgpt-pro]"
-    },
-    {
-      "h": "two things that eat it quietly",
-      "md": "- **fast mode.** on the newest models it uses double.[^codex-pricing]\n- **connected tools.** an app you signed in to with chatgpt spends your allowance, not a second one.[^chatgpt-plus]\n\nthat includes your own bots. dusk bot uses codex under your sign-in, so a nightly job can leave you short in the morning. give background work the lighter model.[^dusk-start]"
-    },
-    {
-      "h": "move up, or wait?",
-      "md": "**write down which clock stopped you.** if it was the five-hour one, three days out of five, pro 100 removes it for {{diff chatgpt.pro_100.month chatgpt.plus.month}} more. if it was the weekly one, once, buy credits that week and stay on plus."
+      "h": "should i wait, buy credits or upgrade to pro?",
+      "md": "**keep plus if you can wait for the reset.** for a one-off deadline, look for credits under **Settings**, then **Usage**. only eligible tasks can use them.[^chatgpt-plus][^chatgpt-models]\n\non plus and pro, codex can automatically spend credits you already have once your included usage runs out. openai estimates {{chatgpt.facts.task_low}} to {{chatgpt.facts.task_high}} credits for a typical gpt-6.2 sol task.[^codex-pricing]\n\nconsider [pro 100](/ai-plans/chatgpt-plus-vs-pro) if the shorter limit keeps stopping you with weekly usage to spare. pro removes that limit.[^chatgpt-pro] compare last month's spending on extra credits with the {{diff chatgpt.pro_100.month chatgpt.plus.month}} monthly price difference."
     }
   ],
   "faq": [
     {
-      "q": "is there a message limit on chatgpt plus?",
-      "a": "not for plain text on instant, within abuse rules. reasoning, images, voice and codex share a five-hour and a weekly allowance.[^chatgpt-plus]"
+      "q": "how many messages can i send a day on chatgpt plus?",
+      "a": "chatgpt plus has no fixed daily count for text replies on instant. openai's abuse safeguards still apply. you can keep chatting on instant after you reach a shared limit.[^chatgpt-plus]"
     },
     {
       "q": "do chatgpt and codex share limits?",
-      "a": "yes on pro and business. on plus the shared allowance is still rolling out.[^chatgpt-models]"
+      "a": "yes on chatgpt pro and on standard and premium seats in eligible self-serve business workspaces. openai is rolling out shared usage to plus accounts.[^chatgpt-models]"
     },
     {
-      "q": "how do i see what is left?",
-      "a": "open settings, then usage. it shows the share left and the reset time.[^chatgpt-plus]"
+      "q": "does codex use my chatgpt plus allowance if i use an api key?",
+      "a": "no. openai bills codex sessions that use an api key separately at api rates. signing in to codex with chatgpt uses your plan instead.[^codex-pricing]"
+    },
+    {
+      "q": "does dusk bot get its own codex allowance?",
+      "a": "no. dusk bot is a desktop app for running ai bots. when a bot runs openai's codex cli with your chatgpt sign-in, it uses your plan.[^dusk-start][^codex-pricing] a nightly routine can leave less for the morning. try a lighter model for that job or [switch the bot to another ai](/docs/bots)."
     }
   ],
   "updated": "2026-12-28",

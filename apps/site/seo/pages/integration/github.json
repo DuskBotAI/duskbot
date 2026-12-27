@@ -1,10 +1,10 @@
 {
   "path": "/integrations/github",
   "type": "integration",
-  "title": "GitHub AI assistant for issues, pull requests and releases",
+  "title": "How to connect Claude to GitHub and review pull requests",
   "nav": "github",
-  "h1": "a github bot that reads the work before you weigh in",
-  "description": "Give a bot in dusk bot a GitHub repo to follow. Get issue triage, pull request context and release notes, with clear limits on what it can change.",
+  "h1": "how do i use claude with github?",
+  "description": "Connect Claude to a GitHub repository, find missing private repos and get @claude to reply. Copy read-only routines for issues, reviews and release notes.",
   "keyword": "claude github",
   "keywords": [
     "chatgpt github",
@@ -12,12 +12,12 @@
     "github ai agent",
     "github mcp"
   ],
-  "answer": "**walk into standup knowing why the pull request stalled.** connect github to a dusk bot for issue context, changed files and release outlines. choose claude, chatgpt or another ai. a read-only bot brings the findings here. add labels, assignments or comments later, once you want it to act on the queue as well as read it.",
-  "updated": "2026-11-12",
+  "answer": "in claude chat, choose **+**, then **Add from GitHub** to pick a repository.[^5] for pull requests, use claude code’s github plugin on pro ($20 a month).[^6][^7] a claude project syncs file names and contents from one branch. it leaves out pull requests and commit history.[^5] to ask `@claude` for a fix in a github comment, set up the claude code github action.[^8]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "development",
@@ -42,141 +42,199 @@
     ],
     "bubble": "what needs a review"
   },
-  "og_line": "issues and pull requests, with context.",
+  "og_line": "the review came before the fix.",
   "app": {
     "name": "GitHub",
     "toolkit": "github",
-    "intro": "**find the workaround before asking someone to debug it again.** search earlier reports, read the issue and see what reviewers already said. these actions give the bot the context for a useful answer.",
+    "intro": "**in claude chat, search for your repository by name or paste its link.** sign in on github if prompted. select **Add repository** and send your question.[^5]\n\n```\nwhere do we decide how many times to retry a failed upload?\nshow me the file and the test that covers the last attempt.\nif you can’t find a test, say which files you looked at.\n```\n\nlooking for dusk bot on github? [read the code](https://github.com/DuskBotAI/duskbot) or [browse releases](https://github.com/DuskBotAI/duskbot/releases). dusk bot is [source-available](/license).[^9]\n\n### which github integration do i need?\n\n| what you need | where to start | how it works |\n| --- | --- | --- |\n| a fresh copy of selected files | a claude project | under project knowledge, click **+**, choose **GitHub** and select the files. use **Sync now** after a change.[^5] |\n| issues and reviews in claude code | [github plugin](https://claude.com/marketplace/plugins/github) | connect your github account. the plugin uses github’s own mcp server.[^7] |\n| a code change from a github comment | claude code github action | [enable the mentions workflow](#how-do-i-get-claude-to-respond-on-github), then tag `@claude` in the issue.[^8] |\n| a weekly list of stalled reviews | dusk bot | give the bot read-only access to github and schedule a report in chat.[^1][^2] |\n\ndusk bot is a desktop app for running ai bots. **a new bot with write access can post github comments without asking.** the table and setup steps below assume you’ve set **Sending on your behalf** to **Ask every time**.[^3]",
     "highlight": [
       {
         "slug": "GITHUB_SEARCH_ISSUES_AND_PULL_REQUESTS",
-        "use": "look for earlier reports of the same error before calling a bug new"
+        "use": "try `repo:owner/repo is:issue timeout`. switch to `is:pr` to look for a fix"
+      },
+      {
+        "slug": "GITHUB_LIST_REPOSITORY_ISSUES",
+        "use": "exclude pull requests before counting issues. the list includes both.[^10]"
       },
       {
         "slug": "GITHUB_GET_AN_ISSUE",
-        "use": "read the reproduction steps and the original report"
+        "use": "read the steps that triggered the error"
       },
       {
         "slug": "GITHUB_GET_ISSUE_COMMENTS",
-        "use": "find the workaround someone already left in the comments"
+        "use": "look for a workaround or a later correction from the reporter"
+      },
+      {
+        "slug": "GITHUB_GET_A_PULL_REQUEST",
+        "use": "open the exact change by owner, repository and pull request number"
       },
       {
         "slug": "GITHUB_LIST_PULL_REQUESTS_FILES",
-        "use": "see which files a proposed change touches"
+        "use": "see whether the author changed the test as well as the code"
       },
       {
         "slug": "GITHUB_LIST_REVIEWS_FOR_A_PULL_REQUEST",
-        "use": "read reviewer feedback before summarising what is blocked"
+        "use": "read submitted reviews in order. the first one can be out of date"
+      },
+      {
+        "slug": "GITHUB_LIST_COMMITS_ON_A_PULL_REQUEST",
+        "use": "look for a fix the author pushed after the last review"
       },
       {
         "slug": "GITHUB_LIST_COMMITS",
-        "use": "gather commit messages for a release briefing"
+        "use": "draft release notes from commit messages. this action defaults to 1 commit per page. ask for 100 and follow every page"
       },
       {
         "slug": "GITHUB_ADD_LABELS_TO_AN_ISSUE",
-        "use": "apply a triage label after you have agreed the rules"
+        "use": "apply an agreed label such as `needs-reproduction`"
+      },
+      {
+        "slug": "GITHUB_CLOSE_ISSUE",
+        "use": "close an issue with the reason `completed` or `not_planned`. add an explanation separately"
       },
       {
         "slug": "GITHUB_CREATE_AN_ISSUE_COMMENT",
-        "use": "post a requested follow-up through the sending approval setting"
+        "use": "post a question on an issue or pull request. choose **Ask every time** to see it before it goes out"
       }
     ],
-    "setup": "**start with the repo you need for tomorrow's standup.** open **connected apps**, connect github and give your review bot read-only access. sign in on github's page, then name the exact owner and repository.\n\nthe catalog lists what github can do. your bot can use only the actions you allow."
+    "setup": "**choose Connect apps in dusk bot, then github.** link your own composio account and sign in on github’s site. select the bot and set github to **read only**.[^1] a pasted github token skips that setting and the sending rules below.\n\npaste a pull request link. ask “what did the last reviewer request? show me any later commit that addresses it.” open the review to verify the answer. read the first few reports before allowing changes."
   },
-  "routines_intro": "**get the duplicate report, stalled review or release outline before the meeting.** pick one repo and one question. these routines return findings here. read the first few results before allowing writes.",
+  "routines_intro": "**these routines only need read access to github.** replace `owner/repo` with the owner and repository from your github link. send the message in dusk bot. the schedule card shows the next run. to try it now, open the routine in the bot’s side panel and choose **Run now**.[^2]",
   "routines": [
     {
-      "name": "spot a duplicate report",
-      "message": "every 30 minutes, look for new issues in amberquay/widget. for each one, search earlier reports for the same error. tell me possible duplicates and missing reproduction details here. say when the evidence is thin. never label, assign, close or comment.",
+      "name": "has anyone reported this bug before?",
+      "message": "every 30 minutes, look for new issues in owner/repo. exclude pull requests. search older issues for the same error and compare the steps to reproduce it. link possible matches here and flag weak evidence. list any missing steps. stay quiet if there are no new issues. don't label, assign, close or comment.",
       "when": "every 30 minutes",
-      "output": "possible duplicates and missing details, with issue references"
+      "output": "possible duplicates and missing details for [issue triage](/routines/github-issue-triage)"
     },
     {
-      "name": "find who a review needs next",
-      "message": "every tuesday at 10, read open pull requests and reviews in amberquay/widget. group them by waiting for author, waiting for reviewer and unclear. name the review behind each choice. if none need attention, say so. leave github unchanged.",
+      "name": "who needs to reply on each pull request?",
+      "message": "every tuesday at 10 am, read open pull requests in owner/repo. compare reviews with later commits and changed files. group them here by waiting for the author, waiting for a reviewer or unclear. link the review behind each choice. if none need attention, say so. leave github unchanged.",
       "when": "tuesdays at 10:00",
-      "output": "a review queue grouped by who needs to act"
+      "output": "a [review list](/routines/github-pr-review-reminder) with the next step for each change"
     },
     {
-      "name": "prepare release reading",
-      "message": "every thursday at 3, read commits in amberquay/widget since monday. draft a release outline here with fixes and additions separate. flag changes whose effect on customers is unclear. if no commits match, say so. never create a release or tag.",
+      "name": "what belongs in this week’s release notes?",
+      "message": "every thursday at 3 pm, read commits on the default branch of owner/repo since monday. fetch 100 per page and follow every page. draft release notes here. separate fixes from additions. link the commits. flag unclear effects on customers. if there are no commits, say so. don't create a tag or publish a release.",
       "when": "thursdays at 15:00",
-      "output": "an unpublished release outline"
+      "output": "an unpublished draft in chat"
     }
   ],
-  "asks": "**let the bot read the queue before you let it run the queue.** comments count as sends.\n\na new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.\n\nlabels, assignments, closures, merges and submitted reviews are other app changes. they don't wait for a send card. keep review bots read only; for writes, put 'ask me before you change anything' in the routine.",
+  "asks": "**Ask every time** covers github comments. it doesn’t cover closing an issue. dusk bot treats the comment as a send and the closure as a change.[^3]\n\n- **connected apps with no sending rule.** a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n- **changes.** on **Full access**, a bot with the right permissions can label, assign or close issues without asking. it can also merge pull requests and submit reviews. choose **Ask for approval** to review these too. you can also tell a routine “ask me before you change anything.”[^3]\n- **browser clicks.** sending rules cover the connection. if the bot clicks a comment button on github’s website, the comment can go through without a prompt.[^3]",
   "cannot": [
-    "**keep merge and label tools outside a reading job.** read only blocks merges, labels and assignments before they reach github.",
-    "**give overnight triage an awake host.** local work stops during sleep or when dusk closes; dusk cloud works with your machine off.",
-    "**use the diff summary to decide what needs testing.** these routines gather evidence; they do not run code or reproduce the bug."
+    "**change github through a read-only connection.** dusk bot blocks writes before they reach github. you can also allow only the actions you choose.[^1]",
+    "**prove a test passed by reading a change.** these routines read the list of changed files, reviews and commit messages. they don’t run the code or reproduce the bug.",
+    "**run locally while your computer sleeps or dusk bot is closed.** on your return, a routine less than 12 hours late runs once. dusk bot skips older runs. dusk cloud wakes for scheduled work even with your laptop off.[^2][^11]"
   ],
   "sections": [
     {
-      "h": "give every report a repo boundary",
-      "md": "**paste the full repo name so the right queue gets attention.** your github account may reach several projects. name the exact one in each routine.\n\nexplain what the labels mean before allowing label changes. if a report lacks reproduction steps, ask for them before calling the bug diagnosed.\n\nthe [issue triage routine](/routines/github-issue-triage) turns that into a recurring report."
+      "h": "how do i get @claude to respond on github?",
+      "md": "**enable the mentions workflow in github actions.** you need admin access to the repository for setup.[^8]\n\n1. sign in to the github cli with `gh auth login`. open claude code in the repository and run `/install-github-app`.\n2. give the [claude github app](https://github.com/apps/claude) access to that repository. choose **Set up GitHub Actions workflows** and keep `@claude` mentions selected.\n3. choose a claude subscription token or an api key. review the changes, then create and merge the setup pull request.[^8]\n4. test it with the comment `@claude which test covers a failed upload?` on an issue.\n\nno reply? by default, the person commenting needs write access. make sure the workflow is enabled and the repository has the matching secret. use `@claude` as a word on its own.[^8]"
     },
     {
-      "h": "let each source answer its own question",
-      "md": "**keep priority where the team plans the work.** if that's [linear](/integrations/linear), use linear for priority and github for issue and code context. a code comment shouldn't quietly rewrite the release plan.\n\na [slack digest](/integrations/slack) can add discussion. have the bot name the source behind each suggestion.\n\nwhen sources disagree, put both in the report so the team can settle it."
+      "h": "why can’t claude see my private github repository?",
+      "md": "**your organisation may require single sign-on even when claude shows github as connected.** if only one repository is missing, ask a github admin to grant the claude app access to it.[^5]\n\nif all its private repositories are missing, open [github’s application settings](https://github.com/settings/applications) and select **Claude**. under **Organization access**, choose **Grant**. if you see **Request**, an admin needs to approve it. reconnecting github in claude won’t grant that access.[^5]"
+    },
+    {
+      "h": "how much does it cost to use claude with github?",
+      "md": "**claude’s $0 plan includes web connectors.** individual plans with claude code start at $20 a month for pro.[^6][^12]\n\nthe claude code github action uses github actions minutes on github’s runners. a subscription token draws on your claude plan. an api key puts usage on your api bill.[^8]\n\ndusk bot costs $0 for personal use on your own computer. for work, you pay for a license and your ai plan separately.[^13] if you already have claude pro, the license adds $12 a month.[^6][^13]\n\n```text\nclaude pro                 $20\ndusk bot work license    + $12\nmonthly total              $32\n```"
     }
   ],
   "faq": [
     {
-      "q": "can i connect claude to github without building my own bot?",
-      "a": "**yes, connect github and pick the bot’s ai.** those choices are separate. changing ai keeps that bot’s chats and memory."
+      "q": "can i use chatgpt instead of claude for github?",
+      "a": "yes. in dusk bot, choose chatgpt for the bot and connect github separately.[^1] you can switch models later without losing the bot’s chats, files or memory.[^4]"
     },
     {
-      "q": "can it close issues without asking me?",
-      "a": "**write access can permit closure without a sending card.** stay read only for advice, or tell the routine to ask before any change."
+      "q": "can a new github issue start a routine?",
+      "a": "yes. claude code cloud tasks can start when an issue opens. github triggers are in research preview.[^14] a new dusk bot installation gets no github events by default. ask the bot to look for issues every 30 minutes instead.[^2]"
     },
     {
-      "q": "where does my issue triage bot run when my laptop is closed?",
-      "a": "**local triage stops during sleep or when dusk closes.** dusk cloud gives the routine an always-on machine."
+      "q": "do i need to set up a github mcp server to use dusk bot?",
+      "a": "no. connect github with your own composio account. if you prefer an mcp server, add one you trust under **Plugins**, **MCP servers**.[^1] the read-only setting and sending rules don’t cover that server or a pasted github token."
+    },
+    {
+      "q": "which issue should i work on first if github and linear disagree?",
+      "a": "if your team sets priority in [linear](/integrations/linear), use that order. ask for the github issue and any [slack discussion](/integrations/slack) alongside it. have the bot link each source and flag any disagreement for the team."
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: files and apps",
+      "label": "dusk bot docs, files and apps",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot docs, routines",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot docs: permissions and sends",
+      "label": "dusk bot docs, permissions and sends",
       "url": "/docs/computer"
     },
     {
-      "label": "dusk bot docs: bots",
+      "label": "dusk bot docs, bots",
       "url": "/docs/bots"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect github to a review bot with read only",
-      "paste the repository link",
-      "ask for one issue and its earlier discussion",
-      "open the source issue or review before making the report repeat"
-    ]
-  },
-  "worked": {
-    "intro": "an invented review example, not a customer result.",
-    "before": "ruth sees a stalled pull request and assumes it needs another reviewer.",
-    "after": "the bot points to the latest review asking for a failing test to be fixed. ruth follows up with the author. github stays unchanged."
-  },
-  "mistakes": [
-    {
-      "mistake": "treating a diff summary as a passing test",
-      "fix": "ask what the bot read and what actually ran."
     },
     {
-      "mistake": "giving a reader merge access",
-      "fix": "keep the review job read only."
+      "label": "anthropic, using github in claude chats and projects",
+      "url": "https://support.claude.com/en/articles/10167454-use-the-github-integration",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, the github plugin for claude code",
+      "url": "https://claude.com/marketplace/plugins/github",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude code github actions",
+      "url": "https://code.claude.com/docs/en/github-actions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot license",
+      "url": "/license"
+    },
+    {
+      "label": "github, listing issues and identifying pull requests",
+      "url": "https://docs.github.com/en/rest/issues/issues?apiVersion=2022-11-28",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, how dusk cloud works",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "anthropic, web connectors in claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "anthropic, github events for claude code cloud tasks",
+      "url": "https://code.claude.com/docs/en/routines",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "before chasing the reviewer, find out whether the author still owes a fix."
+  "worked": {
+    "h": "does the author still owe the reviewer a test?",
+    "intro": "**the author added the test. the review alone doesn’t tell us whether it passed.**",
+    "before_label": "pull request #84",
+    "before": "09:10 · keiko requested changes\nplease test a second upload after a timeout.\n\n10:25 · the author added that test in upload.test.ts",
+    "after_label": "review note in chat",
+    "after": "ask the author for the result of the retry test. keiko’s review came before the latest commit."
   },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "in dusk bot, Ask for approval covers issue changes. Ask every time covers comments sent through the github connection."
+  }
 }

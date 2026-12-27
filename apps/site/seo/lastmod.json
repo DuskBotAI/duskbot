@@ -292,7 +292,7 @@
   "lastmod": "2026-11-12"
  },
  "/for/real-estate-agents": {
-  "hash": "b6cf919fbae4bbdf",
+  "hash": "42019b7ca641dbf3",
   "lastmod": "2026-12-28"
  },
  "/for/recruiters": {
@@ -392,7 +392,7 @@
   "lastmod": "2026-11-12"
  },
  "/guides/claude-scheduled-tasks": {
-  "hash": "d2a7aba033552f37",
+  "hash": "8a93bd43e656add5",
   "lastmod": "2026-12-28"
  },
  "/guides/claude-skills": {
@@ -416,7 +416,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides/how-much-does-an-ai-agent-cost": {
-  "hash": "afae5828ec501b39",
+  "hash": "821b65030881bd3e",
   "lastmod": "2026-12-28"
  },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
@@ -504,7 +504,7 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/github": {
-  "hash": "3a688b8bb5054b3e",
+  "hash": "fef741484677b702",
   "lastmod": "2026-12-28"
  },
  "/integrations/github/add-labels-to-an-issue": {
@@ -528,11 +528,11 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail/batch-modify-gmail-messages": {
-  "hash": "a2d22bf94c8d78cd",
+  "hash": "acca43b2e551a8df",
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail/create-email-draft": {
-  "hash": "1036761f3e1ed18a",
+  "hash": "cca04446f2a55df7",
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail/delete-thread": {
@@ -636,7 +636,7 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/notion/get-page-markdown": {
-  "hash": "5eadb4c653f885ec",
+  "hash": "45b822a44669bc02",
   "lastmod": "2026-12-28"
  },
  "/integrations/notion/search-notion-pages-and-databases": {
@@ -648,7 +648,7 @@
   "lastmod": "2026-11-12"
  },
  "/integrations/outlook": {
-  "hash": "2e485965c333c51c",
+  "hash": "54827c85cdf7c72f",
   "lastmod": "2026-12-28"
  },
  "/integrations/outlook/create-email-draft": {
@@ -676,7 +676,7 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/slack": {
-  "hash": "639421e426606397",
+  "hash": "034d9c7f4b3c7afb",
   "lastmod": "2026-12-28"
  },
  "/integrations/slack/add-reaction-to-message": {
@@ -720,7 +720,7 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/trello": {
-  "hash": "03d07b0fecf712b0",
+  "hash": "07559b200a46f8ca",
   "lastmod": "2026-12-28"
  },
  "/integrations/twitter": {
@@ -732,7 +732,7 @@
   "lastmod": "2026-11-20"
  },
  "/integrations/whatsapp": {
-  "hash": "b608ba72cb3616ee",
+  "hash": "f5a08484535deef0",
   "lastmod": "2026-12-28"
  },
  "/integrations/youtube": {
@@ -756,7 +756,7 @@
   "lastmod": "2026-12-28"
  },
  "/routines/github-issue-triage": {
-  "hash": "fc13aa30d9eed181",
+  "hash": "ad0661847ddfb269",
   "lastmod": "2026-12-28"
  },
  "/routines/github-pr-review-reminder": {
@@ -788,7 +788,7 @@
   "lastmod": "2026-11-20"
  },
  "/routines/slack-channel-digest": {
-  "hash": "a584bce5ce358b5f",
+  "hash": "ded94b4212182961",
   "lastmod": "2026-12-28"
  },
  "/routines/typeform-new-responses-summary": {
@@ -820,7 +820,7 @@
   "lastmod": "2026-12-28"
  },
  "/use-cases/competitor-monitoring": {
-  "hash": "2126661848a5bd2a",
+  "hash": "65cea3ce0d448fe1",
   "lastmod": "2026-12-28"
  },
  "/use-cases/content-repurposing": {
@@ -832,7 +832,7 @@
   "lastmod": "2026-12-28"
  },
  "/use-cases/customer-support-inbox": {
-  "hash": "a0f8d04648f471b8",
+  "hash": "f0115dd89fbb7773",
   "lastmod": "2026-12-28"
  },
  "/use-cases/daily-briefing": {
@@ -856,7 +856,7 @@
   "lastmod": "2026-12-28"
  },
  "/use-cases/invoice-follow-up": {
-  "hash": "51d54018dfb7640d",
+  "hash": "7bab7ca0e70f1458",
   "lastmod": "2026-12-28"
  },
  "/use-cases/job-applications": {
@@ -872,7 +872,7 @@
   "lastmod": "2026-11-12"
  },
  "/use-cases/meeting-notes": {
-  "hash": "6a1f1e2a8028b528",
+  "hash": "5c6c1fec381e293f",
   "lastmod": "2026-12-28"
  },
  "/use-cases/newsletter": {
@@ -1004,7 +1004,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides": {
-  "hash": "8bdf073f8bf44357",
+  "hash": "f239e0e456a62cf0",
   "lastmod": "2026-12-28"
  },
  "/alternatives": {
@@ -1012,15 +1012,15 @@
   "lastmod": "2026-12-28"
  },
  "/integrations": {
-  "hash": "2986bd2fd679220c",
+  "hash": "e6f1f614f11fa796",
   "lastmod": "2026-12-28"
  },
  "/use-cases": {
-  "hash": "e4accd01b4b697fc",
+  "hash": "1e3b6e40ba1f6b3f",
   "lastmod": "2026-12-28"
  },
  "/routines": {
-  "hash": "804ad942bdaad7df",
+  "hash": "04ece3bf5505d077",
   "lastmod": "2026-12-28"
  },
  "/glossary": {

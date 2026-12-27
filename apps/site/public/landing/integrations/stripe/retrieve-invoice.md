@@ -55,7 +55,7 @@ rosewater print asks about its november bill
 ready to use when you write the customer reply.
 ```
 
-see also: [stripe](https://dusk.bot/integrations/stripe)
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up), [stripe](https://dusk.bot/integrations/stripe)
 
 ## set it up
 
@@ -63,8 +63,6 @@ see also: [stripe](https://dusk.bot/integrations/stripe)
 2. **confirm a first match.** describe the customer and billing context before opening the invoice.
 3. **ask for the needed details.** request related customer information too if it matters to the answer.
 4. **compare the first answer with stripe.** then schedule the daily review. use **edit** to narrow it if needed.
-
-see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## how dusk bot handles it
 

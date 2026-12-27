@@ -31,7 +31,7 @@ list any gaps below the code block.
 
 ## step by step
 
-1. in dusk bot, open **Connect apps** and choose notion. use a notion token or your own composio account. [1]
+1. in dusk bot, open **Connect apps** and choose notion. use your own composio account, or a notion token. a token skips dusk bot's read-only setting and sending rules, so give it only the access the job needs. [1]
 2. set notion to **read only** for the bot. for an internal notion connection, open the page menu and choose **Connections**, then **+ Add connection**. [5]
 3. paste the link and your question in chat. no link? ask the bot to [search by title](https://dusk.bot/integrations/notion/search-notion-pages-and-databases) and confirm the match.
 4. for a weekly comparison, tell the bot which times to remember. then send the routine below. pause it if the plan moves to another page. [2]
@@ -145,7 +145,7 @@ an illustration with made-up names and numbers.
 
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)

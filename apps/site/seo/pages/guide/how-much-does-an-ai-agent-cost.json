@@ -1,22 +1,22 @@
 {
   "path": "/guides/how-much-does-an-ai-agent-cost",
   "type": "guide",
-  "title": "How much does an AI agent cost? Count all three bills",
+  "title": "How much does an AI agent cost? Plans and custom builds",
   "nav": "how much an ai agent costs",
-  "h1": "how much does an ai agent cost each month?",
-  "description": "Find the full monthly cost of an AI agent: software, hosting and AI usage. Compare dated prices and two worked budgets before paying for a plan.",
+  "h1": "how much does an ai agent cost?",
+  "description": "Compare $0 and $20 monthly plans with the cost of a custom AI agent. See what you’d pay for setup, ongoing support and API usage.",
   "keyword": "how much does an ai agent cost",
   "keywords": [
     "ai agent cost",
     "ai agent pricing",
     "ai agent pricing models"
   ],
-  "answer": "**that $20 plan might be the first of your bills.** an ai agent can also need hosting and paid ai usage. some products bundle them; others charge separately.\n\nas of 12 november 2026, the choice runs from free personal desktop software to credit plans with extra usage charges. add the whole job before deciding what's cheap.",
-  "updated": "2026-11-12",
+  "answer": "**you can run a personal ai agent for $0 on your computer with dusk bot’s included models.**[^7][^13] claude pro includes cowork for $20 a month.[^8][^16] agentmelt charges $2,000 to build an agent for one business workflow.[^14] ra digital house’s setup and first year of managed service start at $37,500.[^15]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "pricing",
@@ -28,7 +28,7 @@
   "related": [
     "/tools/always-on-cost",
     "/guides/claude-subscription-vs-api",
-    "/vs/manus",
+    "/alternatives/manus",
     "/alternatives/poke"
   ],
   "art": {
@@ -38,141 +38,153 @@
     ],
     "bubble": "what is included"
   },
-  "og_line": "three costs to put in your budget.",
+  "og_line": "what you pay to build it and run it.",
   "sections": [
     {
-      "h": "what the advertised prices cover",
-      "md": "**compare the bundle before comparing the number.** these prices are as of 12 november 2026. billing is monthly unless shown otherwise. the allowances measure different work.[^1][^2][^3][^4][^5][^6]\n\n| product | paid starting example | what else you pay for |\n| --- | --- | --- |\n| dusk bot | cloud plus $20 a month | personal desktop use is free; hosting and ai costs stay separate |\n| openclaw | software is free | model usage and any hosting are yours to pay |\n| hermes / nous portal | plus $20 a month | software is free; paid portal plans include a cloud agent |\n| manus | pro $20 a month | 4,000 monthly credits; max $200 has 40,000, then pay as you go |\n| poke | pro $19 a month | ultra $199 adds pay-as-you-go usage beyond credits |\n| n8n | cloud starter €20 a month, billed annually | 2,500 workflow executions; community self-hosting is free |\n\nn8n showed euros. keep that currency when comparing. manus credits, n8n executions and a provider's text usage aren't interchangeable units. a matching sticker price doesn't promise a matching result."
+      "h": "what does a $20 ai agent plan include?",
+      "md": "**claude pro and nous portal plus both cover hosting and ai usage for $20 a month.**[^8][^3] if you already have claude pro, try cowork for scheduled reports. it can run while your laptop sleeps. keep claude desktop open and connected if it needs local files or your browser.[^16]\n\n| product | monthly price | what the price covers |\n| --- | --- | --- |\n| openclaw | $0 | the app runs on your computer. add any model fees or server rental.[^2] |\n| dusk bot | $0 for personal use on your computer | dusk cloud plus adds hosting for $20. both come with free models.[^1][^7] |\n| [poke](/alternatives/poke) | pro $19 | background tasks and ai usage. ultra costs $199 and lets you pay as you go beyond your credits.[^5] |\n| claude pro | $20 | cowork and scheduled tasks within your plan limits[^8] |\n| hermes agent | nous portal plus $20 | paid portal plans include a cloud agent and model usage. the software alone is free.[^3] |\n| [manus](/alternatives/manus) | pro $20 | 4,000 credits. max costs $200 for 40,000 credits. on max you can pay as you go after that.[^4] |\n| n8n cloud starter | €20, billed annually | 2,500 workflow runs a month. you can host the community edition yourself without a software fee.[^6] |\n\nprices as of 28 december 2026, except for manus (12 november 2026)."
     },
     {
-      "h": "the dusk bill and the ai bill",
-      "md": "**pay for the home you need, then add the ai.** dusk personal desktop use includes every feature. work use needs a work license. your own server costs nothing from dusk; you pay the host and maintain it.[^1][^7][^13]\n\ncloud choices:\n\n- **plus:** $20 monthly or $200 yearly; keeps a good amount of bots working\n- **pro:** $50 monthly or $500 yearly; for heavy workloads, with a work license for one person\n- **team:** a license for 2 seats is $30 monthly; with a dedicated cloud machine it's $119\n\nyour ai provider bills usage separately.[^1]\n\n**example budget, not a typical bill:**\n\n```text\ncloud plus: $20 monthly\nclaude pro: $20 monthly\n$20 + $20 = $40 monthly\nbefore other charges or tax\n```\n\nthat adds the prices. it doesn't promise enough capacity for every job. all-night work uses your ai plan all night. heavy use can need a bigger plan or your own api key.[^1][^8]"
+      "h": "how much does it cost to have a custom ai agent built?",
+      "md": "**agentmelt charges $2,000 for one workflow, such as turning sales figures into a monthly report.** the price includes up to three integrations and 30 days of fixes. optional maintenance costs $99 to $250 a month.[^14]\n\nagentmelt quotes $3,500 to $5,000 for several connected workflows with approvals and a dashboard.[^14]\n\nra digital house’s setup starts at $7,500 and includes staff training. the $1,500 you pay to audit one workflow counts toward that price.[^15]\n\nthe run plan adds $2,500 a month for monitoring and repairs. the three-month minimum starts when your first agent goes live. at ra digital house’s starting prices on 28 december 2026, that brings the minimum bill to $15,000.[^15]\n\n```text\naudit and remaining setup\n$1,500 + $6,000 = $7,500\n\nsetup and 3 months of support\n$7,500 + 3 × $2,500 = $15,000\n\nsetup and 12 months of support\n$7,500 + 12 × $2,500 = $37,500\n```\n\nyou still pay for your other software.[^15] before you sign, ask who fixes the report if your sales software changes its export format."
     },
     {
-      "h": "the ai plan is another line",
-      "md": "**use the credits you're already paying for.** as of 12 november 2026, claude pro is $20 monthly, max $100 and ultra $200, before tax. max and ultra list monthly api credits.[^8]\n\nother monthly prices from 12 november 2026:\n\n- **chatgpt plus:** $20, per openai's help article[^9]\n- **x plus:** $8\n- **x premium:** $30\n- **x super:** $100\n- **x ultra:** $200\n\nstandalone supergrok joined the x subscription for new customers on 12 october 2026. existing subscribers can keep their plan.[^10]\n\nread current provider terms for your intended automation, then look at the actual bill in your country."
+      "h": "how do i know if a monthly plan is enough?",
+      "md": "**an agent looking for orders every 15 minutes, day and night, would exceed n8n cloud starter’s 2,500 monthly runs.** n8n counts a whole workflow as one run, however many steps it has.[^6]\n\n```text\nevery 15 minutes for 30 days\n4 × 24 × 30 = 2,880 runs\n\nevery 20 minutes for 30 days\n3 × 24 × 30 = 2,160 runs\n2,500 - 2,160 = 340 runs left\n```\n\nif an order can wait five more minutes, that job fits on starter.\n\non manus pro, 4,000 credits won’t tell you how many reports you can finish.[^4] try a report and record the credits you spend, including retries. three attempts still produce only one finished report."
     },
     {
-      "h": "pay-by-use needs a real workload",
-      "md": "**the long report spends more than the short reminder.** api vendors charge for small pieces of text. count what your job sends and receives. these rates are as of 12 november 2026.[^11][^12]\n\n```text\nper million pieces of text\nsonnet 5.5: $2 in, $10 out\ngrok 4.7: $2 in, $6 out\ngrok long-context rates double above 200,000 pieces\n```\n\n**invented sonnet example, usage subtotal only:**\n\n```text\n2 million pieces sent x $2 = $4\n0.5 million pieces returned x $10 = $5\n$4 + $5 = $9\n```\n\nthat workload is made up.[^11] measure your own before budgeting from it. the same bot can do different amounts of work each month. see [claude plan versus api](/guides/claude-subscription-vs-api) for more calculations."
+      "h": "how much does it cost to run an agent through an api?",
+      "md": "**for 2 million input tokens and 500,000 output tokens, claude sonnet 5.5 costs $9.**[^11] grok 4.7 costs $7 to $14 for the same counts, depending on prompt length.[^12][^17]\n\ntokens are the small pieces of text the model reads and writes. these are the standard rates per million tokens on 28 december 2026, without caching.[^11][^17]\n\n| model | input | output |\n| --- | --- | --- |\n| claude sonnet 5.5 | $2 | $10 |\n| grok 4.7, prompt under 200,000 tokens | $2 | $6 |\n| grok 4.7, prompt of 200,000 tokens or more | $4 | $12 |\n\nhere’s how the example month works out for text alone, before credits or tax.\n\n```text\nclaude sonnet 5.5\n2 × $2 = $4 for input\n0.5 × $10 = $5 for output\n$4 + $5 = $9\n\ngrok 4.7, prompts under 200,000 tokens\n2 × $2 + 0.5 × $6 = $7\n\ngrok 4.7, prompts of 200,000 tokens each\n2 × $4 + 0.5 × $12 = $14\n```\n\nwhen a grok 4.7 prompt reaches 200,000 tokens, the rates double for every token in that request.[^17] a month of short requests can pass that total without triggering the higher rate."
     },
     {
-      "h": "a budget you can compare with next month",
-      "md": "**write down three costs before subscribing.**\n\n- the product charge\n- the hosting charge\n- the ai charge\n\nmark bundled costs so you don't count them twice. keep currencies, annual commitments and extra-usage rules beside the prices.\n\nwork only at your laptop? you may not need hosting. need a brief before waking? compare machines in the [always-on calculator](/tools/always-on-cost).\n\ntry one small job and time the repairs it needs. [manus](/vs/manus) and [poke](/alternatives/poke) have different bundles. a cheap plan still costs attention when the output needs constant repair."
+      "h": "does my ai subscription cover the agent’s usage?",
+      "md": "**chatgpt plus costs $20 a month and doesn’t cover openai api calls.** you can let a participating app use your plus allowance. signing in and agreeing to share that allowance are separate steps.[^9]\n\n| subscription | per month | what’s included as of 28 december 2026 |\n| --- | --- | --- |\n| claude pro | $20 | cowork uses your plan allowance.[^8] |\n| claude max | $100 | includes $100 in monthly api credits[^8] |\n| claude ultra | $200 | includes $200 in monthly api credits[^8] |\n| x plus | $8 | excludes grok bot, xai’s agent app[^19] |\n| x premium | $30 | grok bot draws on your weekly allowance.[^19] |\n| x super | $100 | grok bot with a higher weekly allowance.[^19] |\n| x ultra | $200 | the largest weekly allowance for grok bot.[^19] |\n\nclaude prices exclude tax. subtract only the credits anthropic applies to [your api bill](/guides/claude-subscription-vs-api).[^8]\n\nthe x subscription replaced standalone supergrok for new customers on 12 october 2026. existing supergrok subscribers can keep their plan.[^10]\n\nbefore you connect a paid account, look up your local price and your provider’s current terms for automation."
+    },
+    {
+      "h": "when is it worth paying for hosting?",
+      "md": "**skip paid hosting if your morning brief can wait until you open your laptop.** we make dusk bot, a desktop app for running ai bots. on your computer, routines pause while the machine sleeps or the app is closed.[^18]\n\nsay your brief is due at 7 am. open the app at 9 am and the routine runs once. open it at 8 pm and you’ve missed it. dusk bot skips runs that are at least 12 hours late.[^18]\n\nif you need the brief at 7 am with your laptop closed, [compare hosting costs](/tools/always-on-cost). dusk cloud wakes for scheduled work. on your own server, dusk charges no hosting fee. you pay for the server, maintain it and bring your own ai.[^1][^7]\n\nhere’s an example for personal use with dusk cloud plus and claude pro, before tax or extra usage.[^1][^8]\n\n```text\ndusk cloud plus   $20\nclaude pro      + $20\nmonthly total   = $40\n```\n\nif you already pay for claude pro, only the $20 hosting charge is new. heavy use can still exhaust your ai plan. you may need a larger plan or an api key.[^1]"
+    },
+    {
+      "h": "how much does dusk bot cost for work?",
+      "md": "**to use dusk bot for work, you need a license at $12 a month for one person.** dusk bot is source-available. personal use on your computer includes every feature at no cost.[^7][^13]\n\n| plan | price | what it covers |\n| --- | --- | --- |\n| dusk cloud plus | $20 a month or $200 a year | hosting for personal use |\n| dusk cloud pro | $50 a month or $500 a year | a larger machine for heavy workloads and a work license for one person |\n| team license | $30 a month | two seats, no hosting |\n| team with a dedicated machine | $119 a month or $1,190 a year | two seats and the machine |\n\nthe $119 team price includes the $30 license. each extra seat costs $20 a month, up to 50 people.[^1] your ai provider bills you separately for paid model usage.[^13]"
     }
   ],
   "faq": [
     {
-      "q": "can i run an ai agent without paying for software?",
-      "a": "**yes, but other costs can remain.** dusk personal desktop use is free. openclaw and hermes also list free software as of 12 november 2026. model usage and rented computers can still cost money.[^1][^2][^3]"
+      "q": "can i run an ai agent for free without a credit card?",
+      "a": "yes. for personal use on your computer, dusk bot comes with free models and needs no account or card.[^7][^13] openclaw and hermes agent also have free software. a paid model or rented server adds to the cost.[^2][^3]"
+    },
+    {
+      "q": "does dusk cloud plus include a paid ai subscription?",
+      "a": "no. dusk cloud plus costs $20 a month for hosting and comes with free models.[^1][^7] if you choose a paid plan such as claude pro, your provider bills you separately.[^13]"
     },
     {
       "q": "why did my api bill cost more than the app?",
-      "a": "**the app and ai can have separate bills.** look at the model rate, text sent and returned, and credits applied. a long thread can cost more than you expected."
+      "a": "the app fee can stay fixed while your agent reads and writes more text. on 28 december 2026, claude sonnet 5.5’s standard rate for output was five times its input rate.[^11] look at both token counts and any credits your provider applied."
     },
     {
-      "q": "does a $20 cloud plan include my ai?",
-      "a": "**dusk cloud plus does not.** it pays for the hosted computer. your provider bills the ai. compare other plans by what they include, not just the price.[^1]"
+      "q": "how do i work out the cost per task?",
+      "a": "add the app fee, hosting and ai charges for the month. count each expense once, including the cost of retries. divide by the number of usable results. to compare two plans, use the same job and currency. record how long you spend fixing each result."
     }
   ],
   "sources": [
     {
-      "label": "dusk bot: cloud pricing",
+      "label": "dusk cloud plans and hosting",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "openclaw: pricing on homepage",
+      "label": "openclaw software and provider fees",
       "url": "https://openclaw.ai/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "hermes: software and portal plans",
+      "label": "hermes agent and nous portal plans",
       "url": "https://hermes-agent.nousresearch.com/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "manus: pricing",
+      "label": "manus plans and monthly credits",
       "url": "https://manus.im/pricing",
       "checked": "2026-11-12"
     },
     {
-      "label": "poke: pricing",
+      "label": "poke plans and extra usage",
       "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "n8n: pricing",
+      "label": "n8n prices and how workflow runs count",
       "url": "https://n8n.io/pricing/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: licensing",
+      "label": "dusk bot licensing and included models",
       "url": "/docs/faq"
     },
     {
-      "label": "anthropic: plan pricing",
+      "label": "anthropic’s claude subscriptions and api credits",
       "url": "https://claude.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "openai: chatgpt plus price",
+      "label": "openai on chatgpt plus and separate api billing",
       "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "xai: the x subscription",
+      "label": "xai’s announcement of the x subscription",
       "url": "https://x.ai/news/x-subscription",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: api rates",
+      "label": "anthropic’s api rates by model",
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "xai: model rates",
+      "label": "xai’s model prices",
       "url": "https://docs.x.ai/developers/models",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: personal use and ai billing",
+      "label": "dusk bot licenses and ai billing",
       "url": "/docs/account-and-billing"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "write down the product's monthly price",
-      "mark whether hosting is included or needed",
-      "add your ai plan or actual usage cost",
-      "mark annual commitments and extra usage charges"
-    ]
-  },
-  "checklist": {
-    "h": "before you compare two plans",
-    "items": [
-      "the currency and billing period match",
-      "hosting and ai are counted once each",
-      "credits mean something clear for your job",
-      "you know what happens after the allowance runs out",
-      "the provider permits your intended use"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "calling a free app a free agent",
-      "fix": "include the ai provider and any machine you rent."
     },
     {
-      "mistake": "comparing credits from different products directly",
-      "fix": "test one small job. each product counts usage differently."
+      "label": "agentmelt’s custom builds and optional maintenance",
+      "url": "https://agentmelt.com/solutions/custom-ai-agents/",
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "budgeting from the number of bots",
-      "fix": "measure the text sent and returned. the workload drives the usage bill."
+      "label": "ra digital house’s audit, setup and monthly fees",
+      "url": "https://radigitalhouse.com/pricing.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on where claude cowork runs",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok 4.7 rates by prompt length",
+      "url": "https://docs.grok.com/developers/models/grok-4.7.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how dusk bot handles missed routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "xai’s plans that include grok bot",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "put the annual bill beside the monthly headline before you click pay."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "computer",
+    "at": "when is it worth paying for hosting?",
+    "caption": "in dusk bot’s computer settings, the tick beside **This computer** means the bots run locally.",
+    "alt": "The Computer panel in dusk bot marks This computer as current and offers Add a cloud or your own server."
+  }
 }

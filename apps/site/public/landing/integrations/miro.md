@@ -71,7 +71,7 @@ each monday at 2, read the connectors on our order process board. follow arrows 
 
 mondays at 2 pm · handoffs with their source and destination items
 
-see also: [figma](https://dusk.bot/integrations/figma)
+see also: [figma](https://dusk.bot/integrations/figma), [monday.com](https://dusk.bot/integrations/monday)
 
 ## what it asks you first
 
@@ -126,7 +126,7 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
 - [**does a zoom bot have to join my meeting?** see who joined without joining the call.](https://dusk.bot/integrations/zoom)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)

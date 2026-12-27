@@ -55,6 +55,8 @@ westmere rail: outbound saturday; reference wr-716.
 searched to the end. every matching message loaded.
 ```
 
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+
 ## set it up
 
 1. **pick the mailbox.** connect the intended gmail account with read only.
@@ -62,7 +64,7 @@ searched to the end. every matching message loaded.
 3. **get the useful detail.** ask for the full email and all remaining results, including any that failed to load.
 4. **save the useful search.** read the routine card’s next runs and edit the time if needed.
 
-see also: [email triage](https://dusk.bot/use-cases/email-triage), [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## how dusk bot handles it
 
@@ -79,8 +81,8 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.mod
 
 ## more a bot can do in Gmail
 
-- [change message labels in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [create email draft](https://dusk.bot/integrations/gmail/create-email-draft)
+- [label and archive emails in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [draft a reply](https://dusk.bot/integrations/gmail/create-email-draft)
 - [delete thread](https://dusk.bot/integrations/gmail/delete-thread)
 - [get an attachment](https://dusk.bot/integrations/gmail/get-gmail-attachment)
 
@@ -142,7 +144,7 @@ ask for all results and a note about anything that failed to load.
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
-- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 

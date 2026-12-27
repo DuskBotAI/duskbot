@@ -1,120 +1,122 @@
 ---
-title: "AI support inbox triage for the next shift"
-description: "Turn a Zendesk queue into a shift handoff. See who is waiting, what you promised and which ticket a person should open first."
+title: "How to triage a Zendesk support inbox with AI"
+description: "Copy a read-only prompt for Zendesk shift handoffs. See who needs a reply first, what you promised and how to spot a gap in the ticket history."
 url: https://dusk.bot/use-cases/customer-support-inbox
 ---
 
-# give the next support shift a ticket handoff
+# how can ai triage a customer support inbox in zendesk?
 
-**the hardest ticket to spot is the quiet one where you owe someone a call.** give a bot your zendesk handoff view.
+ai can read zendesk tickets and list who’s waiting for a reply, earliest deadline first. a dusk bot work license costs $12 a month for one person. [5]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 20 nov 2026 · [how we made this](https://dusk.bot/use-cases/customer-support-inbox#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/use-cases/customer-support-inbox#how-made)
 
-ask it to read the last exchange on each ticket and pull out promises coming due. you get a short list in chat before the next shift takes over.
+give the bot read-only access and ask for a 3:45 pm handoff in chat. a tracking number you promised by 4 pm comes before a new question about opening hours.
 
 ## the routine
 
-**start with the queue the outgoing shift actually uses.** copy its view id into the message.
+**start with the zendesk view your team uses at shift change.** if it only shows tickets updated today, you can miss a callback you promised yesterday.
+
+1. choose **Connect apps** in dusk bot, a desktop app for running ai bots. link [zendesk](https://dusk.bot/integrations/zendesk) through your own composio account. give the bot read-only access. [2]
+2. ask the bot to find your view by name with **Search Views**. [1] replace `358214` below with the view id.
+3. set the time and time zone in the message. after you send it, look for the next run on the schedule card. [3]
 
 paste this into a chat with your bot
 
 ```
-at 3:45 each weekday, read the tickets in our zendesk handoff view (id 358214). read the comments on each ticket. who owes the next move? list our dated promises first, oldest due first. include the ticket number, the promise and who made it. then list customers who answered our last question and still need help.
+every weekday at 3:45 pm london time, use only the zendesk connection. read every page of view 358214. read each ticket’s comments in order. separate private notes from public replies.
 
-put missing comments or unclear owners under 'open the ticket'. tell me if you only saw part of the queue. write the handoff here. leave the tickets alone.
+start with promises we made to customers, earliest deadline first. remove a promise only if a later reply shows we followed through. say who promised what. quote the deadline, including the time zone if given.
+
+then list customers who answered our last question and still need help. if comments are missing, unreadable or cut short, put the ticket under “open the ticket”. do the same if the owner is unclear. include the ticket number on every entry.
+
+write the handoff here. report how many tickets you read and flag any pages you missed. leave out attachments and customer contact details. don’t reply or change tickets.
 ```
 
 **when**
 
-weekdays at 3:45 pm, before shift change
+weekdays at 3:45 pm london time, before shift change
 
 **needs**
 
-the handoff view id and read only zendesk access
+the handoff view id and read-only access to zendesk tickets and comments
 
 what comes back looks like this (an example, not a real inbox)
 
 ```
-example handoff
-#681 | bridget promised a replacement tracking number by 4 pm. customer still waiting.
-#694 | customer sent the requested photo. support owes the next reply.
-#703 | latest comment has no readable text. open the ticket.
+3:45 pm · 3 tickets read · all pages of the view covered
+
+due first
+#681 · bridget promised a tracking number for the replacement “by 4 pm london time”. the number is in a private note.
+
+reply next
+#694 · the customer sent the photo we asked for. review it before replying.
+
+open the ticket
+#703 · the latest comment has no readable text.
 ```
 
-see also: [intercom](https://dusk.bot/integrations/intercom), [zendesk](https://dusk.bot/integrations/zendesk)
+see also: [intercom](https://dusk.bot/integrations/intercom)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 
-a bot's morning inbox summary, in the app. the shop and its orders are demo data.
+a support summary in dusk bot chat. the demo shows a shop’s email inbox. the handoff above uses zendesk tickets.
 
-## what the incoming shift needs to know
+## which tickets still need a reply?
 
-**give the next person a reason to open each ticket.** “waiting” can mean the customer owes a photo. it can also mean a colleague promised to call before closing. put the promise beside its deadline. preserve the time zone if the writer gave one.
+**keep a ticket on the list until the customer gets what you promised.** on #681, the customer already sent a photo of the broken clasp. it’s the team’s turn to send the tracking number.
 
-## follow a ticket past its status
+| latest update on #681 | what the next shift should do |
+| --- | --- |
+| the customer says thanks for arranging a replacement | keep the 4 pm deadline. they still need the number |
+| a private note includes the number | verify it and send it. the customer can’t see private notes. [6] |
+| a public reply includes the number | take that promise off the list |
 
-**read the conversation before deciding who owes a reply.**
+try **Run now** in the bot’s side panel. [3] pick a ticket with a deadline you know. compare the handoff with the last public reply.
 
-1. list tickets in the named zendesk view and follow additional result pages. [1]
-2. read each comment in date order. distinguish an internal note from a reply the customer received.
-3. quote the few words that set a deadline. carry forward an older promise until a later reply settles it.
+## can the handoff miss a reply on a long ticket?
 
-## hand the decision to the incoming agent
+**yes. zendesk returns up to 100 comments per page, oldest first by default.** [6] if an agent sent the number in comment 101, a handoff based on the first 100 could lead to a duplicate reply.
 
-**open the live ticket before contacting anyone.** another agent might have replied during the handoff. let the shift lead choose an owner for unresolved promises. if you need someone to respond to emergencies as they happen, a scheduled dusk bot handoff is the wrong tool.
-
-## the guard rails
-
-- keep zendesk read only. the handoff belongs in the bot chat.
-- leave attachments and customer contact details out of the summary. a ticket number gets the agent back to the original.
-- set **Sending on your behalf** to **Ask every time**, so each customer reply waits for you. [4]
-
-## what it looks like
-
-an invented shift change at a repair desk
-
-before
-
-```
-the subject still says “broken clasp”. the customer sent a photo yesterday. bridget later promised tracking by closing time.
-```
-
-after the bot
-
-```
-the handoff leads with the tracking promise. the next agent looks up the replacement shipment instead of requesting the same photo again.
-```
-
-an illustration with made-up names and numbers.
+composio’s **List Tickets From View** returns up to 100 tickets per page. [1] even if the bot read every ticket, it may have missed a comment. if **Get Ticket Comments** omits the text, open the original ticket. [1]
 
 see also: [reddit](https://dusk.bot/integrations/reddit)
 
-## mistakes people make
+## how do i get an alert when a ticket turns urgent?
 
-**sorting by the latest update alone**
+**use a zendesk trigger for urgent alerts.** a ticket that turns urgent at 3:46 pm can miss the 3:45 pm handoff.
 
-look back for outstanding promises. an internal spelling correction can bring an older case to the top.
+for an email alert on an existing ticket, choose **Priority changed to urgent**. **Priority is urgent** can send another email on every update while the ticket stays urgent. [7]
 
-**treating a private note as a customer reply**
+## the guard rails
 
-identify who could see the comment before saying the customer has an answer.
+- open the live ticket before you reply. someone may have answered since the handoff. the shift lead decides who takes unassigned tickets.
+- a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. [4]
+- set **Sending on your behalf** to **Ask every time** to review each send through a connected app. [4] this setting doesn’t cover clicks on a web page. keep the zendesk connection read-only for this job.
 
 ## questions
 
-### can the handoff catch a promise on a quiet ticket?
+### can ai draft customer support replies without posting them?
 
-yes, if the ticket belongs to the view and its comments include the promise. a view limited to today's updates can miss it.
+yes. keep the zendesk connection read-only. for a draft in dusk bot chat, add “suggest a reply using only the public conversation. keep it here. ask me before promising a refund or a delivery date.”
 
-### what if a ticket has no readable last comment?
+### will the handoff run if my laptop is asleep?
 
-keep the ticket number in the handoff. an agent can open the original before taking it off the list.
+no. on a laptop, dusk bot needs the computer awake and the app open. if you return less than 12 hours late, the routine runs once. dusk bot skips older runs. [3] dusk cloud wakes up for the handoff even when your laptop is off. [3]
+
+### how much does dusk bot cost for two shift leads?
+
+a dusk bot team license costs $30 a month and includes two seats. [5] your ai provider bills you separately for any paid usage. [8]
 
 ## sources
 
-1. [composio: zendesk actions](https://docs.composio.dev/toolkits/zendesk), checked 20 november 2026
+1. [composio: zendesk actions](https://docs.composio.dev/toolkits/zendesk), checked 28 december 2026
 2. [dusk bot docs: files and connected apps](https://dusk.bot/docs/files-and-apps)
 3. [dusk bot docs: routines](https://dusk.bot/docs/routines)
 4. [dusk bot docs: a bot’s computer](https://dusk.bot/docs/computer)
+5. [dusk bot work and team licenses](https://dusk.bot/pricing)
+6. [zendesk ticket comments, visibility and page limits](https://developer.zendesk.com/api-reference/ticketing/tickets/ticket_comments/), checked 28 december 2026
+7. [zendesk email alerts when priority changes to urgent](https://support.zendesk.com/hc/en-us/articles/4408889145882-Workflow-recipe-Notifying-External-Email-Addresses), checked 28 december 2026
+8. [dusk bot accounts and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 

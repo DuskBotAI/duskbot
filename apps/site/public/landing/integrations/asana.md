@@ -33,7 +33,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [clickup](https://dusk.bot/integrations/clickup), [trello](https://dusk.bot/integrations/trello)
+see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ## more things a bot can do in Asana
 
@@ -80,7 +80,7 @@ every thursday at 2, find the named contractor's tasks in the design project in 
 
 thursdays at 14:00 · a task-by-task reply list for the contractor check-in
 
-see also: [google tasks](https://dusk.bot/integrations/google-tasks), [monday.com](https://dusk.bot/integrations/monday)
+see also: [google tasks](https://dusk.bot/integrations/google-tasks), [monday.com](https://dusk.bot/integrations/monday), [trello](https://dusk.bot/integrations/trello)
 
 ## what it asks you first
 

@@ -68,7 +68,7 @@ each friday at 4, read tasks i completed since monday in my work project. group 
 
 fridays at 16:00 · finished work for a weekly update, including unscheduled tasks
 
-see also: [google tasks](https://dusk.bot/integrations/google-tasks)
+see also: [google tasks](https://dusk.bot/integrations/google-tasks), [trello](https://dusk.bot/integrations/trello)
 
 ## what it asks you first
 
@@ -102,8 +102,6 @@ reading can wait. choose a new date if you want one.
 ```
 
 an illustration with made-up names and numbers.
-
-see also: [trello](https://dusk.bot/integrations/trello)
 
 ## questions
 

@@ -1,153 +1,162 @@
 ---
-title: "AI invoice follow-up: draft reminders, check the evidence"
-description: "Copy an invoice follow-up routine using Gmail or Stripe evidence. Get reminder drafts, disputed items and gaps, without automatic sends or payments."
+title: "AI invoice follow-up with Stripe and Gmail"
+description: "Match Stripe invoices to Gmail replies and draft a polite reminder. Copy the prompt and see which email to hold when a client reports a £480 transfer."
 url: https://dusk.bot/use-cases/invoice-follow-up
 ---
 
-# an invoice follow-up bot that leaves reminders for review
+# how can i use ai to follow up on overdue invoices?
 
-**spend monday chasing the right invoices instead of assembling the evidence.** let the bot read gmail threads or stripe invoices and draft reminders in chat.
+ask ai to match stripe invoices to gmail replies by invoice number and draft reminders in chat. a work license for dusk bot costs $12 a month. [6]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/invoice-follow-up#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/use-cases/invoice-follow-up#how-made)
 
-amounts, recipients and payment details sit beside each draft. keep the apps read only. before sending, look at live payment status: money can arrive outside the records the bot can see.
+keep both connections read only. before emailing a client, confirm the agreed due date has passed and they still owe the money. if two invoices are for £480, the transfer amount alone won’t tell you which one they paid.
 
 ## the routine
 
-**get the reminder beside the reason to send it.** use gmail for conversations, stripe for invoices held there, or both. keep access read only and reminder text in chat.
+**use this routine for invoices you sent.** for bills you receive, [microsoft ai builder can extract the figures](https://dusk.bot/use-cases/invoice-follow-up#how-do-i-use-ai-to-process-invoices-i-receive). [10]
+
+open **Connect apps** in dusk bot, a desktop app for running ai bots. link [stripe](https://dusk.bot/integrations/stripe) and [gmail](https://dusk.bot/integrations/gmail) through your own composio account. set each connection to read only for this bot. [2]
+
+replace “work” with your account labels. send the message once and review the schedule on the card. [1]
 
 paste this into a chat with your bot
 
 ```
-every monday at 9:45, review invoice evidence in my named work gmail, stripe account or both. put the review here only.
+every monday at 9:45 am, review invoices we sent. use only the connected stripe and gmail accounts labelled “work”. don’t use a browser or my screen. report in this chat only.
 
-for each apparently overdue invoice, show its reference, customer, amount, currency, due date and evidence source. include the latest available payment information. read recent replies for payments, disputes or changed due dates. put unclear cases under "resolve before chasing". silence in email does not prove nonpayment.
+list open stripe invoices that customers pay manually (send_invoice). read every page. find balances due before today. flag missing due dates.
 
-draft a short reminder only where unpaid status is clear and no dispute remains open. leave recipient details for me to verify. never send, save gmail drafts, edit invoices or move money. never charge, refund or transfer. do not add fees or payment links.
+search gmail by customer and invoice number. read the matching conversations in date order, including my replies. skip unsent drafts. match payments by invoice reference. if a payment could match several invoices, hold all their reminders.
+
+show the customer, billing email, invoice number, amount, currency, due date and balance. include the latest stripe payment status and any relevant email with its date.
+
+hold reminders for partial or pending payments, reported transfers, disputes, changed dates or missing details. tell me what to verify. draft a short email only for clearly overdue, unpaid invoices. ask when to expect payment. leave out fees and payment links.
+
+don’t send anything, save gmail drafts, edit invoices, charge, refund or transfer money.
 ```
 
 **when**
 
-mondays at 9:45, using the accounts you named
+mondays at 9:45 am
 
 **needs**
 
-gmail, stripe or both, read only; all review text and reminder drafts stay in chat
+read-only access to your stripe invoices and work gmail
 
 what comes back looks like this (an example, not a real inbox)
 
 ```
-fictional invoice review
+monday 9 november · carmen · carmen@example.com
 
-ready for review: hannah at briarwake, invoice ac-104, £480, due 5 november. stripe shows unpaid. no later payment reply found.
+ac-104 · £480 due 5 november
+stripe · open, £480 remaining, no payment recorded
+gmail · no reply about ac-104
 
-draft: hi hannah, a quick question about invoice ac-104 for £480, due 5 november. could you let me know its payment status? thanks.
+draft for review
+subject: invoice ac-104, due 5 november
 
-resolve before chasing: felix at tarnbasket says payment was made. the mail does not confirm receipt. hold the reminder until someone looks at the payment record.
+hi carmen,
 
-verify the recipient and live payment status before sending.
+could you let me know when to expect payment of £480 for invoice ac-104? i’m happy to resend the invoice if that helps.
+
+thanks,
+duncan
+
+ac-105 · £480 due 6 november · hold
+stripe · open, £480 remaining
+gmail · 9 november, carmen wrote “i sent £480 by bank transfer for ac-105 this morning.”
+look for ac-105 on the bank statement before following up.
 ```
 
-see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
+see also: [small business owners](https://dusk.bot/for/small-business-owners), [create a reminder in slack](https://dusk.bot/integrations/slack/create-a-reminder)
 
-## choose the record you trust
+## does “open” in stripe mean an invoice is overdue?
 
-**put the invoice and the latest customer reply together.** gmail can fetch invoice threads and attachments; stripe can list invoices. [4] [5] name the invoice source and say where other payments live.
+**no. an open stripe invoice can still be weeks away from its due date.** stripe marks it open when it’s ready for payment. [7]
 
-with gmail alone, this is a correspondence review. a client can pay by bank transfer without replying, and neither source shows every payment your business receives.
+for a one-off invoice, look at the invoice list too. a payment in progress can show as **Pending** there while the invoice details still say **Open**. [7]
 
-read the [gmail](https://dusk.bot/integrations/gmail) and [stripe](https://dusk.bot/integrations/stripe) guides to choose where the review starts.
+| what you find | what to do |
+| --- | --- |
+| payment pending | wait for the result before asking again |
+| partial payment | confirm how much remains and when the rest is due |
+| an extension agreed by email | wait until the new due date has passed |
+| a disputed total | resolve the disputed amount with the client first |
 
-see also: [small business owners](https://dusk.bot/for/small-business-owners)
+## what if the client says they’ve already paid?
 
-## keep drafts in chat and the apps read only
+**look for the transfer in the account that should have received it.** in the example, carmen’s email names ac-105. that tells you which invoice to look up. it doesn’t confirm the money arrived.
 
-**read the reminder beside the amount and evidence.** chat drafts let both apps stay read only. verify the recipient and live payment record before copying the words into email.
+if carmen had written only “i sent £480”, either invoice could fit. hold both reminders. ask “could you send me the invoice number and the reference you used for the transfer?”
 
-read only also blocks invoice edits and money movement. [3] emails, charges and refunds follow sending controls; some stripe payment steps use different controls. this routine needs none of those actions.
+## why did the bot miss an older stripe invoice?
 
-## hold conflicts instead of guessing
+**stripe returns the 10 newest invoices by default.** an older unpaid invoice can be on the next page. [5] [8]
 
-**catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.
+ask the bot to keep going while `has_more` is true. the last invoice id on each page goes in `starting_after` for the next one. [8]
 
-leave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](https://dusk.bot/use-cases/expense-reports) for expenses.
+to [retrieve a single invoice](https://dusk.bot/integrations/stripe/retrieve-invoice), use its stripe id, which usually starts with `in_`. [5] use the number printed on the invoice when you write to the client.
 
-local runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs.
+## can stripe send payment reminders automatically?
+
+**yes. stripe can send reminders based on the due date.** [9] choose a draft in dusk bot if a client’s reply could change what you send.
+
+for recurring invoices, open **Settings** > **Billing** > **Subscriptions and emails** in stripe. under **Manage invoices sent to customers**, turn on reminders for unpaid recurring invoices. choose a time before, on or after the due date. [9]
+
+for one-off invoices, use **Advanced invoicing features**. [9] look for an existing reminder before sending your own.
 
 ## the guard rails
 
-- **keep both apps read only.** reminder wording stays in chat; saving a gmail draft would need write access.
-- **leave payment actions out.** sending controls hold emails, charges and refunds, but some stripe payment steps use different controls.
-- **look at live payment status before sending.** a client can pay or reply after the review.
-- **hold uncertainty.** disputed totals, missing currencies and unclear recipients need a person.
-- **no invoice changes.** keep late fees and payment links outside the reminder routine.
+- before copying a draft into email, verify the recipient, currency and live balance. a payment or reply may have arrived since 9:45. leave late fees and accounting decisions to the person who handles the account.
+- a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. [3]
+- set **Sending on your behalf** to **Ask every time** to review each send through a connected app. **Allow a daily amount** can let emails go out without asking. these settings don’t stop a bot clicking send on a web page.
 
-## what it looks like
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
-an invented example, with made-up names.
-
-before
-
-```
-hannah's £480 invoice ac-104 was due 5 november.
-no reply appears in the original invoice thread.
-open the payment record before deciding to chase.
-```
-
-after the bot
-
-```
-review for briarwake
-- stripe shows unpaid
-- no later payment reply found in the returned mail
-- reminder wording stays in chat
-- verify live status and recipient before sending
-```
-
-an illustration with made-up names and numbers.
-
-## mistakes people make
-
-**chasing because the client never replied**
-
-look at the payment record. a quiet email thread says nothing about money received.
-
-**saving drafts by granting broad mail access**
-
-keep reminder text in chat so mail can stay read only.
-
-**sending yesterday's reminder without opening the payment record**
-
-look for new payments, disputes and changed dates first.
+before the first invoice review, select **Ask for approval** and **Ask every time** as shown in this demo.
 
 ## questions
 
-### can ai bookkeeping chase unpaid invoices for me?
+### can i use gmail or stripe on its own?
 
-**it can collect evidence and draft the words.** you decide whether to chase. unpaid status and customer context can be incomplete.
+yes. for gmail alone, ask for invoice threads and attachments. [4] compare them with your payment records before asking for a draft. a client can pay by bank transfer without replying.
 
-### do i need stripe if my invoices are in email?
+for stripe alone, ask for a list of overdue balances. [5] read the client’s recent messages yourself in case you agreed to a new date.
 
-**gmail alone can review the correspondence.** use the live payment record to confirm whether money arrived outside that mail.
+### can this routine charge a client or issue a refund?
 
-### can it take payment or refund a customer?
+no. a read-only stripe connection blocks charges, refunds, transfers and invoice edits. [3] [5] dusk bot treats charges and refunds as sends. attaching a payment to an invoice counts as an edit. [5] saving a draft in gmail also needs write access. [4]
 
-**read only blocks money movement.** emails, charges and refunds use sending controls, but some stripe payment steps differ. keep this routine limited to reading and chat drafts. [3] [5]
+### what if monday’s review doesn’t arrive?
+
+open the routine in the bot’s side panel to see recent runs. your computer needs to be awake with dusk bot open. if you return less than 12 hours late, it runs once. dusk bot skips older runs. select **Run now** to start a fresh review. [1]
+
+### how do i use ai to process invoices i receive?
+
+for supplier bills, use microsoft ai builder’s invoice processing model. it can extract the supplier, invoice number, due date and amount due. give it one clear scan per bill, up to 20 mb per file. [10]
+
+compare the amount due with the new charges. the difference could be an earlier unpaid balance. [10] for expense receipts, use the [weekly receipts sweep](https://dusk.bot/use-cases/expense-reports).
 
 ## sources
 
-1. [dusk bot docs: routines](https://dusk.bot/docs/routines)
-2. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
-3. [dusk bot docs: a bot’s computer](https://dusk.bot/docs/computer)
-4. [composio: gmail actions](https://docs.composio.dev/toolkits/gmail), checked 12 november 2026
-5. [composio: stripe actions](https://docs.composio.dev/toolkits/stripe), checked 12 november 2026
+1. [dusk bot routines and missed runs](https://dusk.bot/docs/routines)
+2. [dusk bot files and connected apps](https://dusk.bot/docs/files-and-apps)
+3. [dusk bot permissions and approvals](https://dusk.bot/docs/computer)
+4. [composio gmail actions](https://docs.composio.dev/toolkits/gmail), checked 28 december 2026
+5. [composio stripe actions](https://docs.composio.dev/toolkits/stripe), checked 28 december 2026
+6. [dusk bot work license pricing](https://dusk.bot/pricing)
+7. [stripe invoice statuses and pending payments](https://docs.stripe.com/invoicing/overview), checked 28 december 2026
+8. [stripe invoice list order and page limits](https://docs.stripe.com/api/invoices/list), checked 28 december 2026
+9. [stripe email reminders for recurring and one-off invoices](https://docs.stripe.com/invoicing/send-email), checked 28 december 2026
+10. [microsoft ai builder invoice processing model](https://learn.microsoft.com/en-us/ai-builder/prebuilt-invoice-processing), checked 28 december 2026
 
 ## read next
 
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
-- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
+- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 

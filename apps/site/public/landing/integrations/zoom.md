@@ -205,7 +205,7 @@ zoom can return a duration of zero while it processes a large meeting. wait brie
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**take the decisions out of a miro workshop frame** keep each decision tied to its sticky.](https://dusk.bot/integrations/miro)
-- [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
+- [**how do i use claude with outlook?** draft in outlook or search from claude.](https://dusk.bot/integrations/outlook)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 

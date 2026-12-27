@@ -43,6 +43,8 @@ see also: [asana](https://dusk.bot/integrations/asana)
 
 **give the bot your workspace id and the delivery view id.** add the home list for intake and the exact name of your client code field. allow these reads. try asking about one entry you recognize so you can confirm the date range and whose time it reads.
 
+see also: [trello](https://dusk.bot/integrations/trello)
+
 ## routines to copy
 
 **use the same week boundaries as billing.** tell the bot which day starts your week, which time zone to use and what your review status means. these jobs return exceptions in chat for the person who can resolve them.
@@ -103,8 +105,6 @@ packaging revisions: timer running, excluded. open this entry before totaling th
 ```
 
 an illustration with made-up names and numbers.
-
-see also: [trello](https://dusk.bot/integrations/trello)
 
 ## questions
 

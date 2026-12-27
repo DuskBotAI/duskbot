@@ -48,7 +48,7 @@ destination: fenwick-shift channel tab, with write permissions
 review the notes and channel placement together.
 ```
 
-see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## good jobs for it
 
@@ -69,8 +69,6 @@ the permissions Slack asks for to run it: `canvases:write`.
 2. **choose content and placement.** give it a title. name a channel only when you want a tab there.
 3. **ask for the proposal.** review the notes and destination before creating anything.
 4. **open the first canvas.** find its tab and read the notes. pause the routine when the shift changes.
-
-see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## limits worth knowing
 

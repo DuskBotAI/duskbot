@@ -1,106 +1,120 @@
 ---
-title: "Do Claude scheduled tasks run when your laptop is asleep?"
-description: "Cowork and Claude Code cloud tasks run with the laptop asleep. Desktop tasks and /loop do not. Which plans have them, how often they run, and fixes."
+title: "Do Claude scheduled tasks run with your laptop closed?"
+description: "Set up a weekly report in Claude Cowork and test it with the desktop app closed. See which Claude Code tasks catch up after your laptop wakes."
 url: https://dusk.bot/guides/claude-scheduled-tasks
 ---
 
-# claude scheduled tasks: do they run with your laptop asleep?
+# which claude scheduled tasks run with your laptop closed?
 
-**yes, if they are cowork tasks or claude code cloud tasks.** both run on anthropic's computers, so your laptop can be asleep.
+claude cowork and claude code can run scheduled tasks in the cloud while your laptop sleeps. [1] [2] scheduling starts with claude pro at $20 a month or $200 a year. [7]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
 
-no, if they are claude code desktop tasks or a `/loop`: those need the computer awake and the app or session open. you need a paid plan, from pro at $20 a month. a cowork task that uses a folder on your computer still needs it awake.
+local claude code tasks and cowork tasks that use a local folder need your laptop awake with claude desktop open. [1] [3] a local `/loop` stops when the computer sleeps or the session ends. [4]
 
-## current cowork schedules keep going remotely
+## which claude schedule should i use?
 
-**your current cowork schedule can run while you sleep.** saved prompts run remotely on a schedule or on demand. pro, max, ultra, team and enterprise support them; free does not. [1]
+**use cowork for a weekly report from google drive and claude code for a github review.** claude code lists cloud and local tasks together under **scheduled** in the desktop app. [1] [3]
 
-manual setup offers hourly, daily, weekly, weekdays and manual. each run starts its own cowork session and can use connectors, skills and plugins. [1]
+| schedule | can the laptop sleep? | how often can it run? |
+| --- | --- | --- |
+| claude cowork [1] [8] | yes for files in your claude account. a local folder requires an awake laptop with claude desktop open | hourly, daily, on weekdays or weekly. choose manual to run on demand |
+| claude code cloud [2] [3] | yes, even if you set it up in the desktop app | once an hour at most on a recurring schedule |
+| claude code desktop, local [3] | no. keep claude desktop open | up to once an hour in the form, or every minute if you ask claude |
+| claude code `/loop` [4] | no, the local session must keep running | as often as every minute, between replies |
 
-on pro, max and ultra, scheduled tasks you made on your computer moved to the cloud automatically. one that uses a folder there still needs it awake and claude desktop open. scheduled tasks cannot use linked personal finance accounts. [1]
+## what does “require this computer” mean in claude cowork?
+
+**the task can only run while your computer is awake and claude desktop is open.** choosing a local folder turns on **require this computer**. moving the schedule to the cloud leaves that folder on your laptop. [1] [8]
+
+for an overnight report, give cowork a link to the spreadsheet through the [google drive connector](https://dusk.bot/guides/claude-connectors). if you ask claude to open the sheet in your browser, you’ll need claude desktop running again. [6] [8]
+
+on 6 october 2026, anthropic removed **only on your computer** for new cowork tasks on pro, max and ultra. claude desktop automatically moved eligible schedules to the cloud on those plans. [6] on team and enterprise, the move depends on your organisation’s cloud settings. [1]
+
+## how do i schedule a weekly report in claude cowork?
+
+**ask for the report in a conversation and say when you want it.** if you still see separate **chat** and **cowork** options, open [scheduled](https://claude.ai/scheduled-task), select **new task**, then **create with claude**. [1]
+
+1. connect google drive. choose two files where you know one date differs. paste this request with links in place of the bracketed text. `every friday at 8 am london time, compare milestone dates in [product brief] and [delivery tracker] using google drive. if a file won’t open, name it and stop. otherwise, link both files in the report. list up to five milestones where the dates disagree. show both dates for each. if all dates match, say so in one line. leave both files unchanged.`
+2. answer claude’s questions. review the name, schedule and instructions, then select **schedule**. [1]
+3. quit claude desktop. open **scheduled** on the web and run the task on demand. select the run to read the report. [1] [6]
+
+look for the mismatch you already know about. if claude says the dates agree, open both links to see which versions it compared.
+
+## why aren’t my claude cowork scheduled tasks working?
+
+**open scheduled to see whether the task started.** compare the last run with the next one due. [1]
+
+- **no run.** look for a paused task. if you chose **manual** for the frequency, switch to a recurring schedule. [1]
+- **wrong files.** each run starts a fresh cowork session with access to your connectors, skills and plugins. put the links and date range in the saved instructions. [1] [8]
+- **incomplete report.** if a connector tool is set to **always ask**, claude may wait for you or finish without that tool. your organisation can require approval on every run. [1]
+- **missing web page.** in manual approval mode, include the exact address. claude can also follow links it finds through a search or a page it already fetched. [8]
+
+edit the task on the web or desktop. pause it if you need time to investigate. deleting it can remove past results too. [8]
+
+## how do i schedule a code review in claude code?
+
+**for a github repository, type `/schedule` in claude code or open [cloud scheduled tasks](https://claude.ai/code/routines).** choose the repository and keep only the connectors the review needs. save a schedule and a prompt like this one. [2]
+
+```
+every morning at 8 am, review pull requests merged in the past 24 hours. flag changes to sign-in that lack a matching test. link to the pull request and name the test you’d add. don’t post comments or change files.
+```
+
+select **run now**, then open the session under **history**. if a review starts at the wrong hour, look at the time zone. presets use local time. a five-field cron schedule without a time zone uses utc. [2]
+
+for files that only exist on your laptop, open **scheduled** in the **code** tab and choose **new task**. under **advanced settings**, open **general** and turn on **only on this computer**. if you see a choice of local or cloud, pick **local**. [3]
+
+## can claude code run a task every 15 minutes?
+
+**yes, ask claude in a local desktop session to set it up.** the form rejects intervals under an hour. for a short wait in the terminal, try `/loop 15m tell me whether the build has finished` and keep the session running. [3] [4]
+
+a recurring cloud task can run once an hour. the **100 scheduled runs per hour** limit covers your whole account. it won’t let a single task run more often. runs also use your plan allowance. [2]
+
+if you want a review whenever someone opens a pull request, use a github event. the [claude code routines guide](https://dusk.bot/guides/claude-code-routines) covers other ways to start a cloud task, including api calls. [2]
+
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
+
+## will claude catch up when i reopen my laptop?
+
+**claude code desktop catches up once per local task.** it looks back 7 days. if your laptop slept through five morning reviews, only the most recent one runs when it wakes. [3]
+
+a local `/loop` skips the intervals it missed while the session was closed. [4]
+
+if a late report would be useless, put a cutoff in the desktop task’s prompt. try “if it’s past 10 am london time, skip the morning briefing.”
+
+## do i need another app for a weekly report?
+
+**no. if you already pay for claude, use cowork for the google drive report.** [1] we make dusk bot, a desktop app for running ai bots. it’s useful if you want each bot to have its own job, memory and schedule. [5] [9]
+
+ask a bot to review new product briefs every monday. its routine card shows upcoming runs. open the routine in that bot’s side panel to see recent runs or choose **run now**. [5]
+
+local routines need dusk bot open and your computer awake. dusk bot catches up once if you return less than 12 hours late. reopen at 9 pm and it skips an 8 am briefing. [5]
+
+dusk cloud runs the briefing on time. plus costs $20 a month for personal use. [5] [10] before [changing schedulers](https://dusk.bot/scheduled-ai-tasks), review your ai provider’s terms and usage limits for unattended work.
 
 see also: [muse vs claude](https://dusk.bot/vs/muse-vs-claude)
 
-## claude code has three other meanings of schedule
-
-**pick the schedule that can reach your work.** claude code offers cloud, desktop and loop, each with its own behaviour. [2] [3] [4]
-
-- code cloud schedules, formerly routines, package prompts, repositories and connectors
-- local tasks in the desktop app need the app open and computer awake
-- `/loop` repeats a prompt inside an open code session
-
-loop needs the machine on and has a minimum interval of one minute. [4] the [code routines guide](https://dusk.bot/guides/claude-scheduled-tasks) covers cloud setup and its separate limits.
-
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines)
-
-## match your plan to where you want to work
-
-**see which features your plan gives you on the phone.** as of 12 november 2026, cowork web and mobile support pro, max, ultra and team. team access is beta. [6]
-
-claude desktop supports macos, windows and linux beta on all paid plans. schedules support pro, max, ultra, team and enterprise. [1] [6]
-
-new pro, max and ultra cowork tasks run in the cloud. the local-only option went away on 6 october 2026. [6] try the task with its source files before leaving it unattended.
-
-## ten jobs that have a reason to repeat
-
-**put the work that changes on a schedule.** point these prompts at a connected app or a folder the task can read.
-
-1. monday: read new product briefs in the brief folder. list three open questions per brief.
-2. mornings: read new experiment results in the tracker. suggest one next test per result.
-3. friday: find conflicting dates in the current milestone sheet.
-4. weekdays: read new policy drafts in the review folder. explain one unclear clause per draft.
-5. sunday: read changed business-plan files. challenge one changed assumption.
-6. tuesday: read new interview notes. suggest one unanswered customer question.
-7. monthly: find active project constraints that need a fresh decision.
-8. thursday: read new pitch drafts. suggest a simpler opening for each.
-9. evenings: read the current study file. test me on vocabulary still marked for practice.
-10. wednesday: read new documents awaiting review. propose a short checklist for each.
-
-name the source and output length. tell it what to do if files are missing. if nothing changed, ask for one quiet line.
-
-## diagnose before moving the job
-
-**find the failed step before rebuilding the setup.** open the task's schedule, time zone and usage account. local jobs need the host and app awake. for a cloud job, look at the remote run.
-
-in dusk, ask a named bot for a routine. its card shows upcoming runs, and the bot's side panel shows past ones. local dusk routines still need an awake host. [5]
-
-provider terms and usage allowances follow you between schedulers. read current terms before unattended work. the [scheduler comparison](https://dusk.bot/scheduled-ai-tasks) helps once you know which failure you need to fix.
-
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
-a bot's routines sit beside its chat, each with its own switch. demo data.
-
-## try it in 2 minutes
-
-1. open the task that missed a run
-2. identify cowork, code cloud, desktop local or loop
-3. read its next run and time zone; try opening its source
-4. run one small test before changing hosts
-
-## mistakes people make
-
-**fixing sleep settings for a remote task**
-
-identify the task type before changing the laptop.
-
-**repeating the same old brief every week**
-
-point the job at new or changed records and add a quiet rule.
+in dusk bot, the switch beside each routine pauses that job. the inbox in this example uses demo data.
 
 ## questions
 
-### can a scheduled task use my personal finance accounts?
+### can i schedule claude tasks on my phone?
 
-**no, not through scheduled tasks.** anthropic excludes linked personal finance accounts as of 12 november 2026. access elsewhere in claude does not carry over. [1]
+yes. open **scheduled** in claude on iphone or android. web and mobile support pro, max and ultra. team access is in beta. on enterprise, an owner has to enable it. [6] all five paid plans include scheduling on claude desktop for macos, windows and linux (beta). claude free doesn’t include scheduling. [1] [7]
 
-### why are claude scheduled tasks not working when my laptop sleeps?
+### do i need to recreate a cowork task i scheduled before 6 october 2026?
 
-**a local task needs that laptop.** code desktop needs the app open and computer awake. current cowork and code cloud schedules run remotely; a cowork task tied to a folder on your computer still needs it awake. [1] [2] [3]
+usually, no. on pro, max and ultra, claude desktop automatically moved eligible schedules to the cloud. [6] if the task still uses a local folder, leave the computer awake and claude desktop open. some tasks stay local, including those tied to a project saved on your computer. [8]
 
-### are claude code routines and scheduled tasks different?
+### are claude code routines the same as scheduled tasks?
 
-**code cloud routines changed names.** as of 12 november 2026, they are cloud scheduled tasks. that does not make them cowork tasks or session loops. [2] [4]
+yes. anthropic renamed claude code routines to cloud scheduled tasks. the old name still appears in the web address. local desktop tasks and `/loop` are separate ways to repeat work. [2] [4]
+
+### can a claude scheduled task read my linked personal finance accounts?
+
+no. claude cowork excludes accounts linked through personal finance from scheduled runs, even if you can use them in a conversation. [1]
 
 ## sources
 
@@ -109,7 +123,11 @@ point the job at new or changed records and add a quiet rule.
 3. [anthropic: desktop tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks), checked 28 december 2026
 4. [anthropic: session scheduling](https://code.claude.com/docs/en/scheduled-tasks), checked 28 december 2026
 5. [dusk bot: routines](https://dusk.bot/docs/routines)
-6. [anthropic: cowork on web, desktop and mobile](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile), checked 12 november 2026
+6. [anthropic: cowork on web, desktop and mobile](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile), checked 28 december 2026
+7. [anthropic: claude plans and pricing](https://claude.com/pricing), checked 28 december 2026
+8. [anthropic: cowork task setup, approvals and moving tasks to the cloud](https://claude.com/docs/cowork/scheduled-tasks), checked 28 december 2026
+9. [dusk bot: jobs and memory](https://dusk.bot/docs/bots)
+10. [dusk bot: plans and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 

@@ -32,7 +32,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [intercom](https://dusk.bot/integrations/intercom)
+see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox), [intercom](https://dusk.bot/integrations/intercom)
 
 ## connect Zendesk
 
@@ -70,8 +70,6 @@ at 4 each workday, review our open tickets tagged for engineering. pull out the 
 ```
 
 workdays at 4 pm · a technical handoff that preserves earlier troubleshooting
-
-see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
 
 ## what it asks you first
 
@@ -130,7 +128,7 @@ an illustration with made-up names and numbers.
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 - [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
-- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
+- [**how do i use ai to label gmail messages in bulk?** archive the notices. keep the replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

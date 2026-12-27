@@ -39,7 +39,7 @@ claude can explain a photo or draw a diagram. [5] gemini can create a photo from
 | standard api price per million tokens [15] [16] | opus 5.6 costs $4 for input and $20 for output | gemini 4 carbon costs $4 for input and $20 for output |
 | example job, 20,000 uncached input tokens and 4,000 billed output tokens [15] [16] | $0.16 on opus 5.6 | $0.16 on gemini 4 carbon |
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
+see also: [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
 
 ## should i pick gemini if i use gmail and google docs?
 
@@ -144,10 +144,10 @@ neither is a substitute for the original. anthropic warns that claude can invent
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

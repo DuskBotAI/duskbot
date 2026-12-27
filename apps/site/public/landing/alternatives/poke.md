@@ -24,6 +24,8 @@ dusk bot suits separate bots in their own app, with an ai you choose per bot. po
 - you want separate jobs, memories and conversations for several bots
 - you want to choose each bot's ai and the machine holding its chats and files
 
+see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
+
 ## the conversation and the bill
 
 **nobody can tell you what a poke credit buys.** poke doesn't publish it. prices as of 12 november 2026.
@@ -45,8 +47,6 @@ see also: [manus alternatives](https://dusk.bot/alternatives/manus)
 **another app can be one app too many.** poke works in messaging services you already use, including apple messages. [1] if texting a familiar contact solves it, stay there. the [texting-assistant comparison](https://dusk.bot/alternatives/ai-assistant-you-text) covers more choices.
 
 dusk gives each bot a name, job, chats and memory. [5] keep your personal helper apart from your work bot, and choose the ai for each. that organisation is the reason to switch; we haven't compared reply quality.
-
-see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
 
 ## the phone works only if its host does
 

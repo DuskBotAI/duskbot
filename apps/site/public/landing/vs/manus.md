@@ -38,7 +38,7 @@ on your computer, personal use costs $0 and a work license costs $12 a month. [5
 | typical job [1] [4] | give a named bot the job of reviewing bids. it keeps its own chats and memory | turn research into slides or a website in the cloud. manus also makes images and video. [2] |
 | recurring work [16] [9] | runs on a schedule you set. pause a routine or see recent runs in the bot’s side panel | start on a schedule or an app event, such as a new gmail message. review a run in **Updates** |
 
-see also: [manus alternatives](https://dusk.bot/alternatives/manus), [genspark alternatives](https://dusk.bot/alternatives/genspark)
+see also: [genspark alternatives](https://dusk.bot/alternatives/genspark), [manus alternatives](https://dusk.bot/alternatives/manus)
 
 ## how far do 300 free manus credits go?
 

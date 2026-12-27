@@ -24,6 +24,8 @@ a work licence costs $12 a month. [13] openclaw is the better pick for whatsapp 
 - you want your bots to hand work to each other in a group chat. each keeps its own model and permissions. [20]
 - you want to leave your laptop off without maintaining a server. dusk cloud plus includes daily backups for $20 a month. [12]
 
+see also: [manus vs dusk bot](https://dusk.bot/vs/manus)
+
 ## what’s the difference between openclaw and dusk bot?
 
 openclaw runs a program called the gateway. it uses rules called bindings to route incoming chats to agents. [1] in dusk bot, you can message a bot directly or bring several into one conversation. [6] [20]
@@ -51,7 +53,7 @@ to see what ran, use `openclaw cron list` to find the job id, then `openclaw cro
 
 for a report that’s ready [before you open your laptop](https://dusk.bot/agents-when-laptop-closed), run either app on a server. [23] on dusk cloud, a routine can read a copy of a folder you share. that copy is read-only and updates only while your laptop is on. [12]
 
-see also: [lindy ai vs openclaw](https://dusk.bot/vs/lindy), [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+see also: [lindy ai vs openclaw](https://dusk.bot/vs/lindy)
 
 ## how much does it cost to self-host for work?
 

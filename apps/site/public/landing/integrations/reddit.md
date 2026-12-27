@@ -46,8 +46,6 @@ on a new bot an email or a payment waits for your **Allow**. other sends go out,
 
 give the bot the product's exact spelling and the subreddits to read. if the name has another meaning, include a phrase that rules out false matches. try a thread you know first. ask which question the replies left open.
 
-see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
-
 ## routines to copy
 
 send a message below to your bot. the schedule card shows the next runs. to try it now, open the routine in the bot's side panel and choose **Run now**. [2]
@@ -130,6 +128,8 @@ reply to her follow-up if you know how. she already has the pdf instructions.
 ```
 
 an illustration with made-up names and numbers.
+
+see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
 
 ## questions
 

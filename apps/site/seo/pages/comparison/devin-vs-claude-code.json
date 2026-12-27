@@ -1,0 +1,243 @@
+{
+  "path": "/vs/devin-vs-claude-code",
+  "type": "comparison",
+  "title": "Devin vs Claude Code and the hidden cost of review",
+  "nav": "devin vs claude code",
+  "h1": "devin vs claude code",
+  "description": "Hand off a ticket to Devin or pair with Claude Code? See how review time changes the answer, where Windsurf fits and which plans cover your issue tracker.",
+  "keyword": "devin vs claude code",
+  "keywords": [
+    "claude code vs devin"
+  ],
+  "tags": [
+    "devin",
+    "claude code",
+    "windsurf",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/devin",
+    "/ai-plans/claude-code",
+    "/guides/what-is-mcp",
+    "/claude-code-from-your-phone"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Devin / Claude Code",
+    "props": [
+      "s-clock",
+      "p-laptop"
+    ],
+    "bubble": "who reviews the fix?"
+  },
+  "og_line": "count the time you spend reviewing the fix.",
+  "answer": "pick devin for a ticket you can hand off and verify with a test.[^1] pick claude code to work through a bug in your editor while you're still deciding what to change.[^2] both coding agents can switch roles. devin desktop is the editor formerly called windsurf.[^3] claude code can take a ticket to the cloud.[^4] if reviewing the patch means solving the bug all over again, work side by side.",
+  "verdict": {
+    "them_title": "devin",
+    "them": [
+      "you want to assign a linear ticket and come back to a pull request.[^5]",
+      "you already have your shortcuts and extensions set up in windsurf.[^3]",
+      "you want a cloud agent that can open merge requests on gitlab.com and respond to reviewers there.[^9]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you want to leave comments on a plan right in vs code before the agent edits a file.[^2]",
+      "you already pay for claude pro and want to use that allowance for cloud sessions.[^4]",
+      "you want to steer a local session from the claude app on your phone.[^agents.claude-code.remote_or_phone]"
+    ]
+  },
+  "compare": {
+    "h": "how do devin and claude code handle a ticket?",
+    "cols": [
+      "Devin",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "hand off a ticket with a clear test for success",
+          "settle design questions together as you work"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "where your time goes",
+        "cells": [
+          "explain the job up front and allow time for a second review if the patch needs work",
+          "review the plan and individual edits while the code is still fresh in your mind"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "fact": "agents.runs_where",
+        "of": ["devin", "claude-code"],
+        "label": "where the code runs",
+        "src": [3]
+      },
+      {
+        "label": "in the editor",
+        "cells": [
+          "devin desktop, formerly windsurf, has a local coding agent",
+          "the vs code extension lets you change a proposed edit before accepting it"
+        ],
+        "src": [3, 2]
+      },
+      {
+        "label": "from the issue tracker",
+        "cells": [
+          "assign a ticket in linear on devin pro. the built-in jira integration needs enterprise",
+          "claude code can work from a jira issue through an mcp connection"
+        ],
+        "src": [5, 6, 8]
+      },
+      {
+        "label": "after a github review",
+        "cells": [
+          "devin can answer review comments until you archive the session",
+          "cloud auto-fix can address comments and failed checks. it needs the claude github app"
+        ],
+        "src": [7, 4]
+      },
+      {
+        "label": "on gitlab.com",
+        "cells": [
+          "devin can open a merge request. a webhook sends review comments back to the session",
+          "anthropic's cloud can't push back to gitlab. the separate gitlab beta runs in your pipelines"
+        ],
+        "src": [9, 4, 10]
+      },
+      {
+        "label": "can you start on a free plan?",
+        "cells": [
+          "{{agents.devin.free_way_in}}",
+          "no. claude's free plan excludes claude code"
+        ],
+        "src": [6, 14]
+      },
+      {
+        "label": "individual pro plan",
+        "cells": [
+          "cloud sessions, desktop and terminal share daily and weekly quotas",
+          "cloud sessions count toward the limits you share with claude chat and local coding"
+        ],
+        "src": [6, 4]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when does review time wipe out the savings?",
+      "md": "a handoff stops saving you time when the brief and all the reviews take as long as pairing. it's easy to forget the second read after you ask for changes.\n\nour example compares two ways to fix the same bug. the times are made up and cover only the work a person does.\n\n```text\npairing   20 min together + 5 min review = 25 min\nhandoff   5 min briefing + 12 min review = 17 min\ntime left for revisions before you break even\n          25 min - 17 min = 8 min\n```\n\ncount your teammate's review time too. the ticket still costs your team those minutes even if you end up throwing the patch away."
+    },
+    {
+      "h": "which bugs should you hand to devin?",
+      "md": "hand devin a bug when you can describe the failure and say what should happen instead. cognition suggests giving devin tasks you could finish yourself in three hours or less.[^1] split bigger jobs where a reviewer could accept one patch on its own.\n\nask for a test that fails on the old code and passes with the patch. read what the test expects first. a passing test tells you very little if the agent picked the wrong behaviour.\n\ndevin can follow a separate github pull request template for its own changes.[^agents.devin.git_and_pr] put the failing case and the evidence that the fix works in that template. a teammate should be able to review the change without reading your whole chat."
+    },
+    {
+      "h": "when is it worth sitting beside claude code?",
+      "md": "stay with claude code when a wrong assumption would change the whole fix. in vs code you can select the lines in question and ask for a plan. comment on the step where you disagree. in manual mode you can rewrite part of a proposed edit before accepting it.[^2]\n\nread the full branch diff before you merge. claude code's session review in vs code can miss files changed only through shell commands.[^2]\n\nif nobody can say which behaviour is right, give neither agent the final call. ask for a way to reproduce the bug and take that to whoever owns the decision."
+    },
+    {
+      "h": "do you have to leave windsurf to use devin?",
+      "md": "no. cognition renamed windsurf to devin desktop on 2 june 2026.[^3] the app puts agent management up front. the editor keeps your extensions and keyboard shortcuts. you can use devin local there without starting a cloud session.[^3]\n\nif you start in the terminal, devin can pass your conversation and current branch to a cloud session. you can also bring the work back to your machine before devin opens a pull request.[^agents.devin.runs_where]"
+    },
+    {
+      "h": "which plan do you need for a ticket?",
+      "md": "for one developer, [devin pro](/ai-plans/devin) includes linear and slack at {{plans.devin.pro.month}} a month.[^plans.devin.pro.month][^6] the built-in jira and microsoft teams integrations require devin enterprise, even if you pay for devin teams.[^6]\n\n[claude code](/ai-plans/claude-code) can work from a jira ticket once you give it access through [an mcp connection](/guides/what-is-mcp).[^8] claude pro, max, ultra and team include cloud sessions. enterprise users need a seat with claude code. if your organization uses custom roles, yours must allow cloud sessions.[^4]\n\ndevin pro and max can draw on prepaid credits at api rates once the allowance runs out.[^plans.devin.pro.month][^6] claude pro, max and ultra let you opt into paid usage credits to keep working past your limit.[^11]"
+    }
+  ],
+  "method": "we read cognition's and anthropic's guides to ticket assignment, editing, cloud sessions and billing on 28 december 2026. we based our picks on when you can catch a wrong turn. the review times are our own example.",
+  "faq": [
+    {
+      "q": "can devin and claude code keep working if i close my laptop?",
+      "a": "yes. devin and claude code can both keep working in the cloud while your laptop sleeps.[^4][^agents.devin.runs_where] remote control lets you use [claude code from your phone](/claude-code-from-your-phone) while the session runs on your computer. for that, the computer has to stay awake.[^agents.claude-code.remote_or_phone]"
+    },
+    {
+      "q": "can i start in claude code and hand the ticket to devin?",
+      "a": "yes. with a devin api key and your organization id, claude code can start a devin cloud session through the devin api.[^12] agree on the plan in claude code and pass along the decisions the reviewer will need."
+    },
+    {
+      "q": "can i use claude models in devin?",
+      "a": "yes. devin desktop offers claude alongside cognition's swe models, gpt and gemini. availability depends on your plan.[^13] anthropic supports claude models in claude code and doesn't support routing other models through a gateway.[^agents.claude-code.models]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "cognition on which tasks to give devin",
+      "url": "https://docs.devin.ai/essential-guidelines/when-to-use-devin",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code in vs code, from plan comments to reviewing changes",
+      "url": "https://code.claude.com/docs/en/vs-code-guide",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cognition on the move from windsurf to devin desktop",
+      "url": "https://docs.devin.ai/desktop/devin-desktop-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code cloud access, auto-fix and repository limits",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "assigning linear tickets to devin",
+      "url": "https://docs.devin.ai/integrations/linear",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin plan limits, integrations and on-demand credits",
+      "url": "https://docs.devin.ai/admin/billing/self-serve",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin's github review comments and pull request templates",
+      "url": "https://docs.devin.ai/integrations/gh",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "connecting claude code to issue trackers",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin's gitlab integration and merge request comments",
+      "url": "https://docs.devin.ai/integrations/gitlab",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code in gitlab pipelines",
+      "url": "https://code.claude.com/docs/en/gitlab-ci-cd",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude code usage credits",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cognition on handing work to devin from claude code",
+      "url": "https://docs.devin.ai/work-with-devin/devin-handoff",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "models available in devin desktop",
+      "url": "https://docs.devin.ai/desktop/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on accounts that include claude code",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

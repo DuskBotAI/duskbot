@@ -1,0 +1,264 @@
+{
+  "path": "/vs/perplexity-vs-chatgpt",
+  "type": "comparison",
+  "title": "Perplexity vs ChatGPT for research and writing",
+  "nav": "perplexity vs chatgpt",
+  "h1": "perplexity vs chatgpt for research and writing",
+  "description": "Use three questions to choose between Perplexity and ChatGPT. See which links support a claim and where Perplexity has merged Search and Computer.",
+  "keyword": "perplexity vs chatgpt",
+  "keywords": [
+    "chatgpt vs perplexity",
+    "is perplexity better than chatgpt"
+  ],
+  "tags": [
+    "perplexity",
+    "chatgpt",
+    "research",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/perplexity",
+    "/ai-plans/chatgpt",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "perplexity",
+    "name": "Perplexity",
+    "url": "https://www.perplexity.ai"
+  },
+  "art": {
+    "label": "Perplexity / ChatGPT",
+    "props": [
+      "p-magnifier",
+      "s-notebook"
+    ],
+    "bubble": "who said that?"
+  },
+  "og_line": "find the source or work on the draft.",
+  "answer": "pick perplexity if you need to show where a fact came from. pick chatgpt if you want to turn your notes into a draft and try different versions.[^1] perplexity’s ai search links claims to numbered sources.[^products.perplexity.sources_shown] chatgpt can search the web too. its sources list can include both the pages it cites and other links.[^products.chatgpt.sources_shown]",
+  "verdict": {
+    "them_title": "perplexity",
+    "them": [
+      "you want to go straight to academic papers on a subject.[^4]",
+      "you’d like to spot government sources among the results. perplexity puts a shield beside some of them.[^5]"
+    ],
+    "dusk_title": "chatgpt",
+    "dusk": [
+      "you want to edit the plan for a deep research report before chatgpt starts looking for sources.[^6]",
+      "you want to save a draft as a source for future chats in the same project.[^products.chatgpt.projects_or_workspaces]"
+    ]
+  },
+  "compare": {
+    "h": "what’s the difference between perplexity and chatgpt?",
+    "cols": [
+      "Perplexity",
+      "ChatGPT"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "finding the original source for a claim",
+          "exploring different drafts from the same notes"
+        ],
+        "src": [2, 1]
+      },
+      {
+        "fact": "products.sources_shown",
+        "of": ["perplexity", "chatgpt"],
+        "label": "can you see the sources?"
+      },
+      {
+        "label": "choosing sources",
+        "cells": [
+          "academic search for scholarly sources",
+          "in deep research, the sites option lets you restrict a report to websites you name"
+        ],
+        "src": [4, 6]
+      },
+      {
+        "label": "revising a draft",
+        "cells": [
+          "perplexity pro keeps earlier versions of documents you create",
+          "on the web, signed-in users can branch a chat from a message and keep both drafts"
+        ],
+        "src": [8, 1]
+      },
+      {
+        "label": "from search to a document",
+        "cells": [
+          "search and computer now share one chat for some free and pro users on the web outside the us",
+          "chat and work share a conversation on pro and business. openai is bringing this to plus"
+        ],
+        "src": [9, 10]
+      },
+      {
+        "label": "on the free plan",
+        "cells": [
+          "web search and limited uploads. perplexity picks the model",
+          "web search, file uploads and image creation. uploads and images have separate limits"
+        ],
+        "src": [11, 12]
+      },
+      {
+        "label": "pdf size in a free chat",
+        "cells": [
+          "up to 25 mb per file",
+          "up to 512 mb and 2 million tokens per file. both limits apply"
+        ],
+        "src": [13, 14]
+      },
+      {
+        "label": "what you pay for pro or plus",
+        "cells": [
+          "perplexity pro starts at {{plans.perplexity.pro.year_month}} a month if you pay for a year",
+          "chatgpt plus costs {{plans.chatgpt.plus.month}} a month. you pay one month at a time"
+        ],
+        "src": [15, 16]
+      },
+      {
+        "label": "before you quote a report",
+        "cells": [
+          "perplexity pulls out selected parts of a long file and can skip the passage you need",
+          "chatgpt can invent a quotation or a reference"
+        ],
+        "src": [13, 17]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which should i use? a three-question test",
+      "md": "go with the first question you answer yes to. if none fits, use whichever app you already have open.\n\n1. **must your report stick to a list of approved sites?** choose chatgpt deep research if your plan and country support it. if you see the sites option, limit the report to your list. giving those sites priority still lets chatgpt search elsewhere.[^6]\n2. **would finding the original report finish the job?** start with perplexity. follow the number beside the claim.[^products.perplexity.sources_shown] if you land on a news story, look for the report it quotes.\n3. **want to try a different argument and keep the first draft?** pick chatgpt. on the web, sign in and branch from the message with your notes. each draft gets its own conversation.[^1]"
+    },
+    {
+      "h": "how do i tell which source backs a claim?",
+      "md": "open the citation beside the sentence you want to use. for a statistic, find the original table and read the column heading and footnote together.\n\nin perplexity, follow the numbered link.[^products.perplexity.sources_shown] a shield means perplexity has given the website a government, academic or trusted label. the label covers the whole site. you still need to see whether the article backs that sentence.[^5]\n\nin chatgpt, click a citation to open the page. in a desktop browser, hover over the citation for a preview. the **view sources** list can mix cited pages with other relevant links.[^products.chatgpt.sources_shown] if chatgpt skipped the web, ask for a search in the same chat.[^products.chatgpt.web_search]"
+    },
+    {
+      "h": "what did perplexity merge, and why do i still see search?",
+      "md": "perplexity merged search with computer, its agent for working across files and apps.[^9][^products.perplexity.connected_apps] if you’re in the us, the key detail is in the note below perplexity’s headline. as of 28 december 2026, the rollout covers free and pro accounts on the web outside the us.[^9]\n\nlook for **instant** in the effort menu on perplexity’s home screen. if you don’t see it, search and computer still have separate controls.[^9]\n\nwhere instant replaces search, you can turn a cited answer into a document in the same conversation. you keep your files and chat history. deep research draws on your weekly instant allowance there and has no separate monthly cap.[^9]\n\nopenai has combined chat and work on chatgpt pro and business. the change is rolling out to plus. in the combined chat, chatgpt can turn research into slides at medium reasoning or higher.[^10]"
+    },
+    {
+      "h": "is it worth paying for either one?",
+      "md": "for occasional web searches, no. both free plans cover that.[^products.perplexity.free_use][^products.chatgpt.web_search]\n\n[perplexity pro](/ai-plans/perplexity) makes sense if you want to choose which model answers a search.[^18] in the merged version, choosing a model counts as higher effort. paid pro includes a separate weekly allowance for that, then draws on credits. auto-refill can buy more credits if you turn it on.[^9]\n\nif uploads are the problem, [chatgpt go](/ai-plans/chatgpt) gives you more than the free plan. chatgpt plus adds more deep research where available.[^plans.chatgpt.go.usage]\n\non chatgpt plus with [shared usage limits](/ai-plans/chatgpt-limits), a web search in an instant text reply leaves your allowance intact. a deep research report can use that allowance even on instant.[^6]"
+    }
+  ],
+  "method": "we compared the makers’ help articles and pricing on 28 december 2026. for features rolling out in stages, we used the plan and region in each announcement. our picks reflect how you find a source or revise a draft. we didn’t score accuracy.",
+  "faq": [
+    {
+      "q": "is perplexity better than chatgpt for a report with citations?",
+      "a": "both can produce a report with sources.[^8][^6] the format matters if you plan to share it. perplexity pro adds citations automatically to documents only, so keep the document if you make slides.[^8] chatgpt deep research reports include source links and download as word files or pdfs.[^6]"
+    },
+    {
+      "q": "is perplexity more accurate than chatgpt?",
+      "a": "the citation count can’t tell you that. perplexity’s labels describe the website.[^5] openai warns that chatgpt can invent references.[^products.chatgpt.known_limit] if you need an exact quote, use neither answer as the source. find the passage in the original."
+    },
+    {
+      "q": "does perplexity always cite sources?",
+      "a": "no. perplexity decides whether a question needs a web search. you can also ask perplexity to skip the web and work from what you wrote.[^4]"
+    },
+    {
+      "q": "is using a gpt model in perplexity the same as using chatgpt?",
+      "a": "no. perplexity applies its own search tools, instructions and limits when you choose an openai model. the same model can give a different answer in chatgpt.[^18]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai release notes on branching a chat on the web",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on numbered citations in web answers",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt search, citations and related links",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on academic search and answers without web search",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354775-technical-capabilities-of-threads",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on what the shield beside a source means",
+      "url": "https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on choosing sites and reviewing a deep research plan",
+      "url": "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on saving a reply to a project",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on document citations and version history",
+      "url": "https://www.perplexity.ai/help-center/en/articles/12528830-creating-assets-with-perplexity-overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on the search and computer rollout and weekly limits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on bringing chat and work together",
+      "url": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity’s individual plans and search limits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on the chatgpt free plan and tool limits",
+      "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on file sizes and how it reads long documents",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on file sizes and upload limits by plan",
+      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity pricing in us dollars with annual billing",
+      "url": "https://www.perplexity.ai/en-GB/hub/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt plus pricing and usage",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on invented quotes and references",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on choosing a model and how it differs from the maker’s app",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

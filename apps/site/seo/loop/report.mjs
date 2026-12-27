@@ -27,6 +27,9 @@ ${table(['search', 'place', 'before', 'searches a month', 'first now'], ranks.sl
 ${table(['assistant', 'named us', 'linked us', 'named instead'], engines)}
 they read these most: ${Object.entries(cited).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, n]) => `${h} (${n})`).join(', ') || 'nothing yet'}.
 
+## what each kind of page earns
+
+${table(['kind', 'pages', 'clicks', 'weight', 'new ones'], Object.entries(plan.families).filter(([, f]) => f.pages).sort((a, b) => b[1].weight - a[1].weight).map(([n, f]) => [n, f.pages, f.clicks, f.weight, f.stopped ? 'stopped' : 'yes']))}
 ## next
 
 ${table(['page', 'what', 'score', 'why'], plan.found.slice(0, 8).map((a) => [a.path, a.kind, a.score, a.why]))}

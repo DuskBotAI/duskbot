@@ -67,7 +67,7 @@ async function inspect({ gsc, state, siteUrl, paths, today, log }) {
 export function growTracked(tracked, pages, max = TRACKED_MAX) {
   const all = new Map();
   for (const p of Object.values(pages)) for (const q of p.queries) all.set(q.q, (all.get(q.q) || 0) + q.impressions);
-  const keep = (list) => list.filter((t) => !t.auto || t.volume >= 100 || all.has(t.q));
+  const keep = (list) => list.filter((t) => !t.auto || t.volume >= 100 || t.rivals || all.has(t.q));
   const keywords = keep(tracked.keywords), questions = keep(tracked.questions);
   const known = new Set([...keywords, ...questions].map((t) => t.q.toLowerCase()));
   const fresh = [...all].filter(([q]) => !known.has(q.toLowerCase()) && /^[\x20-\x7e]+$/.test(q)).sort((a, b) => b[1] - a[1]);
@@ -92,7 +92,7 @@ export async function learnDemand({ anyapi, tracked, today, log, max = TRACKED_M
   return { ...tracked, keywords };
 }
 
-export async function measure({ gsc, nimble, anyapi, state, seeds, siteUrl, paths, today, log }) {
+export async function measure({ gsc, nimble, anyapi, openings = async (t) => t, state, seeds, siteUrl, paths, today, log }) {
   const until = addDays(today, -LAG_DAYS), from = addDays(until, -27);
   const [pages, prev, ever] = await Promise.all([readPages(gsc, from, until), readPages(gsc, addDays(from, -28), addDays(from, -1)),
     gsc.query({ startDate: addDays(today, -480), endDate: today, dimensions: ['page'], dataState: 'all' })]);
@@ -102,6 +102,7 @@ export async function measure({ gsc, nimble, anyapi, state, seeds, siteUrl, path
   const index = await inspect({ gsc, state, siteUrl, paths, today, log });
 
   let tracked = growTracked(state.read('tracked.json', seeds), pages);
+  tracked = await openings(tracked);
   let ranks = state.read('ranks.json', {}), answers = state.read('answers.json', { day: null, rows: [] });
   const quietly = (work) => async (item) => { try { await work(item); } catch (err) { if (!(err instanceof BudgetSpent)) throw err; } };
   if (!answers.day || daysBetween(answers.day, today) >= 7) {

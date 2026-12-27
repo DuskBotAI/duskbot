@@ -6,7 +6,7 @@ import { hostOf, onSite, names } from './nimble.mjs';
 
 const API = 'https://api.getanyapi.com';
 // the most one call may cost, in dollars. only what is listed here can be called at all
-const MOST = { 'perplexity.search': 0.011, 'google.ai_mode': 0.003, 'bing.copilot': 0.007, 'chatgpt.search': 0.005, 'seo.keyword_overview': 0.03, 'seo.keyword_suggestions': 0.03 };
+const MOST = { 'perplexity.search': 0.011, 'google.ai_mode': 0.003, 'bing.copilot': 0.007, 'chatgpt.search': 0.005, 'seo.keyword_overview': 0.03, 'seo.keyword_suggestions': 0.03, 'seo.ranked_keywords': 0.035, 'seo.top_pages': 0.025 };
 export const ENGINES = { perplexity: 'perplexity.search', 'google ai mode': 'google.ai_mode', copilot: 'bing.copilot', chatgpt: 'chatgpt.search' };
 
 export function anyapiClient({ key, state, monthlyUsd, site = 'dusk.bot', brand = 'dusk bot', rivals = [], fetchImpl = fetch }) {
@@ -37,6 +37,8 @@ export function anyapiClient({ key, state, monthlyUsd, site = 'dusk.bot', brand 
       return { named: names(d.answer, brand) || names(d.answer, site), cited: sources.some((h) => onSite(h, site)), rivals: rivals.filter((r) => names(d.answer, r)), sources: sources.slice(0, 15) };
     },
     async demand(keywords) { return measured((await run('seo.keyword_overview', { keywords: keywords.filter((k) => k.length <= 80).slice(0, 80) }))?.keywords); },
+    async rankedKeywords(site) { return ((await run('seo.ranked_keywords', { target: site, limit: 100, orderBy: 'etv_desc' }))?.rankedKeywords || []).filter((k) => k.keyword && Number.isFinite(k.searchVolume)).map((k) => ({ q: k.keyword.toLowerCase(), volume: k.searchVolume, kd: k.keywordDifficulty ?? null })); },
+    async topPages(site) { return ((await run('seo.top_pages', { target: site, limit: 50 }))?.pages || []).filter((p) => p.url).map((p) => ({ url: p.url, visits: p.organicTraffic || 0 })); },
     async suggest(keyword, limit = 60) { return measured((await run('seo.keyword_suggestions', { keyword, limit, orderBy: 'volume_desc' }))?.suggestions); },
   };
 }

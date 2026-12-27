@@ -8,22 +8,27 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
 1. **Start clean.** `daily.sh` makes a fresh copy of the branch `seo/auto` (from `main` the first time) and throws it away at the
    end. `main` is merged in. Built files are built again, ledgers merge entry by entry, and a page a person changed on `main` wins.
 2. **Measure.** Search Console for the last 28 days and the 28 before, brand searches left out. Which pages Google has. Our place
-   for up to 40 of the tracked searches. Once a week, what the AI assistants answer to the tracked questions.
+   for the tracked searches. Once a week, what the AI assistants answer to the tracked questions, and what rivals win that we have no
+   page for: from AnyAPI with a key, from their public sitemaps without one.
 3. **Judge.** Changes that have been live 14 and 28 days are held against their own weeks before and against untouched pages of the
    same type. A rewrite or title that clearly lost is put back. Each result becomes a line in `lessons.md`, which the writer reads.
 4. **Facts.** New releases in the changelog may add lines to `seo/facts/dusk.md`, each resting on a quote from the notes.
-5. **Plan.** `plan.mjs` gives every possible change a score: the extra visits it could bring in 28 days, from Search Console and from
-   search volume and difficulty. No model decides here. A page that was changed rests for 28 days.
-6. **Write and check.** Codex writes. When it is missing, signed out or over its limit, Claude writes for the rest of that day. The
+5. **Prices.** When the plan tracker (`seo/plans/refresh.mjs`) is there it runs, and pages whose price or limit changed go out again the
+   same day, through the same checks. It prints JSON; every address of ours under a `page`, `pages`, `path` or `paths` key counts as changed.
+6. **Plan.** `plan.mjs` gives every possible change a score: the extra visits it could bring in 28 days, from Search Console and from
+   search volume and difficulty. Each kind of page has a weight (`families.mjs`): price pages, x vs y, best lists and alternatives start
+   high, app pages low, and what our own pages of 28 days and older earn moves it. A kind with five such pages and no click gets no new
+   ones. No model decides here. A page that was changed rests for 28 days.
+7. **Write and check.** Codex writes. When it is missing, signed out or over its limit, Claude writes for the rest of that day. The
    writer gets the page, the facts and the notes, can search the web, and has no shell, no keys and no way to reach the repo. The record
    must pass `seo/check.mjs` (two repairs, then it is dropped). Then a Claude that never sees the writer's words checks every claim
    against the facts and the sources. Only its yes, agreeing with its own findings, sets the page to approved.
-7. **Release.** New pages go through the gate in `seo/jobs/release.mjs` and the caps in `seo/growth.json`. Then the build, the link and
-   index checks and the seo tests run. Each change is one commit. The branch is pushed and one pull request into `dev` kept up to date.
-8. **Deploy**, only when `DUSK_SEO_DEPLOY` is set, and never over a newer site: it is refused unless the build has every live address, a
+8. **Release.** New pages go through the gate in `seo/jobs/release.mjs` and the caps in `seo/growth.json`. Then the build, the link and
+   index checks and the seo tests run. A branch that touches anything but the seo files is never pushed. Each change is one commit. The branch is pushed and one pull request into `dev` kept up to date.
+9. **Deploy**, only when `DUSK_SEO_DEPLOY` is set, and never over a newer site: it is refused unless the build has every live address, a
    changelog at least as new, and no page the live site has a newer version of. The changed pages are then read on the live site. If
    one is wrong, the day is taken back and the site before it goes out again. IndexNow hears about it last.
-9. **Report.** Once a week, in plain words.
+10. **Report.** Once a week, in plain words.
 
 | kind | when |
 | --- | --- |
@@ -49,6 +54,7 @@ Not in git, because the repo is public and this is private: the state folder, `~
 | `tracked.json` | the searches and questions it follows. starts from `seo/loop/tracked.json`, then grows by itself |
 | `tries.json` | what was dropped and why |
 | `work/<day>/<page>/` | what the writer and the reviewer saw and said |
+| `openings.json` | what rivals win, from the last weekly look |
 | `history.json`, `snapshots/`, `spend/` | the numbers, and what was spent |
 
 ## stop it, undo it
@@ -74,7 +80,7 @@ site has work `main` does not, Claude is signed out, a deploy had to be put back
 | `DUSK_NIMBLE_KEY_FILE` | a file with the Nimble key, `~/.config/nimble/key` unless set. without it: no ranks, no AI answers, no rival pages |
 | `ANYAPI_API_KEY` | optional, for the owner to add: Perplexity, Google AI Mode and Copilot answers, search volumes and new search ideas |
 | `DUSK_SEO_ANYAPI_USD` | the most AnyAPI may cost in a month, 5 dollars unless set |
-| `DUSK_SEO_CODEX_CAP`, `DUSK_SEO_CLAUDE_CAP`, `DUSK_SEO_NIMBLE_CAP`, `DUSK_SEO_INSPECT_CAP` | calls a day: 24, 24, 150 and 400 unless set |
+| `DUSK_SEO_CODEX_CAP`, `DUSK_SEO_CLAUDE_CAP`, `DUSK_SEO_NIMBLE_CAP`, `DUSK_SEO_INSPECT_CAP` | calls a day: 24, 24, 300 and 400 unless set |
 | `DUSK_SEO_WRITER` | `codex` unless set, or `claude` |
 | `DUSK_SEO_CODEX`, `DUSK_SEO_CODEX_MODEL`, `DUSK_SEO_CODEX_EFFORT` | `codex`, `gpt-6.3-astra` and `xhigh` unless set |
 | `DUSK_SEO_MODEL`, `DUSK_SEO_CLAUDE`, `DUSK_SEO_PYTHON` | `opus`, `claude` and `python3` unless set |

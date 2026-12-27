@@ -14,7 +14,7 @@
     "claude code background",
     "keep claude code running"
   ],
-  "answer": "the simplest way is a cloud session: run `claude --cloud \"your task\"`, or start one in the claude app, and it keeps going on anthropic's computers with your laptop shut. for a job that repeats, use a cloud scheduled task. rent a server when it needs your own tools or files. whichever you choose, your plan's limits still apply, so it can stop at 3am because the allowance ran out.",
+  "answer": "**claude code stops when your laptop sleeps, unless the session runs somewhere else.** the simplest place is anthropic's cloud: run `claude --cloud \"your task\"` and close the lid. it costs nothing on top of a paid claude plan. for a job that repeats, use a cloud scheduled task, at most once an hour. for your own tools or files, run it in tmux on a server. your plan's limits still apply everywhere.",
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
@@ -139,8 +139,8 @@
       "a": "it can run at any hour in a cloud session, on a schedule or on a server. it can't run without stopping, because every plan has usage limits.[^1][^6]"
     },
     {
-      "q": "how do i keep claude code running after i close my laptop?",
-      "a": "start it with `claude --cloud` and the task in quotes, or run it inside tmux on a server. a session on the laptop itself pauses when the lid closes.[^1][^3]"
+      "q": "does claude code keep running when i close my laptop?",
+      "a": "not a session on the laptop: it pauses when the lid closes and picks up when it wakes. start it with `claude --cloud` and the task in quotes, or run it inside tmux on a server, and it carries on.[^1][^3]"
     },
     {
       "q": "how much does it cost to run claude code all night?",

@@ -1,10 +1,10 @@
 {
   "path": "/alternatives/ai-assistant-you-text",
   "type": "alternative",
-  "title": "AI assistants you text: iMessage, WhatsApp or their own app",
+  "title": "AI assistants you can text: Telegram, iMessage, WhatsApp, SMS",
   "nav": "ai you text",
-  "h1": "ai assistants you text: choose the channel and the computer",
-  "description": "Compare Poke, OpenClaw, Hermes Agent, Genspark Claw and dusk bot by messaging channel, setup and what stays running when your laptop is off.",
+  "h1": "which ai assistants can you text like a coworker?",
+  "description": "Poke works in iMessage, WhatsApp and Telegram. OpenClaw, Hermes Agent and dusk bot answer in Telegram, Discord and SMS. Prices, setup and what stays on.",
   "keyword": "ai assistant that texts you",
   "keywords": [
     "ai agent imessage",
@@ -12,8 +12,8 @@
     "ai assistant whatsapp",
     "personal ai assistant whatsapp"
   ],
-  "answer": "**texting your assistant from the couch should start with the chat app you already open.** poke feels like a contact; it's joining cognition, announced 23 july 2026.[^3] openclaw and hermes connect chat apps to agents you can run. genspark claw offers cloud or local work. dusk has its own app. choose where to text, then which computer stays awake.",
-  "updated": "2026-11-20",
+  "answer": "**poke is the quickest to text: imessage, whatsapp, telegram and rcs, free to start, nothing to install.** openclaw and hermes agent answer in telegram, whatsapp, discord and sms from a computer you run. dusk bot, a desktop app for ai bots, answers in telegram, discord, sms and email, and has its own phone app. it has no whatsapp or imessage. genspark claw offers cloud or local work.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
@@ -61,7 +61,7 @@
   },
   "compare": {
     "h": "five ways to text an assistant",
-    "intro": "**pick the chat app, then the computer behind it.** channel details are from product pages as of 12 november 2026. the table shows both decisions.",
+    "intro": "**pick the chat app, then the computer behind it.** poke, openclaw and hermes agent channels were read again on 28 december 2026; the rest on 12 november.",
     "cols": [
       "poke",
       "openclaw",
@@ -74,17 +74,18 @@
         "label": "where the messages go",
         "cells": [
           "apple messages (imessage), whatsapp, telegram, rcs",
-          "whatsapp, telegram, imessage, discord, slack, signal and other channels",
-          "telegram, whatsapp, discord, slack, signal, email, desktop or terminal",
+          "whatsapp, telegram, imessage, discord, slack, signal, sms and other channels",
+          "telegram, whatsapp, discord, slack, signal, sms, email, desktop or terminal",
           "whatsapp, slack, teams, telegram and others; also its own email address",
-          "dusk's own desktop, iphone and android apps"
+          "telegram, discord, sms on your own twilio number, email, and its own desktop, iphone and android apps"
         ],
         "src": [
           1,
-          4,
-          7,
+          19,
+          20,
           9,
-          12
+          12,
+          21
         ]
       },
       {
@@ -181,11 +182,11 @@
   "sections": [
     {
       "h": "if imessage is the requirement, start there",
-      "md": "**want a contact in imessage? start with poke or openclaw.** poke lists apple messages, whatsapp, telegram and rcs.[^1] openclaw also lists imessage.[^4] compare their setup and hosting before choosing.\n\ndusk uses its own app. on iphone, get it from the app store. on android, download the .apk from [our download page](/download). it isn't on google play yet. both tell you when a reply or a question arrives.[^12]\n\nif imessage decides it for you, read the [poke comparison](/alternatives/poke)."
+      "md": "**want a contact in imessage? start with poke or openclaw.** poke lists apple messages, whatsapp, telegram and rcs.[^1] openclaw also lists imessage.[^4] compare their setup and hosting before choosing.\n\ndusk bot has no imessage. on iphone it has an app in the app store. on android, download the .apk from [our download page](/download). it isn't on google play yet. both tell you when a reply or a question arrives.[^12]\n\nif imessage decides it for you, read the [poke comparison](/alternatives/poke)."
     },
     {
-      "h": "whatsapp and telegram leave you another decision",
-      "md": "**the chat channel is only half the choice.** openclaw, hermes and genspark claw list whatsapp and telegram.[^4][^7][^9]\n\n- [openclaw](/alternatives/openclaw) runs on your machine or server[^4]\n- [hermes agent](/alternatives/hermes-agent) adds an optional cloud agent on paid nous plans[^7]\n- [genspark claw](/alternatives/genspark) offers a dedicated cloud computer or local desktop mode; connect chat apps under channels[^9]\n\nlocal mode still needs your computer on. check your model provider's current terms before relying on its sign-in."
+      "h": "how do you text an ai agent on telegram?",
+      "md": "**make a bot with telegram's botfather and give the agent its token.** openclaw, hermes agent and dusk bot all work this way.[^19][^20] what differs is the computer behind it.\n\n- [openclaw](/alternatives/openclaw) runs on your machine or server[^4]\n- [hermes agent](/alternatives/hermes-agent) adds an optional cloud agent on paid nous plans[^7]\n- **dusk bot:** ask the bot to set up telegram, paste the token, claim it with a pairing link. it answers while your computer or server is on; on dusk cloud a message wakes it[^21]\n- [genspark claw](/alternatives/genspark) offers a dedicated cloud computer or local desktop mode[^9]\n\nin dusk bot, only you can talk to it until you let in a person or group by name. a text can never answer an approval, because sender numbers can be faked."
     },
     {
       "h": "give the first text a clear boundary",
@@ -199,27 +200,27 @@
     },
     {
       "q": "which ai assistants work in telegram?",
-      "a": "**openclaw, hermes agent and genspark claw list telegram.** as of 12 november 2026, all offer that channel. choose between their local and hosted routes.[^4][^7][^9]"
-    },
-    {
-      "q": "can an assistant text me first?",
-      "a": "**poke describes proactive messages, reminders and background automations.[^11]** try the trigger and channel you need before relying on that first nudge."
+      "a": "poke, openclaw, hermes agent, genspark claw and dusk bot. poke needs no setup. the others use a bot you make with botfather or connect in the app, on a computer that stays on.[^1][^19][^20][^21]"
     },
     {
       "q": "does dusk bot work in whatsapp?",
-      "a": "**you talk to dusk bots in their own app.** there is an iphone app in the app store and an android .apk on our download page.[^12][^13]"
+      "a": "no. it works in telegram, discord, sms and email, and in its own iphone and android apps. for whatsapp, look at poke, openclaw or hermes agent.[^21][^12]"
+    },
+    {
+      "q": "can i text an ai assistant by plain sms?",
+      "a": "yes. openclaw and hermes agent list sms. dusk bot answers sms on your own twilio number, and twilio charges your account. its replies are cut at 640 characters.[^19][^20][^21]"
     }
   ],
   "sources": [
     {
       "label": "poke docs and messaging channels",
       "url": "https://poke.com/docs",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "poke pricing and model inclusion",
       "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "cognition: poke as a cloud agent",
@@ -295,6 +296,20 @@
       "label": "hermes agent: model providers",
       "url": "https://hermes-agent.nousresearch.com/docs/integrations/providers",
       "checked": "2026-11-12"
+    },
+    {
+      "label": "openclaw docs: channels",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent docs: messaging",
+      "url": "https://hermesagent.com/docs/user-guide/messaging",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot changelog",
+      "url": "/changelog"
     }
   ],
   "quick": {

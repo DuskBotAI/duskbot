@@ -13,7 +13,7 @@
     "chatgpt plan in other apps",
     "google ai ultra openclaw"
   ],
-  "answer": "a chatgpt plan works in a published list of other apps, including openclaw, hermes agent, opencode, kilo code and notion. a google ai ultra plan works in seven apps as a pilot until 9 january 2027. a claude plan is meant for anthropic's own apps, so other tools should use an api key. using a plan elsewhere never adds usage. it spends the allowance you already have.",
+  "answer": "**chatgpt plans work in other apps. claude plans mostly don't.** openai lists openclaw, hermes agent, opencode, kilo code and notion among the apps a go, plus, pro or business plan can pay for. a claude plan is meant for anthropic's own apps, including the unmodified claude code. google ai ultra works in seven apps as a pilot until 9 january 2027. none of the chatgpt or claude routes adds usage.",
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
@@ -43,11 +43,11 @@
   "og_line": "what each plan allows, with the date.",
   "sections": [
     {
-      "h": "chatgpt: look for \"continue with chatgpt\"",
+      "h": "how do you connect a chatgpt plan to an app?",
       "md": "1. in the app, choose **continue with chatgpt** and sign in.\n2. a second screen asks whether it may **use your chatgpt plan**. that's a separate yes.\n3. in chatgpt, open **settings**, **usage** and set a weekly cap for that app, as a share of your plan.[^1]\n\nthe app can't read your chatgpt conversations or memories through this. it may charge its own fee on top. some apps, such as canva and airtable, only use it to sign you in and never touch your plan.[^1]"
     },
     {
-      "h": "claude: the rule in plain words",
+      "h": "can you use a claude plan in other apps?",
       "md": "anthropic says plan sign-in is for people using claude code and its other own apps. it doesn't let other developers offer claude.ai login inside their products, or send requests through your plan for you. they should use api keys.[^2]\n\none thing it does allow by name: you signing in to the unmodified claude code app with your own plan, including where another company's platform hosts it for you.[^2]\n\nthere's a grey area. anthropic says it may let some third-party tools use a paid plan if you've turned on usage credits, and may charge the credits instead of the plan.[^3] if a tool says it \"supports claude max\", look at your usage page after the first hour.\n\nolder posts contradict each other because the rule moved several times in 2026. trust the page, not the post."
     },
     {
@@ -138,7 +138,7 @@
   "voice": 2,
   "table": {
     "h": "plan by plan",
-    "intro": "read from each company's own page on 28 december 2026. these rules change often.",
+    "intro": "read from each company's own page on 28 december 2026. these rules change often. dusk bot, a desktop app for ai bots, is in the last two rows.",
     "cols": [
       "your plan",
       "works in other apps?",
@@ -201,6 +201,28 @@
         "src": [
           5,
           6
+        ]
+      },
+      {
+        "label": "any of these, in dusk bot",
+        "cells": [
+          "through the vendor's own app",
+          "claude code for claude, codex for chatgpt, grok's own app for grok; you sign in yourself",
+          "your plan, at its normal limits"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "no plan at all",
+        "cells": [
+          "not needed",
+          "dusk bot comes with free models; ollama and lm studio run local ones",
+          "nothing, or your own hardware"
+        ],
+        "src": [
+          8
         ]
       }
     ]

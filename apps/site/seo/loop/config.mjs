@@ -28,7 +28,7 @@ export function loadSettings(env = process.env) {
     anyapiKey: env.ANYAPI_API_KEY || '',
     anyapiMonthlyUsd: number(env.DUSK_SEO_ANYAPI_USD, 5),
     pace: Object.fromEntries(Object.entries(PACE).map(([k, v]) => [k, number(env[`DUSK_SEO_${PACE_ENV[k]}`], v)])),
-    facts: { everyDays: number(env.DUSK_SEO_FACTS_EVERY_DAYS, 7), perDay: number(env.DUSK_SEO_FACTS_PER_DAY, 400), minutes: number(env.DUSK_SEO_FACTS_MINUTES, 10), calls: number(env.DUSK_SEO_FACTS_CALLS, 12), share: number(env.DUSK_SEO_FACTS_MOST_CHANGED, 0.15) },
+    facts: { everyDays: number(env.DUSK_SEO_FACTS_EVERY_DAYS, 7), perDay: number(env.DUSK_SEO_FACTS_PER_DAY, 400), minutes: number(env.DUSK_SEO_FACTS_MINUTES, 10), calls: number(env.DUSK_SEO_FACTS_CALLS, 18), share: number(env.DUSK_SEO_FACTS_MOST_CHANGED, 0.15) },
     factsEffort: env.DUSK_SEO_FACTS_EFFORT || 'medium',
     aeo: env.DUSK_SEO_AEO || 'seo/aeo/track.mjs',
     writer: env.DUSK_SEO_WRITER || 'codex',

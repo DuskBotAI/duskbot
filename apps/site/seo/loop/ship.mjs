@@ -26,6 +26,7 @@ export class Undo {
 // ── merging main ──
 const BUILT = [/^apps\/site\/public\/landing\//, /^apps\/site\/art-src\/og6\/rendered\.json$/, /^apps\/site\/seo\/art\/(?:og6|rendered)\.json$/];
 const LEDGERS = [/^apps\/site\/seo\/(?:release|lastmod|planned|indexnow-sent)\.json$/, /^apps\/site\/seo\/loop\/ledger\.json$/];
+const FACTS = /^apps\/site\/seo\/facts\/(?:agents|products|models|commands-coding|commands-assistants|lists|plans)\.json$/;
 const RECORD = /^apps\/site\/seo\/pages\/[a-z-]+\/[a-z0-9-]+\.json$/;
 
 // one json file changed on both sides: each entry follows the side that changed it, and main wins when both did
@@ -47,6 +48,17 @@ export function merge3(base, ours, theirs) {
   return out;
 }
 
+// facts files: one fact is one thing, so its value never ends up beside the other side's source or date. main wins a clash.
+// the loop never adds or drops a fact, so a list is main's, with the loop's newer version of each entry main left alone
+export function mergeFacts(base, ours, theirs) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), plain = (v) => v && typeof v === 'object' && !Array.isArray(v), one = (v) => plain(v) && ('value' in v || 'quote' in v);
+  if (same(ours, base)) return theirs;
+  if (same(theirs, base)) return ours;
+  if (Array.isArray(theirs) && Array.isArray(ours) && Array.isArray(base)) return theirs.map((t) => { const i = base.findIndex((b) => same(b, t)); return i >= 0 && i < ours.length ? ours[i] : t; });
+  if (!plain(theirs) || !plain(ours) || one(theirs) || one(ours)) return theirs;
+  return Object.fromEntries(Object.keys(theirs).map((k) => [k, k in ours ? mergeFacts(base?.[k], ours[k], theirs[k]) : theirs[k]]));
+}
+
 // brings main in. files the build writes come from main and are built again; ledgers merge entry by entry; a page changed
 // on both sides is main's, unless main only has an earlier version of ours. anything else is for a person
 export async function mergeMain({ ref, repo = repoDir, log }) {
@@ -61,10 +73,10 @@ export async function mergeMain({ ref, repo = repoDir, log }) {
     for (const file of open) {
       const has = await stages(file);
       if (BUILT.some((re) => re.test(file))) await theirs(file, has);
-      else if (LEDGERS.some((re) => re.test(file)) && has.has('2') && has.has('3')) {
+      else if ((FACTS.test(file) || LEDGERS.some((re) => re.test(file))) && has.has('2') && has.has('3')) {
         const read = async (n) => (has.has(n) ? JSON.parse(await git('show', `:${n}:${file}`)) : null);
         const [base, ours, main] = await Promise.all(['1', '2', '3'].map(read));
-        fs.writeFileSync(path.join(repo, file), JSON.stringify(merge3(base, ours, main), null, file.endsWith('release.json') ? 2 : 1) + '\n');
+        fs.writeFileSync(path.join(repo, file), JSON.stringify((FACTS.test(file) ? mergeFacts : merge3)(base, ours, main), null, file.endsWith('release.json') ? 2 : 1) + '\n');
         await git('add', '--', file);
       } else if (RECORD.test(file)) {
         const main = has.has('3') ? (await git('rev-parse', `${ref}:${file}`)).trim() : null;

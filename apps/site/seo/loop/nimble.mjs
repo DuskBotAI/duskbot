@@ -60,7 +60,8 @@ export function nimbleClient({ keyFile, state, site = 'dusk.bot', brand = 'dusk 
       return null;
     },
     async read(url) {
-      const { data } = await post('/v2/extract', { url, formats: ['markdown'], driver: 'max' }, 60);
+      const { data } = await post('/v2/extract', { url, formats: ['markdown'], driver: 'max', country: 'US', locale: 'en-US' }, 60);
+      if (data?.status_code >= 400) return '';
       return typeof data?.data?.markdown === 'string' ? data.data.markdown : '';
     },
   };

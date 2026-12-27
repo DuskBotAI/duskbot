@@ -25,7 +25,7 @@ import { weeklyReport } from './report.mjs';
 import { buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
 import { reloadFacts } from '../facts.mjs';
-import { apply, asShown, checkFacts, loadFacts, namedValues, readSource, saveFacts, saysOld, usedFacts } from './truth.mjs';
+import { apply, asShown, checkFacts, clearRight, lastDay, loadFacts, namedValues, readSource, saveFacts, saysOld, sourceMemory, usedFacts } from './truth.mjs';
 import { inStock, markLive, readQueue, releasePace, toWrite } from './stock.mjs';
 import { CodexDown, runCodex, writerFor } from './writer.mjs';
 import { refreshFacts, writeAndReview } from './write.mjs';
@@ -47,7 +47,7 @@ function context({ settings, today, dry, log }) {
     const why = state.stopped(); if (why) throw new Stopped(why);
     return runClaude({ bin: settings.claude, model: settings.model, state, ...options });
   };
-  return { settings, today, state, log, gsc: gscClient(), nimble, anyapi, claude, write: writerFor({ settings, state, claude, log }), seeds: readJson(path.join(seoDir, 'loop', 'tracked.json')), person: [] };
+  return { settings, today, state, log, gsc: gscClient(), nimble, anyapi, claude, sources: sourceMemory(state), write: writerFor({ settings, state, claude, log }), seeds: readJson(path.join(seoDir, 'loop', 'tracked.json')), person: [] };
 }
 
 const livePaths = () => [...readBuild().pages.keys()];
@@ -60,15 +60,16 @@ function otherPages(records) {
 const products = () => Object.values(readJson(path.join(seoDir, 'facts', 'competitors.json')).products).map((p) => p.name);
 // a record as it is written, with the names of facts still in it
 const asWritten = (r) => readJson(inSite(r.file));
-// live and stocked pages whose own words still say a fact as it was before it changed: { path: 'what changed' }
-function outOfDate(records) {
-  const { facts } = loadFacts(), moved = facts.filter((f) => f.node.was);
-  if (!moved.length) return {};
-  return Object.fromEntries(records.filter((r) => r.indexable || waitsInStock(r)).map((r) => [r.path, saysOld(asWritten(r), moved)]).filter(([, l]) => l.length)
-    .map(([p, l]) => [p, l.slice(0, 4).map((f) => `${f.name}, ${f.field.replace(/_/g, ' ')}: "${f.node.was.at(-1).value}" is now "${f.node[f.key]}"`).join('; ')]));
+// live and stocked pages whose own words still say a fact as it was before it changed, unless somebody read them and said no
+function outOfDate(records, state) {
+  const { facts } = loadFacts(), moved = facts.filter((f) => f.node.was), cleared = state.read('cleared.json', {});
+  if (!moved.length) return [];
+  return records.filter((r) => r.indexable || waitsInStock(r)).map((r) => { const raw = asWritten(r); return { path: r.path, raw, facts: saysOld(raw, moved, cleared[r.path]) }; }).filter((o) => o.facts.length);
 }
+const whatChanged = (facts) => facts.slice(0, 4).map((f) => `${f.name}, ${f.field.replace(/_/g, ' ')}: "${f.node.was.at(-1).value}" is now "${f.node[f.key]}"`).join('; ');
+const clear = (state, more) => { const all = state.read('cleared.json', {}); for (const [p, refs] of Object.entries(more)) all[p] = { ...all[p], ...refs }; state.write('cleared.json', all); };
 const waitsInStock = (r) => r.review?.status === 'approved' && ['draft', 'queued'].includes(r.state.status);
-const stockOf = (ctx, snapshot, records, release) => inStock({ records, release, queue: readQueue(), tracked: [...ctx.seeds.keywords, ...(snapshot.tracked?.keywords || [])], hold: new Set(Object.keys(outOfDate(records))) });
+const stockOf = (ctx, snapshot, records, release) => inStock({ records, release, queue: readQueue(), tracked: [...ctx.seeds.keywords, ...(snapshot.tracked?.keywords || [])], hold: new Set(outOfDate(records, ctx.state).map((o) => o.path)) });
 function choose(ctx, snapshot, ledger, repriced = [], reasons = {}) {
   const { records, release: cohorts } = pagePlan({ preview: false });
   const growth = readJson(path.join(seoDir, 'growth.json')), queue = readQueue(), { pace } = ctx.settings, stock = stockOf(ctx, snapshot, records, cohorts);
@@ -192,10 +193,13 @@ async function day(ctx) {
 
   // a week's share of the facts is held against its sources, and pages that still say an old one are put right first
   // pages rebuilt from a changed number or fact stay on this list until a deploy has carried them
-  repricedPages = [...new Set([...state.read('undeployed.json', []), ...repricedPages, ...(await holdFacts(ctx, { commit, clean, rebuilt }))])];
+  const waiting = state.read('undeployed.json', []);
+  repricedPages = [...new Set([...waiting, ...repricedPages, ...(await holdFacts(ctx, { commit, clean, rebuilt }))])];
   state.write('undeployed.json', repricedPages);
-  const old = outOfDate(pagePlan({ preview: false }).records), tried = state.read('tries.json', []);
-  for (const [p, why] of Object.entries(old)) { reasons[p] = [reasons[p], why].filter(Boolean).join('; '); if (!repriced.includes(p) && !tried.some((t) => t.path === p && daysBetween(t.at, today) < 7)) repriced.push(p); }
+  const tried = state.read('tries.json', []), found = outOfDate(pagePlan({ preview: false }).records, state).filter((o) => !tried.some((t) => t.path === o.path && daysBetween(t.at, today) < 7)).slice(0, 10);
+  if (found.length) try { const right = await clearRight(found, factReaders(ctx)); clear(state, right); if (Object.keys(right).length) log(`facts: the words are right on ${Object.keys(right).join(', ')}`); } catch (err) { if (err instanceof Stopped) throw err; log(`facts: nobody read the pages with old words: ${err.message.slice(0, 200)}`); }
+  const old = new Map(outOfDate(pagePlan({ preview: false }).records, state).filter((o) => found.some((f) => f.path === o.path)).map((o) => [o.path, o.facts]));
+  for (const [p, facts] of old) { reasons[p] = [reasons[p], `${whatChanged(facts)}. if no words on the page say the old fact, reply SKIP: TEXT IS RIGHT`].filter(Boolean).join('; '); if (!repriced.includes(p)) repriced.push(p); }
 
   // 6. today's changes, one commit each
   const plan = choose(ctx, snapshot, ledger, repriced, reasons), shipped = [];
@@ -215,6 +219,7 @@ async function day(ctx) {
         Object.assign(entry, { to: action.to, note: `folded into ${action.to}: nobody found or clicked it`, verdict: 'done' });
       } else {
         const done = await writePage(ctx, action, state.file(`work/${today}/${sceneId(action.path)}`), new Undo());
+        if (!done.ok && old.has(action.path) && /TEXT IS RIGHT|changed nothing/.test(done.why[0])) { clear(state, { [action.path]: Object.fromEntries(old.get(action.path).map((f) => [f.ref, lastDay(f)])) }); log('  the writer says its words are right'); await clean(); continue; }
         if (!done.ok) { giveUp(action, done.why); await clean(); continue; }
         fs.writeFileSync(inSite(done.file), JSON.stringify(done.record, null, 2) + '\n');
         if (action.kind !== 'new') entry.before = (await git('rev-parse', `HEAD:apps/site/${done.file}`)).trim();
@@ -244,13 +249,16 @@ async function day(ctx) {
   if (strays.length) throw new NeedsPerson(`the loop's branch changes files that are not its own: ${strays.slice(0, 5).join(', ')}`);
   await push();
   await pullRequest(ctx, ledger, git);
+  // sources whose facts changed count as read once the change is where the next run finds it, and not when it is put back
+  const deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || ledger.some((e) => e.reverted_at === today));
+  if (!deploys) ctx.sources.settle();
 
   // 8. out, looked at, and back again if it is wrong
-  if (settings.deploy && (shipped.length || missing.length || repricedPages.length || ledger.some((e) => e.reverted_at === today))) {
+  if (deploys) {
     const why = state.stopped(); if (why) throw new Stopped(why);
     let live = null, older = [];
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
-    if (older.length) { ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
+    if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
     const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = [...live.pages.keys()].sort().filter((_, i, all) => i % Math.ceil(all.length / 8) === 0).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
     const out = await release({ log, live,
@@ -264,10 +272,11 @@ async function day(ctx) {
       log(`live and checked: ${checks.length} pages`);
       if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
       await commit(`seo loop: ${today} is live`); await push();
+      ctx.sources.settle();
     } else {
       // only the pages that answered wrongly rest; the others may go again tomorrow
       for (const e of shipped) if (out.why.includes(spotOf(e).path)) giveUp(e, ['put back after the deploy']);
-      ledger = readLedger(); shipped.length = 0;
+      ledger = readLedger(); shipped.length = 0; state.write('undeployed.json', waiting);
       ctx.person.push(`today's deploy was put back: ${out.why.slice(0, 3).join('; ').slice(0, 300)}`);
     }
   }
@@ -278,7 +287,8 @@ async function day(ctx) {
 function factReaders(ctx) {
   const { settings, state } = ctx; let n = 0;
   const desk = () => { const d = path.join(state.dry ? fs.mkdtempSync(path.join(os.tmpdir(), 'dusk-seo-facts-')) : state.file('work/truth'), String(++n)); fs.mkdirSync(d, { recursive: true }); return d; };
-  const down = (err) => { if (err instanceof CodexDown || err instanceof ClaudeDown || err instanceof Stopped) err.down = true; throw err; };
+  // codex ending badly on one page says nothing about the next; signed out, over its limit or missing does
+  const down = (err) => { if (err instanceof ClaudeDown || err instanceof Stopped || (err instanceof CodexDown && /could not start|limit|log ?in|unauthor|401|quota/i.test(err.message))) err.down = true; throw err; };
   return {
     read: async (prompt) => { const text = await runCodex({ bin: settings.codex, model: settings.codexModel, effort: settings.factsEffort, cwd: desk(), prompt, state, search: false, minutes: 3 }).catch(down); try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw new Error('the reader did not answer with json'); } },
     check: async (prompt, schema) => (await ctx.claude({ cwd: desk(), prompt, tools: [], schema, minutes: 3 }).catch(down)).data,
@@ -287,26 +297,27 @@ function factReaders(ctx) {
 async function lookAtFacts(ctx, { most = Infinity } = {}) {
   const { settings, state, today, log } = ctx, { books, facts: all } = loadFacts(), { records } = pagePlan({ preview: false });
   const facts = usedFacts(all, records.filter((r) => r.indexable || waitsInStock(r)).map(asWritten)); facts.all = all;
-  const seen = state.read('sources.json', {}), nimble = ctx.nimble && { read: async (url) => { if (state.left('nimble') < 60) throw new BudgetSpent('the rest of today\'s nimble calls are kept for the pages'); return ctx.nimble.read(url); } };
+  const seen = ctx.sources.all(), nimble = ctx.nimble && { read: async (url) => { if (state.left('nimble') < 60) throw new BudgetSpent('the rest of today\'s nimble calls are kept for the pages'); return ctx.nimble.read(url); } };
   log(`facts: ${facts.length} of ${all.length} are on live or stocked pages, from ${new Set(facts.map((f) => f.url)).size} sources`);
-  const out = await checkFacts({ facts, seen, today, settings: { ...settings.facts, perDay: Math.min(settings.facts.perDay, most) }, fetchSource: (url, how) => readSource(url, { nimble, how }), ...factReaders(ctx), stopped: () => state.stopped(), log });
+  const out = await checkFacts({ facts, seen, today, settings: { ...settings.facts, perDay: Math.min(settings.facts.perDay, most) }, fetchSource: (url, how, us) => readSource(url, { nimble, how, us }), ...factReaders(ctx), stopped: () => state.stopped(), log });
   log(`facts: ${out.count.sources} sources read, ${out.count.same} unchanged, ${out.count.first} seen for the first time, ${out.count.changed} changed, ${out.count.dead} gone, ${out.count.blocked} not readable${out.count.waiting ? `, ${out.count.waiting} left for tomorrow` : ''}; ${out.moved.length} facts moved, ${out.refused.length} refused`);
   for (const m of out.moved) log(`  ${m.ref}: "${m.from}" is now "${m.to}" (${m.url})`);
   for (const n of out.notes) log(`  ${n}`);
   return { ...out, books, seen };
 }
 async function holdFacts(ctx, { commit, clean, rebuilt }) {
-  const { state, today, log, settings } = ctx, remember = (keep) => state.write('sources.json', { ...state.read('sources.json', {}), ...keep });
+  const { state, today, log, settings, sources } = ctx;
   try {
     const out = await lookAtFacts(ctx), why = state.stopped(); if (why) throw new Stopped(why);
     if (out.notes.length) state.write('notes.json', [...state.read('notes.json', []), ...out.notes.map((t) => ({ at: today, text: t }))].slice(-60));
     if (out.person) ctx.person.push(out.person);
-    if (!out.moved.length) { remember(out.keep); return []; }
+    sources.take(out.keep, out.moved);
+    if (!out.moved.length) return [];
     apply(out.moved, today); saveFacts(out.books, new Set(out.moved.map((m) => m.fact.file)));
-    await draw({ python: settings.python }); await buildAndCheck();
+    try { await draw({ python: settings.python }); await buildAndCheck(); } catch (err) { sources.postpone(today); throw err; }
     const pages = await rebuilt();
     await commit(`seo loop: ${out.moved.length} facts changed on their sources, ${today}`);
-    reloadFacts(); remember(out.keep);
+    reloadFacts();
     return pages;
   } catch (err) {
     if (err instanceof Stopped) throw err;

@@ -6,7 +6,7 @@ use silas_core::model::{Autonomy, Bot, Message};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::approval::AppApprover;
-use crate::commands::replies::{begin, check_tools, emit_done, emit_error, run_turn, save_or_resend, take_staged, turn, view, Work};
+use crate::commands::replies::{begin, check_tools, emit_done, emit_error, quoted, run_turn, save_or_resend, take_staged, turn, view, Work};
 use crate::dto::{speaker_prefix, MessageView, ReplyDone};
 use crate::host::AppToolHost;
 use crate::rooms::{self, Chain, Member, Notify, RoomSettings, RoomStatus, Step, StepOutcome};
@@ -26,12 +26,13 @@ fn notifier(app: &AppHandle) -> Notify {
 }
 
 /// Saves the person's message and runs the room: the addressed bots, then the handoffs they make.
-pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: String, attachments: Vec<String>) -> Res<MessageView> {
+pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: String, attachments: Vec<String>, reply_to: Option<String>) -> Res<MessageView> {
     let body = text.trim().to_owned();
     require_members(&members_of(&state, &chat_id)?)?;
     check_tools(&state, &chat_id).await;
+    let quote = quoted(&state, &chat_id, reply_to.as_deref());
     let files = take_staged(&state, &attachments).map_err(crate::state::text)?;
-    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, true).map_err(crate::state::text)?;
+    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, quote, true).map_err(crate::state::text)?;
     if !waiting {
         begin(&app, &state, &chat_id, room_work(&app, &state, &chat_id, &saved)?).map_err(crate::state::text)?;
     }
@@ -51,7 +52,7 @@ pub(crate) fn room_work(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, m
     require_members(&members)?;
     let settings = state.rooms.settings(chat_id);
     let room: Vec<Member> = members.iter().map(Member::from).collect();
-    let first = rooms::addressed(&message.text, &room, settings.lead_bot_id.as_deref());
+    let first = rooms::addressed(&message.text, message.reply_to.as_ref().and_then(|quote| quote.bot_id.as_deref()), &room, settings.lead_bot_id.as_deref());
     let chain = Chain::new(room, &first);
     let worker = state.clone();
     let app = app.clone();
@@ -194,6 +195,7 @@ async fn ask_person(host: &AppToolHost, call: &ToolCall) -> bool {
         bot_id: host.bot.id.clone(),
         apps: None,
         sign_ins: None,
+        rules: Some(host.state.store.clone()),
         notify: Box::new(move |request| {
             let _ = app.emit("approval:request", request);
         }),

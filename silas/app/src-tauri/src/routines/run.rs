@@ -292,7 +292,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let approver = {
         let (waiting_app, waiting_state) = (app.clone(), state.clone());
         let (routine, run_id, bot_name) = (routine.clone(), run_id.to_owned(), bot.name.clone());
-        RoutineApprover::new(app, state, chat_id, &bot.id, apps.clone(), SignIns::new(state, browser.clone(), &bot.id), move |request| {
+        RoutineApprover::new(app, state, chat_id, &bot.id, apps.clone(), SignIns::new(state, browser.clone(), &bot.id), !asks_always, move |request| {
             let (app, state) = (&waiting_app, &waiting_state);
             let (summary, body) = match &request.sign_in {
                 Some(sign_in) => (format!("Waiting for you to sign in to {}", sign_in.site), format!("{bot_name} needs you to sign in to {}. Open Silas to do it.", sign_in.site)),

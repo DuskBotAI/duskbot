@@ -6,6 +6,7 @@
   import { app } from "../lib/state.svelte";
   import type { AttachmentView, Bot } from "../lib/types";
   import AttachmentChip from "./AttachmentChip.svelte";
+  import QuoteBlock from "./QuoteBlock.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import BotMove from "./settings/BotMove.svelte";
@@ -131,7 +132,10 @@
       event.preventDefault();
       void submit();
     }
-    if (event.key === "Escape") menuOpen = false;
+    if (event.key === "Escape") {
+      if (!menuOpen) delete app.replyingTo[draftKey];
+      menuOpen = false;
+    }
   }
 
   function uploaded(input: HTMLInputElement) {
@@ -188,6 +192,9 @@
       <span>This looks like a bot's export from another app. Move that bot into Silas instead of sending this as a message.</span>
       <button class="btn small primary" onclick={() => (moveOpen = true)}>Review and move in</button>
     </div>
+  {/if}
+  {#if app.replyingTo[draftKey]}
+    <div class="replying"><QuoteBlock quote={app.replyingTo[draftKey]} onRemove={() => delete app.replyingTo[draftKey]} /></div>
   {/if}
   {#if files.length || adding}
     <div class="files">
@@ -323,6 +330,10 @@
     flex-wrap: wrap;
     gap: 8px;
     padding: 2px 0 6px;
+  }
+
+  .replying {
+    padding: 2px 0 8px;
   }
 
   .adding {

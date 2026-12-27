@@ -20,6 +20,7 @@ import type {
   ProposedAction,
   ProviderId,
   ProviderStatus,
+  Rule,
   SearchHit,
   Skill,
   ToolEvent,
@@ -59,6 +60,7 @@ function bot(name: string, title: string, provider: ProviderId, model: string, e
     library: [],
     connection: { provider, model, workspaceActions: true, baseUrl: "" },
     autonomy: "ask_for_risky",
+    shelf: "listed",
     ...extra,
   };
 }
@@ -76,8 +78,8 @@ const bots: Bot[] = [
     description: "Digs into topics and writes tight briefs.",
   }),
   bot("Quill", "Writing coach", "chat_gpt_plan", ""),
-  bot("Rivet", "Job hunt partner", "open_ai", "gpt-4o-mini"),
-  bot("Tally", "Budget keeper", "ollama", "llama3.2"),
+  bot("Rivet", "Job hunt partner", "open_ai", "gpt-4o-mini", { shelf: "pinned" }),
+  bot("Tally", "Budget keeper", "ollama", "llama3.2", { shelf: "hidden" }),
   bot("Echo", "Daily planner", "open_router", "google/gemini-2.5-flash"),
 ];
 
@@ -509,7 +511,8 @@ const skills = new Map<string, Skill[]>([
   ],
 ]);
 
-const approvals = new Map<string, { chatId: string; resume: (approve: boolean) => void }>();
+const approvals = new Map<string, { chatId: string; rule?: Rule | null; resume: (approve: boolean) => void }>();
+const rules: (Rule & { id: number; botId: string })[] = [];
 
 function slugify(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "skill";
@@ -617,9 +620,10 @@ function agentTurn(c: Chat, text: string) {
   later(c.id, at, () => {
     void emit("reply:delta", { chatId: c.id, botId, text: intro });
     const callId = id("call");
-    const request: ApprovalRequest = { requestId: id("req"), callId, chatId: c.id, botId, tool: call.tool, arguments: call.arguments, risk: appStep?.about.allow ? "safe" : "risky", about: appStep?.about };
+    const request: ApprovalRequest = { requestId: id("req"), callId, chatId: c.id, botId, tool: call.tool, arguments: call.arguments, risk: appStep?.about.allow ? "safe" : "risky", about: appStep?.about, rule: appStep || call.tool === "save_routine" ? null : { tool: call.tool, scope: "" } };
     approvals.set(request.requestId, {
       chatId: c.id,
+      rule: request.rule,
       resume: (approve) => {
         if (!approve) {
           tool(c.id, botId, { id: callId, name: call.tool, phase: "declined" });
@@ -900,6 +904,8 @@ mockIPC(
         const text = String(args.text);
         const user = msg("user", text, Date.now());
         user.attachments = ((args.attachments ?? []) as string[]).flatMap((a) => (staged.has(a) ? [staged.get(a)!] : []));
+        const quoted = c.messages.find((m) => m.id === args.replyTo);
+        if (quoted) user.replyTo = { messageId: quoted.id, botId: quoted.role === "user" ? null : (quoted.speakerBotId ?? c.botId ?? ""), author: "", text: quoted.text.slice(0, 300) };
         if (text || user.attachments.length) c.messages.push(user);
         if (c.messages.length <= 1 && c.title === "New chat") c.title = text.slice(0, 56);
         const queue = inbox.get(c.id);
@@ -932,6 +938,8 @@ mockIPC(
         if (!pending) throw "This step was already answered or the reply stopped.";
         approvals.delete(args.requestId);
         pending.resume(Boolean(args.approve));
+        const asked = chat(pending.chatId).botId ?? "";
+        if (args.always && pending.rule) rules.push({ id: rules.length + 1, botId: asked, ...pending.rule });
         return null;
       }
       case "sign_in_submit": {
@@ -946,6 +954,11 @@ mockIPC(
         pending.resume("Filled the user name and password.");
         return null;
       }
+      case "rules_list":
+        return rules.filter((r) => r.botId === args.botId);
+      case "rule_remove":
+        rules.splice(rules.findIndex((r) => r.id === args.id), 1);
+        return null;
       case "page_list":
       case "page_get":
       case "page_tick":

@@ -147,6 +147,14 @@ pub(crate) fn chat_turn(message: &Message) -> Option<(&'static str, String)> {
         };
         content = if content.is_empty() { block } else { format!("{content}\n\n{block}") };
     }
+    if let Some(quote) = message.reply_to.as_ref().filter(|_| !content.is_empty()) {
+        let whose = match &quote.bot_id {
+            None => "their own earlier message".to_owned(),
+            Some(_) if quote.author.is_empty() => "an earlier reply".to_owned(),
+            Some(_) => format!("this earlier message from {}", quote.author),
+        };
+        content = format!("[The person is replying to {whose}: \"{}\"]\n\n{content}", quote.text);
+    }
     (!content.is_empty()).then_some((role, content))
 }
 
@@ -260,6 +268,15 @@ impl ChatStream {
 mod tests {
     use super::*;
     use crate::http::mock;
+
+    #[test]
+    fn a_reply_carries_the_message_it_answers() {
+        let quote = |bot_id: Option<&str>, author: &str| Some(silas_core::model::Quote { message_id: "m".into(), bot_id: bot_id.map(Into::into), author: author.into(), text: "Ship on Friday".into() });
+        let turn = |reply_to| chat_turn(&Message { reply_to, ..message("user", "text", "Why?") }).unwrap().1;
+        assert_eq!(turn(quote(Some("b"), "Nova")), "[The person is replying to this earlier message from Nova: \"Ship on Friday\"]\n\nWhy?");
+        assert!(turn(quote(None, "")).starts_with("[The person is replying to their own earlier message"));
+        assert_eq!(turn(None), "Why?");
+    }
 
     fn message(role: &str, kind: &str, text: &str) -> Message {
         Message { role: role.into(), kind: kind.into(), text: text.into(), ..Message::default() }

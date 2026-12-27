@@ -156,7 +156,7 @@ pub async fn routine_save_approve(shared: State<'_, Shared>, request_id: String,
         return Err("This is not a routine.".into());
     }
     state.routines.choose_save(&call_id, enable);
-    state.approvals.resolve(&request_id, true).map_err(text)
+    state.approvals.resolve(&request_id, true).map(|_| ()).map_err(text)
 }
 
 #[cfg(test)]

@@ -361,3 +361,12 @@ New code goes in new files you own.
   and the person confirms each run.
 - `PagePane.svelte` shows a page beside the chat and `pages.svelte.ts` keeps it current from `page:changed` and
   `page:removed`. Phones have the same view.
+
+# Always allow, replies and the sidebar
+
+- `silas-core::rules`: one saved rule is a bot, a tool and a scope. `approval::rule_for` decides what a step may offer:
+  emails are narrowed to their exact recipients and sheet edits to the sheet, and commands with internet, the person's own
+  apps and new routines are never offered. Runs that outside text can reach ignore the rules.
+- A message keeps the start of the message it answers (`Quote`), and the model reads that quote above the text. In a room,
+  the bot that is replied to answers unless the message mentions another.
+- `Bot::shelf` is where the sidebar lists a bot: listed, pinned or hidden. Hiding stops nothing.

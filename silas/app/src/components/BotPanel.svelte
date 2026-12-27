@@ -6,6 +6,7 @@
   import { pages } from "../lib/pages.svelte";
   import { app, type PanelTab } from "../lib/state.svelte";
   import type { Autonomy, Bot, BrowserStatus, Chat, Connection, LocalModel } from "../lib/types";
+  import AllowRules from "./AllowRules.svelte";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import MemoryTab from "./MemoryTab.svelte";
@@ -410,6 +411,7 @@
         {/if}
         <RunCommands {bot} />
         <UseApps {bot} />
+        <AllowRules {bot} />
       {/if}
     {:else if app.panelTab === "memory"}
       <MemoryTab {bot} />

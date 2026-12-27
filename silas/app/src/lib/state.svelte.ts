@@ -18,7 +18,10 @@ import type {
   ProposedAction,
   ProviderId,
   ProviderStatus,
+  Quote,
   ReplyPickedUp,
+  SavedRule,
+  Shelf,
   Skill,
   ToolEvent,
   ToolPhase,
@@ -102,6 +105,13 @@ class AppStore {
   drafts = $state<Record<string, string>>({});
   /** Files attached to each draft and not sent yet, by draft key. */
   draftFiles = $state<Record<string, AttachmentView[]>>({});
+  /** The message the next one in a chat answers, by chat id. */
+  replyingTo = $state<Record<string, Quote>>({});
+  /** A message to scroll to once its chat is shown. */
+  jump = $state<{ chatId: string; messageId: string } | null>(null);
+  finding = $state(false);
+  /** What each bot may always do without asking, by bot id. */
+  rules = $state<Record<string, SavedRule[]>>({});
   browser = $state<Record<string, BrowserStatus>>({});
   /** Each bot's embedded browser, by bot id. */
   pane = $state<Record<string, PaneState>>({});
@@ -172,7 +182,7 @@ class AppStore {
       const [profile, workspace] = await Promise.all([api.profileGet(), api.workspaceLoad()]);
       this.profile = profile;
       this.setWorkspace(workspace);
-      this.selectedBotId = workspace.bots[0]?.id ?? null;
+      this.selectedBotId = (workspace.bots.find((b) => b.shelf === "pinned") ?? workspace.bots.find((b) => b.shelf !== "hidden") ?? workspace.bots[0])?.id ?? null;
       this.refreshProviders();
       void pages.start();
       this.booted = true;
@@ -344,13 +354,30 @@ class AppStore {
     this.approvals[request.chatId] = (this.approvals[request.chatId] ?? []).filter((r) => r.requestId !== request.requestId);
   }
 
-  async resolveApproval(request: ApprovalRequest, approve: boolean) {
+  async resolveApproval(request: ApprovalRequest, approve: boolean, always = false) {
     try {
-      await api.approvalResolve(request.requestId, approve);
+      await api.approvalResolve(request.requestId, approve, always);
       this.dropApproval(request);
+      if (always) void this.loadRules(request.botId);
     } catch (error) {
       this.dropApproval(request);
       this.errors[request.chatId] = errorText(error);
+    }
+  }
+
+  async loadRules(botId: string) {
+    try {
+      this.rules[botId] = await api.rulesList(botId);
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
+  async setShelf(bot: Bot, shelf: Shelf) {
+    try {
+      this.upsertBot(await api.botUpdate({ botId: bot.id, shelf }));
+    } catch (error) {
+      this.toast(errorText(error), "warn");
     }
   }
 
@@ -609,15 +636,18 @@ class AppStore {
     delete this.failed[chat.id];
     const created = !this.replies[chat.id];
     const stops = this.stops.get(chat.id);
+    const quote = this.replyingTo[chat.id];
+    delete this.replyingTo[chat.id];
     this.sending.set(chat.id, (this.sending.get(chat.id) ?? 0) + 1);
     if (created) this.replies[chat.id] = { botId: chat.isGroup ? null : chat.botId, partial: "", startedAt: Date.now() };
     try {
       const ids = files.map((f) => f.id);
-      const message = chat.isGroup ? await api.groupSend(chat.id, body, ids) : await api.messageSend(chat.id, body, ids);
+      const message = chat.isGroup ? await api.groupSend(chat.id, body, ids, quote?.messageId) : await api.messageSend(chat.id, body, ids, quote?.messageId);
       this.addSent(chat.id, message, this.stops.get(chat.id) !== stops);
       return true;
     } catch (error) {
       if (created) delete this.replies[chat.id];
+      if (quote) this.replyingTo[chat.id] ??= quote;
       if (this.replies[chat.id]) this.toast(errorText(error), "warn");
       else this.errors[chat.id] = errorText(error);
       return false;

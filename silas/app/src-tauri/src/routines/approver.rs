@@ -18,7 +18,7 @@ pub struct RoutineApprover {
 
 impl RoutineApprover {
     #[allow(clippy::too_many_arguments)]
-    pub fn new(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, bot_id: &str, apps: Option<Arc<AppTools>>, sign_ins: SignIns, on_wait: impl Fn(&ApprovalRequest) + Send + Sync + 'static) -> Self {
+    pub fn new(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, bot_id: &str, apps: Option<Arc<AppTools>>, sign_ins: SignIns, use_rules: bool, on_wait: impl Fn(&ApprovalRequest) + Send + Sync + 'static) -> Self {
         let notify = {
             let (app, state) = (app.clone(), state.clone());
             Box::new(move |request: ApprovalRequest| {
@@ -27,7 +27,7 @@ impl RoutineApprover {
                 let _ = app.emit("approval:request", request);
             })
         };
-        let inner = AppApprover { approvals: state.approvals.clone(), chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), apps, sign_ins: Some(sign_ins), notify };
+        let inner = AppApprover { approvals: state.approvals.clone(), chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), apps, sign_ins: Some(sign_ins), rules: use_rules.then(|| state.store.clone()), notify };
         Self { inner, state: state.clone() }
     }
 }

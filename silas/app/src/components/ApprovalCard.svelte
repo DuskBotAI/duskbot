@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { argumentFields, toolCopy } from "../lib/tools";
-  import type { Risk } from "../lib/types";
+  import { argumentFields, ruleText, toolCopy } from "../lib/tools";
+  import type { Risk, Rule } from "../lib/types";
   import Icon from "./Icon.svelte";
 
   let {
@@ -11,6 +11,7 @@
     title,
     note,
     blocked = null,
+    rule = null,
     onDecide,
   }: {
     tool: string;
@@ -22,7 +23,9 @@
     note?: string;
     /** Why Approve is unavailable. */
     blocked?: string | null;
-    onDecide: (approve: boolean) => Promise<void>;
+    /** What “Always allow” would cover; without it the button is not shown. */
+    rule?: Rule | null;
+    onDecide: (approve: boolean, always?: boolean) => Promise<void>;
   } = $props();
 
   let busy = $state(false);
@@ -36,10 +39,10 @@
   );
   const purpose = $derived(risk === "risky" ? " to change something" : risk ? " to read something" : "");
 
-  async function decide(approve: boolean) {
+  async function decide(approve: boolean, always = false) {
     busy = true;
     try {
-      await onDecide(approve);
+      await onDecide(approve, always);
     } finally {
       busy = false;
     }
@@ -72,9 +75,13 @@
   {:else if note ?? copy.note}
     <p class="note">{note ?? copy.note}</p>
   {/if}
+  {#if rule && !blocked}
+    <p class="note">Always allow covers: {ruleText(rule)}. You can take it back in {botName ?? "the bot"}’s panel.</p>
+  {/if}
   <footer>
     <span class="grow"></span>
     <button class="btn small ghost" disabled={busy} onclick={() => decide(false)}>Decline</button>
+    {#if rule && !blocked}<button class="btn small" disabled={busy} onclick={() => decide(true, true)}>Always allow</button>{/if}
     <button class="btn small primary" disabled={busy || !!blocked} onclick={() => decide(true)}>
       <Icon name="check" size={13} stroke={2.6} /> Approve
     </button>

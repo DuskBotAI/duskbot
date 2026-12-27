@@ -20,12 +20,12 @@ the bot sets it up in its reply, with a card showing the schedule and the next f
 
 ## when something happens
 
-a routine can start from an event instead of a clock:
+a routine can look for something new and act on it. say how often to look:
 
-- "whenever i get an email from acme, draft a reply."
-- "when a github issue opens, triage it."
+- "every 15 minutes, look for new email from acme and draft a reply."
+- "every 15 minutes, look for new github issues and triage them."
 
-this needs the app to be [connected](/docs/files-and-apps#connected-apps). gmail is checked every 15 minutes; slack, github and most others arrive at once.
+this needs the app to be [connected](/docs/files-and-apps#connected-apps). an app that can send a webhook can start the routine at its own address instead. on your own computer that needs remote access on.
 
 ## good routines
 

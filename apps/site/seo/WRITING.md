@@ -59,7 +59,7 @@ the build then holds it to the lint below.
   ever. No hype. Every claim still comes from the facts files.
 
 - **Hooks, not hedges.** Open with the moment it hurts (the client call you walk into blind, the flight email you trashed). Don't make every line a warning; one clear safety point per page beats ten "check it" reminders (the build flags more than six "check"s).
-- **The Full access line is always this sentence:** "careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**."
+- **The Full access line is always these words:** "a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first."
 - Example names should look like names people have (maya, theo, ines works once, not quessira or thessaline), and never repeat across pages.
 
 ## blocks that make a page useful

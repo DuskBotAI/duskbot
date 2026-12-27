@@ -75,6 +75,7 @@ pub async fn run(app: AppHandle) {
         eprintln!("Could not close interrupted routine runs: {error:#}");
     }
     tauri::async_runtime::spawn(super::events::run(app.clone(), state.clone()));
+    tauri::async_runtime::spawn(crate::check_ins::run(app.clone(), state.clone()));
     loop {
         match take_due(&state.store, &state.routines, &clock) {
             Ok(due) => {

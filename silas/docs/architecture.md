@@ -371,6 +371,16 @@ New code goes in new files you own.
   the bot that is replied to answers unless the message mentions another.
 - `Bot::shelf` is where the sidebar lists a bot: listed, pinned or hidden. Hiding stops nothing.
 
+# Check-ins
+
+- `silas-core::check_ins`: the settings, when the next check is due, the last checks and the suggestions with their answers
+  (store v9). A title that was suggested before is not suggested again.
+- `app/check_ins`: one bot runs a turn without the person. Emails and events are outside text, so the turn gets only the
+  `READS` list (Google tools that read), memory search and two tools that offer a task or a routine. It cannot ask for
+  approval, and connectors, commands, apps and the browser are never offered.
+- A suggestion does nothing until the person answers it. "Do it" sends the request shown on the card as their own message,
+  so the usual approvals apply. "Add" saves the routine turned on. Most checks find nothing and stay silent.
+
 # Voice
 
 - `app/speech` turns dictation into text on this computer with sherpa-onnx and the Moonshine English model. Neither is in

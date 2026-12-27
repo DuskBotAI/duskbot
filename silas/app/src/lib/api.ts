@@ -2,6 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ActionOutcome,
+  CheckInSettings,
+  CheckInsChanged,
+  CheckInsView,
   ApprovalRequest,
   AttachmentView,
   AppSettings,
@@ -258,6 +261,11 @@ export const api = {
   /** The words in a recording: base64 of 16 kHz mono 16-bit samples. */
   speechTranscribe: (audio: string) => invoke<string>("speech_transcribe", { audio }),
 
+  checkInsGet: () => invoke<CheckInsView>("check_ins_get"),
+  checkInsSet: (settings: CheckInSettings) => invoke<CheckInsView>("check_ins_set", { settings }),
+  checkInNow: () => invoke<void>("check_in_now"),
+  suggestionAnswer: (id: number, accept: boolean) => invoke<CheckInsView>("suggestion_answer", { id, accept }),
+
   remoteStatus: () => invoke<RemoteStatus>("remote_status"),
   remoteSetEnabled: (enabled: boolean) => invoke<RemoteStatus>("remote_set_enabled", { enabled }),
   remoteNewCode: () => invoke<RemoteStatus>("remote_new_code"),
@@ -291,6 +299,8 @@ export const events = {
     listen<PageChanged>("page:changed", (e) => handler(e.payload)),
   onPageRemoved: (handler: (event: { id: string }) => void): Promise<UnlistenFn> =>
     listen<{ id: string }>("page:removed", (e) => handler(e.payload)),
+  onCheckInChanged: (handler: (event: CheckInsChanged) => void): Promise<UnlistenFn> =>
+    listen<CheckInsChanged>("check_in:changed", (e) => handler(e.payload)),
   onVaultSaved: (handler: (event: VaultSaved) => void): Promise<UnlistenFn> =>
     listen<VaultSaved>("vault:saved", (e) => handler(e.payload)),
   onUpdateAvailable: (handler: (event: UpdateInfo) => void): Promise<UnlistenFn> =>

@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { draftOf, nextLabel, routines, STATUS_LABEL } from "../../lib/routines.svelte";
+  import { draftOf, nextLabel, routines, STATUS_LABEL, whenLabel } from "../../lib/routines.svelte";
+  import { checkIns } from "../../lib/checkIns.svelte";
   import { app } from "../../lib/state.svelte";
   import type { RoutineView } from "../../lib/types";
   import BotAvatar from "../BotAvatar.svelte";
   import Icon from "../Icon.svelte";
+  import CheckIns from "./CheckIns.svelte";
   import RoutineEditor from "./RoutineEditor.svelte";
   import RoutineHistory from "./RoutineHistory.svelte";
 
@@ -24,7 +26,21 @@
   );
   const selected = $derived(routines.selected);
 
+  const checkInNote = $derived.by(() => {
+    const view = checkIns.view;
+    if (view?.running) return "Looking";
+    if (!view?.settings.enabled) return "Off";
+    if (view.last && !view.last.ok) return "Last check failed";
+    return whenLabel(view.nextAt, now);
+  });
+
+  function openCheckIns() {
+    backToList();
+    checkIns.open = true;
+  }
+
   function backToList() {
+    checkIns.open = false;
     routines.creating = null;
     routines.selectedId = null;
   }
@@ -59,8 +75,16 @@
     </button>
   </header>
 
-  <div class="split" class:picked={!!routines.creating || !!selected}>
+  <div class="split" class:picked={!!routines.creating || !!selected || checkIns.open}>
     <div class="list-col">
+      <button class="check-ins" class:selected={checkIns.open && !selected && !routines.creating} onclick={openCheckIns}>
+        <span class="badge"><Icon name="spark" size={16} /></span>
+        <span class="text">
+          <span class="name">Check-ins</span>
+          <span class="sub">{checkIns.view?.settings.enabled && checkIns.bot ? `${checkIns.bot.name} suggests things to do` : "Let a bot suggest things to do"}</span>
+        </span>
+        <span class="state" class:failed={checkIns.view?.settings.enabled && checkIns.view.last?.ok === false}>{checkInNote}</span>
+      </button>
       {#if bots.length > 1}
         <div class="chips" role="tablist" aria-label="Filter by bot">
           <button class="chip" class:on={!routines.botFilter} onclick={() => (routines.botFilter = null)}>All</button>
@@ -156,6 +180,16 @@
             {#key selected.id}<RoutineHistory routine={selected} />{/key}
           {/if}
         </div>
+      {:else if checkIns.open}
+        <div class="detail-head">
+          {#if app.compact}
+            <button class="icon-btn" aria-label="Back to routines" title="Back to routines" onclick={backToList}>
+              <Icon name="chevron-left" size={18} />
+            </button>
+          {/if}
+          <div class="titles"><h2>Check-ins</h2></div>
+        </div>
+        <div class="pane"><CheckIns {now} /></div>
       {:else}
         <div class="placeholder">
           <Icon name="calendar" size={26} />
@@ -214,6 +248,38 @@
     flex-direction: column;
     min-height: 0;
     border-right: 1px solid var(--border);
+  }
+
+  .check-ins {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 10px 10px 0;
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+    transition: background 0.15s;
+  }
+
+  .check-ins:hover {
+    background: var(--surface);
+  }
+
+  .check-ins.selected {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   .chips {

@@ -1,5 +1,6 @@
 import { untrack } from "svelte";
 import { api, errorText, events } from "./api";
+import { checkIns } from "./checkIns.svelte";
 import { assignAvatars, type BotMotion } from "./avatars";
 import { chatActivity } from "./format";
 import { openExternal } from "./links";
@@ -186,6 +187,7 @@ class AppStore {
       this.selectedBotId = (workspace.bots.find((b) => b.shelf === "pinned") ?? workspace.bots.find((b) => b.shelf !== "hidden") ?? workspace.bots[0])?.id ?? null;
       this.refreshProviders();
       void pages.start();
+      checkIns.start();
       voice.start();
       this.booted = true;
     } catch (error) {
@@ -334,6 +336,7 @@ class AppStore {
   resync() {
     this.replies = {};
     void pages.load();
+    void checkIns.load();
     void this.reloadWorkspace();
   }
 

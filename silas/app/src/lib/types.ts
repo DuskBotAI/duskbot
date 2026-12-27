@@ -813,3 +813,42 @@ export interface SandboxStatus {
   /** Ids of the bots that may run commands. */
   bots: string[];
 }
+
+export interface CheckInSettings {
+  enabled: boolean;
+  botId: string | null;
+  /** Hours between check-ins; 24 means once a day. */
+  everyHours: number;
+  fromHour: number;
+  toHour: number;
+  weekdaysOnly: boolean;
+  /** The chat its suggestions arrive in. */
+  chatId: string | null;
+}
+
+export type Suggestion = {
+  id: number;
+  botId: string;
+  at: number;
+  title: string;
+  why: string;
+} & (
+  | { kind: "task"; request: string }
+  /** `when` is the schedule as Silas reads its words. */
+  | { kind: "routine"; prompt: string; schedule: string; when: string | null }
+);
+
+export interface CheckInsView {
+  settings: CheckInSettings;
+  running: boolean;
+  last: { at: number; ok: boolean; note: string } | null;
+  nextAt: number | null;
+  /** The ones still waiting for an answer, oldest first. */
+  suggestions: Suggestion[];
+}
+
+export interface CheckInsChanged {
+  view: CheckInsView;
+  /** The chat that new suggestions arrived in. */
+  arrived: Chat | null;
+}

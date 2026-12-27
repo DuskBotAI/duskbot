@@ -15,7 +15,7 @@ use crate::model::{
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 8;
+const STORE_VERSION: i64 = 9;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -235,6 +235,7 @@ impl Store {
         let existed = transaction.execute("DELETE FROM bots WHERE id = ?1", [bot_id])? > 0;
         transaction.execute("DELETE FROM memory_notes WHERE bot_id = ?1", [bot_id])?;
         transaction.execute("DELETE FROM allow_rules WHERE bot_id = ?1", [bot_id])?;
+        transaction.execute("DELETE FROM suggestions WHERE bot_id = ?1", [bot_id])?;
         transaction.commit()?;
         Ok(existed)
     }
@@ -339,6 +340,10 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         transaction.execute_batch(UPGRADE_TO_V8)?;
         transaction.execute_batch(crate::rules::TABLE)?;
         current = 8;
+    }
+    if current < 9 {
+        transaction.execute_batch(crate::check_ins::UPGRADE_TO_V9)?;
+        current = 9;
     }
     transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;

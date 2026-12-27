@@ -4,6 +4,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::commands::{chats, connectors, knowledge, providers, replies, rooms, routines, updates, vault, workspace};
+use crate::check_ins;
 use crate::pages;
 use crate::state::{Res, Shared};
 
@@ -13,6 +14,7 @@ pub const EVENTS: &[&str] = &[
     "apps:changed",
     "approval:request",
     "browser:status",
+    "check_in:changed",
     "page:changed",
     "page:removed",
     "reply:delta",
@@ -143,6 +145,11 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "routine_save_approve" => {
             out(routines::routine_save_approve(s(), arg(a, "requestId")?, arg(a, "callId")?, arg(a, "enable")?).await)
         }
+
+        "check_ins_get" => out(check_ins::check_ins_get(s()).await),
+        "check_ins_set" => out(check_ins::check_ins_set(app, s(), arg(a, "settings")?).await),
+        "check_in_now" => out(check_ins::check_in_now(app, s()).await),
+        "suggestion_answer" => out(check_ins::suggestion_answer(app, s(), arg(a, "id")?, arg(a, "accept")?).await),
 
         "apps_status" => out(crate::apps::apps_status(s()).await),
         "sandbox_status" => out(crate::sandbox::sandbox_status(s()).await),

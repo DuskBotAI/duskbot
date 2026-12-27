@@ -143,7 +143,7 @@ pub fn speaker_prefix(name: &str) -> String {
     format!("**{name}:** ")
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChatView {
     pub id: String,

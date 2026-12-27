@@ -1,6 +1,6 @@
 # getting quoted by ai assistants
 
-Rules for a page that ChatGPT, Gemini or Google's AI can quote. Each has the number behind it, from 60 questions asked twice on ChatGPT and Gemini on 28 december 2026: 240 answers, 779 citations, 632 different pages. We were named in none and linked in none. The voice rules in WRITING.md and site-voice.md still win.
+Rules for a page that ChatGPT, Gemini or Google's AI can quote. Each has the number behind it, from 60 questions asked twice on ChatGPT and Gemini on 28 december 2026: 240 answers, 779 citations, 632 different pages. The voice rules in WRITING.md and site-voice.md still win.
 
 ## first: can a page win this question?
 

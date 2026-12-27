@@ -21,10 +21,14 @@ export function loadSettings(env = process.env) {
     nimbleKey: env.DUSK_NIMBLE_KEY_FILE || path.join(home, '.config', 'nimble', 'key'),
     anyapiKey: env.ANYAPI_API_KEY || '',
     anyapiMonthlyUsd: number(env.DUSK_SEO_ANYAPI_USD, 5),
+    writer: env.DUSK_SEO_WRITER || 'codex',
+    codex: env.DUSK_SEO_CODEX || 'codex',
+    codexModel: env.DUSK_SEO_CODEX_MODEL || 'gpt-6.3-astra',
+    codexEffort: env.DUSK_SEO_CODEX_EFFORT || 'xhigh',
     claude: env.DUSK_SEO_CLAUDE || 'claude',
     model: env.DUSK_SEO_MODEL || 'opus',
     python: env.DUSK_SEO_PYTHON || 'python3',
-    caps: { claude: number(env.DUSK_SEO_CLAUDE_CAP, 24), nimble: number(env.DUSK_SEO_NIMBLE_CAP, 150), inspect: number(env.DUSK_SEO_INSPECT_CAP, 400) },
+    caps: { claude: number(env.DUSK_SEO_CLAUDE_CAP, 24), codex: number(env.DUSK_SEO_CODEX_CAP, 24), nimble: number(env.DUSK_SEO_NIMBLE_CAP, 150), inspect: number(env.DUSK_SEO_INSPECT_CAP, 400) },
   };
 }
 

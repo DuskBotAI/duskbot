@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { State, BudgetSpent } from '../state.mjs';
 import { anyapiClient } from '../anyapi.mjs';
-import { names, nimbleClient } from '../nimble.mjs';
+import { fromCrumbs, names, nimbleClient } from '../nimble.mjs';
 import { claudeArgs, cleanEnv } from '../claude.mjs';
 import { addDays, NeedsPerson } from '../config.mjs';
 import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand } from '../measure.mjs';
@@ -15,6 +15,7 @@ import { answers, buildPlan, demandOf, loopCohortId, newPageRoom, trackRecord } 
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
+import { CodexDown, codexArgs, packet, readAnswer, writerFor } from '../writer.mjs';
 import { isLive, merge3, mergeMain, olderThanLive, readLive, release, Undo } from '../ship.mjs';
 
 const today = '2027-02-01', siteUrl = 'https://dusk.bot';
@@ -105,6 +106,9 @@ test('the tracked list grows from search console and drops what nobody searches'
   const pages = { '/a': { queries: [{ q: 'new ai bot', impressions: 20 }, { q: 'how can i keep my ai agents working after i close it?', impressions: 1 }, { q: 'rare', impressions: 2 }] } };
   const t = growTracked({ keywords: [{ q: 'seed' }, { q: 'gone', auto: true }], questions: [] }, pages);
   assert.deepEqual(t.keywords.map((k) => k.q), ['seed', 'new ai bot']); assert.equal(t.questions.length, 1);
+});
+test('an address google shows in full is read, one it cut short is not guessed', () => {
+  assert.equal(fromCrumbs('https://grok.com › pricing'), 'https://grok.com/pricing'); assert.equal(fromCrumbs('https://a.ai › blog › grok-bot-pricing-and-...'), ''); assert.equal(fromCrumbs('70+ comments  ·  3 months ago'), '');
 });
 test('a brand is only named as whole words', () => {
   assert.ok(names('Try Dusk Bot.', 'dusk bot')); assert.ok(names('duskbot', 'dusk bot')); assert.ok(!names('a lindyhop class', 'Lindy')); assert.ok(names('see dusk.bot', 'dusk.bot'));
@@ -242,7 +246,7 @@ test('a yes that does not match the reviewer\'s own findings is a no', () => {
 async function write({ writes, review = good, check = async () => [], kind = 'improve' }) {
   const folder = path.join(temp(), 'w'), calls = [];
   const claude = async (o) => { calls.push(o); if (o.schema) return { data: review, text: '' }; const w = writes[Math.min(calls.length, writes.length) - 1]; if (typeof w === 'string') return { text: w }; fs.writeFileSync(path.join(o.cwd, 'page.json'), JSON.stringify({ ...before, ...w })); return { text: 'made the answer direct' }; };
-  const out = await writeAndReview({ action: { kind, path: '/guides/a', queries: [{ q: 'k', impressions: 3 }] }, before, livePages: [], folder, claude, check, nimble: null, lessons: '', today, log: quiet });
+  const out = await writeAndReview({ action: { kind, path: '/guides/a', queries: [{ q: 'k', impressions: 3 }] }, before, livePages: [], folder, write: async ({ desk, prompt }) => ({ ...(await claude({ cwd: desk, prompt, tools: ['Read', 'Write'] })), by: 'codex' }), claude, check, nimble: null, lessons: '', today, log: quiet });
   return { out, calls, folder };
 }
 test('an approved page carries the loop\'s stamp, and the reviewer never sees the writer', async () => {
@@ -264,6 +268,18 @@ test('claude gets no shell, no settings and no keys', () => {
   const args = claudeArgs({ tools: ['Read', 'Write'], model: 'opus' }).join(' ');
   for (const flag of ['--restricted', '--safe-mode', '--strict-mcp-config', '--permission-mode dontAsk', '--tools Read,Write']) assert.ok(args.includes(flag), flag);
   assert.deepEqual(cleanEnv({ PATH: 'p', HOME: 'h', ANYAPI_API_KEY: 'x', DUSK_GSC_CREDENTIALS: 'x', GITHUB_TOKEN: 'x' }), { PATH: 'p', HOME: 'h' });
+});
+test('codex writes from a packet with nothing of this machine in reach, and claude takes over for the day when it cannot', async () => {
+  const args = codexArgs({ model: 'gpt-6.3-astra', effort: 'xhigh', answer: 'a' }).join(' ');
+  for (const part of ['-m gpt-6.3-astra', 'model_reasoning_effort="xhigh"', '-s read-only', '--disable shell_tool', '--disable unified_exec', '--ignore-user-config']) assert.ok(args.includes(part), part);
+  const desk = temp(), settings = { writer: 'codex', codex: 'codex' }; fs.writeFileSync(path.join(desk, 'page.json'), '{"a":1}'); fs.writeFileSync(path.join(desk, 'z.md'), 'zed');
+  assert.ok(packet(desk).indexOf('zed') < packet(desk).indexOf('"a":1'), 'the page comes last');
+  let prompts = [], codexCalls = 0, claudeCalls = 0; const claude = async () => { claudeCalls++; return { text: 'c' }; };
+  const ok = writerFor({ settings, log: quiet, claude, codex: async (o) => { prompts.push(o.prompt); return '```json\n{"record":{"a":2},"note":"n"}\n```'; } });
+  assert.deepEqual(await ok({ desk, prompt: 'do it' }), { text: 'n', by: 'codex' }); assert.equal(JSON.parse(fs.readFileSync(path.join(desk, 'page.json'))).a, 2); assert.match(prompts[0], /do it[\s\S]*zed/);
+  const down = writerFor({ settings, log: quiet, claude, codex: async () => { codexCalls++; throw new CodexDown('usage limit'); } });
+  assert.equal((await down({ desk, prompt: '' })).by, 'claude'); await down({ desk, prompt: '' }); assert.equal(codexCalls, 1); assert.equal(claudeCalls, 2);
+  assert.match(readAnswer('{"skip":"covered"}').text, /^SKIP: covered/); assert.throws(() => readAnswer('sorry'));
 });
 test('a fact needs a quote that is in the release notes, and both passes', async () => {
   const text = '# facts\n\n## a\n- one\n\n## things never to claim\n- x\n', changelog = { releases: [{ version: '0.2.50', date: '2026-12-26', items: [{ text: 'Bots can now be paused from the phone app.' }] }] };

@@ -328,3 +328,16 @@ test('a figure keeps its words in the page and in its markdown, and a page shows
   }
   assert.throws(() => draw({ path: '/x', figures: [1, 2, 3] }), /2 at most/);
 });
+
+test('composed scenes: neighbours on a hub never share a sky and a drawing, a page keeps its picks, and no price is drawn', async () => {
+  const { assign } = await import('../art/picks.mjs');
+  const { compose, sides } = await import('../art/compose.mjs');
+  const topics = ['telegram', 'discord', 'slack', 'whatsapp', 'memory', 'plugins', 'mcp', 'hooks', 'sandbox', 'docker', 'commands', 'review', 'not-working', 'command-not-found', 'ollama', 'settings'];
+  const pages = topics.map((t) => ({ path: `/guides/openclaw-${t}`, type: 'guide', art: { bubble: 'what now?' } }));
+  const first = assign(pages);
+  for (let i = 1; i < pages.length; i++) { const [a, b] = [first[pages[i - 1].path], first[pages[i].path]]; assert.notEqual(a.look, b.look); assert.notEqual(a.cast, b.cast); assert.ok(a.group !== b.group || a.v !== b.v); }
+  const later = assign([{ path: '/guides/openclaw-aaa', type: 'guide' }, ...pages], first);
+  for (const p of pages) assert.deepEqual(later[p.path], first[p.path]);
+  assert.deepEqual(sides('/vs/claude-vs-claude-code'), ['Claude', 'Claude Code']);
+  assert.doesNotMatch(compose({ ...pages[0], art: { bubble: 'only $5' } }, first[pages[0].path], { base: '', font: '' }).html, /\$5/);
+});

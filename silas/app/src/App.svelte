@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { app } from "./lib/state.svelte";
   import { loadProgress } from "./lib/onboarding";
-  import { forgetToken, remote } from "./lib/remote";
+  import { phone } from "./lib/phone.svelte";
+  import { remote, unpair } from "./lib/remote";
   import { updates } from "./lib/updates.svelte";
   import Brand from "./components/Brand.svelte";
   import Loading from "./components/Loading.svelte";
@@ -21,6 +22,10 @@
 
   $effect(() => {
     if (updates.restarting) return app.holdOverlay();
+  });
+
+  $effect(() => {
+    if (phone.state?.connected && app.bootError) void retry();
   });
 
   onMount(async () => {
@@ -53,7 +58,7 @@
       {#if remote.active}
         <p class="muted">Check that Silas is open on your computer and that this device is on the same Wi-Fi.</p>
         <button class="btn primary" onclick={retry}>Try again</button>
-        <button class="btn ghost" onclick={() => { forgetToken(); location.reload(); }}>Pair again</button>
+        <button class="btn ghost" onclick={unpair}>Pair again</button>
       {:else}
         <p class="muted">Check the data folder and its permissions, then try again.</p>
         <button class="btn primary" onclick={retry}>Try again</button>

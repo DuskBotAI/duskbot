@@ -505,6 +505,12 @@ pub async fn approval_resolve(shared: State<'_, Shared>, request_id: String, app
     }
 }
 
+/// The steps waiting for the person's answer.
+#[tauri::command]
+pub async fn approvals_open(shared: State<'_, Shared>) -> Res<Vec<crate::approval::ApprovalRequest>> {
+    Ok(shared.get()?.approvals.open())
+}
+
 /// What the person always allows this bot to do.
 #[tauri::command]
 pub async fn rules_list(shared: State<'_, Shared>, bot_id: String) -> Res<Vec<SavedRule>> {

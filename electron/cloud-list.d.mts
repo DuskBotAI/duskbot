@@ -4,7 +4,8 @@ export type CloudSwatch = "blue" | "green" | "amber" | "rose" | "violet" | "slat
 /** One Cloud of the verified session's `clouds` (contract v1), as this app reads it: never an address a page gave. */
 export interface CloudListEntry {
   /** its charge failed, so it is stopped: its data is deleted at `fixBy` unless a payment goes through; `trial` when that
-   *  was the trial's first charge; `trialHold`, with `trial`, when the trial was paused early at `since` and nothing was charged */
+   *  was the trial's first charge; `trialHold` (`hold` on the wire), with `trial`, when it was
+   *  paused early at `since`, with nothing charged */
   payment?: { fixBy: number; trial?: true; trialHold?: { since: number } };
   id: string;
   name: string;

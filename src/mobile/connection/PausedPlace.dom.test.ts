@@ -56,7 +56,7 @@ describe("a saved place that is a paused cloud of the account in use", () => {
   });
 
   it("a trial paused early says so with nothing charged; the web app starts its plan, the store apps never mention one", async () => {
-    expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY, trial: true, trialHold: { since: 5 } } })]) }])).toEqual({ kind: "hold", deleteAt: DAY });
+    expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY, trial: true, hold: { since: 5 } } })]) }])).toEqual({ kind: "hold", deleteAt: DAY });
     const openExternal = vi.fn(async () => {});
     await render({ ...webPlatform(), native: false, openExternal }, "hold");
     expect(host.querySelector("h1")?.textContent).toBe("Your free trial is paused. Nothing was lost. You weren't charged.");

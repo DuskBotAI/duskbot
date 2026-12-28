@@ -215,7 +215,7 @@ describe("own clouds", () => {
   it("keeps when a trial was paused early, only with an unpaid trial", async () => {
     await signIn();
     const fixBy = 1_900_000_000_000, trialHold = { since: 5 };
-    fetcher.mockResolvedValueOnce(response({ clouds: [listed({ payment: { fixBy, trial: true, trialHold } }), listed({ id: "second", primary: false, payment: { fixBy, trialHold } }), listed({ id: "third", primary: false, payment: { fixBy, trial: true, trialHold: { since: "x" } } })] }));
+    fetcher.mockResolvedValueOnce(response({ clouds: [listed({ payment: { fixBy, trial: true, hold: trialHold } }), listed({ id: "second", primary: false, payment: { fixBy, hold: trialHold } }), listed({ id: "third", primary: false, payment: { fixBy, trial: true, hold: { since: "x" } } })] }));
     expect((await client.clouds())?.map((cloud) => cloud.payment)).toEqual([{ fixBy, trial: true, trialHold }, { fixBy }, { fixBy, trial: true }]);
   });
   it("drops an origin that is not plain https", async () => {

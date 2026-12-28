@@ -193,9 +193,9 @@ test("a failed renewal is said for the account's own primary Cloud only, with th
 test("a trial paused early keeps when it was paused, only as part of an unpaid trial and only as a real time", () => {
   const fixBy = 1_900_000_000_000, own = { id: "c1", name: "My Cloud", role: "owner", primary: true };
   const read = payment => parseCloudPayment([{ ...own, payment: { fixBy, ...payment } }]);
-  assert.deepEqual(read({ trial: true, trialHold: { since: 5 } }), { name: "My Cloud", fixBy, trial: true, trialHold: { since: 5 } });
-  assert.deepEqual(read({ trialHold: { since: 5 } }), { name: "My Cloud", fixBy });
-  for (const trialHold of [undefined, null, true, {}, { since: 0 }, { since: "5" }]) assert.deepEqual(read({ trial: true, trialHold }), { name: "My Cloud", fixBy, trial: true }, JSON.stringify(trialHold));
+  assert.deepEqual(read({ trial: true, hold: { since: 5 } }), { name: "My Cloud", fixBy, trial: true, trialHold: { since: 5 } });
+  assert.deepEqual(read({ hold: { since: 5 } }), { name: "My Cloud", fixBy });
+  for (const hold of [undefined, null, true, {}, { since: 0 }, { since: "5" }]) assert.deepEqual(read({ trial: true, hold }), { name: "My Cloud", fixBy, trial: true }, JSON.stringify(hold));
 });
 
 test("the plan's renewal is the account's own primary Cloud's, only as the Admin says it; anything malformed is none", () => {

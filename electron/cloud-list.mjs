@@ -157,7 +157,7 @@ export function parseCloudRenewal(clouds) {
     renewsAt: Number.isSafeInteger(own.renewsAt) && own.renewsAt > 0 ? own.renewsAt : null, endsAt, keptDays: kept, ...(team ? { team } : {}) };
 }
 
-const trialHoldOf = value => value.trial === true && record(value.trialHold) && Number.isSafeInteger(value.trialHold.since) && value.trialHold.since > 0 ? { since: value.trialHold.since } : null;
+const trialHoldOf = value => value.trial === true && record(value.hold) && Number.isSafeInteger(value.hold.since) && value.hold.since > 0 ? { since: value.hold.since } : null;
 const paymentOf = value => {
   if (!record(value) || !Number.isSafeInteger(value.fixBy) || value.fixBy <= 0) return null;
   const trialHold = trialHoldOf(value);

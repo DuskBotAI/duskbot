@@ -303,7 +303,9 @@ export const levelOf = (score: number, rules: TrialRules): TrialLevel => score >
  *  `known`: signed in with google or apple, so a trait shared with others says nothing about them */
 export function trialVerdict(signals: readonly TrialSignal[], rules: TrialRules, { attack, known }: { attack: boolean; known: boolean } = { attack: true, known: false }) {
   const alone = !attack || known || !signals.includes("no_client_activity");
-  const uncounted = signals.filter(signal => !attack && SILENT_SIGNALS.includes(signal) || alone && TRAIT_SIGNALS.includes(signal));
+  // being unseen costs nothing by itself, in an attack either: only as a whole script, or beside a trait that was caught
+  const quiet = !attack || !signals.includes("scripted_signup") && (alone || !signals.some(signal => TRAIT_SIGNALS.includes(signal)));
+  const uncounted = signals.filter(signal => quiet && SILENT_SIGNALS.includes(signal) || alone && TRAIT_SIGNALS.includes(signal));
   const score = scoreOf(signals.filter(signal => !uncounted.includes(signal)), rules), small = levelOf(score, rules), large = levelOf(score + rules.weights.largest_size, rules);
   return { score, signals, uncounted, small, large, trialOnSmall: small !== "high", trialOnLarge: large === "low" };
 }

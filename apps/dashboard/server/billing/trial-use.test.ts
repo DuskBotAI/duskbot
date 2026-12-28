@@ -16,7 +16,7 @@ describe("how a trial starts", () => {
     return trialVerdict(trialSignals(who, personKeys(secret, who), { at: NOW, checkouts: [], invoices: [], checks: [], blocked: new Set(), caught }, rules), rules, context);
   };
   const quietTimes = { attack: false, known: false }, attack = { attack: true, known: false };
-  const all = { ...{ createdAt: NOW - MINUTE }, unseen: true };
+  const all = { createdAt: NOW - MINUTE, unseen: true };
   it("in an attack refuses a script: nobody seen, an email code and a checkout a minute later, on either size", () => {
     expect(start(all)).toMatchObject({ score: 7, uncounted: [], trialOnSmall: false, trialOnLarge: false, signals: ["fresh_account", "no_client_activity", "quick_checkout", "email_signup", "scripted_signup"] });
   });
@@ -30,6 +30,10 @@ describe("how a trial starts", () => {
     ["blocked analytics on a domain of their own, half an hour in", { unseen: true, createdAt: NOW - 40 * MINUTE, mail: { kind: "own", server: null } }, "ana@verve.family"],
     ["an email code and a checkout within a minute, seen or not known", {}],
   ])("%s still starts a trial in an attack", (_name, extra, email) => { expect(start(extra, email, [], attack).trialOnSmall).toBe(true); });
+  it("in an attack an unseen person who took their time keeps the trial on every size", () => {
+    expect(start({ unseen: true, createdAt: NOW - 5 * MINUTE })).toMatchObject({ score: 1, trialOnSmall: true, trialOnLarge: true, uncounted: ["no_client_activity", "email_signup"] });
+    expect(start({ unseen: true, identities: ["google:1"] }, undefined, [], { attack: true, known: true })).toMatchObject({ score: 1, trialOnLarge: true });
+  });
   it("missing analytics never reach the line, whatever ordinary facts join them, unless all three of a script's facts hold", () => {
     const small = ORDINARY_SIGNALS.filter(signal => signal !== "largest_size");
     expect(trialVerdict([...small, "no_client_activity"], rules).trialOnSmall).toBe(true);

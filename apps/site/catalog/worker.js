@@ -5,10 +5,10 @@ import { createHash } from 'node:crypto';
 import { createHost } from './host.js';
 import { LIMITS } from './config.js';
 
-const { id, dir, root, siteUrl, poll } = workerData;
+const { id, dir, root, siteUrl, poll, siteData } = workerData;
 const say = (level) => (...words) => parentPort.postMessage({ log: level, text: words.map(String).join(' ').slice(0, 500) });
 const log = { log: say('log'), info: say('log'), warn: say('warn'), error: say('error') };
-const host = await createHost({ id, dir, root, siteUrl, log });
+const host = await createHost({ id, dir, root, siteUrl, siteData, log });
 await host.family.start({ poll });
 
 parentPort.on('message', async (m) => {

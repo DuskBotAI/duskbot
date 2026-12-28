@@ -9,7 +9,7 @@ a separate state: `stock` or `released`.
 A folder beside this one with an `index.js`. Its place is in `config.js`. The shortest example is `fake/index.js`.
 
 ```js
-export function createFamily({ dataDir, siteUrl, page, asset, state, log, now }) → {
+export function createFamily({ dataDir, siteData, siteUrl, page, asset, state, log, now }) → {
   id,                       // as in config.js
   start({ poll }), stop(),  // may be async. poll false: load what is on disk, ask nobody, write nothing
   health(),                 // { ok, updatedAt, note }. a new updatedAt makes the sitemaps again, ten minutes apart at most
@@ -22,6 +22,7 @@ export function createFamily({ dataDir, siteUrl, page, asset, state, log, now })
 }
 ```
 
+- `siteData` is the folder of the site's own files (`ai-status.json`), to read only. The daily job has none: it is `null` there.
 - `asset('models.css')` gives the address of a file in the family's own folder, with its content hash in it. Put those in `styles` and `scripts`.
 - `page()` is called for you with what `render` returns: header, footer, fonts, canonical, share tags, robots. `kind` is extra classes on
   `<main>`, `card` is `home`, `status` or `{ wide, alt }`. Text in `title` and `description` is escaped for you, `body` and `head` are not.

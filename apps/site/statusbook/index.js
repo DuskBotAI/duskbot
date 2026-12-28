@@ -21,7 +21,7 @@ export function prepare({ sources, services }) {
   return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, fast: Boolean(sources[s.src].fast), vol: s.vol || 10, ...(before ? { path: before.path, bot: before.bot } : {}) }; });
 }
 
-export function createFamily({ dataDir, siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), kit = read('./bots.json'), fetch, budget }) {
+export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), kit = read('./bots.json'), fetch, budget }) {
   const services = prepare(registry), byId = new Map(services.map((s) => [s.id, s])), bySource = new Map();
   for (const s of services) { if (!bySource.has(s.src)) bySource.set(s.src, []); bySource.get(s.src).push(s); }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
@@ -54,7 +54,7 @@ export function createFamily({ dataDir, siteUrl = SITE, asset = (f) => f, log = 
   let old = { at: 0, mark: '', views: new Map(), file: null };
   function older() {
     if (now() - old.at < 20_000) return old.views; old.at = now();
-    let best = null; for (const f of OLD_FILES) { const full = path.join(dataDir, '..', '..', f), st = fs.statSync(full, { throwIfNoEntry: false }); if (st && (!best || st.mtimeMs > best.t)) best = { full, t: st.mtimeMs, mark: `${full}:${st.mtimeMs}` }; }
+    let best = null; for (const f of siteData ? OLD_FILES : []) { const full = path.join(siteData, f), st = fs.statSync(full, { throwIfNoEntry: false }); if (st && (!best || st.mtimeMs > best.t)) best = { full, t: st.mtimeMs, mark: `${full}:${st.mtimeMs}` }; }
     if (!best || best.mark === old.mark) { if (!best) old.views = new Map(); return old.views; }
     try {
       const kept = JSON.parse(fs.readFileSync(best.full, 'utf8')), views = new Map();

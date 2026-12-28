@@ -9,7 +9,7 @@ import { FAMILIES, LIMITS, covers } from './config.js';
 // who sent someone never changes a page
 const TRACK = /^(?:utm_\w+|ref|source|gclid|fbclid|msclkid|seo-loop)$/;
 
-export function createCatalog({ dir, root, siteUrl = 'https://dusk.bot', poll = true, named = null, log = console, limits = {}, families = FAMILIES, worker = new URL('./worker.js', import.meta.url) }) {
+export function createCatalog({ dir, root, siteData = null, siteUrl = 'https://dusk.bot', poll = true, named = null, log = console, limits = {}, families = FAMILIES, worker = new URL('./worker.js', import.meta.url) }) {
   const L = { ...LIMITS, ...limits }, here = new URL('.', import.meta.url), stopFile = path.join(dir, 'STOP');
   const on = Object.entries(families).filter(([id, f]) => (named ? named.includes(id) : f.only !== 'named') && fs.existsSync(new URL(f.module, here))).map(([id, f]) => ({ id, ...f, prefixes: [...f.prefixes, `/catalog/${id}/`], thread: null, ready: false, waiting: new Map(), fails: 0, maps: [], mapped: false, bad: new Map(), health: { ok: false, updatedAt: null, note: 'not started' }, timer: null, listed: 0 }));
   const kept = new Map(); let size = 0, n = 0, stopped = null, ending = false, watch = null;
@@ -34,7 +34,7 @@ export function createCatalog({ dir, root, siteUrl = 'https://dusk.bot', poll = 
   function begin(f) {
     if (ending || stopped !== null || f.thread) return;
     let t;
-    try { t = new Worker(worker, { workerData: { id: f.id, dir, root, siteUrl, poll }, resourceLimits: { maxOldGenerationSizeMb: f.heapMb, stackSizeMb: 4 }, env: { TZ: 'UTC' } }); } catch (err) { return end(f, `could not start (${err.message})`); }
+    try { t = new Worker(worker, { workerData: { id: f.id, dir, root, siteUrl, poll, siteData }, resourceLimits: { maxOldGenerationSizeMb: f.heapMb, stackSizeMb: 4 }, env: { TZ: 'UTC' } }); } catch (err) { return end(f, `could not start (${err.message})`); }
     f.thread = t;
     f.starting = setTimeout(() => { if (f.thread === t && !f.ready) end(f, 'took too long to load'); }, L.startMs); f.starting.unref();
     t.on('message', (m) => {

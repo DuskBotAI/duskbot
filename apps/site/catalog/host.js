@@ -14,7 +14,7 @@ const xml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const day = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); };
 const breathe = () => new Promise((r) => { setImmediate(r); });
 
-export async function createHost({ id, dir, root, siteUrl, log = console, now = Date.now, families = FAMILIES }) {
+export async function createHost({ id, dir, root, siteUrl, siteData = null, log = console, now = Date.now, families = FAMILIES }) {
   const def = families[id], entry = new URL(def.module, import.meta.url), home = path.dirname(fileURLToPath(entry));
   const { createFamily } = await import(entry.href);
   const shell = JSON.parse(fs.readFileSync(path.join(root, '_shell.json'), 'utf8')), page = createPage({ shell, siteUrl }), released = watchState(dir, log), assets = new Map();
@@ -28,7 +28,7 @@ export async function createHost({ id, dir, root, siteUrl, log = console, now = 
     return `/catalog/${id}/${name}.${hash}${ext}`;
   }
   const dataDir = path.join(dir, id);
-  const family = createFamily({ dataDir, siteUrl, page, asset, state: released.stateOf, log, now });
+  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: released.stateOf, log, now });
   if (family.id !== id) throw new Error(`${id}: its createFamily says it is ${family.id}`);
 
   const ASSET = new RegExp(`^/catalog/${id}/([\\w-]+)\\.([0-9a-f]{10})(\\.[a-z0-9]+)$`);

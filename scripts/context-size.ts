@@ -132,11 +132,11 @@ export function breakdown({ api, body, bytes }: Captured): Breakdown {
   };
 }
 
-const which = (name: string) => { try { return execFileSync("/bin/sh", ["-c", `command -v ${name}`], { encoding: "utf8" }).trim(); } catch { return ""; } };
+export const which = (name: string) => { try { return execFileSync("/bin/sh", ["-c", `command -v ${name}`], { encoding: "utf8" }).trim(); } catch { return ""; } };
 
-interface Engine { id: string; cli?: string; model: string; instance: Json; setup?(home: string): void }
+export interface Engine { id: string; cli?: string; model: string; instance: Json; setup?(home: string): void }
 
-function engines(url: string, root: string): Engine[] {
+export function engines(url: string, root: string): Engine[] {
   const claude = [process.env.DUSK_CONTEXT_CLAUDE, join(process.env.HOME ?? "", ".local", "bin", "claude"), which("claude")].find((path) => path && existsSync(path));
   const codex = process.env.DUSK_CONTEXT_CODEX || which("codex");
   const pi = process.env.DUSK_CONTEXT_PI || which("pi");

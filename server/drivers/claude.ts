@@ -1142,12 +1142,11 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         own.permissions = { blockReadsOutsideWorkingDirectories: botBox.enabled(), deny: claudeDenyRules(scope) };
         for (const dir of [...scope.readable, ...scope.readOnly]) if (existsSync(dir)) args.push("--add-dir", dir);
       }
-      if (isolated) own.skillOverrides = bundledSkillOverrides(cwd, args.filter((_, index) => args[index - 1] === "--add-dir"));
       // Approvals and browser credentials expire at the turn boundary; native background workers must not outlive it.
       env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS = "1";
       // Never for a guest: --restricted leaves project settings out, and a hook is a command.
       const botSettings = turn.guestConfined ? {} : botSettingsFor(turn.botSettingsFile, cwd, env);
-      const settings = withBotSettings(botSettings, own);
+      const settings = withBotSettings(botSettings, isolated ? { ...own, skillOverrides: bundledSkillOverrides(cwd, args.filter((_, index) => args[index - 1] === "--add-dir")) } : own);
       const authSettingsPath = mcpConfigPath && Object.keys(settings).length
         ? join(dirname(mcpConfigPath), "auth-settings.json") : null;
       if (authSettingsPath) args.push("--settings", authSettingsPath);

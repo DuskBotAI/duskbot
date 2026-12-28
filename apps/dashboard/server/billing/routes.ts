@@ -4,7 +4,7 @@ import type { CheckoutItem } from "../../../../shared/billing-api.ts";
 import { AuthError } from "../auth/index.ts";
 import { CloudError, paidCloud } from "../clouds/service.ts";
 import type { BillingContext } from "./index.ts";
-import { BillingError } from "./service.ts";
+import { BillingError, TRIAL_COPY } from "./service.ts";
 import { body, cartInput, cloudName, color, invalid, json, rawBody, survey, text } from "./http.ts";
 
 /** the operator's funnel read: a bearer token from DUSK_OPS_TOKEN, compared in constant time */
@@ -16,7 +16,7 @@ function opsAllowed(header: string | undefined, token: string) {
 const messages: Record<string, string> = { signed_out: "Sign in to continue.", cloud_paused: "it is paused. write to us at hello@dusk.bot to sort it out.", invalid_request: "Invalid request.", not_found: "Not found.", unavailable: "Billing is unavailable.", bad_signature: "Invalid webhook signature.", checkout_open: "A checkout is already open.", csrf: "Refresh the page and try again.", cap: "Cloud limit reached.", rate_limited: "Try again later.", checkout_soon: "Paid plans open soon. Checkout is not live yet.", discount_used: "This account already used its discount.", discount_unavailable: "The discount is only for a monthly plan that renews.", plan_change_unavailable: "That switch can't be made right now. Nothing changed. Try again in a minute.", change_in_progress: "Your last plan switch is still going through. Give it a few seconds.", payment_failed: "The payment didn't go through, so nothing changed. Check your card and try again.", already_on_plan: "You're already on this plan.", price_changed: "The price changed. Check it and confirm again.", not_subscribed: "There is no active plan to change.",
   seats_full: "Every seat on this team is taken. Add a seat first.", forbidden: "You can't do that.",
   invite_invalid: "This invite link is used up, cancelled or expired. Ask for a new one.", invite_other_email: "This invite was sent to another email address. Sign in with that one to join.",
-  already_in_team: "That person is already in a team.", admin_owned: "This cloud belongs to an admin account. Send allowAdminOwned: true to delete it anyway." };
+  already_in_team: "That person is already in a team.", admin_owned: "This cloud belongs to an admin account. Send allowAdminOwned: true to delete it anyway.", ...TRIAL_COPY };
 export function createBillingRoutes(ctx: BillingContext) {
   const { service, clouds } = ctx;
   return async (req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> => {
@@ -29,6 +29,7 @@ export function createBillingRoutes(ctx: BillingContext) {
         const wake = ctx.wakeStats();
         // the trial is offered per account: a signed-in one that already had a plan sees the plain prices
         const account = ctx.config.trial ? await Promise.resolve(ctx.accounts.fromCookie(req)).catch(() => null) : null;
+        if (account) await service.trialReady(account).catch(() => {});
         json(res, 200, { ...service.catalog(account), ...(Object.keys(wake).length ? { wake } : {}), ...(ctx.checkoutOpen ? {} : { checkoutOpen: false }) }); return true;
       }
       if (path === "/v1/billing/quote" && method === "POST") { json(res, 200, service.quote(cartInput((await body(req)).cart))); return true; }
@@ -67,6 +68,12 @@ export function createBillingRoutes(ctx: BillingContext) {
         const granted = data.grant === true ? service.grantReview(owner, { bundle: data.bundle === undefined ? "starter" : text(data.bundle), name: data.name === undefined ? "Demo Cloud" : cloudName(data.name) }) : null;
         if (granted?.created) void clouds.reconcile().catch(() => {});
         json(res, 200, { ok: true, accountId: owner.id, ...(granted ? { granted } : {}), ...service.markReview(owner.id, data.review !== false) }); return true;
+      }
+      if (path === "/v1/billing/ops/trial-allow" && method === "POST") {
+        if (!ctx.opsToken || !opsAllowed(req.headers.authorization, ctx.opsToken)) throw new BillingError(404, "not_found");
+        const owner = ctx.findAccount(text((await body(req)).email).trim().toLowerCase());
+        if (!owner) throw new BillingError(404, "not_found");
+        json(res, 200, { ok: true, accountId: owner.id, trialDays: service.allowTrial(owner) }); return true;
       }
       const purge = /^\/v1\/billing\/ops\/clouds\/(c[0-9a-f]{24})\/delete$/.exec(path);
       if (purge && method === "POST") {

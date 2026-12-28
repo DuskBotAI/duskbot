@@ -3,6 +3,7 @@ import { APP_CLOUD_LINK, fromApp, markFromApp } from "../lib/from-app";
 import { setFlowNote } from "../lib/flow-note";
 import { Check, ChevronDown } from "@/icons";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem } from "../lib/checkout-problem";
 import { LoadError } from "./common";
 import type { BillingInterval, ChangeOffer, LicenseId, PlanCatalog, Selection } from "../data/contracts";
 import { bundleOf, desktopOf, gb, licenseOf, perMonthOn } from "../data/pricing";
@@ -200,7 +201,7 @@ function useDirectPlan(catalog: PlanCatalog | null, interval: BillingInterval) {
         if (catalog.checkoutOpen === false) { setError({ id, text: CHECKOUT_SOON }); return; }
         try { sessionStorage.setItem(CHECKOUT_PLAN_KEY, id); } catch {}
         if (await checkout({ source: "dash_billing", kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog, sel.desktop)); navigate("/cloud"); }
-        else setError({ id, text: "checkout didn't open. try again." });
+        else setError({ id, text: checkoutProblem() });
       }
     } catch (e) { setCharge(null); setError({ id, text: (e as Error).message }); } finally { setBusy(null); }
   };
@@ -304,6 +305,7 @@ export function BillingPage() {
       <div className="grid gap-3 lg:grid-cols-3">
         {tiersFor().map(card)}
       </div>
+      {!owned && catalog.trialNote && <p className="mt-3 text-13 text-ink-3">{catalog.trialNote}</p>}
       <p className="mt-3 text-13 text-ink-4">{interval === "year" ? "billed yearly, two months free." : "billed monthly."} personal use is free.{free ? ` work use is free until ${longDate(free)}.` : ""} need a custom size? <a href={`${CONTACT}?subject=${encodeURIComponent("a custom size")}`} className="text-link">talk to us</a>.</p>
 
       {work && (

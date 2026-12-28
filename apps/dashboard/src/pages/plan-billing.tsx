@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download } from "@/icons";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem } from "../lib/checkout-problem";
 import type { LicenseId, PlanCatalog } from "../data/contracts";
 import { bundleOf, desktopOf, licenseMonthly, licenseOf } from "../data/pricing";
 import { useCart } from "../data/quote";
@@ -42,7 +43,7 @@ function useRestart(catalog: PlanCatalog) {
     setBusy(true); setError(null);
     track({ name: "plan_chosen", props: { plan: ended.bundle ?? "custom", period: ended.selection.interval } });
     checkout({ source: "dash_billing", kind: "plan", selection: ended.selection, bundle: ended.bundle })
-      .then((ok) => { if (ok) { toast(checkoutDone(catalog, ended.selection.desktop)); navigate("/cloud"); } else setError("checkout didn't open. try again."); })
+      .then((ok) => { if (ok) { toast(checkoutDone(catalog, ended.selection.desktop)); navigate("/cloud"); } else setError(checkoutProblem()); })
       .finally(() => setBusy(false));
   };
   return { ended, busy, error, go };

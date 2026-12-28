@@ -850,7 +850,7 @@ describe("a paid trial for whoever gets no free one", () => {
     expect(said).toBe("this starts plus with 3 days for $1. $1 is charged today, then $20 a month from 29 dec 2026 unless you cancel before that. tax is added where it applies. one trial per person. to go on, choose the plan again.");
     const page = await f.catalog(cookie) as { trialPaid?: unknown; trialNote?: string };
     expect(page).toMatchObject({ trialPaid: { days: 3, todayCents: 100 } }); expect(page).not.toHaveProperty("trialDays");
-    expect(page.trialNote).toBe("you can try a plan for 3 days for $1. $1 is charged today, then the plan's normal price from 29 dec 2026 unless you cancel before that: plus is $20 a month, pro is $50 a month. tax is added where it applies. one trial per person. questions? write to hello@dusk.bot.");
+    expect(page.trialNote).toBe("you can try a plan for 3 days for $1. $1 is charged today, then the plan's normal price from 29 dec 2026 unless you cancel before that: plus is $20 a month or $200 a year, pro is $50 a month or $500 a year. tax is added where it applies. one trial per person. questions? write to hello@dusk.bot.");
     for (const words of [said, page.trialNote!]) expect(words).not.toMatch(/free|risk|score|attack/i);
     expect(f.state().checkouts).toEqual([]);
     const opened = await f.checkout(cookie, "plus"), start = f.now();
@@ -998,6 +998,90 @@ describe("a paid trial for whoever gets no free one", () => {
     const second = await f.checkout(one.cookie, "plus"); expect(second.body.checkoutId).not.toBe(first.body.checkoutId); await f.pay(second.body.checkoutId!);
     deliver(f, f.billing.fake!.complete(f.state().checkouts.find(row => row.id === first.body.checkoutId)!.providerSessionId!)); await f.billing.service.drainProviderCancels();
     expect(f.state().subscriptions.filter(row => row.status === "active")).toHaveLength(1); expect(f.billing.fake!.cancelNowCalls).toHaveLength(1); expect(f.billing.fake!.refundCalls).toEqual([]);
+  });
+
+  type Sent = { type: string; data: Record<string, any> };
+  const bodyOf = (d: { body: Buffer }) => JSON.parse(d.body.toString("utf8")) as Sent;
+  const permutations = <T,>(list: T[]): T[][] => list.length < 2 ? [list] : list.flatMap((item, n) => permutations([...list.slice(0, n), ...list.slice(n + 1)]).map(rest => [item, ...rest]));
+  /** what a paid page sends, each stamped with its own second; nothing is delivered */
+  async function pageOf(f: Fixture, cookie: string, plan: "plus" | "pro" = "plus") {
+    const opened = await f.checkout(cookie, plan); expect(opened.status).toBe(200); const stored = f.state().checkouts.find(row => row.id === opened.body.checkoutId)!;
+    const [payment, active] = f.billing.fake!.complete(stored.providerSessionId!).map(bodyOf) as [Sent, Sent];
+    return { id: stored.id, payment, active, sub: () => f.state().subscriptions.find(row => row.checkoutId === stored.id) };
+  }
+  const sentAt = (f: Fixture, name: string, sent: Sent, at: number) => f.billing.fake!.sign(name, { business_id: "fake_business", timestamp: new Date(at).toISOString(), ...sent });
+
+  it("whatever else the provider says between the start and the charge, in any order and twice, the person who paid $1 has a running trial and one receipt", async () => {
+    const extra = (type: string) => (page: { active: Sent }) => ({ type, data: page.active.data });
+    for (const others of [["subscription.updated", "subscription.plan_changed"], ["subscription.updated", "payment.processing"], ["subscription.renewed", "subscription.updated"], ["subscription.updated", "payment.failed"]]) for (const order of permutations([0, 1, 2, 3])) {
+      const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie), base = f.now(), mails = f.mailer.outbox.length;
+      const sent = [page.active, ...others.map(type => type.startsWith("payment.") ? { type, data: { ...page.payment.data, payment_id: "pay_other" } } : extra(type)(page)), page.payment];
+      const list = order.map(n => sentAt(f, `evt_${n}`, sent[n]!, base + n * 1000)); deliver(f, list); deliver(f, list.map((d, n) => f.billing.fake!.sign(`again_${n}`, d.body)));
+      expect(page.sub(), `${others} ${order}`).toMatchObject({ status: "active", trialEndsAt: expect.any(Number), trialFeeCents: 100 }); expect(page.sub()).not.toHaveProperty("feeWait");
+      expect(f.billing.clouds.get(page.sub()!.cloudId!)!.status).toBe("provisioning"); await vi.waitFor(() => expect(f.mailer.outbox.slice(mails).filter(mail => /3-day trial/.test(mail.text))).toHaveLength(1));
+      await f.billing.clouds.reconcile(); await f.app.close();
+    }
+  }, 60_000);
+
+  it("a button that said $1 never opens another price: the answer says what is true, for the switch gone off, a free trial back and a plan beside a running one", async () => {
+    const ask = (f: Fixture, cookie: string, plan: "plus" | "pro", trialPaid: unknown) => f.page("/v1/billing/checkout", { kind: "cart", cart: { interval: "month", license: { kind: plan === "pro" ? "solo" : "none" }, desktop: { kind: plan === "pro" ? "shared_m" : "shared_s", region: "us-west-2" } }, trialPaid }, cookie);
+    const f = await attacked(), t = await paid(f), made = f.state().checkouts.length;
+    for (const flag of [true, "asked", true]) { const answer = await ask(f, t.cookie, "pro", flag); expect(answer.status).toBe(409); expect(await answer.json()).toMatchObject({ code: "trial_unavailable", error: "there is no trial on this one. pro is $50 a month, charged from today, as a second plan beside the one you have. tax is added where it applies. to go on, choose the plan again." }); decides(f); }
+    expect(f.state().checkouts).toHaveLength(made);
+    // refused for its card, then the switch goes off
+    const g = await fixture(on); await g.trial("leo.dev@gmail.com", "plus", undefined, "4242"); const cookie = await g.login("nora.dev@gmail.com"); await g.pay((await g.checkout(cookie, "plus")).body.checkoutId!, "4242"); expect(await g.catalog(cookie)).toHaveProperty("trialPaid");
+    vi.stubEnv("DUSK_TRIAL_PAID", "off"); await g.restart(); const off = await ask(g, cookie, "plus", true); expect(off.status).toBe(409); expect((await off.json() as { error: string }).error).toContain("plus is $20 a month, charged from today. tax"); expect((await g.checkout(cookie, "plus")).status).toBe(200);
+    vi.stubEnv("DUSK_TRIAL_PAID", undefined); const h = await fixture(on), free = await ask(h, await h.login("maria.lopez@gmail.com"), "plus", true); expect(free.status).toBe(409); expect((await free.json() as { error: string }).error).toContain("your trial is free: plus costs nothing for 3 days, then $20 a month from 29 dec 2026");
+    // "asked" said the charge today and not the one after, so the terms are said first
+    const k = await attacked(), first = await k.login("first.last@gmail.com"), said = await ask(k, first, "plus", "asked"); expect(said.status).toBe(409); expect((await said.json() as { error: string }).error).toContain("then $20 a month"); decides(k); expect((await ask(k, first, "plus", "asked")).status).toBe(200);
+  });
+
+  it("a replaced page is closed at the provider; one that was just paid stops a second page from opening", async () => {
+    const f = await attacked(), one = await refusedOnce(f), first = await f.checkout(one.cookie, "plus"), session = f.state().checkouts.at(-1)!.providerSessionId!; expect((await f.checkout(one.cookie, "pro")).status).toBe(409); decides(f);
+    expect((await f.checkout(one.cookie, "pro")).status).toBe(200); expect(f.billing.fake!.closed).toEqual([session]); expect(f.state().checkouts.find(row => row.id === first.body.checkoutId)).toMatchObject({ status: "expired", pageClosed: true });
+    f.billing.fake!.closeAnswer = "paid"; f.advance(2 * MINUTE); const stopped = await f.checkout(one.cookie, "pro"); expect(stopped).toMatchObject({ status: 409, body: { code: "checkout_open" } });
+    f.billing.fake!.closeAnswer = "unavailable"; f.advance(2 * MINUTE); expect((await f.checkout(one.cookie, "pro")).status).toBe(200);
+  });
+  it.each(["the old page first", "the new page first", "both starts first"])("two pages paid anyway, another plan on each: one runs, the other is cancelled before its full price, and the owner is told (%s)", async how => {
+    const f = await attacked(), one = await refusedOnce(f); f.billing.fake!.closeAnswer = "unavailable";
+    const a = await pageOf(f, one.cookie, "plus"); await f.checkout(one.cookie, "pro"); decides(f); const b = await pageOf(f, one.cookie, "pro"), at = f.now();
+    // dodo knows a person by their email: both pages are one customer's
+    for (const sent of [b.payment, b.active]) sent.data.customer = a.payment.data.customer;
+    const send = (name: string, sent: Sent) => deliver(f, [sentAt(f, name, sent, at)]);
+    if (how === "both starts first") { send("1", a.active); send("2", b.active); send("3", b.payment); send("4", a.payment); }
+    else for (const [n, page] of (how === "the old page first" ? [a, b] : [b, a]).entries()) { send(`p${n}`, page.payment); send(`s${n}`, page.active); }
+    const kept = how === "the old page first" ? a : b, gone = kept === a ? b : a; await f.billing.service.drainProviderCancels();
+    expect(f.state().subscriptions.filter(row => row.status === "active").map(row => row.checkoutId)).toEqual([kept.id]); expect(f.billing.fake!.cancelNowCalls).toEqual([gone.active.data.subscription_id]); expect(f.billing.fake!.refundCalls).toEqual([]);
+    expect(vi.mocked(console.warn).mock.calls.flat().join("\n")).toMatch(/ALERT (payment|paid trial) .* refund it by hand/);
+  });
+
+  it("a charge in another currency counts at what it settles for, also when it is read back from the provider", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie), fake = f.billing.fake!; deliver(f, [sentAt(f, "1", page.active, f.now())]);
+    const listed = { ...page.payment.data, status: "succeeded", currency: "INR", total_amount: 9900 };
+    Object.assign(fake, { list: async (what: string) => what === "payments" ? [listed] : [], payment: async () => ({ ...listed, tax: 1500, settlement_amount: 118, settlement_tax: 18, settlement_currency: "USD" }) });
+    f.advance(3 * MINUTE); await f.billing.service.settleFees(); expect(page.sub()).toMatchObject({ status: "active", trialFeeCents: 100 }); expect(f.state().invoices.at(-1)).toMatchObject({ amountCents: 118, taxCents: 18, currency: "USD", trialFee: true });
+  });
+
+  it("a start that is lost is asked for, and only then does the receipt say that the trial started; one that never comes is told to the owner once", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie), fake = f.billing.fake!, mails = f.mailer.outbox.length; deliver(f, [sentAt(f, "1", page.payment, f.now())]);
+    expect(page.sub()).toBeUndefined(); expect(f.mailer.outbox).toHaveLength(mails);
+    let there = false; Object.assign(fake, { list: async (what: string) => what === "subscriptions" && there ? [{ ...page.active.data, status: "active", created_at: new Date(f.now()).toISOString() }] : [] });
+    const alerts = () => vi.mocked(console.warn).mock.calls.flat().filter(line => /never started/.test(String(line)));
+    f.advance(3 * MINUTE); await f.billing.service.recoverUnapplied(true); expect(page.sub()).toBeUndefined(); expect(alerts()).toEqual([]);
+    f.advance(DAY); for (let n = 0; n < 3; n++) { await f.billing.service.recoverUnapplied(true); f.advance(HOUR); } expect(alerts()).toHaveLength(1);
+    there = true; await f.billing.service.recoverUnapplied(true); expect(page.sub()).toMatchObject({ status: "active", trialFeeCents: 100 }); await vi.waitFor(() => expect(f.mailer.outbox.slice(mails).filter(mail => /3-day trial/.test(mail.text))).toHaveLength(1));
+  });
+
+  it("only the first charge is the trial's: a small one later is money like any other", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie); deliver(f, [sentAt(f, "1", page.payment, f.now()), sentAt(f, "2", page.active, f.now())]);
+    f.advance(DAY); deliver(f, [sentAt(f, "3", { type: "payment.succeeded", data: { ...page.payment.data, payment_id: "pay_later", total_amount: 120 } }, f.now())]);
+    expect(f.state().invoices.map(row => [row.amountCents, row.trialFee])).toEqual([[100, true], [120, undefined]]);
+  });
+
+  it("no app is told why a paid trial was refused: their words end with \"nothing was charged\"", async () => {
+    const f = await fixture(on), bad = await f.trial("hello@wikinime.com", "plus", undefined, "4242"); underAttack(f); await seesPeople(f); await f.billing.clouds.suspend(bad.cloud.id, "abuse"); f.billing.service.answerLocks();
+    const one = await refusedOnce(f, "other.person@gmail.com"), sub = await f.pay((await f.checkout(one.cookie, "plus")).body.checkoutId!, "4242"); expect(sub.trialRefused).toBe("card_used");
+    expect((await f.billing.sessionFields({ id: one.id, email: "other.person@gmail.com" }) as { offer: object }).offer).not.toHaveProperty("trialRefused");
   });
 
   it("$1 makes nobody a customer: no revenue, mrr, payer, first payment or conversion anywhere the owner looks, until the full price is paid", async () => {

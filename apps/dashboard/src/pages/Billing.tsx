@@ -24,7 +24,7 @@ import { AnimatePresence, EASE_OUT, m } from "../ui/motion";
 import { Digits } from "../ui/Digits";
 import { CancelFlow, CONTACT } from "./cancel-flow";
 import { BUSY, CHECKOUT_PLAN_KEY, IntervalToggle, LicenseSheet, OfferLine, offerAction, PlanSheet, planName, planSelection, priceText, sharedRegions, switchedToast, teamSelection, useInterval, Working, type PaidPlan } from "./plan-sheet";
-import { CHECKOUT_SOON, checkoutDone, trialAction, trialLead } from "./cloud-offer";
+import { CHECKOUT_SOON, askedPaid, checkoutDone, trialAction, trialLead } from "./cloud-offer";
 import { PaymentNotice } from "./payment-notice";
 import { members, quiet } from "./plan-billing";
 
@@ -200,7 +200,7 @@ function useDirectPlan(catalog: PlanCatalog | null, interval: BillingInterval) {
         track({ name: "plan_chosen", props: { plan: id, period: sel.interval } });
         if (catalog.checkoutOpen === false) { setError({ id, text: CHECKOUT_SOON }); return; }
         try { sessionStorage.setItem(CHECKOUT_PLAN_KEY, id); } catch {}
-        if (await checkout({ source: "dash_billing", kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog, sel.desktop)); navigate("/cloud"); }
+        if (await checkout({ source: "dash_billing", kind: "plan", selection: sel, bundle: null, ...askedPaid(catalog, sel.desktop) })) { toast(checkoutDone(catalog, sel.desktop)); navigate("/cloud"); }
         else setError({ id, text: checkoutProblem() });
       }
     } catch (e) { setCharge(null); setError({ id, text: (e as Error).message }); } finally { setBusy(null); }

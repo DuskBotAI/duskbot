@@ -167,7 +167,7 @@ export function CloudDataProvider({ children, signedIn }: { children: ReactNode;
         const failed = apiError(e);
         const kept = failed.code?.startsWith("trial_") === true;
         setRefusal(kept ? failed.message : null);
-        if (kept) void refresh(); else setError(failed.message);
+        if (kept) { catalogRequest.current = null; refresh(); } else setError(failed.message);
         opening.current = null; return false;
       }
       // on its way to the payment page: nothing is paid yet, so whoever asked keeps waiting instead of saying so

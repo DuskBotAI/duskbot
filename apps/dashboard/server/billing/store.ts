@@ -56,6 +56,12 @@ export interface StoredCheckout {
   /** its trial is a paid one: the charge today before tax, and the provider product it was opened with. that product is the cart's
    *  plan, so it stays bound to it here whatever the environment says later */
   trialFee?: { cents: number; productId: string };
+  /** the unpaid pages this one stands in for, when either is a paid trial's: one of them runs, never two */
+  replaces?: string[];
+  /** its page can't be paid at the provider any more */
+  pageClosed?: true;
+  /** the operator was told it was charged and never started */
+  unstartedTold?: true;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
 }
 /** a keyed hash (trial-risk.ts trialKey) and when it is dropped */

@@ -56,7 +56,8 @@ describe("how a trial starts", () => {
     for (const signal of ["odd_dots", "made_up_name"] as const) for (const context of [attack, quietTimes]) expect(trialVerdict([...everyday, signal], rules, context)).toMatchObject({ uncounted: expect.arrayContaining([signal]) });
     for (const signal of ["odd_dots", "made_up_name"] as const) {
       expect(trialVerdict([...ORDINARY_SIGNALS.filter(one => one !== "largest_size"), signal], rules).trialOnSmall).toBe(true);
-      expect(trialVerdict(["sibling_address", signal], rules, quietTimes)).toMatchObject({ score: 7, trialOnSmall: false }); expect(trialVerdict(["sibling_address", signal], rules, { attack: true, known: true })).toMatchObject({ score: 4, trialOnSmall: true });
+      // a name with a number after it, one of them with dots, is two people with the same name
+      for (const context of [attack, quietTimes]) expect(trialVerdict(["sibling_address", "fresh_account", signal], rules, context)).toMatchObject({ score: 5, trialOnSmall: true });
       expect(trialVerdict(["fresh_account", "network_crowd", signal], rules, quietTimes)).toMatchObject({ score: 6, trialOnSmall: true });
       // a trait that itself is only recorded is no sign to stand beside
       expect(trialVerdict(["fresh_account", "own_domain", "caught_domain", signal], rules, quietTimes)).toMatchObject({ score: 3, trialOnSmall: true });
@@ -64,6 +65,8 @@ describe("how a trial starts", () => {
     expect(trialVerdict(["odd_dots", "made_up_name", "fresh_account"], rules)).toMatchObject({ score: 1 });
     expect(start({ identities: ["google:1"] }, "m.a.khan@gmail.com").signals).toEqual(["fresh_account"]); expect(start({}, "m.a.khan@gmail.com")).toMatchObject({ signals: ["fresh_account", "odd_dots"], score: 1, trialOnLarge: true });
     expect(() => trialRules('{"weights":{"odd_dots":7}}')).toThrow("DUSK_TRIAL_RULES");
+    // under the most one signal may weigh, and still too much for a new person in a big office
+    for (const signal of ["odd_dots", "made_up_name"]) { expect(() => trialRules(`{"weights":{"${signal}":4}}`)).toThrow("DUSK_TRIAL_RULES"); expect(trialRules(`{"weights":{"${signal}":2}}`).weights).toMatchObject({ [signal]: 2 }); }
   });
   it("refuses a table where silence could refuse anyone in quiet times", () => {
     expect(() => trialRules('{"attack":{"blocked":0}}')).toThrow("DUSK_TRIAL_RULES"); expect(() => trialRules('{"attack":{"hours":0}}')).toThrow("DUSK_TRIAL_RULES");

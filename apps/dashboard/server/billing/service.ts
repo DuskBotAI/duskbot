@@ -11,6 +11,7 @@ import type { AccountClosure, BillingMode, BillingStore, CloudAction, DunningSte
 import { isPaused, paidFor } from "./store.ts";
 import { BillingProviderError, SYNC_PAGE } from "./types.ts";
 import type { AccountRef, BillingEvent, BillingProvider, ChangeMode, ProviderCard } from "./types.ts";
+import { detailsOf } from "./webhook-signature.ts";
 import type { WebhookHeaders } from "./webhook-signature.ts";
 import { appendLedger, draft, moneyOf } from "./ledger.ts";
 import type { LedgerDraft, LedgerEntry } from "./ledger.ts";
@@ -72,8 +73,14 @@ const paidTrialNote = (days: number, today: string, prices: string, from: string
 /** what choosing a plan with a paid trial does: the charge today, the one after, and its day */
 export const paidTrialWords = (plan: string, days: number, feeCents: number, thenCents: number, interval: Cart["interval"], at: number) =>
   `this starts ${plan} with ${days} days for ${dollarsOf(feeCents)}. ${dollarsOf(feeCents)} is charged today, then ${dollarsOf(thenCents)} a ${interval} from ${dayOf(at)} unless you cancel before that. tax is added where it applies. one trial per person. to go on, choose the plan again.`;
+/** a page still sold the paid trial and this checkout is not one: what it really does */
+export const otherTermsWords = (plan: string, cents: number, interval: Cart["interval"], free: { days: number; at: number } | null, second: boolean) =>
+  (free ? `your trial is free: ${plan} costs nothing for ${free.days} days, then ${dollarsOf(cents)} a ${interval} from ${dayOf(free.at)} unless you cancel before that.`
+    : `there is no trial on this one. ${plan} is ${dollarsOf(cents)} a ${interval}, charged from today${second ? ", as a second plan beside the one you have" : ""}.`) + " tax is added where it applies. to go on, choose the plan again.";
 /** a paid trial's terms once said stand this long: past it the day in them may be wrong */
 const TERMS_FRESH_MS = 60 * 60_000;
+/** how long the provider keeps a payment page payable */
+const PAGE_LIVES_MS = 24 * 60 * 60_000;
 /** a paid trial the provider started whose charge was never seen: asked for after a moment, and let go after a day */
 export const FEE_WAIT = { lookMs: 2 * 60_000, againMs: 10 * 60_000, giveUpMs: 24 * 60 * 60_000 } as const;
 /** the winback email goes this many days after a person turned renewal off; one the sweep reaches past `lateDays` is let go */
@@ -513,12 +520,13 @@ export function createBillingService(options: BillingServiceOptions) {
   /** a paid trial's terms, by account and plan, and when they were said */
   const saidTerms = new Map<string, number>();
   const termsKey = (accountId: string, cart: Cart) => `${accountId} ${dodoCartKeys(cart, config).map(({ key, quantity }) => `${key}x${quantity}`).join(" ")}`;
+  const bundleName = (id: string | null) => config.bundles.find(bundle => bundle.id === id)?.label.toLowerCase() ?? "the plan";
   function sayTerms(account: AccountRef, cart: Cart, days: number): never {
     const key = termsKey(account.id, cart), at = saidTerms.get(key), priced = quote(cart, config);
     if (saidTerms.size > 10_000) saidTerms.clear();
     if (at === undefined || now() - at > TERMS_FRESH_MS) saidTerms.set(key, now());
     const error = new BillingError(409, "trial_unavailable");
-    error.said = paidTrialWords(config.bundles.find(bundle => bundle.id === priced.bundle)?.label.toLowerCase() ?? "the plan", days, config.trialPaid!.cents, priced.totalCents, cart.interval, now() + days * day);
+    error.said = paidTrialWords(bundleName(priced.bundle), days, config.trialPaid!.cents, priced.totalCents, cart.interval, now() + days * day);
     throw error;
   }
   /** said long enough ago that this click is a new decision, and recently enough that its day still holds */
@@ -530,7 +538,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (terms?.kind === "paid") {
       // an older notice that a click buys the plan at its price is not this one
       guard?.shown(account!.id, [], ["small", "large"]);
-      const prices = config.bundles.filter(bundle => bundle.id !== "free" && trialCovers(bundle.cart)).map(bundle => `${bundle.label.toLowerCase()} is ${dollarsOf(quote({ ...bundle.cart, interval: "month" }, config).totalCents)} a month`).join(", ");
+      const prices = config.bundles.filter(bundle => bundle.id !== "free" && trialCovers(bundle.cart)).map(bundle => `${bundle.label.toLowerCase()} is ${(["month", "year"] as const).map(interval => `${dollarsOf(quote({ ...bundle.cart, interval }, config).totalCents)} a ${interval}`).join(" or ")}`).join(", ");
       const todayCents = config.trialPaid!.cents;
       return { days: null, paid: { days: terms.days, todayCents }, note: paidTrialNote(terms.days, dollarsOf(todayCents), prices, dayOf(now() + terms.days * day)) };
     }
@@ -544,6 +552,8 @@ export function createBillingService(options: BillingServiceOptions) {
   /** why this account's newest trial was ended before it ran, for the app's offer; a week after, nothing */
   function trialRefusal(account: AccountRef): TrialRefusal | "card_region" | null {
     const latest = state.checkouts.filter(checkout => checkout.accountId === account.id && checkout.trialDays !== undefined).sort((a, b) => b.createdAt - a.createdAt)[0];
+    // released apps add "nothing was charged" to each reason, and a paid trial was
+    if (latest?.trialFee) return null;
     // with a paid trial on offer, "the plan starts paid" is not true: the offer's own words say what is
     if (latest?.trialCardGroup && guard?.vouched(account.id) || trialTerms(account)?.kind === "paid") return null;
     return latest?.trialRefused && latest.createdAt > now() - 7 * day ? latest.trialCardRegion || latest.trialCardGroup ? "card_region" : latest.trialRefused : null;
@@ -843,7 +853,16 @@ export function createBillingService(options: BillingServiceOptions) {
   function duplicateEvent(event: Extract<BillingEvent, { kind: "subscription" | "payment" }>, checkout: StoredCheckout): event is typeof event & { subscriptionId: string } {
     if (checkout.kind !== "cart" || !checkout.cart || !event.subscriptionId || event.checkoutId !== checkout.id || event.accountId !== checkout.accountId) return false;
     if (state.subscriptions.some(sub => sub.providerSubscriptionId === event.subscriptionId)) return false;
-    return state.duplicates!.some(row => row.id === event.subscriptionId) || duplicateOf(checkout.accountId, checkout.cart, event.subscriptionId, replacedBy(checkout)?.id ?? null) !== null;
+    if (state.duplicates!.some(row => row.id === event.subscriptionId) || rivalOf(checkout)) return true;
+    const twin = duplicateOf(checkout.accountId, checkout.cart, event.subscriptionId, replacedBy(checkout)?.id ?? null);
+    // a start still waiting for its charge is no plan yet: whichever is paid first is the one that runs
+    return twin !== null && !(twin.feeWait && !state.invoices.some(row => row.checkoutId === twin.checkoutId && row.status === "paid" && row.amountCents > 0));
+  }
+  /** another page this person had open instead of this one, one of the two a paid trial's, that was already paid or runs */
+  function rivalOf(checkout: StoredCheckout) {
+    return state.checkouts.find(other => other.id !== checkout.id && other.accountId === checkout.accountId && !!(checkout.trialFee || other.trialFee) && !other.trialRefused
+      && (checkout.replaces?.includes(other.id) || other.replaces?.includes(checkout.id)) && !state.duplicates!.some(row => row.checkoutId === other.id)
+      && (() => { const plan = state.subscriptions.find(sub => sub.checkoutId === other.id); return plan && plan.status !== "pending" ? plan.status !== "ended" : chargeSeen(other); })());
   }
   function settleDuplicate(checkout: StoredCheckout, providerId: string, input: { paymentId?: string; ended?: boolean } = {}) {
     let entry = state.duplicates!.find(row => row.id === providerId);
@@ -1056,12 +1075,21 @@ export function createBillingService(options: BillingServiceOptions) {
     if (sub.status === "ended" || at < (sub.lastEventAt ?? 0)) return;
     checkout.providerSubscriptionId = event.subscriptionId;
     if (checkout.trialRefused) { refuseTrial(checkout); return; }
+    // a plan that has not started takes nothing from these, not even their time: its start may still be on its way, and be older
+    if (sub.status === "pending" && (event.type === "updated" || event.type === "plan_changed")) return;
     customer(sub.accountId, checkout.email, event.customerId);
     // a paid trial starts with its charge, whichever of the two is heard first
     if (checkout.trialFee && sub.status === "pending" && (event.type === "active" || event.type === "renewed") && !chargeSeen(checkout)) {
+      if (sub.feeWait && sub.feeWait.at > at) return;
       sub.feeWait = { since: sub.feeWait?.since ?? now(), at, nextBillingAt: event.nextBillingAt, customerId: event.customerId, productId: event.productId, addons: copy(event.addons), ...(sub.feeWait?.lookedAt === undefined ? {} : { lookedAt: sub.feeWait.lookedAt }) };
       checkout.status = "completed"; sub.updatedAt = now(); sub.version++;
       return;
+    }
+    // another page of this person's was paid while this one waited: one plan runs, and it is that one
+    if (checkout.trialFee && sub.status === "pending" && (event.type === "active" || event.type === "renewed") && rivalOf(checkout)) {
+      console.warn(`billing: ALERT paid trial ${checkout.id} was charged beside a plan this person already has: it does not start. refund it by hand if it looks like a mistake`);
+      delete sub.feeWait; dropNeverPaid(sub, checkout); queueProviderCancel(event.subscriptionId, true);
+      sub.updatedAt = now(); sub.version++; return;
     }
     sub.lastEventAt = at;
     if (sub.trialHold && !pausedEvent(sub, event)) { sub.updatedAt = now(); sub.version++; return; }
@@ -1084,9 +1112,12 @@ export function createBillingService(options: BillingServiceOptions) {
       if (event.type === "renewed" && sub.trialEndsAt !== undefined && sub.trialEndsAt > now() && event.nextBillingAt !== null && event.nextBillingAt > sub.trialEndsAt) {
         sub.trialEndsAt = now(); if (sub.currentPeriodEnd !== null && sub.currentPeriodEnd > now()) sub.currentPeriodEnd = now();
       }
-      sub.status = "active"; period(sub, event.nextBillingAt); if (event.type === "active") sub.cancelAtPeriodEnd = event.cancelAtPeriodEnd; checkout.status = "completed";
+      sub.status = "active"; delete sub.feeWait; period(sub, event.nextBillingAt); if (event.type === "active") sub.cancelAtPeriodEnd = event.cancelAtPeriodEnd; checkout.status = "completed";
       // dodo sends subscription.active at checkout with next_billing_date at the trial's end: that first period is the trial
-      if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; if (checkout.trialSmall) sub.trialSmall = true; if (checkout.trialFee) sub.trialFeeCents = checkout.trialFee.cents; flagTrial(sub, checkout); guard?.ran(checkout); }
+      if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; if (checkout.trialSmall) sub.trialSmall = true; if (checkout.trialFee) sub.trialFeeCents = checkout.trialFee.cents; flagTrial(sub, checkout); guard?.ran(checkout);
+        // the words "your trial started" are true from here on, whichever of its charge and its start came last
+        const fee = checkout.trialFee && state.invoices.find(row => row.checkoutId === checkout.id && row.trialFee && row.status === "paid");
+        if (fee) receipt(fee, sub, checkout); }
       refreshLicense(sub, checkout.email);
       if (sub.cloudId && sub.cart.desktop.kind !== "none") {
         if (first && checkout.revive && sub.cloudId === checkout.cloudId) replaceTrial(checkout);
@@ -1137,14 +1168,15 @@ export function createBillingService(options: BillingServiceOptions) {
     liftHold(sub, false);
     state.providerCancels = state.providerCancels!.filter(row => row.id !== sub.providerSubscriptionId || row.completedAt !== null);
   }
-  /** whether a payment is its checkout's own paid trial charge, with whatever tax came on top, and not the plan's price */
-  const trialCharge = (checkout: StoredCheckout, event: { amountCents: number; taxCents?: number | null }) => !!checkout.trialFee && event.amountCents > 0 && event.amountCents - (event.taxCents ?? 0) <= checkout.trialFee.cents * 1.5;
+  /** whether a payment is its checkout's own paid trial charge, with whatever tax came on top: its first one, and not the plan's price */
+  const trialCharge = (checkout: StoredCheckout, event: { paymentId: string; amountCents: number; taxCents?: number | null }) => !!checkout.trialFee && event.amountCents > 0 && event.amountCents - (event.taxCents ?? 0) <= checkout.trialFee.cents * 1.5
+    && !state.invoices.some(row => row.checkoutId === checkout.id && row.providerPaymentId !== event.paymentId && row.amountCents > 0 && (row.status === "paid" || row.status === "refunded"));
   const chargeSeen = (checkout: StoredCheckout) => state.invoices.some(row => row.checkoutId === checkout.id && row.status === "paid" && row.amountCents > 0);
   /** the charge of a paid trial is here: what the provider said about its start is played again, and now it starts */
   function startAfterFee(checkout: StoredCheckout, sub: StoredSubscription) {
     const { feeWait: wait } = sub;
     if (!wait || checkout.trialRefused || !chargeSeen(checkout)) return;
-    const prior = copy(sub); delete sub.feeWait;
+    const prior = copy(sub);
     const event: Extract<BillingEvent, { kind: "subscription" }> = { kind: "subscription", type: "active", subscriptionId: sub.providerSubscriptionId!, customerId: wait.customerId, checkoutId: checkout.id, accountId: checkout.accountId,
       productId: wait.productId, addons: wait.addons, nextBillingAt: wait.nextBillingAt, cancelAtPeriodEnd: false, status: "active" };
     applySubscription(event, wait.at); ledgerOf(`fee:${sub.id}`, wait.at, event, prior);
@@ -1159,11 +1191,13 @@ export function createBillingService(options: BillingServiceOptions) {
       if (provider.list && now() - (wait.lookedAt ?? 0) >= FEE_WAIT.againMs) {
         wait.lookedAt = now();
         const rows = await provider.list("payments", 0).catch(error => { console.warn(`billing: looking for the charge of paid trial ${checkout.id} failed, tried again (${(error as Error).message})`); return []; });
-        const found = rows.find(row => row.subscription_id === sub.providerSubscriptionId && row.status === "succeeded" && Number.isSafeInteger(row.total_amount) && (row.total_amount as number) > 0 && typeof row.payment_id === "string");
+        const found = rows.find(row => !chargeSeen(checkout) && row.subscription_id === sub.providerSubscriptionId && row.status === "succeeded" && Number.isSafeInteger(row.total_amount) && (row.total_amount as number) > 0 && typeof row.payment_id === "string");
         const customerId = found?.customer && typeof found.customer === "object" ? (found.customer as Record<string, unknown>).customer_id : null;
-        if (found && sub.feeWait && sub.status === "pending") {
+        // the list leaves out the tax and what a charge in another currency settles for: only the payment itself has them
+        const full = found && provider.payment ? await provider.payment(found.payment_id as string).catch(error => { console.warn(`billing: reading the charge of paid trial ${checkout.id} failed, tried again (${(error as Error).message})`); return null; }) : found;
+        if (found && full && sub.feeWait && sub.status === "pending") {
           const event: Extract<BillingEvent, { kind: "payment" }> = { kind: "payment", type: "succeeded", paymentId: found.payment_id as string, subscriptionId: sub.providerSubscriptionId, customerId: typeof customerId === "string" ? customerId : wait.customerId,
-            checkoutId: checkout.id, accountId: checkout.accountId, amountCents: found.total_amount as number, currency: typeof found.currency === "string" ? found.currency : config.currency, taxCents: Number.isSafeInteger(found.tax) ? found.tax as number : null };
+            checkoutId: checkout.id, accountId: checkout.accountId, amountCents: found.total_amount as number, currency: typeof found.currency === "string" ? found.currency : config.currency, ...detailsOf(full) };
           const before = copy(state);
           try { applyPayment(event); ledgerOf(`recover:${event.paymentId}`, now(), event, null); store.commit(); }
           catch (error) { Object.assign(state, before); notices = []; recorded = []; throw error; }
@@ -1172,7 +1206,7 @@ export function createBillingService(options: BillingServiceOptions) {
         }
       }
       const live = state.subscriptions.find(row => row.id === sub.id);
-      if (!live?.feeWait || live.status !== "pending" || now() < Math.min(wait.since + FEE_WAIT.giveUpMs, (wait.nextBillingAt ?? Infinity) - 3_600_000)) continue;
+      if (!live?.feeWait || live.status !== "pending" || chargeSeen(checkout) || now() < Math.min(wait.since + FEE_WAIT.giveUpMs, (wait.nextBillingAt ?? Infinity) - 3_600_000)) continue;
       const before = copy(state);
       try { if (heldAtProvider(live)) queueProviderCancel(live.providerSubscriptionId!, true); delete live.feeWait; dropNeverPaid(live, state.checkouts.find(row => row.id === live.checkoutId)!); live.updatedAt = now(); live.version++; store.commit(); }
       catch (error) { Object.assign(state, before); throw error; }
@@ -1225,7 +1259,9 @@ export function createBillingService(options: BillingServiceOptions) {
     const waiting = event.type === "succeeded" ? state.subscriptions.find(row => row.checkoutId === checkout.id && row.feeWait) : undefined;
     if (waiting) startAfterFee(checkout, waiting);
     // after the card's own check: a trial that did not start gets no "you're all set"
-    if (paidNow && invoice.trialFee && !checkout.trialRefused) receipt(invoice, state.subscriptions.find(row => row.checkoutId === checkout.id) ?? null, checkout);
+    // and one that waits for its start gets it then (applySubscription)
+    const landed = invoice.trialFee && !checkout.trialRefused ? state.subscriptions.find(row => row.checkoutId === checkout.id) : undefined;
+    if (paidNow && landed?.status === "ended") receipt(invoice, landed, checkout);
     settleRefunds(event.paymentId);
   }
   // the tax inside a charge in its own currency (prices are tax exclusive), kept so revenue can count before tax
@@ -1364,12 +1400,28 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   try { healNeverPaid(); } catch (error) { console.warn(`billing: healing never-paid subscriptions failed (${(error as Error).message})`); }
   try { if (releaseDeletedCustomers()) store.commit(); } catch (error) { console.warn(`billing: releasing deleted accounts' customers failed (${(error as Error).message})`); }
+  const lookedFor = new Map<string, number>();
+  /** the payment of a checkout that went through while its plan never started */
+  const paidUnstarted = (row: StoredCheckout) => row.trialRefused || state.duplicates!.some(entry => entry.checkoutId === row.id) || state.subscriptions.some(sub => sub.checkoutId === row.id && sub.status !== "pending") ? undefined
+    : state.invoices.find(invoice => invoice.checkoutId === row.id && invoice.status === "paid");
   /** a live provider subscription of a recent checkout of ours that never became a plan here (its webhook was refused or
    *  lost): read back from the provider and applied as its subscription.active would have been */
-  async function recoverUnapplied(): Promise<{ recovered: number }> {
+  async function recoverUnapplied(paidOnly = false): Promise<{ recovered: number }> {
     if (!provider.list) return { recovered: 0 };
-    const since = now() - RECOVER_WINDOW_MS;
-    const waiting = new Set(state.checkouts.filter(row => row.kind === "cart" && row.cart && !row.subscriptionId && !row.providerSubscriptionId && row.createdAt >= since && !closureFor(row.accountId)).map(row => row.id));
+    const since = now() - RECOVER_WINDOW_MS, waiting = new Set<string>();
+    for (const row of state.checkouts) {
+      if (row.kind !== "cart" || !row.cart || row.createdAt < since || closureFor(row.accountId)) continue;
+      const paid = paidUnstarted(row);
+      if (paid && paidOnly) {
+        if (now() - paid.createdAt < FEE_WAIT.lookMs || now() - (lookedFor.get(row.id) ?? 0) < FEE_WAIT.againMs) continue;
+        lookedFor.set(row.id, now());
+        if (paid.amountCents > 0 && !row.unstartedTold && now() - paid.createdAt >= FEE_WAIT.giveUpMs) {
+          row.unstartedTold = true; store.commit();
+          console.warn(`billing: ALERT checkout ${row.id} was charged a day ago and its plan never started: look payment ${paid.providerPaymentId} up at the provider`);
+        }
+      }
+      if (paid || !paidOnly && !row.subscriptionId && !row.providerSubscriptionId) waiting.add(row.id);
+    }
     if (!waiting.size) return { recovered: 0 };
     const found: Array<Record<string, unknown>> = [];
     for (let page = 0; page < 20; page++) {
@@ -1377,7 +1429,7 @@ export function createBillingService(options: BillingServiceOptions) {
       for (const item of items) {
         const metadata = item.metadata && typeof item.metadata === "object" ? item.metadata as Record<string, unknown> : {};
         if (item.status === "active" && typeof item.subscription_id === "string" && typeof metadata.checkoutId === "string" && waiting.has(metadata.checkoutId)
-          && !state.subscriptions.some(sub => sub.providerSubscriptionId === item.subscription_id) && !state.duplicates!.some(row => row.id === item.subscription_id)) found.push(item);
+          && !state.subscriptions.some(sub => sub.providerSubscriptionId === item.subscription_id && sub.status !== "pending") && !state.duplicates!.some(row => row.id === item.subscription_id)) found.push(item);
       }
       const oldest = Date.parse(String(items.at(-1)?.created_at ?? ""));
       if (items.length < SYNC_PAGE || Number.isFinite(oldest) && oldest < since) break;
@@ -1395,7 +1447,7 @@ export function createBillingService(options: BillingServiceOptions) {
       try { applySubscription(event, now()); ledgerOf(`recover:${providerId}`, now(), event, null); store.commit(); }
       catch (error) { Object.assign(state, before); notices = []; recorded = []; throw error; }
       sendNotices(); flushCloudActions(); kickProviderCancels();
-      if (state.subscriptions.some(sub => sub.providerSubscriptionId === providerId && sub.status !== "ended")) {
+      if (state.subscriptions.some(sub => sub.providerSubscriptionId === providerId && sub.status !== "ended" && sub.status !== "pending")) {
         recovered++; console.warn(`billing: WARN recovered provider subscription ${providerId} for checkout ${event.checkoutId}: its webhook never applied`);
       }
     }
@@ -1405,7 +1457,7 @@ export function createBillingService(options: BillingServiceOptions) {
   try { expireLapsed(); } catch {}
   const sweepLapsed = setInterval(() => { try { expireLapsed(); } catch {} try { if (guard?.sweep()) store.commit(); } catch {} }, 10 * 60_000);
   sweepLapsed.unref();
-  const sweepLocks = setInterval(() => { try { answerLocks(); } catch {} void settleFees().catch(error => console.warn(`billing: settling paid trials failed (${(error as Error).message})`)); }, 60_000);
+  const sweepLocks = setInterval(() => { try { answerLocks(); } catch {} void settleFees().then(() => recoverUnapplied(true)).catch(error => console.warn(`billing: settling paid trials failed (${(error as Error).message})`)); }, 60_000);
   sweepLocks.unref();
   /** a failed charge's emails (the first, and for a paid plan 14 days in and 3 days before the data goes), and at the fix-by
    *  date the plan ends as a cancelled one does: cancelled at the provider, so it never charges for a cloud already gone */
@@ -1522,6 +1574,19 @@ export function createBillingService(options: BillingServiceOptions) {
       checkout.status = "expired"; if (checkout.cloudId) clouds.abandon(checkout.cloudId);
     }
   }
+  /** the pages a new one stands in for are closed at the provider, where they would stay payable for a day. true when one of them was
+   *  just paid: its plan is on its way, and no second page may open */
+  async function closePages(entry: StoredCheckout): Promise<boolean> {
+    if (!provider.expireCheckout) return false;
+    const answers = await Promise.all((entry.replaces ?? []).map(async id => {
+      const row = state.checkouts.find(checkout => checkout.id === id)!;
+      if (row.pageClosed) return "closed";
+      try { const answer = await provider.expireCheckout!(row.providerSessionId!); if (answer === "closed") row.pageClosed = true; return answer; }
+      // still payable then: a second payment is caught when it lands (rivalOf)
+      catch (error) { console.warn(`billing: closing the replaced page of checkout ${id} failed (${(error as Error).message})`); return "closed"; }
+    }));
+    return answers.includes("paid");
+  }
   async function checkout(account: AccountRef, item: CheckoutItem, input: { source?: unknown; returnPath?: string; operator?: OperatorGrant; from?: Pick<TrialStart, "web" | "declined"> } = {}): Promise<CheckoutAnswer> {
     if (closureFor(account.id)) fail(409, "billing_active");
     if (!item || typeof item !== "object" || item.kind !== "cart") fail(400, "invalid_request");
@@ -1563,6 +1628,12 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     // the charge today and the one after are said before a page that takes them opens: by the button itself, or by this answer
     if (paid && item.trialPaid !== true && !termsSaid(account, cart)) sayTerms(account, cart, terms!.days);
+    // the button said the trial's charge and it is not what this page would take: nothing opens, whatever was said before
+    if (!paid && item.trialPaid !== undefined && !input.operator) {
+      const error = new BillingError(409, "trial_unavailable"), priced = quote(cart, config);
+      error.said = otherTermsWords(bundleName(priced.bundle), priced.totalCents, cart.interval, trial === null ? null : { days: trial, at: now() + trial * day }, state.subscriptions.some(sub => sub.accountId === account.id && ["active", "payment_problem"].includes(sub.status) && !sub.trialHold));
+      throw error;
+    }
     // past its first minute an unpaid checkout is never handed out again: a dodo page someone already tried to pay on sends them straight back
     // (status=pending) until it lapses. each try gets a fresh page; a late payment on the old one still lands, and a
     // second plan of the same cart is cancelled and refunded (settleDuplicate)
@@ -1573,10 +1644,16 @@ export function createBillingService(options: BillingServiceOptions) {
     const entry: StoredCheckout = { id: id("chk"), accountId: account.id, email: emailOf(account.email), kind: "cart", cart,
       cloudId: cloud?.id ?? null, ...(revive ? { revive: true } : {}), providerSessionId: null, url: null, status: "open", source, ...(paid ? { trialFee: paid } : {}), ...(trial ? { trialDays: trial, ...(!paid && guard && !guard.allowed(account, start).large ? { trialSmall: true as const } : {}) } : {}), createdAt: now(), openUntil: now() + config.checkoutOpenMinutes * 60_000,
       subscriptionId: null, amountCents: amount(quote(cart, config).totalCents), lines: quote(cart, config).lines };
+    const replaces = input.operator ? [] : state.checkouts.filter(row => row.accountId === account.id && row.kind === "cart" && row.providerSessionId && !row.subscriptionId && !row.providerSubscriptionId && !!(paid || row.trialFee) && row.createdAt > now() - PAGE_LIVES_MS).map(row => row.id);
+    if (replaces.length) entry.replaces = replaces;
     state.checkouts.push(entry); const owner = customer(account.id, account.email);
     if (!input.operator) record(draft({ key: `checkout.started:${entry.id}`, at: entry.createdAt, type: "checkout.started", via: "app", accountId: account.id, providerRef: entry.id,
       amountCents: entry.amountCents, currency: config.currency, plan: quote(cart, config).bundle ?? "custom", interval: cart.interval, reason: source }));
     store.commit(); sendNotices();
+    if (await closePages(entry)) {
+      entry.status = "expired"; store.commit(); if (entry.cloudId && !entry.revive) clouds.abandon(entry.cloudId);
+      throw new BillingError(409, "checkout_open", null);
+    }
     try {
       const session = await provider.createCheckout({ checkoutId: entry.id, accountId: account.id, email: entry.email, customerId: owner.providerCustomerId, cart: lines, returnUrl: url, ...(trial ? { trialDays: trial } : {}), ...(paid ? { trialCents: paid.cents } : {}),
         billing: { interval: cart.interval, amountCents: entry.amountCents, currency: config.currency } });

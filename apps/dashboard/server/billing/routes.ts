@@ -133,7 +133,7 @@ export function createBillingRoutes(ctx: BillingContext) {
             const parsed = service.quote(cartInput(data.cart)).cart;
             const name = data.name === undefined ? undefined : cloudName(data.name), swatch = data.color === undefined ? undefined : color(data.color);
             if (swatch === null) invalid();
-            item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }), ...(data.trialPaid === true ? { trialPaid: true as const } : {}) };
+            item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }), ...(data.trialPaid === true || data.trialPaid === "asked" ? { trialPaid: data.trialPaid } : {}) };
           } else return invalid();
           return send(await service.checkout(account, item, { source: data.source, from: { web: true, declined: declined(req) } }));
         }

@@ -142,7 +142,9 @@ export interface FunnelView { v: typeof BILLING_API_VERSION; from: number; to: n
 
 /** `trialPaid`: the button that was pressed said what a paid trial charges today and after. Without it the first ask answers 409
  *  trial_unavailable with those words, and the next one opens the page */
-export type CheckoutItem = { kind: "cart"; cart: Cart; name?: string; color?: CloudSwatch; trialPaid?: true };
+export type CheckoutItem = { kind: "cart"; cart: Cart; name?: string; color?: CloudSwatch;
+  /** true: the page said what a paid trial charges today and after. "asked": its button said only the charge today. either way the full price never opens */
+  trialPaid?: true | "asked" };
 /** `revives`: paying brings back this account's paused cloud (`cloudId`) with its data instead of a new one. The same
  * cart while its checkout is still open answers that checkout again. */
 export interface CheckoutAnswer { v: typeof BILLING_API_VERSION; checkoutId: string; checkoutUrl: string; cloudId: string | null; revives: boolean }

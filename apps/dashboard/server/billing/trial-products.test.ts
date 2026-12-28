@@ -58,6 +58,19 @@ it("tells live from test by the key, writes live only when told to, and stops wh
   expect((await (await dodo([])).run([])).code).toBe(2); expect((await (await dodo(["test", "live"])).run([])).code).toBe(2);
   const short = await dodo(["test"]); expect(await short.run(["--apply"], { DUSK_DODO_PRODUCTS: "{}" })).toMatchObject({ code: 2, out: expect.stringContaining("has no desktop_shared_s:month to copy") }); expect(short.writes).toEqual([]);
 });
+it("never touches a plan's own product: a trial key that names one, or another trial's, stops it before anything is written", async () => {
+  const f = await dodo(["live"]), before = structuredClone([...f.products]);
+  for (const wrong of [{ "trial_plan_pro:month": "pdt_pro_m" }, { "trial_plan_pro:month": "pdt_plus_y" }, { "trial_plan_pro:month": "pdt_x", "trial_plan_pro:year": "pdt_x" }]) {
+    expect(await f.run(["--apply", "--live"], { DUSK_DODO_PRODUCTS: JSON.stringify({ ...IDS, ...wrong }) })).toMatchObject({ code: 2, out: expect.stringContaining("nothing was written") }); }
+  // the same mistake in the product's own metadata
+  f.products.get("pdt_pro_m")!.metadata = { dusk_key: "trial_plan_pro:month" }; expect(await f.run(["--apply", "--live"])).toMatchObject({ code: 2 }); f.products.get("pdt_pro_m")!.metadata = {};
+  expect(f.writes).toEqual([]); expect([...f.products]).toEqual(before);
+});
+it("a price field dodo works out by itself is neither sent nor compared", async () => {
+  const f = await dodo(["test"]); for (const plan of f.products.values()) (plan.price as Record<string, unknown>).trial_type = "none";
+  const add = printed((await f.run(["--apply"])).out); for (const id of Object.values(add)) { const price = f.products.get(id)!.price as Record<string, unknown>; expect(price).not.toHaveProperty("trial_type"); price.trial_type = "paid"; }
+  expect((await f.run([])).out).not.toContain("update to match");
+});
 it("the paid trial is on only with all four products, and sells the same cart as another product", () => {
   const trials = Object.fromEntries(TRIAL_PRODUCT_KEYS.map(key => [key, `pdt_${key}`])), config = { ...BILLING_CONFIG, products: { ...IDS, ...trials }, trialPaid: paidTrialConfig(undefined, trials) };
   expect(config.trialPaid).toEqual({ cents: 100 }); expect(paidTrialConfig("off", trials)).toBeNull(); expect(paidTrialConfig("", { ...trials, "trial_plan_pro:year": "" })).toBeNull(); expect(() => paidTrialConfig("yes", trials)).toThrow("DUSK_TRIAL_PAID");

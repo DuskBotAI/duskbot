@@ -96,6 +96,9 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
       if (provider.failDiscount) throw new BillingProviderError("unavailable");
       discountCalls.push(structuredClone(input)); return { code: `KEEP${randomBytes(6).toString("hex").toUpperCase()}` };
     },
+    /** the pages closed; `closeAnswer` is what the next ones answer */
+    closed: [] as string[], closeAnswer: "closed" as "closed" | "paid" | "unavailable",
+    async expireCheckout(this: { closed: string[]; closeAnswer: "closed" | "paid" | "unavailable" }, sessionId: string): Promise<"closed" | "paid"> { if (this.closeAnswer === "unavailable") throw new BillingProviderError("unavailable"); this.closed.push(sessionId); return this.closeAnswer; },
     async invoiceUrl(paymentId: string) { return `https://test.customer.dodopayments.com/invoices/${encodeURIComponent(paymentId)}`; },
     async invoicePdf(_paymentId: string) { return { contentType: "application/pdf", body: Buffer.from("%PDF-1.4\n%%EOF\n") }; },
     sign,

@@ -178,6 +178,16 @@ export function createDodoProvider(options: DodoProviderOptions): BillingProvide
         effective_at: "next_billing_date", addons: input.addons.map(addon => ({ addon_id: addon.addonId, quantity: addon.quantity })), discount_codes: [discount.code] });
       return { code: discount.code };
     },
+    async expireCheckout(sessionId) {
+      const path = `/checkouts/${encodeURIComponent(sessionId)}`;
+      try { await request(`${path}/expire`, "POST", undefined, false, 5_000); return "closed"; }
+      catch (error) {
+        // 409: it lapsed by itself, or somebody paid on it (docs, 2026-12). which one, only the session says
+        if (!(error instanceof BillingProviderError) || error.code !== "refused" || !error.message.startsWith("409")) throw error;
+        return ["succeeded", "processing"].includes(String((await getJson(path)).payment_status)) ? "paid" : "closed";
+      }
+    },
+    payment: id => getJson(`/payments/${encodeURIComponent(id)}`),
     async invoiceUrl() { return null; },
     invoicePdf: id => request(`/invoices/payments/${encodeURIComponent(id)}`, "GET", undefined, true),
     async list(resource, page) {

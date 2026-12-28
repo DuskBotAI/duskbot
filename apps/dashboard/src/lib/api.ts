@@ -215,7 +215,7 @@ export const api = {
   billing: async () => FIXTURE ? call<BillingOverview>("/v1/billing") : (await overview()).billing,
   checkout: async (req: CheckoutRequest): Promise<CheckoutAnswer> => {
     if (FIXTURE) return send("/v1/billing/checkout", "POST", req);
-    const answer = await send<WireCheckoutAnswer>("/v1/billing/checkout", "POST", { kind: "cart", source: req.source, cart: cartFromSelection(req.selection, await catalog()), ...(req.trialPaid ? { trialPaid: true } : {}) });
+    const answer = await send<WireCheckoutAnswer>("/v1/billing/checkout", "POST", { kind: "cart", source: req.source, cart: cartFromSelection(req.selection, await catalog()), ...(req.trialPaid ? { trialPaid: req.trialPaid } : {}) });
     return { url: answer.checkoutUrl, id: answer.checkoutId };
   },
   /** a card-only page for the plan's payment method; dusk bot never opens the provider's customer portal */

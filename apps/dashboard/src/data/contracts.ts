@@ -233,8 +233,8 @@ export interface CloudDesktop extends MachineSpec {
 
 export type CheckoutRequest =
   { kind: "plan"; selection: Selection; bundle: BundleId | null; source: CheckoutSource;
-    /** the button said what a paid trial charges today and after */
-    trialPaid?: true };
+    /** true: the page said what a paid trial charges today and after; "asked": its button said the charge today */
+    trialPaid?: true | "asked" };
 
 /** the provider's hosted checkout; the dashboard opens it and waits for the webhook to land */
 export interface CheckoutAnswer { url: string; id: string }

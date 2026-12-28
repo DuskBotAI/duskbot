@@ -17,7 +17,8 @@ export const SILENT_SIGNALS: readonly TrialSignal[] = ["no_client_activity", "qu
 export const TRAIT_SIGNALS: readonly TrialSignal[] = ["caught_card", "caught_device", "caught_domain"];
 /** how an address looks. many real people's do too, so it counts only beside a real sign, and never for somebody known */
 export const ADDRESS_SIGNALS: readonly TrialSignal[] = ["odd_dots", "made_up_name"];
-const REAL_SIGNS: readonly TrialSignal[] = ["network_crowd", "sibling_address", "scripted_signup", ...TRAIT_SIGNALS];
+// a sibling address is no such sign: a name with a number after it is what people pick when theirs is taken
+const REAL_SIGNS: readonly TrialSignal[] = ["network_crowd", "scripted_signup", ...TRAIT_SIGNALS];
 /** what a running trial's use can show (trial-use.ts). Nothing pauses without `unexplained_use` */
 export const USE_SIGNALS = ["unexplained_use", "unexplained_hour", "detached_program", "no_bot_turn", "no_client_activity", "silent_app", "long_connection", "signup_medium", "signup_high", "caught_trait"] as const;
 export type UseSignal = (typeof USE_SIGNALS)[number];
@@ -94,7 +95,8 @@ export function trialRules(json: string | undefined): TrialRules {
   const use = rules.use.weights, machine = use.unexplained_use + use.unexplained_hour + use.detached_program + use.long_connection;
   if (Math.max(...Object.values(use)) >= rules.use.line || machine + use.no_client_activity >= rules.use.line || rules.use.looks < 1 || rules.use.busyPercent < 1
     || rules.counts.decideSeconds < 1 || rules.attack.blocked > 0 && rules.attack.hours < 1 || rules.caught.commonAccounts < 1 || rules.caught.blocked < 1 || rules.caught.percent < 1 || rules.caught.days < 1) throw new Error("Invalid DUSK_TRIAL_RULES.");
-  for (const signal of ADDRESS_SIGNALS) if (trialVerdict([...ORDINARY_SIGNALS, signal], rules).score >= high) throw new Error("Invalid DUSK_TRIAL_RULES.");
+  // an odd address counts beside a crowded network, which an office or a school is too: a new person there keeps the small trial
+  for (const signal of ADDRESS_SIGNALS) if (!trialVerdict(["network_crowd", "fresh_account", signal], rules).trialOnSmall) throw new Error("Invalid DUSK_TRIAL_RULES.");
   // nobody loses a trial for being quiet in quiet times
   if (rules.attack.blocked < 1 && [...SILENT_SIGNALS, "fresh_account" as const].reduce((sum, signal) => sum + rules.weights[signal], 0) >= high) throw new Error("Invalid DUSK_TRIAL_RULES.");
   return rules;

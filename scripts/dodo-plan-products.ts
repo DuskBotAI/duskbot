@@ -91,20 +91,27 @@ async function trials() {
     if (!answer.ok) throw new Error(`${method} ${path}: ${answer.status} ${text.slice(0, 200)}`);
     return (text ? JSON.parse(text) : null) as Record<string, any> | null;
   }
+  // an id pasted under the wrong key would turn a real plan's product into a trial one: every trial id is its own, checked before anything is written
+  const plans = new Map(Object.entries(ids).filter(([name]) => !(TRIAL_PRODUCT_KEYS as readonly string[]).includes(name)).map(([name, id]) => [id, name])), seen = new Map<string, string>();
+  const ownId = (name: string, id: string) => { const other = plans.get(id) ?? (seen.get(id) !== name ? seen.get(id) : undefined); if (other) stop(`${name}: ${id} is also ${other}. nothing was written`); seen.set(id, name); };
+  for (const own of TRIAL_PRODUCT_KEYS) if (ids[own]) ownId(own, ids[own]);
   const made = new Map<string, string>();
   for (let page = 0; page < 50; page++) {
     const items = ((await read(`/products?page_size=100&page_number=${page}`))!.items ?? []) as Array<{ product_id: string; metadata?: Record<string, unknown> }>;
     for (const item of items) { const own = item.metadata?.dusk_key; if (typeof own === "string") { if (made.has(own)) stop(`two products say they are ${own}: ${made.get(own)} and ${item.product_id}. archive one`); made.set(own, item.product_id); } }
     if (items.length < 100) break;
   }
+  for (const own of TRIAL_PRODUCT_KEYS) if (!ids[own] && made.has(own)) ownId(own, made.get(own)!);
   const add: Record<string, string> = {}, list = (value: unknown) => JSON.stringify([...(Array.isArray(value) ? value as string[] : [])].sort());
   for (const own of TRIAL_PRODUCT_KEYS) {
     const from = own.slice("trial_".length), source = ids[from];
     if (!source) stop(`${own}: DUSK_DODO_PRODUCTS has no ${from} to copy`);
     const plan = (await read(`/products/${encodeURIComponent(source!)}`))!;
     if (plan.price?.type !== "recurring_price") stop(`${from}: ${source} is not a subscription product`);
+    // dodo works trial_type out from the rest and answers its own word
+    const { trial_type: _type, ...price } = plan.price;
     const want = { name: plan.name as string, description: (plan.description ?? null) as string | null, tax_category: plan.tax_category as string, addons: (plan.addons ?? []) as string[],
-      price: { ...plan.price, trial_period_days: days, trial_amount: TRIAL_FEE_CENTS, trial_apply_discounts: false }, metadata: { ...plan.metadata, dusk_key: own } };
+      price: { ...price, trial_period_days: days, trial_amount: TRIAL_FEE_CENTS, trial_apply_discounts: false }, metadata: { ...plan.metadata, dusk_key: own } };
     const known = ids[own] ?? made.get(own);
     if (!known) {
       console.log(`${own}: create "${want.name}", ${want.price.price} cents as ${from}, ${TRIAL_FEE_CENTS} cents today for ${days} days`);

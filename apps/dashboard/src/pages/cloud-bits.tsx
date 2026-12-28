@@ -8,7 +8,7 @@ import { api } from "../lib/api";
 import type { CheckoutSource, CloudDesktop, PlanCatalog } from "../data/contracts";
 import { bundleOf, desktopOf, dollars, planSpecLine } from "../data/pricing";
 import { planSelection, type PaidPlan } from "./plan-sheet";
-import { checkoutDone, trialAction, usePlanChoice } from "./cloud-offer";
+import { askedPaid, checkoutDone, trialAction, usePlanChoice } from "./cloud-offer";
 import { useSession } from "../data/session";
 import { duration } from "../lib/format";
 import { Link, navigate } from "../lib/router";
@@ -112,7 +112,7 @@ export function QuickPick({ catalog, source, className, onDone, secondary }: { s
   const go = async () => {
     setBusy(true); setError(null);
     try {
-      if (await checkout({ source, kind: "plan", selection: planSelection(catalog, pick, { interval: "month", work: false }), bundle: null })) {
+      if (await checkout({ source, kind: "plan", selection: planSelection(catalog, pick, { interval: "month", work: false }), bundle: null, ...askedPaid(catalog, chosen?.desktop) })) {
         toast(checkoutDone(catalog, chosen?.desktop));
         if (onDone) await onDone(); else navigate("/cloud");
       } else setError(checkoutProblem());

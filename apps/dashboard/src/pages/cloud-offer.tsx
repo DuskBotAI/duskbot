@@ -40,6 +40,8 @@ type TrialTerms = Pick<PlanCatalog, "trialDays" | "trialDesktops" | "trialPaid">
 export const trialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialDays && desktop !== "dedicated" && (!desktop || !catalog.trialDesktops || catalog.trialDesktops.some((id) => id === desktop)) ? catalog.trialDays : undefined);
 /** the paid trial a first plan on this machine starts with, for whoever gets no free one */
 export const paidTrialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialPaid && desktop !== "dedicated" ? catalog.trialPaid : undefined);
+/** goes with a checkout whose button said only the charge today */
+export const askedPaid = (catalog: TrialTerms | null, desktop?: string | null) => (paidTrialFor(catalog, desktop) ? { trialPaid: "asked" as const } : {});
 /** the words before a plan's price: what it starts with */
 export const trialLead = (catalog: TrialTerms | null, desktop?: string | null): string => {
   const days = trialFor(catalog, desktop), paid = paidTrialFor(catalog, desktop);
@@ -62,7 +64,7 @@ export function useQuickCheckout(source: CheckoutSource) {
     if (!catalog) return;
     if (catalog.checkoutOpen === false) { setError(CHECKOUT_SOON); return; }
     setBusy(true); setError(null);
-    const ok = await checkout({ source, kind: "plan", selection: planSelection(catalog, plan, { interval: "month", work: false }), bundle: null });
+    const ok = await checkout({ source, kind: "plan", selection: planSelection(catalog, plan, { interval: "month", work: false }), bundle: null, ...askedPaid(catalog, bundleOf(catalog, plan)?.desktop) });
     if (ok) toast(checkoutDone(catalog, bundleOf(catalog, plan)?.desktop));
     else setError(checkoutProblem());
     setBusy(false);

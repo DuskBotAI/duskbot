@@ -3,6 +3,7 @@ import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { fixtureCatalog } from "../data/fixtures";
+import { setRefusal } from "../lib/checkout-problem";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -204,4 +205,12 @@ test("with no name from the sign-in, the field offers one from the email address
   state.query = "step=name"; state.profileName = "";
   const host = await open();
   expect(host.querySelector<HTMLInputElement>("#onb-name")!.value).toBe("Sam");
+});
+
+test("what the payment page's opening said about a picked plan waits for the plan step; the name field is not marked wrong", async () => {
+  sessionStorage.clear(); state.query = "plan=plus&step=name"; state.profileName = ""; state.checkout.mockResolvedValueOnce(false); setRefusal("this starts plus with 3 days for $1.");
+  const host = await open();
+  expect(state.checkout).toHaveBeenCalled(); expect(host.querySelector("#onb-name")!.getAttribute("aria-invalid")).toBe("false"); expect(host.textContent).not.toContain("3 days for $1");
+  const { Onboarding } = await import("./Onboarding"); state.query = "plan=plus&step=plan"; await act(async () => roots.at(-1)!.render(createElement(Onboarding)));
+  expect(host.querySelector("[role=alert]")!.textContent).toBe("this starts plus with 3 days for $1."); setRefusal(null);
 });

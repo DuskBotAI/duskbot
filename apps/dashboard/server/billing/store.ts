@@ -69,6 +69,16 @@ export interface TrialCheck {
   allowedAt?: number;
   /** the newest look at its running trial's machine (trial-use.ts): points, facts by name and one percentage */
   use?: UseLook;
+  /** when the decision that stands was made; a later checkout that only repeats it does not move it */
+  heldAt?: number;
+  /** the facts of `signals` that were only recorded */
+  uncounted?: string[];
+  /** its last checkout came from the web with nobody ever seen on the account */
+  unseen?: true;
+  /** a browser of theirs asked not to be tracked, so nobody seen says nothing */
+  quiet?: true;
+  /** its last checkout was told there is no trial: it counts as one more account of its traits that was never blocked */
+  refusedAt?: number;
   /** provider locks already answered, `cloudId:since` */
   locks?: string[];
 }

@@ -39,7 +39,7 @@ import { clientIp, rateIp } from "./client-ip.ts";
 import { stateBackend } from "./persistence/backend.ts";
 import type { ErrorReporter } from "../../../electron/error-report.mjs";
 import type { EdgeSocketFactory } from "./slack-edge/service.ts";
-import { createAnalytics, readLimited } from "./analytics/index.ts";
+import { createAnalytics, declined, readLimited } from "./analytics/index.ts";
 import { APP_EVENTS_PATH, APP_NOTES_PATH, TRACK_PATH, handleAppNotes } from "./analytics/ingest.ts";
 import { memorySink, type AnalyticsSink } from "./analytics/sink.ts";
 import { isDevBuild, isTestInstall } from "./admin/test-accounts.ts";
@@ -388,7 +388,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
   analytics.onTrack((name, input = {}) => clientActivity.saw(name, input.accountId));
   auth.onAccountDeleted(id => clientActivity.forget(id));
   const billing = createBilling({ trials: { secret: auth.derivedKey("trial-checks"), address: () => requestIp.getStore() ?? null, ...(options.mailResolver ? { resolver: options.mailResolver } : {}),
-      person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`) }; },
+      person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`),
+        email: owner.email, app: owner.signedUpFrom !== undefined || auth.directory().sessions.some(session => session.accountId === id && session.kind !== "web") }; },
       // security: the public repository names the e2e runs' address shape, so only domains nobody else can receive mail at are exempt
       exempt: email => isTestAddress(email) || isReservedAddress(email) || trialExempt.has(email.trim().toLowerCase()),
       desktops: () => auth.directory().sessions.filter(session => session.kind === "desktop"), client: clientActivity,
@@ -977,6 +978,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     }
     if (path === APP_NOTES_PATH) return handleAppNotes(req, res, { now, readBody: readLimited, rate, appAccount: request => auth.appSession(request)?.account.id ?? null,
       save: (accountId, workspaceId, notes, ran) => usage.ingestNotes(accountId, workspaceId, notes, ran), forget: ids => usage.forgetShared(null, { notes: ids, records: false }) });
+    if (path.startsWith("/v1/") && declined(req)) { const owner = auth.webSession(req)?.account; if (owner) clientActivity.declined(owner.id); }
     if (await analytics.handle(req, res, url, { readBody, bodyObject, json, rate, appAccount: request => auth.appSession(request)?.account.id ?? null,
       isOwner: isAdminRequest, account: (request, strict) => {
       try { return auth.requireWeb(request, { mutation: strict }); } catch (error) { if (error instanceof AuthError && error.code === "signed_out") return null; throw error; }

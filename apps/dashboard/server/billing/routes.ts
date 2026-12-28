@@ -1,3 +1,4 @@
+import { declined } from "../analytics/index.ts";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CheckoutItem } from "../../../../shared/billing-api.ts";
@@ -134,7 +135,7 @@ export function createBillingRoutes(ctx: BillingContext) {
             if (swatch === null) invalid();
             item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }) };
           } else return invalid();
-          return send(await service.checkout(account, item, { source: data.source }));
+          return send(await service.checkout(account, item, { source: data.source, from: { web: true, declined: declined(req) } }));
         }
         if (path === "/v1/billing/fake/complete" && ctx.fake) {
           const data = await body(req), id = text(data.checkoutId);

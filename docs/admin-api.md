@@ -234,13 +234,20 @@ These are unchanged, now with the same cache, deadline and error codes:
     use: null | { score: number; line: number; looks: number; cloudId: string; at: number; busyPercent: number; facts: Fact[] };
     done: "none" | "refused" | "small_only" | "would_pause" | "paused" | "resumed" | "blocked" | "allowed";
     since: number | null; gaveBackMs: number | null;
+    attack: Attack | null;
   };
+  // silent facts (nobody seen, instant checkout, email code) count only while `on`; else they are listed for 0 points
+  type Attack = { on: boolean; blocked: number; needed: number; hours: number };
   type Fact = { fact: string; points: number; words: string }; // words: plain English for the owner
   ```
 
+  `/users` and `/clouds` also carry `trialAttack: Attack | null` for the whole service.
+
   `POST /v1/admin/users/:id/trial-allow { confirm: <the account's id or email> }` answers `{ account, trialDays, resumed:
   { subscriptionId, cloudId, lostMs, trialEndsAt } | null, trialScore }`. The account is never scored again; a paused trial
-  runs again with the time it lost, once, however often it is asked. It does not lift a block for abuse.
+  runs again with the time it lost, once, however often it is asked. It undoes a refusal for the card's kind. It does not lift a
+  block for abuse, and a free trial that was blocked by mistake can't be restored at the payment provider: unblocked, it
+  runs to its old end and stops there without a charge.
 
 The old `/users` list reads only the service's own accounts. On preview that list
 is preview's accounts while `/journeys` is dusk.bot's; `/v2/people` follows the

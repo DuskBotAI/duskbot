@@ -109,12 +109,10 @@ export function installNpmEngine(pkg: string, options: InstallOptions = {}): Pro
   return run;
 }
 
-async function installOnce(pkg: string, options: InstallOptions): Promise<void> {
-  const prefix = enginesPrefix(options.baseDir);
-  mkdirSync(prefix, { recursive: true });
+function npmInstallEnv(base: NodeJS.ProcessEnv = process.env, path: string = augmentedPath()): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
-    ...(options.env ?? process.env),
-    PATH: options.path ?? augmentedPath(),
+    ...base,
+    PATH: path,
     NO_COLOR: "1",
     npm_config_update_notifier: "false",
     npm_config_fund: "false",
@@ -122,9 +120,25 @@ async function installOnce(pkg: string, options: InstallOptions): Promise<void> 
   };
   // Workspace credentials (xai/box/voice keys) are not npm's to see.
   stripWorkspaceCredentialEnv(env as Record<string, string | undefined>);
-  // npm 11 skips a dependency's install script unless the package is named here (Claude Code needs one), and Codex ships
-  // its native binary as a platform optional dependency, which a user-level `omit=optional` must not drop.
-  const args = ["install", "-g", "--prefix", prefix, "--loglevel=error", "--include=optional", `--allow-scripts=${pkg}`, `${pkg}@${options.version ?? "latest"}`];
+  return env;
+}
+
+// npm 11 skips a dependency's install script unless the package is named here (Claude Code needs one), and Codex ships
+// its native binary as a platform optional dependency, which a user-level `omit=optional` must not drop.
+const npmInstallArgs = (prefix: string, pkg: string, version = "latest"): string[] =>
+  ["install", "-g", "--prefix", prefix, "--loglevel=error", "--include=optional", `--allow-scripts=${pkg}`, `${pkg}@${version}`];
+
+/** Updates a package in the npm folder it already lives in, whatever npm's own default folder is. */
+export async function updateNpmPackageIn(prefix: string, pkg: string, options: { env?: NodeJS.ProcessEnv; timeoutMs?: number } = {}): Promise<void> {
+  await runInstall(pkg, npmInstallArgs(prefix, pkg), npmInstallEnv(options.env), prefix, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  resetPathCache();
+}
+
+async function installOnce(pkg: string, options: InstallOptions): Promise<void> {
+  const prefix = enginesPrefix(options.baseDir);
+  mkdirSync(prefix, { recursive: true });
+  const env = npmInstallEnv(options.env, options.path);
+  const args = npmInstallArgs(prefix, pkg, options.version);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   await measuredInstall(pkg, args, env, prefix, timeoutMs, options);
   const binDir = enginesBinDir(options.baseDir);

@@ -20,6 +20,8 @@ export function setups(item, apps = {}) {
   const c = item.connect, at = item.facts.address?.value, line = item.facts.command?.value, { name } = c, s = c.secret || {};
   if (!AUTHS.has(c.auth || 'none') || !/^[a-z0-9-]+$/.test(name || '') || !(c.via === 'url' ? at : line)) throw new Error(`seo/facts/mcp.json: ${item.name} has no usable connect`);
   if (['bearer', 'header'].includes(c.auth) && c.via === 'url' && !/^[A-Z][A-Z0-9_]*$/.test(s.env || '')) throw new Error(`seo/facts/mcp.json: ${item.name} needs secret.env`);
+  // a shell reads ? and & in a bare address as its own
+  const typed = /[?&*#;$]/.test(at || '') ? `"${at}"` : at;
   const text = (t) => ({ text: t }), code = (value, label) => ({ code: value, label });
   const remote = c.via === 'url', header = c.auth === 'header' ? s.header : 'Authorization', prefix = c.auth === 'bearer' ? 'Bearer ' : s.prefix || '', keyed = c.auth === 'bearer' || c.auth === 'header';
   const env = Object.entries(c.env || {}), words = line ? splitCommand(line) : [];
@@ -27,7 +29,7 @@ export function setups(item, apps = {}) {
   const local = { command: words[0], args: words.slice(1), ...(env.length ? { env: Object.fromEntries(env) } : {}) };
   const out = {
     'claude-code': remote
-      ? [code(`claude mcp add --transport http ${name} ${at}${keyed ? ` --header "${header}: ${prefix}$${s.env}"` : ''}${c.auth === 'client' ? ' --client-id YOUR_CLIENT_ID --client-secret' : ''}`, 'run this in a terminal'),
+      ? [code(`claude mcp add --transport http ${name} ${typed}${keyed ? ` --header "${header}: ${prefix}$${s.env}"` : ''}${c.auth === 'client' ? ' --client-id YOUR_CLIENT_ID --client-secret' : ''}`, 'run this in a terminal'),
         ...(['oauth', 'client'].includes(c.auth) ? [text(`then open claude code, type \`/mcp\`, pick **${name}** and sign in.`)] : keyed ? [text(`put your key in \`${s.env}\` first. claude code saves the finished header in your own settings file.`)] : [])]
       : [code(`claude mcp add ${name}${flags} -- ${line}`, 'run this in a terminal'), ...(env.length ? [text('swap the example values for your own.')] : [])],
     claude: remote
@@ -37,7 +39,7 @@ export function setups(item, apps = {}) {
     codex: remote
       ? c.auth === 'header'
         ? [code(`[mcp_servers.${name}]\nurl = "${at}"\nenv_http_headers = { "${header}" = "${s.env}" }`, 'add this to ~/.codex/config.toml')]
-        : [code(`codex mcp add ${name} --url ${at}${c.auth === 'bearer' ? ` --bearer-token-env-var ${s.env}` : ''}${c.auth === 'client' ? ' --oauth-client-id YOUR_CLIENT_ID' : ''}`, 'run this in a terminal'), ...(['oauth', 'client'].includes(c.auth) ? [text(`codex opens the sign-in by itself. if it doesn't, or to sign in again, run \`codex mcp login ${name}\`.`)] : [])]
+        : [code(`codex mcp add ${name} --url ${typed}${c.auth === 'bearer' ? ` --bearer-token-env-var ${s.env}` : ''}${c.auth === 'client' ? ' --oauth-client-id YOUR_CLIENT_ID' : ''}`, 'run this in a terminal'), ...(['oauth', 'client'].includes(c.auth) ? [text(`codex opens the sign-in by itself. if it doesn't, or to sign in again, run \`codex mcp login ${name}\`.`)] : [])]
       : [code(`codex mcp add ${name}${flags} -- ${line}`, 'run this in a terminal')],
     cursor: [code(json({ mcpServers: { [name]: remote ? { url: at, ...(keyed ? { headers: { [header]: `${prefix}\${env:${s.env}}` } } : {}), ...(c.auth === 'client' ? { auth: { CLIENT_ID: '${env:MCP_CLIENT_ID}', CLIENT_SECRET: '${env:MCP_CLIENT_SECRET}' } } : {}) } : { type: 'stdio', ...local } } }), 'add this to ~/.cursor/mcp.json')],
     dusk: [text('open **plugins**, **MCP servers**, **add server** and paste this. bots can use it once its test passes.'), code(remote ? at : `claude mcp add ${name}${flags} -- ${line}`, remote ? 'server address' : 'setup command'),

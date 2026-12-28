@@ -2172,6 +2172,12 @@
   "hash": "1a5f7035e62285b9"
  },
  {
+  "id": "mcp--jira",
+  "seo": "/mcp/jira",
+  "alt": "connect the jira mcp server: an orange pixel bot standing beside the Jira mark on a hill under a blue pixel sky",
+  "hash": "c889b720a8bc6727"
+ },
+ {
   "id": "mcp--kubernetes",
   "seo": "/mcp/kubernetes",
   "alt": "connect the kubernetes mcp server: a pink pixel bot standing beside the Kubernetes mark on a hill under a blue pixel sky",
@@ -2190,6 +2196,12 @@
   "hash": "7d916e164156e52b"
  },
  {
+  "id": "mcp--obsidian",
+  "seo": "/mcp/obsidian",
+  "alt": "connect the obsidian mcp server: a green pixel bot standing beside the Obsidian mark on a hill under a blue pixel sky",
+  "hash": "7f661a5ab2f02212"
+ },
+ {
   "id": "mcp--okta",
   "seo": "/mcp/okta",
   "alt": "connect the okta mcp server: an orange pixel bot standing beside the Okta mark on a hill under a blue pixel sky",
@@ -2206,6 +2218,24 @@
   "seo": "/mcp/salesforce-dx",
   "alt": "connect the salesforce dx mcp server: a green pixel bot standing beside the Salesforce DX mark on a hill under a blue pixel sky",
   "hash": "dc9d2fe97b15f366"
+ },
+ {
+  "id": "mcp--slack",
+  "seo": "/mcp/slack",
+  "alt": "connect the slack mcp server: a mint pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
+  "hash": "8cf5af039bc44bff"
+ },
+ {
+  "id": "mcp--terraform",
+  "seo": "/mcp/terraform",
+  "alt": "connect the terraform mcp server: an indigo pixel bot standing beside the Terraform mark on a hill under a blue pixel sky",
+  "hash": "6a8eee3c77af41dd"
+ },
+ {
+  "id": "mcp--unity",
+  "seo": "/mcp/unity",
+  "alt": "connect the unity mcp server: a yellow pixel bot standing beside the Unity mark on a hill under a blue pixel sky",
+  "hash": "8b918ab8412202b2"
  },
  {
   "id": "personal-ai-agent",

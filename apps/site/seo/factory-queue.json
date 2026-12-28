@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 112,
+ "ready": 117,
  "pages": [
   {
    "order": 1,
@@ -6839,7 +6839,108 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 162,
+   "page": "/mcp/slack",
+   "type": "mcp",
+   "record": "seo/pages/mcp/slack.json",
+   "cluster": "mcp",
+   "search": "slack mcp",
+   "volume": 4400,
+   "difficulty": 34,
+   "ready": true,
+   "also": [
+    "slack mcp server 1600/29"
+   ],
+   "must_have": "slack does not let any app register itself: say exactly which clients work out of the box and what others need (own slack app, client id)",
+   "facts": [
+    "mcp.slack"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 163,
+   "page": "/mcp/jira",
+   "type": "mcp",
+   "record": "seo/pages/mcp/jira.json",
+   "cluster": "mcp",
+   "search": "jira mcp",
+   "volume": 3600,
+   "difficulty": 31,
+   "ready": true,
+   "also": [
+    "jira mcp server 1600/26",
+    "atlassian mcp server 1600/49"
+   ],
+   "must_have": "one atlassian server covers jira, confluence and more. the /v1/sse address people still paste: say what happened to it. admins can block it, api token sign-in, rate limits per plan. jira data center is not covered if the docs say so",
+   "facts": [
+    "mcp.jira"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 164,
+   "page": "/mcp/unity",
+   "type": "mcp",
+   "record": "seo/pages/mcp/unity.json",
+   "cluster": "mcp",
+   "search": "unity mcp",
+   "volume": 2900,
+   "difficulty": 29,
+   "ready": true,
+   "also": [
+    "unity mcp server 390/22"
+   ],
+   "must_have": "unity's own docs now describe the unity cli as the replacement for the in-editor mcp server: lead with what is current, then the package server and the community coplay one. pick as main connect the one the sources show with an exact command for these apps",
+   "facts": [
+    "mcp.unity"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 165,
+   "page": "/mcp/obsidian",
+   "type": "mcp",
+   "record": "seo/pages/mcp/obsidian.json",
+   "cluster": "mcp",
+   "search": "obsidian mcp",
+   "volume": 2900,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "obsidian mcp server 590/21"
+   ],
+   "must_have": "no official server from obsidian that the sources show: say so plainly and say which kind of route fits (vault files directly, local rest api plugin, obsidian cli). a vault is a folder of markdown, so the plain route is often to open the folder",
+   "facts": [
+    "mcp.obsidian"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 166,
+   "page": "/mcp/terraform",
+   "type": "mcp",
+   "record": "seo/pages/mcp/terraform.json",
+   "cluster": "mcp",
+   "search": "terraform mcp server",
+   "volume": 390,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "terraform mcp 390/14"
+   ],
+   "must_have": "docker, public registry without a token, hcp terraform with one, ENABLE_TF_OPERATIONS and what it lets the ai do",
+   "facts": [
+    "mcp.terraform"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 112
+ "written": 117
 }

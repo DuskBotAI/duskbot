@@ -275,7 +275,7 @@
      "quote": "To opt out, turn off Allow experimental tools by default in the Tools tab"
     },
     "query_storage": {
-     "value": "context7 keeps anonymous lookup queries for benchmarking outside enterprise",
+     "value": "outside enterprise, context7 stores lookup queries without your identity, signed in or not",
      "source": "https://context7.com/docs/security/data-privacy",
      "label": "context7: query storage",
      "checked": "2026-12-29",
@@ -377,6 +377,89 @@
      "label": "figma: government rate limits",
      "checked": "2026-12-29",
      "quote": "Government plans have the same limits as the Enterprise plan: up to 10,000 tool calls per day for Full seats and 600 per day for Dev seats."
+    }
+   }
+  },
+  "filesystem": {
+   "name": "Filesystem",
+   "maker": "Model Context Protocol",
+   "kind": "reference",
+   "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+   "connect": {
+    "via": "command",
+    "name": "filesystem",
+    "auth": "none"
+   },
+   "facts": {
+    "made_by": {
+     "value": "the mcp steering group",
+     "source": "https://raw.githubusercontent.com/modelcontextprotocol/servers/v2.10.0/README.md",
+     "label": "model context protocol: reference servers",
+     "checked": "2026-12-29",
+     "quote": "reference servers maintained by the MCP steering group."
+    },
+    "command": {
+     "value": "npx -y @modelcontextprotocol/server-filesystem@2.6.0 --read-only --confine-roots ~/mcp-share",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: filesystem launch command and options",
+     "checked": "2026-12-29",
+     "quote": "npx -y @modelcontextprotocol/server-filesystem"
+    },
+    "version": {
+     "value": "2.6.0",
+     "source": "https://raw.githubusercontent.com/modelcontextprotocol/servers/v2.10.0/src/filesystem/package.json",
+     "label": "model context protocol: filesystem package version",
+     "checked": "2026-12-29",
+     "quote": "\"name\": \"@modelcontextprotocol/server-filesystem\",\n  \"version\": \"2.6.0\""
+    },
+    "runs": {
+     "value": "on your computer over stdio by default",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: filesystem transport",
+     "checked": "2026-12-29",
+     "quote": "The server talks over stdio by default."
+    },
+    "sign_in": {
+     "value": "no separate sign-in, uses your computer account’s permissions",
+     "source": "https://modelcontextprotocol.io/docs/develop/connect-local-servers.md",
+     "label": "model context protocol: local server permissions",
+     "checked": "2026-12-29",
+     "quote": "The server runs with your user account permissions"
+    },
+    "needs": {
+     "value": "node.js 24 or later for npx",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: filesystem requirements",
+     "checked": "2026-12-29",
+     "quote": "Node.js 24 or later, when the server runs through `npx` or from source."
+    },
+    "read_only": {
+     "value": "add --read-only to remove every tool that can change files or folders",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: read-only mode",
+     "checked": "2026-12-29",
+     "quote": "Add `--read-only` to serve only the tools that cannot change the filesystem"
+    },
+    "roots": {
+     "value": "add --confine-roots to stop older clients from widening folder access",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: confining roots",
+     "checked": "2026-12-29",
+     "quote": "To keep a client's Roots inside the directories you gave on the command line, add `--confine-roots`"
+    },
+    "windows": {
+     "value": "launch npx through cmd /c",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: windows setup",
+     "checked": "2026-12-29",
+     "quote": "On Windows, use `cmd /c` to launch `npx`"
+    },
+    "deletion": {
+     "value": "file deletion is permanent, with no trash or undo",
+     "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+     "label": "model context protocol: deleting files",
+     "checked": "2026-12-29",
+     "quote": "Delete one file, permanently: there is no trash and no undo"
     }
    }
   },
@@ -803,6 +886,99 @@
     }
    }
   },
+  "linkedin": {
+   "name": "LinkedIn",
+   "maker": "Daniel Sticker",
+   "kind": "community",
+   "url": "https://github.com/stickerdaniel/linkedin-mcp-server",
+   "connect": {
+    "via": "command",
+    "name": "linkedin",
+    "auth": "none",
+    "env": {
+     "UV_HTTP_TIMEOUT": "300"
+    }
+   },
+   "facts": {
+    "made_by": {
+     "value": "daniel sticker",
+     "source": "https://pypi.org/project/mcp-server-linkedin/",
+     "label": "pypi: linkedin mcp server author",
+     "checked": "2026-12-29",
+     "quote": "Author: Daniel Sticker"
+    },
+    "command": {
+     "value": "uvx mcp-server-linkedin@latest",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: uvx installation",
+     "checked": "2026-12-29",
+     "quote": "uvx mcp-server-linkedin@latest"
+    },
+    "runs": {
+     "value": "on your computer using your own browser session",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: linkedin mcp server",
+     "checked": "2026-12-29",
+     "quote": "It runs on your machine with your own browser session."
+    },
+    "sign_in": {
+     "value": "reuses a local linkedin session or opens a browser for sign-in",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: browser sign-in",
+     "checked": "2026-12-29",
+     "quote": "On the first tool call that needs authentication, it reuses a LinkedIn session from a signed-in local browser if it finds one, and otherwise opens a LinkedIn login browser window."
+    },
+    "needs": {
+     "value": "the maker recommends uv 0.4.0 or newer for the command",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: installation requirements",
+     "checked": "2026-12-29",
+     "quote": "`uv --version` (should be 0.4.0 or higher)"
+    },
+    "read_only": {
+     "value": "in codex, use enabled_tools to allow only read tools",
+     "source": "https://developers.openai.com/codex/mcp.md",
+     "label": "openai: codex mcp tool permissions",
+     "checked": "2026-12-29",
+     "quote": "`enabled_tools` (optional): Tool allow list."
+    },
+    "account_risk": {
+     "value": "linkedin may restrict your account for using unauthorized tools",
+     "source": "https://www.linkedin.com/help/linkedin/answer/a1341387",
+     "label": "linkedin: prohibited software and extensions",
+     "checked": "2026-12-29",
+     "quote": "using unauthorized tools may result in a degraded user experience, restricted functionality, or account restriction"
+    },
+    "session_storage": {
+     "value": "the server saves linkedin cookies locally in ~/.linkedin-mcp/profile/",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: browser session storage",
+     "checked": "2026-12-29",
+     "quote": "This reads the browser's LinkedIn cookies, validates them against your feed, and saves them to `~/.linkedin-mcp/profile/`, the same place `--login` writes to."
+    },
+    "auto_import": {
+     "value": "by default, the server tries your most recent live linkedin session first",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: automatic browser selection",
+     "checked": "2026-12-29",
+     "quote": "With several signed-in browsers, the most recently used live LinkedIn session is tried first."
+    },
+    "invitations": {
+     "value": "version 4.33.0 dropped the approval requirement for connection requests",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server/releases/tag/v4.33.0",
+     "label": "daniel sticker: version 4.33.0 release notes",
+     "checked": "2026-12-29",
+     "quote": "Connection requests no longer need your approval of the recipient and note first."
+    },
+    "dismissal": {
+     "value": "you cannot undo a job dismissal",
+     "source": "https://github.com/stickerdaniel/linkedin-mcp-server",
+     "label": "daniel sticker: job search tools",
+     "checked": "2026-12-29",
+     "quote": "Dismiss a job from job search so later searches no longer show it. Irreversible."
+    }
+   }
+  },
   "microsoft-learn": {
    "name": "Microsoft Learn",
    "maker": "Microsoft",
@@ -850,7 +1026,7 @@
      "quote": "MCP clients connect over Streamable HTTP Transport."
     },
     "read_only": {
-     "value": "read-only by default. all three tools search or fetch content",
+     "value": "no switch needed. all three tools only search or fetch content",
      "source": "https://learn.microsoft.com/en-us/training/support/mcp",
      "label": "microsoft: learn mcp server capabilities",
      "checked": "2026-12-29",
@@ -1307,11 +1483,18 @@
      "quote": "the read-only Fabric IQ MCP server"
     },
     "cost": {
-     "value": "no microsoft 365 copilot license required",
+     "value": "no microsoft 365 copilot license required. your ai app’s billing applies",
      "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/overview",
      "label": "microsoft: fabric iq licensing and billing",
      "checked": "2026-12-29",
-     "quote": "The Fabric IQ MCP connection doesn't require a Microsoft 365 Copilot license."
+     "quote": "The client provider's licensing and billing apply, such as a GitHub Copilot subscription. The Fabric IQ MCP connection doesn't require a Microsoft 365 Copilot license."
+    },
+    "capacity": {
+     "value": "queries count as interactive usage on premium or fabric capacity",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/overview",
+     "label": "microsoft: power bi query execution",
+     "checked": "2026-12-29",
+     "quote": "If the semantic model is hosted on Premium or Fabric capacity, query execution consumes that model's capacity as interactive usage."
     },
     "region": {
      "value": "your tenant’s home region must support all fabric workloads",
@@ -1376,11 +1559,11 @@
      "quote": "Per-user OAuth 2.0 with PKCE"
     },
     "needs": {
-     "value": "api catalog in developer, enterprise, performance and unlimited editions",
-     "source": "https://help.salesforce.com/s/articleView?language=en_US&id=platform.api_catalog_manage_mcp_servers.htm&type=5",
-     "label": "salesforce: api catalog editions",
+     "value": "personal agents included on starter, pro suite, enterprise, unlimited, core, advanced and max",
+     "source": "https://www.salesforce.com/news/stories/agents-pricing-packaging-update/?bc=DB",
+     "label": "salesforce: editions with personal agent access",
      "checked": "2026-12-29",
-     "quote": "Available in: Developer, Enterprise, Performance, and Unlimited Editions"
+     "quote": "giving all Salesforce users on Starter, Pro Suite, Enterprise, Unlimited, Core, Advanced and Max editions, at no additional charge, the ability to connect their Salesforce accounts to their personal agents"
     },
     "read_only": {
      "value": "for record lookups, connect to the sobject reads server",
@@ -1404,11 +1587,11 @@
      "quote": "Registering your agent sets up the External Client App for you in the background"
     },
     "access": {
-     "value": "without a scope, the app gets your salesforce permissions",
-     "source": "https://help.salesforce.com/s/articleView?language=en_US&id=platform.headless_toolkit_app_control_third_party_agent_access.htm&type=5",
-     "label": "salesforce: control third-party agent access",
+     "value": "without a scope, the app inherits your salesforce permissions",
+     "source": "https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_register_an_agent_web_server_flow.htm&language=en_US&type=5",
+     "label": "salesforce: agent permissions",
      "checked": "2026-12-29",
-     "quote": "By default, a third-party agent works within the permissions of the user it acts for."
+     "quote": "Without a scope, the agent has the same permissions as the user who authenticates it."
     },
     "activation": {
      "value": "off by default until an admin activates it",
@@ -1703,6 +1886,87 @@
     }
    }
   },
+  "splunk": {
+   "name": "Splunk",
+   "maker": "Splunk",
+   "kind": "official",
+   "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/set-up-the-splunk-mcp-server",
+   "connect": {
+    "via": "url",
+    "name": "splunk",
+    "auth": "bearer",
+    "secret": {
+     "env": "SPLUNK_MCP_TOKEN",
+     "header": "Authorization",
+     "prefix": "Bearer "
+    }
+   },
+   "facts": {
+    "made_by": {
+     "value": "splunk llc",
+     "source": "https://splunkbase.splunk.com/app/7931",
+     "label": "splunkbase: splunk mcp server",
+     "checked": "2026-12-29",
+     "quote": "Built by Splunk LLC"
+    },
+    "address": {
+     "value": "https://YOUR_STACK.splunkcloud.com/en-US/splunkd/__raw/services/mcp",
+     "source": "https://www.pulumi.com/docs/ai/agents/integrations/splunk/",
+     "label": "pulumi: splunk cloud platform web endpoint",
+     "checked": "2026-12-29",
+     "quote": "It uses port 443, for example `https://<stack>.splunkcloud.com/en-US/splunkd/__raw/services/mcp`"
+    },
+    "runs": {
+     "value": "on your splunk search head or search head cluster",
+     "source": "https://www.cisco.com/c/en/us/support/docs/observability/splunk-platform/splunk-cloud/8/SPLK056783-splunk-mcp-server-2-0-new-features-and-setup-guide.html",
+     "label": "cisco: splunk mcp server deployment",
+     "checked": "2026-12-29",
+     "quote": "The server runs inside a Splunk Search Head or Search Head Cluster"
+    },
+    "sign_in": {
+     "value": "encrypted mcp token sent as a bearer token",
+     "source": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/connecting-to-the-mcp-server-and-settings",
+     "label": "splunk: mcp client authentication",
+     "checked": "2026-12-29",
+     "quote": "Authorization: Bearer <YOUR_ENCRYPTED_TOKEN>"
+    },
+    "needs": {
+     "value": "api access and a role with mcp_tool_execute",
+     "source": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/set-up-the-splunk-mcp-server",
+     "label": "splunk: role capabilities and api access",
+     "checked": "2026-12-29",
+     "quote": "Add the `mcp_tool_execute` capability to any new or existing roles that need access to MCP server functionality. Access the APIs is also required."
+    },
+    "read_only": {
+     "value": "ask your admin to restrict your role to read-only tools",
+     "source": "https://www.splunk.com/en_us/blog/artificial-intelligence/splunk-mcp-server-2-0.html",
+     "label": "splunk: control access to individual tools",
+     "checked": "2026-12-29",
+     "quote": "From version 1.3 onward, admins can also map individual Splunk roles to individual tools"
+    },
+    "cost": {
+     "value": "free app. splunk attributes usage to the token owner",
+     "source": "https://community.splunk.com/t5/Splunk-Tech-Talks/Splunk-MCP-amp-Agentic-AI-Machine-Data-Without-Limits/bc-p/758048",
+     "label": "splunk tech talks: mcp server charges",
+     "checked": "2026-12-29",
+     "quote": "MCP is a free app and any usage is directly attributed using the token tied to the user."
+    },
+    "preinstalled": {
+     "value": "eligible splunk cloud deployments include the app from version 10.6",
+     "source": "https://www.cisco.com/c/en/us/support/docs/observability/splunk-platform/splunk-cloud/8/SPLK056783-splunk-mcp-server-2-0-new-features-and-setup-guide.html",
+     "label": "cisco: splunk cloud installation",
+     "checked": "2026-12-29",
+     "quote": "Preinstalled on Splunk Cloud Platform 10.6+: eligible users no longer need to download or request the app separately."
+    },
+    "token_expiry": {
+     "value": "in 2.2, tokens expire after 30 days by default",
+     "source": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/release-notes/mcp-server-release-notes",
+     "label": "splunk: mcp server 2.2 release notes",
+     "checked": "2026-12-29",
+     "quote": "Token expiration defaults to 30 days, and users can create tokens valid for up to 365 days."
+    }
+   }
+  },
   "supabase": {
    "name": "Supabase",
    "maker": "Supabase",
@@ -1928,6 +2192,103 @@
      "label": "unity: assistant package compatibility",
      "checked": "2026-12-29",
      "quote": "Versions 2.13 and later of the in-editor AI assistant package fix a conflict between the CLI and the in-editor AI assistant package."
+    }
+   }
+  },
+  "zapier": {
+   "name": "Zapier",
+   "maker": "Zapier",
+   "kind": "official",
+   "url": "https://docs.zapier.com/mcp/home",
+   "connect": {
+    "via": "url",
+    "name": "zapier",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "zapier",
+     "source": "https://help.zapier.com/hc/en-us/articles/48308034391821-What-is-Zapier-MCP",
+     "label": "zapier: what is zapier mcp",
+     "checked": "2026-12-29",
+     "quote": "Zapier MCP is Zapier's implementation of that standard."
+    },
+    "address": {
+     "value": "https://mcp.zapier.com/api/v1/connect",
+     "source": "https://docs.zapier.com/mcp/overview/how-connections-work",
+     "label": "zapier: mcp connections and tokens",
+     "checked": "2026-12-29",
+     "quote": "https://mcp.zapier.com/api/v1/connect"
+    },
+    "runs": {
+     "value": "in zapier’s cloud",
+     "source": "https://docs.zapier.com/mcp/manage/security",
+     "label": "zapier: mcp hosting and security",
+     "checked": "2026-12-29",
+     "quote": "Zapier MCP runs on multi-tenant cloud infrastructure."
+    },
+    "sign_in": {
+     "value": "oauth in your app or a connection token",
+     "source": "https://docs.zapier.com/mcp/overview/how-connections-work",
+     "label": "zapier: mcp connections and tokens",
+     "checked": "2026-12-29",
+     "quote": "OAuth from inside the MCP client, or a connection token."
+    },
+    "needs": {
+     "value": "a zapier account and an app that supports streamable http",
+     "source": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+     "label": "zapier: mcp prerequisites",
+     "checked": "2026-12-29",
+     "quote": "A Zapier account\n* An MCP client that supports the Model Context Protocol over Streamable HTTP."
+    },
+    "read_only": {
+     "value": "choose managed mode and keep only read actions",
+     "source": "https://docs.zapier.com/mcp/home",
+     "label": "zapier: mcp server modes",
+     "checked": "2026-12-29",
+     "quote": "In managed mode, you pick a fixed set of actions."
+    },
+    "cost": {
+     "value": "0 tasks per successful standard call during the offer",
+     "source": "https://docs.zapier.com/mcp/overview/usage.md",
+     "label": "zapier: current mcp rate",
+     "checked": "2026-12-29",
+     "quote": "| Tasks per successful tool call | 0 (free for a limited time) |"
+    },
+    "rate_change": {
+     "value": "1 task per successful standard call starting at noon et on january 5, 2027",
+     "source": "https://zapier.com/mcp",
+     "label": "zapier: mcp pricing change",
+     "checked": "2026-12-29",
+     "quote": "Starting at 12 p.m. ET Jan. 5, 2027, successful Zapier MCP tool calls will use 1 task from your plan's allowance."
+    },
+    "daily_limit": {
+     "value": "free and trial accounts get up to 250 calls a day during the offer",
+     "source": "https://community.zapier.com/build-week-143/that-s-a-wrap-on-build-week-but-the-challenges-are-still-open-54169",
+     "label": "zapier: build week call limits",
+     "checked": "2026-12-29",
+     "quote": "Free and trial plans still get up to 250 MCP calls per account per day."
+    },
+    "default_mode": {
+     "value": "new servers start in agentic mode by default",
+     "source": "https://docs.zapier.com/mcp/overview/how-tools-work",
+     "label": "zapier: mcp tools and permissions",
+     "checked": "2026-12-29",
+     "quote": "New servers default to agentic mode."
+    },
+    "shared_url": {
+     "value": "all apps use the same base url",
+     "source": "https://docs.zapier.com/mcp/overview/how-connections-work",
+     "label": "zapier: shared mcp endpoint",
+     "checked": "2026-12-29",
+     "quote": "Every MCP client connects to the same endpoint:"
+    },
+    "task_allowance": {
+     "value": "mcp calls and zaps share your account’s task allowance",
+     "source": "https://docs.zapier.com/mcp/overview/usage",
+     "label": "zapier: shared task allowance",
+     "checked": "2026-12-29",
+     "quote": "MCP tool calls count toward the same account task limit as your Zaps."
     }
    }
   }

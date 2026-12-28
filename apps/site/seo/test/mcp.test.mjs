@@ -20,6 +20,10 @@ test('a remote server with browser sign-in', () => {
   assert.deepEqual(JSON.parse(codeOf(item, 'cursor')), { mcpServers: { example: { url: 'https://mcp.example.com/mcp' } } });
   assert.equal(codeOf(item, 'claude'), 'https://mcp.example.com/mcp');
 });
+test('an address with a query is quoted for the shell and bare everywhere else', () => {
+  const at = 'https://mcp.example.com/mcp?project=x&read_only=true', item = url({ auth: 'oauth' }, at);
+  assert.equal(codeOf(item, 'claude-code'), `claude mcp add --transport http example "${at}"`); assert.equal(codeOf(item, 'codex'), `codex mcp add example --url "${at}"`); assert.equal(codeOf(item, 'claude'), at);
+});
 test('a token stays in its variable and never in the line', () => {
   const item = url({ auth: 'bearer', secret: { env: 'EXAMPLE_TOKEN' } });
   assert.match(codeOf(item, 'claude-code'), /--header "Authorization: Bearer \$EXAMPLE_TOKEN"$/);

@@ -9,7 +9,9 @@ export const lengthOf = (i) => (i.end === null || i.unsure ? null : Math.max(1, 
 export function covered(spans) { let total = 0, end = -Infinity; for (const [a, b] of [...spans].sort((x, y) => x[0] - y[0])) { if (b <= end) continue; total += b - Math.max(a, end); end = b; } return Math.round(total / MIN); }
 
 // a service can be one part of a company's page (gmail on google's): then only its own parts and the notices that name them count
-export const partsOf = (s, d) => (!d.parts ? null : s.only ? d.parts.filter((p) => s.only.includes(p.id) || s.only.includes(`group:${p.group}`)) : d.parts);
+// some pages list a sentence or a link among their parts
+const REAL = (p) => !/^(?:visit|see|please|for more|note:|subscribe|click)\b|https?:|\bfor more information\b/i.test(p.name) && p.name.length > 1;
+export const partsOf = (s, d) => (!d.parts ? null : !s.only ? d.parts.filter(REAL) : s.only ? d.parts.filter((p) => s.only.includes(p.id) || s.only.includes(`group:${p.group}`)) : d.parts);
 export function noticesOf(s, d) {
   if (!s.only) return d.inc.filter((i) => !i.m);
   const own = new Set(d.parts ? partsOf(s, d).map((p) => p.id) : s.only);
@@ -37,8 +39,9 @@ export function stateOf(s, d, { okAt, now, staleAfter }) {
   return { state: stale ? 'unknown' : state, last: okAt ? state : 'unknown', stale: Boolean(okAt) && stale, checkedAt: okAt || null, parts, open, forgotten: noticesOf(s, d).filter((i) => i.end === null && !open.includes(i)), lists: Boolean(parts?.length) };
 }
 
-// from when we have a list. an answer that holds everything the company ever posted covers every day since its page was made
-export const knownFrom = (d) => (d.full ? d.made || 0 : d.from);
+// from when we have a list. an answer that holds everything the company ever posted covers every day since its page was made,
+// or since its first notice when it does not say when that was
+export const knownFrom = (d) => (d.full ? d.made || d.inc.findLast((i) => !i.m)?.at || 0 : d.from);
 
 // for each of n days up to today: how many notices were open and for how many minutes. m is null on a day we have no list for
 export function daysOf(list, from, now, n = DAYS) {

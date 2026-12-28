@@ -18,7 +18,9 @@ const FINE = new Set(['up', 'mostly', 'quiet']), OLD_FILES = ['ai-status.json', 
 
 export function prepare({ sources, services }) {
   const old = new Map(OLD.map((s) => [s.id, s]));
-  return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, fast: Boolean(sources[s.src].fast), vol: s.vol || 10, ...(before ? { path: before.path, bot: before.bot } : {}) }; });
+  // parts that already have a page of their own (/is-claude-code-down): the ones that decide that page's answer
+  const elsewhere = (src) => { const m = new Map(); for (const o of OLD) if (o.source.length === 1 && o.source[0] === src) for (const p of o.parts) if (p.core) for (const n of p.feed || [p.name]) if (!m.has(n)) m.set(n, o.path); return m.size ? m : undefined; };
+  return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, fast: Boolean(sources[s.src].fast), vol: s.vol || 10, elsewhere: elsewhere(s.src), ...(before ? { path: before.path, bot: before.bot } : {}) }; });
 }
 
 export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), kit = read('./bots.json'), fetch, budget }) {
@@ -33,7 +35,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   function work(s) {
     const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t), mine = noticesOf(s, d), from = knownFrom(d);
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
-    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length,
+    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length,
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
       pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
@@ -80,7 +82,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
 
   // ---- who stands beside whom ----
   const cats = new Map(); for (const s of [...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id))) { if (!cats.has(s.cat)) cats.set(s.cat, []); cats.get(s.cat).push(s); }
-  function near(s, n) { const l = cats.get(s.cat), k = l.indexOf(s), pick = new Set(); for (const o of [l[k + 1], l[k - 1], l[k + 2], l[0], l[1], l[2], l[k + 3], l[k - 2], l[3], l[4]]) if (o && o !== s) pick.add(o); return [...pick].slice(0, n).map((o) => ({ s: o, v: light(o) })); }
+  function near(s, n) { const l = cats.get(s.cat), k = l.indexOf(s), pick = new Set(); for (const o of [l[k + 1], l[k - 1], l[k + 2], l[0], l[1], l[2], l[k + 3], l[k - 2], l[3], l[4], l[5], l[6]]) if (o && o !== s) pick.add(o); return [...pick].slice(0, n).map((o) => ({ s: o, v: light(o) })); }
   // when the well-known ones opened a notice, to see what broke at the same time
   const watched = (() => { const seen = new Set(), out = []; for (const s of [...services].sort((a, b) => b.vol - a.vol)) { if (seen.has(s.src)) continue; seen.add(s.src); out.push(s); if (out.length >= 220) break; } return out; })(), near_ = { dirty: true, at: 0, list: [] };
   function starts() {

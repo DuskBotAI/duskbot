@@ -29,7 +29,7 @@ export function span(min) {
   return `${Math.round(m / 1440)} days`;
 }
 // a company's title for a notice, as this site writes: small letters, no shouting, no full stop at the end
-export const small = (t) => plain(t).toLowerCase().replace(/\s+/g, ' ').replace(/[\s.!]+$/, '');
+export const small = (t) => plain(t).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.!]+$/, '');
 export const quote = (t, n = 90) => { const s = small(t); return `"${s.length > n ? `${s.slice(0, n - 3).replace(/\s+\S*$/, '')}...` : s}"`; };
 
 // ---- how it is now ----
@@ -106,7 +106,7 @@ export function whenText(name, w, total) {
 export function partText(s, p, r, all, { link, others, place, total }) {
   const out = [], who = esc(p.low);
   out.push(`${who} is named in ${num(all.length)} of the ${num(total)} ${esc(s.low)} notices that say which part they touch${place === 1 ? ', more than any other part' : place === 2 ? ', second of all parts' : ''}.`);
-  if (r.count) { const t = lengths(r, link); if (t) out.push(`${r.count === 1 ? 'one of them falls in the last 90 days. ' : `${num(r.count)} fall in the last 90 days. `}${t}`); }
+  if (r.count) { const t = lengths(r, link); const all_ = r.count === all.length; if (t) out.push(`${all_ ? '' : r.count === 1 ? 'one of them falls in the last 90 days. ' : `${num(r.count)} fall in the last 90 days. `}${t}`); }
   else out.push(`none of them falls in the last 90 days. the last one, ${link(all[0])}, began on ${date(all[0].at)}.`);
   const pal = others[0];
   if (pal && all.length > 3) out.push(pal.n === all.length ? `it never fails alone: every one of them also names ${esc(small(pal.name))}.` : pal.n >= all.length * 0.4 ? `${num(pal.n)} of the ${num(all.length)} also name ${esc(small(pal.name))}, so the two often fail together.` : `it mostly fails by itself: no other part shares more than ${num(pal.n)} of its notices.`);
@@ -135,7 +135,7 @@ export function incidentText(s, i, { names, longer, sized, sameDay, now }) {
   else if (l === null) out.push(`${esc(s.vendor)} posted this on ${stamp(i.at)}, without saying how long it lasted.`);
   else out.push(`this notice was open for ${span(l)}, from ${hm(i.at)}${same ? '' : ` on ${dayName(i.at, false)}`} to ${hm(i.end)} utc on ${dayName(i.end)}.${i.guess ? ' the end is when it left the list, give or take a few minutes.' : ''}`);
   if (parts.length || (i.impact && i.impact !== 'info')) out.push(`${esc(s.vendor)} ${i.impact && i.impact !== 'info' ? `rated it ${i.impact}` : 'gave it no rating'}${parts.length ? ` and named ${parts.length === 1 ? parts[0] : `${count(new Set(parts).size)} parts: ${some([...new Set(parts)], 6)}`}` : ''}.`);
-  const seen = new Set(), steps = []; for (const [at, stage] of up) if (STEP_WORDS[stage] && !seen.has(stage) && at - i.at > MIN) { seen.add(stage); steps.push(`${STEP_WORDS[stage]} after ${span((at - i.at) / MIN)}`); }
+  const seen = new Set(), steps = []; for (const [at, stage] of up) if (STEP_WORDS[stage] && !seen.has(stage)) { seen.add(stage); if (at - i.at >= MIN) steps.push(`${STEP_WORDS[stage]} after ${span((at - i.at) / MIN)}`); }
   if (steps.length > 1) out.push(`${steps.join(', ')}.`.replace(/, ([^,]*)$/, ' and $1'));
   // longer: how many of the others it outlasted
   if (l !== null && sized >= 10) { const rest = sized - 1, above = rest - longer, of = `the ${num(rest)} other ${esc(s.low)} notices we have a length for`; out.push(!above ? `no other ${esc(s.low)} notice on record was open for longer.` : above <= rest * 0.1 ? `only ${count(above)} of ${of} ran longer.` : longer <= rest * 0.15 ? `that is short: ${num(above)} of ${of} ran longer.` : `it ran longer than ${num(longer)} of ${of}.`); }

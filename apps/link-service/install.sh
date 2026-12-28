@@ -1141,7 +1141,7 @@ do_app() {
   if [ -n "$DUSK_PACKAGE" ]; then
     # explicit only: an npm spec or tarball url instead of our build
     if [ -x "$bin" ] && [ "$(state_get package)" = "npm:$DUSK_PACKAGE" ]; then echo "already installed: $DUSK_PACKAGE"; return 0; fi
-    retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$DUSK_PACKAGE"
+    ONNXRUNTIME_NODE_INSTALL=skip retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$DUSK_PACKAGE"
     [ -x "$bin" ] || { echo "duskbot is missing after install"; return 1; }
     state_set package "npm:$DUSK_PACKAGE"
     return 0
@@ -1184,7 +1184,8 @@ do_app() {
 install_build() { # sha256:<hex> root's verified file
   state_set app-installing "$1"
   _theirs=$(hand_over "$2") || { echo "could not hand the build to $SVC_USER"; return 1; }
-  retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$_theirs" || return 1
+  # ONNX Runtime 1.31.1 bundles the CPU binding and downloads CUDA separately on Linux x64.
+  ONNXRUNTIME_NODE_INSTALL=skip retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$_theirs" || return 1
   [ -x "$SVC_HOME/.local/bin/duskbot" ] || { echo "duskbot is missing after install"; return 1; }
   state_set package "$1"
   state_set app-installing ""

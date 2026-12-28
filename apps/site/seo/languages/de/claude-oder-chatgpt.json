@@ -20,7 +20,7 @@
   },
   {
    "h": "Welche Gratisversion ist besser?",
-   "md": "**Für den Alltag würden wir ChatGPT Free nehmen, für eine Hausarbeit mit vielen PDFs Claude Free.**\n\nBei ChatGPT Free sind Textchats mit GPT-6 unbegrenzt, solange du die Nutzungsregeln einhältst.[^chatgpt-pricing-de] Free kann Werbung enthalten.[^chatgpt-ads] Du kannst beliebig viele Projekte anlegen, aber nur **fünf Dateien pro Projekt** speichern.[^gpt-projekte] Für dein gesamtes Konto gilt ein Limit von drei Uploads am Tag.[^gpt-dateien] Hast du es erreicht, hilft dir auch ein neues Projekt nicht weiter.\n\nMit Claude Free kannst du bis zu **fünf Projekte** anlegen.[^claude-projekte] In ein klassisches Projekt passen bis zu 2.000 Dateien im Originalformat. Wie viele es tatsächlich sind, hängt auch von Größe und Inhalt ab.[^claude-dateien] Die automatische Erweiterung für große Projekte gibt es nur in den Bezahltarifen. Viele oder lange PDFs können den Platz bei Claude Free deshalb schon früher füllen.[^claude-projekte] Wie schnell du bei Claude an das [Fünf-Stunden-Limit oder das Wochenlimit](/de/claude-limit) stößt, hängt unter anderem von der Dateigröße ab.[^claude-pricing-de]"
+   "md": "**Für den Alltag würden wir ChatGPT Free nehmen. Brauchst du mehr als fünf Dateien in einem Projekt, nimm Claude Free.**\n\nBei ChatGPT Free sind Textchats mit GPT-6 unbegrenzt, solange du die Nutzungsregeln einhältst.[^chatgpt-pricing-de] Du kannst beliebig viele Projekte anlegen, aber nur **fünf Dateien pro Projekt** speichern.[^gpt-projekte] Für dein gesamtes Konto gilt ein Limit von drei Uploads am Tag.[^gpt-dateien] Hast du es erreicht, hilft dir auch ein neues Projekt nicht weiter. Außerdem kann ChatGPT Free Werbung enthalten.[^chatgpt-ads]\n\nMit Claude Free kannst du bis zu **fünf Projekte** anlegen.[^claude-projekte] In ein klassisches Projekt passen bis zu 2.000 Dateien im Originalformat. Wie viele es tatsächlich sind, hängt auch von Größe und Inhalt ab.[^claude-dateien] Die automatische Erweiterung für große Projekte gibt es nur in den Bezahltarifen. Viele oder lange PDFs können den Platz bei Claude Free deshalb schneller füllen.[^claude-projekte] Wie schnell du bei Claude an das [Fünf-Stunden-Limit oder das Wochenlimit](/de/claude-limit) stößt, hängt unter anderem von der Dateigröße ab.[^claude-pricing-de]"
   },
   {
    "h": "Claude oder ChatGPT für PDFs mit Diagrammen?",
@@ -28,7 +28,7 @@
   },
   {
    "h": "Was kosten Claude und ChatGPT in Deutschland?",
-   "md": "**ChatGPT Go kostet {{local.de.chatgpt.go.month}} im Monat, ChatGPT Plus {{local.de.chatgpt.plus.month}}.** Das sind die Preise auf der deutschen Seite von OpenAI.[^chatgpt-pricing-de] Für [Claude Pro](/de/claude-kosten) nennt das Vergleichsportal gradually.ai {{local.de.claude.pro.month}} im Monat inklusive Mehrwertsteuer.[^claude-de-street] Als Quelle gibt die Seite Anthropic an. Bei unserem Abruf standen dort nur Dollarpreise: {{claude.pro.month}} ohne Steuern bei monatlicher Zahlung.[^claude-pricing-de]\n\nWenn dir bei ChatGPT der Platz für Projektdateien ausgeht, reicht oft schon [Go](/de/chatgpt-kosten). Damit steigt die Grenze von fünf auf 25 Dateien pro Projekt.[^gpt-projekte] Plus lohnt sich eher, wenn du Deep Research oder Codex häufiger nutzen willst.[^chatgpt-pricing-de]"
+   "md": "**ChatGPT Go kostet {{local.de.chatgpt.go.month}} im Monat, ChatGPT Plus {{local.de.chatgpt.plus.month}}.** Das sind die Preise auf der deutschen Seite von OpenAI.[^chatgpt-pricing-de] Für [Claude Pro](/de/claude-kosten) nennt das Vergleichsportal gradually.ai {{local.de.claude.pro.month}} im Monat inklusive Mehrwertsteuer.[^claude-de-street] Als Quelle gibt das Portal Anthropic an. Auf der deutschen Preisseite von Anthropic standen bei unserem Abruf aber nur Dollarpreise: {{claude.pro.month}} ohne Steuern bei monatlicher Zahlung.[^claude-pricing-de]\n\nWenn dir bei ChatGPT der Platz für Projektdateien ausgeht, reicht oft schon [Go](/de/chatgpt-kosten). Damit steigt die Grenze von fünf auf 25 Dateien pro Projekt.[^gpt-projekte] Plus lohnt sich eher, wenn du Deep Research oder Codex häufiger nutzen willst.[^chatgpt-pricing-de]"
   },
   {
    "h": "Datenschutz: Werden deine Chats fürs KI-Training genutzt?",
@@ -55,7 +55,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "docs": {
@@ -153,5 +155,6 @@
    "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
    "checked": "2026-12-29"
   }
- }
+ },
+ "published": "2026-12-29"
 }

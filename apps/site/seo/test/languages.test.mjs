@@ -58,6 +58,7 @@ test('built pages name themselves, their language and their pair, both ways', ()
     const page = html(p.path);
     assert.ok(page.includes(`<html lang="${LANGS[p.lang].tag}">`), p.path); assert.ok(page.includes(`<link rel="canonical" href="https://dusk.bot${p.path}">`), p.path); assert.ok(map.includes(`<loc>https://dusk.bot${p.path}</loc>`), p.path);
     for (const [tag, at] of pairs.get(p.path) || []) for (const from of [p.path, p.en]) assert.ok(html(from).includes(`<link rel="alternate" hreflang="${tag}" href="https://dusk.bot${at}">`), `${from} names ${at}`);
+    if (pairs.has(p.path)) assert.ok(html(p.en).includes(`<a href="${p.path}" hreflang="${LANGS[p.lang].tag}"`), `${p.en} links to ${p.path}`);
   }
   assert.ok(html('/pricing').includes('<html lang="en">') && !html('/pricing').includes('hreflang='));
 });

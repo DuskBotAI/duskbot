@@ -17,7 +17,7 @@
  "sections": [
   {
    "h": "Todos os planos do ChatGPT",
-   "md": "**Os preços em reais são os que a OpenAI mostra na página brasileira.**[^chatgpt-pricing-br] Só para os dois níveis mais caros do Pro a tabela traz os preços dos EUA.[^chatgpt-pro]\n\n| Plano | Preço por mês | O que inclui |\n| --- | --- | --- |\n| Free | Grátis[^chatgpt-pricing-br] | Conversas por texto, com limites para anexar arquivos, gerar imagens e usar a voz.[^chatgpt-pricing-br] |\n| Go | {{local.br.chatgpt.go.month}}[^chatgpt-pricing-br] | Limites maiores para enviar arquivos, criar imagens e conversar por voz.[^chatgpt-pricing-br] |\n| Plus | {{local.br.chatgpt.plus.month}}[^chatgpt-pricing-br] | Raciocínio avançado e mais acesso à pesquisa aprofundada.[^chatgpt-pricing-br] |\n| Pro 100 | {{local.br.chatgpt.pro_100.month}}[^chatgpt-pricing-br] | Cota semanal maior que a do Plus, sem o limite de cinco horas.[^chatgpt-pro][^chatgpt-pricing-br] |\n| Pro 200 | {{chatgpt.pro_200.month}} nos EUA[^chatgpt-pro] | Cota semanal maior que a do Pro 100 e modo ultrarrápido no GPT-6.2 Sol Work.[^chatgpt-pro] |\n| Pro 500 | {{chatgpt.pro_500.month}} nos EUA[^chatgpt-pro] | A maior cota semanal do Pro e modo ultrarrápido em mais modelos.[^chatgpt-pro] |\n| Business Standard | {{local.br.chatgpt.business.month}} por pessoa ({{local.br.chatgpt.business.year_month}} no plano anual)[^chatgpt-business-br] | ChatGPT e Codex em um espaço de trabalho da equipe.[^chatgpt-business] |\n| Business Premium | {{local.br.chatgpt.business_premium.month}} por pessoa ({{local.br.chatgpt.business_premium.year_month}} no plano anual)[^chatgpt-business-br] | Mais uso que o Standard, sem o limite de cinco horas.[^chatgpt-business] |\n| Enterprise | Sob consulta[^chatgpt-pricing] | Codex incluído.[^codex-page] Nos contratos com preço flexível, o uso depende dos créditos disponíveis.[^codex-pricing] |"
+   "md": "**Os preços em reais são os que a OpenAI mostra na página brasileira.**[^chatgpt-pricing-br] A exceção são os dois níveis mais caros do Pro, com preços dos EUA.[^chatgpt-pro]\n\n| Plano | Preço por mês | O que inclui |\n| --- | --- | --- |\n| Free | Grátis[^chatgpt-pricing-br] | Conversas por texto, com limites para anexar arquivos, gerar imagens e usar a voz.[^chatgpt-pricing-br] |\n| Go | {{local.br.chatgpt.go.month}}[^chatgpt-pricing-br] | Limites maiores para enviar arquivos, criar imagens e conversar por voz.[^chatgpt-pricing-br] |\n| Plus | {{local.br.chatgpt.plus.month}}[^chatgpt-pricing-br] | Raciocínio avançado e mais acesso à pesquisa aprofundada.[^chatgpt-pricing-br] |\n| Pro 100 | {{local.br.chatgpt.pro_100.month}}[^chatgpt-pricing-br] | Cota semanal maior que a do Plus, sem o limite de cinco horas.[^chatgpt-pro][^chatgpt-pricing-br] |\n| Pro 200 | {{chatgpt.pro_200.month}} nos EUA[^chatgpt-pro] | Cota semanal maior que a do Pro 100 e modo ultrarrápido no GPT-6.2 Sol Work.[^chatgpt-pro] |\n| Pro 500 | {{chatgpt.pro_500.month}} nos EUA[^chatgpt-pro] | A maior cota semanal do Pro e modo ultrarrápido em mais modelos.[^chatgpt-pro] |\n| Business Standard | {{local.br.chatgpt.business.month}} por pessoa ({{local.br.chatgpt.business.year_month}} no plano anual)[^chatgpt-business-br] | ChatGPT e Codex em um espaço de trabalho da equipe.[^chatgpt-business] |\n| Business Premium | {{local.br.chatgpt.business_premium.month}} por pessoa ({{local.br.chatgpt.business_premium.year_month}} no plano anual)[^chatgpt-business-br] | Mais uso que o Standard, sem o limite de cinco horas.[^chatgpt-business] |\n| Enterprise | Sob consulta[^chatgpt-pricing] | Codex incluído.[^codex-page] Nos contratos com preço flexível, o uso depende dos créditos disponíveis.[^codex-pricing] |"
   },
   {
    "h": "O que muda do plano gratuito para o ChatGPT Go?",
@@ -52,7 +52,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "chatgpt-busca": {
@@ -60,5 +62,6 @@
    "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
    "checked": "2026-12-28"
   }
- }
+ },
+ "published": "2026-12-29"
 }

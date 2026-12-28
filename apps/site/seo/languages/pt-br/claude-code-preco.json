@@ -51,12 +51,14 @@
   },
   {
    "q": "Qual é o melhor plano para usar o Claude Code?",
-   "a": "Comece pelo Pro mensal. Se você costuma esgotar o limite semanal do Pro, considere o Max. O Ultra faz mais sentido se você trabalha por longos períodos e esbarra no limite de cinco horas.[^claude-pricing] Esse limite some depois que a Anthropic verifica a conta Ultra, o que é automático. Até lá, vale um limite temporário.[^claude-verificada]"
+   "a": "Comece pelo Pro mensal. Se você costuma esgotar o limite semanal do Pro, considere o Max. O Ultra faz mais sentido se você trabalha por longos períodos e esbarra no limite de cinco horas.[^claude-pricing] Esse limite deixa de valer depois que a Anthropic verifica a conta Ultra, em um processo automático. Até lá, vale um limite temporário.[^claude-verificada]"
   }
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "claude-verificada": {
@@ -64,5 +66,6 @@
    "url": "https://support.claude.com/en/articles/17728952",
    "checked": "2026-12-29"
   }
- }
+ },
+ "published": "2026-12-29"
 }

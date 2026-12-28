@@ -341,7 +341,7 @@ export function templates(ctx) {
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="${hub.at}">${esc(hub.nav)}</a>${r.parent ? `<span aria-hidden="true">/</span><a href="${r.parent.path}">${esc(r.parent.nav)}</a>` : ''}</p>
 <header class="seo-top"><h1>${esc(r.h1)}</h1>
 <p class="lede seo-answer">${inline(lede)}</p>
-<p class="seo-meta seo-boiler">by <a href="${config.author_url}">${esc(config.byline)}</a> · edited <time datetime="${updated}">${shortDay(updated)}</time>${read ? ` · sources read <time datetime="${read}">${shortDay(read)}</time>` : ''} · <a href="#how-made">how we made this</a></p></header>
+<p class="seo-meta seo-boiler">by <a href="${config.author_url}">${esc(config.byline)}</a> · edited <time datetime="${updated}">${shortDay(updated)}</time>${read ? ` · sources read <time datetime="${read}">${shortDay(read)}</time>` : ''} · <a href="#how-made">how we made this</a>${ctx.languageLinks?.(r.path) || ''}</p></header>
 ${rest ? `<p class="seo-answer seo-answer-more">${inline(rest)}</p>\n` : ''}${main}
 ${faq(r)}
 ${ctaBlock(r)}

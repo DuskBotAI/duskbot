@@ -17,11 +17,11 @@
  "sections": [
   {
    "h": "Alle Claude-Tarife für Einzelpersonen",
-   "md": "| Tarif | Listenpreis ohne Steuern | In Deutschland mit MwSt. | Nutzung |\n| --- | --- | --- | --- |\n| Free | {{claude.free.month}} | kostenlos | begrenzt, ohne Claude Code |\n| Pro, monatlich | {{claude.pro.month}} | {{local.de.claude.pro.month}} | Basiskontingent |\n| Pro, jährlich | {{claude.pro.year}} im Jahr | {{local.de.claude.pro.year}} im Jahr | Basiskontingent |\n| Max | {{claude.max.month}} | {{local.de.claude.max.month}} | {{claude.max.usage_x}}-mal so viel wie Pro |\n| Ultra | {{claude.ultra.month}} | {{local.de.claude.ultra.month}} | pro Woche {{claude.ultra.usage_x}}-mal so viel wie Pro |\n\nDie Europreise nennt gradually.ai und gibt als Quelle Anthropics deutsche Preisseite an.[^claude-de-street] Bei unserem Abruf aus Deutschland standen dort nur Dollarpreise ohne Steuern.[^claude-pricing-de] Verbindlich ist der Betrag, den dir [claude.ai/upgrade](https://claude.ai/upgrade) vor dem Bezahlen anzeigt."
+   "md": "| Tarif | Listenpreis ohne Steuern | In Deutschland mit MwSt. | Nutzung |\n| --- | --- | --- | --- |\n| Free | {{claude.free.month}} | kostenlos | begrenzt, ohne Claude Code |\n| Pro, monatlich | {{claude.pro.month}} | {{local.de.claude.pro.month}} | Basiskontingent |\n| Pro, jährlich | {{claude.pro.year}} im Jahr | {{local.de.claude.pro.year}} im Jahr | Basiskontingent |\n| Max | {{claude.max.month}} | {{local.de.claude.max.month}} | {{claude.max.usage_x}}-mal so viel wie Pro |\n| Ultra | {{claude.ultra.month}} | {{local.de.claude.ultra.month}} | pro Woche {{claude.ultra.usage_x}}-mal so viel wie Pro |\n\nDie Europreise stammen von gradually.ai, das als Quelle die deutsche Preisseite von Anthropic angibt.[^claude-de-street] Als wir diese Seite aus Deutschland abgerufen haben, standen dort nur Dollarpreise ohne Steuern.[^claude-pricing-de] Verbindlich ist der Betrag, den dir [claude.ai/upgrade](https://claude.ai/upgrade) vor dem Bezahlen anzeigt."
   },
   {
    "h": "Warum findest du so viele verschiedene Claude-Preise?",
-   "md": "**Weil manche Seiten Nettopreise nennen, andere Bruttopreise und wieder andere Dollarpreise.** Selbst auf der deutschen Preisseite von Anthropic stehen Dollarbeträge mit dem Hinweis, dass Steuern nicht enthalten sind.[^claude-pricing-de]\n\nAnthropic schreibt außerdem, dass der Preis je nach Region in der Landeswährung angezeigt wird. In manchen Regionen ist die Steuer darin schon enthalten, in anderen kommt sie erst beim Bezahlen dazu.[^claude-pro-hilfe]\n\nAchte deshalb bei jedem Europreis auf das Wort „netto“ oder „brutto“. Entscheidend ist der Endbetrag, der dir vor dem Bezahlen angezeigt wird."
+   "md": "**Weil manche Seiten Nettopreise nennen, andere Bruttopreise und wieder andere Dollarpreise.** Zur letzten Gruppe gehört auch die deutsche Preisseite von Anthropic, und Steuern sind dort nicht enthalten.[^claude-pricing-de]\n\nAnthropic schreibt außerdem, dass der Preis je nach Region in der Landeswährung angezeigt wird. In manchen Regionen ist die Steuer darin schon enthalten, in anderen kommt sie erst beim Bezahlen dazu.[^claude-pro-hilfe]\n\nAchte deshalb bei jedem Europreis auf das Wort „netto“ oder „brutto“. Am Ende zählt der Betrag, der dir vor dem Bezahlen angezeigt wird."
   },
   {
    "h": "Lohnt sich das Jahresabo von Claude Pro?",
@@ -56,7 +56,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "claude-pro-hilfe": {
@@ -64,5 +66,6 @@
    "url": "https://support.claude.com/de/articles/8325606",
    "checked": "2026-12-28"
   }
- }
+ },
+ "published": "2026-12-29"
 }

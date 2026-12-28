@@ -17,7 +17,7 @@
   },
   {
    "h": "Qual plano gratuito vale mais a pena?",
-   "md": "**Escolha o ChatGPT se quiser um projeto por matéria ou o Claude se precisar de mais de cinco arquivos no mesmo projeto.**\n\nNo **ChatGPT Free**, você pode criar quantos projetos quiser, com até cinco arquivos em cada um.[^g-projetos] Mesmo que ainda sobre espaço no projeto, você só pode enviar três arquivos por dia, somando a conta inteira.[^g-arquivos] O Free pode exibir anúncios.[^chatgpt-ads]\n\nNo **Claude Free**, você pode criar até cinco projetos.[^c-projetos] Cada projeto clássico aceita até 2.000 arquivos, mas também tem um limite de conteúdo, que pode acabar bem antes.[^c-arquivos] A ampliação automática desse espaço só existe nos planos pagos.[^c-projetos] Há um limite de uso por período de cinco horas e outro por semana.[^claude-pricing]"
+   "md": "**Escolha o ChatGPT se quiser um projeto por matéria ou o Claude se precisar de mais de cinco arquivos no mesmo projeto.**\n\nNo **ChatGPT Free**, você pode criar quantos projetos quiser, com até cinco arquivos em cada um.[^g-projetos] Mesmo que ainda sobre espaço no projeto, você só pode enviar três arquivos por dia, somando a conta inteira.[^g-arquivos] O Free pode exibir anúncios.[^chatgpt-ads]\n\nNo **Claude Free**, você pode criar até cinco projetos.[^c-projetos] Cada projeto clássico aceita até 2.000 arquivos, mas também tem um limite de conteúdo, que você pode atingir bem antes.[^c-arquivos] A ampliação automática desse espaço só existe nos planos pagos.[^c-projetos] Há um limite de uso por período de cinco horas e outro por semana.[^claude-pricing]"
   },
   {
    "h": "Quanto custam o Claude e o ChatGPT em reais?",
@@ -43,12 +43,14 @@
   },
   {
    "q": "Dá para conversar sem deixar histórico?",
-   "a": "Sim. No Claude, abra um chat incógnito fora de um projeto. Ele fica fora do histórico, da memória e do treinamento.[^c-memoria][^c-dados] No ChatGPT, abra um chat temporário sem personalização e não o salve. Nos dois casos, a empresa ainda guarda a conversa por um tempo: a Anthropic, por 30 dias, por padrão; a OpenAI pode manter uma cópia por até 30 dias, por segurança.[^c-incognito][^g-memoria][^g-dados]"
+   "a": "Sim. No Claude, abra um chat incógnito fora de um projeto. Ele fica fora do histórico, da memória e do treinamento.[^c-memoria][^c-dados] No ChatGPT, abra um chat temporário sem personalização e não o salve. Mesmo assim, as empresas podem guardar a conversa por um tempo: por padrão, a Anthropic a mantém por 30 dias; por segurança, a OpenAI pode manter uma cópia por até 30 dias.[^c-incognito][^g-memoria][^g-dados]"
   }
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "g-projetos": {
@@ -146,5 +148,6 @@
    "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
    "checked": "2026-12-29"
   }
- }
+ },
+ "published": "2026-12-29"
 }

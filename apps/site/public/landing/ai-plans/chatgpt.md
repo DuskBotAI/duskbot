@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/chatgpt
 
 in the us, chatgpt costs $0 a month on free, $8 on go and $20 on plus. [1] pro costs $100, $200 or $500 a month. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt#how-made) · [Deutsch](https://dusk.bot/de/chatgpt-kosten) · [Português](https://dusk.bot/pt-br/chatgpt-preco)
 
 a standard chatgpt business seat costs $25 a month, or $20 a month if you pay yearly. [3] stay on free for everyday text chat. openai sets no fixed cap on those messages, though abuse safeguards apply. [1]
 

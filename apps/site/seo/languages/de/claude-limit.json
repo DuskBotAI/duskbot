@@ -22,11 +22,11 @@
   },
   {
    "h": "Wann hilft ein neuer Chat?",
-   "md": "**Ein neuer Chat setzt weder das Sitzungslimit noch das Wochenlimit zurück.**[^claude-limits-de]\n\nEr spart aber Kontingent, weil lange Gespräche mehr davon verbrauchen, und er hilft, wenn das Gespräch zu lang geworden ist.[^claude-limits-de] Wie viel Claude in einem einzelnen Chat auf einmal verarbeiten kann, hängt von der Größe des Kontextfensters ab.[^claude-limits-de] Kopiere dann nur die Stellen in den neuen Chat, die du für deine nächste Frage brauchst."
+   "md": "**Ein neuer Chat setzt weder das Sitzungslimit noch das Wochenlimit zurück.**[^claude-limits-de]\n\nEr spart aber Kontingent, weil lange Gespräche mehr davon verbrauchen. Außerdem hilft er, wenn das Gespräch zu lang geworden ist.[^claude-limits-de] Wie viel Claude in einem einzelnen Chat auf einmal verarbeiten kann, hängt von der Größe des Kontextfensters ab.[^claude-limits-de] Kopiere in den neuen Chat nur die Stellen, die du für deine nächste Frage brauchst."
   },
   {
    "h": "Wie kann ich trotz Nutzungslimit sofort weiterarbeiten?",
-   "md": "**Hast du bei Claude Pro einen „Limit-Reset“ übrig, kannst du damit dein Sitzungs- oder Wochenlimit zurücksetzen.**[^claude-pro-hilfe]\n\nBei Pro, Max und Ultra kannst du auch **Nutzungsguthaben** kaufen und aktivieren.[^claude-limits-de] Für die Nutzung über dein Limit hinaus berechnet Anthropic dann die regulären API-Preise. Gekauftes Guthaben wird in der Regel nicht erstattet und verfällt normalerweise nach zwölf Monaten.[^claude-credits] Lege vorher unter „Einstellungen > Nutzung“ fest, wie viel du im Monat zusätzlich ausgeben möchtest.[^claude-credits][^claude-limits-de]\n\nWechselst du in einen **höheren Tarif**, gelten dessen Limits sofort.[^claude-limits-de] Die Preise findest du im [Vergleich der Claude-Tarife](/de/claude-kosten)."
+   "md": "**Hast du bei Claude Pro einen „Limit-Reset“ übrig, kannst du damit dein Sitzungs- oder Wochenlimit zurücksetzen.**[^claude-pro-hilfe]\n\nBei Pro, Max und Ultra kannst du auch **Nutzungsguthaben** kaufen und aktivieren.[^claude-limits-de] Für die Nutzung über dein Limit hinaus berechnet Anthropic dann die regulären API-Preise. Gekauftes Guthaben wird in der Regel nicht erstattet und verfällt normalerweise nach zwölf Monaten.[^claude-credits] Lege vor dem Aktivieren unter „Einstellungen > Nutzung“ fest, wie viel du im Monat zusätzlich ausgeben möchtest.[^claude-credits][^claude-limits-de]\n\nWechselst du in einen **höheren Tarif**, gelten dessen Limits sofort.[^claude-limits-de] Die Preise findest du im [Vergleich der Claude-Tarife](/de/claude-kosten)."
   },
   {
    "h": "Wie viele Nachrichten kann ich mit Claude Pro senden?",
@@ -61,7 +61,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "claude-limits-de": {
@@ -79,5 +81,6 @@
    "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
    "checked": "2026-12-29"
   }
- }
+ },
+ "published": "2026-12-29"
 }

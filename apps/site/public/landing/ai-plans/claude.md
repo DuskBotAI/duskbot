@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude
 
 claude costs $0 for limited use or $20 a month for pro ($200 a year). claude max costs $100 a month and ultra costs $200 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude#how-made) · [Deutsch](https://dusk.bot/de/claude-kosten) · [Português](https://dusk.bot/pt-br/claude-preco)
 
 start with pro if you need claude code. a standard claude team seat costs $25 a month, or $20 a month billed annually. team requires at least 2 seats. [1]
 

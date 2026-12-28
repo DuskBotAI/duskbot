@@ -12,7 +12,7 @@ import { buildSeo, seoFooter } from './seo/build-seo.mjs';
 import { writeSitemaps, robotsTxt, llmsTxt } from './seo/sitemaps.mjs';
 import { pageMarkdown } from './seo/page-markdown.mjs';
 import { buildStatus, statusRedirects } from './status/pages.mjs';
-import { LANGS, alternates, buildLanguages, loadPages } from './seo/languages/build.mjs';
+import { LANGS, alternates, buildLanguages, languageLinks, loadPages } from './seo/languages/build.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, 'public', 'landing');
@@ -487,7 +487,7 @@ for (const [name, colour] of CREW) fs.writeFileSync(path.join(bots_, `${name}.sv
 fs.writeFileSync(path.join(bots_, 'kit-white.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400" shape-rendering="crispEdges">${pixelBot('kit').replace('fill="#fff" d', 'fill="#212121" d').replace('currentColor', '#fff')}</svg>\n`);
 
 const docs = buildDocs({ here, site, markdown, layout, macros, strip, slug, text, write, esc, icon });
-const seo = buildSeo({ site, markdown, layout, macros, text, write, esc, icon, bot, SITE_URL, release, waitlistHome: WAITLIST_HOME, sameAs: SAME_AS });
+const seo = buildSeo({ site, markdown, layout, macros, text, write, esc, icon, bot, SITE_URL, release, waitlistHome: WAITLIST_HOME, sameAs: SAME_AS, languageLinks: (at) => languageLinks(HREFLANG, at) });
 
 // the "is it down" pages, which server.js fills in live (status/)
 const statusCards = (at) => { const c = OG6.find((x) => x.status === at); if (!c || !has(`art/og6/${c.id}.jpg`)) throw new Error(`${at}: no share card (python3 art-src/og6/render.py)`); return { ogImage: `/art/og6/${c.id}.jpg`, ogAlt: c.alt }; };

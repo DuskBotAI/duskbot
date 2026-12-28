@@ -55,7 +55,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "chatgpt-websuche": {
@@ -63,5 +65,6 @@
    "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
    "checked": "2026-12-28"
   }
- }
+ },
+ "published": "2026-12-29"
 }

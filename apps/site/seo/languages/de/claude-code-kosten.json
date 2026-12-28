@@ -16,7 +16,7 @@
  "sections": [
   {
    "h": "Was kosten Pro, Max und Ultra mit Mehrwertsteuer?",
-   "md": "**Claude Code ist in jedem bezahlten Abo für Einzelpersonen enthalten.**[^claude-pricing-de] Bei Pro kannst du monatlich oder jährlich zahlen. Max und Ultra gibt es nur im Monatsabo.[^claude-pricing-de]\n\n| Abo mit Claude Code | Deutschland mit MwSt.[^claude-de-street] | Listenpreis ohne Steuern[^claude-pricing-de] |\n| --- | --- | --- |\n| Pro, monatlich | {{local.de.claude.pro.month}} | {{claude.pro.month}} |\n| Pro, jährlich | {{local.de.claude.pro.year}} im Jahr | {{claude.pro.year}} im Jahr |\n| Max, monatlich | {{local.de.claude.max.month}} | {{claude.max.month}} |\n| Ultra, monatlich | {{local.de.claude.ultra.month}} | {{claude.ultra.month}} |\n\nDie Europreise nennt gradually.ai und gibt als Quelle Anthropics deutsche Preisseite an.[^claude-de-street] Bei unserem Abruf aus Deutschland standen dort nur Dollarpreise ohne Steuern.[^claude-pricing-de] Für Pro im Jahresabo ergeben sich rechnerisch {{local.de.claude.pro.peryear}} im Monat. Du zahlst das ganze Jahr im Voraus.[^claude-de-street]\n\nBei Claude Team reicht für Claude Code ein Standardplatz.[^claude-code-page] Bei Enterprise deckt der Preis pro Platz nur den Zugang ab. Die Nutzung rechnet Anthropic extra ab, und zwar zu API-Preisen.[^claude-enterprise]"
+   "md": "**Claude Code ist in jedem bezahlten Abo für Einzelpersonen enthalten.**[^claude-pricing-de] Bei Pro kannst du monatlich oder jährlich zahlen. Max und Ultra gibt es nur im Monatsabo.[^claude-pricing-de]\n\n| Abo mit Claude Code | Deutschland mit MwSt.[^claude-de-street] | Listenpreis ohne Steuern[^claude-pricing-de] |\n| --- | --- | --- |\n| Pro, monatlich | {{local.de.claude.pro.month}} | {{claude.pro.month}} |\n| Pro, jährlich | {{local.de.claude.pro.year}} im Jahr | {{claude.pro.year}} im Jahr |\n| Max, monatlich | {{local.de.claude.max.month}} | {{claude.max.month}} |\n| Ultra, monatlich | {{local.de.claude.ultra.month}} | {{claude.ultra.month}} |\n\nDie Europreise stammen von gradually.ai, das als Quelle die deutsche Preisseite von Anthropic angibt.[^claude-de-street] Als wir diese Seite aus Deutschland abgerufen haben, standen dort nur Dollarpreise ohne Steuern.[^claude-pricing-de] Für Pro im Jahresabo ergeben sich rechnerisch {{local.de.claude.pro.peryear}} im Monat. Du zahlst das ganze Jahr im Voraus.[^claude-de-street]\n\nBei Claude Team reicht für Claude Code ein Standardplatz.[^claude-code-page] Bei Enterprise deckt der Preis pro Platz nur den Zugang ab. Die Nutzung rechnet Anthropic extra ab, und zwar zu API-Preisen.[^claude-enterprise]"
   },
   {
    "h": "Abo oder API-Schlüssel?",
@@ -55,7 +55,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "claude-limits-de": {
@@ -68,5 +70,6 @@
    "url": "https://claude.com/product/overview",
    "checked": "2026-12-28"
   }
- }
+ },
+ "published": "2026-12-29"
 }

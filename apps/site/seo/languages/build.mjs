@@ -32,6 +32,10 @@ export function alternates(pages, release = loadRelease()) {
   return out;
 }
 
+// links from an english page to the same page in other languages, so people and crawlers can reach them
+export const languageLinks = (map, at) => (map.get(at) || []).filter(([tag]) => tag !== 'en' && tag !== 'x-default')
+  .map(([tag, to]) => ` · <a href="${to}" hreflang="${tag}" lang="${tag}">${Object.values(LANGS).find((l) => l.tag === tag).name}</a>`).join('');
+
 const local = (ref) => { const e = ref.split('.').slice(1).reduce((n, k) => n?.[k], PLANS.local); if (!e || !('value' in e)) throw new Error(`plans.json has no value ${ref}`); return e; };
 const valueOf = (ref) => { const e = ref.startsWith('local.') ? local(ref) : entry(ref); if (e.value === null) throw new Error(`${ref} is not published, so no sentence can use it`); return e.value; };
 const currencyOf = (ref) => (ref.startsWith('local.') ? local(ref).currency : PLANS.vendors[ref.split('.')[0]].plans[ref.split('.')[1]]?.currency) || 'USD';
@@ -109,7 +113,7 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
     const link = (s) => (s.url.startsWith('/') ? `<a href="${s.url}">${esc(s.label)}</a>` : `<a href="${esc(s.url)}" rel="nofollow noopener">${esc(s.label)}</a>`);
     const body = `<div class="docs wrap seo">
 <aside class="docs-side"><nav class="docs-nav" aria-label="${L.all}">${side}</nav></aside>
-<details class="docs-jump"><summary><span>${L.all}</span><b>${esc(p.nav)}</b></summary><nav class="docs-nav" aria-label="${L.all}">${side}</nav></details>
+<details class="docs-jump"><summary><span>${L.site.guides}</span><b>${esc(p.nav)}</b></summary><nav class="docs-nav" aria-label="${L.all}">${side}</nav></details>
 <article class="doc prose seo-page">
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>${L.name}${known.has(p.en) ? `<span aria-hidden="true">/</span><a href="${p.en}" hreflang="en" lang="en">English</a>` : ''}</p>
 <header class="seo-top"><h1>${esc(p.h1)}</h1>

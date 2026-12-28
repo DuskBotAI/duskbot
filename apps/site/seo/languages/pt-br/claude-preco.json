@@ -15,23 +15,23 @@
  "sections": [
   {
    "h": "Preços dos planos individuais do Claude",
-   "md": "**Entre os planos individuais, o Pro é o pago mais barato e o único com opção anual.**[^claude-pricing]\n\nOs valores em reais vêm do custosdeia.com.br, que consulta a página de preços do Claude a partir do Brasil.[^claude-br-street] Os valores em dólares vêm da tabela da Anthropic.[^claude-pricing]\n\n| Plano e período | Em reais | Em dólares |\n| --- | --- | --- |\n| Free | Grátis | {{claude.free.month}} |\n| Pro por mês | {{local.br.claude.pro.month}} | {{claude.pro.month}} |\n| Pro por ano | {{local.br.claude.pro.year}} | {{claude.pro.year}} |\n| Max por mês | {{local.br.claude.max.month}} | {{claude.max.month}} |\n| Ultra por mês | {{local.br.claude.ultra.month}} | {{claude.ultra.month}} |\n\nO Max e o Ultra só têm cobrança mensal.[^claude-pricing]"
+   "md": "**Entre os planos individuais pagos, o Pro é o mais barato e o único com opção anual.**[^claude-pricing]\n\nOs valores em reais vêm do custosdeia.com.br, que consulta a página de preços do Claude a partir do Brasil.[^claude-br-street] Os valores em dólares vêm da tabela da Anthropic.[^claude-pricing]\n\n| Plano e período | Em reais | Em dólares |\n| --- | --- | --- |\n| Free | Grátis | {{claude.free.month}} |\n| Pro por mês | {{local.br.claude.pro.month}} | {{claude.pro.month}} |\n| Pro por ano | {{local.br.claude.pro.year}} | {{claude.pro.year}} |\n| Max por mês | {{local.br.claude.max.month}} | {{claude.max.month}} |\n| Ultra por mês | {{local.br.claude.ultra.month}} | {{claude.ultra.month}} |\n\nO Max e o Ultra só têm cobrança mensal.[^claude-pricing]"
   },
   {
    "h": "Por que alguns sites mostram o preço em dólares e outros em reais?",
-   "md": "**O preço do Pro varia por região.**[^claude-pro] Em alguns países, a Anthropic mostra os preços na moeda local.[^claude-pro] O custosdeia.com.br viu os preços em reais na página da Anthropic, a partir do Brasil.[^claude-br-street] Quando nós abrimos a mesma página de um endereço brasileiro, ela mostrou dólares.[^claude-pricing] Também há sites brasileiros que dizem que a cobrança é em dólares.[^gptprompts] Antes de pagar, veja a moeda e o total na tela de pagamento.\n\nOs preços da tabela não incluem impostos.[^claude-pricing][^claude-br-street] O custosdeia.com.br não conseguiu confirmar se a cobrança chega ao cartão como nacional ou internacional.[^claude-br-street] Se chegar como internacional, há IOF de **3,5%**.[^iof]"
+   "md": "**O preço do Pro varia por região.**[^claude-pro] Em alguns países, a Anthropic mostra os preços na moeda local.[^claude-pro] O custosdeia.com.br encontrou preços em reais ao abrir a página da Anthropic a partir do Brasil.[^claude-br-street] Quando nós abrimos a mesma página a partir de um endereço de internet brasileiro, ela mostrou os preços em dólares.[^claude-pricing] Já o gptprompts.ai diz que a cobrança é em dólares.[^gptprompts] Antes de pagar, veja a moeda e o total na tela de pagamento.\n\nOs preços da tabela não incluem impostos.[^claude-pricing][^claude-br-street] O custosdeia.com.br não conseguiu confirmar se a cobrança chega ao cartão como compra nacional ou internacional.[^claude-br-street] Se chegar como internacional, há IOF de **3,5%**.[^iof]"
   },
   {
    "h": "Vale a pena pagar o Claude Pro por ano?",
-   "md": "**Pela tabela em dólares, o plano anual sai mais barato se você usar o Pro por mais de {{months claude.pro}} meses.**[^claude-pricing] Se você só precisa dele para um projeto curto, prefira o plano mensal.\n\nPelos valores em reais do custosdeia.com.br, 12 mensalidades somam {{times local.br.claude.pro.month 12}}.[^claude-br-street] Pagando {{local.br.claude.pro.year}} de uma vez, você economiza {{less local.br.claude.pro.month 12 local.br.claude.pro.year}} no ano.[^claude-br-street]\n\nNa tabela em dólares da Anthropic, o plano anual custa {{claude.pro.year}} e 12 mensalidades somam {{year12 claude.pro}}, uma diferença de {{save claude.pro}} antes dos impostos.[^claude-pricing]"
+   "md": "**Pela tabela em dólares, o plano anual sai mais barato se você usar o Pro por mais de {{months claude.pro}} meses.**[^claude-pricing] Se você só precisa dele para um projeto curto, prefira o plano mensal.\n\nNessa tabela da Anthropic, o plano anual custa {{claude.pro.year}} e 12 mensalidades somam {{year12 claude.pro}}, uma diferença de {{save claude.pro}} antes dos impostos.[^claude-pricing]\n\nEm reais, pelos valores do custosdeia.com.br, 12 mensalidades somam {{times local.br.claude.pro.month 12}}.[^claude-br-street] Pagando {{local.br.claude.pro.year}} de uma vez, você economiza {{less local.br.claude.pro.month 12 local.br.claude.pro.year}} no ano.[^claude-br-street]"
   },
   {
    "h": "Qual plano do Claude escolher?",
-   "md": "**Se você usa o Claude de vez em quando para tirar dúvidas, pesquisar na web ou criar arquivos, comece pelo Free.**[^claude-pricing] Antes de mudar de plano, veja nas configurações de uso quando os limites da sessão e da semana se renovam.[^claude-limits]\n\n- Escolha o **Pro** se você atinge o limite do Free com frequência ou precisa do [Claude Code](/pt-br/claude-code-preco). É o plano individual mais barato que inclui essa ferramenta.[^claude-pricing] O Claude Code e o chat compartilham os limites do plano.[^claude-limits]\n- Considere o **Max** se você costuma esgotar a cota do Pro no meio da semana. Os limites por sessão de cinco horas e por semana equivalem a {{claude.max.usage_x}} vezes os do Pro.[^claude-pricing]\n- O **Ultra** faz sentido se você atinge o limite de cinco horas do Max em tarefas longas, mas ainda tem cota semanal sobrando. No Ultra, esse limite de cinco horas some depois que a Anthropic verifica a conta, o que é automático. Até lá, vale um limite temporário.[^claude-verificada] O limite semanal equivale a {{claude.ultra.usage_x}} vezes o do Pro.[^claude-pricing]"
+   "md": "**Se você usa o Claude de vez em quando para tirar dúvidas, pesquisar na web ou criar arquivos, comece pelo Free.**[^claude-pricing] Antes de mudar de plano, veja nas configurações de uso quando os limites da sessão e da semana se renovam.[^claude-limits]\n\n- Escolha o **Pro** se você atinge o limite do Free com frequência ou precisa do [Claude Code](/pt-br/claude-code-preco). É o plano individual mais barato que inclui essa ferramenta.[^claude-pricing] O Claude Code e o chat compartilham os limites do plano.[^claude-limits]\n- Considere o **Max** se você costuma esgotar a cota do Pro no meio da semana. Os limites por sessão de cinco horas e por semana equivalem a {{claude.max.usage_x}} vezes os do Pro.[^claude-pricing]\n- O **Ultra** faz sentido se você atinge o limite de cinco horas do Max em tarefas longas, mas ainda tem cota semanal sobrando. No Ultra, esse limite de cinco horas deixa de valer depois que a Anthropic verifica a conta, em um processo automático. Até lá, vale um limite temporário.[^claude-verificada] O limite semanal equivale a {{claude.ultra.usage_x}} vezes o do Pro.[^claude-pricing]"
   },
   {
    "h": "Quanto custam o Claude Team e o Enterprise?",
-   "md": "**O Claude Team exige pelo menos {{claude.team.min_seats}} licenças, e dá para combinar Standard e Premium.**[^claude-pricing][^claude-team] O custosdeia.com.br só informa preços em reais para os planos individuais.[^claude-br-street]\n\nA tabela abaixo mostra os preços dos EUA, em dólares e sem impostos, por pessoa e por mês.[^claude-pricing] No Brasil, o preço do Team pode ser outro.[^claude-team]\n\n| Licença | Plano mensal | Plano anual (por mês) |\n| --- | --- | --- |\n| Team Standard | {{claude.team.month}} | {{claude.team.year_month}} |\n| Team Premium | {{claude.team_premium.month}} | {{claude.team_premium.year_month}} |\n| Enterprise | Só anual | {{claude.enterprise.year_month}} |\n\nNo Enterprise, o mínimo é de {{claude.enterprise.min_seats}} licenças na compra pelo site.[^claude-pricing] Pela equipe de vendas, são 50.[^claude-enterprise-plano] A licença só dá acesso à plataforma: a Anthropic cobra todo o uso à parte, pelas tarifas da API.[^claude-enterprise]"
+   "md": "**O Claude Team exige pelo menos {{claude.team.min_seats}} licenças, e dá para combinar Standard e Premium.**[^claude-pricing][^claude-team] O custosdeia.com.br só informa preços em reais para os planos individuais.[^claude-br-street]\n\nA tabela abaixo mostra os preços dos EUA, em dólares e sem impostos, por pessoa e por mês.[^claude-pricing] No Brasil, o preço do Team pode ser outro.[^claude-team]\n\n| Licença | Plano mensal | Plano anual (por mês) |\n| --- | --- | --- |\n| Team Standard | {{claude.team.month}} | {{claude.team.year_month}} |\n| Team Premium | {{claude.team_premium.month}} | {{claude.team_premium.year_month}} |\n| Enterprise | Só anual | {{claude.enterprise.year_month}} |\n\nNo Enterprise, o mínimo é de {{claude.enterprise.min_seats}} licenças na compra pelo site.[^claude-pricing] Na contratação pela equipe de vendas, são 50.[^claude-enterprise] A licença só dá acesso à plataforma: a Anthropic cobra todo o uso à parte, pelas tarifas da API.[^claude-enterprise]"
   }
  ],
  "faq": [
@@ -54,7 +54,9 @@
  ],
  "updated": "2026-12-29",
  "review": {
-  "status": "needs_review"
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
  },
  "sources": {
   "iof": {
@@ -71,11 +73,7 @@
    "label": "Ajuda do Claude: contas Ultra verificadas (em inglês)",
    "url": "https://support.claude.com/en/articles/17728952",
    "checked": "2026-12-29"
-  },
-  "claude-enterprise-plano": {
-   "label": "Ajuda do Claude: o que é o plano Enterprise (em inglês)",
-   "url": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan",
-   "checked": "2026-12-29"
   }
- }
+ },
+ "published": "2026-12-29"
 }

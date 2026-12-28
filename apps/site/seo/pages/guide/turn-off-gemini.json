@@ -1,0 +1,299 @@
+{
+  "path": "/guides/turn-off-gemini",
+  "type": "guide",
+  "title": "How to turn off Gemini on Android, in Gmail and in Chrome",
+  "nav": "turn off gemini",
+  "h1": "how do i turn off gemini?",
+  "description": "Stop Gemini from opening on Android, keep your Gmail inbox tabs and remove the Chrome shortcut. See what Google keeps when you turn off history.",
+  "keyword": "how to turn off gemini",
+  "keywords": [
+    "how to turn off gemini",
+    "turn off gemini",
+    "disable gemini",
+    "turn off gemini android",
+    "turn off gemini in gmail",
+    "turn off gemini in chrome"
+  ],
+  "answer": "turn off gemini separately on android, in gmail and in chrome.[^1] if holding the power button opens gemini, change the button action.[^1] deleting the app alone can leave it as your assistant.[^1] in gmail, turn off **smart features in google workspace**.[^2] to hide the chrome button, right-click the top of the browser and select **unpin gemini**.[^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "gemini",
+    "android",
+    "gmail",
+    "chrome",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/turn-off-gemini-in-google-docs",
+    "/guides/cancel-gemini-subscription",
+    "/vs/google-assistant-vs-gemini"
+  ],
+  "art": {
+    "props": [
+      "s-mobile",
+      "s-button"
+    ],
+    "bubble": "which switch?",
+    "label": "Gemini"
+  },
+  "og_line": "keep your inbox tabs and lose the shortcut.",
+  "sections": [
+    {
+      "h": "how do i stop gemini popping up on android?",
+      "md": "**if holding the power button is the problem, change what that button does.** you can still open gemini yourself.[^1] voice activation can stay on where supported.[^8]\n\nmenu names vary by phone maker.[^1] search settings for `power`, `side button` or `gesture` to find the button controls.[^1] to remove the assistant altogether, search for `digital assistant app`.[^1]\n\nif the assistant list says **google**, that can mean gemini.[^1] google says you can no longer switch back to [google assistant](/vs/google-assistant-vs-gemini) on phones or tablets.[^products.gemini-android.assistant_return] choose another assistant app if you still want one.[^1]\n\nto remove the app too, open **settings → apps → gemini → uninstall**.[^10] if gemini came with your phone, you may see **disable** instead.[^10]\n\nfor accidental voice or lock screen activations, open the gemini app. tap **menu → your profile picture → settings**.[^1]\n\n- **voice.** open **talk to gemini hands-free** and turn off **hey google**.[^1] can't find it? try **{{products.gemini-android.voice_match_path}}** and turn off **hey google**.[^8] availability depends on your language and country.[^8] supervised accounts can't use hey google or voice match.[^products.gemini-android.supervised_voice]\n- **locked phone.** open **gemini on lock screen** and turn off **use gemini without unlocking**.[^1]"
+    },
+    {
+      "h": "how do i turn off gemini in gmail without losing my tabs?",
+      "md": "**leave smart features in gmail, chat, and meet on.** that box controls automatic sorting into primary, social and promotions.[^2]\n\nunder **general**, find **{{products.gmail-smart-features.workspace_menu}}**.[^2] turn off **smart features in google workspace** and click **save** at the bottom right.[^2]\n\nin gmail on android, tap **menu → settings → your gmail address**.[^10] under **general → google workspace smart features**, uncheck **smart features in google workspace**.[^10]\n\nconsider a flight confirmation. gmail can still show a travel card above the email.[^2] calendar stops adding the flight automatically, and drive loses personalized search suggestions.[^2] the workspace setting also covers [gemini in google docs](/guides/turn-off-gemini-in-google-docs).[^1]\n\nif your tabs disappeared, go back to **general → smart features**. tick **turn on smart features in gmail, chat, and meet** again.[^2] that also restores smart compose and smart reply. google doesn't list spellcheck among the features you lose.[^2]\n\n**smart features in other google products** makes a separate decision. on a personal account, turning it off stops personal intelligence in the gemini app and search from using workspace data.[^products.gmail-smart-features.personal_intelligence] you also lose suggested passes in wallet and restaurant reservations in maps.[^2]"
+    },
+    {
+      "h": "how do i stop gemini seeing my chrome tabs?",
+      "md": "**a glowing underline means gemini is using that tab.** above the chat box, click **show shared tabs → remove tab** beside the page you want to stop sharing.[^3] the underline should disappear.[^3]\n\nfor future chats, open **more → settings → ai innovations → gemini in chrome**.[^3] under **permissions**, turn off **share current tab by default**.[^3] you can also turn off **let gemini browse for you**, microphone access and precise location there.[^3]\n\nif you're under 18, you can't use auto browse or turn on microphone access.[^3] work or school accounts may need an administrator to enable gemini in chrome.[^3]\n\nto remove chrome's local gemini nano model, turn off **settings → ai innovations → on-device ai**.[^10] you also lose local writing help and some scam warnings.[^9][^10]\n\nstill seeing suggestions below the address bar? beside a suggestion, open **more → settings**.[^3] choose **settings → suggestions, powered by ai** and turn off **show suggestions**.[^3] google offers these suggestions in english in the us.[^3]"
+    },
+    {
+      "h": "how do i stop gemini using my android apps?",
+      "md": "**turning off history leaves some connections available.** on android, these include {{products.gemini-history.android_apps}}.[^products.gemini-history.android_apps]\n\nin the gemini app, tap **menu → customize**. if **customize** is missing, tap **more** first.[^9] beside each unwanted app, tap the three dots → **disconnect**.[^9] if you turn history back on later, gemini regains access to previously connected apps.[^4]\n\nto hide the button in google messages, tap **your profile picture → messages settings → gemini in messages** and turn off **show gemini button**.[^products.gemini-messages.button_menu]\n\nfor the camera, microphone or contacts, look for the **google app** on your phone. it hosts gemini even if you downloaded the separate gemini app.[^4]\n\n**changing these permissions affects the google app too.**[^4] to disconnect an app alone, use the steps above.[^9]\n\n1. touch and hold the google app.[^4]\n2. tap **app info → permissions**.[^4]\n3. choose a permission and tap **don't allow**.[^4]"
+    },
+    {
+      "h": "what happens to my chats when i turn off gemini history?",
+      "md": "**new chats disappear from your history, but google still keeps them for {{products.gemini-history.off_retention}}.**[^products.gemini-history.off_retention] google uses them to respond, handle feedback and protect the service.[^4]\n\nin the gemini app, tap **menu → your profile picture → gemini history → on**.[^9] turn history off to stop saving future chats to your history.[^4]\n\n**you can't undo deletion.**[^10] choose **turn off and delete history** only if you also want to erase past chats.[^9]\n\ndisconnecting an app leaves its information in earlier chats.[^4] deleting those chats won't erase information the other app already received.[^4]\n\ngoogle can keep chats that people reviewed for {{products.gemini-history.reviewed_retention}}, even after you delete them.[^products.gemini-history.reviewed_retention] work and school accounts can have different data rules.[^4]"
+    },
+    {
+      "h": "can a workspace admin turn off gemini for one department?",
+      "md": "**yes. a super administrator can choose a department and a service.** google offers this control on enterprise standard and plus, education plus, the teaching and learning add-on and google ai pro for education.[^5]\n\nin **feature access**, select the organizational unit or configuration group.[^5] beside the service, click **edit → off → save**.[^5] if someone still has access, look at their group settings. those override the organizational unit.[^5]\n\nthere's a catch for files. even with gemini off in drive, someone can ask gemini in gmail about a drive file.[^5] turning off access to the standalone gemini app also leaves workspace features alone.[^5]\n\nif you need help from your administrator, send a specific request.\n\n```\nplease turn off gemini features and the side panel in gmail for our department. could you also review which other workspace apps can still use gemini with our files?\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why do i still see ai overviews after turning off ai in search?",
+      "a": "the **ai in search** switch in labs controls experiments. google treats ai overviews as a core search feature and offers no permanent off switch.[^6] you can also turn off model training with future search services history in **my activity**.[^6]"
+    },
+    {
+      "q": "why is the help me write button still in gmail?",
+      "a": "zdnet found that some icons stayed visible after switching off workspace smart features. clicking one brought up a request to turn smart features back on.[^7] you can decline that request."
+    },
+    {
+      "q": "can i keep my gemini history and turn off training?",
+      "a": "yes. in **gemini history**, turn off **chat content** training.[^4] also check the separate setting for audio, gemini live videos and screenshares.[^4] google excludes gemini live recordings from training by default.[^products.gemini-history.live_training_default] submitting feedback can still allow training.[^4] people may still review chats for other purposes.[^4]"
+    },
+    {
+      "q": "how do i stop gemini sending morning briefings?",
+      "a": "turn off **proactive help** in gemini settings. that stops future proactive updates and clears the background schedules behind them.[^4] any scheduled actions you created yourself will keep running.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google help on removing gemini as the android assistant",
+      "url": "https://support.google.com/gemini/answer/16938321?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gmail help on the separate smart feature controls",
+      "url": "https://support.google.com/mail/answer/15604322?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chrome help on gemini shortcuts, permissions and shared tabs",
+      "url": "https://support.google.com/chrome/answer/16283624?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's gemini apps privacy hub",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace admin help on gemini access by service",
+      "url": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/manage-access-to-gemini-features-in-workspace-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search help on ai overviews and the web filter",
+      "url": "https://support.google.com/websearch/answer/14901683?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zdnet on gmail icons that remain after turning off smart features",
+      "url": "https://www.zdnet.com/article/turn-off-gemini-in-google-apps-gmail-photos-chrome/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on hey google, voice match and supervised accounts",
+      "url": "https://support.google.com/gemini/answer/14579631?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "malwaretips on pixel and samsung buttons, app connections and gemini history",
+      "url": "https://malwaretips.com/blogs/turn-off-gemini/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fello ai on samsung assistant settings and irreversible history deletion",
+      "url": "https://felloai.com/how-to-turn-off-google-gemini/",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which gemini setting should i turn off?",
+    "intro": "for gmail on a computer, start at **settings → see all settings → general**.[^2] for desktop chrome, paste `chrome://settings/ai/gemini` into the address bar.[^products.gemini-chrome.settings_url]\n\nsign in to chrome on {{products.gemini-chrome.desktop_platforms}}.[^3] availability depends on your region, language and google's rollout.[^3]",
+    "cols": [
+      "where you see it",
+      "what to select",
+      "what else changes"
+    ],
+    "rows": [
+      {
+        "label": "pixel power button",
+        "cells": [
+          "{{products.gemini-android.power_path}} → power menu",
+          "voice access can stay on where supported."
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "samsung side button",
+        "cells": [
+          "settings → advanced features → side button → long press → power off menu",
+          "holding the button opens the power off menu."
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "other android power buttons",
+        "cells": [
+          "search settings for `power` or `side button` → choose another action",
+          "the gemini app stays available."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "android assistant",
+        "cells": [
+          "{{products.gemini-android.assistant_path}}",
+          "no default assistant for touch or voice."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "samsung assistant",
+        "cells": [
+          "settings → apps → choose default apps → digital assistant app → none",
+          "no default assistant for touch or voice."
+        ],
+        "src": [
+          1,
+          10
+        ]
+      },
+      {
+        "label": "gemini in gmail",
+        "cells": [
+          "{{products.gmail-smart-features.workspace_menu}} → smart features in google workspace → off → save",
+          "no automatic gmail events in calendar."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "gmail reply suggestions",
+        "cells": [
+          "smart features → uncheck **{{products.gmail-smart-features.gmail_checkbox}}**",
+          "inbox sorting and smart compose go too."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "chrome toolbar",
+        "cells": [
+          "preferences → show gemini at the top of the browser → off",
+          "tab sharing has separate permissions."
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "mac menu bar",
+        "cells": [
+          "preferences → {{products.gemini-chrome.mac_shortcut}} → off",
+          "also disables the keyboard shortcut."
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "windows system tray",
+        "cells": [
+          "preferences → {{products.gemini-chrome.windows_shortcut}} → off",
+          "also disables the keyboard shortcut."
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "android app access",
+        "cells": [
+          "gemini → menu → customize → three dots beside the app → disconnect",
+          "past chats keep the information."
+        ],
+        "src": [
+          9,
+          4
+        ]
+      },
+      {
+        "label": "saved conversations",
+        "cells": [
+          "gemini → menu → your profile picture → gemini history → on → turn off history",
+          "the workspace connection becomes unavailable."
+        ],
+        "src": [
+          9,
+          4
+        ]
+      },
+      {
+        "label": "ai answers in google search",
+        "cells": [
+          "run a search → web",
+          "text links only for that search."
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "workspace admin console, super administrators on supported editions",
+        "cells": [
+          "menu → ai and agents → settings → gemini in workspace → feature access → optional department → edit beside the service → off → save",
+          "includes the service's side panel."
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  }
+}

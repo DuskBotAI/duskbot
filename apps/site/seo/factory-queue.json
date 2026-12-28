@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 107,
+ "ready": 115,
  "pages": [
   {
    "order": 1,
@@ -6774,7 +6774,212 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 157,
+   "page": "/guides/grok-cli",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-cli.json",
+   "cluster": "grok help",
+   "search": "grok cli",
+   "volume": 2900,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "grok build cli",
+    "install grok cli",
+    "grok terminal"
+   ],
+   "must_have": "Several things share the name: the maker's own Grok Build terminal tool and unofficial projects called grok-cli. Say which is official first, with the exact install command per system, sign-in, first run, plan needed, free or not. Risk before any command that skips permissions. How to check you got the right package. Update, uninstall. What it can change without asking by default. Table official v",
+   "facts": [
+    "agents.cursor",
+    "plans.grok",
+    "products.grok-api",
+    "products.grok-billing",
+    "products.grok-build",
+    "products.grok-cli",
+    "products.grok-login"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 158,
+   "page": "/guides/microsoft-365-copilot-add-on-licenses",
+   "type": "guide",
+   "record": "seo/pages/guide/microsoft-365-copilot-add-on-licenses.json",
+   "cluster": "copilot help",
+   "search": "microsoft 365 copilot add-on licenses",
+   "volume": 2400,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "microsoft 365 copilot license",
+    "copilot add-on",
+    "copilot license requirements",
+    "copilot business add-on"
+   ],
+   "must_have": "The admin or owner deciding what to buy. Table: base plan you have -> which add-on you can buy -> price per user as published -> what it adds. Copilot Business (seat cap) vs the enterprise add-on vs plans that include it. A worked sum for 25 people (base + add-on, or bundle). What you get WITHOUT the add-on. Prices are plain numbers from the pricing page: write them as \"$30 per user, paid yearly\" ",
+   "facts": [
+    "products.copilot-licenses"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 159,
+   "page": "/guides/copilot-for-powerpoint",
+   "type": "guide",
+   "record": "seo/pages/guide/copilot-for-powerpoint.json",
+   "cluster": "copilot help",
+   "search": "copilot for powerpoint",
+   "volume": 2400,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "copilot in powerpoint",
+    "copilot powerpoint 590/20",
+    "how to use copilot in powerpoint"
+   ],
+   "must_have": "Which plan gets it, where the button is, then a deck from a word file or a prompt step by step. Three copyable prompts (deck from a document, tighten one slide, speaker notes). Keeping the company template. What it gets wrong and what to check before presenting (numbers, sources). Button missing: causes in order. Do not type month prices; cite pages.",
+   "facts": [
+    "products.copilot-licenses",
+    "products.copilot-powerpoint"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 160,
+   "page": "/guides/notebooklm-pricing",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-pricing.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm pricing",
+   "volume": 2400,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "notebooklm plus price",
+    "gemini notebook pricing",
+    "is notebooklm free",
+    "notebooklm pro"
+   ],
+   "must_have": "NotebookLM is now called Gemini Notebook; say so early. Free, and the paid tiers are google ai plans (use {{plans.gemini.plus.month}} etc). Table by tier: notebooks, sources per notebook, the way usage is measured now, what it adds. Which limit people hit first and which tier fixes it. Workspace and student access. What does not come with a paid plan. How to upgrade without paying twice for google",
+   "facts": [
+    "plans.gemini",
+    "products.gemini-notebook",
+    "products.notebooklm-limits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 161,
+   "page": "/guides/perplexity-finance",
+   "type": "guide",
+   "record": "seo/pages/guide/perplexity-finance.json",
+   "cluster": "perplexity help",
+   "search": "perplexity finance",
+   "volume": 4400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "perplexity ai finance",
+    "perplexity finance api",
+    "is perplexity finance free"
+   ],
+   "must_have": "What the page is, what is on it, where to open it, free vs paid, where its numbers come from, the api tool and its price. Research jobs only: read a filing, compare revenue lines, prepare for an earnings call; each with a copyable prompt that asks for the filing, the period and the link. NO stock tips, no \"buy\", no predictions, say it is not advice and why numbers must be checked in the filing. Wh",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-finance",
+    "products.perplexity-finance-api"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 162,
+   "page": "/guides/turn-off-gemini",
+   "type": "guide",
+   "record": "seo/pages/guide/turn-off-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "how to turn off gemini",
+   "volume": 8100,
+   "difficulty": 24,
+   "ready": true,
+   "also": [
+    "turn off gemini",
+    "disable gemini",
+    "turn off gemini android",
+    "turn off gemini in gmail",
+    "turn off gemini in chrome"
+   ],
+   "must_have": "Gemini sits in several places and each has its own switch. Lead with a table: where you see it -> exact path -> what else that switch turns off. Android button/assistant (assistant may no longer be an option: say what the sources say), gmail smart features, chrome, android apps access, activity history, search ai answers cannot be fully off (only if sourced), workspace admin. The trade: smart feat",
+   "facts": [
+    "products.gemini-android",
+    "products.gemini-chrome",
+    "products.gemini-history",
+    "products.gemini-messages",
+    "products.gmail-smart-features"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 163,
+   "page": "/guides/gemini-in-google-messages",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-in-google-messages.json",
+   "cluster": "google and gemini help",
+   "search": "gemini in google messages",
+   "volume": 1900,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "gemini google messages",
+    "how to use gemini in google messages",
+    "remove gemini from google messages"
+   ],
+   "must_have": "Two different things: the gemini chat inside messages, and asking the gemini app to send a text. What it can and cannot see (does it read your other chats?), privacy and encryption of that chat, requirements (country, age, rcs, phone), how to open it, how to remove or hide it, how to send a text by voice with the gemini app and what asks before sending. Missing button causes. Three useful prompts.",
+   "facts": [
+    "products.gemini-history",
+    "products.gemini-messages",
+    "products.gemini-messages-beta",
+    "products.gemini-texting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 164,
+   "page": "/guides/grok-high-demand",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-high-demand.json",
+   "cluster": "grok help",
+   "search": "grok high demand",
+   "volume": 1900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok high demand error",
+    "grok is under heavy usage",
+    "grok high demand message"
+   ],
+   "must_have": "What the message means and does not mean (capacity, not your account; not the same as hitting your own limit). Decision table: message on screen -> what it is -> what to do -> how long to wait if anyone says. Order to try: status page, lighter mode, new chat, later. What paying changes per the pricing page (priority at peak on which plans) and what it does not promise. Say plainly the maker does n",
+   "facts": [
+    "plans.grok",
+    "products.grok",
+    "products.grok-chat",
+    "products.grok-peak-access",
+    "products.grok-support",
+    "products.grok-usage",
+    "products.grok-usage-meter"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 107
+ "written": 115
 }

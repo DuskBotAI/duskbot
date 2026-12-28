@@ -1,0 +1,176 @@
+{
+  "path": "/guides/perplexity-finance",
+  "type": "guide",
+  "title": "Perplexity Finance guide with prompts and API pricing",
+  "nav": "perplexity finance",
+  "h1": "what is perplexity finance and is it free?",
+  "description": "See what's free in Perplexity Finance, trace revenue to a filing and prepare for an earnings call with copyable prompts. Get the API price too.",
+  "keyword": "perplexity finance",
+  "keywords": [
+    "perplexity finance",
+    "perplexity ai finance",
+    "perplexity finance api",
+    "is perplexity finance free"
+  ],
+  "answer": "perplexity finance is a research tool that combines company filings, earnings calls and price charts with cited answers.[^1] you can browse [market and company pages](https://www.perplexity.ai/finance) for free without signing in.[^1] paid plans raise search limits.[^2] the agent api charges separately for finance searches and model tokens.[^2][^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "perplexity",
+    "finance",
+    "research",
+    "api"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/perplexity-review",
+    "/ai-plans/perplexity",
+    "/guides/is-perplexity-free"
+  ],
+  "art": {
+    "props": [
+      "p-chart",
+      "p-magnifier"
+    ],
+    "bubble": "which quarter?",
+    "label": "Perplexity Finance"
+  },
+  "og_line": "find the filing behind the number.",
+  "sections": [
+    {
+      "h": "where do the numbers in perplexity finance come from?",
+      "md": "**follow the citation beside the figure you want to use.** perplexity links to original sources so you can read them yourself.[^4]\n\nopen [perplexity finance](https://www.perplexity.ai/finance) and search for a company name or ticker.[^8] for example, here's [nvidia's company page](https://www.perplexity.ai/finance/NVDA).[^1][^3] the earnings section brings together calendars, releases, slides, call transcripts and audio.[^1]\n\non the company page, paste one of the prompts below and ask your question in plain language.[^1][^8] the api section is for developers.\n\nfind my moat lists financial modeling prep, quartr and morningstar among the data providers for finance.[^1] perplexity also searches the web for answers.[^5]\n\nfor reported revenue, go to the company's filing. for management's explanation, read the call transcript.[^3] a citation can point to the right report while you copy the wrong period. check the figure in the filing before you use it. this isn't financial advice."
+    },
+    {
+      "h": "how do i read a quarterly filing?",
+      "md": "**ask for enough detail to find the same number yourself.** a row label and a column heading give you somewhere to start when you open the report.\n\nfor a us quarterly report, ask for the company's 10-q filing with the sec.[^6] perplexity can summarize financial reports and link to its sources.[^5] swap nvidia for the company you're researching.\n\n```text\nfind nvidia's latest 10-q filing and link directly to it. give the fiscal quarter and end date. find total revenue on the income statement. copy the row label, column heading, units and amount. which note explains how the company counts revenue?\n```\n\non a us company's **Financials** tab, follow the line item's link to the exact page in the sec filing.[^9] read up to the column heading. look above the table for the units before you put the amount in a spreadsheet.\n\nif the answer links to a news story, ask for the original sec filing. leave the figure out until you can find it there."
+    },
+    {
+      "h": "how do i compare revenue without mixing up periods?",
+      "md": "**a quarter and the year to date can end on the same day.** matching the dates alone won't catch that mistake.\n\nperplexity's finance search covers revenue by business segment and geography. its prompt instructions recommend naming the time window you want.[^3]\n\n```text\ncompare nvidia's revenue by business segment for the latest quarter in its most recent 10-q and the same quarter a year earlier. link the filing. use the full period headings and original units. flag any segment you can't match. leave missing amounts blank.\n```\n\nhide the amounts for a moment. can you still tell how much time each column covers? if one heading says year to date, send this follow-up.\n\n```text\nreturn to the filing. show only the columns covering a single fiscal quarter. copy both headings exactly and link the table. if the filing gives only year-to-date figures for a line, say so.\n```\n\nkeep the company's own segment names beside the amounts. if the names differ across periods, look for an explanation in the notes before comparing them."
+    },
+    {
+      "h": "how do i prepare for an earnings call?",
+      "md": "**bring a question the last call left open.** start with a change in the accounts, then look for management's explanation in the transcript.\n\nperplexity's finance search can retrieve the last earnings call transcript and company filings.[^3] ask it to pair documents from the same reporting period.\n\n```text\nhelp me prepare for nvidia's next earnings call. find the latest quarterly filing and the call transcript for that period. give the quarter end date and link both documents. pick a change in revenue. what did management explain? draft one question about what remains unclear.\n```\n\nread the exchange around the passage it picks. who offered the explanation? if an analyst suggested a reason and management never confirmed it, keep it on your list of questions.\n\nfor your call notes, put the filing link beside the amount. put the transcript link beside the speaker's name."
+    },
+    {
+      "h": "why is a quote late or missing?",
+      "md": "**look for the time and trading session beside the price.** perplexity finance covers {{products.perplexity-finance.overnight_coverage}}.[^products.perplexity-finance.overnight_coverage] the api also offers pre-market and after-hours data.[^3]\n\n- **the price looks old.** ask for the quote time, time zone and session. if you need the closing price for a particular date, name that date in your question.[^3]\n- **the quote is missing.** give the company name, ticker and exchange. api coverage depends on the symbol, market and available source data.[^3]\n- **there's still no timestamp.** leave the time unknown in your notes. perplexity warns that market data can arrive late or be incomplete or unavailable for some symbols.[^3]"
+    },
+    {
+      "h": "how much does the perplexity finance api cost?",
+      "md": "**`finance_search` costs {{products.perplexity-finance-api.price}}, plus model tokens.**[^products.perplexity-finance-api.price] a single question about several companies can trigger more than one paid call.[^3]\n\nadd `{\"type\":\"finance_search\"}` to the `tools` array in an agent api request.[^3] the model uses your question to choose which financial fields to retrieve.[^3]\n\nif you choose a model without an effort level, set `max_steps` to {{products.perplexity-finance-api.minimum_steps}}.[^products.perplexity-finance-api.minimum_steps] the default of {{products.perplexity-finance-api.default_steps}} step leaves too little room to start and run the tool.[^products.perplexity-finance-api.default_steps]\n\nwhen the response includes tool usage, look at `usage.tool_calls_details.finance_search.invocation` for the call count.[^3] `usage.cost.total_cost` is an estimate.[^products.perplexity-finance-api.cost_estimate] for the actual charge, open **Billing** in the **API Console**.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does perplexity pro include factset and crunchbase?",
+      "a": "no. the integrations are available on enterprise pro and enterprise max.[^2][^4] you also need a subscription to the data provider you want to use.[^4] factset provides access to deals and transcripts. crunchbase covers company information and funding.[^4]"
+    },
+    {
+      "q": "how do i keep internal files out of a finance search?",
+      "a": "on enterprise pro, open **Choose sources** in the search bar and select **Web**. that limits the search to internet sources.[^products.perplexity-finance.web_only] choose **Web + Org Files** when you want to include your organization's files too.[^4]"
+    },
+    {
+      "q": "which assets does the finance api cover?",
+      "a": "perplexity lists {{products.perplexity-finance-api.asset_classes}}.[^products.perplexity-finance-api.asset_classes] the tool needs to recognize the symbol. the exchange and region can also affect which fields you get back.[^3]"
+    },
+    {
+      "q": "does the api always return a link to the original filing?",
+      "a": "no. `finance_results` includes source urls when available.[^3] perplexity's example points to a company overview for a quote.[^3] if you need a filing, ask for its direct link and confirm the document opens before saving it."
+    }
+  ],
+  "sources": [
+    {
+      "label": "find my moat on perplexity finance access, features and data providers",
+      "url": "https://www.findmymoat.com/tools/perplexity-finance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on individual plans, search limits and api billing",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity finance search capabilities, coverage and api limits",
+      "url": "https://docs.perplexity.ai/docs/agent-api/tools/finance-search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity financial research workshop on citations and data integrations",
+      "url": "https://www.perplexity.ai/hub/workshops/financial-research-and-analysis",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on summarizing reports and writing prompts",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352971-practical-tips-for-using-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity developer changelog on sec filings and quarterly reports",
+      "url": "https://docs.perplexity.ai/docs/resources/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity api pricing and billing",
+      "url": "https://docs.perplexity.ai/docs/getting-started/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "seo stuff walkthrough of company and ticker searches in perplexity finance",
+      "url": "https://www.seo-stuff.com/blog/perplexity-ai-finance-2026-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "f9 finance on links from financial statements to sec filings",
+      "url": "https://www.f9finance.com/perplexity-ai-for-finance/",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "is perplexity finance free or do i need pro?",
+    "intro": "**start on free for an occasional filing.** perplexity publishes [search limits](/guides/is-perplexity-free) across its plans, with no separate finance allowance in its comparison.[^2] here's when a [paid plan](/ai-plans/perplexity) makes sense.",
+    "cols": [
+      "what you need",
+      "plan, billed monthly",
+      "search allowance"
+    ],
+    "rows": [
+      {
+        "label": "an occasional report",
+        "cells": [
+          "free",
+          "{{products.perplexity.free_basic_searches}}, {{plans.perplexity.free.usage}}"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "frequent filing comparisons",
+        "cells": [
+          "pro, {{plans.perplexity.pro.month}}[^plans.perplexity.pro.month]",
+          "weekly pro search and monthly research limits"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "more research than pro allows",
+        "cells": [
+          "max, {{plans.perplexity.max.month}}[^plans.perplexity.max.month]",
+          "higher weekly and monthly limits"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  }
+}

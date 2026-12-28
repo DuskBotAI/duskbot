@@ -623,6 +623,13 @@
      "source": "https://spacexsi.com/legal/faq",
      "label": "spacexsi: consumer faq",
      "checked": "2026-12-28"
+    },
+    "private_chat_history": {
+     "value": "absent from conversation history",
+     "source": "https://spacexsi.com/legal/privacy-policy",
+     "label": "spacexsi, private chats and conversation history",
+     "checked": "2026-12-29",
+     "quote": "when Private Chat is turned on, conversations will not appear in your conversation history"
     }
    },
    "note": "the docs now name the maker spacexsi; older pages and addresses still say xai"
@@ -2299,6 +2306,13 @@
      "label": "what happens when you reach grok's weekly limit",
      "checked": "2026-12-29",
      "quote": "When your weekly usage limit is met, paid features will pause until your weekly limit resets."
+    },
+    "weekly_overage": {
+     "value": "additional usage credits",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "the x subscription, charges after the weekly allowance runs out",
+     "checked": "2026-12-29",
+     "quote": "After a seat uses up its included weekly usage, any further first-party usage is Additional Usage, paid from additional usage credits bought with top-ups."
     }
    }
   },
@@ -2364,7 +2378,7 @@
    "url": "https://grok.com",
    "facts": {
     "picker_shortcut": {
-     "value": "cmd+/",
+     "value": "Cmd+/",
      "source": "https://grok.com/product/grok/changelog",
      "label": "grok model picker keyboard shortcut",
      "checked": "2026-12-29",
@@ -2425,6 +2439,13 @@
      "label": "grok api access and build requests on the free plan",
      "checked": "2026-12-29",
      "quote": "Grok API access Not included Included Included Included Included Grok Build Agent Limited Included Included Included Included"
+    },
+    "api_host": {
+     "value": "api.grok.com",
+     "source": "https://docs.grok.com/developers/model-capabilities/text/multi-agent.md",
+     "label": "grok api server and authentication example",
+     "checked": "2026-12-29",
+     "quote": "curl https://api.grok.com/v1/responses -H \"Content-Type: application/json\" -H \"Authorization: Bearer $XAI_API_KEY\""
     }
    }
   },
@@ -2516,6 +2537,13 @@
      "label": "grok account restoration period after deletion",
      "checked": "2026-12-29",
      "quote": "You can restore your account within 30 days by logging in again and confirming restoration."
+    },
+    "subscription_account": {
+     "value": "the account you bought it with",
+     "source": "https://grok.com/help/account-and-billing",
+     "label": "which account holds a grok subscription",
+     "checked": "2026-12-29",
+     "quote": "Your subscription is tied to the account you bought it with, so it may not appear if you're signed in with a different login"
     }
    }
   },
@@ -2698,6 +2726,13 @@
      "label": "grok build cli upgrade requirement for managed teams",
      "checked": "2026-12-29",
      "quote": "Note: for organization-managed teams, an admin has to unify your plans first."
+    },
+    "github_installer": {
+     "value": "https://x.ai/cli/install.sh",
+     "source": "https://github.com/xai-org/grok-build",
+     "label": "grok build github repository installer address",
+     "checked": "2026-12-29",
+     "quote": "curl -fsSL https://x.ai/cli/install.sh | bash"
     }
    }
   },
@@ -2761,6 +2796,27 @@
      "label": "grok-imagine-video api maximum duration with reference images",
      "checked": "2026-12-29",
      "quote": "Reference-to-video on grok-imagine-video allows up to 10 seconds."
+    },
+    "duration_range": {
+     "value": "1 to 15 seconds",
+     "source": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+     "label": "grok video api generation duration range",
+     "checked": "2026-12-29",
+     "quote": "Set duration from 1 to 15 seconds; the default is 8."
+    },
+    "native_resolution": {
+     "value": "1080p",
+     "source": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+     "label": "native resolution for grok imagine video 1.5 text and image inputs",
+     "checked": "2026-12-29",
+     "quote": "grok-imagine-video-1.5 renders 1080p natively for text-to-video and image-to-video"
+    },
+    "edit_duration": {
+     "value": "8.7 seconds",
+     "source": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+     "label": "maximum original video duration for grok api editing",
+     "checked": "2026-12-29",
+     "quote": "The edited video retains the duration of the original, which is capped at 8.7 seconds."
     }
    }
   },
@@ -2873,6 +2929,34 @@
      "label": "microsoft business premium bundle with copilot included",
      "checked": "2026-12-29",
      "quote": "Microsoft 365 Business Premium with Copilot An integrated solution for productivity and security, with Copilot built in to elevate how work gets done"
+    },
+    "business_offer_start": {
+     "value": "1 july 2026",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "microsoft copilot business discount start date",
+     "checked": "2026-12-29",
+     "quote": "This discount offer is available between July 1, 2026, and December 31, 2026."
+    },
+    "business_offer_term": {
+     "value": "the first year",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "copilot business promotional pricing period",
+     "checked": "2026-12-29",
+     "quote": "promotional pricing applies to the first year only."
+    },
+    "business_offer_commitment": {
+     "value": "an annual commitment",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "copilot business discount commitment requirement",
+     "checked": "2026-12-29",
+     "quote": "An annual commitment is required, and promotional pricing applies to the first year only."
+    },
+    "business_offer_scope": {
+     "value": "microsoft 365 plans with copilot",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "microsoft 365 bundles covered by the 2026 copilot offer terms",
+     "checked": "2026-12-29",
+     "quote": "Offers and discounts may vary between Microsoft 365 plans with Copilot and Copilot Business."
     }
    }
   },
@@ -3300,6 +3384,20 @@
      "label": "what the grok usage percentage shows",
      "checked": "2026-12-29",
      "quote": "The usage pool is shown as a percentage used and will be broken down by product."
+    },
+    "unified_build_line": {
+     "value": "cursor",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "where unified grok build terminal and desktop usage appears",
+     "checked": "2026-12-29",
+     "quote": "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown."
+    },
+    "supergrok_weekly_rollout": {
+     "value": "june 2026",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "when grok began rolling out weekly usage for supergrok",
+     "checked": "2026-12-29",
+     "quote": "How do SuperGrok's weekly usage limits work? Rolling out in June 2026, Grok will now use a simpler, more flexible system for paid users."
     }
    }
   },
@@ -3309,11 +3407,11 @@
    "url": "https://docs.grok.com/grok/faq.md",
    "facts": {
     "report_option": {
-     "value": "report an issue",
-     "source": "https://docs.grok.com/grok/faq.md",
+     "value": "feedback",
+     "source": "https://grok.com/product/grok/changelog",
      "label": "where to report a grok app problem",
      "checked": "2026-12-29",
-     "quote": "Use the Report an issue feature in the product."
+     "quote": "Renamed Report Issue to Feedback and restructured the dialog."
     }
    }
   },
@@ -3419,6 +3517,13 @@
      "label": "perplexity help on when the training opt-out takes effect",
      "checked": "2026-12-29",
      "quote": "Opt-outs only apply to data collected after the opt-out date"
+    },
+    "prior_training_data": {
+     "value": "cannot be deleted or removed",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+     "label": "perplexity help on training data collected before opting out",
+     "checked": "2026-12-29",
+     "quote": "Previously collected training data cannot be deleted or removed"
     }
    }
   },
@@ -3491,7 +3596,7 @@
    "url": "https://grok.com/help/account-and-billing/cancel",
    "facts": {
     "web_path": {
-     "value": "current plan → options → cancel → confirm",
+     "value": "open the current plan card's options, choose to cancel and follow the prompts to confirm",
      "source": "https://grok.com/help/account-and-billing/cancel",
      "label": "grok web cancellation steps for the x subscription",
      "checked": "2026-12-29",
@@ -3505,14 +3610,14 @@
      "quote": "On grok.com, go to Settings → Billing to manage your subscription."
     },
     "apple_path": {
-     "value": "settings → your name → subscriptions",
+     "value": "settings → your name → subscriptions → grok build",
      "source": "https://docs.grok.com/x-subscription/app-store.md",
-     "label": "where to find apple subscriptions on iphone and ipad",
+     "label": "where to cancel apple-billed grok build on iphone and ipad",
      "checked": "2026-12-29",
      "quote": "On your iPhone or iPad, open Settings, tap your name, tap Subscriptions, select Grok Build, then choose the available management or cancellation option."
     },
     "build_path": {
-     "value": "manage in stripe → cancel subscription → confirm",
+     "value": "click manage in stripe, then cancel subscription and confirm",
      "source": "https://grok.com/help/account-and-billing/cancel",
      "label": "how to cancel a legacy grok build plan through cursor billing",
      "checked": "2026-12-29",
@@ -3538,6 +3643,13 @@
      "label": "refund review window for unused legacy individual grok build plans",
      "checked": "2026-12-29",
      "quote": "The charge was made within the last 14 days You have not used the subscription during that billing period"
+    },
+    "refund_issue_time": {
+     "value": "5 to 10 business days",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "typical time to issue an approved grok or supergrok refund through spacexsi",
+     "checked": "2026-12-29",
+     "quote": "Approved refunds are typically issued to your original payment method within 5–10 business days."
     }
    }
   },
@@ -3566,6 +3678,20 @@
      "label": "supergrok heavy access through grok business",
      "checked": "2026-12-29",
      "quote": "If your organization has an upgraded license, you may access SuperGrok Heavy for even more powerful performance."
+    },
+    "launch_month": {
+     "value": "$300",
+     "source": "https://grokmag.com/grok-models/grok-heavy/",
+     "label": "supergrok heavy's historical monthly launch price according to grokmag",
+     "checked": "2026-12-29",
+     "quote": "It was sold through the SuperGrok Heavy plan at $300 per month."
+    },
+    "bot_access": {
+     "value": "grok bot on grok.com",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok bot access for existing supergrok heavy subscribers",
+     "checked": "2026-12-29",
+     "quote": "SuperGrok Heavy subscribers can now use Grok Bot right on grok.com."
     }
    }
   },
@@ -3615,6 +3741,13 @@
      "label": "supported model name for grok multi-agent research",
      "checked": "2026-12-29",
      "quote": "Supported models grok-4.20-multi-agent"
+    },
+    "status": {
+     "value": "beta",
+     "source": "https://docs.grok.com/developers/model-capabilities/text/multi-agent.md",
+     "label": "grok multi-agent research api release status",
+     "checked": "2026-12-29",
+     "quote": "This feature is currently in beta."
     }
    }
   },
@@ -3678,6 +3811,454 @@
      "label": "groq 3 lpx accelerators per rack",
      "checked": "2026-12-29",
      "quote": "each NVIDIA Groq 3 LPX rack connects 256 next-generation LPU accelerators to NVIDIA's Vera Rubin"
+    }
+   }
+  },
+  "grok-troubleshooting": {
+   "name": "Grok troubleshooting and support",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/help/troubleshooting",
+   "facts": {
+    "private_browsers": {
+     "value": "chrome or edge",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "browsers grok recommends for isolating sign-in problems",
+     "checked": "2026-12-29",
+     "quote": "On the web, trying Chrome/Edge in an incognito window helps isolate browser-specific failures."
+    },
+    "report_path": {
+     "value": "settings → report a problem",
+     "source": "https://grok.com/help/troubleshooting",
+     "label": "where to report a bug in the grok app",
+     "checked": "2026-12-29",
+     "quote": "To report a bug, open Settings in the app and choose Report a Problem."
+    },
+    "support_form": {
+     "value": "contact support",
+     "source": "https://grok.com/help/troubleshooting",
+     "label": "grok's form for reaching a person",
+     "checked": "2026-12-29",
+     "quote": "To reach a human, use the Contact support form."
+    },
+    "x_support": {
+     "value": "@premium",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "where grok directs reports about x's service",
+     "checked": "2026-12-29",
+     "quote": "You can contact X via their Help Center or message @premium on X."
+    },
+    "bug_recipients": {
+     "value": "the engineering team",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "who receives grok bug reports",
+     "checked": "2026-12-29",
+     "quote": "Reported bugs are shared with the engineering team."
+    }
+   }
+  },
+  "grok-uploads": {
+   "name": "Grok chat file uploads",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/faq.md",
+   "facts": {
+    "file_limit": {
+     "value": "up to 150 mb per file",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "grok's usual size limit for individual chat attachments",
+     "checked": "2026-12-29",
+     "quote": "Most files (documents, images, code, audio): up to 150 MB per file."
+    }
+   }
+  },
+  "grok-voice": {
+   "name": "Grok voice mode",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/faq.md",
+   "facts": {
+    "end_call_button": {
+     "value": "x button",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how to end a grok voice session",
+     "checked": "2026-12-29",
+     "quote": "Start voice mode from the waveform button in the chat bar, and tap the X button to end the voice session."
+    }
+   }
+  },
+  "gemini-billing": {
+   "name": "Gemini subscriptions",
+   "maker": "Google",
+   "url": "https://gemini.google.com/",
+   "facts": {
+    "manage_path": {
+     "value": "settings → manage subscription",
+     "source": "https://support.google.com/gemini/answer/14517446?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "gemini help on opening google one settings",
+     "checked": "2026-12-29",
+     "quote": "At the bottom, click Settings Manage subscription. This opens Google One settings, where you can cancel your plan."
+    },
+    "pro_chat_limit": {
+     "value": "you can't continue chats you started with pro",
+     "source": "https://support.google.com/gemini/answer/14517446?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "gemini help on access to conversations after pro ends",
+     "checked": "2026-12-29",
+     "quote": "When your AI Pro plan ends, you'll no longer have access to: Gemini app in Pro. You won't be able to: Start new chats with Pro Continue chats created with Pro"
+    }
+   }
+  },
+  "google-one": {
+   "name": "Google One",
+   "maker": "Google",
+   "url": "https://one.google.com/",
+   "facts": {
+    "cancel_path": {
+     "value": "settings → cancel membership → cancel",
+     "source": "https://support.google.com/googleone/answer/16476811?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "google one help on cancelling a google ai pro plan",
+     "checked": "2026-12-29",
+     "quote": "Go to one.google.com. 2. Select Settings Cancel membership Cancel. 3. Select Confirm Cancel membership."
+    },
+    "family_storage_path": {
+     "value": "the down arrow next to family storage",
+     "source": "https://support.google.com/googleone/answer/6374282?hl=en",
+     "label": "google one help on viewing each family member's storage usage",
+     "checked": "2026-12-29",
+     "quote": "On your computer, go to one.google.com. 2. On the left, click Storage. 3. To check storage that each family member uses, next to \"Family storage,\" click the Down arrow."
+    },
+    "personal_storage": {
+     "value": "up to 15 gb",
+     "source": "https://support.google.com/googleone/answer/9056360?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "google one help on personal storage after cancellation",
+     "checked": "2026-12-29",
+     "quote": "Each person will keep their default storage of up to 15 GB at no charge."
+    },
+    "downgrade_start": {
+     "value": "at the start of your next billing cycle",
+     "source": "https://support.google.com/googleone/answer/6374282?hl=en",
+     "label": "google one help on when a downgrade starts",
+     "checked": "2026-12-29",
+     "quote": "The downgrade takes effect at the start of your next billing cycle."
+    },
+    "withdrawal_window": {
+     "value": "14 days",
+     "source": "https://support.google.com/googleone/answer/2736362?hl=en",
+     "label": "google one withdrawal period in the eea, uk and switzerland",
+     "checked": "2026-12-29",
+     "quote": "If you are based in the European Economic Area, UK or Switzerland, you have the option to withdraw your Google One membership within 14 days of purchase."
+    },
+    "over_quota_period": {
+     "value": "2 years",
+     "source": "https://support.google.com/googleone/answer/2736362?hl=en",
+     "label": "google storage policy on possible deletion after exceeding quota",
+     "checked": "2026-12-29",
+     "quote": "If you're over your storage quota for 2 years or longer, your content may be deleted from your Google Account."
+    },
+    "workspace_individual_storage": {
+     "value": "separate from google one storage",
+     "source": "https://support.google.com/googleone/answer/6374282?hl=en",
+     "label": "google one help on separate workspace individual storage",
+     "checked": "2026-12-29",
+     "quote": "Your Google One plan storage is in addition to your Workspace Individual storage."
+    },
+    "south_korea_refund_window": {
+     "value": "7 days",
+     "source": "https://support.google.com/googleone/answer/2736362?hl=en",
+     "label": "google one refund window for unused purchases in south korea",
+     "checked": "2026-12-29",
+     "quote": "you may have the option to withdraw your purchase and request a full refund within 7 days of your purchase under applicable law, as long as you haven't started using any product or service."
+    }
+   }
+  },
+  "gemini-for-home": {
+   "name": "Gemini for Home",
+   "maker": "Google",
+   "url": "https://support.google.com/googlehome/answer/18957422?hl=en",
+   "facts": {
+    "transition_month": {
+     "value": "august 2027",
+     "source": "https://support.google.com/googlehome/answer/18957422?hl=en",
+     "label": "google home help on the transition date for speakers and smart displays",
+     "checked": "2026-12-29",
+     "quote": "Google Assistant is transitioning to Gemini for Home voice assistant on speakers and smart displays in August 2027."
+    }
+   }
+  },
+  "gemini-mobile": {
+   "name": "Gemini mobile app",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/14579631?hl=en",
+   "facts": {
+    "routine_start": {
+     "value": "voice or typed commands with google home connected",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on starting a google home routine with gemini",
+     "checked": "2026-12-29",
+     "quote": "Start a routine by voice or typed commands, when you connect Google Home to Gemini Apps."
+    },
+    "routine_dialogue": {
+     "value": "no routine actions that need a back-and-forth conversation",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on routine actions that need a follow-up question",
+     "checked": "2026-12-29",
+     "quote": "If an action isn't supported, Gemini tells you. This includes multi-step actions that require a back-and-forth chat"
+    },
+    "routine_output": {
+     "value": "voice and text only",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on missing visual cards in gemini routines",
+     "checked": "2026-12-29",
+     "quote": "For actions, like asking for the weather, Gemini now responds with voice and text only. It no longer displays visual information cards, like maps or detailed weather graphs."
+    },
+    "screen_actions": {
+     "value": "ask about screen or ask about page",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on asking gemini about an open app or webpage",
+     "checked": "2026-12-29",
+     "quote": "Just activate Gemini over any app, including Chrome, tap Ask about screen or Ask about page, and then ask your questions."
+    },
+    "accidental_activation": {
+     "value": "unintended activations enter gemini apps activity when keep activity is on",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on accidental voice activations and keep activity",
+     "checked": "2026-12-29",
+     "quote": "If, however, your Keep Activity setting is on, your assistant interactions, including any unintended activations, will be stored and treated like normal activations."
+    },
+    "pixel_tablet_locked": {
+     "value": "a locked pixel tablet uses google assistant for hey google",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on voice requests on a locked pixel tablet",
+     "checked": "2026-12-29",
+     "quote": "When your Pixel Tablet is locked, \"Hey Google\" will use Google Assistant."
+    },
+    "enrollment_clips": {
+     "value": "g.co/assistant/enrollment-clips",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on finding and deleting voice match setup recordings",
+     "checked": "2026-12-29",
+     "quote": "To find or delete the audio clips you recorded during Voice Match setup, go to g.co/assistant/enrollment-clips."
+    }
+   }
+  },
+  "grok-prepaid": {
+   "name": "Grok extra usage credits",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+   "facts": {
+    "purchase_channel": {
+     "value": "on the web",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "where grok sells extra usage credits",
+     "checked": "2026-12-29",
+     "quote": "Extra Usage Credits can currently only be purchased on the web."
+    },
+    "minimum_top_up": {
+     "value": "$5",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "smallest grok extra usage credit purchase",
+     "checked": "2026-12-29",
+     "quote": "You can buy as little as $5 from the Usage tab on web."
+    },
+    "expiry": {
+     "value": "one year after purchase",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "usual expiry of purchased grok top-up credits",
+     "checked": "2026-12-29",
+     "quote": "Top up credits expire one year after purchase (unless otherwise stated)."
+    },
+    "monthly_limit_label": {
+     "value": "monthly additional usage limit",
+     "source": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+     "label": "where individual grok subscribers set their spending cap",
+     "checked": "2026-12-29",
+     "quote": "Under Additional usage credits, find \"Monthly additional usage limit\" and click Edit to set your spending cap."
+    }
+   }
+  },
+  "notebooklm-api": {
+   "name": "Gemini Notebook API",
+   "maker": "Google",
+   "url": "https://developers.google.com/notebook/docs",
+   "facts": {
+    "preview_accounts": {
+     "value": "personal google accounts",
+     "source": "https://developers.google.com/notebook/docs",
+     "label": "google's account requirements for the notebook api preview",
+     "checked": "2026-12-29",
+     "quote": "During the preview, the API is available for personal Google Accounts. Google Workspace accounts are not yet supported."
+    },
+    "first_sign_in_error": {
+     "value": "404",
+     "source": "https://developers.google.com/notebook/docs/quickstart",
+     "label": "google's notebook api error before the first sign-in",
+     "checked": "2026-12-29",
+     "quote": "If the account has never signed in to Gemini Notebook, creating a notebook fails with 404 NOT_FOUND (Account not found for user.)."
+    },
+    "workspace_error": {
+     "value": "403",
+     "source": "https://developers.google.com/notebook/docs/quickstart",
+     "label": "google's notebook api error for workspace accounts",
+     "checked": "2026-12-29",
+     "quote": "Requests from Google Workspace accounts fail with 403 PERMISSION_DENIED (WORKSPACE_ACCOUNT_NOT_SUPPORTED)."
+    },
+    "token_lifetime": {
+     "value": "one hour",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's application default credentials token lifetime",
+     "checked": "2026-12-29",
+     "quote": "Access tokens minted using gcloud auth application-default print-access-token expire after one hour."
+    },
+    "uploads_per_minute": {
+     "value": "20",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's shared notebook upload quota for rest and mcp",
+     "checked": "2026-12-29",
+     "quote": "shares the 20 uploads per minute per-user rate limit with UploadSource."
+    },
+    "mcp_upload_limit": {
+     "value": "4 mib",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's notebook mcp file size limit",
+     "checked": "2026-12-29",
+     "quote": "upload_source accepts files up to 4 MiB"
+    },
+    "rest_upload_limit": {
+     "value": "200 mib",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's notebook rest api file size limit",
+     "checked": "2026-12-29",
+     "quote": "For larger files (up to 200 MiB), call the REST UploadSource endpoint."
+    }
+   }
+  },
+  "notebooklm-business": {
+   "name": "Gemini Notebook for business",
+   "maker": "Google",
+   "url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks",
+   "facts": {
+    "recent_default": {
+     "value": "500",
+     "source": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks",
+     "label": "google cloud's default recently viewed notebook count",
+     "checked": "2026-12-29",
+     "quote": "By default, the response lists the last 500 notebooks."
+    }
+   }
+  },
+  "perplexity-plans": {
+   "name": "Perplexity plans and billing",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "facts": {
+    "pro_search_limit": {
+     "value": "weekly limits (average use)",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on individual pro search limits",
+     "checked": "2026-12-29",
+     "quote": "| Feature | Free | Pro | Education Pro | Max | | --- | --- | --- | --- | --- | | Pro Searches | 3/day | Weekly limits (average use) |"
+    },
+    "pro_research_window": {
+     "value": "monthly",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on the individual pro research allowance",
+     "checked": "2026-12-29",
+     "quote": "| Research Queries | 1/month | Monthly limits (average use) | Monthly limits (average use) | Monthly limits (advanced use) |"
+    },
+    "trial_renewal_rate": {
+     "value": "the standard rate for your chosen plan",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on automatic renewal after a trial",
+     "checked": "2026-12-29",
+     "quote": "Unless you cancel before the trial ends, your subscription will auto-renew at the standard rate for the plan you selected during redemption (monthly or annual)."
+    },
+    "support_path": {
+     "value": "help > contact support",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on contacting support",
+     "checked": "2026-12-29",
+     "quote": "Contact us via Help > Contact Support. Pro subscribers can access live chat in Settings."
+    },
+    "cancellation_order": {
+     "value": "cancel pro before deleting your account",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on cancellation before account deletion",
+     "checked": "2026-12-29",
+     "quote": "For Perplexity Pro, cancel before deleting your account to avoid being charged."
+    }
+   }
+  },
+  "perplexity-search": {
+   "name": "Perplexity Search",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+   "facts": {
+    "pro_search_activation": {
+     "value": "automatically",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+     "label": "perplexity help on automatic pro search activation",
+     "checked": "2026-12-29",
+     "quote": "Pro Search isn't a separate toggle: when you use Search, Perplexity applies it automatically if your plan includes it."
+    }
+   }
+  },
+  "grok-deletion": {
+   "name": "Grok account deletion",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/faq.md",
+   "facts": {
+    "data_controls_path": {
+     "value": "profile → settings → data controls",
+     "source": "https://grok.com/help/files-and-data",
+     "label": "where to find grok data controls",
+     "checked": "2026-12-29",
+     "quote": "For more ways to control your data, go to Profile → Settings → Data Controls."
+    },
+    "api_access": {
+     "value": "deletion removes api access on the same account",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "effect of deleting grok on api access",
+     "checked": "2026-12-29",
+     "quote": "If you are using the same account to access our API, your API access will be removed as well."
+    },
+    "team_keys": {
+     "value": "stay with the team",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "what happens to api keys when a team removes a member",
+     "checked": "2026-12-29",
+     "quote": "If a user is removed, their API keys remain with the team."
+    },
+    "data_window": {
+     "value": "30 days",
+     "source": "https://spacexsi.com/legal/privacy-policy",
+     "label": "normal account data deletion period and retention exceptions",
+     "checked": "2026-12-29",
+     "quote": "if you choose to delete your account, we will delete the data within 30 days unless it is necessary to retain the data for legal, compliance, or safety purposes."
+    },
+    "build_path": {
+     "value": "grok.com/dashboard/my-settings → danger zone → delete account → delete",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account.md",
+     "label": "grok build account deletion path and confirmation",
+     "checked": "2026-12-29",
+     "quote": "Go to grok.com/dashboard/my-settings 3. Scroll to Danger zone 4. Next to Delete account, click Delete, type DELETE, and confirm"
+    },
+    "build_team_step": {
+     "value": "leave or hand off the team",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account.md",
+     "label": "team requirement before deleting grok build",
+     "checked": "2026-12-29",
+     "quote": "If you're on a team, Danger zone asks you to leave or hand off the team first."
+    },
+    "bot_account": {
+     "value": "deleting grok build also deletes grok bot",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account.md",
+     "label": "how grok build account deletion affects grok bot",
+     "checked": "2026-12-29",
+     "quote": "Grok Bot uses your Grok Build account. Deleting the Grok Build account also deletes Grok Bot."
+    },
+    "build_window": {
+     "value": "30 days",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account.md",
+     "label": "grok build account data removal period",
+     "checked": "2026-12-29",
+     "quote": "Your account and all associated data Chat history and settings All data is removed within 30 days."
     }
    }
   }

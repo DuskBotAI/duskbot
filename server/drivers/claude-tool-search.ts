@@ -13,14 +13,14 @@
 //
 // dusk bot's own small servers stay loaded (`alwaysLoad` in claude.ts): `dusk` (approvals and
 // questions) and `agents`, plus the browser when the turn plans to browse. Of `agents` only the hot
-// tools load up front (BRIDGE_HOT_TOOL_NAMES); the rest (routines, widgets, pages, threads, skills...)
+// tools load up front (BRIDGE_HOT_TOOL_NAMES); the rest (widgets, pages, threads, skills...)
 // carry `_meta["anthropic/alwaysLoad"]: false` and are found through tool search like any other.
 import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
 /** Appended to a Claude turn's system prompt when tool search is on and the agents server is mounted. */
-export const AGENTS_DEFERRED_NOTE = "Some of your dusk bot tools (mcp__agents__*, such as trigger, show_widget, wait_until) are not loaded up front: find one through tool search by its name, then call it as usual.";
+export const AGENTS_DEFERRED_NOTE = "Some of your dusk bot tools (mcp__agents__*, such as show_widget, session_search, wait_until) are not loaded up front: find one through tool search by its name, then call it as usual.";
 
 /** Only a regular file this small is read: a FIFO would hold the server's one thread. */
 const FILE_MAX_BYTES = 1024 * 1024;

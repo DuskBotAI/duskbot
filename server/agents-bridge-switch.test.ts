@@ -500,7 +500,7 @@ describe("which engines a turn is bridged on", () => {
   });
 });
 
-describe("a bot on a local model gets the bridge without the switch", () => {
+describe("a bot on an API or local model gets the bridge without the switch", () => {
   const onOllama = { modelSelection: { model: "ollama::qwen3.5:4b" } };
   const onServer = (url: string) => ({ driverKind: "openai-compat", config: { url } });
 
@@ -512,9 +512,17 @@ describe("a bot on a local model gets the bridge without the switch", () => {
     expect(agentsToolBridgeRefusal({}, onOllama, onServer("https://openrouter.ai/api/v1"), {})).toBeNull();
   });
 
-  it("not on a hosted model", () => {
-    expect(agentsToolBridgeRefusal({}, { modelSelection: { model: "gpt-5" } }, onServer("https://openrouter.ai/api/v1"), {})).toBe("the switch is off");
-    expect(agentsToolBridgeRefusal({}, {}, { driverKind: "grok", config: { url: "http://127.0.0.1:1/v1" } }, {})).toBe("the switch is off");
+  it("and so does a hosted API model, unless the switch says no", () => {
+    const hosted = onServer("https://openrouter.ai/api/v1");
+    expect(agentsToolBridgeRefusal({}, { modelSelection: { model: "gpt-5" } }, hosted, {})).toBeNull();
+    for (const driverKind of ["cerebras", "greenference", "grok", "groq", "meta", "minimax", "mistral"]) expect(agentsToolBridgeRefusal({}, {}, { driverKind }, {}), driverKind).toBeNull();
+    expect(agentsToolBridgeRefusal({ features: { agentsToolBridge: false } }, {}, hosted, {})).toBe("the switch is off");
+    expect(agentsToolBridgeRefusal({}, {}, hosted, { DUSK_AGENTS_TOOL_BRIDGE: "0" })).toBe("the switch is off");
+    expect(agentsToolBridgeRefusal({}, { toolScope: { allow: ["native:read"] } }, hosted, {})).toBe("the bot has a tool selection");
+  });
+
+  it("not an engine with a tool search of its own", () => {
+    for (const driverKind of ["claudeAgent", "codex", "piAgent"]) expect(agentsToolBridgeRefusal({}, {}, { driverKind }, {}), driverKind).toBe("the switch is off");
   });
 
   it("not when the operator's variable says no", () => {

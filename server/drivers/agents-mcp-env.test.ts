@@ -29,6 +29,27 @@ describe("the agents server's settings", () => {
     expect(meta(deferred.find((tool) => tool.name === "cancel_wait")!), "cancelling a wait loads through tool search").toBe(false);
   });
 
+  it("defer: trigger is listed in short, with every field, and trigger_info gives its whole guide", async () => {
+    const env = { DUSK_BOT_ID: "b", DUSK_THREAD_ID: "t" };
+    const named = (list: ReturnType<typeof agentsToolList>["listed"], name: string) => list.find((tool) => tool.name === name)!;
+    const whole = named(agentsToolList(env).listed, "trigger");
+    const deferred = agentsToolList({ ...env, [AGENTS_DEFER_ENV]: "1" }).listed;
+    const short = named(deferred, "trigger");
+    expect(JSON.stringify(short).length).toBeLessThan(JSON.stringify(whole).length * 0.6);
+    const fields = (tool: typeof whole) => tool.inputSchema.properties as Record<string, { description?: string; properties?: Record<string, unknown> }>;
+    expect(Object.keys(fields(short))).toEqual(Object.keys(fields(whole)));
+    expect(Object.keys(fields(short).schedule!.properties!)).toEqual(Object.keys(fields(whole).schedule!.properties!));
+    // what a plain reminder is written from
+    for (const key of ["at", "time", "weekdays"]) expect(fields(short).schedule!.properties![key], key).toEqual(fields(whole).schedule!.properties![key]);
+    expect(fields(short).schedule!.description).toBe(fields(whole).schedule!.description);
+    expect(short.description).toContain("trigger_info action=guide");
+    expect((fields(named(deferred, "trigger_info")).action as { enum?: string[] }).enum).toContain("guide");
+
+    const answer = await agentsMcp({ ...env, [AGENTS_DEFER_ENV]: "1" })({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "trigger_info", arguments: { action: "guide" } } }) as { result: { content: Array<{ text: string }>; isError: boolean } };
+    expect(answer.result.isError).toBe(false);
+    expect(JSON.parse(answer.result.content[0]!.text)).toEqual({ name: "trigger", description: whole.description, inputSchema: whole.inputSchema });
+  });
+
   it("marks listed tools always-loaded when running under the Antigravity schema profile", async () => {
     const baseEnv = { DUSK_BOT_ID: "b", DUSK_THREAD_ID: "t", DUSK_MEMORY_ENABLED: "1" };
     const plain = await agentsMcp(baseEnv)({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as { result: { tools: Array<{ name: string; _meta?: Record<string, unknown> }> } };

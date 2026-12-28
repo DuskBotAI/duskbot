@@ -56,6 +56,8 @@ export { fetchPiModels, parsePiCatalog, updatePiModelCatalog } from "./pi-models
 
 const DRIVER_KIND = "piAgent";
 const PI_PROMPT_RE_ANCHOR_TURNS = 8;
+/** True on a Pi without tool_search too, where every tool is listed. */
+const PI_DEFERRED_NOTE = "If tool_search is in your tool list, some of your dusk bot tools (such as agents_show_widget, agents_session_search, agents_wait_until, data_data_sql) are not listed up front: find one through tool_search by its name or by what you need, then call it as usual.";
 /** How long to wait after a finished turn_end for agent_end, which some runtimes never send. */
 const PI_AGENT_END_GRACE_MS = 60_000;
 /** A prompt sent before pi answers new_session or switch_session runs on a session pi then replaces, so the turn waits
@@ -777,12 +779,13 @@ export const PiDriver: ProviderDriver<PiConfig> = {
       }
 
       const halves = promptHalves(turn);
+      const toolNote = turn.integrations?.agents && toolScope === undefined ? `\n\n${PI_DEFERRED_NOTE}` : "";
       let message: string;
       let pendingReceipt: { key: string; receipt: PromptSplitReceipt } | null = null;
       if (halves.stable !== null && sessionReady && sessionFile) {
         const receiptKey = JSON.stringify([threadId, sessionFile]);
         const composed = splitSessionPrompt(
-          halves.stable,
+          halves.stable + toolNote,
           halves.volatile,
           readPromptSplitReceipt("pi", receiptKey),
           turn.system,
@@ -793,7 +796,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
         message = composed.text;
         pendingReceipt = { key: receiptKey, receipt: composed.receipt };
       } else {
-        message = turn.system ? `${turn.system}\n\n${turn.text}` : turn.text;
+        message = turn.system ? `${turn.system}${toolNote}\n\n${turn.text}` : turn.text;
       }
       try {
           // pi answers the prompt only after preflight accepts it, and rejects it while a compaction runs.

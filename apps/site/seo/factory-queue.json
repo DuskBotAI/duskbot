@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 116,
+ "ready": 123,
  "pages": [
   {
    "order": 1,
@@ -6986,7 +6986,175 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 166,
+   "page": "/guides/chatgpt-not-working",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-not-working.json",
+   "cluster": "chatgpt help",
+   "search": "why is my chatgpt not working",
+   "volume": 4400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "chatgpt not working",
+    "chatgpt not loading",
+    "chatgpt something went wrong",
+    "chatgpt network error"
+   ],
+   "must_have": "Lead: is it everyone or only you? /is-chatgpt-down on our site shows the live state, link it once at the top. Then a lookup table by the exact message on the screen (from the troubleshooting article) with what it means and the first fix. Then the ten minute order for \"it just won't load\": other",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 167,
+   "page": "/guides/chatgpt-grammar-check",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-grammar-check.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt grammar check",
+   "volume": 5400,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "chatgpt grammar checker",
+    "can chatgpt check grammar",
+    "chatgpt proofread",
+    "chatgpt vs grammarly"
+   ],
+   "must_have": "The known failure: ask ChatGPT to fix grammar and it rewrites your voice. Lead with the prompt that stops it (change only errors, list every change, leave the rest word for word) and what to paste where. Must have: 5 or 6 prompts for different needs (errors only; a list of changes with the rule;",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 168,
+   "page": "/guides/chatgpt-canvas",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-canvas.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt canvas",
+   "volume": 2900,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "what is chatgpt canvas",
+    "how to use canvas in chatgpt",
+    "chatgpt canvas not working",
+    "where is canvas in chatgpt"
+   ],
+   "must_have": "The honest news: canvas has been taken out of newer models; writing blocks and code blocks replaced it (find the date and wording in the release notes, and which models could still open it, and whether those have since been retired: read the model retirement sources). Many guides still describe the",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 169,
+   "page": "/guides/can-chatgpt-analyze-videos",
+   "type": "guide",
+   "record": "seo/pages/guide/can-chatgpt-analyze-videos.json",
+   "cluster": "chatgpt help",
+   "search": "can chatgpt analyze videos",
+   "volume": 2400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "can chatgpt watch videos",
+    "can chatgpt summarize youtube videos",
+    "chatgpt video analysis",
+    "can chatgpt transcribe video"
+   ],
+   "must_have": "Answer: yes for a file you upload, on paid plans with the named model in Work or Codex; give format and size. A YouTube link is a different thing: say only what the sources support, and give the way that works for everyone: paste the transcript (how to open it on YouTube). Must have: table of plan",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 170,
+   "page": "/guides/chatgpt-family-plan",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-family-plan.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt family plan",
+   "volume": 2900,
+   "difficulty": 5,
+   "ready": true,
+   "also": [
+    "does chatgpt have a family plan",
+    "can you share chatgpt plus",
+    "chatgpt plus family sharing",
+    "chatgpt parental controls"
+   ],
+   "must_have": "Answer: no family plan as of today (only if the pricing page and help show none), and one account is for one person under the terms: quote the rule in a few words with its source. Must have: a cost table for a household of 2, 3 and 4 with tokens for prices ({{plans.chatgpt.go.month}} and so on; use",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 171,
+   "page": "/guides/chatgpt-flyer",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-flyer.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt flyer",
+   "volume": 2900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "can chatgpt make a flyer",
+    "chatgpt flyer maker",
+    "how to make a flyer with chatgpt",
+    "chatgpt poster"
+   ],
+   "must_have": "Steps to a flyer you can really print. Must have: decide the size first (US letter, A4, Instagram) and the words first; a copyable prompt with the exact text in quotes, sizes and empty space; the templates route in Images; fixing one word with a comment instead of starting again; what goes wrong",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 172,
+   "page": "/guides/can-chatgpt-edit-photos",
+   "type": "guide",
+   "record": "seo/pages/guide/can-chatgpt-edit-photos.json",
+   "cluster": "chatgpt help",
+   "search": "can chatgpt edit photos",
+   "volume": 2400,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "chatgpt photo editor",
+    "how to edit photos with chatgpt",
+    "can chatgpt edit pictures",
+    "chatgpt remove background"
+   ],
+   "must_have": "Answer: yes on every plan, upload and say what to change; and the catch: it draws the picture again, so faces and small text can shift. Must have: steps web and phone (comment on a spot, Remove brush, Resize), table of jobs it does well and badly (remove a person, background, colour, old photo",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 116
+ "written": 123
 }

@@ -774,6 +774,18 @@
   "hash": "a5281c109cf887d6"
  },
  {
+  "id": "guides--can-chatgpt-analyze-videos",
+  "seo": "/guides/can-chatgpt-analyze-videos",
+  "alt": "can chatgpt analyze videos?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "11b2362ba89d0bd2"
+ },
+ {
+  "id": "guides--can-chatgpt-edit-photos",
+  "seo": "/guides/can-chatgpt-edit-photos",
+  "alt": "can chatgpt edit photos?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "fd95250b26277d43"
+ },
+ {
   "id": "guides--can-chatgpt-make-videos",
   "seo": "/guides/can-chatgpt-make-videos",
   "alt": "can chatgpt make videos?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
@@ -786,16 +798,34 @@
   "hash": "57556b530d7ce620"
  },
  {
+  "id": "guides--chatgpt-canvas",
+  "seo": "/guides/chatgpt-canvas",
+  "alt": "chatgpt canvas: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "d5c769e38cb5ad65"
+ },
+ {
   "id": "guides--chatgpt-cover-letter",
   "seo": "/guides/chatgpt-cover-letter",
   "alt": "chatgpt cover letter: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
   "hash": "33c417c89fee4601"
  },
  {
+  "id": "guides--chatgpt-email",
+  "seo": "/guides/chatgpt-email",
+  "alt": "chatgpt email: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "4568eaee92c20572"
+ },
+ {
   "id": "guides--chatgpt-family-plan",
   "seo": "/guides/chatgpt-family-plan",
   "alt": "does chatgpt have a family plan?: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
   "hash": "70013f1858b3884f"
+ },
+ {
+  "id": "guides--chatgpt-flyer",
+  "seo": "/guides/chatgpt-flyer",
+  "alt": "chatgpt flyer: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b3f1678622517504"
  },
  {
   "id": "guides--chatgpt-for-content-creation",
@@ -850,6 +880,12 @@
   "seo": "/guides/chatgpt-translate",
   "alt": "how do i use chatgpt translate?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
   "hash": "818dacda9b97760c"
+ },
+ {
+  "id": "guides--chatgpt-watermark",
+  "seo": "/guides/chatgpt-watermark",
+  "alt": "does chatgpt have a watermark?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "f794cbb414d5416a"
  },
  {
   "id": "guides--chatgpt-wrapped",
@@ -1120,6 +1156,12 @@
   "seo": "/guides/grok-tasks",
   "alt": "grok bot routines: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
   "hash": "2f28df01491a4cbd"
+ },
+ {
+  "id": "guides--how-accurate-is-chatgpt",
+  "seo": "/guides/how-accurate-is-chatgpt",
+  "alt": "how accurate is chatgpt?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "7d2abe3461f4f0a7"
  },
  {
   "id": "guides--how-much-does-an-ai-agent-cost",

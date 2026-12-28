@@ -1008,6 +1008,12 @@
   "hash": "27fbb807e8c33351"
  },
  {
+  "id": "guides--grok-bot-for-teams",
+  "seo": "/guides/grok-bot-for-teams",
+  "alt": "grok bot for teams: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "eaf6ce505fed7ccb"
+ },
+ {
   "id": "guides--grok-bot-marketplace",
   "seo": "/guides/grok-bot-marketplace",
   "alt": "where is the grok bot marketplace?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
@@ -1020,10 +1026,28 @@
   "hash": "4a634da5906eb996"
  },
  {
+  "id": "guides--grok-bot-review",
+  "seo": "/guides/grok-bot-review",
+  "alt": "is grok bot worth paying for?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "0e92d8395243468f"
+ },
+ {
   "id": "guides--grok-tasks",
   "seo": "/guides/grok-tasks",
   "alt": "grok bot routines: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
   "hash": "2f28df01491a4cbd"
+ },
+ {
+  "id": "guides--hermes-agent-dashboard",
+  "seo": "/guides/hermes-agent-dashboard",
+  "alt": "hermes agent dashboard: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "ad1a4f055f64733f"
+ },
+ {
+  "id": "guides--hermes-agent-use-cases",
+  "seo": "/guides/hermes-agent-use-cases",
+  "alt": "what can hermes agent do?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "93b66f5d67051aa7"
  },
  {
   "id": "guides--how-much-does-an-ai-agent-cost",
@@ -1104,6 +1128,12 @@
   "hash": "2d0af49128b2400f"
  },
  {
+  "id": "guides--openclaw-discord",
+  "seo": "/guides/openclaw-discord",
+  "alt": "openclaw on discord: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "e35f81a691f0eac4"
+ },
+ {
   "id": "guides--openclaw-gateway-token",
   "seo": "/guides/openclaw-gateway-token",
   "alt": "openclaw gateway token: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
@@ -1116,10 +1146,22 @@
   "hash": "25e79b0f370f0dbe"
  },
  {
+  "id": "guides--openclaw-gui-501-gateway-error",
+  "seo": "/guides/openclaw-gui-501-gateway-error",
+  "alt": "openclaw gui/501 error: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "cba42d4e2866c000"
+ },
+ {
   "id": "guides--openclaw-hooks",
   "seo": "/guides/openclaw-hooks",
   "alt": "openclaw hooks: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
   "hash": "b62daa2956aac08f"
+ },
+ {
+  "id": "guides--openclaw-imessage",
+  "seo": "/guides/openclaw-imessage",
+  "alt": "openclaw on imessage: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "ee220d350986d9d5"
  },
  {
   "id": "guides--openclaw-mac-mini",
@@ -1134,6 +1176,12 @@
   "hash": "9e02ef2c1911788a"
  },
  {
+  "id": "guides--openclaw-memory",
+  "seo": "/guides/openclaw-memory",
+  "alt": "how does openclaw memory work?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "fd047f1bef9116dd"
+ },
+ {
   "id": "guides--openclaw-mission-control",
   "seo": "/guides/openclaw-mission-control",
   "alt": "what is openclaw mission control?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
@@ -1144,6 +1192,12 @@
   "seo": "/guides/openclaw-obsidian",
   "alt": "openclaw and obsidian: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
   "hash": "5df0de27f1c5feda"
+ },
+ {
+  "id": "guides--openclaw-ollama",
+  "seo": "/guides/openclaw-ollama",
+  "alt": "openclaw with ollama: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "c4e4eb3fe8febb7c"
  },
  {
   "id": "guides--openclaw-plugins",
@@ -1170,10 +1224,22 @@
   "hash": "d8406f5d3f16bce1"
  },
  {
+  "id": "guides--openclaw-tutorial",
+  "seo": "/guides/openclaw-tutorial",
+  "alt": "openclaw tutorial: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "8578aed62c0da3c1"
+ },
+ {
   "id": "guides--openclaw-web-search",
   "seo": "/guides/openclaw-web-search",
   "alt": "openclaw web search: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
   "hash": "f995c43eabf4b68b"
+ },
+ {
+  "id": "guides--openclaw-whatsapp",
+  "seo": "/guides/openclaw-whatsapp",
+  "alt": "openclaw on whatsapp: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "12761adfc687320c"
  },
  {
   "id": "guides--reduce-claude-code-token-usage",
@@ -2584,6 +2650,12 @@
   "seo": "/vs/grok-bot-vs-claude",
   "alt": "grok bot vs claude: a pink pixel bot beside tiles saying Grok Bot and Claude, on a hill under a blue pixel sky",
   "hash": "e2de4eb0879e1daa"
+ },
+ {
+  "id": "vs--grok-bot-vs-grok",
+  "seo": "/vs/grok-bot-vs-grok",
+  "alt": "grok bot vs grok: a green pixel bot beside tiles saying Grok Bot and Grok, on a hill under a blue pixel sky",
+  "hash": "b9f5d3bb57c69419"
  },
  {
   "id": "vs--grok-bot-vs-muse",

@@ -79,11 +79,11 @@ openclaw models auth login --provider llama-cpp --method local
 
 ## how do i know if openclaw can still find my notes?
 
-search for a distinctive word from a note in an old qmd collection. your agent can quote `MEMORY.md` even if search is broken. openclaw loads that file at the start of a session. [13]
+search for a distinctive word from a note in an old qmd collection. your agent can quote `MEMORY.md` even if search is broken. openclaw loads that file at the start of a private session. [13]
 
 openclaw indexes the original notes again at the next sync. [1] the first search can start a rebuild. a paid embedding provider can charge you for that work. [7]
 
-you can leave the gateway running for this search. replace `query` with the word you picked. [13] [7]
+you can leave the gateway running for this search. replace `query` with the word you picked. [14] [7]
 
 ```
 openclaw memory search "query"
@@ -129,7 +129,7 @@ yes. qmd still runs as a separate local search tool. installing qmd again won't 
 
 ### do i need to import my openclaw memory after qmd?
 
-no. openclaw stores notes as plain markdown files in the agent workspace. [13] the control ui's import option brings in notes from codex, claude code and hermes. openclaw reads your existing notes where they are. [13] [2]
+no. openclaw stores notes as plain markdown files in the agent workspace. [14] the control ui's import option brings in notes from codex, claude code and hermes. openclaw reads your existing notes where they are. [14] [2]
 
 ### what if i already deleted the qmd settings?
 
@@ -149,7 +149,8 @@ recover the folder list from your backup and add the paths to `memory.search.ext
 10. [qmd query expansion and hyde](https://github.com/tobi/qmd/blob/main/docs/SYNTAX.md), checked 28 december 2026
 11. [openclaw 2026.9.7 release notes on standalone qmd files](https://docs.openclaw.ai/releases/2026.9.7.md), checked 28 december 2026
 12. [openclaw repairs with an external gateway supervisor](https://docs.openclaw.ai/cli/doctor/recovery.md), checked 28 december 2026
-13. [openclaw: memory](https://docs.openclaw.ai/concepts/memory.md), checked 28 december 2026
+13. [openclaw: user model](https://docs.openclaw.ai/concepts/user-model.md), checked 29 december 2026
+14. [openclaw: memory overview](https://docs.openclaw.ai/concepts/memory.md), checked 28 december 2026
 
 ## read next
 

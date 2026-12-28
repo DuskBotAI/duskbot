@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CSRF_HEADER } from "../../../shared/account-api.ts";
 import { createBilling } from "../../dashboard/server/billing/index.ts";
 import { createDashboardApp } from "../../dashboard/server/app.ts";
@@ -385,4 +385,79 @@ it("a mining block that stopped the cloud but never stored the cancel is finishe
   await f.billing.clouds.suspend(bad.cloud.id, "abuse_auto");
   f.billing.service.answerLocks();
   await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([f.state().subscriptions.find(row => row.id === bad.sub.id)!.providerSubscriptionId]));
+});
+
+describe("a trial the operator blocks by hand", () => {
+  const planOf = (f: Awaited<ReturnType<typeof fixture>>, id: string) => f.state().subscriptions.find(row => row.id === id)!;
+  const adminBlock = async (f: Awaited<ReturnType<typeof fixture>>, cloud: StoredCloud) => (await f.page(`/v1/admin/clouds/${cloud.id}/block`, { confirm: cloud.id }, await f.login("admin@example.test"))).status;
+
+  it.each(["on", "watch", "off"])("is cancelled at the provider at once and never charged, its files kept, with the trial rules %s", async mode => {
+    const f = await fixture({ DUSK_TRIAL_RISK: mode }), bad = await f.trial("hello@wikinime.com"), mails = () => f.mailer.outbox.filter(mail => mail.to === "hello@wikinime.com").length;
+    await f.up(bad.cloud);
+    const before = mails(), destroyAt = bad.cloud.destroyAt;
+    expect(await adminBlock(f, bad.cloud)).toBe(200);
+    await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([bad.sub.providerSubscriptionId]));
+    expect(planOf(f, bad.sub.id)).toMatchObject({ status: "active", cancelAtPeriodEnd: true, providerEndedAt: f.now() });
+    expect(f.billing.clouds.get(bad.cloud.id)).toMatchObject({ suspended: "abuse", destroyAt });
+    for (let n = 0; n < 3; n++) { f.billing.service.answerLocks(); await f.billing.service.drainProviderCancels(); }
+    expect(f.billing.fake!.cancelNowCalls).toHaveLength(1);
+    expect((await f.sink.auditLog(100)).filter(entry => entry.action === "trial.cancelled")).toMatchObject([{ target: bad.cloud.id, detail: { accountId: bad.id } }]);
+    f.advance(4 * DAY); f.billing.service.dunning(); await f.run(bad.cloud, () => false, 3);
+    expect(planOf(f, bad.sub.id).status).toBe("ended"); expect(["destroying", "destroyed"]).not.toContain(bad.cloud.status);
+    expect(f.state().invoices.filter(row => row.accountId === bad.id && row.amountCents > 0)).toEqual([]); expect(mails()).toBe(before);
+  });
+
+  it("before this rule existed is picked up after a restart, once; one the operator unblocked and one that ever paid are not", async () => {
+    const f = await fixture();
+    const old = await f.trial("hello@wikinime.com"), lifted = await f.trial("budisantoso@gmail.com"), payer = await f.trial("maria.lopez@gmail.com");
+    for (const t of [old, lifted, payer]) { await f.up(t.cloud); await f.billing.clouds.suspend(t.cloud.id, "abuse"); await f.run(t.cloud, () => t.cloud.suspensionApplied === true, 10); }
+    await f.billing.clouds.resume(lifted.cloud.id);
+    f.state().invoices.push({ ...f.state().invoices[0]!, id: "inv_paid", providerPaymentId: "pay_earlier", accountId: payer.id, status: "paid", amountCents: 2000 }); f.billing.store.commit();
+    expect(f.billing.fake!.cancelNowCalls).toEqual([]);
+    const plans = structuredClone([lifted, payer].map(t => planOf(f, t.sub.id))), cancels: string[] = [];
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] }); cleanup.push(() => vi.useRealTimers());
+    for (let start = 0; start < 3; start++) {
+      await f.restart();
+      for (let minute = 0; minute < 2; minute++) { vi.advanceTimersByTime(MINUTE); await f.billing.service.drainProviderCancels(); }
+      cancels.push(...f.billing.fake!.cancelNowCalls);
+    }
+    expect(cancels).toEqual([old.sub.providerSubscriptionId]);
+    expect([lifted, payer].map(t => planOf(f, t.sub.id))).toEqual(plans);
+  });
+
+  it("stopped between the block and the cancel, or while a card may be being charged, is finished later", async () => {
+    const f = await fixture(), bad = await f.trial("hello@wikinime.com");
+    await f.up(bad.cloud); await f.billing.clouds.suspend(bad.cloud.id, "abuse");
+    const plan = () => planOf(f, bad.sub.id) as { cancelAtPeriodEnd: boolean; pendingChange?: unknown };
+    vi.spyOn(f.billing.store, "commit").mockImplementationOnce(() => { throw new Error("disk full"); });
+    f.billing.service.answerLocks();
+    expect(plan().cancelAtPeriodEnd).toBe(false); expect(f.state().providerCancels).toEqual([]);
+    plan().pendingChange = { at: f.now() }; f.billing.service.answerLocks(); expect(plan().cancelAtPeriodEnd).toBe(false);
+    f.advance(HOUR + MINUTE); const cancel = vi.spyOn(f.billing.fake!, "cancelNow").mockRejectedValueOnce(new Error("provider down"));
+    f.billing.service.answerLocks();
+    expect(plan().cancelAtPeriodEnd).toBe(true);
+    await vi.waitFor(() => { f.billing.service.answerLocks(); expect(f.state().providerCancels![0]!.completedAt).not.toBeNull(); });
+    expect(cancel.mock.calls.map(call => call[0])).toEqual(Array(2).fill(bad.sub.providerSubscriptionId));
+  });
+
+  it("can be unblocked, and the plan bought later brings the same cloud back", async () => {
+    const f = await fixture(), t = await f.trial("hello@wikinime.com");
+    await f.up(t.cloud); await adminBlock(f, t.cloud); await f.run(t.cloud, () => t.cloud.suspensionApplied === true, 10);
+    await f.billing.clouds.resume(t.cloud.id);
+    f.advance(4 * DAY); f.billing.service.dunning();
+    const cookie = await f.login("hello@wikinime.com"), opened = await f.checkout(cookie, "plus");
+    expect(opened).toMatchObject({ status: 200, body: { cloudId: t.cloud.id, revives: true } });
+    expect(await f.pay(opened.body.checkoutId!)).toMatchObject({ status: "active", cloudId: t.cloud.id }); expect(f.state().invoices.at(-1)).toMatchObject({ amountCents: 2000, status: "paid" });
+  });
+
+  it.each<[string, (f: Awaited<ReturnType<typeof fixture>>) => Promise<{ sub: { id: string }; cloud: StoredCloud }>]>([
+    ["paying customer", async f => { const t = await f.trial("maria.lopez@gmail.com"); f.advance(3 * DAY); for (const d of f.billing.fake!.renew(t.sub.providerSubscriptionId!)) f.billing.service.handleWebhook(d.headers, d.body); return t; }],
+    ["test mail account", async f => f.trial("run-1@qa.dusk.test")],
+  ])("leaves a %s's plan untouched", async (_name, make) => {
+    const f = await fixture(), t = await make(f);
+    await f.up(t.cloud);
+    const plan = structuredClone(planOf(f, t.sub.id));
+    expect(await adminBlock(f, t.cloud)).toBe(200); f.billing.service.answerLocks(); await f.billing.service.drainProviderCancels();
+    expect(planOf(f, t.sub.id)).toEqual(plan); expect(f.billing.fake!.cancelNowCalls).toEqual([]);
+  });
 });

@@ -46,7 +46,7 @@ const CLOUD_EFFECTS: Record<string, (row: CloudRow, args: Args) => string[]> = {
   resume: () => ["The machine starts and its bots come back within a few minutes."],
   unblock: () => ["It goes back to asleep. Nothing starts until its owner, a message or you wake it."],
   "retry-setup": () => ["Its next setup attempt runs on the next pass, from the step that failed."],
-  block: () => ["The machine stops and the owner can't start it: no wake, routine or setup until it is unblocked.", "Its data, plan and payments don't change. The owner is told to write to us."],
+  block: () => ["The machine stops and the owner can't start it: no wake, routine or setup until it is unblocked.", "Its data stays. A paying customer's plan and payments don't change; a free trial's plan is cancelled at the payment provider, so it is never charged.", "The owner is told to write to us."],
   delete: (_, args) => [...(args.allow_admin_owned === true ? ["The guard for clouds of an admin account is being skipped: this may be your own."] : []), "This skips the retention wait and the owner's undo window.", "A final backup is taken, then the machine and its disk are deleted. It can't be undone.", "The owner is emailed that it was deleted."],
   "end-trial": () => ["This is the home update's trial, not a customer's free trial.", "The update on trial is kept now, so the next release can install at the next quiet moment."],
   "update-now": row => [`Home release ${row.updateTo ?? "pending"} installs on the next pass, even while its owner is on it. The home restarts.`],

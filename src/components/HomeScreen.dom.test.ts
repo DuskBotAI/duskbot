@@ -112,6 +112,12 @@ it("a trial paused early starts its plan on the Cloud page, says where to finish
   expect(bridge.buyBack).not.toHaveBeenCalled();
   expect(host.querySelector("[data-home-answer='open'] [role='status']")?.textContent).toBe("Finish in your browser. Your cloud comes back by itself once the plan starts.");
   expect(host.querySelector("[data-trial-hold-help] a")?.getAttribute("href")).toBe("mailto:hello@dusk.bot?subject=My%20free%20trial%20is%20paused");
+  let open = () => {};
+  manage.mockImplementationOnce(() => new Promise<void>((done) => { open = done; }));
+  await click("[data-home-action='start']");
+  await click("[data-home-action='start']");
+  expect(manage, "a second press while the page opens starts nothing").toHaveBeenCalledTimes(2);
+  await act(async () => open());
   manage.mockRejectedValueOnce(new Error("offline"));
   await click("[data-home-action='start']");
   expect(host.querySelector("[data-home-answer='open'] [role='alert']")?.textContent).toBe("Could not complete this cloud action. Check your connection and try again.");

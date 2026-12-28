@@ -106,6 +106,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
   const [view, setView] = useState<HomeView | null>(null);
   const [failed, setFailed] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [starting, setStarting] = useState(false);
   useEffect(() => {
     let alive = true;
     const stop = bridge.onState((next) => setView(next));
@@ -122,7 +123,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
   const reopen = window.duskDesktop?.cloudAdd?.reopen;
   const run: Partial<Record<HomeAction, () => Promise<unknown>>> = {
     retry: () => bridge.retry().then((next) => setView(next)),
-    ...(manage ? { manage, buy: manage, card: manage, upgrade: manage, start: async () => { await manage(); setOpened(true); }, continue: async () => { if (!(reopen && await reopen().catch(() => false))) await manage(); } } : {}),
+    ...(manage ? { manage, buy: manage, card: manage, upgrade: manage, start: async () => { setStarting(true); try { await manage(); setOpened(true); } finally { setStarting(false); } }, continue: async () => { if (!(reopen && await reopen().catch(() => false))) await manage(); } } : {}),
     ...(bridge.buyBack ? { buy: async () => {
       const outcome = await bridge.buyBack!();
       if (outcome === "opened") setOpened(true);
@@ -148,7 +149,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
         {text.reason && <p data-home-reason className="text-[13px] leading-relaxed text-ink-secondary">{text.reason}</p>}
         {text.action === "sign-in" && <button type="button" className="ui-button ui-button-primary mt-2" onClick={() => act(() => bridge.signIn())}>{t("homeScreen.signInButton")}</button>}
         {text.action === "manage" && manage && <button type="button" className="ui-button mt-2" onClick={() => act(manage)}>{t("cloudAccount.manageInBrowser")}</button>}
-        {button && run[button] && <button type="button" data-home-action={button} className={button === "retry" ? "ui-button mt-2" : "ui-button ui-button-primary mt-2"}
+        {button && run[button] && <button type="button" data-home-action={button} disabled={held && starting} className={button === "retry" ? "ui-button mt-2" : "ui-button ui-button-primary mt-2"}
           onClick={() => act(run[button]!)}>{t(BUTTON[button])}</button>}
         {view?.screen === "gone" && <OpenThisComputer onFailed={() => setFailed(true)} />}
         {removable && <RemoveFromList name={view.name ?? t("cloudSetup.myCloud")} remove={() => bridge.remove!()} />}

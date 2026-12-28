@@ -133,6 +133,8 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     const id = sceneId(r.path);
     if (!check) for (const f of [`art/seo/${id}.webp`, `art/seo/${id}-660.webp`]) if (!fs.existsSync(path.join(site, f))) say(r, `no ${f} (run: node seo/art/scenes.mjs && python3 seo/art/render.py)`);
     const text = plain(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''));
+    const twice = /.{0,20}([$\u20ac\u00a3])\1\d[\d.,]*/.exec(text);
+    if (twice) say(r, `a price prints its currency sign twice: "${twice[0].trim()}". a {{plans...}} mark already prints the sign, so do not type one before it`);
     const json = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || []).map((s) => s.replace(/<\/?script[^>]*>/g, ''));
     for (const j of json) { try { JSON.parse(j); } catch { say(r, 'structured data that does not parse'); } }
     const bold = strayBold(html); if (bold) say(r, `shows raw ** marks: "${bold}"`);

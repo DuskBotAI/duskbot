@@ -298,7 +298,7 @@
       "server.allowance.held": "e54a6bada9ead7dc59d876dba0d05cbd72f0f331c9ff0386b77ace4a05f64428",
       "server.allowance.refused": "6236a9a3089e6e02b3ca63f67ddc1fe29cedfdeee3954473f35461e30f0ed744",
       "server.routine.selfCap": "4d69a4eb1d4e271ee5d31aea0971ddabe28f0b256287c979980ca29db3d097c9",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "server.notify.workingFor": "689d2dedd23180907fe51f82dc7923a49152ef683b1006532e2ba1cfda538aab",
       "server.notify.approval": "9459f5350d3ec38e624f9d1b62fa216c841580fa3e101ff8d3f53033191a706a",
@@ -5298,7 +5298,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "routines.inline.what": "f47f1edc44ed92664871471b0cf8f463813788468c23680c12f52a36c2827e26",
       "routines.inline.whatPlaceholder": "7eb56cc3d820f71538bcaa88e849a88475a2317fa2a266d1475a5b06be85fc4a",
       "routines.inline.name": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50",
@@ -9884,7 +9884,9 @@
       "server.status.startingApp": "cca9f8c2e5c6b64c069e9693719f4dbe3936d83e83a715787f093336bc6e828e",
       "server.status.usingGit": "c910b6e410049adfa84bc1f0e72505232505834f6cdff531f406644af8fc7f8e",
       "server.status.runningCommand": "1216a55213e64862106f23afd0324829d15ec37e25f894a00a59c47c61cf1484",
-      "server.status.editingFiles": "d868fdd01755f295f90b7740277dbc994ecb847e29a06c2db5d72ef66e898764"
+      "server.status.editingFiles": "d868fdd01755f295f90b7740277dbc994ecb847e29a06c2db5d72ef66e898764",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "es": {
       "updates.updated": "da0fcccdc519425a9c333fda0838bbdd50d67fb0266194753bd1044abd0ecbb4",
@@ -10189,7 +10191,7 @@
       "server.allowance.held": "e54a6bada9ead7dc59d876dba0d05cbd72f0f331c9ff0386b77ace4a05f64428",
       "server.allowance.refused": "6236a9a3089e6e02b3ca63f67ddc1fe29cedfdeee3954473f35461e30f0ed744",
       "server.routine.selfCap": "4d69a4eb1d4e271ee5d31aea0971ddabe28f0b256287c979980ca29db3d097c9",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "server.notify.workingFor": "689d2dedd23180907fe51f82dc7923a49152ef683b1006532e2ba1cfda538aab",
       "server.notify.approval": "9459f5350d3ec38e624f9d1b62fa216c841580fa3e101ff8d3f53033191a706a",
@@ -15193,7 +15195,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "routines.inline.what": "f47f1edc44ed92664871471b0cf8f463813788468c23680c12f52a36c2827e26",
       "routines.inline.whatPlaceholder": "7eb56cc3d820f71538bcaa88e849a88475a2317fa2a266d1475a5b06be85fc4a",
       "routines.inline.name": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50",
@@ -19723,7 +19725,9 @@
       "keys.purpose.openaiNoLive": "1de6f8eeb4e3eb7cea5d59e842a1327a736a187213a0f0e31fb6a0f35837fba1",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "fr": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -22906,7 +22910,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -22934,7 +22938,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -23143,7 +23147,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "hi": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -26324,7 +26330,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -26352,7 +26358,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -26561,7 +26567,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "it": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -32415,7 +32423,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -32443,7 +32451,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -32650,7 +32658,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "ja": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -38690,7 +38700,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -38718,7 +38728,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -38925,7 +38935,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "ko": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -45349,7 +45361,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -45377,7 +45389,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -45585,7 +45597,9 @@
       "keys.purpose.openaiNoLive": "1de6f8eeb4e3eb7cea5d59e842a1327a736a187213a0f0e31fb6a0f35837fba1",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "pl": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -51599,7 +51613,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -51627,7 +51641,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -51834,7 +51848,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "pt-br": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -57725,7 +57741,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -57753,7 +57769,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -57960,7 +57976,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "ru": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -63981,7 +63999,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -64009,7 +64027,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -64216,7 +64234,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "tr": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -69221,7 +69241,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -69249,7 +69269,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -69457,7 +69477,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "uk": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -72938,7 +72960,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -72966,7 +72988,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -73176,7 +73198,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "vi": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -78181,7 +78205,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -78209,7 +78233,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -78417,7 +78441,9 @@
       "server.hermes.modelGoneDefault": "a32ce069a203206491fb6d6b5415bbb19c908434295af7ac65c4c9c8c799cad9",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "zh": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -84999,7 +85025,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -85027,7 +85053,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -86184,7 +86210,10 @@
       "whatsNew.title": "135e912e89054ffa2a947e71055bf91c65634dca0a4bd2ad6444781b820c4568",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.sidebarApps.title": "ee8f6f492d432dc57b09d50e87583c7559df08264a8c37351314d1a5c2566367",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     },
     "zh-tw": {
       "settings.talkingStyle.title": "b1f52e3d447b7f2c73e754991ee9eeb710a8a24af163d861ebdf33e22b87fe50",
@@ -90772,7 +90801,7 @@
       "onboarding.start.ai.lost": "df26bd0e214d39c73f3406e479daddcace533fb538bee4526558614621eaf947",
       "server.spend.botCap": "86a0a5c94f02c42d32b30bd8e2e09d21263bfbb9a53a83f1b1ec43f0c015d5ee",
       "server.spend.routineCap": "55259a694b39332ba82f36f69fb188df96d0df1ff344fb6e69ab4795bc3d3b35",
-      "server.routine.fatigue": "c53ff9fd1401cd5cba8a3403f4d7b62aed1e6e042d873ed95f1a6b280e22e4f8",
+      "server.routine.fatigue": "33027aa86f8674ec96782e9ea9a9dc715a4bcf8528ffe467491940b13abdd0ec",
       "server.routine.recheck": "106a0d5e7f2e629708b80ca33d128c887a2094b5397f138ea388ac425fcf8af7",
       "usage.battery.title": "0603deca4fcb660f1c06a02621423721bd48084970ecf2b2de0e326dc783d191",
       "usage.battery.empty": "399dbf09a25546b9a0bb5608381502787ecd93158868116ccf83cbe71c9fe77f",
@@ -90800,7 +90829,7 @@
       "routines.cost.frequent": "63b7577515cb7c7c10a7a474a3c7dfd887eb813f77250df135d6ebfdfe75b751",
       "routines.cost.costly": "8cdcd9afea24b8b6608ef8343e5d2adbcc59200a5201895060804da2444273b4",
       "routines.paused.cap": "c8edd39052060102706ca12ff8d84a357026290a667be94d1d044f0b6e366873",
-      "routines.paused.failures": "447766890a081503dc1fbebea86503e2ef8ffdb89fbece29a90544fd96358d0f",
+      "routines.paused.failures": "133fbaccd9130c803eb902b5d6401d1469eb78af82117f73e5650ddcbc30292e",
       "chat.unconfirmed.label": "bc1c29a467aef97badbb3224895d56b469a31eb7821e6d3c7ee181e526595d2a",
       "chat.unconfirmed.send": "8579febb587167e42b770d0721233b4d9f6f765b7634bb11192ccbcb083fcc5b",
       "chat.unconfirmed.book": "1501a382e95e6b1fa8913c06f08193f9f8cb079d9179259b922fce9a52e8c236",
@@ -92402,7 +92431,10 @@
       "whatsNew.title": "135e912e89054ffa2a947e71055bf91c65634dca0a4bd2ad6444781b820c4568",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
-      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8"
+      "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
+      "settings.sidebarApps.title": "ee8f6f492d432dc57b09d50e87583c7559df08264a8c37351314d1a5c2566367",
+      "settings.docs.ws.showThisMac": "303f70f0a4eb091ff44ff66ba2039bae9167336a22012042f948e3121e341df0",
+      "settings.docs.ws.showThisComputer": "201202cbad83af354e73f673a5d844d3f3ddb881e22266473d14f563d1038997"
     }
   }
 }

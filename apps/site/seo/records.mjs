@@ -4,6 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolvePlanRecord } from './plans/data.mjs';
+import { resolveFacts } from './facts.mjs';
 
 export const seoDir = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -21,6 +23,11 @@ export const TYPES = {
   routine: { kind: 'routine', hub: 'routines', words: 280, needs: ['routine', 'knobs', 'fails'] },
   glossary: { kind: 'glossary', hub: 'glossary', words: 200, needs: ['definition', 'example'] },
   tool: { kind: 'tool', hub: 'tools', words: 280, needs: ['tool', 'method'] },
+  // the ai plan pages: their numbers, sums and sources come from seo/facts/plans.json (seo/plans/)
+  'plan-price': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
+  'plan-limits': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
+  'plan-choice': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
+  'plan-tools': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
   // one composio action of a connected app: /integrations/<app>/<action>, listed on its app's page (seo/scripts/plan-actions.mjs)
   action: { kind: 'action', hub: 'integrations', words: 320, needs: ['action', 'what', 'uses', 'routine', 'steps', 'watch'] },
 };
@@ -51,12 +58,16 @@ export const HUBS = {
   glossary: { at: '/glossary', nav: 'glossary', title: 'Glossary: AI agent words in plain English / dusk bot',
     description: 'Short, plain definitions of the words around AI agents and bots, each with an example of what it means in practice.',
     h1: 'glossary', lede: 'the words around ai agents, in plain english, each with an example.', groups: [{ id: 'words', title: 'words', types: ['glossary'] }] },
+  plans: { at: '/ai-plans', nav: 'ai plans', title: 'AI plan prices and limits, compared and dated / dusk bot',
+    description: 'What Claude, ChatGPT, Gemini, Grok, Copilot and more cost and allow: every plan in one table, each price with its source and the day it was last read.',
+    h1: 'what ai plans cost and allow', lede: 'every plan in one table, each price with its source and the day we last read it. sort it, download it, or open a vendor for the limits and the sums.',
+    groups: [{ id: 'prices', title: 'prices, vendor by vendor', types: ['plan-price'] }, { id: 'limits', title: 'usage limits', types: ['plan-limits'] }, { id: 'choosing', title: 'which plan, and is it worth it', types: ['plan-choice'] }, { id: 'coding-tools', title: 'coding tools compared', types: ['plan-tools'] }] },
   tools: { at: '/tools', nav: 'free tools', title: 'Free tools for planning AI bots / dusk bot',
     description: 'Small free calculators and helpers for planning AI bots: what keeping one running costs, and more. They run in your browser.',
     h1: 'free tools', lede: 'small helpers that run in your browser. nothing you type leaves the page.', groups: [{ id: 'tools', title: 'tools', types: ['tool'] }],
     // a tool is a page of real working parts, so one is enough for the hub to be indexed; the intro says what it works out
     min: 1,
-    intro: { h: 'what the calculator works out', md: "**keeping a bot running costs less in power than in your time.** the always-on cost calculator puts four places side by side: your own laptop, a spare computer at home, a rented server and dusk cloud.\n\nyou type six numbers:\n\n- how many hours a day bots should run\n- your electricity price, from your last bill\n- what the spare computer draws when idle\n- your server's monthly price\n- the hours a month you'd spend on upkeep\n- what an hour of your time is worth\n\nit then shows a month of each, with your time counted. dusk bot is free to run on your own computer or [your own server](/docs/your-own-server). dusk cloud is a flat $20 a month on plus or $50 on pro, and we do the upkeep ([pricing](/pricing)).\n\nevery sum runs in your browser, and the page shows the arithmetic one step per line, so you can check it against your own bill." } },
+    intro: { h: 'what the calculator works out', md: "**keeping a bot running costs less in power than in your time.** the always-on cost calculator puts four places side by side: your own laptop, a spare computer at home, a rented server and dusk cloud.\n\nyou type six numbers:\n\n- how many hours a day bots should run\n- your electricity price, from your last bill\n- what the spare computer draws when idle\n- your server's monthly price\n- the hours a month you'd spend on upkeep\n- what an hour of your time is worth\n\nit then shows a month of each, with your time counted. dusk bot is free to run on your own computer or [your own server](/docs/your-own-server). dusk cloud is a flat $20 a month on plus or $50 on pro, and we do the upkeep ([pricing](/pricing)).\n\nevery sum runs in your browser, and the page shows the arithmetic one step per line, so you can check it against your own bill.\n\nthree more that live here: [when does my limit reset](/tools/usage-reset) for claude, codex and chatgpt, a [token counter](/tools/token-counter), and [which ai is down right now](/status)." } },
 };
 export const STATUSES = ['draft', 'queued', 'live', 'noindex', 'pruned'];
 
@@ -77,6 +88,10 @@ export function loadRecords() {
       }
       if (rec.type !== type) throw new Error(`seo/pages/${type}/${file}: type is "${rec.type}" but the file sits in ${type}/`);
       if (!/^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,2}$/.test(rec.path || '')) throw new Error(`seo/pages/${type}/${file}: path "${rec.path}" is not a lowercase /address`);
+      try { rec = TYPES[type].kind === 'plan' ? resolvePlanRecord(rec) : resolveFacts(rec); } catch (err) {
+        if (process.env.SEO_CHECK === '1' && !(process.env.SEO_CHECK_ONLY || '').includes(rec.path)) { console.log(`warning: skipped seo/pages/${type}/${file}: ${err.message}`); continue; }
+        throw err;
+      }
       out.push({ ...rec, kind: TYPES[type].kind, hub: TYPES[type].hub, file: `seo/pages/${type}/${file}` });
     }
   }

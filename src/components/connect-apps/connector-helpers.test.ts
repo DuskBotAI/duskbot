@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { botsUsingService, connectorSetupNotice } from "./connector-helpers";
+import { botsUsingService, connectorSetupNotice, plainConnectError } from "./connector-helpers";
 import { mergeCompleteConnectorStatus, mergeCurrentConnectorStatus, onlyLatestConnectorResponses } from "@/lib/connector-status-merge";
 import {
   accountToReconnect,
@@ -10,7 +10,7 @@ import {
   requiresAccountAlias,
   type ConnectorStatus,
 } from "@/lib/connector-status";
-import { managedConnectorUnavailableReason } from "../../../shared/connector-availability";
+import { composioKeyRefusedReason, managedConnectorUnavailableReason } from "../../../shared/connector-availability";
 import type { Bot, InstanceInfo } from "@/state/store";
 
 const engine = (instanceId: string, composioMcp: boolean) =>
@@ -255,4 +255,8 @@ describe("connected apps setup notice", () => {
     expect(connectorSetupNotice({ ...base, configured: true, setup: "ready" })).toBeNull();
     expect(connectorSetupNotice({ ...base, stale: true, setup: "needs-setup" })).toBeNull();
   });
+});
+
+it("names a refused Composio key instead of asking the person to try again", () => {
+  expect(plainConnectError(composioKeyRefusedReason("Invalid API key: ak_**N8Tr"))).toEqual({ key: "connectApps.key.rejected" });
 });

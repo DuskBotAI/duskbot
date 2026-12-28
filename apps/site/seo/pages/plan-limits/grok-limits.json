@@ -1,0 +1,142 @@
+{
+  "path": "/ai-plans/grok-limits",
+  "type": "plan-limits",
+  "title": "Grok usage limits by plan and when they reset",
+  "nav": "grok usage limits",
+  "h1": "what are grok's usage limits?",
+  "description": "See when your Grok allowance resets, how much each plan includes and why Grok Build can ask for credits before you reach your weekly limit.",
+  "keyword": "grok usage limits",
+  "keywords": [
+    "grok usage limits",
+    "supergrok limits",
+    "grok weekly limit",
+    "grok premium limits",
+    "grok build limits"
+  ],
+  "answer": "each paid seat on the x subscription gets a weekly grok allowance. plus costs {{grok.plus.month}} a month. premium gets {{grok.premium.usage_x}} times the plus allowance, super {{grok.super.usage_x}} times and ultra {{grok.ultra.usage_x}} times.[^x-pricing] xai doesn't publish a fixed message count. grok chat and grok build share the allowance. on premium and above, grok bot uses it too.[^x-pricing] third-party models in grok build cost extra from the first request.[^x-limits]",
+  "tags": [
+    "grok",
+    "x",
+    "usage limits"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok",
+    "/ai-plans/is-supergrok-worth-it",
+    "/guides/grok-bot-pricing",
+    "/ai-plans/cursor"
+  ],
+  "art": {
+    "label": "Grok",
+    "props": [
+      "s-clock",
+      "s-plug"
+    ],
+    "bubble": "claude in there costs extra"
+  },
+  "og_line": "your reset date is in the grok dashboard.",
+  "sections": [
+    {
+      "h": "when does my grok limit reset?",
+      "md": "**open [Usage](https://grok.com/dashboard) in the grok dashboard to see your next weekly reset date.** the countdown rounds up to whole days. a reset due this evening can still look a day away.[^x-limits]\n\nsay you run out on tuesday and your allowance resets on friday. you can wait until friday or use prepaid credit to keep working.[^x-credit]"
+    },
+    {
+      "h": "how much grok usage does each plan include?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "grok.free",
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra",
+          "grok.team"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**try plus if you keep hitting the free plan's limits on chat or grok build.** premium is the first plan that includes [grok bot](/guides/grok-bot-pricing), xai's agent app.[^grok-pricing][^x-pricing]"
+    },
+    {
+      "h": "why does grok build ask for credits when i have usage left?",
+      "md": "**claude and gpt in grok build draw on prepaid credit even when your weekly allowance is full.** they're available on premium, super and ultra. plus doesn't offer them.[^x-limits][^x-credit]\n\n- to use your remaining allowance, pick **Grok** or **Composer** in grok build.[^x-limits]\n- on a team, choose **Auto** in **Cost** mode. **Balance** and **Intelligence** can select a model that costs extra.[^x-limits]\n- to keep using claude or gpt, check your prepaid balance and monthly spending cap. if you've hit the cap, buying more credit won't help.[^x-credit]"
+    },
+    {
+      "h": "how do i stop grok from charging my card for extra usage?",
+      "md": "**turn off Auto Top-up to stop automatic purchases.** grok can still use credit you've already bought until it runs out or expires.[^x-credit]\n\n1. open [Billing & invoices](https://grok.com/dashboard/billing) and find **Additional usage credits**.\n2. select the setting beside **Auto Top-up** and switch it off. it only runs if you turn it on and save it.\n3. to cap what you spend, select **Edit** beside **Monthly additional usage limit**. leave it blank and there's no cap.[^x-credit]\n\nthe cap applies when you use credit. buying credit doesn't count toward it. on a team, an admin manages both settings.[^x-credit]"
+    },
+    {
+      "h": "should i upgrade from grok premium to super?",
+      "md": "**keep premium if you spend less than {{diff grok.super.month grok.premium.month}} a month going over your weekly grok allowance.** that's the difference between the [monthly prices](/ai-plans/grok).[^x-pricing]\n\ncount what you spent on grok after your weekly allowance ran out. leave out any credit you haven't used. exclude claude and gpt, too. super still charges separately for those requests.[^x-limits]\n\nif you use up premium by wednesday, the same work at the same rates would take about {{share grok.premium.usage_x grok.super.usage_x}} of super's weekly allowance.[^x-pricing]"
+    },
+    {
+      "h": "what counts toward my weekly grok limit?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "grok.facts.shared",
+            "what shares it"
+          ],
+          [
+            "grok.facts.pool",
+            "what it covers"
+          ],
+          [
+            "grok.facts.rates",
+            "why it moves unevenly"
+          ],
+          [
+            "grok.facts.third",
+            "other companies' models"
+          ],
+          [
+            "grok.facts.topup",
+            "automatic top-ups"
+          ],
+          [
+            "grok.facts.cap",
+            "your spending cap"
+          ]
+        ]
+      },
+      "md": "**grok chat, grok build and grok bot draw on the same allowance at different rates.** to see how much a coding task uses, compare the meter before and after the task. look under **Cursor** for grok build activity from your terminal or desktop app.[^x-limits]"
+    },
+    {
+      "h": "does grok have a daily or hourly limit?",
+      "md": "**xai lists no daily or hourly reset for the paid grok allowance.**[^x-limits]\n\n| plan | usage limits |\n| --- | --- |\n| grok on a paid x subscription | weekly, on the date in [Usage](https://grok.com/dashboard)[^x-limits] |\n| [claude pro](/ai-plans/claude-limits) | {{claude.pro.usage}}[^claude-pricing] |\n| [chatgpt plus](/ai-plans/chatgpt-limits) | {{chatgpt.plus.usage}} (rolling out)[^chatgpt-plus] |\n| [gemini on google ai pro](/ai-plans/gemini-limits) | {{gemini.facts.windows}}[^gemini-limits] |"
+    },
+    {
+      "h": "can i keep a bot from using up my grok allowance?",
+      "md": "**grok bot has no separate allowance on the x subscription.** if your bot spends the morning researching a report, you'll have less left for chat.[^x-pricing]\n\nwe make dusk bot, a desktop app for running ai bots. in it you can [pick a model for each bot](/docs/bots). keep grok for questions and run the report on a local model or another ai plan.[^dusk-start]\n\neach provider's limits still apply. if you run dusk bot on your computer, [routines stop when it sleeps](/docs/routines)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "how many messages a day can i send on grok's free plan?",
+      "a": "xai doesn't give a daily number. the free plan limits both chat requests and grok build agent requests.[^grok-pricing]"
+    },
+    {
+      "q": "does supergrok have a limit?",
+      "a": "yes. existing [supergrok plans](/ai-plans/is-supergrok-worth-it) keep their own limits until you change or cancel them. super is a different plan under the x subscription.[^x-pricing]"
+    },
+    {
+      "q": "is grok ultra unlimited?",
+      "a": "no. grok ultra includes {{grok.ultra.usage_x}} times the weekly allowance of plus. after that, further usage draws on prepaid credit.[^x-pricing][^x-credit]"
+    },
+    {
+      "q": "can i use a teammate's leftover grok allowance?",
+      "a": "no. on a self-serve team, each paid seat has its own weekly allowance. the team shares a prepaid balance for extra usage.[^x-limits]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

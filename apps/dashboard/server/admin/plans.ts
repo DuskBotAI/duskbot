@@ -7,7 +7,7 @@ import type { AccountRef } from "../billing/types.ts";
 type Billing = ReturnType<typeof createBilling>;
 type Detail = Record<string, string | number | boolean | null>;
 
-export const PLAN_ACTIONS = ["grant", "change", "interval", "set_end", "cancel", "keep", "note"] as const;
+export const PLAN_ACTIONS = ["grant", "change", "interval", "set_end", "cancel", "keep", "comp", "note"] as const;
 export type PlanAction = (typeof PLAN_ACTIONS)[number];
 const PAID_BUNDLES = ["starter", "pro", "team"] as const;
 const COMP_SOURCES = ["admin_comp", "ops_grant"];
@@ -26,6 +26,8 @@ export interface PlanSubscriptionRow {
   dodo: boolean;
   /** test or live money: the provider's mode when it was made, else this server's */
   mode: "test" | "live";
+  /** made in the provider's other mode, so nothing ever renews it: it can become a free comp */
+  leftover: boolean;
 }
 export interface PlanBillingInfo { grants: boolean; provider: "preview" | "fake" | "dodo" | "off"; mode: "test" | "live"; plans: Array<{ id: string; label: string; monthlyCents: number }> }
 /** what a plan-length change will do, before it is made: the confirm step shows exactly this */
@@ -49,7 +51,7 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
   const { billing, now } = deps;
   const stored = (id: string) => billing.store.state.subscriptions.find(sub => sub.id === id) ?? null;
   /** dodo bills it: this server runs dodo, and the plan came through a dodo checkout rather than a preview-era fake one */
-  const dodoBilled = (sub: StoredSubscription) => billing.operator.provider === "dodo" && !!sub.providerSubscriptionId && !sub.review
+  const dodoBilled = (sub: StoredSubscription) => billing.operator.provider === "dodo" && !!sub.providerSubscriptionId && !sub.review && !billing.service.leftover(sub)
     && !billing.store.state.checkouts.find(row => row.id === sub.checkoutId)?.providerSessionId?.startsWith("fake_");
   /** a comp with nothing billing it: its end lives only here */
   const freeHere = (sub: StoredSubscription) => !dodoBilled(sub) && isComp(sub);
@@ -65,7 +67,8 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
       const sub = stored(view.id)!;
       return { id: sub.id, plan: labelOf(view.bundle), bundle: view.bundle, interval: sub.cart.interval, status: sub.status, totalCents: sub.totalCents,
         periodStart: sub.currentPeriodStart, periodEnd: sub.currentPeriodEnd, openEnded: openEnded(sub), cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
-        cloudId: sub.cloudId, source: sub.source ?? null, comp: sub.review === true || COMP_SOURCES.includes(sub.source ?? ""), createdAt: sub.createdAt, dodo: dodoBilled(sub), mode: sub.mode ?? billing.operator.mode };
+        cloudId: sub.cloudId, source: sub.source ?? null, comp: sub.review === true || COMP_SOURCES.includes(sub.source ?? ""), createdAt: sub.createdAt, dodo: dodoBilled(sub), mode: sub.mode ?? billing.operator.mode,
+        leftover: LIVE.includes(sub.status) && sub.source !== "admin_comp" && billing.service.leftover(sub) };
     });
   }
   function info(): PlanBillingInfo {
@@ -168,6 +171,10 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
       inputs = { until: end };
       const sub = target = needLive(account.id, input.subscription);
       run = endChange(account, sub, end);
+    } else if (action === "comp") {
+      const sub = target = needLive(account.id, input.subscription);
+      if (sub.source === "admin_comp" || !billing.service.leftover(sub)) throw new PlanError(409, "not_leftover", "Only a plan made in the payment provider's other mode can become a comp. Move or end this one instead.");
+      run = async () => { billing.service.compLeftover(account, sub.id); return sub.id; };
     } else if (action === "cancel") {
       if (input.when !== "now" && input.when !== "period_end") invalid();
       inputs = { when: input.when as string };

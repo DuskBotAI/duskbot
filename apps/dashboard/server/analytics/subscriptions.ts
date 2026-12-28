@@ -144,6 +144,17 @@ export function accountMrr(lives: readonly Life[], t: number): Map<string, numbe
   for (const life of lives) { const value = valueAt(life, t); if (value > 0) out.set(life.accountId, (out.get(life.accountId) ?? 0) + value); }
   return out;
 }
+/** accountMrr over the same lives, each moment worked out once: the cohorts ask for the same month ends again and again */
+function mrrOver(lives: readonly Life[]): (t: number) => Map<string, number> {
+  const known = new Map<number, Map<string, number>>();
+  return t => known.get(t) ?? known.set(t, accountMrr(lives, t)).get(t)!;
+}
+/** rows by a key, in their own order; rows without one are left out */
+function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string | null | undefined): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const row of rows) { const key = keyOf(row); if (key) (out.get(key) ?? out.set(key, []).get(key)!).push(row); }
+  return out;
+}
 const sum = (map: ReadonlyMap<string, number>) => [...map.values()].reduce((a, b) => a + b, 0);
 
 export interface MonthRow {
@@ -208,18 +219,18 @@ export function monthsOf(lives: readonly Life[], pays: readonly Pay[], refunds: 
 
 export interface CohortRow { start: number; label: string; size: number; base: number; logo: Array<number | null>; revenue: Array<number | null> }
 /** paying customers grouped by the month they first paid: the share still paying and MRR kept against month 0, month by month */
-export function paymentCohorts(lives: readonly Life[], now: number, count = MONTHS): CohortRow[] {
+export function paymentCohorts(lives: readonly Life[], now: number, count = MONTHS, mrrAt = mrrOver(lives)): CohortRow[] {
   const first = new Map<string, number>();
   for (const life of lives) if (!life.comp && (!first.has(life.accountId) || first.get(life.accountId)! > life.start)) first.set(life.accountId, life.start);
   const current = monthStart(now), out: CohortRow[] = [];
   for (let i = count - 1; i >= 0; i--) {
     const start = addMonths(current, -i), members = [...first].filter(([, at]) => at >= start && at < addMonths(start, 1)).map(([id]) => id);
     const point = (k: number) => Math.min(addMonths(start, k + 1), now + 1) - 1;
-    const base = members.reduce((s, id) => s + (accountMrr(lives, point(0)).get(id) ?? 0), 0);
+    const opening = mrrAt(point(0)), base = members.reduce((s, id) => s + (opening.get(id) ?? 0), 0);
     const logo: Array<number | null> = [], revenue: Array<number | null> = [];
     for (let k = 0; k < count; k++) {
       if (addMonths(start, k) > now || !members.length) { logo.push(null); revenue.push(null); continue; }
-      const at = accountMrr(lives, point(k));
+      const at = mrrAt(point(k));
       logo.push(members.filter(id => (at.get(id) ?? 0) > 0).length / members.length);
       revenue.push(base > 0 ? members.reduce((s, id) => s + (at.get(id) ?? 0), 0) / base : null);
     }
@@ -228,14 +239,14 @@ export function paymentCohorts(lives: readonly Life[], now: number, count = MONT
   return out;
 }
 /** signups grouped by their sign-up month: the share paying and the MRR they bring, month by month */
-export function signupCohorts(lives: readonly Life[], accounts: ReadonlyMap<string, { createdAt: number }>, now: number, count = MONTHS): CohortRow[] {
+export function signupCohorts(lives: readonly Life[], accounts: ReadonlyMap<string, { createdAt: number }>, now: number, count = MONTHS, mrrAt = mrrOver(lives)): CohortRow[] {
   const current = monthStart(now), out: CohortRow[] = [];
   for (let i = count - 1; i >= 0; i--) {
     const start = addMonths(current, -i), members = [...accounts].filter(([, a]) => a.createdAt >= start && a.createdAt < addMonths(start, 1)).map(([id]) => id);
     const logo: Array<number | null> = [], revenue: Array<number | null> = [];
     for (let k = 0; k < count; k++) {
       if (addMonths(start, k) > now || !members.length) { logo.push(null); revenue.push(null); continue; }
-      const at = accountMrr(lives, Math.min(addMonths(start, k + 1), now + 1) - 1);
+      const at = mrrAt(Math.min(addMonths(start, k + 1), now + 1) - 1);
       logo.push(members.filter(id => (at.get(id) ?? 0) > 0).length / members.length);
       revenue.push(members.reduce((s, id) => s + (at.get(id) ?? 0), 0));
     }
@@ -252,6 +263,7 @@ export function dunningOf(input: Pick<SubscriptionsInput, "invoices" | "ledger">
   for (const invoice of input.invoices) if (invoice.status === "failed") add(invoice.subscriptionId, invoice.createdAt);
   for (const row of input.ledger) if (row.type === "payment.failed" || row.type === "subscription.on_hold" || row.type === "subscription.failed") add(row.subscriptionId, row.at);
   const lifeOf = new Map(lives.map(life => [life.sub.id, life]));
+  const paysBySub = groupBy(pays, pay => pay.subscriptionId), recoveredBySub = groupBy(input.ledger.filter(row => row.type === "subscription.recovered"), row => row.subscriptionId);
   const out: Dunning = { failed: 0, recovered: 0, lost: 0, open: 0, rate: null, recoveredMrr: 0, months: [] };
   const months = new Map<number, { failed: number; recovered: number }>();
   for (const [subId, times] of failures) {
@@ -264,8 +276,8 @@ export function dunningOf(input: Pick<SubscriptionsInput, "invoices" | "ledger">
       const month = months.get(monthStart(at)) ?? months.set(monthStart(at), { failed: 0, recovered: 0 }).get(monthStart(at))!;
       month.failed++;
       const life = lifeOf.get(subId);
-      const back = pays.some(pay => pay.subscriptionId === subId && pay.at > at && pay.at - at <= 30 * DAY)
-        || input.ledger.some(row => row.subscriptionId === subId && row.type === "subscription.recovered" && row.at >= at && row.at - at <= 30 * DAY);
+      const back = (paysBySub.get(subId) ?? []).some(pay => pay.at > at && pay.at - at <= 30 * DAY)
+        || (recoveredBySub.get(subId) ?? []).some(row => row.at >= at && row.at - at <= 30 * DAY);
       if (back) { out.recovered++; month.recovered++; out.recoveredMrr += life ? valueAt(life, Math.min(now, at + 30 * DAY)) || monthlyCents(life.sub) : 0; }
       else if ((life?.end !== null && life?.end !== undefined && life.end <= now) || now - at > 30 * DAY) out.lost++;
       else out.open++;
@@ -298,6 +310,7 @@ export interface RiskRow { accountId: string; email: string | null; plan: string
 export function subscriptionReport(input: SubscriptionsInput) {
   const { now } = input;
   const pays = paysOf(input), refunds = refundsOf(input, pays), lives = livesOf(input, pays, now);
+  const mrrAt = mrrOver(lives);
   const failing = (life: Life) => life.sub.status === "payment_problem";
   const cancelling = (life: Life) => life.sub.cancelAtPeriodEnd;
   const months = monthsOf(lives, pays, refunds, now, MONTHS, life => failing(life) || cancelling(life));
@@ -324,13 +337,17 @@ export function subscriptionReport(input: SubscriptionsInput) {
   for (const life of lives) if (!life.comp && !firstPaid.has(life.accountId)) firstPaid.set(life.accountId, life.start);
   const failedBy = new Map<string, number>();
   for (const invoice of input.invoices) if (invoice.status === "failed") failedBy.set(invoice.accountId, (failedBy.get(invoice.accountId) ?? 0) + 1);
-  for (const row of input.ledger) if (row.type === "payment.failed" && row.accountId && !input.invoices.some(i => i.providerPaymentId === row.providerPaymentId)) failedBy.set(row.accountId, (failedBy.get(row.accountId) ?? 0) + 1);
+  const invoiced = new Set(input.invoices.map(invoice => invoice.providerPaymentId));
+  for (const row of input.ledger) if (row.type === "payment.failed" && row.accountId && !invoiced.has(row.providerPaymentId as string)) failedBy.set(row.accountId, (failedBy.get(row.accountId) ?? 0) + 1);
   const attribution = new Map(input.customers.filter(row => row.attribution).map(row => [row.accountId, row.attribution!]));
   const onHold = new Set<string>();
-  for (const row of input.ledger) if (row.subscriptionId && row.type === "subscription.on_hold") onHold.add(row.subscriptionId);
+  const heldFrom = new Map<string, number>();
+  for (const row of input.ledger) if (row.subscriptionId && row.type === "subscription.on_hold") {
+    onHold.add(row.subscriptionId);
+    heldFrom.set(row.subscriptionId, Math.min(heldFrom.get(row.subscriptionId) ?? Infinity, row.at));
+  }
   for (const row of input.ledger) if (row.subscriptionId && (row.type === "subscription.recovered" || row.type === "subscription.renewed")) {
-    const held = input.ledger.find(other => other.subscriptionId === row.subscriptionId && other.type === "subscription.on_hold" && other.at <= row.at);
-    if (held) onHold.delete(row.subscriptionId);
+    if ((heldFrom.get(row.subscriptionId) ?? Infinity) <= row.at) onHold.delete(row.subscriptionId);
   }
 
   // one row per account that ever paid: its newest live subscription speaks for it
@@ -380,7 +397,8 @@ export function subscriptionReport(input: SubscriptionsInput) {
   const buckets = [["under an hour", 3_600_000], ["same day", DAY], ["first week", 7 * DAY], ["first month", 30 * DAY], ["later", Infinity]] as const;
 
   const carts = input.checkouts.filter(row => row.kind === "cart" && row.source !== "ops_grant" && row.source !== "admin_comp" && row.createdAt >= now - 90 * DAY);
-  const paidCheckout = (row: StoredCheckout) => row.status === "completed" || (!!row.subscriptionId && input.subscriptions.some(sub => sub.id === row.subscriptionId && sub.status !== "pending"));
+  const begun = new Set(input.subscriptions.filter(sub => sub.status !== "pending").map(sub => sub.id));
+  const paidCheckout = (row: StoredCheckout) => row.status === "completed" || (!!row.subscriptionId && begun.has(row.subscriptionId));
   const sources = new Map<string, { source: string; started: number; paid: number; abandoned: number }>();
   let open = 0, abandoned = 0, paidCount = 0;
   for (const row of carts) {
@@ -399,13 +417,15 @@ export function subscriptionReport(input: SubscriptionsInput) {
 
   const risk: RiskRow[] = [];
   const review: RiskRow[] = [];
-  const charges = input.invoices.filter(invoice => invoice.status !== "failed" && invoice.amountCents > 0 && invoice.subscriptionId);
+  const charges = groupBy(input.invoices.filter(invoice => invoice.status !== "failed" && invoice.amountCents > 0), invoice => invoice.subscriptionId);
+  const endedBySub = new Map<string, number>();
+  for (const entry of input.ledger) if (entry.subscriptionId && (entry.type === "subscription.cancelled" || entry.type === "subscription.expired")) endedBySub.set(entry.subscriptionId, Math.min(endedBySub.get(entry.subscriptionId) ?? Infinity, entry.at));
   for (const sub of input.subscriptions) {
     if (sub.review || sub.status === "pending") continue;
-    const mine = charges.filter(invoice => invoice.subscriptionId === sub.id).sort((a, b) => b.createdAt - a.createdAt);
+    const mine = [...(charges.get(sub.id) ?? [])].sort((a, b) => b.createdAt - a.createdAt);
     const row = { accountId: sub.accountId, email: emailOf(input, sub.accountId), plan: input.planOf(sub), renewsAt: null, activeDays: input.activity.get(sub.accountId) ?? null };
     if (sub.status !== "ended") { if (mine[0]?.status === "refunded") review.push({ ...row, mrr: mrrNow.get(sub.accountId) ?? 0, reason: "refunded" }); continue; }
-    const endedAt = input.ledger.filter(entry => entry.subscriptionId === sub.id && (entry.type === "subscription.cancelled" || entry.type === "subscription.expired")).reduce((at, entry) => Math.min(at, entry.at), Infinity);
+    const endedAt = endedBySub.get(sub.id) ?? Infinity;
     if (mine.some(invoice => invoice.status === "paid" && invoice.createdAt > endedAt)) review.push({ ...row, mrr: 0, reason: "paid_after_end" });
   }
   for (const row of rows) {
@@ -428,7 +448,7 @@ export function subscriptionReport(input: SubscriptionsInput) {
       previous: { mrr: lastMonth.mrr, netNewMrr: lastMonth.netNew, customers: lastMonth.customers, arpu: lastMonth.arpu, customerChurn: months.at(-5) ? ratio(months.slice(-5, -2).reduce((s, r) => s + r.churnedCustomers, 0), months.slice(-5, -2).reduce((s, r) => s + r.startCustomers, 0)) : null, ltv: lastMonth.ltv },
     },
     months, status,
-    cohorts: { payment: paymentCohorts(lives, now), signup: signupCohorts(lives, input.accounts, now) },
+    cohorts: { payment: paymentCohorts(lives, now, MONTHS, mrrAt), signup: signupCohorts(lives, input.accounts, now, MONTHS, mrrAt) },
     dunning: dunningOf(input, lives, pays, now),
     refunds: {
       count: refunds.length, cents: refunds.reduce((s, r) => s + r.amountCents, 0), rate: ratio(refunds.length, pays.length),
@@ -456,16 +476,24 @@ export function subscriptionReport(input: SubscriptionsInput) {
 }
 export type SubscriptionReport = ReturnType<typeof subscriptionReport>;
 
+/** the totals the money switch shows for a mode, as subscriptionReport counts them, without the rest of the report */
+export function moneyTotalsOf(input: SubscriptionsInput) {
+  const pays = paysOf(input), billing = accountMrr(livesOf(input, pays, input.now).filter(life => life.sub.status !== "payment_problem" && !life.sub.cancelAtPeriodEnd), input.now);
+  return { mrr: sum(billing), customers: billing.size, gross: pays.reduce((total, pay) => total + pay.amountCents, 0), payments: pays.length };
+}
+
 /** the newest money moments: payments (new, renewal), failures, refunds, disputes, cancellations and plan changes */
 export function feedOf(input: SubscriptionsInput, pays: readonly Pay[], refunds: readonly Refund[], label: (plan: string | null) => string, limit = 80): FeedItem[] {
   const email = (id: string | null) => emailOf(input, id);
   const firstOfAccount = new Map<string, string>(), seenSub = new Set<string>();
+  const subs = new Map<string, StoredSubscription>();
+  for (const sub of input.subscriptions) if (!subs.has(sub.id)) subs.set(sub.id, sub);
   const items: FeedItem[] = [];
   for (const pay of pays) {
     if (!firstOfAccount.has(pay.accountId)) firstOfAccount.set(pay.accountId, pay.paymentId);
     const first = firstOfAccount.get(pay.accountId) === pay.paymentId, renewal = !!pay.subscriptionId && seenSub.has(pay.subscriptionId);
     if (pay.subscriptionId) seenSub.add(pay.subscriptionId);
-    const sub = input.subscriptions.find(row => row.id === pay.subscriptionId);
+    const sub = pay.subscriptionId ? subs.get(pay.subscriptionId) : undefined;
     items.push({ id: `pay:${pay.paymentId}`, at: pay.at, kind: first ? "new" : renewal ? "renewal" : "payment", accountId: pay.accountId, email: email(pay.accountId), amountCents: pay.amountCents,
       mrrDelta: null, plan: sub ? input.planOf(sub) : null, detail: pay.country });
   }
@@ -476,7 +504,7 @@ export function feedOf(input: SubscriptionsInput, pays: readonly Pay[], refunds:
   const failedPayments = new Set(input.invoices.filter(i => i.status === "failed").map(i => i.providerPaymentId));
   // a row's own plan is what it was called when written; its subscription, when still known, names it today
   const planOfRow = (row: LedgerEntry) => {
-    const sub = row.subscriptionId ? input.subscriptions.find(item => item.id === row.subscriptionId) : undefined;
+    const sub = row.subscriptionId ? subs.get(row.subscriptionId) : undefined;
     return sub && !row.type.startsWith("subscription.upgraded") && !row.type.startsWith("subscription.downgraded") ? input.planOf(sub) : row.plan ? label(row.plan) : null;
   };
   for (const row of input.ledger) {
@@ -486,7 +514,8 @@ export function feedOf(input: SubscriptionsInput, pays: readonly Pay[], refunds:
       mrrDelta: row.mrrCents !== null && row.previousMrrCents !== null ? row.mrrCents - row.previousMrrCents : kind === "churned" && row.mrrCents !== null ? -row.mrrCents : null,
       plan: planOfRow(row), detail: row.reason ?? (kind === "dispute_closed" ? row.type.slice(8) : null) });
   }
-  for (const invoice of input.invoices) if (invoice.status === "failed" && !input.ledger.some(row => row.providerPaymentId === invoice.providerPaymentId && row.type === "payment.failed") && failedPayments.has(invoice.providerPaymentId)) {
+  const logged = new Set(input.ledger.filter(row => row.type === "payment.failed").map(row => row.providerPaymentId));
+  for (const invoice of input.invoices) if (invoice.status === "failed" && !logged.has(invoice.providerPaymentId) && failedPayments.has(invoice.providerPaymentId)) {
     items.push({ id: `fail:${invoice.id}`, at: invoice.createdAt, kind: "failed", accountId: invoice.accountId, email: email(invoice.accountId), amountCents: invoice.amountCents - taxIn(invoice.amountCents, invoice.taxCents), mrrDelta: null, plan: null, detail: null });
   }
   return items.sort((a, b) => b.at - a.at).slice(0, limit);

@@ -4,6 +4,8 @@ import type { CloudProvider, CreateServerInput, ProviderServer } from "../../das
 import type { ReleaseKey } from "./release-signing.ts";
 
 export type MachineState = "creating" | "starting" | "running" | "stopping" | "stopped" | "error";
+/** the provider paused one machine itself and refuses its starts: `reason` is its word for why, when it says */
+export interface MachineLock { reason: string | null; until: number | null }
 export interface MachineRecord {
   id: string;
   state: MachineState;
@@ -12,9 +14,13 @@ export interface MachineRecord {
   type: string | null;
   stoppedAt: number | null;
   setup: "pending" | "running" | "done" | "failed" | null;
+  /** set while the provider's abuse check keeps this machine paused */
+  lock?: MachineLock | null;
   createdAt: number | null;
   /** the provider's own word for its state and the operation under way, for logs only */
   detail?: string;
+  /** the provider operation still under way on the machine: until it ends, the provider refuses any other change */
+  operationId?: string | null;
 }
 export interface MachineCommandResult { ok: boolean; exitCode: number | null; stdout: string }
 export interface MachineDeletion { id: string; status: "pending" | "processing" | "blocked" | "completed" }
@@ -74,6 +80,16 @@ export class ProviderPausedError extends ProviderError {
 export class ProviderBusyError extends RetryableCloudError {
   constructor(code: string) { super(`The provider is busy: ${code}.`); this.name = "ProviderBusyError"; }
 }
+/** the provider accepted the request and is still carrying it out: a wait, not a failure, looked at again after `retryAfterMs`.
+ *  `started`: this call resumed or started a machine on the way, so it is billed as a start */
+export class ProviderPendingError extends RetryableCloudError {
+  readonly retryAfterMs: number;
+  readonly started: boolean;
+  constructor(message: string, retryAfterMs: number, started = false) {
+    super(message); this.name = "ProviderPendingError"; this.retryAfterMs = retryAfterMs; this.started = started;
+  }
+}
+/** `startLimit`: the account's own start limit, which every machine meets; any other limit is this request's alone */
 export interface ProviderLimitInfo { nextStartAt: number | null; window: "minute" | "hour" | "day" | null; cause: string | null; startLimit: boolean }
 export class ProviderLimitError extends RetryableCloudError {
   readonly retryAfterMs: number | null;
@@ -81,6 +97,15 @@ export class ProviderLimitError extends RetryableCloudError {
   constructor(retryAfterMs: number | null, info?: ProviderLimitInfo) {
     super("The cloud provider asked us to slow down."); this.name = "ProviderLimitError"; this.retryAfterMs = retryAfterMs;
     this.info = info ?? { nextStartAt: null, window: null, cause: null, startLimit: false };
+  }
+}
+
+/** one machine's own pause (never the account's limit), which only the operator can sort out with the provider */
+export class ProviderLockedError extends ProviderLimitError {
+  readonly lock: MachineLock;
+  constructor(retryAfterMs: number | null, cause: string, lock: MachineLock) {
+    super(retryAfterMs, { nextStartAt: null, window: null, cause, startLimit: false });
+    this.name = "ProviderLockedError"; this.message = "The provider keeps this machine paused."; this.lock = lock;
   }
 }
 

@@ -1,0 +1,151 @@
+---
+title: "Find Google Calendar events with AI by topic or date"
+description: "Search Google Calendar by topic, dates or event type with a bot. Get matching appointments without changing them, including repeated occurrences."
+url: https://dusk.bot/integrations/google-calendar/find-event
+---
+
+# find the calendar event behind a half-remembered name
+
+**the meeting is next week. the title has completely left your head.** give the bot a topic, person or date range and it finds candidates in one google calendar.
+
+by [the dusk bot team](https://dusk.bot/about) · edited 27 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/google-calendar/find-event#how-made)
+
+descriptions and attendee details can match too. ask for dates beside the results so you can spot the appointment without opening every day yourself.
+
+## what it does
+
+**a topic and a date window beat scrolling through a busy month.** the search covers titles, descriptions, locations and people. name the calendar as well as the clue. broad words bring back more candidates.
+
+need every training date? ask for each occurrence of repeating meetings within that window. the bot must follow further results even after an empty batch.
+
+found the right one? hand it to [patch event](https://dusk.bot/integrations/google-calendar/create-event) for a change, or [delete event](https://dusk.bot/integrations/google-calendar/create-event) to cancel it. for every date of a series, use [get event instances](https://dusk.bot/integrations/google-calendar).
+
+see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+
+## when you would use it
+
+- **find a guest’s workshop.** their name may appear only in the description.
+- **recover an old discussion.** search last quarter by the office-move venue.
+- **plan around an absence.** find out-of-office entries before arranging customer time.
+- **list training dates.** request each occurrence of a repeating course.
+- **trace what moved.** list events changed since monday after a messy week of rescheduling.
+
+## try it
+
+paste this into a chat with your bot
+
+```
+every other wednesday at 2, search my work google calendar for events mentioning sablewing in the next fortnight.
+
+- include individual dates of recurring meetings
+- show the calendar, title, date and start time here
+- finish reading all result batches
+
+leave unrelated matches as candidates for me to choose. never move appointments or contact attendees.
+```
+
+**when**
+
+alternate wednesdays at 14:00
+
+**needs**
+
+google calendar connected with read only for the work calendar
+
+what comes back looks like this (an example)
+
+```
+sablewing matches
+client workshop: thursday, 14:00, work calendar
+site visit: next monday, 11:00, work calendar
+no events changed.
+```
+
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+
+## set it up
+
+1. **start with read only.** connect google calendar for the search bot.
+2. **give it a clue.** name the calendar and what the meeting involved.
+3. **try a short window.** include your time zone and compare a result with the appointment in your calendar.
+4. **keep the useful search running.** inspect its next runs and pause when the project ends.
+
+## how dusk bot handles it
+
+dusk bot counts **Find event** as a read: it looks and changes nothing. a bot you allow only to read can use it.
+
+the permissions Google Calendar asks for to run it: `calendar`, `calendar.readonly`, `calendar.events`, `calendar.events.readonly`.
+
+## where it stops
+
+- **ask what matched.** an unfamiliar title can belong to the right meeting if the clue appears in its people or description.
+- **one batch may leave meetings out.** ask the bot to finish the search.
+- **get actual dates for a repeating meeting.** request individual occurrences rather than one series.
+
+## more a bot can do in Google Calendar
+
+- [create event](https://dusk.bot/integrations/google-calendar/create-event)
+- [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
+
+[everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
+
+## what it looks like
+
+before
+
+```
+"when did we meet rhea from larkmoor studio?"
+her studio appears only in the description.
+```
+
+after the bot
+
+```
+search: "larkmoor" on primary, september to november
+matches: 12 september and 3 october
+the bot followed every page, including an empty one
+```
+
+an illustration with made-up names and numbers.
+
+## mistakes people make
+
+**asking for "the training" without dates**
+
+name the calendar and a short date window first.
+
+**getting one result for a repeating meeting**
+
+ask for individual occurrences within your chosen dates.
+
+**giving the calendar by its display name**
+
+the search needs the calendar id. let the bot look it up from your calendar list first.
+
+## questions
+
+### can it find a meeting from a person’s name?
+
+**yes, people can be the clue.** search also checks attendee and organiser details. add dates to cut unrelated matches.
+
+### can it search all my calendars at once?
+
+**name each calendar you want searched.** this action searches one at a time; the bot can search them separately.
+
+## sources
+
+1. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
+2. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+3. [dusk bot docs: a bot's computer](https://dusk.bot/docs/computer)
+4. [composio, Google Calendar toolkit (catalog version 20261103_00)](https://docs.composio.dev/toolkits/googlecalendar), checked 12 november 2026
+
+## read next
+
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
+
+drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

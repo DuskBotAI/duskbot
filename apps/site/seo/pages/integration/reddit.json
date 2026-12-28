@@ -1,21 +1,21 @@
 {
   "path": "/integrations/reddit",
   "type": "integration",
-  "title": "Reddit bot for finding mentions worth a human reply",
+  "title": "What can dusk bot do on Reddit? Setup and posting limits",
   "nav": "reddit",
-  "h1": "a reddit bot that reads the thread before you reply",
-  "description": "Find product mentions in Reddit posts, read questions in context, and compare a draft with subreddit rules before you decide to join the conversation.",
+  "h1": "how do i set up a reddit bot to find unanswered questions?",
+  "description": "Find unanswered questions in Reddit posts and comments. Set up dusk bot to draft replies in chat and see when Reddit requires written approval.",
   "keyword": "reddit bot",
   "keywords": [
     "reddit ai assistant",
     "reddit ai agent"
   ],
-  "answer": "**the title mentions your product. the replies may already have solved the problem.** a reddit bot can search for posts, open the discussion and bring the unanswered question to your dusk chat. ask it to read the community rules before drafting a response. you decide whether joining that thread helps.",
-  "updated": "2026-11-20",
+  "answer": "with read-only access to reddit, dusk bot can find unanswered questions and draft replies in chat. on your computer, personal use costs $0 and a work license costs $12 a month.[^4] get reddit's approval first, in writing for commercial use.[^5] with posting enabled, a new bot can publish up to 25 replies a day without asking.[^3]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "tags": [
@@ -38,90 +38,114 @@
     ],
     "bubble": "worth a reply"
   },
-  "og_line": "bring the question back with its context.",
+  "og_line": "see which questions still need an answer.",
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "the lower setting, ask every time, makes each reply through the reddit connection wait for your approval."
+  },
   "app": {
     "name": "Reddit",
     "toolkit": "reddit",
-    "intro": "**start with what someone actually asked.** search returns posts. opening one gives the bot its discussion. finding a brand mention is a reason to read the thread, especially when the same word also names something else.",
+    "intro": "**sorting by `comments` ranks reddit posts by reply count.** it doesn't search the replies. to catch a product name that appears only in a comment, ask dusk bot to read recent comments in each subreddit separately.[^8]\n\nthe table and setup below assume you've set **Sending on your behalf** to **Ask every time**. new bots start on **Full access**.[^3]",
     "highlight": [
       {
         "slug": "REDDIT_SEARCH_ACROSS_SUBREDDITS",
-        "use": "find recent posts that use the product name"
+        "use": "find posts that mention your product, newest first"
+      },
+      {
+        "slug": "REDDIT_LIST_SUBREDDIT_COMMENTS",
+        "use": "look for the same name in recent comments across a subreddit"
       },
       {
         "slug": "REDDIT_RETRIEVE_REDDIT_POST",
-        "use": "browse recent submissions from a particular subreddit"
+        "use": "browse new posts in one community even if the author never names the product"
       },
       {
         "slug": "REDDIT_RETRIEVE_POST_COMMENTS",
-        "use": "read the original question and the visible replies together"
+        "use": "see what the author asked and which fixes readers already suggested"
       },
       {
         "slug": "REDDIT_EXPAND_MORE_COMMENTS",
-        "use": "retrieve additional replies under a collapsed branch when allowed"
+        "use": "request collapsed replies in batches of up to 20 comment ids"
       },
       {
         "slug": "REDDIT_GET_SUBREDDIT_RULES",
-        "use": "read rules about links or promotion before preparing a draft"
+        "use": "look for limits on links or promotion before drafting"
       },
       {
         "slug": "REDDIT_LIST_SUBREDDIT_POST_FLAIRS",
-        "use": "look up post flairs available to the connected account"
+        "use": "see which labels your account can put on a post"
       },
       {
         "slug": "REDDIT_POST_REDDIT_COMMENT",
-        "use": "publish the reviewed text as a reply to the chosen post or comment"
+        "use": "publish a reply to the original post or to a specific comment"
       }
     ],
-    "setup": "**give the bot your product's spelling and the communities you follow.** include a phrase that rules out a common false match. choose search, post listings, rules and comment reads for a research bot. it can leave every suggested response in your dusk chat."
+    "setup": "**choose read only for all three routines.** open **Connect apps** in dusk bot, a desktop app for running ai bots. link your own composio account once, then sign in on reddit.[^1]\n\ngive the bot the product's exact spelling and the subreddits to read. if the name has another meaning, include a phrase that rules out false matches. try a thread you know first. ask which question the replies left open."
   },
-  "routines_intro": "**ask for a thread link beside each finding.** you should be able to open the conversation and see why the bot picked it. give it the relevant subreddit names and any draft you want reviewed.",
+  "routines_intro": "send a message below to your bot. the schedule card shows the next runs. to try it now, open the routine in the bot's side panel and choose **Run now**.[^2]",
   "routines": [
     {
-      "name": "mentions that need help",
-      "message": "every weekday at 9, search recent reddit posts for my product name. read the visible replies on matching threads. bring me links to questions about using the product that still lack an answer. flag partial threads. skip name collisions and don't post.",
+      "name": "which questions still need a reply?",
+      "message": "every weekday at 9, search reddit posts for my product name. separately, look for it in recent comments in each subreddit i named. cover the time since the last successful run, including weekends. start with the past week on the first run. skip unrelated uses of the name.\n\nopen each matching thread. if any replies are missing, list the thread separately as incomplete. otherwise, link me to questions that still need help and say what the replies missed. don't post or message anyone.",
       "when": "weekdays at 09:00",
-      "output": "support questions with the discussion attached"
+      "output": "links to open questions and a separate list of incomplete threads"
     },
     {
-      "name": "questions behind a feature request",
-      "message": "every friday at noon, read this week's posts in <subreddit> about exports. look for the format people needed and the job they were doing. group similar requests here with links. keep a one-off request separate from a repeated one.",
+      "name": "which export formats keep coming up?",
+      "message": "every friday at noon, read this week's posts about exports in the subreddit i named. group requests by the job people want to do. for each job, list the formats they asked for and link the threads. separate requests that came up once from those in several threads. leave the notes here.",
       "when": "fridays at 12:00",
-      "output": "a short research note with evidence for each grouping"
+      "output": "a list of recurring requests with the original discussions"
     },
     {
-      "name": "would this community accept the draft",
-      "message": "each thursday at 2, compare this draft with the written rules for <subreddit>: <paste the community post draft here>. quote any rule that affects the draft. list available post flairs that fit. if you see no draft, skip the run. leave publishing to me.",
+      "name": "does my draft fit the subreddit rules?",
+      "message": "every thursday at 2 pm, look for a new reddit draft in this chat. if there's none, skip this run. compare the draft with the rules of the subreddit i named. for each line you'd change, quote the rule that applies. list any post flairs available to me that fit. leave publishing to me.",
       "when": "thursdays at 14:00",
-      "output": "rules and flair choices for the person writing the post"
+      "output": "suggested edits with the rule behind each one"
     }
   ],
-  "asks": "**a draft in dusk chat stays there until you choose to publish.** posting a reddit comment or sending a private message asks first by default. read the destination and text before approving.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "a new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day in total.[^3]\n\nset **Sending on your behalf** to **Ask every time** to see each one first. read the text and make sure the reply goes to the right comment. this setting covers connected apps. it doesn't stop a bot from clicking a post button on a website.[^3]\n\nprivate messages count as sends too. reddit requires the recipient's consent before an app contacts them privately.[^5]",
   "cannot": [
-    "**find every mention inside comments through post search.** search omits non-post matches. read comments on a known thread when that's where the discussion happened.",
-    "**expand every reply with read-only access.** dusk treats the comment expansion action as a change. report the gap if the initial thread contains more replies.",
-    "**promise that a posted reply stays visible.** a locked thread can reject a comment. moderation filters can hide it even after a successful submission."
+    "**find every mention across reddit.** the [reddit mentions routine](/routines/reddit-mentions-watch) reads recent comments only in the communities you name.",
+    "**expand collapsed replies with read-only access.** dusk bot counts that action as a change. to load those replies, add **Expand More Comments** to the bot's list of allowed actions. you can leave posting off.[^1][^8]",
+    "**guarantee a reply stays visible.** a locked thread can reject it. moderation filters can hide a comment even after reddit accepts it.[^8]"
   ],
   "sections": [
     {
-      "h": "when to leave a thread alone",
-      "md": "**skip the bot if the goal is to drop the same pitch everywhere.** a support answer should address the question the author asked. if another reader already gave the fix, the most useful result may be a link for your help docs and no reply."
+      "h": "do i need a bot to search reddit?",
+      "md": "**no. for a single lookup, use reddit search.** try `title:\"dusk bot\"` to find posts with that phrase in the title. to find a reply in a thread you already have open, use the search bar below the comment box on desktop.[^6]\n\nuse dusk bot when you want to review questions on a schedule. if a reader already gave the fix, save the link for your help docs and skip the reply."
+    },
+    {
+      "h": "does reddit allow bots?",
+      "md": "**yes, if reddit approves the job your external bot will do.** a dusk bot work license covers the app. for commercial use of reddit data, you also need reddit's written approval, even if the bot only reads.[^4][^5]\n\nif you're building an app on reddit, start with **devvit**, reddit's developer platform. reddit prohibits automated spam, including posting the same pitch across subreddits.[^5]"
     }
   ],
   "faq": [
     {
-      "q": "can a reddit ai assistant look for my brand in real time?",
-      "a": "**the mentions routine searches on a schedule.** its results cover posts returned for your query. choose a time window that includes the interval since the last run."
+      "q": "can dusk bot alert me to reddit mentions in real time?",
+      "a": "**no.** the routine looks on a schedule. cover the time since the last successful run. a monday search limited to the past 24 hours misses saturday's posts.[^2]"
     },
     {
-      "q": "why is the flair list empty?",
-      "a": "**the connected account may lack access to set a flair.** an empty list doesn't settle whether the community requires one. read the rules before preparing the post."
+      "q": "why did my reddit search stop at five posts?",
+      "a": "**the reddit search action in dusk bot returns five posts by default.** ask for up to 100 per request. for more, ask the bot to read the next pages and skip posts it has already seen.[^8]"
+    },
+    {
+      "q": "which bot should i use to reply with my subreddit rules?",
+      "a": "**use reddit's automoderator if you moderate the community.** it can reply to new posts that match a rule with a link to your guidelines. it won't go back through old posts.[^7]"
+    },
+    {
+      "q": "why is the post flair list empty?",
+      "a": "**your reddit account may lack permission to set flair.** the subreddit can still require it. read the community rules before posting.[^8]"
     }
   ],
   "worked": {
-    "intro": "an example from a product team's morning review.",
-    "before": "ramona finds a post about exporting a parts list. the title mentions her tool. a reader already explained the pdf option.",
-    "after": "answered: how to export a pdf.\nstill open: can the machinist get editable rows? read the follow-up before drafting a reply."
+    "h": "how can i tell if a thread still needs a reply?",
+    "intro": "look at the author's last question. it can be different from the one in the title.",
+    "before_label": "the thread",
+    "after_label": "what still needs a reply",
+    "before": "ramona asks how to export a parts list.\na reader explains how to save a pdf.\nramona adds that the machinist needs to edit the quantities.",
+    "after": "can ramona export the list as editable rows?\nreply to her follow-up if you know how. she already has the pdf instructions."
   },
   "sources": [
     {
@@ -135,6 +159,25 @@
     {
       "label": "dusk bot docs: sending permissions",
       "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "reddit responsible builder policy",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "reddit help on search filters and comment search",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/19696541895316-Available-search-features",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "reddit help on automoderator",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/15484574206484-Automoderator",
+      "checked": "2026-12-28"
     }
   ]
 }

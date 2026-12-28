@@ -1,0 +1,3096 @@
+{
+ "checked": "2026-12-28",
+ "_about": "commands, setup and errors for openclaw, hermes agent and grok bot, from each maker's own docs",
+ "items": {
+  "openclaw-install": {
+   "name": "OpenClaw install",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/install",
+   "facts": {
+    "installer_unix": {
+     "value": "one line installer script for macos, linux and wsl2",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://openclaw.ai/install.sh | bash",
+     "os": "linux",
+     "risk": "pipes a remote script straight into the shell"
+    },
+    "installer_windows": {
+     "value": "one line powershell installer for native windows",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28",
+     "command": "iwr -useb https://openclaw.ai/install.ps1 | iex",
+     "os": "windows",
+     "risk": "runs a remote script directly in powershell"
+    },
+    "npm_install": {
+     "value": "global npm install, with scripts allowed on npm 11.16 or newer",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28",
+     "command": "npm install -g openclaw@latest --allow-scripts=openclaw",
+     "os": "any"
+    },
+    "onboarding": {
+     "value": "onboarding sets up a model provider and can install the background service",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28",
+     "command": "openclaw onboard --install-daemon",
+     "os": "any"
+    },
+    "desktop_apps": {
+     "value": "windows hub app and macos menu bar app are offered for download",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28"
+    },
+    "windows_tauri": {
+     "value": "windows downloads of the tauri desktop app are paused",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-install-errors": {
+   "name": "OpenClaw install errors",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/install/node",
+   "facts": {
+    "node_versions": {
+     "value": "needs node 24.16.0 or newer on 24.x, or 26.1.0 or newer",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: node.js",
+     "checked": "2026-12-28",
+     "command": "node -v",
+     "os": "any"
+    },
+    "unsupported_node": {
+     "value": "node 22, 23 and 25 are unsupported",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: node.js",
+     "checked": "2026-12-28",
+     "command": "node -v",
+     "os": "any"
+    },
+    "node_security_bug": {
+     "value": "node 26 before 26.15.1 has a critical json parsing memory flaw",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: node.js",
+     "checked": "2026-12-28",
+     "risk": "older node 26 releases carry a critical security flaw"
+    },
+    "command_not_found": {
+     "value": "usually the npm global bin folder is missing from path",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: node.js troubleshooting",
+     "checked": "2026-12-28",
+     "command": "npm prefix -g",
+     "os": "any"
+    },
+    "eacces": {
+     "value": "on linux, point the npm global prefix at a folder you own",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: node.js troubleshooting",
+     "checked": "2026-12-28",
+     "command": "npm config set prefix \"$HOME/.npm-global\"",
+     "os": "linux"
+    },
+    "npm_scripts_blocked": {
+     "value": "if npm blocks install scripts, add the allow-scripts option",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28",
+     "command": "npm install -g openclaw@latest --allow-scripts=openclaw",
+     "os": "any"
+    },
+    "windows_git": {
+     "value": "npm error spawn git means git for windows is missing",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/quick-start.md",
+     "label": "openclaw: first run faq",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "verbose_rerun": {
+     "value": "rerun the installer with --verbose to see why it failed",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: installer scripts",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install.sh | bash -s -- --verbose",
+     "os": "linux",
+     "risk": "pipes a remote script straight into the shell"
+    }
+   }
+  },
+  "openclaw-system-requirements": {
+   "name": "OpenClaw system requirements",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/install",
+   "facts": {
+    "runtime": {
+     "value": "node 24.16.0 or newer, or 26.1.0 or newer, with 26 recommended",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: system requirements",
+     "checked": "2026-12-28"
+    },
+    "operating_systems": {
+     "value": "macos, linux or windows",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: system requirements",
+     "checked": "2026-12-28"
+    },
+    "minimum_server": {
+     "value": "1 vcpu, 1 gb ram and about 500 mb disk at minimum",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28"
+    },
+    "recommended_server": {
+     "value": "1 to 2 vcpu and 2 gb ram or more",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28"
+    },
+    "source_build_memory": {
+     "value": "building from source needs more than 4 gb of memory",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: install",
+     "checked": "2026-12-28",
+     "note": "the docker and hetzner pages ask for at least 6 gb ram to build from source: https://docs.openclaw.ai/install/docker.md"
+    },
+    "pnpm": {
+     "value": "pnpm is needed only for building from source",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: system requirements",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-hardware-and-mac-mini": {
+   "name": "OpenClaw hardware and Mac mini",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/help/faq-first-run",
+   "facts": {
+    "mac_mini_needed": {
+     "value": "not needed, a small vps, home server or raspberry pi works",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28"
+    },
+    "when_a_mac_is_needed": {
+     "value": "only for macos only tools and imessage",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28"
+    },
+    "imessage_mac": {
+     "value": "imessage needs some mac signed into messages, local or over ssh",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28",
+     "os": "macos"
+    },
+    "mac_mini_with_laptop": {
+     "value": "run the gateway on the mac mini and pair the laptop as a node",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28",
+     "command": "openclaw nodes status",
+     "os": "macos",
+     "risk": "a paired node lets the agent run commands on that laptop"
+    },
+    "dedicated_machine": {
+     "value": "not required but recommended, to keep the agent off personal files",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: hosting faq",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-raspberry-pi": {
+   "name": "OpenClaw on Raspberry Pi",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/install/raspberry-pi",
+   "facts": {
+    "best_model": {
+     "value": "raspberry pi 5 with 4 or 8 gb ram is rated best",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28"
+    },
+    "not_recommended": {
+     "value": "pi zero 2 w with 512 mb is not recommended",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28"
+    },
+    "minimum": {
+     "value": "1 gb ram, 1 core, 500 mb free disk and a 64-bit os",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28"
+    },
+    "recommended": {
+     "value": "2 gb ram or more, 16 gb card or usb ssd, ethernet",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28"
+    },
+    "models_location": {
+     "value": "models run in the cloud, so a modest pi is enough",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28"
+    },
+    "operating_system": {
+     "value": "raspberry pi os lite 64-bit",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28",
+     "os": "linux"
+    },
+    "swap": {
+     "value": "add a 2 gb swap file on low memory boards",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi",
+     "checked": "2026-12-28",
+     "command": "sudo fallocate -l 2G /swapfile",
+     "os": "linux"
+    }
+   }
+  },
+  "openclaw-vps": {
+   "name": "OpenClaw on a VPS",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/vps",
+   "facts": {
+    "where_it_runs": {
+     "value": "the gateway on the vps owns state and workspace",
+     "source": "https://docs.openclaw.ai/vps.md",
+     "label": "openclaw: linux server",
+     "checked": "2026-12-28"
+    },
+    "access": {
+     "value": "connect from laptop or phone with the control ui, tailscale or ssh",
+     "source": "https://docs.openclaw.ai/vps.md",
+     "label": "openclaw: linux server",
+     "checked": "2026-12-28"
+    },
+    "secure_default": {
+     "value": "keep the gateway on loopback and use an ssh tunnel or tailscale serve",
+     "source": "https://docs.openclaw.ai/vps.md",
+     "label": "openclaw: linux server",
+     "checked": "2026-12-28",
+     "command": "ssh -N -L 18789:127.0.0.1:18789 user@host",
+     "os": "linux",
+     "risk": "binding to lan or tailnet exposes the gateway and requires a shared secret"
+    },
+    "harden_first": {
+     "value": "secure ssh or tailscale admin access before installing on a public server",
+     "source": "https://docs.openclaw.ai/vps.md",
+     "label": "openclaw: linux server",
+     "checked": "2026-12-28"
+    },
+    "providers": {
+     "value": "provider guides include hetzner, digitalocean, oracle cloud, fly.io and gcp",
+     "source": "https://docs.openclaw.ai/vps.md",
+     "label": "openclaw: linux server",
+     "checked": "2026-12-28"
+    },
+    "shared_use": {
+     "value": "one team agent is fine only when everyone is equally trusted",
+     "source": "https://docs.openclaw.ai/vps.md",
+     "label": "openclaw: linux server",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-docker": {
+   "name": "OpenClaw with Docker",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/install/docker",
+   "facts": {
+    "optional": {
+     "value": "docker is optional, the normal install is simpler on your own machine",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-28"
+    },
+    "requirements": {
+     "value": "git plus docker desktop or engine with compose v2",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-28"
+    },
+    "setup_script": {
+     "value": "run the repository setup script to build and onboard",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-28",
+     "command": "./scripts/docker/setup.sh",
+     "os": "linux"
+    },
+    "official_image": {
+     "value": "official image is ghcr.io/openclaw/openclaw, with a docker hub mirror",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-28",
+     "command": "export OPENCLAW_IMAGE=\"ghcr.io/openclaw/openclaw:latest\"",
+     "os": "any",
+     "risk": "unofficial mirrors are to be avoided"
+    },
+    "token": {
+     "value": "setup writes a gateway token to .env and you paste it into the ui",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-28",
+     "risk": "the .env file holds the gateway token"
+    },
+    "sandbox_separate": {
+     "value": "agent sandboxing is separate from docker install and off by default",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-browser-relay": {
+   "name": "OpenClaw browser extension",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/tools/chrome-extension",
+   "facts": {
+    "current_name": {
+     "value": "openclaw chrome extension, with a built-in profile named chrome",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28"
+    },
+    "setup": {
+     "value": "one install command, then enable the extension, it pairs by itself",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28",
+     "command": "openclaw browser extension install",
+     "os": "any"
+    },
+    "store": {
+     "value": "installed from the chrome web store",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28"
+    },
+    "check": {
+     "value": "list tabs through the chrome profile to test the connection",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28",
+     "command": "openclaw browser --browser-profile chrome tabs",
+     "os": "any"
+    },
+    "manual_pairing": {
+     "value": "advanced pairing string for remote or unsupported setups",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28",
+     "command": "openclaw browser extension pair",
+     "os": "any",
+     "risk": "the pairing string works like a password, do not log it"
+    },
+    "default_access": {
+     "value": "new automatic pairings expose all eligible tabs in that chrome profile",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28",
+     "risk": "the agent can act in any signed-in tab unless you switch to selected tabs or pause"
+    },
+    "retired_copilot": {
+     "value": "the earlier tab copilot feature is retired",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28"
+    },
+    "control_port": {
+     "value": "browser control service listens on loopback at gateway port plus 2, default 18791",
+     "source": "https://docs.openclaw.ai/tools/browser/configuration.md",
+     "label": "openclaw: browser configuration",
+     "checked": "2026-12-28"
+    },
+    "relay_token": {
+     "value": "the relay key is stored on the machine and can be replaced to disconnect clients",
+     "source": "https://docs.openclaw.ai/tools/chrome-extension.md",
+     "label": "openclaw: chrome extension",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-mission-control": {
+   "name": "OpenClaw Mission Control",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/web/control-ui",
+   "facts": {
+    "official_web_ui": {
+     "value": "the built-in web app is called the control ui",
+     "source": "https://docs.openclaw.ai/web/control-ui.md",
+     "label": "openclaw: control ui",
+     "checked": "2026-12-28"
+    },
+    "address": {
+     "value": "served on the gateway port, locally at http://127.0.0.1:18789/",
+     "source": "https://docs.openclaw.ai/web/control-ui.md",
+     "label": "openclaw: control ui",
+     "checked": "2026-12-28",
+     "command": "openclaw dashboard",
+     "os": "any"
+    },
+    "sign_in": {
+     "value": "gateway token or password, plus one-time device pairing for new browsers",
+     "source": "https://docs.openclaw.ai/web/control-ui.md",
+     "label": "openclaw: control ui",
+     "checked": "2026-12-28"
+    },
+    "mission_control_feature": {
+     "value": null,
+     "note": "no page named mission control in docs.openclaw.ai llms.txt; llms-full.txt uses the phrase only as a sample custom theme brand name and a telnyx portal. the docs do not describe an official mission control feature or a third party project by that name"
+    }
+   }
+  },
+  "openclaw-plugins": {
+   "name": "OpenClaw plugins",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/tools/plugin",
+   "facts": {
+    "what_they_add": {
+     "value": "channels, model providers, agent harnesses, tools, skills, speech, media and search",
+     "source": "https://docs.openclaw.ai/tools/plugin.md",
+     "label": "openclaw: plugins",
+     "checked": "2026-12-28"
+    },
+    "registry": {
+     "value": "clawhub is the default install source",
+     "source": "https://docs.openclaw.ai/tools/plugin.md",
+     "label": "openclaw: plugins",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins search \"calendar\"",
+     "os": "any"
+    },
+    "install": {
+     "value": "install from clawhub, npm, git, a local path or a marketplace",
+     "source": "https://docs.openclaw.ai/tools/plugin.md",
+     "label": "openclaw: plugins",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins install <package>",
+     "os": "any",
+     "risk": "a plugin runs code on your gateway"
+    },
+    "review_first": {
+     "value": "review plugin code first and pin versions in production",
+     "source": "https://docs.openclaw.ai/tools/plugin.md",
+     "label": "openclaw: plugins",
+     "checked": "2026-12-28",
+     "risk": "plugins run code on the gateway host"
+    },
+    "inspect": {
+     "value": "inspect lists the tools, hooks, services and commands a plugin adds",
+     "source": "https://docs.openclaw.ai/tools/plugin.md",
+     "label": "openclaw: plugins",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins inspect <plugin-id> --runtime --json",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-architecture": {
+   "name": "OpenClaw architecture",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/concepts/architecture",
+   "facts": {
+    "gateway": {
+     "value": "one long-running gateway per host connects all chat channels",
+     "source": "https://docs.openclaw.ai/concepts/architecture.md",
+     "label": "openclaw: gateway architecture",
+     "checked": "2026-12-28"
+    },
+    "transport": {
+     "value": "clients connect over websocket, by default at 127.0.0.1:18789",
+     "source": "https://docs.openclaw.ai/concepts/architecture.md",
+     "label": "openclaw: gateway architecture",
+     "checked": "2026-12-28"
+    },
+    "nodes": {
+     "value": "macos, ios, android or headless devices that offer camera, screen and location",
+     "source": "https://docs.openclaw.ai/concepts/architecture.md",
+     "label": "openclaw: gateway architecture",
+     "checked": "2026-12-28"
+    },
+    "workspace": {
+     "value": "the agent default working folder, which is not a hard sandbox",
+     "source": "https://docs.openclaw.ai/concepts/agent-workspace.md",
+     "label": "openclaw: agent workspace",
+     "checked": "2026-12-28",
+     "risk": "absolute paths reach the rest of the host unless sandboxing is on"
+    },
+    "agents": {
+     "value": "several isolated agents can run in one gateway, each with own files and history",
+     "source": "https://docs.openclaw.ai/concepts/multi-agent.md",
+     "label": "openclaw: multi-agent routing",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-memory": {
+   "name": "OpenClaw memory",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/concepts/memory",
+   "facts": {
+    "storage": {
+     "value": "plain markdown files in the agent workspace",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: memory overview",
+     "checked": "2026-12-28"
+    },
+    "long_term_file": {
+     "value": "`MEMORY.md` holds long-term facts and decisions and loads each session",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: memory",
+     "checked": "2026-12-28"
+    },
+    "daily_notes": {
+     "value": "dated files under memory/ hold daily notes",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: memory overview",
+     "checked": "2026-12-28"
+    },
+    "import": {
+     "value": "the control ui imports memory from codex, claude code and hermes",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: memory overview",
+     "checked": "2026-12-28"
+    },
+    "default_engine": {
+     "value": "a built-in sqlite engine with keyword, vector and hybrid search",
+     "source": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+     "label": "openclaw: builtin memory",
+     "checked": "2026-12-28"
+    },
+    "rebuild_index": {
+     "command": "openclaw memory index",
+     "os": "any",
+     "value": "reset clears the index and keeps your memory files, then reindex",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: memory",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-qmd": {
+   "name": "OpenClaw QMD",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/concepts/memory-builtin",
+   "facts": {
+    "status": {
+     "value": "the qmd memory backend has been removed",
+     "source": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+     "label": "openclaw: migrating from qmd",
+     "checked": "2026-12-28"
+    },
+    "migration": {
+     "value": "doctor removes qmd settings and moves qmd paths to extra search paths",
+     "source": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+     "label": "openclaw: migrating from qmd",
+     "checked": "2026-12-28",
+     "command": "openclaw doctor --fix",
+     "os": "any",
+     "risk": "rewrites your config"
+    },
+    "old_data": {
+     "value": "doctor keeps non-empty qmd folders, delete them yourself after a backup",
+     "source": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+     "label": "openclaw: migrating from qmd",
+     "checked": "2026-12-28",
+     "risk": "deleting the folder is permanent and may affect a separate qmd install"
+    },
+    "lost_features": {
+     "value": "qmd model reranking and hyde are not available in the built-in engine",
+     "source": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+     "label": "openclaw: migrating from qmd",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-obsidian": {
+   "name": "OpenClaw and Obsidian",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/plugins/memory-wiki",
+   "facts": {
+    "plugin": {
+     "value": "the included memory-wiki plugin builds an obsidian friendly knowledge vault",
+     "source": "https://docs.openclaw.ai/plugins/plugin-inventory.md",
+     "label": "openclaw: plugin inventory",
+     "checked": "2026-12-28"
+    },
+    "render_mode": {
+     "value": "set vault.renderMode to obsidian to write obsidian style markdown",
+     "source": "https://docs.openclaw.ai/plugins/memory-wiki.md",
+     "label": "openclaw: memory wiki",
+     "checked": "2026-12-28",
+     "command": "vault.renderMode: \"obsidian\"",
+     "os": "any"
+    },
+    "obsidian_cli": {
+     "value": "can use the official obsidian cli to search, open pages and run commands",
+     "source": "https://docs.openclaw.ai/plugins/memory-wiki.md",
+     "label": "openclaw: memory wiki",
+     "checked": "2026-12-28",
+     "command": "openclaw wiki obsidian status",
+     "os": "any"
+    },
+    "limit": {
+     "value": "the official cli option is rejected with per-agent vault scope",
+     "source": "https://docs.openclaw.ai/plugins/memory-wiki.md",
+     "label": "openclaw: memory wiki",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-ollama-and-local-models": {
+   "name": "OpenClaw with Ollama",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/providers/ollama",
+   "facts": {
+    "setups": {
+     "value": "cloud plus local, local only, or ollama cloud direct",
+     "source": "https://docs.openclaw.ai/providers/ollama.md",
+     "label": "openclaw: ollama",
+     "checked": "2026-12-28"
+    },
+    "base_url": {
+     "value": "use the native address without /v1, default port 11434",
+     "source": "https://docs.openclaw.ai/providers/ollama.md",
+     "label": "openclaw: ollama",
+     "checked": "2026-12-28",
+     "command": "baseUrl: \"http://host:11434\"",
+     "os": "any"
+    },
+    "v1_warning": {
+     "value": "the openai compatible /v1 address breaks tool calling",
+     "source": "https://docs.openclaw.ai/providers/ollama.md",
+     "label": "openclaw: ollama",
+     "checked": "2026-12-28"
+    },
+    "local_key": {
+     "value": "a local server needs only a placeholder key value",
+     "source": "https://docs.openclaw.ai/providers/ollama/setup.md",
+     "label": "openclaw: ollama setup",
+     "checked": "2026-12-28",
+     "command": "export OLLAMA_API_KEY=\"ollama-local\"",
+     "os": "any"
+    },
+    "pull_model": {
+     "value": "pull a model with ollama or from settings in the control ui",
+     "source": "https://docs.openclaw.ai/providers/ollama.md",
+     "label": "openclaw: ollama",
+     "checked": "2026-12-28",
+     "command": "ollama pull gemma4",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-change-model": {
+   "name": "Change the OpenClaw model",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/concepts/models",
+   "facts": {
+    "config_key": {
+     "value": "primary model lives at agents.defaults.model.primary",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: models",
+     "checked": "2026-12-28",
+     "command": "agents.defaults.model.primary",
+     "os": "any"
+    },
+    "cli": {
+     "value": "set the default with openclaw models set and a provider/model id",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: models",
+     "checked": "2026-12-28",
+     "command": "openclaw models set <provider/model>",
+     "os": "any"
+    },
+    "chat": {
+     "value": "/model changes only the current session by default",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: models",
+     "checked": "2026-12-28",
+     "command": "/model <provider/model>",
+     "os": "any"
+    },
+    "no_default": {
+     "value": "with no model configured, agent turns stop and ask you to choose one",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: models",
+     "checked": "2026-12-28"
+    },
+    "old_auto_pick": {
+     "value": "releases through 2026.11.6 chose a model themselves, newer ones do not",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: models",
+     "checked": "2026-12-28",
+     "command": "openclaw doctor --fix",
+     "os": "any"
+    },
+    "allowlist_error": {
+     "value": "model is not allowed means it is missing from modelPolicy.allow",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: models",
+     "checked": "2026-12-28",
+     "command": "agents.defaults.modelPolicy.allow",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-openrouter": {
+   "name": "OpenClaw with OpenRouter",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/providers/openrouter",
+   "facts": {
+    "auth": {
+     "value": "oauth sign-in or an api key",
+     "source": "https://docs.openclaw.ai/providers/openrouter.md",
+     "label": "openclaw: openrouter",
+     "checked": "2026-12-28",
+     "command": "openclaw onboard --auth-choice openrouter-api-key",
+     "os": "any"
+    },
+    "env_var": {
+     "value": "api key can be set as OPENROUTER_API_KEY",
+     "source": "https://docs.openclaw.ai/providers/openrouter.md",
+     "label": "openclaw: openrouter",
+     "checked": "2026-12-28",
+     "command": "OPENROUTER_API_KEY",
+     "os": "any",
+     "risk": "keep the key out of shared config and logs"
+    },
+    "default_model": {
+     "value": "onboarding defaults to openrouter/auto",
+     "source": "https://docs.openclaw.ai/providers/openrouter.md",
+     "label": "openclaw: openrouter",
+     "checked": "2026-12-28"
+    },
+    "pick_model": {
+     "value": "set any openrouter model id with models set",
+     "source": "https://docs.openclaw.ai/providers/openrouter.md",
+     "label": "openclaw: openrouter",
+     "checked": "2026-12-28",
+     "command": "openclaw models set openrouter/<provider>/<model>",
+     "os": "any"
+    },
+    "budget_error": {
+     "value": "http 403 can mean a spending budget is used up",
+     "source": "https://docs.openclaw.ai/providers/openrouter.md",
+     "label": "openclaw: openrouter",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-whatsapp": {
+   "name": "OpenClaw WhatsApp",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/channels/whatsapp",
+   "facts": {
+    "method": {
+     "value": "linked device through whatsapp web, using baileys",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp",
+     "checked": "2026-12-28"
+    },
+    "login": {
+     "value": "qr code only",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp",
+     "checked": "2026-12-28",
+     "command": "openclaw channels login --channel whatsapp",
+     "os": "any"
+    },
+    "plugin": {
+     "value": "whatsapp is a plugin, installed on demand or by hand",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins install @openclaw/whatsapp",
+     "os": "any"
+    },
+    "approve_sender": {
+     "value": "new direct message senders are approved with a pairing code",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp",
+     "checked": "2026-12-28",
+     "command": "openclaw pairing approve whatsapp <CODE>",
+     "os": "any",
+     "risk": "an approved sender can talk to your agent"
+    },
+    "pairing_expiry": {
+     "value": "requests expire after 1 hour, at most 3 pending per account",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp",
+     "checked": "2026-12-28"
+    },
+    "number": {
+     "value": "a dedicated number is recommended",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-telegram": {
+   "name": "OpenClaw Telegram",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/channels/telegram",
+   "facts": {
+    "bot_creation": {
+     "value": "create a bot with botfather using /newbot and save the token",
+     "source": "https://docs.openclaw.ai/channels/telegram/setup.md",
+     "label": "openclaw: telegram setup",
+     "checked": "2026-12-28",
+     "command": "/newbot",
+     "os": "any",
+     "risk": "the bot token controls the bot"
+    },
+    "add_channel": {
+     "value": "add the channel with the guided command",
+     "source": "https://docs.openclaw.ai/channels/telegram/setup.md",
+     "label": "openclaw: telegram setup",
+     "checked": "2026-12-28",
+     "command": "openclaw channels add --channel telegram",
+     "os": "any"
+    },
+    "token_env": {
+     "value": "TELEGRAM_BOT_TOKEN works for the default account only",
+     "source": "https://docs.openclaw.ai/channels/telegram/setup.md",
+     "label": "openclaw: telegram setup",
+     "checked": "2026-12-28",
+     "command": "TELEGRAM_BOT_TOKEN",
+     "os": "any"
+    },
+    "transport": {
+     "value": "long polling by default, webhook optional",
+     "source": "https://docs.openclaw.ai/channels/telegram.md",
+     "label": "openclaw: telegram",
+     "checked": "2026-12-28"
+    },
+    "approve_sender": {
+     "value": "approve the first direct message with a pairing code",
+     "source": "https://docs.openclaw.ai/channels/telegram/setup.md",
+     "label": "openclaw: telegram setup",
+     "checked": "2026-12-28",
+     "command": "openclaw pairing approve telegram <CODE>",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-discord": {
+   "name": "OpenClaw Discord",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/channels/discord",
+   "facts": {
+    "method": {
+     "value": "a bot on the official discord gateway, for dms and server channels",
+     "source": "https://docs.openclaw.ai/channels/discord.md",
+     "label": "openclaw: discord",
+     "checked": "2026-12-28"
+    },
+    "plugin": {
+     "value": "install the discord plugin",
+     "source": "https://docs.openclaw.ai/channels/discord/setup.md",
+     "label": "openclaw: discord setup",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins install @openclaw/discord",
+     "os": "any"
+    },
+    "message_content_intent": {
+     "value": "message content intent is required for normal server messages",
+     "source": "https://docs.openclaw.ai/channels/discord/setup.md",
+     "label": "openclaw: discord setup",
+     "checked": "2026-12-28"
+    },
+    "token": {
+     "value": "set DISCORD_BOT_TOKEN on the machine running openclaw",
+     "source": "https://docs.openclaw.ai/channels/discord/setup.md",
+     "label": "openclaw: discord setup",
+     "checked": "2026-12-28",
+     "command": "DISCORD_BOT_TOKEN",
+     "os": "any",
+     "risk": "the bot token is a secret"
+    },
+    "dm_policy": {
+     "value": "direct messages default to pairing",
+     "source": "https://docs.openclaw.ai/channels/discord.md",
+     "label": "openclaw: discord",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-slack": {
+   "name": "OpenClaw Slack",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/channels/slack",
+   "facts": {
+    "transport": {
+     "value": "socket mode by default, http request urls or relay also work",
+     "source": "https://docs.openclaw.ai/channels/slack.md",
+     "label": "openclaw: slack",
+     "checked": "2026-12-28"
+    },
+    "plugin": {
+     "value": "install the slack plugin",
+     "source": "https://docs.openclaw.ai/channels/slack/setup.md",
+     "label": "openclaw: slack setup",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins install @openclaw/slack",
+     "os": "any"
+    },
+    "app_token": {
+     "value": "socket mode needs an app-level token with connections:write",
+     "source": "https://docs.openclaw.ai/channels/slack/setup.md",
+     "label": "openclaw: slack setup",
+     "checked": "2026-12-28",
+     "command": "connections:write",
+     "os": "any",
+     "risk": "slack tokens are secrets"
+    },
+    "dm_policy": {
+     "value": "direct messages default to pairing",
+     "source": "https://docs.openclaw.ai/channels/slack.md",
+     "label": "openclaw: slack",
+     "checked": "2026-12-28"
+    },
+    "user_identity": {
+     "value": "can read and post as the human who authorizes the slack app",
+     "source": "https://docs.openclaw.ai/channels/slack/setup.md",
+     "label": "openclaw: slack setup",
+     "checked": "2026-12-28",
+     "risk": "messages appear to come from you"
+    }
+   }
+  },
+  "openclaw-imessage": {
+   "name": "OpenClaw iMessage",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/channels/imessage",
+   "facts": {
+    "bluebubbles": {
+     "value": "removed, openclaw ships no bluebubbles channel",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: bluebubbles removal",
+     "checked": "2026-12-28"
+    },
+    "replacement": {
+     "value": "official imessage plugin running the imsg tool on a signed-in mac",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: bluebubbles removal",
+     "checked": "2026-12-28",
+     "command": "openclaw plugins install @openclaw/imessage",
+     "os": "macos"
+    },
+    "imsg_install": {
+     "value": "install imsg with homebrew on the messages mac",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: bluebubbles removal",
+     "checked": "2026-12-28",
+     "command": "brew install steipete/tap/imsg",
+     "os": "macos"
+    },
+    "server_or_port": {
+     "value": "no server, webhook or port to set up",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: bluebubbles removal",
+     "checked": "2026-12-28"
+    },
+    "advanced_actions": {
+     "value": "replies, tapbacks, edit and unsend need system integrity protection disabled",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: bluebubbles removal",
+     "checked": "2026-12-28",
+     "command": "imsg launch",
+     "os": "macos",
+     "risk": "disabling system integrity protection removes a core macos safeguard"
+    },
+    "other_hosts": {
+     "value": "linux and windows gateways reach a mac through an ssh wrapper",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: bluebubbles removal",
+     "checked": "2026-12-28",
+     "command": "channels.imessage.cliPath",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-gmail": {
+   "name": "OpenClaw Gmail",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/automation/cron-jobs/gmail",
+   "facts": {
+    "method": {
+     "value": "gmail pub/sub forwards new mail to a gateway hook that runs an agent",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/gmail.md",
+     "label": "openclaw: gmail pubsub",
+     "checked": "2026-12-28"
+    },
+    "prerequisites": {
+     "value": "gcloud cli, gog authorized for the account, hooks enabled and an https endpoint",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/gmail.md",
+     "label": "openclaw: gmail pubsub",
+     "checked": "2026-12-28"
+    },
+    "public_endpoint": {
+     "value": "tailscale funnel is the recommended push endpoint",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/gmail.md",
+     "label": "openclaw: gmail pubsub",
+     "checked": "2026-12-28",
+     "risk": "publishes an https endpoint to the internet"
+    },
+    "restricted_reader": {
+     "value": "use a separate sandboxed reader agent with minimal tools",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/gmail.md",
+     "label": "openclaw: gmail pubsub",
+     "checked": "2026-12-28",
+     "risk": "email is untrusted input that can carry injected instructions"
+    },
+    "other_mail": {
+     "value": "an imap trigger plugin covers non-gmail mailboxes",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/gmail.md",
+     "label": "openclaw: gmail pubsub",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-mcp": {
+   "name": "OpenClaw MCP",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/tools/mcp",
+   "facts": {
+    "client": {
+     "value": "openclaw agents can use tools from mcp servers under the same tool policy",
+     "source": "https://docs.openclaw.ai/tools/mcp.md",
+     "label": "openclaw: connect mcp servers",
+     "checked": "2026-12-28"
+    },
+    "add": {
+     "value": "add a local or remote server from settings or the cli",
+     "source": "https://docs.openclaw.ai/tools/mcp.md",
+     "label": "openclaw: connect mcp servers",
+     "checked": "2026-12-28",
+     "command": "openclaw mcp add <name> --command <cmd>",
+     "os": "any",
+     "risk": "a stdio server runs a local program"
+    },
+    "test": {
+     "value": "saving does not check a server, probe it with doctor",
+     "source": "https://docs.openclaw.ai/tools/mcp.md",
+     "label": "openclaw: connect mcp servers",
+     "checked": "2026-12-28",
+     "command": "openclaw mcp doctor <name> --probe",
+     "os": "any"
+    },
+    "transports": {
+     "value": "streamable http, sse or stdio",
+     "source": "https://docs.openclaw.ai/tools/mcp.md",
+     "label": "openclaw: connect mcp servers",
+     "checked": "2026-12-28"
+    },
+    "as_server": {
+     "value": "openclaw mcp serve lets other clients read and send its messages",
+     "source": "https://docs.openclaw.ai/cli/mcp.md",
+     "label": "openclaw: mcp cli",
+     "checked": "2026-12-28",
+     "command": "openclaw mcp serve",
+     "os": "any",
+     "risk": "gives the connected client access to your chat channels"
+    }
+   }
+  },
+  "openclaw-hooks": {
+   "name": "OpenClaw hooks",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/automation/hooks",
+   "facts": {
+    "what": {
+     "value": "small javascript or typescript handlers that run inside the gateway on events",
+     "source": "https://docs.openclaw.ai/automation/hooks.md",
+     "label": "openclaw: hooks",
+     "checked": "2026-12-28"
+    },
+    "list": {
+     "value": "list hooks and check which are eligible",
+     "source": "https://docs.openclaw.ai/cli/hooks.md",
+     "label": "openclaw: hooks cli",
+     "checked": "2026-12-28",
+     "command": "openclaw hooks list",
+     "os": "any"
+    },
+    "sandboxing": {
+     "value": "hooks are trusted code and are not sandboxed",
+     "source": "https://docs.openclaw.ai/automation/hooks.md",
+     "label": "openclaw: hooks",
+     "checked": "2026-12-28",
+     "risk": "hooks get the gateway process file, network and environment access"
+    },
+    "webhooks": {
+     "value": "http webhooks are a separate feature set by hooks.enabled",
+     "source": "https://docs.openclaw.ai/automation/hooks.md",
+     "label": "openclaw: hooks",
+     "checked": "2026-12-28",
+     "command": "hooks.enabled",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-heartbeat": {
+   "name": "OpenClaw heartbeat",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/gateway/heartbeat",
+   "facts": {
+    "status": {
+     "value": "replaced by ordinary automation jobs",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: heartbeat migration",
+     "checked": "2026-12-28"
+    },
+    "migration": {
+     "value": "doctor converts old heartbeat settings into jobs",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: heartbeat migration",
+     "checked": "2026-12-28",
+     "command": "openclaw doctor --fix",
+     "os": "any",
+     "risk": "one-way database upgrade, older gateways cannot read it afterward"
+    },
+    "heartbeat_md": {
+     "value": "heartbeat.md is no longer read",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: heartbeat migration",
+     "checked": "2026-12-28"
+    },
+    "new_install": {
+     "value": "one proactive check job exists and is off by default",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: heartbeat migration",
+     "checked": "2026-12-28",
+     "command": "openclaw automations enable <job-id>",
+     "os": "any",
+     "risk": "runs the model on a schedule and uses tokens"
+    },
+    "interval": {
+     "value": "every 30 minutes by default once enabled",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: heartbeat migration",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-commands": {
+   "name": "OpenClaw commands",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/cli",
+   "facts": {
+    "onboard": {
+     "value": "guided setup of model provider and more",
+     "source": "https://docs.openclaw.ai/cli/onboard.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw onboard",
+     "os": "any"
+    },
+    "configure": {
+     "value": "change parts of an existing setup",
+     "source": "https://docs.openclaw.ai/cli.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw configure",
+     "os": "any"
+    },
+    "status": {
+     "value": "state of the gateway, channels, sessions and updates",
+     "source": "https://docs.openclaw.ai/cli/status.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw status",
+     "os": "any"
+    },
+    "doctor": {
+     "value": "check and repair common problems",
+     "source": "https://docs.openclaw.ai/cli/doctor.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw doctor",
+     "os": "any",
+     "risk": "with --fix it rewrites config and state"
+    },
+    "gateway_status": {
+     "value": "check the background service",
+     "source": "https://docs.openclaw.ai/cli/gateway/service.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway status",
+     "os": "any"
+    },
+    "gateway_start": {
+     "value": "start the service and wait until ready",
+     "source": "https://docs.openclaw.ai/cli/gateway/service.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway start",
+     "os": "any"
+    },
+    "gateway_restart": {
+     "value": "restart through the service manager, --safe waits for active work",
+     "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway restart --safe",
+     "os": "any",
+     "risk": "interrupts running work without --safe"
+    },
+    "logs": {
+     "value": "follow the gateway log, local or remote",
+     "source": "https://docs.openclaw.ai/gateway/troubleshooting.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw logs --follow",
+     "os": "any"
+    },
+    "dashboard": {
+     "value": "open the control ui and pair the browser as administrator",
+     "source": "https://docs.openclaw.ai/cli/dashboard.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw dashboard",
+     "os": "any",
+     "risk": "grants that browser administrator access"
+    },
+    "security_audit": {
+     "value": "check config and state for security problems",
+     "source": "https://docs.openclaw.ai/cli/security.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw security audit",
+     "os": "any"
+    },
+    "update": {
+     "value": "update openclaw and switch release channels",
+     "source": "https://docs.openclaw.ai/cli/update.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw update",
+     "os": "any"
+    },
+    "uninstall": {
+     "value": "remove the gateway service and local data, the cli stays",
+     "source": "https://docs.openclaw.ai/cli/uninstall.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw uninstall",
+     "os": "any",
+     "risk": "deletes local data"
+    },
+    "channels": {
+     "value": "manage chat accounts and check their status",
+     "source": "https://docs.openclaw.ai/cli/channels.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw channels add",
+     "os": "any"
+    },
+    "pairing_approve": {
+     "value": "approve a new sender by pairing code",
+     "source": "https://docs.openclaw.ai/channels/telegram/setup.md",
+     "label": "openclaw: telegram setup",
+     "checked": "2026-12-28",
+     "command": "openclaw pairing approve <channel> <CODE>",
+     "os": "any",
+     "risk": "lets that person message your agent"
+    },
+    "models_status": {
+     "value": "show default model, fallbacks and sign-in state",
+     "source": "https://docs.openclaw.ai/cli/models.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw models status",
+     "os": "any"
+    },
+    "health": {
+     "value": "health of the running gateway, channels and plugins",
+     "source": "https://docs.openclaw.ai/cli/health.md",
+     "label": "openclaw: cli reference",
+     "checked": "2026-12-28",
+     "command": "openclaw health",
+     "os": "any"
+    },
+    "chat_new": {
+     "value": "archive the session and start a fresh one",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/new",
+     "os": "any"
+    },
+    "chat_reset": {
+     "value": "reset the current session in place",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/reset",
+     "os": "any"
+    },
+    "chat_compact": {
+     "value": "compact the session context",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/compact",
+     "os": "any"
+    },
+    "chat_stop": {
+     "value": "abort the current run",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/stop",
+     "os": "any"
+    },
+    "chat_model": {
+     "value": "show or select the model",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/model",
+     "os": "any"
+    },
+    "chat_status": {
+     "value": "runtime status, uptime, plugin health and provider quota",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "chat_context": {
+     "value": "show how the prompt context is assembled",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/context list",
+     "os": "any"
+    },
+    "chat_think": {
+     "value": "set the thinking level for the session",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/think <level>",
+     "os": "any"
+    },
+    "chat_btw": {
+     "value": "ask a side question without changing session context",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: slash commands",
+     "checked": "2026-12-28",
+     "command": "/btw <question>",
+     "os": "any"
+    }
+   }
+  },
+  "openclaw-gateway-token": {
+   "name": "OpenClaw gateway token",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/web/control-ui",
+   "facts": {
+    "config_keys": {
+     "value": "gateway.auth.token or gateway.auth.password",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28",
+     "command": "gateway.auth.token",
+     "os": "any",
+     "risk": "the token grants access to the gateway"
+    },
+    "generate": {
+     "value": "doctor can generate a token when none exists",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28",
+     "command": "openclaw doctor --generate-gateway-token",
+     "os": "any"
+    },
+    "open_ui": {
+     "value": "dashboard opens the control ui and prints its address",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28",
+     "command": "openclaw dashboard",
+     "os": "any"
+    },
+    "leak_warning": {
+     "value": "dashboard json output can contain the token or password",
+     "source": "https://docs.openclaw.ai/cli/dashboard.md",
+     "label": "openclaw: dashboard cli",
+     "checked": "2026-12-28",
+     "command": "openclaw dashboard --json",
+     "os": "any",
+     "risk": "do not paste this output into logs or support requests"
+    },
+    "rotate_device": {
+     "value": "rotate a device token after listing devices",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28",
+     "command": "openclaw devices rotate --device <id> --role operator",
+     "os": "any",
+     "risk": "the old device token stops working"
+    }
+   }
+  },
+  "openclaw-gateway-restart-stop": {
+   "name": "Restart or stop the OpenClaw gateway",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/cli/gateway/service",
+   "facts": {
+    "start": {
+     "value": "gateway start waits until the service is ready",
+     "source": "https://docs.openclaw.ai/cli/gateway/service.md",
+     "label": "openclaw: gateway service",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway start",
+     "os": "any"
+    },
+    "restart": {
+     "value": "gateway restart goes through the service manager",
+     "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+     "label": "openclaw: restart and supervision",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway restart",
+     "os": "any",
+     "risk": "restarts immediately"
+    },
+    "safe_restart": {
+     "command": "openclaw gateway restart --safe",
+     "os": "any",
+     "value": "--safe waits for active work, up to five minutes",
+     "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+     "label": "openclaw: restart and supervision",
+     "checked": "2026-12-28"
+    },
+    "stop": {
+     "value": "gateway stop stops the service",
+     "source": "https://docs.openclaw.ai/cli/gateway/service.md",
+     "label": "openclaw: gateway service",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway stop",
+     "os": "any",
+     "risk": "your agent stops answering on every channel"
+    },
+    "status": {
+     "value": "status --deep gives a fuller check",
+     "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+     "label": "openclaw: restart and supervision",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway status --deep",
+     "os": "any"
+    },
+    "uninstall": {
+     "value": "uninstalling the service keeps config, plugins, sessions and workspaces",
+     "source": "https://docs.openclaw.ai/cli/gateway/service.md",
+     "label": "openclaw: gateway service",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway uninstall",
+     "os": "any",
+     "risk": "removes the background service"
+    }
+   }
+  },
+  "openclaw-gateway-errors": {
+   "name": "OpenClaw gateway errors",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/gateway/troubleshooting",
+   "facts": {
+    "launchd_gui_domain": {
+     "value": "macos gui domain unavailable: sign in to the desktop as the service owner",
+     "source": "https://docs.openclaw.ai/cli/doctor/recovery.md",
+     "label": "openclaw: doctor recovery",
+     "checked": "2026-12-28",
+     "os": "macos",
+     "note": "the docs name the gui domain problem but never quote the literal \"gui/501\" error text"
+    },
+    "launchd_check": {
+     "value": "print the launchagent state with launchctl",
+     "source": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process.md",
+     "label": "openclaw: service troubleshooting",
+     "checked": "2026-12-28",
+     "command": "launchctl print gui/$UID/ai.openclaw.gateway",
+     "os": "macos"
+    },
+    "launchd_kickstart": {
+     "value": "kickstart restarts a launchagent that macos stopped",
+     "source": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process.md",
+     "label": "openclaw: service troubleshooting",
+     "checked": "2026-12-28",
+     "command": "launchctl kickstart -k gui/$UID/ai.openclaw.gateway",
+     "os": "macos",
+     "risk": "kills and restarts the running gateway"
+    },
+    "pairing_required": {
+     "value": "1008 pairing required: the client still needs approval",
+     "source": "https://docs.openclaw.ai/gateway/troubleshooting/config-validation-and-probes.md",
+     "label": "openclaw: troubleshooting",
+     "checked": "2026-12-28",
+     "command": "openclaw devices list",
+     "os": "any"
+    },
+    "invalid_handshake_1008": {
+     "value": "1008 invalid handshake usually means wrong url, port or a proxy",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28"
+    },
+    "unauthorized": {
+     "value": "the ui lacks the credentials the gateway expects",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28",
+     "command": "openclaw dashboard",
+     "os": "any"
+    },
+    "port_in_use": {
+     "value": "another gateway or program holds the port, stop it or change port",
+     "source": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+     "label": "openclaw: gateway faq",
+     "checked": "2026-12-28",
+     "command": "openclaw config set gateway.port <port>",
+     "os": "any"
+    },
+    "eaddrinuse": {
+     "value": "duplicate gateway and node launchagents can cause a restart loop",
+     "source": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process.md",
+     "label": "openclaw: service troubleshooting",
+     "checked": "2026-12-28",
+     "command": "openclaw gateway status --deep",
+     "os": "macos"
+    }
+   }
+  },
+  "openclaw-sandbox": {
+   "name": "OpenClaw sandboxing",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/gateway/sandboxing",
+   "facts": {
+    "default": {
+     "value": "sandboxing is off by default",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing.md",
+     "label": "openclaw: sandboxing",
+     "checked": "2026-12-28",
+     "risk": "tools run directly on the host until you enable it"
+    },
+    "modes": {
+     "value": "off, non-main or all sessions",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
+     "label": "openclaw: sandbox modes",
+     "checked": "2026-12-28",
+     "command": "agents.defaults.sandbox.mode",
+     "os": "any"
+    },
+    "backends": {
+     "value": "docker by default, also podman, ssh, openshell and crabbox",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
+     "label": "openclaw: sandbox modes",
+     "checked": "2026-12-28",
+     "command": "agents.defaults.sandbox.backend",
+     "os": "any"
+    },
+    "limits": {
+     "value": "not a perfect security boundary",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing.md",
+     "label": "openclaw: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "gateway_location": {
+     "value": "the gateway itself always runs on the host",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing.md",
+     "label": "openclaw: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "per_chat_opt_out": {
+     "value": "an admin can turn the sandbox off for one chat",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
+     "label": "openclaw: sandbox modes",
+     "checked": "2026-12-28",
+     "command": "sandboxMode: \"off\"",
+     "os": "any",
+     "risk": "removes the sandbox for that chat"
+    }
+   }
+  },
+  "openclaw-web-search": {
+   "name": "OpenClaw web search",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/tools/web",
+   "facts": {
+    "tool": {
+     "value": "web_search uses your configured provider",
+     "source": "https://docs.openclaw.ai/tools/web.md",
+     "label": "openclaw: web search",
+     "checked": "2026-12-28"
+    },
+    "setup": {
+     "value": "choose a provider in settings or with the configure command",
+     "source": "https://docs.openclaw.ai/tools/web.md",
+     "label": "openclaw: web search",
+     "checked": "2026-12-28",
+     "command": "openclaw configure --section web",
+     "os": "any"
+    },
+    "unconfigured": {
+     "value": "without a provider or native model search the tool is left out",
+     "source": "https://docs.openclaw.ai/tools/web.md",
+     "label": "openclaw: web search",
+     "checked": "2026-12-28"
+    },
+    "keyless": {
+     "value": "duckduckgo needs no api key and is an unofficial integration",
+     "source": "https://docs.openclaw.ai/tools/web.md",
+     "label": "openclaw: web search",
+     "checked": "2026-12-28"
+    },
+    "x_search": {
+     "value": "x_search for posts on x is bundled",
+     "source": "https://docs.openclaw.ai/tools/web.md",
+     "label": "openclaw: web search",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw-home-assistant": {
+   "name": "OpenClaw and Home Assistant",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/cli/mcp",
+   "facts": {
+    "integration": {
+     "value": null,
+     "note": "no home assistant channel, plugin or page in docs.openclaw.ai llms.txt or llms-full.txt (channels/homeassistant, plugins/homeassistant and tools/home-assistant return 404). the only mention is a comparison page listing home assistant as a hermes feature"
+    },
+    "setup": {
+     "value": null,
+     "note": "same search, no documented setup steps"
+    }
+   }
+  },
+  "hermes-install": {
+   "name": "Hermes Agent install",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/getting-started/installation",
+   "facts": {
+    "unix_script": {
+     "value": "one line installer for linux, macos and wsl2",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28",
+     "command": "curl -fsSL https://hermesagent.com/install.sh | bash",
+     "os": "linux",
+     "risk": "pipes a remote script straight into the shell",
+     "note": "the docs llms.txt index gives a raw.githubusercontent.com address for the same installer: https://hermesagent.com/docs/llms.txt"
+    },
+    "windows_script": {
+     "value": "one line powershell installer for native windows",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28",
+     "command": "iex (irm https://hermesagent.com/install.ps1)",
+     "os": "windows",
+     "risk": "runs a remote script directly in powershell"
+    },
+    "desktop_app": {
+     "value": "desktop packages for macos and windows from the hermes website",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28"
+    },
+    "macos_requirement": {
+     "value": "macos desktop bundle needs macos 13 or later on apple silicon",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28",
+     "os": "macos"
+    },
+    "windows_requirement": {
+     "value": "windows desktop bundle needs windows 11 22h2 or later",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28",
+     "os": "windows"
+    },
+    "linux_desktop": {
+     "value": "linux appimages have no download page yet, use install.sh",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28",
+     "os": "linux"
+    },
+    "android": {
+     "value": "termux package on 64-bit arm android",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: installation",
+     "checked": "2026-12-28"
+    },
+    "official_domain": {
+     "value": "official site is hermesagent.com, moved from hermes-agent.nousresearch.com in december 2026",
+     "source": "https://hermesagent.com/docs/getting-started/official-domains.md",
+     "label": "hermes: official domains",
+     "checked": "2026-12-28",
+     "risk": "the maker warns of fake hermes sites and accounts"
+    }
+   }
+  },
+  "hermes-uninstall": {
+   "name": "Hermes Agent uninstall",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/getting-started/updating",
+   "facts": {
+    "command": {
+     "value": "hermes uninstall removes a source install",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes uninstall",
+     "os": "any",
+     "risk": "removes hermes from the system"
+    },
+    "dry_run": {
+     "value": "preview the removal first with --dry-run",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: updating and uninstalling",
+     "checked": "2026-12-28",
+     "command": "hermes uninstall --dry-run",
+     "os": "any"
+    },
+    "default_keeps_data": {
+     "value": "default removal can keep configuration and user data",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: updating and uninstalling",
+     "checked": "2026-12-28"
+    },
+    "full": {
+     "value": "--full also removes data, so back up first",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: updating and uninstalling",
+     "checked": "2026-12-28",
+     "command": "hermes uninstall --full",
+     "os": "any",
+     "risk": "permanently deletes hermes data"
+    },
+    "desktop_packages": {
+     "value": "packaged desktop installs are removed through their package owner",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "hermes-vps": {
+   "name": "Hermes Agent on a VPS",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/docker",
+   "facts": {
+    "boot_service": {
+     "value": "linux can install a boot-time system service with sudo",
+     "source": "https://hermesagent.com/docs/user-guide/messaging.md",
+     "label": "hermes: gateway docs",
+     "checked": "2026-12-28",
+     "command": "sudo hermes gateway install --system",
+     "os": "linux",
+     "risk": "installs a system service that starts at boot"
+    },
+    "linger": {
+     "value": "enable linger so the user service keeps running after logout",
+     "source": "https://hermesagent.com/docs/guides/team-telegram-assistant.md",
+     "label": "hermes: gateway docs",
+     "checked": "2026-12-28",
+     "command": "sudo loginctl enable-linger $USER",
+     "os": "linux"
+    },
+    "docker_setup": {
+     "value": "run the setup wizard in the official docker image",
+     "source": "https://hermesagent.com/docs/user-guide/docker.md",
+     "label": "hermes: docker",
+     "checked": "2026-12-28",
+     "command": "docker run -it --rm -v ~/.hermes:/opt/data nousresearch/hermes-agent setup",
+     "os": "linux",
+     "risk": "the mounted folder stores api keys"
+    },
+    "browser_console": {
+     "value": "use ssh, browser-based vps consoles can corrupt pasted commands",
+     "source": "https://hermesagent.com/docs/user-guide/docker.md",
+     "label": "hermes: docker",
+     "checked": "2026-12-28"
+    },
+    "public_exposure": {
+     "value": "never port-forward the webapp port 9120 to the internet without tls",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: webapp authentication",
+     "checked": "2026-12-28",
+     "risk": "plain http exposure leaks session tokens"
+    },
+    "managed_option": {
+     "value": "hermes cloud in nous portal is a managed alternative to self-hosting",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "hermes-dashboard": {
+   "name": "Hermes Agent dashboard",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/features/web-dashboard",
+   "facts": {
+    "status": {
+     "value": "standalone web dashboard is deprecated and being removed",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: web dashboard",
+     "checked": "2026-12-28",
+     "command": "hermes dashboard",
+     "os": "any"
+    },
+    "replacement": {
+     "value": "use the gateway webapp or hermes desktop instead",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: web dashboard",
+     "checked": "2026-12-28",
+     "command": "hermes webapp",
+     "os": "any"
+    },
+    "legacy_address": {
+     "value": "legacy dashboard serves http://127.0.0.1:9119",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: web dashboard",
+     "checked": "2026-12-28",
+     "command": "hermes dashboard",
+     "os": "any"
+    },
+    "migrate_backend": {
+     "value": "preview moving a dashboard backend to the gateway",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: web dashboard",
+     "checked": "2026-12-28",
+     "command": "hermes gateway migrate --backends",
+     "os": "any"
+    },
+    "insecure_flag": {
+     "value": "--insecure no longer disables authentication",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: web dashboard",
+     "checked": "2026-12-28"
+    },
+    "webapp_remote": {
+     "value": "reaching the webapp beyond loopback turns on a sign-in gate",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: webapp authentication",
+     "checked": "2026-12-28",
+     "command": "hermes webapp register",
+     "os": "any",
+     "risk": "do not expose it without tls"
+    }
+   }
+  },
+  "hermes-mobile": {
+   "name": "Hermes Mobile",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/mobile",
+   "facts": {
+    "app": {
+     "value": "hermes mobile app connects to your own hermes gateway",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-28"
+    },
+    "port": {
+     "value": "the gateway webapp listener defaults to port 9120",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-28"
+    },
+    "connector": {
+     "value": "a connector plugin handles pairing and encryption",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-28",
+     "command": "hermes plugins install hermes-mobile-app-connector",
+     "os": "any"
+    },
+    "gateway_running": {
+     "value": "the gateway must run on the host machine",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-28",
+     "command": "hermes gateway status",
+     "os": "any"
+    },
+    "remote_access": {
+     "value": "nous portal sign-in is recommended for tailscale or cloudflare tunnel access",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: webapp authentication",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "hermes-plugins": {
+   "name": "Hermes Agent plugins",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/features/plugins",
+   "facts": {
+    "default_state": {
+     "value": "general and user-installed plugins are disabled until you enable them",
+     "source": "https://hermesagent.com/docs/user-guide/features/plugins.md",
+     "label": "hermes: plugins",
+     "checked": "2026-12-28"
+    },
+    "toggle": {
+     "value": "interactive list to turn plugins on or off",
+     "source": "https://hermesagent.com/docs/user-guide/features/plugins.md",
+     "label": "hermes: plugins",
+     "checked": "2026-12-28",
+     "command": "hermes plugins",
+     "os": "any"
+    },
+    "enable": {
+     "value": "enable adds a plugin to the allow list",
+     "source": "https://hermesagent.com/docs/user-guide/features/plugins.md",
+     "label": "hermes: plugins",
+     "checked": "2026-12-28",
+     "command": "hermes plugins enable <name>",
+     "os": "any",
+     "risk": "enabled plugins run code in the agent"
+    },
+    "install": {
+     "value": "install from a repository, it asks before enabling and defaults to no",
+     "source": "https://hermesagent.com/docs/user-guide/features/plugins.md",
+     "label": "hermes: plugins",
+     "checked": "2026-12-28",
+     "command": "hermes plugins install owner/repo",
+     "os": "any"
+    },
+    "pin": {
+     "value": "pin an install to an exact commit with --ref",
+     "source": "https://hermesagent.com/docs/user-guide/features/plugins.md",
+     "label": "hermes: plugins",
+     "checked": "2026-12-28",
+     "command": "hermes plugins install owner/repo --ref <commit>",
+     "os": "any"
+    }
+   }
+  },
+  "hermes-kanban": {
+   "name": "Hermes Kanban",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+   "facts": {
+    "what": {
+     "value": "a durable task board shared by all your hermes agents",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "storage": {
+     "value": "tasks are stored in ~/.hermes/kanban.db",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "cli": {
+     "value": "you drive the board with hermes kanban or /kanban",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28",
+     "command": "hermes kanban",
+     "os": "any"
+    },
+    "agent_tools": {
+     "value": "agents use a kanban_ toolset",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "boards": {
+     "value": "several boards can be listed, created and switched",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28",
+     "command": "hermes kanban boards create <slug>",
+     "os": "any"
+    }
+   }
+  },
+  "hermes-discord": {
+   "name": "Hermes Agent Discord",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/messaging/discord",
+   "facts": {
+    "setup": {
+     "value": "create a bot, then run gateway setup and pick discord",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord",
+     "checked": "2026-12-28",
+     "command": "hermes gateway setup",
+     "os": "any"
+    },
+    "message_content_intent": {
+     "value": "without message content intent discord rejects the connection",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord",
+     "checked": "2026-12-28"
+    },
+    "server_members_intent": {
+     "value": "server members intent is listed as required",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord",
+     "checked": "2026-12-28"
+    },
+    "allowed_users": {
+     "value": "access is limited by DISCORD_ALLOWED_USERS",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord",
+     "checked": "2026-12-28",
+     "command": "DISCORD_ALLOWED_USERS",
+     "os": "any",
+     "risk": "anyone allowed can drive the agent"
+    },
+    "mentions": {
+     "value": "a setting turns off the mention requirement",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord",
+     "checked": "2026-12-28",
+     "command": "DISCORD_REQUIRE_MENTION=false",
+     "os": "any",
+     "risk": "the bot then answers messages without a mention"
+    }
+   }
+  },
+  "hermes-models": {
+   "name": "Hermes Agent models",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/configuring-models",
+   "facts": {
+    "slots": {
+     "value": "one main model plus auxiliary models for side jobs",
+     "source": "https://hermesagent.com/docs/user-guide/configuring-models.md",
+     "label": "hermes: configuring models",
+     "checked": "2026-12-28"
+    },
+    "choose": {
+     "value": "hermes model picks the default provider and model",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes model",
+     "os": "any"
+    },
+    "providers": {
+     "value": "nous portal, openai codex, anthropic, openrouter and many more",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: providers",
+     "checked": "2026-12-28"
+    },
+    "openrouter": {
+     "value": "set OPENROUTER_API_KEY in ~/.hermes/.env or sign in with oauth",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: providers",
+     "checked": "2026-12-28",
+     "command": "hermes auth add openrouter --type oauth",
+     "os": "any",
+     "risk": "keep the .env file private"
+    },
+    "local": {
+     "value": "local models run on your own machine without an account or api key",
+     "source": "https://hermesagent.com/docs/user-guide/local-models.md",
+     "label": "hermes: local models",
+     "checked": "2026-12-28"
+    },
+    "session_scope": {
+     "value": "a model change applies to new sessions only",
+     "source": "https://hermesagent.com/docs/user-guide/configuring-models.md",
+     "label": "hermes: configuring models",
+     "checked": "2026-12-28"
+    },
+    "fallback": {
+     "value": "fallback providers are tried when the main model errors",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes fallback add",
+     "os": "any"
+    }
+   }
+  },
+  "hermes-use-cases": {
+   "name": "Hermes Agent use cases",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+   "facts": {
+    "research": {
+     "value": "parallel researchers, an analyst and a writer with human review",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "scheduled_ops": {
+     "value": "recurring daily briefs that build a journal over weeks",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "assistants": {
+     "value": "named assistants for inbox triage or operations review that keep memory",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "engineering": {
+     "value": "plan, build in parallel worktrees, review, then open a pull request",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    },
+    "fleet": {
+     "value": "one specialist handling many accounts or services",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "hermes-commands": {
+   "name": "Hermes Agent commands",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/reference/cli-commands",
+   "facts": {
+    "chat": {
+     "value": "interactive or one-shot chat",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes chat",
+     "os": "any"
+    },
+    "model": {
+     "value": "choose provider and model",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes model",
+     "os": "any"
+    },
+    "setup": {
+     "value": "interactive setup wizard",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes setup",
+     "os": "any"
+    },
+    "gateway": {
+     "value": "run or manage the messaging gateway",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes gateway",
+     "os": "any"
+    },
+    "status": {
+     "value": "agent, auth and platform status",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes status",
+     "os": "any"
+    },
+    "doctor": {
+     "value": "diagnose config and dependency problems",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes doctor",
+     "os": "any"
+    },
+    "config": {
+     "value": "show, edit, migrate and query config files",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes config",
+     "os": "any"
+    },
+    "logs": {
+     "value": "view and filter log files",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes logs",
+     "os": "any"
+    },
+    "kanban": {
+     "value": "multi-agent task board",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes kanban",
+     "os": "any"
+    },
+    "cron": {
+     "value": "inspect and tick the scheduler",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes cron",
+     "os": "any"
+    },
+    "skills": {
+     "value": "browse, install and audit skills",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes skills",
+     "os": "any",
+     "risk": "installed skills change what the agent does"
+    },
+    "backup": {
+     "value": "back up the hermes home folder to a zip",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes backup",
+     "os": "any",
+     "risk": "the zip can contain keys and private data"
+    },
+    "pairing": {
+     "value": "approve or revoke messaging pairing codes",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes pairing",
+     "os": "any",
+     "risk": "an approved person can message your agent"
+    },
+    "pause": {
+     "value": "emergency stop for new scheduled and gateway work",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-28",
+     "command": "hermes pause",
+     "os": "any"
+    },
+    "update": {
+     "value": "update a source install",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: updating and uninstalling",
+     "checked": "2026-12-28",
+     "command": "hermes update",
+     "os": "any"
+    },
+    "chat_new": {
+     "value": "start a new session",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/new",
+     "os": "any"
+    },
+    "chat_model": {
+     "value": "show or change the model",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/model",
+     "os": "any"
+    },
+    "chat_stop": {
+     "value": "stop the turn and its background processes",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/stop",
+     "os": "any",
+     "risk": "ends running background processes"
+    },
+    "chat_compress": {
+     "value": "compress conversation context",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/compress",
+     "os": "any"
+    },
+    "chat_status": {
+     "value": "session info and recap",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/status",
+     "os": "any"
+    },
+    "chat_undo": {
+     "value": "remove the last exchange",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/undo",
+     "os": "any"
+    },
+    "chat_rollback": {
+     "value": "list or restore file checkpoints",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/rollback",
+     "os": "any",
+     "risk": "restoring overwrites files"
+    },
+    "chat_yolo": {
+     "value": "skip dangerous command approval prompts",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: slash commands",
+     "checked": "2026-12-28",
+     "command": "/yolo",
+     "os": "any",
+     "risk": "removes the approval safety check"
+    }
+   }
+  },
+  "hermes-permissions": {
+   "name": "Hermes Agent permissions and approvals",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/user-guide/security",
+   "facts": {
+    "default_mode": {
+     "value": "smart, a second model assesses risky commands",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: security",
+     "checked": "2026-12-28",
+     "command": "approvals.mode: smart",
+     "os": "any"
+    },
+    "manual_mode": {
+     "value": "manual always prompts on dangerous commands",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: security",
+     "checked": "2026-12-28",
+     "command": "approvals.mode: manual",
+     "os": "any"
+    },
+    "off_mode": {
+     "value": "off disables all approval checks",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: security",
+     "checked": "2026-12-28",
+     "command": "approvals.mode: off",
+     "os": "any",
+     "risk": "removes the dangerous command safety check"
+    },
+    "yolo": {
+     "value": "--yolo bypasses all checks except a hardline blocklist",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: security",
+     "checked": "2026-12-28",
+     "command": "hermes --yolo",
+     "os": "any",
+     "risk": "removes the dangerous command safety check"
+    },
+    "deny_rules": {
+     "value": "approvals.deny blocks matching commands even under yolo",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: security",
+     "checked": "2026-12-28",
+     "command": "approvals.deny",
+     "os": "any"
+    },
+    "per_tool": {
+     "value": "each tool can be set to allow, ask or deny, default allow",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: security",
+     "checked": "2026-12-28",
+     "command": "approvals.tools",
+     "os": "any",
+     "risk": "tools are allowed by default"
+    }
+   }
+  },
+  "hermes-migrate-from-openclaw": {
+   "name": "Move from OpenClaw to Hermes",
+   "maker": "Nous Research",
+   "url": "https://hermesagent.com/docs/guides/migrate-from-openclaw",
+   "facts": {
+    "plugin": {
+     "value": "the importer is the official agent-importers plugin",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28",
+     "command": "hermes plugins install agent-importers",
+     "os": "any"
+    },
+    "command": {
+     "value": "import-agent previews, then asks before writing",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28",
+     "command": "hermes import-agent openclaw",
+     "os": "any"
+    },
+    "dry_run": {
+     "value": "--dry-run previews without changes",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28",
+     "command": "hermes import-agent openclaw --dry-run",
+     "os": "any"
+    },
+    "secrets": {
+     "value": "api keys move only with --migrate-secrets",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28",
+     "command": "--migrate-secrets",
+     "os": "any",
+     "risk": "copies api keys into hermes"
+    },
+    "legacy_names": {
+     "value": "old clawdbot and moltbot folders are detected too",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28"
+    },
+    "backup": {
+     "value": "a snapshot of hermes data is written before applying",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28"
+    },
+    "overwrite": {
+     "value": "--overwrite replaces existing hermes files on conflicts",
+     "source": "https://hermesagent.com/docs/guides/migrate-from-openclaw.md",
+     "label": "hermes: migrate from openclaw",
+     "checked": "2026-12-28",
+     "command": "--overwrite",
+     "os": "any",
+     "risk": "overwrites existing hermes files"
+    }
+   }
+  },
+  "grok-bot-what-it-is": {
+   "name": "What Grok Bot is",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/overview",
+   "facts": {
+    "summary": {
+     "value": "an agent with its own computer in the cloud",
+     "source": "https://docs.grok.com/grok-bot/overview.md",
+     "label": "grok docs: overview",
+     "checked": "2026-12-28"
+    },
+    "bots": {
+     "value": "each bot has a name, a job, its own chat and working context",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok docs: bots",
+     "checked": "2026-12-28"
+    },
+    "shared_computer": {
+     "value": "all your bots share one persistent cloud computer",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "risk": "files and logins are visible to every bot on the account"
+    },
+    "versus_grok_app": {
+     "value": "a separate app from the grok chat app",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "works_offline": {
+     "value": "work continues while your laptop or phone is closed",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "model_choice": {
+     "value": "no model picker, grok bot picks the model per task",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-which-surfaces": {
+   "name": "Where Grok Bot runs",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/faq",
+   "facts": {
+    "windows": {
+     "value": "desktop app on x64 and arm64",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "mac": {
+     "value": "desktop app on apple silicon and intel",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "linux": {
+     "value": "deb, rpm or appimage on x64 and arm64",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "phone": {
+     "value": "iphone on ios 18 or later and android 9 or later",
+     "source": "https://docs.grok.com/grok-bot/mobile.md",
+     "label": "grok docs: mobile",
+     "checked": "2026-12-28"
+    },
+    "ipad": {
+     "value": "the ios app runs on ipad with ipados 18 or later",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "web": {
+     "value": "docs mention use on the web with the same account",
+     "source": "https://docs.grok.com/grok-bot/mobile.md",
+     "label": "grok docs: mobile",
+     "checked": "2026-12-28",
+     "note": "the faq list of places to talk to grok bot names desktop, mobile, x chat, x tags and slack but no web app: https://docs.grok.com/grok-bot/faq.md"
+    },
+    "chat_apps": {
+     "value": "x chat, tagging @bot on x, and team bots in slack",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-templates-and-marketplace": {
+   "name": "Grok Bot templates and marketplace",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/bots",
+   "facts": {
+    "share": {
+     "value": "share a bot as a copy through a published link",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "risk": "the link exposes the bot configuration, remove secrets first"
+    },
+    "public_links": {
+     "value": "a new template link is public by default",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok docs: bots",
+     "checked": "2026-12-28",
+     "risk": "anyone with the link can preview the configuration"
+    },
+    "privacy_of_copy": {
+     "value": "a copy does not include your computer, logins or history",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "gallery": {
+     "value": "browse bot templates from connect apps, the gallery opens on x.ai",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok docs: bots",
+     "checked": "2026-12-28"
+    },
+    "third_party": {
+     "value": "shared templates are made by other users, not by grok bot",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok docs: bots",
+     "checked": "2026-12-28",
+     "risk": "review a template before adding it"
+    },
+    "marketplace": {
+     "value": "prebuilt bots are listed at grok.com/marketplace",
+     "source": "https://docs.grok.com/grok-bot/overview.md",
+     "label": "grok docs: overview",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-teams": {
+   "name": "Grok Bot for teams",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/team-bots",
+   "facts": {
+    "team_bots": {
+     "value": "one bot shared with a teammate or the whole team",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok docs: team bots",
+     "checked": "2026-12-28"
+    },
+    "requirement": {
+     "value": "team bots need a team or enterprise plan and a second member",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok docs: team bots",
+     "checked": "2026-12-28"
+    },
+    "control": {
+     "value": "only the owner and managers can change a team bot",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok docs: team bots",
+     "checked": "2026-12-28"
+    },
+    "surfaces": {
+     "value": "grok bot, slack, microsoft teams and meetings",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok docs: team bots",
+     "checked": "2026-12-28"
+    },
+    "isolation": {
+     "value": "every member gets a separate isolated cloud computer",
+     "source": "https://docs.grok.com/grok-bot/security.md",
+     "label": "grok docs: security overview",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-discord": {
+   "name": "Grok Bot and Discord",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/faq",
+   "facts": {
+    "support": {
+     "value": "no discord surface is documented",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "note": "the faq list of places to talk to grok bot and every saved grok bot page leave discord out"
+    }
+   }
+  },
+  "grok-bot-slack": {
+   "name": "Grok Bot in Slack",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/slack",
+   "facts": {
+    "how": {
+     "value": "mention @bot in a dm or thread to reach your main bot",
+     "source": "https://docs.grok.com/grok-bot/slack.md",
+     "label": "grok docs: slack",
+     "checked": "2026-12-28",
+     "command": "@Bot",
+     "os": "any"
+    },
+    "setup": {
+     "value": "a team admin adds the grok bot slack app once",
+     "source": "https://docs.grok.com/grok-bot/slack.md",
+     "label": "grok docs: slack",
+     "checked": "2026-12-28"
+    },
+    "slack_approval": {
+     "value": "a slack admin may need to approve the install",
+     "source": "https://docs.grok.com/grok-bot/slack.md",
+     "label": "grok docs: slack",
+     "checked": "2026-12-28"
+    },
+    "account_link": {
+     "value": "first message asks you to connect slack to your grok bot account",
+     "source": "https://docs.grok.com/grok-bot/slack.md",
+     "label": "grok docs: slack",
+     "checked": "2026-12-28"
+    },
+    "team_bots": {
+     "value": "team bots also work in slack channels, threads and dms",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok docs: team bots",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-connectors": {
+   "name": "Grok Bot connectors",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+   "facts": {
+    "examples": {
+     "value": "slack, notion, google drive, teams and more",
+     "source": "https://docs.grok.com/grok-bot/overview.md",
+     "label": "grok docs: overview",
+     "checked": "2026-12-28"
+    },
+    "custom": {
+     "value": "custom tooling through any mcp server or api",
+     "source": "https://docs.grok.com/grok-bot/overview.md",
+     "label": "grok docs: overview",
+     "checked": "2026-12-28"
+    },
+    "tokens": {
+     "value": "connector tokens are never stored on the bot computer",
+     "source": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+     "label": "grok docs: data and privacy",
+     "checked": "2026-12-28"
+    },
+    "third_party_terms": {
+     "value": "data sent to a connected service falls under its terms",
+     "source": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+     "label": "grok docs: data and privacy",
+     "checked": "2026-12-28",
+     "risk": "data leaves to the connected service"
+    },
+    "admin_control": {
+     "value": "admins decide which connectors bots can reach",
+     "source": "https://docs.grok.com/grok-bot/security.md",
+     "label": "grok docs: security overview",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-mcp": {
+   "name": "Grok Bot MCP support",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/mcp",
+   "facts": {
+    "http": {
+     "value": "streamable http is supported and is the default for remote servers",
+     "source": "https://docs.grok.com/grok-bot/mcp.md",
+     "label": "grok docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "sse": {
+     "value": "legacy http plus sse is supported as a fallback",
+     "source": "https://docs.grok.com/grok-bot/mcp.md",
+     "label": "grok docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "stdio": {
+     "value": "local stdio servers run on the cloud computer for all your bots",
+     "source": "https://docs.grok.com/grok-bot/mcp.md",
+     "label": "grok docs: mcp",
+     "checked": "2026-12-28",
+     "risk": "a local server runs commands on the shared bot computer"
+    },
+    "oauth": {
+     "value": "oauth 2.1 with pkce and dynamic client registration",
+     "source": "https://docs.grok.com/grok-bot/mcp.md",
+     "label": "grok docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "sampling": {
+     "value": "sampling is not supported",
+     "source": "https://docs.grok.com/grok-bot/mcp.md",
+     "label": "grok docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "prompts": {
+     "value": "mcp prompts are not exposed",
+     "source": "https://docs.grok.com/grok-bot/mcp.md",
+     "label": "grok docs: mcp",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-status-page": {
+   "name": "Grok Bot status page",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/troubleshooting",
+   "facts": {
+    "url": {
+     "value": "status.cursor.com, in the grok bot row",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28"
+    },
+    "in_app": {
+     "value": "the app does not show service status",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28"
+    },
+    "during_incident": {
+     "value": "wait, and do not reset the computer or reinstall",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28",
+     "risk": "reset can lose recent changes"
+    }
+   }
+  },
+  "grok-bot-not-working": {
+   "name": "Grok Bot not working",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/troubleshooting",
+   "facts": {
+    "first_step": {
+     "value": "fully quit and reopen the app",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28"
+    },
+    "signin_loop": {
+     "value": "update the app, sign out, clear cursor.com and x.ai cookies",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28"
+    },
+    "failed_to_respond": {
+     "value": "if no incident is listed, wait and send the message again",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28"
+    },
+    "computer_unreachable": {
+     "value": "choose recover computer if it cannot reconnect",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok docs: troubleshooting",
+     "checked": "2026-12-28"
+    },
+    "approval_expiry": {
+     "value": "approvals for work started without you expire after about 30 minutes",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "blocked_sites": {
+     "value": "some sites block cloud traffic, then you take over the step",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-privacy": {
+   "name": "Grok Bot privacy",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
+   "facts": {
+    "training": {
+     "value": "with privacy mode on, data is not used for training",
+     "source": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+     "label": "grok docs: data and privacy",
+     "checked": "2026-12-28"
+    },
+    "legacy_mode": {
+     "value": "legacy privacy mode is not supported because cloud storage is required",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "conversations": {
+     "value": "chats are kept until deleted or removed by retention",
+     "source": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+     "label": "grok docs: data and privacy",
+     "checked": "2026-12-28"
+    },
+    "computer_location": {
+     "value": "the bot computer disk is hosted in the us",
+     "source": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+     "label": "grok docs: data and privacy",
+     "checked": "2026-12-28"
+    },
+    "delete_bot": {
+     "value": "deleting a bot can leave files and logins on the shared computer",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "risk": "hide a bot instead if you may need its work"
+    },
+    "delete_account": {
+     "value": "account deletion is permanent and data is removed within 30 days",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "risk": "also deletes your grok build account"
+    }
+   }
+  },
+  "grok-bot-security": {
+   "name": "Grok Bot security",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/security",
+   "facts": {
+    "isolation": {
+     "value": "each user gets a dedicated, hardware-isolated computer",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok docs: computer and apps",
+     "checked": "2026-12-28"
+    },
+    "bots_not_boundary": {
+     "value": "separate bots are not a security boundary",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "risk": "every bot on your account can use the same files and logins"
+    },
+    "passwords": {
+     "value": "the model never sees passwords or tokens",
+     "source": "https://docs.grok.com/grok-bot/security.md",
+     "label": "grok docs: security overview",
+     "checked": "2026-12-28"
+    },
+    "access": {
+     "value": "a bot works through the connectors and logins you grant",
+     "source": "https://docs.grok.com/grok-bot/security.md",
+     "label": "grok docs: security overview",
+     "checked": "2026-12-28",
+     "risk": "a bot acts with the access you give it"
+    },
+    "audit": {
+     "value": "audit log of admin changes is on enterprise plans",
+     "source": "https://docs.grok.com/grok-bot/security.md",
+     "label": "grok docs: security overview",
+     "checked": "2026-12-28"
+    },
+    "own_desktop": {
+     "value": "running commands on your own desktop asks each time by default",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "risk": "allowing it lets a bot run commands on your machine"
+    }
+   }
+  },
+  "grok-bot-safety-approvals": {
+   "name": "Grok Bot approvals",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+   "facts": {
+    "auto_review": {
+     "value": "auto review checks each action before it runs",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok docs: approvals",
+     "checked": "2026-12-28"
+    },
+    "default": {
+     "value": "auto review is on by default and members can turn it off",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok docs: auto-review",
+     "checked": "2026-12-28",
+     "risk": "turning it off removes a safety check"
+    },
+    "ask_first": {
+     "value": "ask first rules always show an approval card",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok docs: approvals",
+     "checked": "2026-12-28"
+    },
+    "model_judgment": {
+     "value": "auto review is a model judgment, not a guarantee",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok docs: auto-review",
+     "checked": "2026-12-28"
+    },
+    "no_undo": {
+     "value": "approval does not reverse work already done",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok docs: approvals",
+     "checked": "2026-12-28"
+    },
+    "enforce": {
+     "value": "enterprise can force auto review on for everyone",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok docs: auto-review",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-usage-limits": {
+   "name": "Grok Bot usage limits",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/faq",
+   "facts": {
+    "pool": {
+     "value": "one weekly pool shared by grok, grok bot and grok build on the x subscription",
+     "source": "https://docs.grok.com/x-subscription/grok-bot.md",
+     "label": "grok docs: grok bot on the x subscription",
+     "checked": "2026-12-28"
+    },
+    "what_counts": {
+     "value": "trial credit is drawn by agent steps and tokens, not message count",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28",
+     "note": "stated for the trial credit"
+    },
+    "effort": {
+     "value": "how fast usage goes depends on the kind and effort of work",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "when_exhausted": {
+     "value": "with extra usage off, bots stop until the weekly reset",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "where_to_check": {
+     "value": "the usage page at grok.com/dashboard",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok docs: faq",
+     "checked": "2026-12-28"
+    },
+    "early_reset": {
+     "value": "a usage limit reset on mobile returns weekly usage to zero",
+     "source": "https://docs.grok.com/grok-bot/mobile.md",
+     "label": "grok docs: mobile",
+     "checked": "2026-12-28"
+    },
+    "reset_day_and_time": {
+     "value": null,
+     "note": "the faq, mobile and x subscription pages say the limit resets weekly but give no day or time"
+    }
+   }
+  },
+  "grok-bot-prompts": {
+   "name": "Grok Bot starter prompts",
+   "maker": "xAI",
+   "url": "https://docs.grok.com/grok-bot/use-cases",
+   "facts": {
+    "morning_briefing": {
+     "value": "summarize overnight changes across inbox, calendar, slack and docs",
+     "source": "https://docs.grok.com/grok-bot/use-cases.md",
+     "label": "grok docs: use cases",
+     "checked": "2026-12-28"
+    },
+    "inbox": {
+     "value": "sort unread mail and draft replies without sending",
+     "source": "https://docs.grok.com/grok-bot/use-cases.md",
+     "label": "grok docs: use cases",
+     "checked": "2026-12-28"
+    },
+    "competitors": {
+     "value": "check three competitors for launches and price changes each week",
+     "source": "https://docs.grok.com/grok-bot/use-cases.md",
+     "label": "grok docs: use cases",
+     "checked": "2026-12-28"
+    },
+    "travel": {
+     "value": "find flight and hotel options without booking",
+     "source": "https://docs.grok.com/grok-bot/use-cases.md",
+     "label": "grok docs: use cases",
+     "checked": "2026-12-28"
+    },
+    "meeting": {
+     "value": "one page meeting prep with attendees and open threads",
+     "source": "https://docs.grok.com/grok-bot/use-cases.md",
+     "label": "grok docs: use cases",
+     "checked": "2026-12-28"
+    },
+    "advice": {
+     "value": "state what the bot may do and where it must stop",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok docs: approvals",
+     "checked": "2026-12-28"
+    }
+   }
+  }
+ }
+}

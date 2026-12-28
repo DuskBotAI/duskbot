@@ -634,17 +634,15 @@ export function decodeAttachmentAttribute(value: string): string {
 }
 
 /** Control and bidi characters can make an untrusted name misleading. */
-function transcriptFileName(path: string, suppliedName?: string): string {
-  const decoded = suppliedName ? decodeAttachmentAttribute(suppliedName) : attachmentBasename(path);
+export function transcriptFileName(path: string, name?: string): string {
   const clean = (value: string) => Array.from(value, (character) => {
     const code = character.codePointAt(0) ?? 0;
     const control = code <= 31 || (code >= 127 && code <= 159);
     const bidiControl = (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
     return control || bidiControl ? " " : character;
   }).join("").replace(/\s+/g, " ").trim();
-  const safe = clean(attachmentBasename(decoded));
-  const fallback = clean(attachmentBasename(path));
-  return Array.from(safe || fallback || "Attached file").slice(0, 180).join("");
+  const safe = name && clean(attachmentBasename(name));
+  return Array.from(safe || clean(attachmentBasename(path)) || "Attached file").slice(0, 180).join("");
 }
 
 export function isPrivateAttachmentPath(path: string): boolean {
@@ -800,7 +798,7 @@ export function splitTranscriptAttachments(
         if (path) {
           const attachment = {
             path,
-            name: transcriptFileName(path, match[3]),
+            name: transcriptFileName(path, match[3] && decodeAttachmentAttribute(match[3])),
             ...(isPrivateAttachmentPath(path) ? { private: true } : {}),
           };
           if (kind === "image") images.push(attachment);

@@ -26,7 +26,7 @@ import {
   readAntigravityLoginResponse,
   type AntigravityAuthorizationUrl,
 } from "./antigravity-oauth.ts";
-import { acceptNewAntigravitySignIn } from "./antigravity-signin.ts";
+import { acceptNewAntigravitySignIn, forgetAntigravitySignIn } from "./antigravity-signin.ts";
 import { markAntigravityRuntimeOutdated, type AntigravityRuntime } from "./antigravity-runtime.ts";
 
 export { antigravityLoginResponse };
@@ -108,9 +108,22 @@ export class AntigravityAuthController {
   private readonly earlierStates: string[] = [];
   private startingStop: (() => Promise<boolean>) | null = null;
   private readonly onSignedIn: () => void;
+  private readonly refuseAccount: (profile: AntigravityProfile) => Promise<string | undefined>;
 
-  constructor(onSignedIn: () => void = () => {}) {
+  /** `refuseAccount` names why a finished sign-in may not stay on this profile; that sign-in is then forgotten. */
+  constructor(onSignedIn: () => void = () => {}, refuseAccount: (profile: AntigravityProfile) => Promise<string | undefined> = async () => undefined) {
     this.onSignedIn = onSignedIn;
+    this.refuseAccount = refuseAccount;
+  }
+
+  private async keepSignIn(profile: AntigravityProfile): Promise<void> {
+    await rmLegacyAndKeep(profile);
+    const refused = await this.refuseAccount(profile);
+    if (refused) {
+      await forgetAntigravitySignIn(profile);
+      throw new Error(refused);
+    }
+    this.onSignedIn();
   }
 
   async start(runtime: AntigravityRuntime, profile: AntigravityProfile): Promise<AntigravityAuthStart> {
@@ -253,8 +266,7 @@ export class AntigravityAuthController {
       if (outcome.kind === "done") {
         await stop();
         if (await antigravityProfileAuthenticated(profile)) {
-          await rmLegacyAndKeep(profile);
-          this.onSignedIn();
+          await this.keepSignIn(profile);
           return { phase: "succeeded", flowId: null, authorizationUrl: null, expiresAt: null };
         }
         throw new Error("Antigravity sign-in exited without returning a Google sign-in link.");
@@ -352,8 +364,7 @@ export class AntigravityAuthController {
       if (!(await antigravityProfileAuthenticated(flow.profile))) {
         throw new Error("Antigravity finished without saving a Google sign-in. Start sign-in again.");
       }
-      await rmLegacyAndKeep(flow.profile);
-      this.onSignedIn();
+      await this.keepSignIn(flow.profile);
     } finally {
       if (completeTimer) clearTimeout(completeTimer);
       clearTimeout(flow.expiryTimer);

@@ -21,7 +21,7 @@ every bot has its own model. open the bot and use the model picker. give your re
 
 {{include ui-models}}
 
-if your ai plan runs out, the bot says so in the chat. wait for the reset, or switch it to another ai and carry on.
+if your ai plan runs out, the bot says so in the chat. wait for the reset, or switch it to another ai and carry on. when that is: [claude usage limits](/ai-plans/claude-limits), [chatgpt limits](/ai-plans/chatgpt-limits).
 
 ## while it works
 

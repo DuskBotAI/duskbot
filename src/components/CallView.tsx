@@ -30,6 +30,7 @@ import { callCapabilityHelp, type CallCapabilityHelp } from "@/lib/call-capabili
 import { browserListener, phoneListener, serverListeningReady, listensHere, speechBridge } from "@/lib/speech";
 import { VoiceSetupDialog } from "./lazy-screens";
 import { useLocalVoiceCall } from "@/lib/voice-call/availability";
+import { callListener } from "@/lib/voice-call/hearing";
 import { progressWords } from "@/lib/voice-call/session";
 import { CALL_TONE, VoiceCall } from "./VoiceCallBar";
 import { openBotSettings } from "./bot-panel/panel-link";
@@ -479,6 +480,7 @@ function Call({ bot }: { bot: Bot }) {
   const progress = spokenProgressOf(config?.spokenProgress);
   const lastStepLine = useRef<string | null>(null);
   const speech = useSpeech();
+  const [hearer] = useState(callListener);
   const initialPhase: Phase = bot.busy ? "working" : "listening";
   const [phase, setPhase] = useState<Phase>(initialPhase);
   const [heard, setHeard] = useState("");
@@ -523,8 +525,8 @@ function Call({ bot }: { bot: Bot }) {
   }, []);
 
   const hush = useCallback(() => {
-    void speechBridge()?.speechStop();
-  }, []);
+    void hearer?.speechStop();
+  }, [hearer]);
 
   const listen = useCallback(() => {
     if (!alive.current || currentCall() !== bot.id) return;
@@ -536,12 +538,12 @@ function Call({ bot }: { bot: Bot }) {
       voiceInput: voiceInputPrefs().language,
       phone: phoneVoice() ? { app: activeLocale(), devices: globalThis.navigator?.languages ?? [] } : undefined,
     });
-    void speechBridge()?.speechStart({ endpointMs: CALL_ENDPOINT_MS, ...(locale ? { locale } : {}) }).catch(() => {
+    void hearer?.speechStart({ endpointMs: CALL_ENDPOINT_MS, ...(locale ? { locale } : {}) }).catch(() => {
       if (alive.current && currentCall() === bot.id) {
         setNote(t("call.microphoneFailed"));
       }
     });
-  }, [bot.id, move]);
+  }, [bot.id, hearer, move]);
 
   const say = useCallback(
     async (text: string) => {
@@ -576,7 +578,7 @@ function Call({ bot }: { bot: Bot }) {
   }, [bot.id]);
 
   useEffect(() => {
-    const bridge = speechBridge();
+    const bridge = hearer;
     if (!bridge) return;
     const offTranscript = bridge.onSpeechTranscript((line) => {
       if (!alive.current || currentCall() !== bot.id || phaseRef.current !== "listening") return;
@@ -677,10 +679,10 @@ function Call({ bot }: { bot: Bot }) {
     return () => {
       offTranscript();
       offEnd();
-      void speechBridge()?.speechStop();
+      void bridge.speechStop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bot.id, bot.threadId, dispatch, hush, listen, move, sayThenListen]);
+  }, [bot.id, bot.threadId, dispatch, hearer, hush, listen, move, sayThenListen]);
 
   useEffect(() => {
     // The card may be resolved elsewhere (the approval UI, another client) while this call is open.

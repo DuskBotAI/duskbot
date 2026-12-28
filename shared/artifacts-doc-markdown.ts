@@ -50,13 +50,26 @@ export function markdownToDoc(md: string): JSONContent {
   return cleanDoc(fromMarkdownTree(parsed));
 }
 
+const FENCE = /^[ \t>]*(`{3,}|~{3,})/;
+
+/** One blank line between blocks, while the lines of a fenced code block stay exactly as written. */
+function collapseBlankLines(md: string): string {
+  const out: string[] = [];
+  let open: string | null = null;
+  for (const line of md.split("\n")) {
+    const fence = FENCE.exec(line)?.[1];
+    if (open === null && fence) open = fence;
+    else if (open !== null && fence && fence[0] === open[0] && fence.length >= open.length && !line.slice(line.indexOf(fence) + fence.length).trim()) open = null;
+    else if (open === null && !line.trim() && out.length && !out[out.length - 1].trim()) continue;
+    out.push(line);
+  }
+  return out.join("\n");
+}
+
 export function docToMarkdown(doc: JSONContent): string {
-  const out = markdown().serialize(toMarkdownTree(doc));
-  return out
-    .replace(new RegExp(`${CALLOUT_SENTINEL}(${CALLOUT_TONES.join("|")})`, "g"), (_, tone: string) => `[!${tone.toUpperCase()}]`)
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .concat("\n");
+  const out = markdown().serialize(toMarkdownTree(doc))
+    .replace(new RegExp(`${CALLOUT_SENTINEL}(${CALLOUT_TONES.join("|")})`, "g"), (_, tone: string) => `[!${tone.toUpperCase()}]`);
+  return collapseBlankLines(out).trim().concat("\n");
 }
 
 /** The visible text of a document, blocks separated by newlines. */

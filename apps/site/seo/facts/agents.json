@@ -1,0 +1,2508 @@
+{
+ "checked": "2026-12-28",
+ "_about": "coding agents and desktop agents, read on each makers own docs, site or repository. no subscription prices or usage limits here",
+ "items": {
+  "claude-code": {
+   "name": "Claude Code",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
+     "label": "claude code docs: licence",
+     "checked": "2026-12-28",
+     "note": "licence file in the claude code repository"
+    },
+    "what_it_is": {
+     "value": "coding agent that reads your code, edits files and runs commands",
+     "source": "https://code.claude.com/docs/en/overview",
+     "label": "claude code docs: overview",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "terminal, vs code, jetbrains, desktop app, browser, phone app",
+     "source": "https://code.claude.com/docs/en/overview",
+     "label": "claude code docs: overview",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, or anthropic's cloud",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "claude code docs: cloud sessions",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "own only, claude models",
+     "source": "https://code.claude.com/docs/en/llm-gateway",
+     "label": "claude code docs: llm gateway",
+     "checked": "2026-12-28",
+     "note": "other models can be routed by third party gateways, which anthropic does not support"
+    },
+    "sign_in": {
+     "value": "claude paid plan, claude console account, bedrock, google cloud or foundry",
+     "source": "https://code.claude.com/docs/en/authentication",
+     "label": "claude code docs: authentication",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "no, the free claude plan does not include it",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code docs: setup",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "no, all rights reserved",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
+     "label": "claude code docs: licence",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "claude.md, or agents.md in its place",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code docs: memory",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, each with its own context window",
+     "source": "https://code.claude.com/docs/en/sub-agents",
+     "label": "claude code docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees on your machine, or cloud sessions",
+     "source": "https://code.claude.com/docs/en/worktrees",
+     "label": "claude code docs: worktrees",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, in anthropic's cloud, in the desktop app or in a session",
+     "source": "https://code.claude.com/docs/en/routines",
+     "label": "claude code docs: scheduled tasks",
+     "checked": "2026-12-28",
+     "note": "the cloud ones were called routines before"
+    },
+    "remote_or_phone": {
+     "value": "yes, remote control from the claude phone app or a browser",
+     "source": "https://code.claude.com/docs/en/remote-control",
+     "label": "claude code docs: remote control",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "auto mode, a model reviews actions; manual mode asks first",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code docs: permission modes",
+     "checked": "2026-12-28",
+     "note": "manual is the default on versions before 2.1.228, or 2.1.233 on native windows; from those versions to 2.1.282 auto is the default only on pro, max, ultra and team plans"
+    },
+    "sandbox": {
+     "value": "yes for shell commands, off until you turn it on",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code docs: sandboxing",
+     "checked": "2026-12-28",
+     "note": "macos, linux and wsl2 only"
+    },
+    "skip_permissions_flag": {
+     "value": "--dangerously-skip-permissions, meant for containers",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code docs: permission modes",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, commits and pull requests, with auto-fix in the cloud",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "claude code docs: cloud sessions",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, windows 10 1809 or later, native or wsl",
+     "source": "https://code.claude.com/docs/en/setup",
+     "label": "claude code docs: setup",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://claude.ai/install.sh | bash",
+     "source": "https://code.claude.com/docs/en/overview",
+     "label": "claude code docs: overview",
+     "checked": "2026-12-28",
+     "note": "windows powershell and winget commands are on the same page"
+    },
+    "best_for": {
+     "value": "building features, fixing bugs and automating development tasks",
+     "source": "https://code.claude.com/docs/en/overview",
+     "label": "claude code docs: overview",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "no shell sandbox on native windows, only in wsl2",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code docs: sandboxing",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "codex": {
+   "name": "Codex",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/codex/cli",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://raw.githubusercontent.com/openai/codex/main/README.md",
+     "label": "codex repository: readme",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "coding agent for terminal, editor, desktop and cloud tasks",
+     "source": "https://raw.githubusercontent.com/openai/codex/main/README.md",
+     "label": "codex repository: readme",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "terminal, editor extension, chatgpt desktop app, web, phone app",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "codex docs: codex cloud",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, or openai's cloud",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex docs: codex on mobile",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "openai models by default, others through custom providers",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "codex docs: advanced configuration",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "chatgpt plan or openai api key",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex docs: authentication",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, chatgpt free and go, with gpt-6 luna in the desktop app",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "codex docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "yes, the cli, apache 2.0 licence",
+     "source": "https://raw.githubusercontent.com/openai/codex/main/LICENSE",
+     "label": "codex repository: licence",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "agents.md",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "codex docs: agents.md",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "codex docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, specialised agents run in parallel",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+     "label": "codex docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees on your machine, or cloud tasks",
+     "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+     "label": "codex docs: worktrees",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, scheduled tasks that run in the background",
+     "source": "https://learn.chatgpt.com/docs/automations",
+     "label": "codex docs: scheduled tasks",
+     "checked": "2026-12-28",
+     "note": "local tasks need the computer on"
+    },
+    "remote_or_phone": {
+     "value": "yes, from the chatgpt phone app",
+     "source": "https://learn.chatgpt.com/docs/mobile",
+     "label": "codex docs: codex on mobile",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "auto preset, edits and runs inside the folder, asks beyond it",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex docs: approvals and security",
+     "checked": "2026-12-28",
+     "note": "folders without version control start read-only; the desktop app starts in approve for me, where a reviewer model checks requests"
+    },
+    "sandbox": {
+     "value": "yes, on by default, with network access off",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex docs: approvals and security",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "--dangerously-bypass-approvals-and-sandbox, short form --yolo",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex docs: approvals and security",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, commits and pull requests, plus github code review",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "codex docs: codex cloud",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, native in powershell with a windows sandbox, or wsl",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "codex docs: windows sandbox",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+     "source": "https://learn.chatgpt.com/docs/codex/cli",
+     "label": "codex docs: codex cli",
+     "checked": "2026-12-28",
+     "note": "a powershell command for windows is on the same page"
+    },
+    "best_for": {
+     "value": "software development, in your repository or in the cloud",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "chatgpt docs: codex cloud",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "cloud tasks do not let you change the default model",
+     "source": "https://learn.chatgpt.com/docs/enterprise/workspace-model-availability",
+     "label": "codex docs: workspace model availability",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "cursor": {
+   "name": "Cursor (now Grok Build)",
+   "maker": "SpaceXSI (SpaceX)",
+   "url": "https://docs.grok.com/build",
+   "facts": {
+    "maker": {
+     "value": "spacexsi, after spacex bought cursor in august 2026",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "spacexsi: cursor is now grok build",
+     "checked": "2026-12-28",
+     "note": "cursor announced the deal at https://cursor.com/blog/joining-spacex"
+    },
+    "what_it_is": {
+     "value": "coding agent with desktop app, editor and terminal, renamed grok build",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "spacexsi: cursor is now grok build",
+     "checked": "2026-12-28",
+     "note": "renamed on november 30, 2026"
+    },
+    "runs_on": {
+     "value": "desktop app and editor, terminal, web, phone app",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "spacexsi: cursor is now grok build",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, or cloud agents",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent",
+     "label": "grok build docs: cloud agents",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "grok, anthropic, openai, google, meta and others",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+     "label": "grok build docs: api keys",
+     "checked": "2026-12-28",
+     "note": "the free and plus plans do not include third party models"
+    },
+    "sign_in": {
+     "value": "grok build account, or your own provider keys",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+     "label": "grok build docs: api keys",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, a free tier with limited usage",
+     "source": "https://docs.grok.com/build/agents-window/models-and-pricing",
+     "label": "grok build docs: models and pricing",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "yes, the terminal app, apache 2.0 licence",
+     "source": "https://github.com/xai-org/grok-build",
+     "label": "grok build on github: license",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "agents.md, or rule files in .cursor/rules",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build docs: rules",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://docs.grok.com/build/features/mcp-servers",
+     "label": "grok build docs: mcp servers",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, each with its own context window",
+     "source": "https://docs.grok.com/build/agents-window/subagents",
+     "label": "grok build docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees on your machine, or cloud agents",
+     "source": "https://docs.grok.com/build/agents-window/configuration/worktrees",
+     "label": "grok build docs: worktrees",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, automations run cloud agents on a schedule; /loop repeats a prompt in a session",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent/automations",
+     "label": "grok build docs: automations",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, ios and android apps with remote control",
+     "source": "https://docs.grok.com/build/features/remote-control",
+     "label": "grok build docs: remote control",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "auto, a classifier approves safe calls and may ask on others",
+     "source": "https://docs.grok.com/build/features/permissions",
+     "label": "grok build docs: permissions",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "yes, on in desktop auto-review, off by default in the terminal",
+     "source": "https://docs.grok.com/build/features/sandbox",
+     "label": "grok build docs: sandbox",
+     "checked": "2026-12-28",
+     "note": "the desktop app runs shell commands in a sandbox in auto-review: https://docs.grok.com/build/agents-window/agent/security/run-modes"
+    },
+    "skip_permissions_flag": {
+     "value": "--always-approve, short form --yolo",
+     "source": "https://docs.grok.com/build/cli/reference",
+     "label": "grok build docs: cli reference",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, creates pull requests and leaves review comments",
+     "source": "https://docs.grok.com/build/agents-window/integrations/github",
+     "label": "grok build docs: github",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, installer for the app and powershell for the terminal",
+     "source": "https://docs.grok.com/build/agents-window/help/getting-started/install",
+     "label": "grok build docs: install",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://x.ai/cli/unified/install.sh | bash",
+     "source": "https://docs.grok.com/build/overview",
+     "label": "grok build docs: terminal ui",
+     "checked": "2026-12-28",
+     "note": "the desktop app is a download at https://cursor.com/downloads; https://grok.com/product/build shows a second script address, https://grok.com/product/build/install.sh"
+    },
+    "best_for": {
+     "value": "planning and building features, fixing bugs and reviewing changes",
+     "source": "https://docs.grok.com/build",
+     "label": "grok build docs: agents window",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "free and plus plans do not include cloud agents",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents",
+     "label": "grok build docs: cloud agents",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "opencode": {
+   "name": "OpenCode",
+   "maker": "Anomaly",
+   "url": "https://opencode.ai/docs",
+   "facts": {
+    "maker": {
+     "value": "anomaly",
+     "source": "https://raw.githubusercontent.com/anomalyco/opencode/dev/README.md",
+     "label": "opencode repository: readme",
+     "checked": "2026-12-28",
+     "note": "the github organisation that owns the repository is anomalyco"
+    },
+    "what_it_is": {
+     "value": "open source coding agent",
+     "source": "https://opencode.ai/docs",
+     "label": "opencode docs: intro",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "terminal, desktop app, web app",
+     "source": "https://opencode.ai/docs",
+     "label": "opencode docs: intro",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine or your own server",
+     "source": "https://opencode.ai/docs/cli/web",
+     "label": "opencode docs: web",
+     "checked": "2026-12-28",
+     "note": "the maker sells model access, not hosted runs"
+    },
+    "models": {
+     "value": "any, through listed providers or a custom one",
+     "source": "https://opencode.ai/docs/providers",
+     "label": "opencode docs: providers",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "chatgpt, claude, github copilot or google ai ultra plan, or provider keys",
+     "source": "https://opencode.ai/docs/providers",
+     "label": "opencode docs: providers",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, free app and free models that work in opencode",
+     "source": "https://opencode.ai/docs/console/models",
+     "label": "opencode docs: models",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "yes, mit licence",
+     "source": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE",
+     "label": "opencode repository: licence",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "agents.md, with claude.md as fallback",
+     "source": "https://opencode.ai/docs/instructions",
+     "label": "opencode docs: instructions",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://opencode.ai/docs/mcp-servers",
+     "label": "opencode docs: mcp servers",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, built in and custom",
+     "source": "https://opencode.ai/docs/agents",
+     "label": "opencode docs: agents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees on your machine",
+     "source": "https://opencode.ai/docs/config",
+     "label": "opencode docs: config",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, through github actions",
+     "source": "https://opencode.ai/docs/github/",
+     "label": "opencode docs: github",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "through the web app from a browser, no phone app listed",
+     "source": "https://opencode.ai/docs/cli/web",
+     "label": "opencode docs: web",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "runs without asking, except reading .env files",
+     "source": "https://opencode.ai/docs/permissions",
+     "label": "opencode docs: permissions",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": null,
+     "note": "no sandbox page in the docs index; the policies page says policies do not sandbox plugin code: https://opencode.ai/docs/policies"
+    },
+    "skip_permissions_flag": {
+     "value": "--auto, approves anything not denied",
+     "source": "https://opencode.ai/docs/cli/commands",
+     "label": "opencode docs: cli commands",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": null,
+     "note": "no pull request feature found on the cli commands page: https://opencode.ai/docs/cli/commands"
+    },
+    "windows_support": {
+     "value": "yes, but not through windows package managers",
+     "source": "https://opencode.ai/docs",
+     "label": "opencode docs: intro",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://opencode.ai/v2/install | bash",
+     "source": "https://opencode.ai/docs",
+     "label": "opencode docs: intro",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": null,
+     "note": "the docs describe what it is but name no best use"
+    },
+    "known_limit": {
+     "value": "edits outside the project folder go ahead without a prompt",
+     "source": "https://opencode.ai/docs/permissions",
+     "label": "opencode docs: permissions",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "pi": {
+   "name": "Pi",
+   "maker": "Earendil",
+   "url": "https://pi.dev",
+   "facts": {
+    "maker": {
+     "value": "earendil",
+     "source": "https://pi.dev",
+     "label": "pi: home page",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "minimal coding agent for the terminal that you extend yourself",
+     "source": "https://pi.dev/cli",
+     "label": "pi: pi cli",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "terminal; pi roam adds a desktop app and browser",
+     "source": "https://pi.dev/roam",
+     "label": "pi: pi roam",
+     "checked": "2026-12-28",
+     "note": "pi roam is an alpha"
+    },
+    "runs_where": {
+     "value": "your machine or your own server",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
+     "label": "pi docs: security",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "any, more than 40 providers plus custom ones",
+     "source": "https://pi.dev",
+     "label": "pi: home page",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "chatgpt, github copilot or google ai ultra plan, or api keys",
+     "source": "https://docs.earendil.com/pi/latest/subscriptions",
+     "label": "pi docs: subscriptions",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, free app, you bring a model plan or key",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
+     "label": "pi: readme",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "yes, mit licence",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/LICENSE",
+     "label": "pi repository: licence",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "agents.md or claude.md",
+     "source": "https://docs.earendil.com/pi/latest/configuration",
+     "label": "pi docs: configuration",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://docs.earendil.com/pi/latest/mcp",
+     "label": "pi docs: mcp servers",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "not built in, add a package or build your own",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
+     "label": "pi: readme",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": null,
+     "note": "no worktree or cloud page in the docs index: https://docs.earendil.com/pi"
+    },
+    "scheduled_runs": {
+     "value": null,
+     "note": "no scheduler page in the docs index: https://docs.earendil.com/pi"
+    },
+    "remote_or_phone": {
+     "value": "through pi roam, from a phone browser",
+     "source": "https://pi.dev/roam",
+     "label": "pi: pi roam",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "runs without asking before each tool call",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
+     "label": "pi docs: security",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "not built in, the docs suggest a container or virtual machine",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
+     "label": "pi docs: security",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "not needed, pi does not ask by default",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
+     "label": "pi docs: security",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": null,
+     "note": "no git or pull request feature page in the docs index: https://docs.earendil.com/pi"
+    },
+    "windows_support": {
+     "value": "yes, native or in wsl",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/windows.md",
+     "label": "pi docs: windows",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://pi.dev/install.sh | sh",
+     "source": "https://pi.dev/cli",
+     "label": "pi: pi cli",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "people who want to shape the agent to their own workflow",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
+     "label": "pi: readme",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "no subagents or plan mode out of the box",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
+     "label": "pi: readme",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "github-copilot": {
+   "name": "GitHub Copilot",
+   "maker": "GitHub",
+   "url": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+   "facts": {
+    "maker": {
+     "value": "github",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE.md",
+     "label": "copilot cli repository: licence",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "coding assistant with editor help, a terminal agent and a cloud agent",
+     "source": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+     "label": "github docs: what is copilot",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "editor, terminal, github website, github mobile",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent",
+     "label": "github docs: copilot in the cloud",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, or github's cloud",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
+     "label": "github docs: copilot cli",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "several makers, chosen from a list, or your own provider",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
+     "label": "github docs: copilot cli",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "github account with a copilot plan",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README.md",
+     "label": "copilot cli repository: readme",
+     "checked": "2026-12-28",
+     "note": "the install page also covers using your own model provider"
+    },
+    "free_way_in": {
+     "value": "yes, copilot free",
+     "source": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+     "label": "github docs: what is copilot",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "no, own licence to install and run copies",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE.md",
+     "label": "copilot cli repository: licence",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": ".github/copilot-instructions.md, or agents.md",
+     "source": "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions",
+     "label": "github docs: repository instructions",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, in the cli and the cloud agent",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent",
+     "label": "github docs: copilot in the cloud",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, a main agent hands tasks to subagents",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet",
+     "label": "github docs: fleet",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "parallel subagents, or cloud sessions",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet",
+     "label": "github docs: fleet",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, automations in the cloud, on a schedule or on events",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent",
+     "label": "github docs: copilot in the cloud",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, steer cli sessions from github.com or github mobile",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-remote-access",
+     "label": "github docs: remote control",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "reads freely, asks before edits and commands that change things",
+     "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools",
+     "label": "github docs: allowing tools in copilot cli",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "yes, off until you run /sandbox enable, or a cloud sandbox",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
+     "label": "github docs: copilot cli",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "--allow-all-tools",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
+     "label": "github docs: copilot cli",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, opens and reviews pull requests on github",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent",
+     "label": "github docs: copilot in the cloud",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, native in powershell or wsl",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
+     "label": "github docs: copilot cli",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "npm install -g @github/copilot",
+     "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli",
+     "label": "github docs: install copilot cli",
+     "checked": "2026-12-28",
+     "note": "winget, homebrew and a script also work"
+    },
+    "best_for": {
+     "value": "teams whose issues, reviews and pull requests live on github",
+     "source": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+     "label": "github docs: what is copilot",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "cloud sandboxes do not support self-hosted runners or custom compute",
+     "source": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent",
+     "label": "github docs: copilot in the cloud",
+     "checked": "2026-12-28",
+     "note": "the page describes a newer cloud experience and an older cloud agent side by side"
+    }
+   }
+  },
+  "gemini-cli": {
+   "name": "Gemini CLI",
+   "maker": "Google",
+   "url": "https://github.com/google-gemini/gemini-cli",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "terminal coding agent, now kept for enterprise google cloud licences",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28",
+     "note": "replaced by antigravity cli for free and google ai plan users on june 18, 2026"
+    },
+    "runs_on": {
+     "value": "terminal, with an editor companion",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine",
+     "source": "https://geminicli.com/docs/cli/sandbox",
+     "label": "gemini cli docs: sandboxing",
+     "checked": "2026-12-28",
+     "note": "the docs cover local use only"
+    },
+    "models": {
+     "value": "own only, gemini models, not tuned for gemini 4",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "gemini code assist standard or enterprise, or a paid api key",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "no, free access moved to antigravity cli",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28",
+     "note": "the quota page still describes a free tier: https://geminicli.com/docs/resources/quota-and-pricing"
+    },
+    "open_source": {
+     "value": "yes, apache 2.0 licence",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "gemini.md",
+     "source": "https://geminicli.com/docs/cli/gemini-md",
+     "label": "gemini cli docs: gemini.md files",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://geminicli.com/docs/tools/mcp-server",
+     "label": "gemini cli docs: mcp servers",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, specialised agents inside a session",
+     "source": "https://geminicli.com/docs/core/subagents",
+     "label": "gemini cli docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees, experimental",
+     "source": "https://geminicli.com/docs/cli/git-worktrees",
+     "label": "gemini cli docs: git worktrees",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": null,
+     "note": "no scheduler in the docs index at https://geminicli.com/docs/"
+    },
+    "remote_or_phone": {
+     "value": null,
+     "note": "no phone or remote control page in the docs index at https://geminicli.com/docs/"
+    },
+    "permission_default": {
+     "value": "asks for approval before tools run",
+     "source": "https://geminicli.com/docs/reference/configuration",
+     "label": "gemini cli docs: configuration",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "yes, off by default",
+     "source": "https://geminicli.com/docs/reference/configuration",
+     "label": "gemini cli docs: configuration",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "--approval-mode=yolo, the older --yolo is deprecated",
+     "source": "https://geminicli.com/docs/cli/cli-reference",
+     "label": "gemini cli docs: cli reference",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "can query pull requests, plus code assist for github",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, windows 11 24h2 or later",
+     "source": "https://geminicli.com/docs/get-started/installation",
+     "label": "gemini cli docs: installation",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "npm install -g @google/gemini-cli",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "organisations with gemini code assist licences",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "not optimised for gemini 4 or later models",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "antigravity": {
+   "name": "Google Antigravity",
+   "maker": "Google",
+   "url": "https://antigravity.google",
+   "facts": {
+    "maker": {
+     "value": "google",
+     "source": "https://antigravity.google/docs/overview/",
+     "label": "antigravity docs: overview",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "agent platform with an app, a terminal tool, editors and mobile",
+     "source": "https://antigravity.google/docs/overview/",
+     "label": "antigravity docs: overview",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "desktop app, terminal, editors, web, phone app",
+     "source": "https://antigravity.google/docs/overview/",
+     "label": "antigravity docs: overview",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, or google's cloud with remote agents",
+     "source": "https://antigravity.google/docs/remote-agents/",
+     "label": "antigravity docs: remote agents",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "gemini, plus claude on google ai pro and ultra",
+     "source": "https://antigravity.google/docs/models/",
+     "label": "antigravity docs: models",
+     "checked": "2026-12-28",
+     "note": "google ai plus and pro trials do not include claude"
+    },
+    "sign_in": {
+     "value": "google account or google ai plan, google cloud, or gemini api key",
+     "source": "https://antigravity.google/docs/cli/reference/",
+     "label": "antigravity docs: cli reference",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, a free tier with gemini helium and hydrogen",
+     "source": "https://antigravity.google/docs/plans/",
+     "label": "antigravity docs: plans",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "only the python sdk is called open source: https://antigravity.google/docs/sdk/overview"
+    },
+    "instructions_file": {
+     "value": "agents.md, plus gemini.md and .agents/rules",
+     "source": "https://antigravity.google/docs/rules/",
+     "label": "antigravity docs: rules",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, including custom servers",
+     "source": "https://antigravity.google/docs/mcp/",
+     "label": "antigravity docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, in the background with their own context",
+     "source": "https://antigravity.google/docs/subagents/",
+     "label": "antigravity docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees on your machine, or remote agents",
+     "source": "https://antigravity.google/docs/projects/",
+     "label": "antigravity docs: projects",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, one-time or recurring with /schedule",
+     "source": "https://antigravity.google/docs/commands/schedule/",
+     "label": "antigravity docs: schedule command",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, android and ios apps with remote control",
+     "source": "https://antigravity.google/docs/mobile/overview/",
+     "label": "antigravity docs: mobile",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "terminal starts in auto where available, desktop app starts in request review",
+     "source": "https://antigravity.google/docs/cli/modes/",
+     "label": "antigravity docs: execution modes",
+     "checked": "2026-12-28",
+     "note": "cli behaviour; without auto mode it asks before each file write"
+    },
+    "sandbox": {
+     "value": "yes for shell commands, on by default in the app and in cli auto mode",
+     "source": "https://antigravity.google/docs/sandbox/",
+     "label": "antigravity docs: sandbox",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "--dangerously-skip-permissions",
+     "source": "https://antigravity.google/docs/cli/reference/",
+     "label": "antigravity docs: cli reference",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, commit your changes from the review view",
+     "source": "https://antigravity.google/docs/review-changes/",
+     "label": "antigravity docs: review changes",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, but the sandbox needs windows 11 24h2 or later",
+     "source": "https://antigravity.google/docs/sandbox/",
+     "label": "antigravity docs: sandbox",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+     "source": "https://antigravity.google/docs/getting-started/",
+     "label": "antigravity docs: getting started",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "interactive work with several agents in the terminal",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+     "label": "gemini cli repository: readme",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "the phone app is not available in the eea, the uk or switzerland",
+     "source": "https://antigravity.google/docs/faq/",
+     "label": "antigravity docs: faq",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "kiro": {
+   "name": "Kiro",
+   "maker": "AWS",
+   "url": "https://kiro.dev",
+   "facts": {
+    "maker": {
+     "value": "amazon web services",
+     "source": "https://kiro.dev/about",
+     "label": "kiro: about",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "coding agent with a spec mode, as editor, cli, web and mobile",
+     "source": "https://kiro.dev/about",
+     "label": "kiro: about",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "editor, terminal, web, phone app",
+     "source": "https://kiro.dev/docs/getting-started/installation",
+     "label": "kiro docs: installation",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, or kiro's cloud",
+     "source": "https://kiro.dev/docs/cloud-sessions",
+     "label": "kiro docs: cloud sessions",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "openai, anthropic, open weight and other models",
+     "source": "https://kiro.dev/docs/models",
+     "label": "kiro docs: models",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "github, google, aws builder id or a company identity provider",
+     "source": "https://kiro.dev/docs/getting-started/authentication",
+     "label": "kiro docs: authentication",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, a perpetual free tier",
+     "source": "https://kiro.dev/docs/billing",
+     "label": "kiro docs: billing",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "kiro itself is not described as open source; only crew, a separate personal agent, is: https://kiro.dev/docs/crew"
+    },
+    "instructions_file": {
+     "value": "steering files in .kiro/steering, or agents.md",
+     "source": "https://kiro.dev/docs/steering",
+     "label": "kiro docs: steering",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://kiro.dev/docs/mcp",
+     "label": "kiro docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, in parallel with their own context",
+     "source": "https://kiro.dev/docs/custom-agents/subagents",
+     "label": "kiro docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "several chats with your own git worktrees, or cloud sessions",
+     "source": "https://kiro.dev/docs/ide/chat",
+     "label": "kiro docs: chat",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, in kiro web against your repositories",
+     "source": "https://kiro.dev/docs/web/automations",
+     "label": "kiro docs: scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, a phone app for cloud sessions",
+     "source": "https://kiro.dev/docs/mobile",
+     "label": "kiro docs: mobile",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "asks before commands; the editor makes file edits without asking",
+     "source": "https://kiro.dev/docs/privacy-and-security",
+     "label": "kiro docs: privacy and security",
+     "checked": "2026-12-28",
+     "note": "the permissions page says everything beyond reads and safe git commands asks first, edits included: https://kiro.dev/docs/permissions"
+    },
+    "sandbox": {
+     "value": "yes, off by default on your machine, always on in cloud",
+     "source": "https://kiro.dev/docs/sandbox",
+     "label": "kiro docs: sandbox",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "--trust-all-tools in the cli",
+     "source": "https://kiro.dev/docs/cli/headless",
+     "label": "kiro docs: headless mode",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, opens pull requests or merge requests, never merges",
+     "source": "https://kiro.dev/docs/web",
+     "label": "kiro docs: web",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, editor on windows 10 and 11, cli on windows 11",
+     "source": "https://kiro.dev/docs/getting-started/installation",
+     "label": "kiro docs: installation",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://cli.kiro.dev/install | bash",
+     "source": "https://kiro.dev/docs/getting-started/installation",
+     "label": "kiro docs: installation",
+     "checked": "2026-12-28",
+     "note": "for the cli; the editor is a download"
+    },
+    "best_for": {
+     "value": "developers shipping real engineering work with agents",
+     "source": "https://kiro.dev/about",
+     "label": "kiro: about",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "kiro web needs a paid plan",
+     "source": "https://kiro.dev/docs/web",
+     "label": "kiro docs: web",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "cline": {
+   "name": "Cline",
+   "maker": "Cline (joining Replit)",
+   "url": "https://docs.cline.bot",
+   "facts": {
+    "maker": {
+     "value": "cline bot inc., joining replit",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28",
+     "note": "cline accounts, credits and clinepass are winding down and new sign-ups are closed"
+    },
+    "what_it_is": {
+     "value": "open source coding agent for your editor and terminal",
+     "source": "https://docs.cline.bot/cline-overview",
+     "label": "cline docs: overview",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "vs code, jetbrains, terminal, desktop app",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28",
+     "note": "cloud agents are documented too but depend on a cline account"
+    },
+    "models": {
+     "value": "any provider you connect",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "your own provider key or local model, new cline accounts are closed",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, free app, you bring a model provider",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "yes, apache 2.0 licence",
+     "source": "https://raw.githubusercontent.com/cline/cline/main/README.md",
+     "label": "cline repository: readme",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": ".clinerules or .cline/rules, or agents.md",
+     "source": "https://docs.cline.bot/customization/cline-rules",
+     "label": "cline docs: rules",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, local and remote servers",
+     "source": "https://docs.cline.bot/mcp/mcp-overview",
+     "label": "cline docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, in the cli and desktop app only",
+     "source": "https://docs.cline.bot/features/subagents",
+     "label": "cline docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "git worktrees with cline kanban",
+     "source": "https://docs.cline.bot/usage/kanban",
+     "label": "cline docs: kanban",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, cron schedules in the cli",
+     "source": "https://docs.cline.bot/cli/scheduling",
+     "label": "cline docs: scheduling",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "through chat apps, or kanban opened from another device",
+     "source": "https://docs.cline.bot/cli/connectors",
+     "label": "cline docs: connectors",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "editor asks before every action, cli prompts run without asking",
+     "source": "https://docs.cline.bot/cline-overview",
+     "label": "cline docs: overview",
+     "checked": "2026-12-28",
+     "note": "a cli prompt runs in yolo mode by default: https://docs.cline.bot/cli/cli-reference"
+    },
+    "sandbox": {
+     "value": "cli only, with --data-dir",
+     "source": "https://docs.cline.bot/cli/cli-reference",
+     "label": "cline docs: cli reference",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "--auto-approve true, already the default in the cli",
+     "source": "https://docs.cline.bot/cli/cli-reference",
+     "label": "cline docs: cli reference",
+     "checked": "2026-12-28",
+     "note": "the editor has a yolo mode setting: https://docs.cline.bot/features/auto-approve"
+    },
+    "git_and_pr": {
+     "value": "sample github workflows for issues and pull request review",
+     "source": "https://docs.cline.bot/cli/samples/github-pr-review",
+     "label": "cline docs: github pr review",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, but the desktop app is in beta on windows",
+     "source": "https://docs.cline.bot/usage/cline-desktop",
+     "label": "cline docs: desktop",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "npm i -g cline",
+     "source": "https://docs.cline.bot/usage/cli-overview",
+     "label": "cline docs: cli overview",
+     "checked": "2026-12-28",
+     "note": "for the cli; the editor extension is in the marketplace"
+    },
+    "best_for": {
+     "value": "open weight models with parallel sessions and scheduled tasks",
+     "source": "https://docs.cline.bot/usage/cline-desktop",
+     "label": "cline docs: desktop",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "cline accounts and credits are winding down",
+     "source": "https://docs.cline.bot/joining-replit",
+     "label": "cline docs: cline is joining replit",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "devin": {
+   "name": "Devin",
+   "maker": "Cognition",
+   "url": "https://docs.devin.ai",
+   "facts": {
+    "maker": {
+     "value": "cognition",
+     "source": "https://devin.ai",
+     "label": "devin docs: home page",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "autonomous software engineer agent in the cloud, desktop and terminal",
+     "source": "https://docs.devin.ai/get-started/devin-intro",
+     "label": "devin docs: introducing devin",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "web, desktop app, terminal, slack and teams",
+     "source": "https://docs.devin.ai/essential-guidelines/when-to-use-devin",
+     "label": "devin docs: when to use devin",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "devin's cloud, or your machine with the desktop app and cli",
+     "source": "https://docs.devin.ai/cli/handoff",
+     "label": "devin docs: hand off",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "own swe models, claude and gpt",
+     "source": "https://docs.devin.ai/desktop/models",
+     "label": "devin docs: desktop models",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "devin account",
+     "source": "https://docs.devin.ai/admin/billing/self-serve",
+     "label": "devin docs: self-serve plans",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, a free plan with limited usage",
+     "source": "https://docs.devin.ai/admin/billing/self-serve",
+     "label": "devin docs: self-serve plans",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated in the docs index or on https://devin.ai"
+    },
+    "instructions_file": {
+     "value": "agents.md, also reads claude.md",
+     "source": "https://docs.devin.ai/onboard-devin/agents-md",
+     "label": "devin docs: agents.md",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, servers from a marketplace or your own",
+     "source": "https://docs.devin.ai/work-with-devin/mcp",
+     "label": "devin docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, in the cli, plus managed cloud sessions",
+     "source": "https://docs.devin.ai/cli/subagents",
+     "label": "devin docs: cli subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "parallel cloud sessions, or git worktrees in the desktop app",
+     "source": "https://docs.devin.ai/work-with-devin/advanced-capabilities",
+     "label": "devin docs: advanced capabilities",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, recurring or one-time automations",
+     "source": "https://docs.devin.ai/product-guides/automations",
+     "label": "devin docs: automations",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "cloud sessions from the web, slack or teams",
+     "source": "https://docs.devin.ai/get-started/devin-intro",
+     "label": "devin docs: introducing devin",
+     "checked": "2026-12-28",
+     "note": "no phone app found in the docs index"
+    },
+    "permission_default": {
+     "value": "cli asks before edits and shell commands, reads go ahead",
+     "source": "https://docs.devin.ai/cli/reference/permissions",
+     "label": "devin docs: cli permissions",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "yes in the cli with --sandbox, cloud sessions use their own vm",
+     "source": "https://docs.devin.ai/cli/sandbox",
+     "label": "devin docs: cli sandbox",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "bypass mode in the cli",
+     "source": "https://docs.devin.ai/cli/reference/permissions",
+     "label": "devin docs: cli permissions",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, creates pull requests and answers review comments",
+     "source": "https://docs.devin.ai/integrations/gh",
+     "label": "devin docs: github",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes for the desktop app and cli, without the cli sandbox",
+     "source": "https://docs.devin.ai/cli/sandbox",
+     "label": "devin docs: cli sandbox",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://cli.devin.ai/install.sh | bash",
+     "source": "https://docs.devin.ai/cli/index",
+     "label": "devin docs: cli",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "most engineering tasks a person could do in three hours",
+     "source": "https://docs.devin.ai/get-started/devin-intro",
+     "label": "devin docs: introducing devin",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "extremely difficult tasks are out of reach",
+     "source": "https://docs.devin.ai/get-started/devin-intro",
+     "label": "devin docs: introducing devin",
+     "checked": "2026-12-28",
+     "note": "the desktop app is windsurf under a new name since june 2, 2026: https://docs.devin.ai/desktop/devin-desktop-faq"
+    }
+   }
+  },
+  "replit": {
+   "name": "Replit",
+   "maker": "Replit",
+   "url": "https://replit.com",
+   "facts": {
+    "maker": {
+     "value": "replit",
+     "source": "https://replit.com",
+     "label": "replit: home page",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "cloud app builder with an agent that also works on repositories",
+     "source": "https://docs.replit.com/build/code/code-with-replit",
+     "label": "replit docs: cloud agents",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "web, desktop app, phone app",
+     "source": "https://docs.replit.com/platforms/desktop-app",
+     "label": "replit docs: get replit",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "replit's cloud",
+     "source": "https://docs.replit.com/build/code/code-with-replit",
+     "label": "replit docs: cloud agents",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "several makers, a manual choice depends on mode and plan",
+     "source": "https://docs.replit.com/chat/model-selector",
+     "label": "replit docs: choose a model",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "replit account",
+     "source": "https://docs.replit.com/platforms/desktop-app",
+     "label": "replit docs: get replit",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "no lasting free plan for new users, a short core trial if eligible",
+     "source": "https://docs.replit.com/billing/plans/starter-plan",
+     "label": "replit docs: starter plan",
+     "checked": "2026-12-28",
+     "note": "closed to new builders since november 2026; people already on it keep it"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated in the docs index or on the home page"
+    },
+    "instructions_file": {
+     "value": "replit.md",
+     "source": "https://docs.replit.com/replitai/replit-dot-md",
+     "label": "replit docs: replit.md",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, listed servers or your own",
+     "source": "https://docs.replit.com/build/connect-via-mcp",
+     "label": "replit docs: connect via mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, a main chat with separate worker chats",
+     "source": "https://docs.replit.com/build/code/coordinate-work",
+     "label": "replit docs: work with a team of agents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "background tasks in the cloud, each apart from your main version",
+     "source": "https://docs.replit.com/core-concepts/agent/task-system",
+     "label": "replit docs: task system",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, routines started from a chat",
+     "source": "https://docs.replit.com/chat/routines",
+     "label": "replit docs: routines",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, ios and android apps",
+     "source": "https://docs.replit.com/platforms/mobile-app",
+     "label": "replit docs: mobile app",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "background tasks wait for your review before they are applied",
+     "source": "https://docs.replit.com/core-concepts/agent/task-system",
+     "label": "replit docs: task system",
+     "checked": "2026-12-28",
+     "note": "the docs name no approval step before each edit"
+    },
+    "sandbox": {
+     "value": "yes, a cloud sandbox",
+     "source": "https://docs.replit.com/build/code/security",
+     "label": "replit docs: repository security",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": null,
+     "note": "no such flag or setting in the docs index: https://docs.replit.com/llms.txt"
+    },
+    "git_and_pr": {
+     "value": "yes, pull requests on github and merge requests on gitlab",
+     "source": "https://docs.replit.com/build/code/code-with-replit",
+     "label": "replit docs: cloud agents",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, in the browser or the windows desktop app",
+     "source": "https://docs.replit.com/platforms/desktop-app",
+     "label": "replit docs: get replit",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "none, use the web or download the desktop app",
+     "source": "https://docs.replit.com/platforms/desktop-app",
+     "label": "replit docs: get replit",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "building and publishing apps from a prompt",
+     "source": "https://replit.com",
+     "label": "replit: home page",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "the free starter plan is closed to new users",
+     "source": "https://docs.replit.com/billing/plans/starter-plan",
+     "label": "replit docs: starter plan",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "lovable": {
+   "name": "Lovable",
+   "maker": "Lovable",
+   "url": "https://lovable.dev",
+   "facts": {
+    "maker": {
+     "value": "lovable",
+     "source": "https://docs.lovable.dev/introduction/faq",
+     "label": "lovable docs: faq",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "app builder that makes web and mobile apps from a prompt",
+     "source": "https://docs.lovable.dev/introduction/welcome",
+     "label": "lovable docs: welcome",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "web, desktop app, phone app",
+     "source": "https://docs.lovable.dev/integrations/desktop-app",
+     "label": "lovable docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "lovable's cloud",
+     "source": "https://docs.lovable.dev/introduction/welcome",
+     "label": "lovable docs: welcome",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "chosen by lovable, you do not pick",
+     "source": "https://docs.lovable.dev/introduction/faq",
+     "label": "lovable docs: faq",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "lovable account",
+     "source": "https://docs.lovable.dev/introduction/subscription-plans",
+     "label": "lovable docs: plans",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, a free plan",
+     "source": "https://docs.lovable.dev/introduction/subscription-plans",
+     "label": "lovable docs: plans",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated in the faq or docs index; the code of your own app is editable and can be exported"
+    },
+    "instructions_file": {
+     "value": "instructions in settings, or agents.md or claude.md in the project",
+     "source": "https://docs.lovable.dev/features/knowledge",
+     "label": "lovable docs: instructions",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, as chat connectors, local servers in the desktop app",
+     "source": "https://docs.lovable.dev/integrations/desktop-app",
+     "label": "lovable docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, for research, code exploration and review",
+     "source": "https://docs.lovable.dev/features/subagents",
+     "label": "lovable docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "parallel subagents, one git branch at a time",
+     "source": "https://docs.lovable.dev/features/subagents",
+     "label": "lovable docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, automations on a schedule",
+     "source": "https://docs.lovable.dev/features/automations",
+     "label": "lovable docs: automations",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, ios and android apps",
+     "source": "https://docs.lovable.dev/integrations/lovable-mobile-app",
+     "label": "lovable docs: mobile app",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "build mode makes changes directly, plan mode waits for approval",
+     "source": "https://docs.lovable.dev/features/agent-mode",
+     "label": "lovable docs: build mode",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": null,
+     "note": "no sandbox page in the docs index; work happens in lovable cloud"
+    },
+    "skip_permissions_flag": {
+     "value": null,
+     "note": "no such flag in the docs index: https://docs.lovable.dev/_llms/documentation.txt"
+    },
+    "git_and_pr": {
+     "value": "two-way sync with github, gitlab, bitbucket or azure devops",
+     "source": "https://docs.lovable.dev/integrations/github",
+     "label": "lovable docs: github",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, in the browser or the desktop app on windows 10 or later",
+     "source": "https://docs.lovable.dev/integrations/desktop-app",
+     "label": "lovable docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "none, use the web or download the desktop app",
+     "source": "https://docs.lovable.dev/integrations/desktop-app",
+     "label": "lovable docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "full-stack web apps with database, sign-in and hosting included",
+     "source": "https://docs.lovable.dev/introduction/welcome",
+     "label": "lovable docs: welcome",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "edits and syncs one git branch at a time",
+     "source": "https://docs.lovable.dev/integrations/github",
+     "label": "lovable docs: github",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-cowork": {
+   "name": "Claude Cowork",
+   "maker": "Anthropic",
+   "url": "https://claude.com/docs/cowork/overview",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "claude for longer work tasks, now merging with chat",
+     "source": "https://claude.com/docs/cowork/overview",
+     "label": "claude docs: cowork",
+     "checked": "2026-12-28",
+     "note": "some organisations still see chat and cowork as separate options"
+    },
+    "runs_on": {
+     "value": "desktop app, web, phone app, chrome side panel",
+     "source": "https://claude.com/docs/cowork/surfaces",
+     "label": "claude docs: cowork on web, desktop and mobile",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "anthropic's cloud for new sessions, or your machine in some cases",
+     "source": "https://claude.com/docs/cowork/surfaces",
+     "label": "claude docs: where cowork runs",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "own only, claude models",
+     "source": "https://claude.com/docs/cowork/overview",
+     "label": "claude docs: cowork",
+     "checked": "2026-12-28",
+     "note": "the page names no other maker; third party platforms host claude models"
+    },
+    "sign_in": {
+     "value": "claude pro, max, ultra, team or enterprise plan",
+     "source": "https://claude.com/docs/cowork/surfaces",
+     "label": "claude docs: cowork on web, desktop and mobile",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "no, paid claude plans only",
+     "source": "https://claude.com/docs/cowork/scheduled-tasks",
+     "label": "claude docs: scheduled tasks",
+     "checked": "2026-12-28",
+     "note": "the download page says cowork is on pro, max, ultra, team and enterprise: https://claude.com/download"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated in the cowork docs: https://claude.com/docs/cowork/overview"
+    },
+    "instructions_file": {
+     "value": "instructions in settings, or claude.md in the folder",
+     "source": "https://claude.com/docs/cowork/get-started-legacy",
+     "label": "claude docs: cowork legacy",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, connectors and local servers from plugins",
+     "source": "https://claude.com/docs/cowork/safety",
+     "label": "claude docs: use cowork safely",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, splits work into parallel parts",
+     "source": "https://support.claude.com/en/articles/13345190-get-started-with-cowork",
+     "label": "claude help: get started with cowork",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "several tasks at once in the cloud",
+     "source": "https://claude.com/docs/cowork/overview",
+     "label": "claude docs: cowork",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, in the cloud or on your computer",
+     "source": "https://claude.com/docs/cowork/scheduled-tasks",
+     "label": "claude docs: scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, start and follow tasks in the claude phone app",
+     "source": "https://claude.com/docs/cowork/overview",
+     "label": "claude docs: cowork",
+     "checked": "2026-12-28",
+     "note": "dispatch, the older way to do this, has been retired"
+    },
+    "permission_default": {
+     "value": "auto, safety checks run first; manual by default on enterprise",
+     "source": "https://claude.com/docs/cowork/safety",
+     "label": "claude docs: use cowork safely",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "yes, a virtual machine for shell commands, or the cloud",
+     "source": "https://claude.com/docs/cowork/guide/network-access",
+     "label": "claude docs: network access",
+     "checked": "2026-12-28",
+     "note": "computer use has no sandbox"
+    },
+    "skip_permissions_flag": {
+     "value": "skip all approvals, only where cowork is a separate option",
+     "source": "https://claude.com/docs/cowork/safety",
+     "label": "claude docs: use cowork safely",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": null,
+     "note": "no git or pull request feature in the cowork docs; claude code does that"
+    },
+    "windows_support": {
+     "value": "yes, in the claude desktop app",
+     "source": "https://claude.com/docs/cowork/surfaces",
+     "label": "claude docs: cowork on web, desktop and mobile",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "none, use claude.ai or download claude desktop",
+     "source": "https://claude.com/docs/cowork/surfaces",
+     "label": "claude docs: cowork on web, desktop and mobile",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "research, reports, spreadsheets and presentations",
+     "source": "https://claude.com/docs/cowork/overview",
+     "label": "claude docs: cowork",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "local files and computer use need claude desktop open",
+     "source": "https://claude.com/docs/cowork/overview",
+     "label": "claude docs: cowork",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "claude-desktop": {
+   "name": "Claude Desktop",
+   "maker": "Anthropic",
+   "url": "https://claude.com/download",
+   "facts": {
+    "maker": {
+     "value": "anthropic",
+     "source": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
+     "label": "claude help: install claude desktop",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "desktop app with chat, cowork and claude code",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "desktop app for macos, windows and linux (beta)",
+     "source": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
+     "label": "claude help: install claude desktop",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine, an ssh host, or anthropic's cloud",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "own only, claude models",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28",
+     "note": "organisations can connect it to claude on third party clouds"
+    },
+    "sign_in": {
+     "value": "any claude account, free or paid",
+     "source": "https://claude.com/download",
+     "label": "claude: download",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes for chat, claude code and cowork need a paid plan",
+     "source": "https://claude.com/download",
+     "label": "claude: download",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated on the install page or the desktop docs"
+    },
+    "instructions_file": {
+     "value": "claude.md or agents.md in the code tab",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code docs: memory",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, connectors, plugins and local servers",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, shown in a tasks pane in the code tab",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "parallel sessions with git worktrees, or cloud sessions",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, local tasks while the app is open, or cloud tasks",
+     "source": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
+     "label": "claude code docs: desktop scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, send tasks from the claude phone app",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "depends on the mode, manual asks before edits and commands",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28",
+     "note": "the starting mode is listed at https://code.claude.com/docs/en/permission-modes"
+    },
+    "sandbox": {
+     "value": "yes for shell commands, off until you turn it on",
+     "source": "https://code.claude.com/docs/en/sandboxing",
+     "label": "claude code docs: sandboxing",
+     "checked": "2026-12-28",
+     "note": "code tab; cowork uses a virtual machine or the cloud"
+    },
+    "skip_permissions_flag": {
+     "value": "bypass permissions mode, turned on in settings",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "yes, review local changes and watch pull request status",
+     "source": "https://claude.com/download",
+     "label": "claude: download",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, windows 10 or higher",
+     "source": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
+     "label": "claude help: install claude desktop",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "download from claude.com/download, or apt on linux",
+     "source": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
+     "label": "claude help: install claude desktop",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "reviewing diffs, app previews and parallel sessions in one window",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude code docs: desktop app",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "computer use is not available on linux",
+     "source": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
+     "label": "claude help: install claude desktop",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "chatgpt-work": {
+   "name": "ChatGPT Work",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/use-chatgpt-for-work",
+   "facts": {
+    "maker": {
+     "value": "openai",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "chatgpt tools for longer tasks, now part of normal chats",
+     "source": "https://learn.chatgpt.com/docs/whats-new/chat-and-work",
+     "label": "chatgpt docs: chat and work",
+     "checked": "2026-12-28",
+     "note": "plus, pro and eligible business accounts have it combined, others may still see a work tab"
+    },
+    "runs_on": {
+     "value": "web, desktop app, phone app",
+     "source": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+     "label": "openai help: agentic tools in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "openai's cloud, or your machine through the desktop app",
+     "source": "https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security",
+     "label": "chatgpt docs: work cloud security",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "own only, openai models",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "chatgpt plus, pro, business, enterprise or edu",
+     "source": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+     "label": "openai help: agentic tools in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "no, web and mobile leave out free and go",
+     "source": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+     "label": "openai help: models in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated; the open source page covers codex parts only: https://learn.chatgpt.com/docs/open-source"
+    },
+    "instructions_file": {
+     "value": "custom instructions and project instructions",
+     "source": "https://learn.chatgpt.com/docs/projects",
+     "label": "chatgpt docs: projects",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, through plugins and mcp servers",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "chatgpt docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, specialised agents run in parallel",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+     "label": "chatgpt docs: subagents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "cloud chats that keep going apart from your computer",
+     "source": "https://learn.chatgpt.com/docs/use-chatgpt-for-work",
+     "label": "chatgpt docs: use chatgpt for work",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, scheduled tasks, and app events on eligible plans",
+     "source": "https://learn.chatgpt.com/docs/automations",
+     "label": "chatgpt docs: scheduled tasks",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, in the chatgpt phone app",
+     "source": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+     "label": "openai help: agentic tools in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "approvals depend on the app, file or action",
+     "source": "https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security",
+     "label": "chatgpt docs: work local security",
+     "checked": "2026-12-28"
+    },
+    "sandbox": {
+     "value": "yes, cloud tasks run in virtual machine sandboxes",
+     "source": "https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security",
+     "label": "chatgpt docs: work cloud security",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": null,
+     "note": "the full access mode is described for the desktop app and codex, not for work: https://learn.chatgpt.com/docs/permission-modes"
+    },
+    "git_and_pr": {
+     "value": "no, openai points software work to codex",
+     "source": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+     "label": "openai help: agentic tools in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, in the browser or the windows desktop app",
+     "source": "https://learn.chatgpt.com/docs/app",
+     "label": "chatgpt docs: chatgpt desktop app",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "none, use chatgpt.com or download the desktop app",
+     "source": "https://learn.chatgpt.com/docs/app",
+     "label": "chatgpt docs: chatgpt desktop app",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "tasks with several steps, such as comparing proposals and making slides",
+     "source": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+     "label": "openai help: agentic tools in chatgpt",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "local files need the desktop app open and the computer online",
+     "source": "https://learn.chatgpt.com/docs/use-chatgpt-for-work",
+     "label": "chatgpt docs: use chatgpt for work",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "openclaw": {
+   "name": "OpenClaw",
+   "maker": "OpenClaw Foundation",
+   "url": "https://openclaw.ai",
+   "facts": {
+    "maker": {
+     "value": "openclaw foundation, an independent nonprofit",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+     "label": "openclaw repository: readme",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "open source personal assistant you reach through chat apps",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+     "label": "openclaw repository: readme",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "chat apps, terminal, desktop apps, phone apps",
+     "source": "https://docs.openclaw.ai/platforms",
+     "label": "openclaw docs: platforms",
+     "checked": "2026-12-28"
+    },
+    "runs_where": {
+     "value": "your machine or your own server",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+     "label": "openclaw repository: readme",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "any, through listed or custom providers",
+     "source": "https://docs.openclaw.ai/concepts/model-providers",
+     "label": "openclaw docs: model providers",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "chatgpt plan, claude through the claude cli, or api keys",
+     "source": "https://docs.openclaw.ai/concepts/oauth",
+     "label": "openclaw docs: oauth",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "yes, free app with no paid tier, you bring a model",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+     "label": "openclaw repository: readme",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": "yes, mit licence",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
+     "label": "openclaw repository: licence",
+     "checked": "2026-12-28"
+    },
+    "instructions_file": {
+     "value": "agents.md in the agent workspace",
+     "source": "https://docs.openclaw.ai/concepts/agent-workspace",
+     "label": "openclaw docs: agent workspace",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, as a client and as a server",
+     "source": "https://docs.openclaw.ai/cli/mcp",
+     "label": "openclaw docs: mcp",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, in the background",
+     "source": "https://docs.openclaw.ai/tools/subagents",
+     "label": "openclaw docs: sub-agents",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "background sub-agents, or several separate agents",
+     "source": "https://docs.openclaw.ai/tools/subagents",
+     "label": "openclaw docs: sub-agents",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, automations while the gateway is running",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+     "label": "openclaw docs: automations",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, from chat apps such as whatsapp and telegram, plus phone apps",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+     "label": "openclaw repository: readme",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": "commands run without a prompt for the trusted owner",
+     "source": "https://docs.openclaw.ai/gateway/security/running-the-audit",
+     "label": "openclaw docs: security audit",
+     "checked": "2026-12-28",
+     "note": "approvals can be turned on: https://docs.openclaw.ai/tools/exec-approvals"
+    },
+    "sandbox": {
+     "value": "yes, off by default",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing",
+     "label": "openclaw docs: sandboxing",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": "full in the exec approvals settings, no prompts",
+     "source": "https://docs.openclaw.ai/tools/exec-approvals",
+     "label": "openclaw docs: exec approvals",
+     "checked": "2026-12-28"
+    },
+    "git_and_pr": {
+     "value": "can publish pull requests in managed sessions, and read any it can access",
+     "source": "https://docs.openclaw.ai/gateway/config-tools/github-identity.md",
+     "label": "openclaw docs: github identity",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, a windows hub app, native cli, or wsl2",
+     "source": "https://docs.openclaw.ai/platforms/windows",
+     "label": "openclaw docs: windows",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://openclaw.ai/install.sh | bash",
+     "source": "https://docs.openclaw.ai/install",
+     "label": "openclaw docs: install",
+     "checked": "2026-12-28"
+    },
+    "best_for": {
+     "value": "running your own personal assistant",
+     "source": "https://docs.openclaw.ai/start/openclaw",
+     "label": "openclaw docs: personal assistant",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "tools can reach outside the workspace unless sandboxing is on",
+     "source": "https://docs.openclaw.ai/concepts/agent-workspace",
+     "label": "openclaw docs: agent workspace",
+     "checked": "2026-12-28"
+    }
+   }
+  },
+  "perplexity-computer": {
+   "name": "Perplexity Computer",
+   "maker": "Perplexity",
+   "url": "https://www.perplexity.ai/computer",
+   "facts": {
+    "maker": {
+     "value": "perplexity",
+     "source": "https://www.perplexity.ai/hub/blog/introducing-perplexity-computer",
+     "label": "perplexity: introducing perplexity computer",
+     "checked": "2026-12-28"
+    },
+    "what_it_is": {
+     "value": "agent that researches, makes documents and apps, and runs tasks",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "runs_on": {
+     "value": "web, desktop app, phone app, terminal",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28",
+     "note": "the terminal is a separate cli for macos, linux and windows"
+    },
+    "runs_where": {
+     "value": "perplexity's cloud, with local options on some machines",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "models": {
+     "value": "several makers, mixed by task or chosen by you",
+     "source": "https://www.perplexity.ai/hub/blog/introducing-perplexity-computer",
+     "label": "perplexity: introducing perplexity computer",
+     "checked": "2026-12-28"
+    },
+    "sign_in": {
+     "value": "perplexity account",
+     "source": "https://www.perplexity.ai/help-center/en/articles/2026121102-use-computer-from-your-terminal-with-the-perplexity-cli",
+     "label": "perplexity help: perplexity cli",
+     "checked": "2026-12-28"
+    },
+    "free_way_in": {
+     "value": "some free accounts get a few free turns",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "open_source": {
+     "value": null,
+     "note": "not stated in the help centre articles on computer"
+    },
+    "instructions_file": {
+     "value": "skills written as skill.md files",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills",
+     "label": "perplexity help: computer skills",
+     "checked": "2026-12-28"
+    },
+    "mcp": {
+     "value": "yes, custom remote servers as connectors",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors",
+     "label": "perplexity help: custom remote connectors",
+     "checked": "2026-12-28"
+    },
+    "subagents": {
+     "value": "yes, creates its own sub-agents",
+     "source": "https://www.perplexity.ai/hub/blog/introducing-perplexity-computer",
+     "label": "perplexity: introducing perplexity computer",
+     "checked": "2026-12-28"
+    },
+    "parallel_work": {
+     "value": "many tasks at once in the cloud",
+     "source": "https://www.perplexity.ai/hub/blog/introducing-perplexity-computer",
+     "label": "perplexity: introducing perplexity computer",
+     "checked": "2026-12-28"
+    },
+    "scheduled_runs": {
+     "value": "yes, scheduled jobs and condition triggers",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "remote_or_phone": {
+     "value": "yes, ios and android apps",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "permission_default": {
+     "value": null,
+     "note": "the help articles describe approval only for saved logins, not for tasks in general: https://www.perplexity.ai/help-center/en/articles/2026111201-using-the-cloud-desktop-in-computer"
+    },
+    "sandbox": {
+     "value": "yes, an isolated cloud sandbox",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "skip_permissions_flag": {
+     "value": null,
+     "note": "no such setting found in the computer or cli help articles"
+    },
+    "git_and_pr": {
+     "value": "connects to github, no pull request steps described",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "windows_support": {
+     "value": "yes, in the browser, the windows app or the cli",
+     "source": "https://www.perplexity.ai/help-center/en/articles/14659663-what-is-personal-computer",
+     "label": "perplexity help: personal computer",
+     "checked": "2026-12-28"
+    },
+    "install_command": {
+     "value": "curl -fsSL https://releases.perplexity.ai/install.sh | sh",
+     "source": "https://www.perplexity.ai/help-center/en/articles/2026121102-use-computer-from-your-terminal-with-the-perplexity-cli",
+     "label": "perplexity help: perplexity cli",
+     "checked": "2026-12-28",
+     "note": "only for the cli; the web app needs no install"
+    },
+    "best_for": {
+     "value": "market research and competitive analysis across many items",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: what is computer",
+     "checked": "2026-12-28"
+    },
+    "known_limit": {
+     "value": "free turns cannot run several agents in parallel",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help: computer on a free account",
+     "checked": "2026-12-28"
+    }
+   }
+  }
+ }
+}

@@ -240,6 +240,33 @@ describe("admin plan edits", () => {
     expect(lastAudit(profile)).toMatchObject({ action: "plan.set_end", detail: { ok: true, until: later } });
   });
 
+  it("turns a plan left from the provider's other mode into a free open-ended comp without asking the provider, for the admin only", async () => {
+    const bundle = BILLING_CONFIG.bundles.find(item => item.id === "pro")!;
+    const answer = await app.billing.service.checkout({ id: personId, email: OTHER }, { kind: "cart", cart: app.billing.service.quote({ ...bundle.cart, interval: "month" }).cart });
+    const stored = app.billing.store.state.checkouts.find(item => item.id === answer.checkoutId)!;
+    for (const delivery of app.billing.fake!.complete(stored.providerSessionId!)) app.billing.service.handleWebhook(delivery.headers, delivery.body);
+    await settle();
+    const sub = app.billing.store.state.subscriptions[0]!, cloudId = sub.cloudId!, held = app.billing.fake!.subscriptions.get(sub.providerSubscriptionId!)!;
+    stored.providerSessionId = "cks_dodo_test"; app.billing.operator.provider = "dodo";
+    expect((await edit({ action: "comp", subscription: sub.id }, 409)).code).toBe("not_leftover");
+    sub.mode = "live"; time = sub.currentPeriodEnd! + 5 * DAY;
+    const row = async () => live(await call(`/v1/admin/users/${personId}`, { cookie: admin }).then(res => res.json()) as Profile);
+    admin = await login(ADMIN); other = await login(OTHER);
+    expect(await row()).toMatchObject({ leftover: true, dodo: false, comp: false });
+    expect((await call(`/v1/admin/users/${personId}/plan`, { body: { action: "comp", subscription: sub.id }, cookie: other })).status).toBe(403);
+    const before = structuredClone(held), power = app.billing.clouds.get(cloudId)!.status;
+    const profile = await edit({ action: "comp", subscription: sub.id });
+    expect(live(profile)).toMatchObject({ id: sub.id, status: "active", totalCents: 0, openEnded: true, comp: true, leftover: false, dodo: false, cloudId, source: "admin_comp" });
+    expect(lastAudit(profile)).toMatchObject({ action: "plan.comp", detail: { ok: true, subscription: sub.id, after: "pro active open-ended" } });
+    expect(app.billing.fake!.subscriptions.get(sub.providerSubscriptionId!)).toEqual(before);
+    expect(app.billing.clouds.get(cloudId)).toMatchObject({ status: power, destroyAt: null, wantPower: "on" });
+    expect(app.billing.service.appState({ id: personId, email: OTHER }).entitlement).toMatchObject({ status: "active", expiresAt: OPEN_ENDED_AT });
+    expect((await edit({ action: "comp", subscription: sub.id }, 409)).code).toBe("not_leftover");
+    // it still ends from here, with nothing asked of a provider that does not know it
+    expect((await edit({ action: "cancel", when: "now", subscription: sub.id })).subscriptions[0]!.status).toBe("ended");
+    expect(app.billing.fake!.subscriptions.get(sub.providerSubscriptionId!)).toEqual(before);
+  });
+
   it("answers grants_unavailable where no fake provider completes grants", async () => {
     app.billing.operator.grants = false;
     expect((await edit({ action: "grant", plan: "starter", until: null }, 409)).code).toBe("grants_unavailable");

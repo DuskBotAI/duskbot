@@ -26,8 +26,7 @@
   "connectors": [],
   "related": [
     "/guides/is-it-safe-to-let-ai-control-your-computer",
-    "/glossary/computer-use-agent",
-    "/glossary/human-in-the-loop"
+    "/ai-agent-that-controls-your-computer"
   ],
   "art": {
     "props": [

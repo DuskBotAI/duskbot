@@ -1,0 +1,91 @@
+{
+ "path": "/ja/chatgpt-go-plus",
+ "title": "ChatGPT GoとPlusの違い｜料金と機能で選ぶ",
+ "nav": "GoとPlusの違い",
+ "h1": "ChatGPT Goとは？無料版・Plusとの違い",
+ "description": "ChatGPT GoとPlusの日本での料金、広告、推論モデル、画像生成、Codex、Workを一覧で比較。無料版で十分な人の目安や、PlusからGoに変更する際の注意点も解説します。",
+ "keywords": [
+  "ChatGPT Go",
+  "ChatGPT Go Plus 違い",
+  "ChatGPT Goとは",
+  "ChatGPT Plus できること",
+  "ChatGPT Go 料金",
+  "ChatGPT Go 制限",
+  "ChatGPT PlusからGoに変更"
+ ],
+ "answer": "ChatGPT Goは、無料版よりも画像生成やファイルのアップロードの回数を増やせる有料プランです。[^chatgpt-pricing-jp]文章の推敲が中心なら無料版で十分です。広告なしで使いたい人や、複数のアプリにまたがる作業を任せたい人にはPlusが向いています。[^chatgpt-ads][^chatgpt-pricing-jp]",
+ "sections": [
+  {
+   "h": "GoとPlusの料金・機能比較",
+   "md": "**日本での月額料金の差は{{diff local.jp.chatgpt.plus.month local.jp.chatgpt.go.month}}です。**[^chatgpt-pricing-jp]\n\n| 比較項目 | Go | Plus |\n| --- | --- | --- |\n| 月額料金[^chatgpt-pricing-jp] | {{local.jp.chatgpt.go.month}} | {{local.jp.chatgpt.plus.month}} |\n| 広告[^chatgpt-ads] | 表示される場合あり | なし |\n| 推論モデル[^chatgpt-go][^chatgpt-models] | Lunaで「Think」 | GPT-6.3 Astraなど |\n| GPT-5.6 Sol[^chatgpt-models] | 利用不可 | 一部のアカウントのみ |\n| 画像生成[^codex-page-jp] | 無料版より多い | 上限拡大・高速化 |\n| ファイル添付[^chatgpt-pricing-jp] | 無料版より多い | Goより多い |\n| Codex[^codex-page-jp] | 制限付きで試用 | 利用枠が拡大 |\n| エージェント[^chatgpt-pricing-jp] | 横断操作の記載なし | アプリ間の操作に対応 |\n| Work[^chatgpt-models][^chatgpt-pricing-jp] | デスクトップ版で制限あり | ウェブ・スマホでも利用可 |\n\n今の料金で12か月使うと、合計はPlusが{{times local.jp.chatgpt.plus.month 12}}、Goが{{times local.jp.chatgpt.go.month 12}}です。[^chatgpt-pricing-jp]2026年12月29日時点では、どちらも年払いや数か月分の前払いには対応していません。[^chatgpt-go]\n\n2026年12月29日時点で、OpenAIは一部地域の無料版とGoで広告をテストしています。日本でどの利用者に表示するかは明記していません。[^chatgpt-ads]"
+  },
+  {
+   "h": "無料版で足りる人、Goが向く人",
+   "md": "**毎日使っていても、文字のやり取りが中心なら無料版で十分です。**\n\n例えば、メールの下書きを何度も直したり、会議のメモを貼り付けて要点を整理したりする使い方です。無料版でも通常のテキストチャットは、不正利用防止のための制限を除いて無制限です。[^chatgpt-pricing-jp]\n\nGoを選ぶ目安は、次のような作業の途中で[ChatGPT無料版の制限](/ja/chatgpt-muryo)に繰り返しかかるかどうかです。\n\n- チラシに使うイラストを構図違いで何案も作る\n- 資料や表計算ファイルを次々に読み込ませる\n- Pythonを使ったデータ分析を繰り返す\n\nGoでは、この3つの利用枠がいずれも広がります。過去のやり取りをより長く覚えておけるのも利点です。[^chatgpt-go]\n\n逆に、たまに画像を作る程度で、上限が戻るまで待てるなら、急いで有料プランに替える必要はありません。"
+  },
+  {
+   "h": "Goの「Think」とPlusのモデル選択",
+   "md": "**質問ごとにじっくり考えてもらうだけなら、Goでも無料版でも使えます。**[^chatgpt-models]\n\n例えば、旅行の日程に移動時間を加えて組み直してほしいときは、質問を送る前に次の操作をします（ボタン名は英語表示のものです）。[^chatgpt-models]\n\n- ウェブ版では入力欄の「Think」を選ぶ\n- スマホでは「＋」を開いて「Think harder」を選ぶ\n\nここで使うモデルについて、OpenAIの説明は一致していません。GoのヘルプにはGPT-5.6 Lunaとありますが、モデル選択のヘルプにはGPT-6 Lunaのまま思考時間を延ばすとあります。[^chatgpt-go][^chatgpt-models]\n\nPlusでは入力欄のモデル名を選び、使いたいモデルや推論の強さを指定できます。ただし、GPT-5.6 Solは対象の有料プランでChatから提供が終了しています。引き続き選べるのは、Daybreak Blueの利用者など一部のアカウントに限られます。このモデルを目当てにPlusを契約するのはおすすめしません。[^chatgpt-models]"
+  },
+  {
+   "h": "Plusでできることと利用上限",
+   "md": "**資料の読み込みからスライド作成まで任せるなら、Plusが向いています。**\n\n例えば、月報を添付して「先月から変わった点をまとめて」と頼み、続けて「その内容を会議用のスライドにして」と同じチャットで指示できます。「Chat」と「Work」のタブが分かれている場合は、スライドを作る段階で「Work」を選びます。[^chatgpt-plus]\n\n複数のアプリやファイルをまたぐ操作をエージェントに任せたり、Deep Researchで調査を繰り返したりする場合も、Plusが候補になります。[^chatgpt-pricing-jp]\n\n開発が目的なら、まず無料版かGoでCodexを試せます。継続的にコードの修正を頼むなら、[Codexの料金と利用上限](/ja/codex-ryokin)も確認しておきましょう。[^codex-page-jp]\n\nPlusでは、ChatGPTとCodexの利用枠の共通化が順次進んでいます。共通化されたアカウントでは、高度な推論や画像生成にも同じ枠を使います。[^chatgpt-plus]\n\n残りの利用枠は英語表示の「Settings」→「Usage」で確認できます。共通の利用枠を使うには、5時間ごとの枠と週間の枠の両方が残っている必要があります。上限に達しても、Instantでのテキストチャットは続けられます。5時間ごとの枠がリセットされても、週間の枠は回復しません。[^chatgpt-plus]"
+  },
+  {
+   "h": "PlusからGoに変更する方法",
+   "md": "**Goに切り替わるのは、現在の請求期間が終わった時点です。**[^chatgpt-go]\n\nウェブで契約した場合は、次の手順でプランの変更画面を開きます。メニュー名はOpenAIの英語版ヘルプに沿っています。[^chatgpt-go]変更する前に、Goでは広告が表示される場合があることと、ウェブ版やスマホではWorkを使えないことを確認してください。[^chatgpt-ads][^chatgpt-models]\n\n1. Plusを契約したアカウントでChatGPTにログインします。\n2. プロフィールアイコンから「Settings」を開きます。\n3. 「Account」を選び、契約プランをGoに変更します。\n\n変更を申し込んだ後も、請求期間の終了まではPlusを使えます。残りの日数分の返金はなく、次の請求からGoの料金が適用されます。[^chatgpt-go]\n\nApp StoreやGoogle PlayでPlusを契約した場合は、購入したストアで契約を管理します。無料版に戻したい場合は、[ChatGPTの解約方法](/ja/chatgpt-kaiyaku)を確認してください。[^chatgpt-plus]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "ChatGPT Goで画像は1日に何枚まで作れますか？",
+   "a": "OpenAIは無料版より多く生成できると案内していますが、日本の料金表とGoのヘルプには1日あたりの枚数を明記していません。混雑時には一時的に制限がかかる場合もあります。[^chatgpt-pricing-jp][^chatgpt-go]"
+  },
+  {
+   "q": "Goにすると長い文章を一度に入力できますか？",
+   "a": "日本の料金表によると、GPT Instantに入力できるテキストの目安は無料版が約12ページ分、GoとPlusがそれぞれ約40ページ分です。実際に入力できる量は、使っている機能やメモリの内容によって変わる場合があります。[^chatgpt-pricing-jp]"
+  },
+  {
+   "q": "Goの広告は設定で消せますか？",
+   "a": "広告のパーソナライズをオフにしても、広告自体は消えません。広告のテスト対象地域では、無料版なら利用枠が少なくなる代わりに広告を非表示にする設定を選べますが、Goにはこの選択肢がありません。利用枠を減らさず広告を避けたい場合はPlusが候補です。[^chatgpt-ads]"
+  },
+  {
+   "q": "ChatGPT GoやPlusの料金にAPI利用料は含まれますか？",
+   "a": "どちらにも含まれません。OpenAIのAPIを使って自作のアプリなどからモデルを呼び出す場合は、ChatGPTの契約とは別に利用料が発生します。[^chatgpt-go][^chatgpt-plus]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "chatgpt-go": {
+   "label": "OpenAI公式ヘルプ｜ChatGPT Goの機能とプラン変更（英語）",
+   "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-plus": {
+   "label": "OpenAI公式ヘルプ｜ChatGPT Plusの機能と利用上限（英語）",
+   "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-models": {
+   "label": "OpenAI公式ヘルプ｜ChatGPTのモデルと推論レベルの選び方（英語）",
+   "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-ads": {
+   "label": "OpenAI公式ヘルプ｜ChatGPTの広告とプライバシー設定（英語）",
+   "url": "https://help.openai.com/en/articles/20001047",
+   "checked": "2026-12-29"
+  },
+  "codex-page-jp": {
+   "label": "OpenAI公式｜Codexの料金とプラン別の利用上限",
+   "url": "https://chatgpt.com/ja-JP/codex/pricing/",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

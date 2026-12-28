@@ -1,0 +1,133 @@
+{
+  "path": "/ai-plans/claude-pro-vs-max",
+  "type": "plan-choice",
+  "title": "Claude Pro vs Max: is the extra {{diff claude.max.month claude.pro.month}} a month worth it?",
+  "nav": "claude pro vs max",
+  "h1": "claude pro vs max: which plan should you pay for?",
+  "description": "Claude Max offers {{claude.max.usage_x}} times the usage for {{ratio claude.max.month claude.pro.month}} times the monthly price of Pro. See when usage credits cost less and what changes on Ultra.",
+  "keyword": "claude pro vs max",
+  "keywords": [
+    "claude pro vs max",
+    "claude max vs pro",
+    "claude max plan",
+    "claude ultra vs max"
+  ],
+  "answer": "stay on claude pro at {{claude.pro.month}} a month if you rarely hit a limit. claude max costs {{claude.max.month}} a month for {{claude.max.usage_x}} times the usage.[^claude-pricing] try max if limits regularly interrupt work or you'd save {{diff claude.max.month claude.pro.month}} a month in usage credits.",
+  "tags": [
+    "claude",
+    "plans",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/is-claude-max-worth-it",
+    "/ai-plans/is-claude-pro-worth-it",
+    "/ai-plans/claude-limits"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-signpost",
+      "s-clock"
+    ],
+    "bubble": "count the bad days"
+  },
+  "og_line": "what did you spend after pro ran out?",
+  "sections": [
+    {
+      "h": "does claude max give me more usage per dollar?",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "api",
+          "read"
+        ]
+      },
+      "md": "**no. max costs {{ratio claude.max.month claude.pro.month}} times as much as monthly pro and gives you {{claude.max.usage_x}} times the usage per session and per week.** max subscribers also get priority at busy times.[^claude-pricing]\n\na long chat with large files can use more of your allowance than several short conversations. the model matters too.[^claude-limits]"
+    },
+    {
+      "h": "will claude max last me the week?",
+      "show": {
+        "t": "fit",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "used": 100,
+        "days": 4,
+        "note": "look under settings > usage in claude. use the weekly figure and reset time. nothing leaves your browser."
+      },
+      "md": "**if pro runs out on day four, a full week at that pace would use 35% of max.**\n\nenter 100% and the day you ran out. if pro already lasts the week, keep it for now. the estimate assumes the same mix of models. it skips the five-hour limit. on pro, fable costs extra credits.[^claude-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading.\n\n{{until 2027-01-04 account created before december 21, 2026? anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific. start measuring after that.[^claude-holiday]}}"
+    },
+    {
+      "h": "how can i tell which claude limit i hit?",
+      "md": "**open settings, then usage.** compare **current session** with your weekly usage. claude shows you when each resets.[^claude-limits]\n\n- **session limit.** the clock starts with your first message. if you run out before lunch, you may be able to finish that afternoon.[^claude-limits]\n- **weekly limit.** if you run out on thursday and your reset is on monday, a fresh session on friday won't help. claude code and chat [share the same limits](/ai-plans/claude-limits).[^claude-code-plan]\n\nfor two normal weeks, count the days a limit kept you from finishing a job. {{until 2027-01-04 until january 3, 2027, anthropic counts usage at half rate, so start after that.[^claude-holiday]}} if it only happened during one busy project, try capped usage credits on pro first."
+    },
+    {
+      "h": "is it cheaper to buy usage credits on pro?",
+      "md": "**on monthly pro, it takes {{diff claude.max.month claude.pro.month}} in usage credits to bring your bill up to the price of max.** compare what you use each month, since one purchase can last longer. if you spend more, count only the charges max would save you.[^claude-credits]\n\nto set a cap, open **settings**, then **usage**. turn on **usage credits** and choose **adjust limit** before buying credits. leave auto-reload off to approve each purchase yourself.[^claude-credits]"
+    },
+    {
+      "h": "how much would pro cost with 40 extra hours of claude code?",
+      "md": "**our example month costs {{withhours claude.pro.month claude-opus-5-6 40}} with opus or {{withhours claude.pro.month claude-sonnet-5-6 40}} with sonnet.** both totals include monthly pro. compare them with {{claude.max.month}} for max if its allowance covers the whole job.\n\nanthropic bills usage credits by the token at api rates. these are estimates for work beyond pro's limits.[^claude-credits][^claude-api]\n\n| model | estimated cost per hour | full hours for {{diff claude.max.month claude.pro.month}} |\n| --- | --- | --- |\n| opus 5.6 | {{job claude-opus-5-6 coding}} | {{extra claude-opus-5-6}} |\n| sonnet 5.6 | {{job claude-sonnet-5-6 coding}} | {{extra claude-sonnet-5-6}} |\n\nwe assume the coding agent reads 3 million tokens an hour, 92% from cache, and writes 40,000. totals use unrounded rates and leave out cache writes and tool fees."
+    },
+    {
+      "h": "can i spend max's api credits on claude code?",
+      "md": "**no. the {{claude.max.api_credit}} in monthly api credits on max won't cover chat or interactive claude code.** they're for building with the claude api. you can claim them after seven days on the plan, and unused credits expire each billing cycle.[^claude-api-credits] you still pay separately for usage credits.[^claude-code-plan]\n\nif you already pay for the api, look at how much of that bill the credit would replace. {{diff claude.max.month claude.pro.month}} in avoided api charges covers the upgrade from monthly pro."
+    },
+    {
+      "h": "what happens if i already paid for a year of pro?",
+      "md": "**on the web, if your unused pro balance exceeds {{claude.max.month}}, anthropic credits the difference to future bills.** you need the same billing address you used for annual pro.[^claude-max]\n\ngoogle play charges the full max price up front. it turns unused time on pro into extra days on max.[^claude-max]"
+    },
+    {
+      "h": "can i run my routines without using up claude pro?",
+      "md": "**yes. switch the bot that runs those routines to another ai plan or a local model.** we make dusk bot, a desktop app for running several ai bots. in it you can keep claude for code reviews and use a local model for daily summaries.[^dusk-start]\n\nfor that setup, run ollama or lm studio and choose **use a local model** in dusk bot. [routines on your computer](/docs/routines) pause while it sleeps."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what happened to the larger claude max plan?",
+      "a": "anthropic now calls it ultra. max includes {{claude.max.usage_x}} times pro's weekly usage and ultra includes {{claude.ultra.usage_x}} times pro's. if long jobs keep hitting the session limit, consider ultra. it removes that limit for verified accounts. the weekly limit still applies.[^claude-pricing]"
+    },
+    {
+      "q": "can i go back to pro after a month of max?",
+      "a": "yes. claude max bills monthly. you can return to pro when your paid month ends.[^claude-max]"
+    },
+    {
+      "q": "does claude max give me a better version of opus?",
+      "a": "no. claude pro and max include the same opus, sonnet and haiku models.[^claude-pricing]"
+    },
+    {
+      "q": "do i need max to use fable?",
+      "a": "no. on claude pro you pay for fable with usage credits. anthropic lists the max allowance as “{{claude.facts.fable}}”.[^claude-pricing]"
+    }
+  ],
+  "holds": [
+    [
+      "claude.max.month / claude.pro.month",
+      "claude.max.usage_x"
+    ],
+    [
+      "claude.max.usage_x",
+      "5"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

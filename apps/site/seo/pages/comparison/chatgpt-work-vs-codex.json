@@ -1,0 +1,209 @@
+{
+  "path": "/vs/chatgpt-work-vs-codex",
+  "type": "comparison",
+  "title": "ChatGPT Work vs Codex in the same desktop app",
+  "nav": "chatgpt work vs codex",
+  "h1": "chatgpt work vs codex",
+  "description": "Use ChatGPT Work for the spreadsheet and Codex for the code that made it. See when either works and which tasks count toward the same limit.",
+  "keyword": "chatgpt work vs codex",
+  "keywords": [
+    "codex vs chatgpt work"
+  ],
+  "tags": [
+    "chatgpt work",
+    "chatgpt",
+    "codex",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/chatgpt-limits",
+    "/agents-when-laptop-closed",
+    "/ai-plans/codex"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "ChatGPT Work / Codex",
+    "props": [
+      "p-chart",
+      "p-folder"
+    ],
+    "bubble": "file or repo?"
+  },
+  "og_line": "fix the file or the code that made it.",
+  "answer": "use chatgpt work to turn your files into a report or spreadsheet. use codex to change code in a repo, run tests and review the edits.[^1][^agents.chatgpt-work.best_for] for research or a draft, stay in the chat that already has your sources.[^1] both are in the chatgpt desktop app. they share one allowance on pro and eligible plus and business accounts.[^2]",
+  "verdict": {
+    "them_title": "chatgpt work",
+    "them": [
+      "your files are in a chatgpt project or a connected app.[^1]",
+      "you want to preview the finished file and ask for revisions before you download it.[^1]"
+    ],
+    "dusk_title": "codex",
+    "dusk": [
+      "you want to leave a comment on the exact line that needs fixing.[^4]",
+      "you want codex to work in a separate copy of the repo while you keep editing yours.[^agents.codex.parallel_work]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when you switch to codex?",
+    "cols": [
+      "ChatGPT Work",
+      "Codex"
+    ],
+    "rows": [
+      {
+        "label": "where to start on desktop",
+        "cells": [
+          "in chatgpt, choose work if you see the tab. attach a file or open its folder",
+          "choose codex and open the repo on your computer or in codex cloud"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "what you review",
+        "cells": [
+          "the finished document, slides or spreadsheet",
+          "the lines that changed and the test results"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "when either works",
+        "cells": [
+          "research a topic or draft slides from your notes",
+          "codex can do both with the files in your project"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "pull requests",
+        "cells": [
+          "review code in chat, without a pull requests pane",
+          "use the pull requests pane if enabled, or open a pull request from codex cloud"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "fact": "agents.runs_where",
+        "of": [
+          "chatgpt-work",
+          "codex"
+        ],
+        "label": "where the task runs"
+      },
+      {
+        "label": "where to find the chat",
+        "cells": [
+          "recents or the original chatgpt project",
+          "codex has its own history"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "who shares one allowance",
+        "cells": [
+          "pro, plus accounts with shared usage, and standard or premium seats in eligible self-serve business workspaces",
+          "the same accounts when you sign in with chatgpt. openai bills api keys separately"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "what uses that allowance",
+        "cells": [
+          "higher reasoning, image generation and voice, including voice in the desktop app. instant text replies don't count",
+          "codex tasks draw on the same allowance. codex chats don't offer instant"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when should i switch from chatgpt work to codex?",
+      "md": "switch when you need a change you can review and merge into a repo.[^1][^5]\n\nsay your sales spreadsheet lists some orders twice. ask chatgpt work to flag the duplicates and give you a clean copy. ask codex to fix the export in your repo and add a test for duplicate orders.\n\nchatgpt can review code, and codex can write reports.[^1] they keep separate chat histories, though.[^3] if you switch, bring the original file and a short note on what you've already decided."
+    },
+    {
+      "h": "does chatgpt work use up my codex limit?",
+      "md": "yes. on accounts with shared usage, higher reasoning in chatgpt leaves less for codex.[^2] switching views won't refill your allowance.\n\ntext replies on instant don't count, even when you ask about an uploaded file.[^2] chatgpt can switch to higher reasoning during the task. that step counts even if you started on instant.[^agents.chatgpt-work.what_it_is]\n\nopen **usage** in **settings** to see when your [chatgpt and codex limits](/ai-plans/chatgpt-limits) reset. on plus, look for {{plans.chatgpt.plus.usage}}.[^plans.chatgpt.plus.usage] you need room in both. waiting for the shorter one to reset won't help if you've spent the week's allowance. pro has only the weekly limit.[^2]\n\nif you hit the limit, you can still start a new instant chat in chatgpt. that won't restart a paused codex task.[^3]"
+    },
+    {
+      "h": "which one can edit the original file on my computer?",
+      "md": "both can if you give the desktop app access to the folder.[^3] an upload gives chatgpt a copy. to edit the original, open its folder and let chatgpt save changes there.[^2]\n\nfor a local repo, open the folder in codex. if you attach several folders, codex uses the primary one for git and for finding the project's instructions.[^agents.chatgpt-work.instructions_file]\n\nneither can reach a file that exists only on an offline laptop. keep the app open and the computer online for local work.[^agents.chatgpt-work.known_limit][^agents.codex.remote_or_phone] to [keep working with the laptop closed](/agents-when-laptop-closed), give the cloud chat a copy or make the repo available to codex cloud.[^1][^agents.codex.git_and_pr]"
+    },
+    {
+      "h": "how do i see exactly what codex changed?",
+      "md": "choose **last turn** in the desktop review pane to see the edits codex made in its latest reply.[^4] the default view shows unstaged changes across the repo. that can include edits you made yourself before you opened codex.[^4]\n\nbefore you open a pull request, choose **branch** to compare your whole branch with the one you plan to merge into.[^4]"
+    }
+  ],
+  "method": "we read openai's desktop comparison, code review guide and help articles on 28 december 2026. for shared usage, we used the account and seat details in openai's help centre.[^2] the duplicate orders are an example.",
+  "faq": [
+    {
+      "q": "are chatgpt work and codex the same agent?",
+      "a": "openai says work in the cloud uses the part of codex that runs tasks. the tools and permissions can differ.[^agents.chatgpt-work.runs_where] on desktop, chatgpt puts the finished file first. codex shows more of the work behind it.[^1]"
+    },
+    {
+      "q": "where did the work tab go?",
+      "a": "openai has moved work's tools into regular chats on plus, pro and eligible self-serve business accounts.[^3] if you still see the work tab, select it. otherwise, ask in your current chat. for cloud file edits, you can choose medium reasoning or higher yourself.[^agents.chatgpt-work.what_it_is]"
+    },
+    {
+      "q": "do i need a github repo to use codex?",
+      "a": "no. you can start a desktop chat in codex without a project.[^agents.chatgpt-work.instructions_file] codex cloud can also start without a repo if you have the default environment.[^5] the desktop review pane does need a git repo.[^4]"
+    },
+    {
+      "q": "do i pay separately for codex?",
+      "a": "no separate subscription is necessary. sign in with chatgpt to use [codex on your plan](/ai-plans/codex).[^3] if you sign in with an openai api key, openai charges your api account for that work.[^agents.codex.sign_in]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on how chatgpt and codex compare on desktop",
+      "url": "https://learn.chatgpt.com/docs/get-started-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on bringing chat and work together and what counts toward usage",
+      "url": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help on chatgpt work and codex",
+      "url": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on reviewing changes in codex",
+      "url": "https://learn.chatgpt.com/docs/code-review",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on starting a task in codex cloud",
+      "url": "https://learn.chatgpt.com/docs/cloud",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

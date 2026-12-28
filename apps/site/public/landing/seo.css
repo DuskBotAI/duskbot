@@ -22,7 +22,24 @@
 .seo .table thead th { padding-top: 14px; font-weight: 550; color: var(--ink); white-space: nowrap; }
 .seo .table th[scope="row"], .seo .table thead th:first-child { position: sticky; left: 0; z-index: 1; width: 132px; min-width: 120px; max-width: 140px; white-space: normal; }
 .seo .table th[scope="row"] { font-weight: 550; color: var(--ink); }
+@media (min-width: 761px) { .seo .table table:has(thead th:nth-child(4)) :is(td, th) { padding-inline: 12px; } .seo .table table:has(thead th:nth-child(4)) td { min-width: 104px; overflow-wrap: break-word; } .seo .table table:has(thead th:nth-child(4)) thead th { white-space: normal; vertical-align: bottom; } .seo .table table:has(thead th:nth-child(4)) :is(th[scope="row"], thead th:first-child) { width: 112px; min-width: 104px; } }
 .seo .table tbody tr:last-child > * { padding-bottom: 14px; }
+.seo .table .stack td { min-width: 160px; }
+.seo .table .seo-refs { display: block; margin-top: 4px; line-height: 1.2; }
+.seo .table .seo-refs sup { vertical-align: baseline; font-size: 11px; line-height: 1; }
+/* on a phone a table of three columns or more becomes one card per row: the row's name, then each column by its name */
+@media (max-width: 760px) {
+  /* two columns share the width, so no words end behind the edge */
+  .seo .table table:not(.stack) :is(th, td) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .seo .table:has(> .stack) { background: none; border-radius: 0; overflow: visible; }
+  .seo .table .stack, .seo .table .stack tbody { display: grid; gap: 10px; }
+  .seo .table .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .seo .table .stack tbody tr { display: grid; gap: 8px; padding: 14px 16px 16px; border-radius: 16px; background: var(--wash); }
+  .seo .table .stack tbody tr > * { position: static; width: auto; min-width: 0; max-width: none; padding: 0; background: none; overflow-wrap: anywhere; }
+  .seo .table .stack tbody tr > :first-child { font-size: 16.5px; line-height: 1.3; font-weight: 550; color: var(--ink); }
+  .seo .table .stack td[data-label] { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
+  .seo .table .stack td[data-label]::before { content: attr(data-label); font-size: 14px; line-height: 1.6; color: var(--ink-3); }
+}
 .seo sup a { font: 500 11px/1 var(--mono); text-decoration: none; padding: 0 2px; color: var(--blue); }
 .seo-fact { font-size: 15px; color: var(--ink-2); font-weight: 500; }
 .seo-steps { padding-left: 1.3em; }
@@ -31,6 +48,11 @@
 .seo-routine h3 { margin: 0 0 8px; font-size: 18px; }
 .seo-routine .code, .seo-copy { margin: 0; }
 .seo-copy pre code { white-space: pre-wrap; }
+.seo-copy.labelled .code-label { display: block; margin: 0; padding: 18px 84px 0 18px; line-height: 1.4; }
+.seo-copy.labelled pre { padding-top: 10px; }
+.seo .seo-see { margin: 16px 0 0; font-size: 15px; color: var(--ink-2); font-weight: 500; }
+.seo-shot { margin: 32px 0 8px; }
+.seo-shot img { display: block; width: 100%; height: auto; border-radius: var(--r-m); }
 .seo-runs { margin: 8px 0 0; font-size: 14.5px; color: var(--ink-2); font-weight: 500; }
 .seo-runs span { font-family: var(--mono); font-size: 13px; }
 .seo-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 20px; }
@@ -73,6 +95,11 @@
 @media (max-width: 760px) {
   .seo-cards, .seo-hub .seo-cards, .seo-verdict, .seo-specs { grid-template-columns: 1fr; }
   .seo-cta { flex-direction: column; align-items: flex-start; }
+  /* read next is three plain links here, not six picture cards */
+  .seo-related .seo-cards { gap: 2px; margin-top: 8px; }
+  .seo-related .seo-cards a { padding: 10px 0; border-radius: 0; background: none; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 4px; }
+  .seo-related .seo-cards b { margin: 0; }
+  .seo-related .seo-cards img, .seo-related .seo-cards span, .seo-related .seo-cards li:nth-child(n + 4) { display: none; }
   .seo-top .seo-answer, .p-seo-hub .phead .lede { font-size: 17px; }
 }
 /* the free tools */
@@ -96,6 +123,7 @@
    prose list indent */
 .prose .seo-cards, .prose .seo-quick, .prose .seo-check { padding-left: 0; }
 .prose .seo-cards > li, .prose .seo-quick > li, .prose .seo-check > li { margin: 0; }
+.prose .seo-cards > li { padding-left: 0; }
 
 /* the hero: two clouds drift across and two pixels twinkle; nothing moves when motion is reduced */
 .seo-hero { position: relative; overflow: hidden; border-radius: var(--r-l); }
@@ -117,6 +145,7 @@
 .seo-mascot .seo-mini { width: 40px; height: 40px; animation: seo-bob 3s ease-in-out infinite; }
 @keyframes seo-bob { 50% { translate: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .seo-mascot .seo-mini { animation: none; } }
+.seo :not(pre) > code { overflow-wrap: anywhere; }
 .seo-spotted { position: relative; }
 .seo-spot { float: right; width: 92px; height: auto; margin: 0 0 12px 20px; image-rendering: pixelated; rotate: 3deg; }
 .seo-th { display: inline-flex; align-items: center; gap: 6px; }
@@ -131,14 +160,10 @@
 .seo-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gut); }
 .seo-ba .code { margin: 0; } .seo-ba pre code { white-space: pre-wrap; }
 
-/* checklist, estimate, mistakes, tip */
+/* checklist, mistakes, tip */
 .seo-check { list-style: none; display: grid; gap: 8px; }
 .seo-check li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 10px 14px; border-radius: var(--r-m); background: var(--wash); }
 .seo-check .i { width: 18px; height: 18px; margin-top: 3px; color: var(--green); }
-.seo-saves { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; padding: 20px 22px; border-radius: var(--r-xl); background: var(--t-lemon); }
-.seo-saves-n { margin: 0 0 8px; font-size: 22px; line-height: 1.3; font-weight: 550; color: var(--ink); letter-spacing: -0.02em; }
-.seo-formula { background: #fff; margin: 10px 0; }
-.seo-formula code { white-space: pre-wrap; }
 .seo-mistakes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gut); }
 .seo-mistakes > div { padding: 16px 18px; border-radius: var(--r-l); background: var(--t-pink); }
 .seo-mistakes > div:nth-child(even) { background: var(--t-sky); }
@@ -149,6 +174,91 @@
 @media (max-width: 760px) {
   .seo-ba, .seo-mistakes { grid-template-columns: 1fr; }
   .seo-spot { width: 64px; }
+  .seo-copy.labelled .code-label { padding-right: 72px; font-size: 11.5px; }
   .seo-mascot { display: none; }
 }
 @media (pointer: coarse) { .seo-hubs a { padding: 10px 16px; } }
+
+/* a figure inside an article (seo/figures.mjs): small drawn scenes on the site's sky and grass, with real words under them */
+.doc.prose > .seo-fig { max-width: none; margin: 32px 0 8px; }
+.seo-fig { padding: 18px; border-radius: var(--r-xl); background: var(--t-sky); }
+.seo-fig figcaption { margin: 0 4px 14px; font-size: 17px; line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); text-align: left; }
+.seo-fig figcaption b, .seo-fig p b { font-weight: 550; }
+.seo-fig p { margin: 0; }
+.seo-fig :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
+.seo-fig li { margin: 0; padding: 0; }
+.seo-fig-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.seo-fig-cards:is(.n2, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seo-fig-cards.plus, .seo-fig-cards.next { gap: 28px; }
+.seo-fig-cards > li, .seo-fig-night li { position: relative; border-radius: var(--r-l); background: #fff; }
+.seo-fig-cards > li > p { padding: 12px 14px 16px; }
+.seo-fig-cards b { display: block; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); }
+.seo-fig-cards span:not([class]) { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; font-weight: 500; color: var(--ink-2); }
+.seo-fig code { font-size: 12px; }
+/* the pixel plus and arrow between two cards */
+.seo-fig-cards:is(.plus, .next) > li + li::before { content: ""; position: absolute; top: 48px; left: -26px; width: 24px; height: 24px; background: var(--ink); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h2v2h2v2H5v2H3V5H1V3h2z'/%3E%3C/svg%3E"); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.seo-fig-cards.next > li + li::before { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h1v1h1v1h1v2H6v1H5v1H4V5H1V3h3z'/%3E%3C/svg%3E"); }
+/* one scene: a flat sky, a stepped strip of grass, an object and a bot standing on it */
+.seo-pic { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 120px; padding-bottom: 14px; overflow: hidden; border-radius: var(--r-l) var(--r-l) 0 0; background: #90e4fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='30' shape-rendering='crispEdges'%3E%3Cpath fill='%23c9f63f' d='M0 12h24V6h48V0h60v6h36v6h24v18H0z'/%3E%3Cpath fill='%23a9de33' d='M0 24h60v-6h72v6h60v6H0z'/%3E%3C/svg%3E") left bottom / 192px 30px repeat-x; }
+.seo-pic.dawn { background-color: #ffc4dd; }
+.seo-pic.night { background-color: #283b80; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='30' shape-rendering='crispEdges'%3E%3Cpath fill='%238fb52b' d='M0 12h24V6h48V0h60v6h36v6h24v18H0z'/%3E%3Cpath fill='%2378991f' d='M0 24h60v-6h72v6h60v6H0z'/%3E%3C/svg%3E"); }
+.seo-pic img { display: block; flex: none; margin: 0; border-radius: 0; image-rendering: pixelated; }
+.seo-pic-bot, .seo-fig-face, .seo-fig-face span { display: block; flex: none; line-height: 0; }
+.seo-pic svg, .seo-fig-face svg { display: block; overflow: visible; }
+.seo-pic-up { display: grid; justify-items: center; line-height: 0; }
+.seo-pic-up .seo-pic-bot { margin-bottom: -9px; z-index: 1; }
+/* the same three moments, once per place */
+.seo-fig-night + .seo-fig-night { margin-top: 16px; }
+.seo-fig-row { margin: 0 4px 8px !important; font-size: 15px; color: var(--ink); }
+.seo-fig-night ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.seo-fig-night li { border-radius: 0; overflow: hidden; }
+.seo-fig-night li:first-child { border-radius: var(--r-l) 0 0 var(--r-l); }
+.seo-fig-night li:last-child { border-radius: 0 var(--r-l) var(--r-l) 0; }
+.seo-fig-night .seo-pic { height: 100px; border-radius: 0; }
+.seo-fig-night li > p { padding: 10px 12px 14px; font-size: 14.5px; line-height: 1.4; }
+.seo-fig-night li b { display: block; color: var(--ink); }
+.seo-fig-night li p > span { color: var(--ink-2); font-weight: 500; }
+/* what goes ahead, what waits, what never happens */
+.seo-fig-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.seo-fig-lanes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seo-fig-lanes > div { padding: 16px 16px 18px; border-radius: var(--r-l); background: #fff; }
+.seo-fig-lanes p b { display: block; margin: 12px 0 8px; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); }
+.seo-fig-lanes li { padding: 4px 0; font-size: 14.5px; line-height: 1.4; font-weight: 500; color: var(--ink-2); }
+.seo-fig-lanes .lane-go { background: var(--t-lime); } .seo-fig-lanes .lane-ask { background: var(--t-lemon); } .seo-fig-lanes .lane-stop { background: var(--t-pink); }
+.seo-fig .seo-fig-note { margin: 14px 4px 0; font-size: 14.5px; line-height: 1.45; font-weight: 500; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .seo-fig { padding: 14px; }
+  .seo-fig-cards, .seo-fig-cards:is(.n2, .n4), .seo-fig-lanes, .seo-fig-lanes.n2 { grid-template-columns: minmax(0, 1fr); }
+  .seo-fig-cards > li { display: grid; grid-template-columns: 124px minmax(0, 1fr); overflow: hidden; }
+  .seo-fig-cards .seo-pic { height: auto; min-height: 112px; border-radius: 0; gap: 4px; }
+  .seo-fig-cards .seo-pic > img { height: auto; max-width: 58px; max-height: 66px; width: auto; }
+  .seo-fig-cards .seo-pic > .seo-pic-bot { zoom: 0.84; }
+  .seo-fig-cards .seo-pic-up { zoom: 0.84; }
+  .seo-fig-cards > li > p { align-self: center; padding: 12px 14px; }
+  .seo-fig-cards:is(.plus, .next) > li { overflow: visible; }
+  .seo-fig-cards:is(.plus, .next) .seo-pic { border-radius: var(--r-l) 0 0 var(--r-l); }
+  .seo-fig-cards:is(.plus, .next) > li + li::before { top: -26px; left: 50px; }
+  .seo-fig-cards.next > li + li::before { rotate: 90deg; }
+  .seo-fig-night .seo-pic { height: 88px; padding-bottom: 12px; gap: 2px; }
+  .seo-fig-night .seo-pic > img { width: auto; height: auto; max-width: 44px; }
+  .seo-fig-night .seo-pic > .seo-pic-bot { zoom: 0.84; }
+  .seo-fig-night .seo-pic-up { zoom: 0.84; }
+  .seo-fig-night li > p { padding: 9px 9px 12px; font-size: 14px; }
+  .seo-fig-lanes > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .seo-fig-lanes p b { margin: 0; }
+  .seo-fig-lanes ul { grid-column: 1 / -1; margin-top: 6px; }
+}
+
+/* japanese: the brand face has no kana or kanji, so latin letters keep it and the rest comes from the reader's system. tight
+   tracking and leading made for latin squash it, headings break between phrases where the browser can, and strict line
+   breaking keeps small kana and closing marks off the start of a line */
+html:lang(ja) { --sans: "General Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif; --mono: "Geist Mono", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, monospace; }
+html:lang(ja) body { line-break: strict; }
+html:lang(ja) main :is(h1, h2, h3, p, li, td, th, a, b, .lede), html:lang(ja) .foot * { letter-spacing: 0; }
+html:lang(ja) main :is(h1, h2, h3, th) { word-break: auto-phrase; }
+html:lang(ja) .seo-top h1 { font-size: clamp(28px, 3.7vw, 44px); line-height: 1.32; letter-spacing: -0.01em; }
+html:lang(ja) .prose h2 { font-size: 25px; line-height: 1.42; }
+html:lang(ja) .prose h3 { line-height: 1.5; }
+html:lang(ja) .prose :is(p, li, td), html:lang(ja) .seo-top .seo-answer { line-height: 1.85; text-wrap: wrap; }
+html:lang(ja) .prose :is(td, th) { line-height: 1.6; }
+html:lang(ja) .prose sup { line-height: 0; }

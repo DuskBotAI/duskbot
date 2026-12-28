@@ -26,6 +26,7 @@ vi.mock("@/lib/copy-text", async (importOriginal) => ({
 
 const { BotRoutines } = await import("./BotRoutines");
 const { applyAppTriggerSnapshot } = await import("@/lib/app-triggers");
+const { ApiError } = await import("@/state/store");
 
 const now = Date.now();
 const scout = { id: "bot-a", name: "Scout", color: "green", threadId: "thread-a", hidden: false, messages: [], modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, tasks: [{ threadId: "thread-r", title: "Inbox digests" }] } as unknown as Bot;
@@ -449,6 +450,40 @@ describe("what a bot set to happen later on its own", () => {
     flushSync(() => followUp("run-again")!.querySelector<HTMLButtonElement>("[role=switch]")!.click());
     await settle();
     expect(writes()).toEqual([["/api/waits/wait-1/cancel", "POST", undefined], ["/api/routine-runs/run-again/cancel", "POST", undefined]]);
+  });
+
+  it("clears an already-ended wait on 404 without showing an error, and still surfaces real failures", async () => {
+    fixture.state.routines = [];
+    fixture.state.routineRuns = [];
+    let listed = [wait];
+    fixture.api.mockImplementation(async (path: unknown) => {
+      if (path === "/api/waits") return { waits: listed };
+      if (path === "/api/waits/wait-1/cancel") {
+        listed = [];
+        throw new ApiError("no such wait", 404, { error: "no such wait" });
+      }
+      return {};
+    });
+    mount();
+    await vi.waitFor(() => expect(followUp("wait-1")).not.toBeNull());
+    flushSync(() => followUp("wait-1")!.querySelector<HTMLButtonElement>("[role=switch]")!.click());
+    await vi.waitFor(() => expect(followUp("wait-1")).toBeNull());
+    expect(container.querySelector("[role=alert]")).toBeNull();
+
+    const wait2 = { ...wait, id: "wait-2", label: "Deploy check" };
+    listed = [wait2];
+    root!.unmount();
+    container.remove();
+    fixture.api.mockImplementation(async (path: unknown) => {
+      if (path === "/api/waits") return { waits: listed };
+      if (path === "/api/waits/wait-2/cancel") throw new ApiError("Internal Server Error", 500);
+      return {};
+    });
+    mount();
+    await vi.waitFor(() => expect(followUp("wait-2")).not.toBeNull());
+    flushSync(() => followUp("wait-2")!.querySelector<HTMLButtonElement>("[role=switch]")!.click());
+    await vi.waitFor(() => expect(container.querySelector("[role=alert]")).not.toBeNull());
+    expect(followUp("wait-2")).not.toBeNull();
   });
 
   it("keeps the empty line when nothing at all is scheduled", async () => {

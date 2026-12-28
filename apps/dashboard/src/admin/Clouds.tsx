@@ -10,10 +10,12 @@ import { AnimatePresence } from "../ui/motion";
 import { AdminHeader, ConfirmAction, Failed, Loading, n, Status } from "./ui";
 
 const REOPEN_DEFAULT_DAYS = 3, REOPEN_DAY_CHOICES = Array.from({ length: 14 }, (_, i) => i + 1), EGRESS_ALLOW_GB = 10;
-type Action = "pause" | "resume" | "reopen" | "delete" | "end-trial" | "update-now" | "retry-setup" | "egress-allow";
+type Action = "pause" | "resume" | "block" | "unblock" | "reopen" | "delete" | "end-trial" | "update-now" | "retry-setup" | "egress-allow";
 const COPY: Record<Action, { title: (name: string) => string; body: string; button: string; done: string }> = {
   pause: { title: (name) => `pause ${name}?`, body: "the machine powers off. the owner's bots stop answering until it's resumed, by you or by them.", button: "pause cloud", done: "paused" },
   resume: { title: (name) => `resume ${name}?`, body: "the machine starts again and its bots come back within a few minutes.", button: "resume cloud", done: "resuming" },
+  block: { title: (name) => `block ${name}?`, body: "for abuse, like mining. the machine stops and the owner can't start it again: no wake, routine or setup runs until you unblock it. its data is kept, and its plan and payments don't change. the owner is told to write to us.", button: "block cloud", done: "blocked" },
+  unblock: { title: (name) => `unblock ${name}?`, body: "it goes back to asleep. nothing starts until its owner, a message or you wake it.", button: "unblock cloud", done: "unblocked" },
   reopen: { title: (name) => `reopen ${name}?`, body: "its plan ended. it runs again for the days you pick, at no charge, so the owner can move their bots off. after that it ends again on its own: a final backup, then its data is kept 30 days.", button: "reopen cloud", done: "reopening" },
   "end-trial": { title: (name) => `end the update trial on ${name}?`, body: "the home update on trial is kept now instead of after its day of trial, once its self-test has passed, so the next release installs at the cloud's next quiet moment.", button: "end trial", done: "trial ended" },
   "update-now": { title: (name) => `update ${name} now?`, body: "the newest signed home release installs on the next pass, even while its owner is on it or work shows as running. the home restarts, and the usual self-test and rollback still apply.", button: "update now", done: "update queued" },
@@ -45,6 +47,8 @@ export function CloudTable({ clouds, onChanged, owner = true }: { clouds: CloudR
               <Td className="w-12 text-end">
                 <RowMenu label={`actions for ${c.name}`} items={[
                   { label: "pause", disabled: !c.actions.pause, onSelect: () => setPending({ cloud: c, action: "pause" }) },
+                  ...(c.actions.block ? [{ label: "block", danger: true, onSelect: () => setPending({ cloud: c, action: "block" }) }] : []),
+                  ...(c.actions.unblock ? [{ label: "unblock", onSelect: () => setPending({ cloud: c, action: "unblock" }) }] : []),
                   { label: "resume", disabled: !c.actions.resume, onSelect: () => setPending({ cloud: c, action: "resume" }) },
                   ...(c.actions.reopen ? [{ label: "reopen for a few days", onSelect: () => { setDays(REOPEN_DEFAULT_DAYS); setPending({ cloud: c, action: "reopen" }); } }] : []),
                   ...(c.actions.endTrial ? [{ label: "end update trial", onSelect: () => setPending({ cloud: c, action: "end-trial" }) }] : []),
@@ -71,7 +75,7 @@ export function CloudTable({ clouds, onChanged, owner = true }: { clouds: CloudR
               </div>
             </>
           ) : COPY[pending.action].body}
-          action={COPY[pending.action].button} danger={pending.action === "pause" || pending.action === "delete"}
+          action={COPY[pending.action].button} danger={pending.action === "pause" || pending.action === "block" || pending.action === "delete"}
           onConfirm={async () => {
             await adminCall(`/clouds/${pending.cloud.id}/${pending.action}`, { body: { confirm: pending.cloud.name, ...(pending.action === "reopen" ? { days } : {}), ...(pending.action === "egress-allow" ? { gb: EGRESS_ALLOW_GB } : {}) } });
             toast(`${pending.cloud.name}: ${COPY[pending.action].done}`);

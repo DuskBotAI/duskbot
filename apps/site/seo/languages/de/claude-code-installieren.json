@@ -1,0 +1,96 @@
+{
+ "path": "/de/claude-code-installieren",
+ "en": "/guides/install-claude-code",
+ "title": "Claude Code installieren unter Windows, macOS und Linux",
+ "nav": "Claude Code installieren",
+ "h1": "Claude Code installieren und zum ersten Mal starten",
+ "description": "So installierst du Claude Code unter Windows, macOS und Linux. Mit Befehlen für PowerShell, CMD und WSL, Anleitung zur Anmeldung und Hilfe bei Startfehlern.",
+ "keywords": [
+  "Claude Code installieren",
+  "Claude Code Installation",
+  "Claude Code Windows",
+  "Claude Code VS Code",
+  "Claude Code Mac",
+  "Claude Code Linux",
+  "Claude Code PowerShell"
+ ],
+ "answer": "Auf dem Mac, unter Linux und in WSL installierst du Claude Code mit `curl -fsSL https://claude.ai/install.sh | bash` im Terminal. Unter Windows führst du `irm https://claude.ai/install.ps1 | iex` in PowerShell aus.[^setup-de] Öffne danach ein neues Terminal im Projektordner, prüfe mit `claude --version` die Installation und starte mit `claude` die Anmeldung im Browser.[^quick-en]",
+ "sections": [
+  {
+   "h": "Was du für Claude Code brauchst",
+   "md": "**Wenn du bereits Claude Pro hast, kannst du dir ein weiteres Abo sparen.**[^setup-de]\n\nClaude Code ist in Pro, Max, Ultra, Team und Enterprise enthalten. Mit dem kostenlosen Claude-Konto hast du keinen Zugriff.[^setup-de] Nutzt deine Firma Team oder Enterprise, melde dich mit dem Konto an, an das ihre Einladung ging.[^auth-en]\n\nOhne Abo kannst du über die Claude Console vorab API-Guthaben kaufen.[^quick-en] Wenn du nur gelegentlich programmierst, vergleiche vor dem Abschluss eines Abos die [Claude-Tarife](/de/claude-kosten) mit den [Kosten für Claude Code über die API](/de/claude-code-kosten).\n\nDein Rechner braucht mindestens 4 GB Arbeitsspeicher, einen x64- oder ARM64-Prozessor und eine Internetverbindung. Anthropic muss Claude Code in deinem Land anbieten.[^setup-de]\n\n| System | Mindestversion |\n| --- | --- |\n| macOS | 13.0 |\n| Windows 10 | 1809 |\n| Windows Server | 2019 |\n| Ubuntu | 20.04 |\n| Debian | 10 |\n| Alpine Linux | 3.19 |\n\nDiese Mindestversionen nennt Anthropic in den Systemanforderungen für Claude Code.[^setup-de]"
+  },
+  {
+   "h": "Der passende Installationsbefehl für dein System",
+   "md": "**Wähle einen dieser fünf Wege. Anthropic empfiehlt die native Installation.**[^setup-de]\n\nAnthropic bietet außerdem Pakete für apt, dnf und apk unter Debian, Fedora, RHEL und Alpine sowie ein npm-Paket an.[^setup-de]\n\nDie ersten drei Befehle sind die native Installation. Während des Downloads siehst du keinen Fortschrittsbalken. Warte, bis das Installationsprogramm fertig ist.[^setup-de]\n\n**macOS, Linux und WSL** verwenden denselben Befehl. Für WSL öffnest du deine Linux-Distribution. Unter Alpine installierst du vorab mit `apk add bash curl` die benötigten Programme.[^setup-de]\n\n```sh\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\n**Windows PowerShell** erkennst du am `PS` vor dem Verzeichnispfad. Du brauchst für die Installation keine Administratorrechte.[^setup-de]\n\n```sh\nirm https://claude.ai/install.ps1 | iex\n```\n\n**Windows-Eingabeaufforderung (CMD)** zeigt den Pfad ohne vorangestelltes `PS` an. Kopiere hier die komplette Zeile.[^trouble-en]\n\n```sh\ncurl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd\n```\n\n**Homebrew auf dem Mac** installiert mit diesem Befehl die stabile Version. Sie liegt üblicherweise etwa eine Woche hinter der neuesten Ausgabe. Homebrew-Installationen aktualisieren sich nicht automatisch.[^setup-de]\n\n```sh\nbrew install --cask claude-code\n```\n\n**WinGet unter Windows** installiert Claude Code über die Windows-Paketverwaltung. WinGet-Installationen aktualisieren sich nicht automatisch.[^setup-de]\n\n```sh\nwinget install Anthropic.ClaudeCode\n```"
+  },
+  {
+   "h": "Installation prüfen und bei Claude anmelden",
+   "md": "**Eine Versionsnummer zeigt dir, dass das Terminal Claude Code findet.**[^setup-de]\n\nÖffne ein neues Terminalfenster im Ordner deines Projekts. Führe die beiden Prüfungen nacheinander aus.[^setup-de]\n\n```sh\nclaude --version\nclaude doctor\n```\n\nDer erste Befehl gibt die Versionsnummer mit dem Zusatz `(Claude Code)` aus. Der zweite prüft auch die Einstellungen und schlägt bei Problemen Lösungen vor. Dabei startet noch keine Sitzung.[^setup-de]\n\nGib jetzt im selben Fenster den Startbefehl ein.[^quick-en]\n\n```sh\nclaude\n```\n\n1. Melde dich beim ersten Start im Browser mit deinem Claude- oder Console-Konto an.[^auth-en]\n2. Öffnet sich kein Browserfenster, drücke im Terminal `c`, um die Anmeldeadresse zu kopieren, und füge sie im Browser ein.[^auth-en]\n3. Zeigt der Browser einen Code an, füge ihn im Terminal bei „Paste code here if prompted“ ein.[^auth-en]\n4. Sobald „Login successful“ erscheint, drücke die Eingabetaste.[^auth-en]\n\nÜber dem Eingabefeld siehst du jetzt das Arbeitsverzeichnis. Prüfe, ob es der richtige Ordner ist. Ein guter erster Prompt lautet „In welcher Datei startet die Anwendung? Erkläre mir den Aufbau des Projekts, ohne Dateien zu ändern.“ Claude liest die benötigten Dateien selbst.[^quick-en]"
+  },
+  {
+   "h": "Claude Code in VS Code oder ohne Terminal nutzen",
+   "md": "**Für den Chat in VS Code genügt die Claude-Code-Erweiterung.**[^trouble-en]\n\nDie Erweiterung bringt eine eigene Kopie des Kommandozeilenprogramms mit. Sie trägt diese allerdings nicht in den Suchpfad `PATH` ein. Deshalb kann der Chat im Editor funktionieren, obwohl das integrierte Terminal den Befehl `claude` nicht kennt.[^trouble-en]\n\nWillst du Claude Code zusätzlich im Terminal starten, führe einen der Installationsbefehle oben aus. Beende anschließend VS Code vollständig und öffne den Editor erneut, damit das integrierte Terminal den neuen Suchpfad übernimmt.[^trouble-en]\n\nWenn du ganz ohne Terminal arbeiten möchtest, lade für macOS oder Windows die Claude-Desktop-App herunter. Unter Linux bietet Anthropic die App über die Paketverwaltung `apt` an.[^trouble-en]"
+  },
+  {
+   "h": "Fünf häufige Fehler bei der Installation",
+   "md": "**Öffne bei einem unbekannten Befehl zuerst ein neues Terminalfenster.**[^trouble-en]\n\n| Fehlermeldung | Was hilft |\n| --- | --- |\n| `command not found: claude` | Prüfe den Suchpfad wie unten beschrieben.[^trouble-en] |\n| `irm` unbekannt | Führe den Befehl in PowerShell aus.[^setup-de] |\n| `&&` unzulässig | Öffne für diese Zeile die Eingabeaufforderung (CMD).[^setup-de] |\n| `403` beim Download | Prüfe Länderfreigabe, Proxy und Firewall.[^trouble-en] |\n| `That code wasn't accepted` | Melde dich erneut an und füge den neuen Code ein.[^trouble-en] |\n\n**Fehlt der Eintrag im Suchpfad?** Nach einer nativen Installation prüfst du auf dem Mac oder unter Linux mit `ls -la ~/.local/bin/claude` zuerst, ob die Datei vorhanden ist. Fehlt ihr Ordner im Suchpfad, ergänze ihn einmalig.[^trouble-en]\n\nFür Zsh, die Standardshell auf dem Mac, verwendest du diese Zeilen.[^trouble-en]\n\n```sh\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zshrc\nsource ~/.zshrc\n```\n\nUnter Linux mit Bash schreibst du die Zeile in die Datei `~/.bashrc`. Nutzt du Bash auf dem Mac, nimm stattdessen `~/.bash_profile`.[^trouble-en]\n\n```sh\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc\nsource ~/.bashrc\n```\n\nUnter Windows prüfst du in PowerShell, ob die native Installation vorhanden ist.[^trouble-en]\n\n```sh\nTest-Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\"\n```\n\nBei `True` ist die Datei da. Fehlt der Ordner im Suchpfad, ergänze `%USERPROFILE%\\.local\\bin` in der Benutzervariablen `Path` und starte das Terminal neu. Bei `False` gibt es keine native Installation. Prüfe, ob du bisher nur die VS-Code-Erweiterung oder Claude Code über npm oder WinGet installiert hast.[^trouble-en]"
+  },
+  {
+   "h": "Claude Code aktualisieren und deinstallieren",
+   "md": "**Die native Installation aktualisiert sich automatisch im Hintergrund.**[^setup-de]\n\nDie neue Version wird beim nächsten Start aktiv. Mit `claude update` kannst du das Update sofort anstoßen. Installationen über Homebrew und WinGet aktualisierst du standardmäßig von Hand.[^setup-de]\n\n- **Homebrew:** Mit `brew upgrade claude-code` aktualisierst du die stabile Version. Zum Entfernen führst du `brew uninstall --cask claude-code` aus.[^setup-de][^trouble-en]\n- **WinGet:** Mit `winget upgrade Anthropic.ClaudeCode` aktualisierst du Claude Code. Zum Entfernen führst du `winget uninstall Anthropic.ClaudeCode` aus.[^setup-de][^trouble-en]\n\nBei einer nativen Installation entfernst du auf dem Mac, unter Linux und in WSL die Datei `~/.local/bin/claude` und den kompletten Ordner `~/.local/share/claude`. Unter Windows löschst du `claude.exe` im Ordner `%USERPROFILE%\\.local\\bin` und zusätzlich den Ordner `%USERPROFILE%\\.local\\share\\claude`. Deine Einstellungen in `~/.claude` bleiben dabei erhalten.[^setup-en]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Brauche ich Node.js oder npm für Claude Code?",
+   "a": "Nein. Die native Version läuft ohne Node.js. Nur wenn du Claude Code über npm installieren möchtest, brauchst du Node.js ab Version 18. Anthropic rät davon ab, die npm-Installation mit `sudo` auszuführen.[^setup-en]"
+  },
+  {
+   "q": "Muss ich unter Windows Git Bash oder WSL installieren?",
+   "a": "Nein. Ohne Git für Windows führt Claude Code Befehle über PowerShell aus. Mit Git für Windows kann es zusätzlich Git Bash nutzen. WSL 2 lohnt sich, wenn du mit Linux-Werkzeugen arbeitest oder Befehle in einer Sandbox ausführen möchtest. Installiere und starte Claude Code dann direkt in WSL.[^setup-de]"
+  },
+  {
+   "q": "Warum fragt Claude Code trotz Pro-Abo nach einem API-Schlüssel?",
+   "a": "Ist die Umgebungsvariable `ANTHROPIC_API_KEY` gesetzt, fragt Claude Code beim interaktiven Start, ob es den Schlüssel verwenden soll. Lehne ab, wenn du dein Abo nutzen möchtest. Hast du schon zugestimmt, schalte unter `/config` die Option „Use custom API key“ aus. Bist du noch nicht mit deinem Abo angemeldet, melde dich mit `/login` an.[^auth-en]"
+  },
+  {
+   "q": "Wie öffne ich meine letzte Claude-Code-Sitzung wieder?",
+   "a": "Öffne das Terminal im selben Projektordner und führe `claude -c` aus. Damit setzt du das letzte Gespräch in diesem Ordner fort. Innerhalb einer laufenden Sitzung kannst du mit `/resume` eine frühere Unterhaltung aufrufen.[^quick-en]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "setup-de": {
+   "label": "Anthropic: Systemanforderungen, Installation und Updates von Claude Code",
+   "url": "https://code.claude.com/docs/de/setup",
+   "checked": "2026-12-29"
+  },
+  "setup-en": {
+   "label": "Anthropic: Installationsverfahren und Voraussetzungen für npm (Englisch)",
+   "url": "https://code.claude.com/docs/en/setup",
+   "checked": "2026-12-29"
+  },
+  "quick-en": {
+   "label": "Anthropic: Schnellstart und erste Sitzung mit Claude Code (Englisch)",
+   "url": "https://code.claude.com/docs/en/quickstart",
+   "checked": "2026-12-29"
+  },
+  "trouble-en": {
+   "label": "Anthropic: Fehler bei der Installation und Anmeldung beheben (Englisch)",
+   "url": "https://code.claude.com/docs/en/troubleshoot-install",
+   "checked": "2026-12-29"
+  },
+  "auth-en": {
+   "label": "Anthropic: Anmeldung, Kontotypen und API-Schlüssel für Claude Code (Englisch)",
+   "url": "https://code.claude.com/docs/en/authentication",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

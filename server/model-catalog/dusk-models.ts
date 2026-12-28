@@ -26,6 +26,8 @@ export interface CuratedModel {
   /** Offered even when the engine's own list leaves it out, e.g. an engine CLI older than the model. */
   add?: true;
   contextWindow?: number;
+  /** The engine CLI release the vendor names as the first for this model; an older one is offered it with an update notice. */
+  minVersion?: string;
 }
 
 export interface CuratedEngine {
@@ -82,7 +84,7 @@ export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
     const seen = new Set<string>();
     for (const row of entry.models.slice(0, MAX_MODELS)) {
       if (!row || typeof row !== "object") continue;
-      const model = row as { id?: unknown; label?: unknown; add?: unknown; contextWindow?: unknown };
+      const model = row as { id?: unknown; label?: unknown; add?: unknown; contextWindow?: unknown; minVersion?: unknown };
       if (typeof model.id !== "string" || !MODEL_ID.test(model.id) || seen.has(model.id)) continue;
       if (typeof model.label !== "string" || !model.label.trim() || model.label.length > 80 || CONTROL.test(model.label)) continue;
       seen.add(model.id);
@@ -91,6 +93,7 @@ export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
         label: model.label.trim(),
         ...(model.add === true ? { add: true as const } : {}),
         ...(Number.isSafeInteger(model.contextWindow) && (model.contextWindow as number) > 0 ? { contextWindow: model.contextWindow as number } : {}),
+        ...(typeof model.minVersion === "string" && RELEASE.test(model.minVersion) ? { minVersion: model.minVersion } : {}),
       });
     }
     engines[key] = {

@@ -2148,6 +2148,24 @@
   "hash": "02c67a4a0372343a"
  },
  {
+  "id": "mcp--blender",
+  "seo": "/mcp/blender",
+  "alt": "connect the blender mcp server: an indigo pixel bot standing beside the Blender mark on a hill under a blue pixel sky",
+  "hash": "879f9eb5c9ff492a"
+ },
+ {
+  "id": "mcp--chrome-devtools",
+  "seo": "/mcp/chrome-devtools",
+  "alt": "connect the chrome devtools mcp server: a blue pixel bot standing beside the Chrome DevTools mark on a hill under a blue pixel sky",
+  "hash": "f6298f1e50832854"
+ },
+ {
+  "id": "mcp--figma",
+  "seo": "/mcp/figma",
+  "alt": "connect the figma mcp server: a purple pixel bot standing beside the Figma mark on a hill under a blue pixel sky",
+  "hash": "d9ad8932bf0ad89d"
+ },
+ {
   "id": "mcp--linear",
   "seo": "/mcp/linear",
   "alt": "connect the linear mcp server: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",

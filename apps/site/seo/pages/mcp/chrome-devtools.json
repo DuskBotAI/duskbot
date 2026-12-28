@@ -1,0 +1,269 @@
+{
+  "path": "/mcp/chrome-devtools",
+  "type": "mcp",
+  "server": "chrome-devtools",
+  "part": "code",
+  "title": "Chrome DevTools MCP setup and privacy flags",
+  "nav": "chrome devtools",
+  "h1": "how to set up chrome devtools mcp with a temporary profile",
+  "description": "Set up Chrome DevTools MCP in Claude Code, Claude Desktop, Codex or Grok Build. Use a temporary profile and turn off usage statistics and CrUX lookups.",
+  "keyword": "chrome devtools mcp",
+  "keywords": [
+    "chrome devtools mcp server",
+    "chrome devtools mcp claude code",
+    "chrome devtools mcp codex",
+    "chrome devtools mcp cursor",
+    "chrome devtools mcp autoconnect",
+    "chrome devtools mcp vs playwright mcp"
+  ],
+  "tags": [
+    "mcp",
+    "chrome devtools",
+    "browser automation",
+    "debugging"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/playwright",
+    "/mcp/sentry",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "label": "Chrome DevTools",
+    "props": [
+      "s-computer",
+      "p-magnifier"
+    ],
+    "bubble": "which request failed?"
+  },
+  "og_line": "inspect a page in a fresh chrome profile.",
+  "answer": "google’s official chrome devtools mcp server can read cookie headers, click buttons and run javascript.[^mcp.chrome-devtools.made_by][^2] your app runs `{{mcp.chrome-devtools.command}}` locally with no server sign-in.[^mcp.chrome-devtools.command][^mcp.chrome-devtools.sign_in]\n\nby default, chrome opens a separate window and reuses its mcp profile between runs.[^3] `--isolated` creates a temporary profile and removes it when chrome closes. your saved mcp profile stays untouched.[^mcp.chrome-devtools.isolated][^3]",
+  "before": "use the latest node.js lts, npm and current stable chrome.[^mcp.chrome-devtools.needs]\n\ngoogle collects tool success rates, timings and environment details by default. add `--no-usage-statistics` to opt out, even if you’ve disabled chrome metrics.[^1]\n\nperformance tools may send trace urls to google for real-user data. `--no-performance-crux` stops those lookups.[^1]\n\nthe last two flags remove input tools and block direct script evaluation. page scripts still run.[^4]\n\nin codex, after you run the `codex mcp add` line below, open `~/.codex/config.toml` and look under `[mcp_servers.chrome-devtools]`. for the first question, add this line there.[^9][^17]\n\n```toml\nenabled_tools = [\"list_pages\", \"list_network_requests\"]\n```\n\nif you need more tools, set `default_tools_approval_mode = \"writes\"` instead. codex asks before running tools that lack a read-only label.[^9]\n\nreplace everything from `npx` onward in your setup line.\n\n```sh\nnpx -y chrome-devtools-mcp@latest --isolated --no-usage-statistics --no-performance-crux --category-input=false --no-javascript-evaluation\n```\n\nfor json, keep `npx` and replace the `args` array.[^5]\n\n```json\n[\"-y\", \"chrome-devtools-mcp@latest\", \"--isolated\", \"--no-usage-statistics\", \"--no-performance-crux\", \"--category-input=false\", \"--no-javascript-evaluation\"]\n```",
+  "after": "ask your app to run `list_pages` once. the first browser tool opens chrome.[^1][^2]\n\npress `Cmd+Option+J` on mac or `Ctrl+Shift+J` elsewhere. open **Network**, then load `https://developer.chrome.com/` in that tab.[^7]",
+  "apps": {
+    "notes": {
+      "claude-code": "google’s chrome devtools plugin includes the server. look for it in `/mcp` before adding another copy.[^1][^11]",
+      "codex": "on windows 11, under `[mcp_servers.chrome-devtools]` in `~/.codex/config.toml`, set `command = \"cmd\"` and insert `\"/c\", \"npx\"` before `\"-y\"` in `args`. add `env = { SystemRoot=\"C:\\\\Windows\", PROGRAMFILES=\"C:\\\\Program Files\" }` and `startup_timeout_ms = 20_000` on separate lines.[^16]",
+      "cursor": "grok build asks by default. **Auto-review** runs allowlisted tools immediately and lets a classifier decide on the rest, so `click` or `fill_form` may run without asking.[^10][^2]"
+    }
+  },
+  "can": {
+    "intro": "by default, the server offers these tools. if your app auto-approves `click`, it can press a site’s delete button without asking.[^2][^10]",
+    "rows": [
+      {
+        "label": "forms",
+        "cells": [
+          "read field labels in a snapshot",
+          "fill fields, submit forms and upload files"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "network",
+        "cells": [
+          "inspect cookie headers and response bodies",
+          "add request headers or simulate a slow connection"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "console",
+        "cells": [
+          "read errors and stack traces",
+          "run javascript in the page"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "performance",
+        "cells": [
+          "see what delayed the largest contentful paint",
+          "reload the page and save a trace to disk"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "using only list_pages and list_network_requests, what status code did the main document in the developer.chrome.com tab return? give only the final code. don’t reload.",
+    "why": "compare **Network** → **Doc** → **Status** for the row matching the address bar.[^8][^15] if it’s missing, reload with **Network** open and ask again.[^7]"
+  },
+  "sections": [
+    {
+      "h": "can i attach to a tab where i’m signed in?",
+      "md": "your app gets all open windows in the profile, including cookies and signed-in accounts. with multiple active profiles, chrome picks its default.[^3][^5]\n\nin chrome 144+, open `chrome://inspect/#remote-debugging` and select **Allow remote debugging for this browser instance**.[^5][^12] replace `--isolated` with `--autoConnect` and restart the server. click **Allow** when chrome asks.[^5]\n\nif a sandbox blocks `--autoConnect` in claude desktop, use a debugging port.[^17] any app on your computer can control that browser. don’t browse sensitive sites while the port is open.[^3]\n\nthese commands open a separate profile. it starts empty on first use. your usual tabs and logins stay in your everyday profile. sign in again only where needed.[^3]\n\nclose chrome first. run the command for your system.[^3]\n\n**mac**\n\n```sh\n/Applications/Google\\ Chrome.app/Contents/MacOS/Google\\ Chrome --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-profile-stable\n```\n\n**linux**\n\n```sh\n/usr/bin/google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-profile-stable\n```\n\n**windows command prompt**\n\n```bat\n\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --remote-debugging-port=9222 --user-data-dir=\"%TEMP%\\chrome-profile-stable\"\n```\n\nreplace `--autoConnect` with `--browser-url=http://127.0.0.1:9222` in your server settings.[^3]"
+    },
+    {
+      "h": "is slim mode read-only?",
+      "md": "`--slim` keeps `navigate`, `screenshot` and `evaluate`. the last one can change pages with javascript.[^6] `--no-javascript-evaluation` removes it.[^4]\n\nleave slim mode off for network requests and performance traces.[^2][^6]"
+    },
+    {
+      "h": "chrome devtools mcp or playwright mcp?",
+      "md": "for slow loads, ask chrome devtools to record a trace. `LCPBreakdown` shows where the time went before the largest contentful paint.[^2]\n\nif checkout fails only in firefox, use [playwright mcp](/mcp/playwright) with `--browser firefox`. it also supports `--browser webkit`.[^13]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "`Target closed` on the first tool call",
+      "why": "chrome couldn’t start. another session may hold the profile.",
+      "fix": "use current stable chrome. close the other mcp window or add `--isolated` for a separate profile.",
+      "src": [
+        14,
+        3
+      ]
+    },
+    {
+      "see": "windows 10 reports `MCP error -32000: Connection closed`",
+      "why": "your app may need a shell to launch npx.",
+      "fix": "set `command` to `cmd` and insert `\"/c\", \"npx\"` before `\"-y\"` in the `args` array.",
+      "src": [
+        14
+      ]
+    },
+    {
+      "see": "`ProtocolError: Network.enable timed out` with `--autoConnect`",
+      "why": "the server couldn’t connect to chrome.",
+      "fix": "start chrome 144+ first. enable remote debugging, approve the prompt and disconnect other tools sharing that port.",
+      "src": [
+        14
+      ]
+    },
+    {
+      "see": "`EPERM: operation not permitted` on mac with `--autoConnect`",
+      "why": "macos may block access to chrome’s profile.",
+      "fix": "prefer `--isolated` for a fresh profile. to attach, open **System Settings** → **Privacy & Security** → **Files & Folders**. give your terminal or editor access to **Google Chrome**.",
+      "src": [
+        14,
+        3
+      ]
+    }
+  ],
+  "simpler": "one failed request? select it in **Network** and open **Headers** → **General**. share the method, path and status. omit cookies and query strings.[^8]",
+  "faq": [
+    {
+      "q": "why is the lighthouse performance score missing?",
+      "a": "`lighthouse_audit` excludes performance. ask your app to run `performance_start_trace` on that tab instead.[^2]"
+    },
+    {
+      "q": "does the server still contact npm after both opt-outs?",
+      "a": "yes. `npx` looks up `@latest` at launch. `-y` skips the install prompt.[^18][^19] pin `chrome-devtools-mcp@1.17.0` to keep the same release.[^20]\n\nset `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` in the server’s `env` to stop its separate periodic update checks.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google: chrome devtools mcp defaults and privacy",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: chrome devtools mcp tool reference",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: chrome profiles and running sessions",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/advanced-usage.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: tool categories and script controls",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/configuration.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: connecting to an existing chrome session",
+      "url": "https://developer.chrome.com/docs/devtools/agents/get-started/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: slim tool reference",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/slim-tool-reference.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: inspect network activity",
+      "url": "https://developer.chrome.com/docs/devtools/network/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: network panel filters and headers",
+      "url": "https://developer.chrome.com/docs/devtools/network/reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool limits",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approval",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: managing servers in claude code",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chromium: remote debugging controls",
+      "url": "https://chromium.googlesource.com/chromium/src/%2B/refs/heads/main/chrome/browser/resources/inspect/inspect.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: playwright mcp browser options",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: chrome devtools mcp troubleshooting",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: network request status output",
+      "url": "https://raw.githubusercontent.com/ChromeDevTools/chrome-devtools-mcp/main/src/formatters/NetworkFormatter.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: codex setup on windows 11",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/client-configurations.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: sandboxed clients and read-only tool labels",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/skills/troubleshooting/SKILL.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "npm: registry lookups for package tags",
+      "url": "https://raw.githubusercontent.com/npm/cli/latest/workspaces/libnpmexec/lib/index.js",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "npm: npx installation prompts and caching",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-exec/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: chrome devtools mcp releases",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/releases",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

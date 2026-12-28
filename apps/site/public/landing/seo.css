@@ -162,6 +162,8 @@
 
 /* checklist, mistakes, tip */
 /* an mcp server's setup, one row per app: the first is open, the rest open on a tap */
+/* the hub's table of every server */
+.seo-servers .table { margin-top: 18px; border-radius: var(--r-l); }
 .seo-app { margin: 0 0 8px; border-radius: var(--r-l); background: var(--wash); interpolate-size: allow-keywords; }
 .seo-app summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 18px; font-size: 16.5px; line-height: 1.3; font-weight: 550; color: var(--ink); cursor: pointer; list-style: none; border-radius: var(--r-l); }
 .seo-app summary::-webkit-details-marker { display: none; }

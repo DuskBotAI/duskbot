@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 104,
+ "ready": 107,
  "pages": [
   {
    "order": 1,
@@ -6679,7 +6679,67 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 154,
+   "page": "/mcp/figma",
+   "type": "mcp",
+   "record": "seo/pages/mcp/figma.json",
+   "cluster": "mcp",
+   "search": "figma mcp",
+   "volume": 9900,
+   "difficulty": 57,
+   "ready": true,
+   "also": [
+    "figma mcp server 2400/29"
+   ],
+   "must_have": "figma only lets listed clients connect; say which. seat and plan limits decide the choice. write-to-canvas if the docs have it",
+   "facts": [
+    "mcp.figma"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 155,
+   "page": "/mcp/blender",
+   "type": "mcp",
+   "record": "seo/pages/mcp/blender.json",
+   "cluster": "mcp",
+   "search": "blender mcp",
+   "volume": 8100,
+   "difficulty": 45,
+   "ready": true,
+   "also": [
+    "blender mcp server 880/14"
+   ],
+   "must_have": "two different things share the name: the blender lab server from blender.org and the community mcp for blender (ahujasid/blender-mcp). help the reader pick, set up the one the sources support best for these apps as the main connect, and explain the other in its own section. it runs python inside blender: say what that means",
+   "facts": [
+    "mcp.blender"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 156,
+   "page": "/mcp/chrome-devtools",
+   "type": "mcp",
+   "record": "seo/pages/mcp/chrome-devtools.json",
+   "cluster": "mcp",
+   "search": "chrome devtools mcp",
+   "volume": 4400,
+   "difficulty": 27,
+   "ready": true,
+   "also": [
+    "chrome devtools mcp server"
+   ],
+   "must_have": "usage statistics and the flag that stops them, crux lookups, --autoConnect or attaching to your real browser and its risk, slim mode. how it differs from playwright mcp",
+   "facts": [
+    "mcp.chrome-devtools"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 104
+ "written": 107
 }

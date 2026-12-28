@@ -6,7 +6,9 @@
 //         oauth app the reader registers first)
 //   secret: { env, header?, prefix? }   the variable that holds the token, the header it goes in and what stands before it
 //   env: { NAME: "what to put there" }  settings a local command needs
-// a page adds its own words per app under "apps": notes (a line under that app's setup) and skip (why it cannot use the server)
+// a page adds its own words per app under "apps": steps (in place of the ones worked out here, when the maker has a better way
+// in for that app: a plugin, or a client id of its own), notes (a line under that app's setup) and skip (why it cannot use the server). unlisted: true where the entry
+// in claude's own connectors list is a different thing
 export const CLIENTS = [['claude-code', 'claude code'], ['claude', 'claude, on the web and in the desktop app'], ['codex', 'codex'], ['cursor', 'cursor (now grok build)'], ['dusk', 'dusk bot, which we make']];
 const AUTHS = new Set(['oauth', 'none', 'bearer', 'header', 'client']);
 const json = (v) => JSON.stringify(v, null, 2);
@@ -29,7 +31,7 @@ export function setups(item, apps = {}) {
         ...(['oauth', 'client'].includes(c.auth) ? [text(`then open claude code, type \`/mcp\`, pick **${name}** and sign in.`)] : keyed ? [text(`put your key in \`${s.env}\` first. claude code saves the finished header in your own settings file.`)] : [])]
       : [code(`claude mcp add ${name}${flags} -- ${line}`, 'run this in a terminal'), ...(env.length ? [text('swap the example values for your own.')] : [])],
     claude: remote
-      ? [text(`look for ${item.name.toLowerCase()} in the list on the connectors page and connect it there. for this exact address, press **+ add**, then **add custom connector**, and paste it.${c.auth === 'client' ? ' under sign-in method choose **your own oauth client** and enter your client id and secret.' : keyed ? ` under sign-in method choose **api key**, and send it as \`${header}\`.` : ''}`), code(at, 'server address'),
+      ? [text(`${apps.unlisted ? 'open the connectors page, press' : `if the connectors page already lists ${item.name.toLowerCase()} and its tools cover your job, connect it there. for this exact address, press`} **+ add**, then **add custom connector**, and paste ${apps.unlisted ? 'this address' : 'it'}.${c.auth === 'client' ? ' under sign-in method choose **your own oauth client** and enter your client id and secret.' : keyed ? ` under sign-in method choose **api key**, and send it as **${header}${prefix.trim() === 'Bearer' ? ': Bearer' : ''}**.` : ''}`), code(at, 'server address'),
         text('claude reaches the server from anthropic\'s cloud, so it must be on the public internet. on a team or enterprise plan an owner, or an enterprise role that may manage connectors, adds a custom one first.')]
       : [text('claude desktop only: a local server does not reach claude.ai or the phone app. open **settings**, **desktop app**, **manage** next to extensions, then **edit config** under local mcp servers (**settings**, **developer** in older versions). add this, quit the app fully and open it again.'), code(json({ mcpServers: { [name]: local } }), 'claude_desktop_config.json'), ...(words[0] === 'npx' ? [text('on windows, put `cmd` in `command` and start `args` with `/c` and `npx`.')] : [])],
     codex: remote
@@ -41,7 +43,7 @@ export function setups(item, apps = {}) {
     dusk: [text('open **plugins**, **MCP servers**, **add server** and paste this. bots can use it once its test passes.'), code(remote ? at : `claude mcp add ${name}${flags} -- ${line}`, remote ? 'server address' : 'setup command'),
       ...(remote && ['oauth', 'client'].includes(c.auth) ? [text(`press **sign in** when it asks.${c.auth === 'client' ? ' your client id and secret go under **sign-in app**.' : ''}`)] : keyed && remote ? [text(`under **edit details**, add a header called \`${header}\`${prefix ? ` whose value is \`${prefix.trim()}\` and your key` : ' with your key'}.`)] : [])],
   };
-  return CLIENTS.map(([id, label]) => (apps.skip?.[id] ? { id, name: label, skip: apps.skip[id] } : { id, name: label, steps: [...out[id], ...(apps.notes?.[id] ? [text(apps.notes[id])] : [])] }));
+  return CLIENTS.map(([id, label]) => (apps.skip?.[id] ? { id, name: label, skip: apps.skip[id] } : { id, name: label, steps: [...(apps.steps?.[id] || out[id]), ...(apps.notes?.[id] ? [text(apps.notes[id])] : [])] }));
 }
 
 // the facts at the top of the page, in this order, for those the entry has

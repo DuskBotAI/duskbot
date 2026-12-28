@@ -40,6 +40,7 @@ test('an app that cannot use the server says why and shows no setup', () => {
   assert.equal(out.length, CLIENTS.length);
   assert.deepEqual(out.find((s) => s.id === 'claude'), { id: 'claude', name: CLIENTS[1][1], skip: 'not on its list.' });
   assert.equal(out.find((s) => s.id === 'codex').steps.at(-1).text, 'a note.');
+  assert.deepEqual(setups(url({ auth: 'oauth' }), { steps: { codex: [{ code: 'other' }] } }).find((s) => s.id === 'codex').steps, [{ code: 'other' }]);
 });
 test('every server in the fact file has a setup, a kind and facts the page can cite', () => {
   for (const [id, item] of Object.entries(book)) {

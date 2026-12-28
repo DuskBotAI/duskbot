@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 128,
+ "ready": 134,
  "pages": [
   {
    "order": 1,
@@ -7017,7 +7017,7 @@
    "search": "claude discount",
    "volume": 1900,
    "difficulty": 7,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude promo code",
     "claude pro discount",
@@ -7029,10 +7029,7 @@
     "commands.claude-discount"
    ],
    "written": true,
-   "reviewed": "2026-12-29",
-   "problems": [
-    "/guides/claude-discount: 1 paragraph(s) over 60 words, e.g. \"anthropic generally treats payments as non-refundable, subject to its ...\""
-   ]
+   "reviewed": "2026-12-29"
   },
   {
    "order": 169,
@@ -7065,7 +7062,7 @@
    "search": "claude for word",
    "volume": 1900,
    "difficulty": 17,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude word add-in",
     "claude in microsoft word",
@@ -7076,10 +7073,7 @@
     "commands.claude-word"
    ],
    "written": true,
-   "reviewed": "2026-12-29",
-   "problems": [
-    "/guides/claude-for-word: 1 paragraph(s) over 60 words, e.g. \"with a direct claude sign-in, anthropic receives your messages, the do...\""
-   ]
+   "reviewed": "2026-12-29"
   },
   {
    "order": 171,
@@ -7283,7 +7277,98 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 180,
+   "page": "/guides/claude-chrome-extension",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-chrome-extension.json",
+   "cluster": "claude app help",
+   "search": "claude chrome extension",
+   "volume": 40500,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "claude in chrome",
+    "claude browser extension",
+    "is the claude chrome extension safe"
+   ],
+   "must_have": "plan needed, install and pin steps, which browsers work, the permission modes in plain words with what each one lets claude do without asking, a table of jobs it is good at against sites to keep it off, what goes wrong and the fix, and how it differs from the built-in browser in the claude app. the risk (a web page can carry hidden instructions) belongs near the top. name the official store listing and warn about look-alikes without inventing any",
+   "facts": [
+    "commands.claude-chrome"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 181,
+   "page": "/guides/claude-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-student-discount.json",
+   "cluster": "claude app help",
+   "search": "claude student discount",
+   "volume": 9900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude pro student discount",
+    "claude for students free",
+    "claude education plan",
+    "claude edu email"
+   ],
+   "must_have": "plain no to an individual student price, said with the source, then every real route in a table: university plan and how to find out whether yours has it, campus programs with what they pay, open source program, guest pass, annual billing, free plan. who qualifies and who does not. warn about sites selling student codes or shared logins. what chatgpt or gemini do for students only if a source in the packet says it. a two minute check in order",
+   "facts": [
+    "commands.claude-students"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 182,
+   "page": "/guides/claude-for-teachers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-teachers.json",
+   "cluster": "claude app help",
+   "search": "claude for educators",
+   "volume": 8100,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "claude for teachers",
+    "claude for teachers free",
+    "claude for education",
+    "is claude free for teachers"
+   ],
+   "must_have": "who qualifies (country, grades, roles) and who does not, until when it is free, what is included against pro, sign-up steps with what proof is asked, what happens to an existing claude account, pupil data rules in plain words with what not to paste, school or district set-up, options for teachers outside the us and for university staff, three classroom prompts that need no pupil names",
+   "facts": [
+    "commands.claude-teachers"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 183,
+   "page": "/guides/best-claude-skills",
+   "type": "guide",
+   "record": "seo/pages/guide/best-claude-skills.json",
+   "cluster": "claude app help",
+   "search": "best claude skills",
+   "volume": 2400,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude skills list",
+    "claude skills examples",
+    "claude skills to install",
+    "where to find claude skills"
+   ],
+   "must_have": "say how the list was chosen: published by anthropic, or the maker named, licence and what it does read from the source; nobody here ran a contest. a table of eight to ten with who makes it, what job, where to get it, what it needs. which are already built into claude (word, excel, powerpoint, pdf). how to add one in two lines and link /guides/claude-skills. how many is too many, from what the source says on loading. the safety look before adding one from a stranger, as a checklist. what to skip",
+   "facts": [
+    "commands.claude-skills-list"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 130
+ "written": 134
 }

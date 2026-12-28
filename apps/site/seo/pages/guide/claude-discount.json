@@ -219,7 +219,7 @@
     },
     {
       "q": "will i get a refund if i cancel annual pro early?",
-      "a": "anthropic generally treats payments as non-refundable, subject to its terms and local requirements. in the eea and uk, you can request a refund in the app during the 14-day withdrawal period.[^2] if you subscribed through the app store, request your refund from apple.[^2] cancelling keeps your access until the paid period ends. cancel at least 24 hours before renewal to avoid the next charge.[^2]"
+      "a": "usually no, unless anthropic’s terms or local law say otherwise. in the eea and uk, request a refund in the app during the 14-day withdrawal period.[^2] request app store refunds from apple.[^2] cancelling keeps your access until the paid period ends. cancel at least 24 hours before renewal to avoid the next charge.[^2]"
     },
     {
       "q": "does the open source offer require a popular github project?",
@@ -312,8 +312,8 @@
   "updated": "2026-12-29",
   "created": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "track claude",
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (2 rounds); findings applied",
     "at": "2026-12-29"
   }
 }

@@ -203,8 +203,8 @@
   "updated": "2026-12-29",
   "created": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "track claude",
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
     "at": "2026-12-29"
   }
 }

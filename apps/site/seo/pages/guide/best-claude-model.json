@@ -118,7 +118,7 @@
     },
     {
       "h": "should i use sonnet or opus for coding?",
-      "md": "pick **sonnet** for a bug you can narrow down to one function.[^commands.claude-models-choice.sonnet_best_for] on pro and above, pick **opus** for a change that reaches across the app.[^commands.claude-models-choice.individual_model_access][^commands.claude-models-choice.opus_best_for]\n\nsay a calendar invite lands a day early. if a failing test points to the date formatter, give sonnet the test and the function.\n\nif the date looks right in the app but wrong in the email, ask opus to trace it from storage to the outgoing invite. ask where the date first changes before requesting a fix.\n\nfor a closer look at which coding jobs warrant the switch, see [sonnet vs opus](/vs/claude-sonnet-vs-opus)."
+      "md": "**pick sonnet for a bug you can narrow down to one function.**[^commands.claude-models-choice.sonnet_best_for]\n\non pro and above, pick **opus** for a change that reaches across the app.[^commands.claude-models-choice.individual_model_access][^commands.claude-models-choice.opus_best_for]\n\nsay a calendar invite lands a day early. if a failing test points to the date formatter, give sonnet the test and the function.\n\nif the date looks right in the app but wrong in the email, ask opus to trace it from storage to the outgoing invite. ask where the date first changes before requesting a fix.\n\nfor a closer look at which coding jobs warrant the switch, see [sonnet vs opus](/vs/claude-sonnet-vs-opus)."
     },
     {
       "h": "what does the effort setting do?",
@@ -193,8 +193,8 @@
   "updated": "2026-12-29",
   "created": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "track claude",
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (5 rounds); findings applied",
     "at": "2026-12-29"
   }
 }

@@ -1,0 +1,167 @@
+{
+  "path": "/guides/chatgpt-archived-chats",
+  "type": "guide",
+  "title": "How to find archived chats in ChatGPT on web and mobile",
+  "nav": "chatgpt archived chats",
+  "h1": "how do i find archived chats in chatgpt?",
+  "description": "Find archived ChatGPT chats on the web, iPhone and Android. Search by a phrase, bring conversations back to your sidebar or track down a missing chat.",
+  "keyword": "how to find archived chats in chatgpt",
+  "keywords": [
+    "how to find archived chats in chatgpt",
+    "where are archived chats in chatgpt",
+    "how to unarchive chatgpt",
+    "chatgpt archived chats on iphone",
+    "how to find old chats in chatgpt"
+  ],
+  "answer": "open **Settings** → **Archived chats** on the web, **Settings** → **Data controls** → **Archived chats** on iphone, or **Settings** → **Data controls** → **View archived chats** on android.[^1] to read a chat without unarchiving it, open **Search** in the sidebar and enter words from its title or messages.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "chat-history",
+    "privacy",
+    "settings"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/delete-chatgpt-history",
+    "/guides/export-chatgpt",
+    "/guides/is-chatgpt-safe",
+    "/guides/chatgpt-scheduled-tasks"
+  ],
+  "art": {
+    "props": [
+      "p-folder",
+      "p-magnifier"
+    ],
+    "bubble": "still in there"
+  },
+  "og_line": "your archived chats still show up in search.",
+  "table": {
+    "h": "how do i unarchive or delete a chat on my device?",
+    "intro": "**unarchiving puts the conversation back in your history. deleting it is permanent.**[^1]\n\non the web, open your profile menu to find **Settings**. on iphone and android, tap **Home** if you see it, open the sidebar and tap your profile icon.[^3]",
+    "cols": [
+      "device",
+      "where to find the archive",
+      "how to unarchive",
+      "how to delete"
+    ],
+    "rows": [
+      {
+        "label": "web",
+        "cells": [
+          "**Settings** → **Archived chats**",
+          "select **Unarchive** beside the chat",
+          "select **Delete** and confirm"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "iphone",
+        "cells": [
+          "**Settings** → **Data controls** → **Archived chats**",
+          "tap the title, then **Unarchive** twice",
+          "tap the title, choose **Delete** and confirm"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "android",
+        "cells": [
+          "**Settings** → **Data controls** → **View archived chats**",
+          "tap the title, then **Unarchive**",
+          "tap the title, choose **Delete** and confirm"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i find an old chat if i forgot the title?",
+      "md": "**search for a phrase you remember typing or reading in a reply.**[^2] sidebar search covers regular and archived conversations on every plan when you’re signed in.[^2]\n\n1. open **Search** in the sidebar. on the web, press `Ctrl+K` on windows or `Cmd+K` on a mac.[^2]\n2. enter a few words from the conversation. for example, imagine you asked how to fix a stripped pedal thread on your bike. try `stripped pedal thread` instead of `bike`.\n3. choose **Chats** if that filter appears. switch back to **All** if you can’t find the result.[^2]\n4. select the conversation to read it.[^2]\n\nan old chat can disappear from the sidebar even if you never archived it. try search before assuming you deleted it.[^2]"
+    },
+    {
+      "h": "can i archive all my chats and bring them back later?",
+      "md": "**yes. you can archive chats in bulk and bring them back one at a time.**[^1]\n\nopen **Settings** → **Data controls** and choose the option for your device.[^1]\n\n- web: **Archive all**\n- iphone: **Archive all chats**\n- android: **Archive chat history**\n\nread the confirmation before you accept. the action can include conversations inside projects in your current account or workspace.[^1]\n\non android, **Clear chat history** permanently [deletes your chat history](/guides/delete-chatgpt-history).[^1]\n\nif you archived everything by mistake, open the archive and choose **Unarchive** for each conversation you want back. openai doesn’t say whether you can restore the whole list at once.[^1]"
+    },
+    {
+      "h": "why is my chat missing from both search and the archive?",
+      "md": "**start with the account and workspace where you had the conversation.**[^1] on the web, open **Settings** → **Account** in your personal workspace to see your email address.[^5]\n\nif you signed in with apple and chose **Hide My Email**, you may see a private relay address.[^5]\n\n- **project chat.** search for the project name. choose the **Projects** filter if it appears, then open the project.[^2]\n- **locked chat.** regular search leaves these out. open the locked chats list using the steps below.[^6]\n- **temporary chat.** it stays out of history unless you save it. saving it turns it into a regular chat.[^4]\n- **deleted chat.** neither you nor openai support can restore it. the 30-day deletion window is not a grace period.[^4]\n\nif a chat is still missing, refresh chatgpt, sign out and back in, then look for an incident on openai status.[^1]\n\non free, go, plus or pro, you can also request a [chatgpt data export](/guides/export-chatgpt) to see what your account still holds.[^3]"
+    },
+    {
+      "h": "where do i find locked chats?",
+      "md": "**locked chats have their own list, separate from the archive.**[^6]\n\non the web, open **Projects** → **Locked chats** in the sidebar. on mobile, go to **Explore** → **Projects** → **Locked chats** if you see **Explore**. otherwise, start from the sidebar.[^6]\n\nenter your four-digit account pin or use device authentication if you’ve enabled it. opening the chat leaves it out of regular search.[^6]\n\n**don’t reset a forgotten pin to look for a conversation.** resetting it permanently deletes every locked chat and any files protected only by that pin.[^6]\n\nlocked chats are available on free, go, plus, pro, business, enterprise and edu. chatgpt for healthcare doesn’t include them.[^6]"
+    },
+    {
+      "h": "does archiving free up space or stop model training?",
+      "md": "**archiving clears the conversation from your sidebar and keeps its contents in your account.**[^1]\n\nit doesn’t free up the storage used by files saved separately in **Library** or **Space**.[^4] data from connected apps stays in the archived conversation too.[^1]\n\nthe chat stays saved until you delete it or your workspace’s retention policy removes it. archiving doesn’t change that deadline.[^4]\n\narchiving also leaves your [model training setting](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) unchanged.[^3] to opt out, open **Settings** → **Data controls** and turn off **Improve the model for everyone** if available.[^3]\n\nthat choice follows your signed-in account across the web and mobile apps. you can keep your history.[^3]"
+    },
+    {
+      "h": "why did my reminder stop after i archived a chat?",
+      "md": "**archiving the chat that receives a scheduled task’s results can pause the task on a later run.**[^1]\n\non the web, open **Scheduled** in the sidebar. select the task and resume it if it’s paused.[^7]\n\nif the task is still running, [later reports can move to another chat](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt) when the original reaches its length limit.[^7] select **Open chat** if it appears to find the latest report.[^7]\n\nif the report arrived but your phone stayed quiet, see the [chatgpt scheduled tasks guide](/guides/chatgpt-scheduled-tasks) for notification settings."
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i archive a single chat in chatgpt?",
+      "a": "on the web, open **•••** beside the chat in the sidebar and choose **Archive**. on iphone or android, press and hold the chat title and tap **Archive**. android asks you to tap **Archive** again to confirm.[^1]"
+    },
+    {
+      "q": "can i delete an archived chat and keep its files?",
+      "a": "yes. before confirming, clear **Also delete files uploaded or created in this chat** if you see it.[^4] files saved separately in **Library** or **Space** stay there if you clear the box or it doesn’t appear.[^4]"
+    },
+    {
+      "q": "i found the chat, but where are the replies after a message i edited?",
+      "a": "open the conversation in a desktop browser and hover over the edited message. if the clock icon appears, choose **See versions** and use the arrows to browse earlier replies.[^2] copy anything you want to keep before closing the preview.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on deleting and archiving chats in chatgpt",
+      "url": "https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on finding chats, projects and files in chatgpt",
+      "url": "https://help.openai.com/en/articles/10056348-finding-your-chats-projects-and-files-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on data controls and model training in chatgpt",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chat and file retention in chatgpt",
+      "url": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on identifying your chatgpt account and sign-in method",
+      "url": "https://help.openai.com/en/articles/20001056-troubleshooting-chatgpt-subscription-access-and-account-changes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on using locked chats in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001411-using-locked-chats-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on managing and resuming scheduled tasks",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

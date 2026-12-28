@@ -1,0 +1,271 @@
+{
+  "path": "/guides/chatgpt-without-login",
+  "type": "guide",
+  "title": "ChatGPT without login | What works and what gets saved",
+  "nav": "chatgpt without login",
+  "h1": "can i use chatgpt without logging in?",
+  "description": "Use ChatGPT without an account, see which features need a login, turn off model training and keep a copy of your chat before it disappears.",
+  "keyword": "chatgpt without login",
+  "keywords": [
+    "chatgpt without login",
+    "chatgpt no login",
+    "use chatgpt without account",
+    "chatgpt free without login",
+    "chatgpt without signing up"
+  ],
+  "answer": "**yes, in supported regions you can open [chatgpt.com](https://chatgpt.com/), type a question and send it without an account.**[^1] if you have to log in first, openai isn’t offering signed-out chat for that visit.[^2] access can vary by location or network.[^2] copy any reply you need before starting a new chat.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "privacy",
+    "free-plan",
+    "web-search"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/is-chatgpt-safe",
+    "/guides/delete-chatgpt-history",
+    "/guides/chatgpt-free-trial",
+    "/guides/chatgpt-prompts",
+    "/ai-plans/chatgpt"
+  ],
+  "art": {
+    "props": [
+      "p-laptop",
+      "s-key"
+    ],
+    "bubble": "can i skip signup?"
+  },
+  "og_line": "copy your answer before starting another chat.",
+  "table": {
+    "h": "what can i do without a login compared with a free account?",
+    "intro": "**you can ask questions and search the web either way.**[^5] sign in if you want to reopen a conversation later.[^2] “not stated” means openai doesn’t say what you get while signed out.",
+    "cols": [
+      "feature",
+      "signed out on the web",
+      "signed in on chatgpt free"
+    ],
+    "rows": [
+      {
+        "label": "text chat",
+        "cells": [
+          "yes, one conversation at a time",
+          "yes, including follow-up questions"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "web search",
+        "cells": [
+          "yes, with links to sources",
+          "yes, with links to sources"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "create images",
+        "cells": [
+          "the web menu shows **Log in** next to **Create image**",
+          "yes, with a separate limit in supported countries"
+        ],
+        "src": [
+          3,
+          4,
+          6
+        ]
+      },
+      {
+        "label": "upload files",
+        "cells": [
+          "the menu on a computer asks you to log in. openai says photos can be attached signed out on the mobile web",
+          "yes, with a separate upload limit"
+        ],
+        "src": [
+          3,
+          4,
+          16
+        ]
+      },
+      {
+        "label": "live voice",
+        "cells": [
+          "not stated for signed-out web chat",
+          "limited audio conversations on web, desktop, ios and android"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "chat history",
+        "cells": [
+          "current chat only, in the same browser session",
+          "regular chats stay in your history"
+        ],
+        "src": [
+          2,
+          10
+        ]
+      },
+      {
+        "label": "memory across chats",
+        "cells": [
+          "not stated",
+          "limited memory, with controls that vary by region and device"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "label": "message and tool limits",
+        "cells": [
+          "message count and reset time not stated",
+          "no fixed cap on everyday text, subject to abuse safeguards. tools have separate limits"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why is chatgpt asking me to log in now?",
+      "md": "**openai can require a login before your first message, even in a supported country.**[^2] it says access depends in part on your location and network.[^2]\n\nwhat matters is when the request appears.\n\n- **before you type:** the home screen has **Log in** and **Sign up for free** buttons alongside the chat box.[^3] try sending your question in the box.\n- **when you send a text question:** if chatgpt requires a login to continue, sign in or create an account.[^2] openai doesn’t give a time when signed-out access will return.[^2]\n- **when you ask for a picture:** openai says an image request can bring up a login prompt.[^6] the free plan includes image creation in supported countries.[^6]\n\nif the screen goes blank or the chat won’t load, see [what to do when chatgpt isn’t working](/guides/chatgpt-not-working)."
+    },
+    {
+      "h": "how do i save a chat without signing up?",
+      "md": "**copy the parts you want to keep before you select new chat.**[^2] starting another conversation cuts off access to the current one.[^2]\n\nfor a short answer, paste it into a note along with your original question. for a longer conversation, ask for a summary you can bring back later.\n\n```\nwrite a short note i can paste into a future chat. include what i asked for, what we decided, what still needs work and the exact wording of the latest draft. leave out the earlier drafts.\n```\n\ncompare the draft with the original before you close the tab. copy any wording you need to keep exactly as written.\n\nchanged your mind about signing up? create an account while the conversation is still open.[^2] your latest chat will appear in the sidebar, but earlier signed-out chats won’t come back.[^2]"
+    },
+    {
+      "h": "how do i turn off training without an account?",
+      "md": "**open settings in the browser you’re using and turn off model training before starting your next chat.**[^10]\n\n1. open the sidebar and select **Settings**. choose **Data controls** if you see it.[^2]\n2. turn off **Improve the model for everyone**.[^10]\n3. if you use another browser or device, or clear your browser data, look at the switch again.[^2]\n\nopenai saves your signed-out choice in that browser.[^10] once you opt out, new conversations won’t go into model training.[^11]\n\nthere’s a catch with feedback. if you give a reply a thumbs up or down, openai may use the whole conversation for training, even after you opt out.[^10]\n\non a personal free account, training is on by default.[^10] on the web, open your profile menu → **Settings** → **Data controls** → **Improve the model for everyone**.[^10] turn it off there to apply the choice across your signed-in devices.[^10]\n\nturning off training leaves saved chats in place.[^10] here’s how to [delete chatgpt history](/guides/delete-chatgpt-history) if that’s what you want."
+    },
+    {
+      "h": "how do i search the web without logging in?",
+      "md": "**select the plus button in the message box and choose web search.**[^5] you can also type `@` and select **Web search**.[^5]\n\ntry a question where the date matters. here’s our prompt for planning a ferry trip.\n\n```\nfind the last ferry from [departure port] to [destination] on [date]. use the operator’s own timetable. tell me the departure time, the boarding deadline and whether there’s a service notice for that day. link to each source.\n```\n\nif chatgpt already answered without searching, ask it to search in a follow-up.[^5]\n\nopen the **•••** menu for the reply and select **View sources**, or use **Sources** if it appears.[^5] follow the timetable link and look for your travel date. a search answer can cite an old schedule.[^5]\n\nfor questions that don’t need a live search, see these [chatgpt prompts to copy](/guides/chatgpt-prompts)."
+    },
+    {
+      "h": "who can read what i type on a “no login chatgpt” site?",
+      "md": "**a site run by another company can pass your words to a model provider.**[^13] the words “no login” alone tell you nothing about who can read them.\n\nfor example, talkai says it processes your prompt and sends the text and context it needs to a provider.[^13] that provider can be openai, google, deepseek or anthropic, depending on the model and region.[^13]\n\ntalkai also says deleting a chat from your browser doesn’t erase records a provider has already processed.[^13]\n\nbefore pasting a private email, look for the company name and its privacy policy. find out who receives the text and how long they can keep it. if you can’t tell, leave the email out.\n\non chatgpt.com, openai’s us privacy policy says it processes and stores personal data in the us and other countries.[^12] read [what to leave out of a chat](/guides/things-to-never-tell-chatgpt) before sharing private details."
+    },
+    {
+      "h": "can i call chatgpt or message it on whatsapp without an account?",
+      "md": "**yes, but calls and whatsapp have different country rules.**[^14] as of 29 december 2026, openai offers both through 1-800-chatgpt to people aged 13 or older.[^14]\n\n**phone calls**\n\ncall **1-800-242-8478** from a us or canadian number in a supported country.[^14] openai includes 30 minutes per month in the us and canada and may adjust that allowance.[^14] your carrier may charge for the call.[^14]\n\nopenai links the conversation to your phone number.[^14] it keeps calls and transcripts for a limited time and may review them for safety.[^14]\n\n**whatsapp**\n\nmessage the verified contact at **+1-800-242-8478** if your whatsapp number has a country code from the european economic area or türkiye.[^14] openai doesn’t list us numbers for whatsapp.[^14]\n\nopenai says eligible numbers may still have to wait for access.[^14] usage limits apply, but it doesn’t give a message count.[^14]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use chatgpt without an account on my phone?",
+      "a": "open chatgpt.com in your phone’s browser. openai offers signed-out access on the web in supported regions.[^1] it lists iphone and android apps separately and doesn’t say they offer the same signed-out access.[^1]"
+    },
+    {
+      "q": "is using chatgpt without a login the same as a temporary chat?",
+      "a": "no. a signed-out chat can help train models unless your settings or location say otherwise.[^2]\n\nopenai describes temporary chat as part of an account’s history and settings, and doesn’t say whether you can use it while signed out.[^15]\n\na temporary chat stays out of history and model training while it remains temporary.[^15] openai may keep a copy for up to 30 days for safety.[^15] choose **Unpersonalized** before your first message if you don’t want it to use existing memories.[^15]"
+    },
+    {
+      "q": "does chatgpt know my location if i’m signed out?",
+      "a": "openai can estimate your general area from your ip address.[^12] device location sharing starts off.[^5] for a local search, you can put a city or neighborhood in your question instead of sharing your precise location.[^5]"
+    },
+    {
+      "q": "how old do i have to be to use chatgpt without signing up?",
+      "a": "in the us, openai sets the minimum age at 13.[^12] anyone under 18 needs permission from a parent or guardian to use the service.[^12]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on starting a chat without an account",
+      "url": "https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on the chatgpt home page, login prompts and signed-out history",
+      "url": "https://help.openai.com/en/articles/9125172-the-chatgpt-home-page",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chatgpt’s signed-out home screen and file upload menu",
+      "url": "https://chatgpt.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt free features and usage limits",
+      "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on web search, citations and location settings",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on creating images while signed out",
+      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt voice availability and limits by plan",
+      "url": "https://help.openai.com/en/articles/20001274-chatgpt-voice",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chatgpt plan comparison and free plan memory",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on memory settings and availability",
+      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on signed-out data controls and training preferences",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on how opting out affects new conversations",
+      "url": "https://openai.com/policies/how-your-data-is-used-to-improve-model-performance/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s us privacy policy on personal data, location and age",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "talkai’s privacy policy on prompts, model providers and retention",
+      "url": "https://talkai.info/privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on 1-800-chatgpt calls and whatsapp eligibility",
+      "url": "https://help.openai.com/en/articles/10193193-1-800-chatgpt-calling-and-messaging-chatgpt-with-your-phone",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on temporary chat, personalization and retention",
+      "url": "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help: image inputs in chatgpt",
+      "url": "https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

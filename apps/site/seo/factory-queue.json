@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 131,
+ "ready": 136,
  "pages": [
   {
    "order": 1,
@@ -7343,7 +7343,127 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 181,
+   "page": "/guides/chatgpt-image-limit",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-image-limit.json",
+   "cluster": "chatgpt help",
+   "search": "how many images can i generate with chatgpt free",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt image limit",
+    "chatgpt free image limit",
+    "how many images can chatgpt plus generate",
+    "chatgpt image generation limit reset"
+   ],
+   "must_have": "Honest answer first: OpenAI does not publish a number for free as of today; it says limited, and the app shows the time you can try again. Do not give a number from blogs as fact; you may say that numbers going round (name one or two with their source and date if you open them) disagree. Must have:",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 182,
+   "page": "/ai-plans/is-chatgpt-pro-worth-it",
+   "type": "plan-choice",
+   "record": "seo/pages/plan-choice/is-chatgpt-pro-worth-it.json",
+   "cluster": "chatgpt help",
+   "search": "is chatgpt pro worth it",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt pro worth it",
+    "should i get chatgpt pro",
+    "chatgpt pro 100 vs 200",
+    "is chatgpt pro worth $200"
+   ],
+   "must_have": "Plan choice page. Use the plan tokens and named sources exactly as example-plan.json does; never type a price. There is already /ai-plans/chatgpt-plus-vs-pro (what the difference is, breaking even through API credit, which tier). This one answers: is Pro worth it for ME, with a test the reader can",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 183,
+   "page": "/guides/export-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/export-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt export",
+   "volume": 1900,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "how to export chatgpt data",
+    "export chatgpt conversations",
+    "download chatgpt history",
+    "export chatgpt chat to pdf"
+   ],
+   "must_have": "Two needs: everything (the data export) and one chat (as PDF, text or Word). Must have: steps for the full export, what arrives, how long, how long the link lives, which plans cannot; what is in the zip and what is not, as far as the source says; how to read conversations.json without code (open",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 184,
+   "page": "/guides/chatgpt-archived-chats",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-archived-chats.json",
+   "cluster": "chatgpt help",
+   "search": "how to find archived chats in chatgpt",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "where are archived chats in chatgpt",
+    "how to unarchive chatgpt",
+    "chatgpt archived chats on iphone",
+    "how to find old chats in chatgpt"
+   ],
+   "must_have": "Answer in the first sentence with the menu path for web, iPhone and Android (they differ). Must have: table by device: path, how to unarchive, how to delete; search finds archived chats too: how; if the chat is not there: other account or workspace, locked chats, project, temporary chat, deleted",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 185,
+   "page": "/guides/chatgpt-without-login",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-without-login.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt without login",
+   "volume": 2400,
+   "difficulty": 29,
+   "ready": true,
+   "also": [
+    "chatgpt no login",
+    "use chatgpt without account",
+    "chatgpt free without login",
+    "chatgpt without signing up"
+   ],
+   "must_have": "Answer: yes, open chatgpt.com and type, in supported regions; if it asks you to log in, that is OpenAI's choice for that moment or place. Must have: table signed out against a free account (text, search, images, uploads, voice, history, memory, limits: only what the sources state, say \"not stated\"",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 131
+ "written": 136
 }

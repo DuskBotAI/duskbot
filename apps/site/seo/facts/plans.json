@@ -91,6 +91,13 @@
     "What is ChatGPT Go"
    ]
   },
+  "chatgpt-skydive": {
+   "url": "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows",
+   "label": "openai help: using skydive on mac and windows",
+   "must": [
+    "On a Mac, you need macOS 26"
+   ]
+  },
   "chatgpt-business": {
    "url": "https://help.openai.com/en/articles/8792828-chatgpt-business-overview",
    "label": "openai help: chatgpt business overview",
@@ -1765,6 +1772,18 @@
     "go_no_legacy": {
      "value": "Access to legacy models is not included with the ChatGPT Go subscription.",
      "source": "chatgpt-go",
+     "checked": "2026-12-29",
+     "history": []
+    },
+    "skydive_where": {
+     "value": "Pro 100, Pro 200, and Pro 500 include Skydive except in the European Economic Area (EEA), the United Kingdom, and Switzerland.",
+     "source": "chatgpt-skydive",
+     "checked": "2026-12-29",
+     "history": []
+    },
+    "skydive_mac": {
+     "value": "On a Mac, you need macOS 26 or later to use Skydive.",
+     "source": "chatgpt-skydive",
      "checked": "2026-12-29",
      "history": []
     }

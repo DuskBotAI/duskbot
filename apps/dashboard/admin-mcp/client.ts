@@ -18,7 +18,7 @@ export function environmentOf(name = "production", url?: string): Environment {
 export class ToolError extends Error {}
 export type Switches = { data?: "own"; tests?: boolean; money?: "test" | "all" };
 export interface CallOptions { method?: string; query?: Record<string, string | number | undefined>; body?: unknown; switches?: Switches }
-export interface Pending { userCode: string; url: string; expiresAt: number }
+export interface Pending { approvalCode: string; url: string; expiresAt: number }
 
 const READ_TIMEOUT_MS = 40_000, WRITE_TIMEOUT_MS = 90_000, SLOW_RETRIES = 4;
 const wait = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms); });
@@ -54,7 +54,7 @@ export function createClient(options: { environment: Environment; store: Credent
       const answer = await res.json().catch(() => null) as { error?: string; code?: string } | null;
       if (read && answer?.code === "admin_slow" && tries < SLOW_RETRIES) { await wait(1_000); continue; }
       if (res.status === 401) throw signedOut(`Admin access to ${environment.name} has ended or was revoked.`);
-      if (answer?.code === "not_admin") throw new ToolError(`${held.email} is not a full admin on ${environment.name}, so this is refused.`);
+      if (answer?.code === "not_admin") throw new ToolError(`${held.email} is not a full admin on ${environment.name}, so this is refused and its access has ended.`);
       const unsure = !read && res.status >= 500 ? " It may have happened in part: read the current state before trying again." : "";
       throw new ToolError(`${answer?.error ?? `The admin answered ${res.status}.`} (${answer?.code ?? res.status})${unsure}`);
     }
@@ -93,9 +93,9 @@ export function createClient(options: { environment: Environment; store: Credent
     const { ok, data } = await post(ACCOUNT_ROUTES.desktopAuthorize, { scope: "admin", deviceName: `dusk admin mcp on ${hostname().replace(/\.local$/, "")}`.slice(0, 100), platform: ["darwin", "win32"].includes(process.platform) ? process.platform : "linux" });
     if (!ok) throw new ToolError(`The sign-in could not start (${String(data.error ?? "failed")}).`);
     // an older service ignores the scope and would hand out an app session instead
-    if (data.scope !== "admin") throw new ToolError(`${environment.name} does not offer admin access for tools yet. Deploy a version that has it first.`);
+    if (data.scope !== "admin" || typeof data.approvalCode !== "string") throw new ToolError(`${environment.name} does not offer admin access for tools yet. Deploy a version that has it first.`);
     const expiresAt = Date.now() + Number(data.expiresIn) * 1000;
-    const started: Pending = { userCode: String(data.userCode), url: String(data.verificationUriComplete), expiresAt };
+    const started: Pending = { approvalCode: String(data.approvalCode), url: String(data.verificationUriComplete), expiresAt };
     if (new URL(started.url).origin !== environment.origin) throw new ToolError("The service named an approval page at another address. Nothing was opened.");
     const done = poll(String(data.deviceCode), expiresAt, options.pollMs ?? Number(data.interval) * 1000);
     done.catch((error: Error) => { lastFailure = error.message; }).finally(() => { pending = null; });

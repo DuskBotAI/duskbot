@@ -12,8 +12,8 @@ import { serve } from "./server.ts";
 async function login(environment: Environment, store: CredentialStore) {
   const client = createClient({ environment, store }), held = client.credential();
   if (held) return console.log(`Already signed in to ${environment.name} as ${held.email} until ${new Date(held.expiresAt).toISOString()}.`);
-  const { url, userCode } = await client.signIn();
-  console.log(`Approve admin access to ${environment.name} in your browser:\n  ${url}\nThe code there must be ${userCode}`);
+  const { url, approvalCode } = await client.signIn();
+  console.log(`Approve admin access to ${environment.name} in your browser:\n  ${url}\nType this approval code there: ${approvalCode}`);
   if (process.platform === "darwin" && environment.name !== "local") spawn("/usr/bin/open", [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
   while (client.pending) await client.settled(60_000);
   const now = client.credential();

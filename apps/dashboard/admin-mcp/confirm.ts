@@ -10,25 +10,35 @@ export function stable(value: unknown): string {
   return JSON.stringify(value) ?? "null";
 }
 
+/** how far a prorated charge may drop between the code and its use, in cents. it may never rise */
+export const DRIFT_CENTS = 10;
+/** what a change would do, as it stands: `charge` in cents apart, since proration moves it by the minute */
+export interface Shown { state: unknown; charge?: number | null }
+export function sameChange(before: Shown, now: Shown): boolean {
+  if (stable(before.state) !== stable(now.state)) return false;
+  const then = before.charge ?? null, today = now.charge ?? null;
+  return then === null || today === null ? then === today : today <= then && then - today <= DRIFT_CENTS;
+}
+
 /** one-time codes for the actions that ask twice: each is good for five minutes, one use, the exact arguments it was given for, and
  *  only while what the action would change still looks the same */
 export function createConfirmations(now: () => number = Date.now) {
-  const codes = new Map<string, { args: Buffer; state: Buffer; expiresAt: number }>();
+  const codes = new Map<string, { args: Buffer; shown: Shown; expiresAt: number }>();
   return {
-    issue(args: unknown, state: unknown) {
+    issue(args: unknown, shown: Shown) {
       const time = now();
       for (const [code, item] of codes) if (item.expiresAt <= time) codes.delete(code);
       const code = Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
-      codes.set(code, { args: hash(stable(args)), state: hash(stable(state)), expiresAt: time + CONFIRM_TTL_MS });
+      codes.set(code, { args: hash(stable(args)), shown, expiresAt: time + CONFIRM_TTL_MS });
       return { code, expiresAt: time + CONFIRM_TTL_MS };
     },
     /** spends the code whatever the verdict, so a wrong use never leaves it lying around */
-    redeem(code: string, args: unknown, state: unknown): "ok" | "unknown" | "other_arguments" | "changed" {
+    redeem(code: string, args: unknown, shown: Shown): "ok" | "unknown" | "other_arguments" | "changed" {
       const item = codes.get(code);
       codes.delete(code);
       if (!item || item.expiresAt <= now()) return "unknown";
       if (!timingSafeEqual(item.args, hash(stable(args)))) return "other_arguments";
-      return timingSafeEqual(item.state, hash(stable(state))) ? "ok" : "changed";
+      return sameChange(item.shown, shown) ? "ok" : "changed";
     },
   };
 }

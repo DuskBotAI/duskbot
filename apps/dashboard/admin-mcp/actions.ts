@@ -6,14 +6,18 @@ export interface Plan {
   method: "POST" | "PUT" | "PATCH" | "DELETE"; path: string; body: Record<string, unknown>;
   /** what would change, in the order it matters */
   effects: string[];
+  /** what it changes, in words, for the person asked */
+  subject?: string;
   /** what it changes, as it is now: a confirm code only holds while this stays the same */
   state?: unknown;
+  /** cents charged now */
+  charge?: number | null;
   /** the part of the answer worth reading back */
   keep?: (answer: Record<string, unknown>) => unknown;
 }
 export interface Action {
   about: string; takes: readonly string[]; needs?: readonly string[];
-  /** asks twice: it deletes, moves money, reaches a person or can't be taken back */
+  /** asks twice, and the second time a person too: it deletes, moves money, reaches a person or can't be taken back */
   twice?: boolean | ((args: Args) => boolean);
   /** the routes it calls, for the coverage test */
   routes: readonly string[];
@@ -33,6 +37,8 @@ export function timeOf(value: unknown, what: string): number {
   return at;
 }
 const idOf = (value: unknown, pattern: RegExp, what: string) => { if (typeof value !== "string" || !pattern.test(value)) throw new ToolError(`${what} is not a valid id.`); return value; };
+/** a longer silence can hide an outage */
+const SHORT_MUTE_HOURS = 24;
 const ACCOUNT = /^[A-Za-z0-9_-]{1,80}$/, CLOUD = /^c[0-9a-f]{24}$/;
 
 const CLOUD_EFFECTS: Record<string, (row: CloudRow, args: Args) => string[]> = {
@@ -57,7 +63,7 @@ function cloudAction(action: string, about: string, twice: boolean, takes: reado
       const row = clouds.find(item => item.id === id);
       if (!row) throw new ToolError(`There is no cloud ${id}.`);
       if (!row.actions[actionKey(action)]) throw new ToolError(`This cloud can't ${action.replace("-", " ")} in its current state: it is ${row.suspended ? "suspended" : row.status}${action === "delete" && !row.ended ? ", and only an ended managed cloud can be deleted" : ""}.`);
-      return { method: "POST", path: `/clouds/${id}/${action}`, effects: CLOUD_EFFECTS[action]!(row, args),
+      return { method: "POST", path: `/clouds/${id}/${action}`, subject: `cloud ${id}, "${row.name}", owned by ${row.owner ?? "a deleted account"}, ${row.status}`, effects: CLOUD_EFFECTS[action]!(row, args),
         body: { confirm: id, ...(action === "reopen" ? { days: args.days ?? 3 } : action === "egress-allow" ? { gb: args.gb ?? 10 } : action === "delete" ? { reason: "admin_mcp", ...(args.allow_admin_owned === true ? { allowAdminOwned: true } : {}) } : {}) },
         state: { id: row.id, name: row.name, owner: row.owner, account: row.accountId, status: row.status, suspended: row.suspended, ended: row.ended, destroyAt: row.destroyAt, updateTo: row.updateTo, reopenedUntil: row.reopenedUntil },
         keep: ({ cloud, ...rest }) => { const now = cloud as CloudRow; return { ...rest, cloud: { id: now.id, name: now.name, status: now.status, suspended: now.suspended, ended: now.ended, destroyAt: now.destroyAt, actions: now.actions } }; } };
@@ -80,7 +86,9 @@ function planAction(action: string, about: string, takes: readonly string[], nee
       if (action !== "grant" && !live) throw new ToolError("This person has no live plan.");
       const made = build(args, live, detail), body = { action, ...(live ? { subscription: live.id } : {}), ...made.body };
       const shown = made.preview ? await client.json<{ before: string; after: string; chargeNowCents: number | null; effects: string[] }>(`/users/${id}/plan/preview`, { method: "POST", body }) : null;
-      return { method: "POST", path: `/users/${id}/plan`, body, state: { ...planState(detail, live), ...(shown ? { before: shown.before, after: shown.after, chargeNowCents: shown.chargeNowCents } : {}) },
+      const charge = shown?.chargeNowCents ?? null;
+      return { method: "POST", path: `/users/${id}/plan`, body: { ...body, ...(charge !== null && action !== "set_end" ? { maxChargeCents: charge } : {}) }, charge, subject: `${detail.account.email} (${id})${live ? `, on ${live.plan ?? "a plan"}` : ""}`,
+        state: { ...planState(detail, live), ...(shown ? { before: shown.before, after: shown.after } : {}) },
         effects: shown ? [`From: ${shown.before}`, `To: ${shown.after}`, `Charged now: ${dollars(shown.chargeNowCents ?? 0)}`, ...shown.effects, ...made.effects] : made.effects,
         keep: answer => { const next = answer as unknown as UserDetail; return { account: { id: next.account.id, email: next.account.email }, subscriptions: next.subscriptions }; } };
     } };
@@ -96,12 +104,12 @@ const whole = (description: string, minimum: number, maximum: number) => ({ type
 
 /** every change the admin panel can make, by area; tools whose changes all undo cleanly are apart from the ones that ask twice */
 export const ACTION_TOOLS: readonly ActionTool[] = [
-  { name: "cloud_power", title: "Cloud power", about: "Changes to one cloud that can be undone. Runs at once.", properties: { id: text("the cloud's id") }, actions: {
-    pause: cloudAction("pause", "power it off", false), resume: cloudAction("resume", "start it", false), unblock: cloudAction("unblock", "lift a block", false), retry_setup: cloudAction("retry-setup", "try a failed setup again now", false),
+  { name: "cloud_power", title: "Cloud power", about: "Changes to one cloud that bring it back. Runs at once.", properties: { id: text("the cloud's id") }, actions: {
+    resume: cloudAction("resume", "start it", false), unblock: cloudAction("unblock", "lift a block", false), retry_setup: cloudAction("retry-setup", "try a failed setup again now", false),
   } },
-  { name: "cloud_change", title: "Cloud change", about: "Changes to one cloud that delete, cost money or can't be undone.", properties: { id: text("the cloud's id"), days: whole("reopen: how long, default 3", 1, 14), gb: whole("egress_allow: how much, default 10", 1, 100),
+  { name: "cloud_change", title: "Cloud change", about: "Changes to one cloud that stop it, delete, cost money or can't be undone.", properties: { id: text("the cloud's id"), days: whole("reopen: how long, default 3", 1, 14), gb: whole("egress_allow: how much, default 10", 1, 100),
     allow_admin_owned: { type: "boolean", description: "delete: also when it belongs to an admin account" } }, actions: {
-    delete: cloudAction("delete", "delete an ended cloud and its disk now", true, ["allow_admin_owned"]), block: cloudAction("block", "stop it for abuse", true), reopen: cloudAction("reopen", "run an ended cloud a few days free", true, ["days"]),
+    pause: cloudAction("pause", "power it off", true), delete: cloudAction("delete", "delete an ended cloud and its disk now", true, ["allow_admin_owned"]), block: cloudAction("block", "stop it for abuse", true), reopen: cloudAction("reopen", "run an ended cloud a few days free", true, ["days"]),
     end_trial: cloudAction("end-trial", "keep the home update on trial now (not a customer's free trial)", true), update_now: cloudAction("update-now", "install the pending home release now", true), egress_allow: cloudAction("egress-allow", "allow more upload this month", true, ["gb"]),
   } },
   { name: "plan_change", title: "Plan change", about: "Changes to one person's plan. Every one can move money or be told to them. To end a customer's free trial, use cancel with when \"now\". Refunds are made at the payment provider; the panel has none.",
@@ -127,7 +135,7 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
       async plan(args, client) {
         const { id, detail } = await person(args, client), role = args.role === "none" ? null : args.role;
         if (detail.account.admin?.owner) throw new ToolError("This account is already a full admin.");
-        return { method: "POST", path: `/users/${id}/admin-role`, body: { role }, state: { account: id, email: detail.account.email, role: detail.account.admin?.role ?? null },
+        return { method: "POST", path: `/users/${id}/admin-role`, body: { role }, subject: `${detail.account.email} (${id})`, state: { account: id, email: detail.account.email, role: detail.account.admin?.role ?? null },
           effects: [role ? "They can open the admin panel's traffic and revenue pages, without people's names or addresses." : "They can no longer open the admin panel."] };
       } },
   } },
@@ -139,9 +147,10 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
         if (args.fixed_in !== undefined && args.status !== "fixed") throw new ToolError("fixed_in goes with status fixed only.");
         const change = { status: args.status, ...(args.fixed_in === undefined ? {} : { fixedIn: args.fixed_in }) };
         const effects = args.status === "fixed" ? [`${ids.length} report${ids.length === 1 ? "" : "s"} marked fixed${args.fixed_in ? ` in ${String(args.fixed_in)}` : ""}. The app tells each sender.`] : [];
+        const subject = `${ids.slice(0, 20).join(", ")}${ids.length > 20 ? ` and ${ids.length - 20} more` : ""}`;
         const row = (value: unknown) => { const { id, status, fixedIn } = value as Record<string, unknown>; return { id, status, fixedIn }; };
-        return ids.length === 1 ? { method: "PATCH", path: `/bug-reports/${ids[0]}`, body: change, effects, keep: answer => row(answer.report) }
-          : { method: "POST", path: "/bug-reports/bulk", body: { ids, ...change }, effects, keep: answer => { const changed = (answer.reports as unknown[]).map(row); return { changed: changed.length, unknown: ids.filter(id => !changed.some(item => item.id === id)), reports: changed }; } };
+        return ids.length === 1 ? { method: "PATCH", path: `/bug-reports/${ids[0]}`, body: change, subject, effects, keep: answer => row(answer.report) }
+          : { method: "POST", path: "/bug-reports/bulk", body: { ids, ...change }, subject, effects, keep: answer => { const changed = (answer.reports as unknown[]).map(row); return { changed: changed.length, unknown: ids.filter(id => !changed.some(item => item.id === id)), reports: changed }; } };
       } },
   } },
   { name: "note", title: "Notes", about: "Notes on the traffic chart and on people. Saves at once.", properties: { text: text("the note"), at: { type: ["string", "integer"], description: "chart: its day, a date or ms" }, id: text("edit: the chart note's id; person: the account's id") }, actions: {
@@ -149,12 +158,12 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
     edit: { about: "change a chart note", takes: ["id", "text", "at"], needs: ["id", "text", "at"], routes: ["PATCH /notes/:id"], plan: args => ({ method: "PATCH", path: `/notes/${idOf(args.id, /^note_[A-Za-z0-9_-]{6,20}$/, "id")}`, body: { text: args.text, at: timeOf(args.at, "at") }, effects: [] }) },
     person: { about: "add a note to a person's history (kept for good)", takes: ["id", "text"], needs: ["id", "text"], routes: ["POST /users/:id/plan"], plan: args => ({ method: "POST", path: `/users/${idOf(args.id, ACCOUNT, "id")}/plan`, body: { action: "note", text: args.text }, effects: [], keep: () => ({ saved: true }) }) },
   } },
-  { name: "ops_run", title: "Ops run", about: "Small service jobs. Runs at once.", properties: { id: text("mute: the incident's id"), hours: whole("mute: for how long, 0 unmutes", 0, 2160) }, actions: {
+  { name: "ops_run", title: "Ops run", about: "Small service jobs. Runs at once.", properties: { id: text("mute: the incident's id"), hours: whole("mute: for how long, 0 unmutes; longer than 24 is ops_change", 0, SHORT_MUTE_HOURS) }, actions: {
     collect: { about: "refresh the ops numbers now", takes: [], routes: ["POST /ops/collect"], plan: () => ({ method: "POST", path: "/ops/collect", body: {}, effects: [] }) },
     sync_revenue: { about: "read missing payments from the provider", takes: [], routes: ["POST /revenue/sync"], plan: () => ({ method: "POST", path: "/revenue/sync", body: {}, effects: [] }) },
-    mute: { about: "stop an incident's emails for a while", takes: ["id", "hours"], needs: ["id", "hours"], routes: ["POST /incidents/:id/mute"], plan: args => ({ method: "POST", path: `/incidents/${idOf(args.id, /^[0-9a-f]{20}$/, "id")}/mute`, body: { hours: args.hours }, effects: [] }) },
+    mute: { about: "stop an incident's emails for up to a day", takes: ["id", "hours"], needs: ["id", "hours"], routes: ["POST /incidents/:id/mute"], plan: args => ({ method: "POST", path: `/incidents/${idOf(args.id, /^[0-9a-f]{20}$/, "id")}/mute`, body: { hours: args.hours }, effects: [] }) },
   } },
-  { name: "ops_change", title: "Ops change", about: "Service changes that reach everyone, send email or delete.", properties: { id: text("the relay's or chart note's id"), limits: { type: "object", additionalProperties: { type: ["number", "boolean", "null"] }, description: "relay limits to change, named as `ops` view relays shows them; null is off, paused: true stops new tunnels" } }, actions: {
+  { name: "ops_change", title: "Ops change", about: "Service changes that reach everyone, send email or delete.", properties: { id: text("the relay's, incident's or chart note's id"), hours: whole("mute: for how long", SHORT_MUTE_HOURS + 1, 2160), limits: { type: "object", additionalProperties: { type: ["number", "boolean", "null"] }, description: "relay limits to change, named as `ops` view relays shows them; null is off, paused: true stops new tunnels" } }, actions: {
     relay_limits: { about: "change a relay's limits or pause new tunnels", twice: true, takes: ["id", "limits"], needs: ["id", "limits"], routes: ["PUT /ops/relays/:id/limits", "GET /ops/relays"],
       async plan(args, client) {
         const id = idOf(args.id, /^[a-z][a-z0-9-]{1,30}$/, "id"), limits = args.limits as Record<string, unknown>;
@@ -164,12 +173,14 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
         const unknown = Object.keys(limits).filter(key => !(key in now));
         if (unknown.length) throw new ToolError(`This relay has no limit called ${unknown.join(", ")}. It has ${Object.keys(now).join(", ")}.`);
         if (!changed.length) throw new ToolError("Those limits are already set.");
-        return { method: "PUT", path: `/ops/relays/${id}/limits`, body: Object.fromEntries(changed), state: { relay: id, now: Object.fromEntries(changed.map(([key]) => [key, now[key] ?? null])) },
+        return { method: "PUT", path: `/ops/relays/${id}/limits`, body: Object.fromEntries(changed), subject: `relay ${id}, ${relay.label}`, state: { relay: id, now: Object.fromEntries(changed.map(([key]) => [key, now[key] ?? null])) },
           effects: [...changed.map(([key, value]) => `${key}: ${String(now[key] ?? "off")} to ${String(value ?? "off")}`), "Everyone on this relay gets the new limits within about 10 seconds. Tunnels already on stay on."],
           keep: answer => ({ relay: id, limits: (answer.relay as { stats: { limits: unknown } | null }).stats?.limits }) };
       } },
-    test_alert: { about: "send a test alert email", twice: true, takes: [], routes: ["POST /incidents/test"], plan: () => ({ method: "POST", path: "/incidents/test", body: {}, effects: ["A test alert is emailed to the alert addresses."] }) },
-    delete_note: { about: "delete a note from the traffic chart", twice: true, takes: ["id"], needs: ["id"], routes: ["DELETE /notes/:id"], plan: args => ({ method: "DELETE", path: `/notes/${idOf(args.id, /^note_[A-Za-z0-9_-]{6,20}$/, "id")}`, body: {}, effects: ["The note is gone from the chart for good."] }) },
+    mute: { about: "stop an incident's emails for more than a day", twice: true, takes: ["id", "hours"], needs: ["id", "hours"], routes: ["POST /incidents/:id/mute"], plan: args => ({ method: "POST", path: `/incidents/${idOf(args.id, /^[0-9a-f]{20}$/, "id")}/mute`, body: { hours: args.hours }, subject: `incident ${String(args.id)}`,
+      effects: [`Nobody is emailed about this incident for ${Math.round(Number(args.hours) / 24 * 10) / 10} days, even if it gets worse.`] }) },
+    test_alert: { about: "send a test alert email", twice: true, takes: [], routes: ["POST /incidents/test"], plan: () => ({ method: "POST", path: "/incidents/test", body: {}, subject: "the alert emails", effects: ["A test alert is emailed to the alert addresses."] }) },
+    delete_note: { about: "delete a note from the traffic chart", twice: true, takes: ["id"], needs: ["id"], routes: ["DELETE /notes/:id"], plan: args => ({ method: "DELETE", path: `/notes/${idOf(args.id, /^note_[A-Za-z0-9_-]{6,20}$/, "id")}`, body: {}, subject: `note ${String(args.id)}`, effects: ["The note is gone from the chart for good."] }) },
   } },
 ];
 function endNow(live: Subscription) {
@@ -183,7 +194,7 @@ export function actionSchema(tool: ActionTool) {
   return { type: "object", additionalProperties: false, required, properties: { ...(single(tool) ? {} : { action: { enum: names } }), ...tool.properties, ...(asksTwice(tool) ? { confirm: text("the code the first call gave") } : {}) } };
 }
 export function actionAbout(tool: ActionTool) {
-  const twice = asksTwice(tool) ? " Asks twice: the first call changes nothing and says exactly what would happen, with a confirm code. Show that to the owner, and call again with the same arguments and `confirm` once they agree." : "";
+  const twice = asksTwice(tool) ? " Asks twice: the first call changes nothing and says exactly what would happen, with a confirm code. The second, with the same arguments and `confirm`, puts it to the person at the computer, and runs only on their yes." : "";
   if (single(tool)) return `${tool.about}${twice}`;
   return `${tool.about}${twice}\nActions:\n${Object.entries(tool.actions).map(([name, action]) => `- ${name}: ${action.about}${action.takes.length ? ` (${action.takes.map(arg => action.needs?.includes(arg) ? `${arg}*` : arg).join(", ")})` : ""}`).join("\n")}`;
 }

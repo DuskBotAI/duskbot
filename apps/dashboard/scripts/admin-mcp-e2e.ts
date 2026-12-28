@@ -105,11 +105,12 @@ try {
   ok("a report's text comes back marked untrusted");
 
   verdict = "no";
-  const declined = { action: "pause", id: cloud }, code = (await call("cloud_change", declined)).body.confirm as string;
-  assert.match((await call("cloud_change", { ...declined, confirm: code })).head.refused as string, /said no/);
-  assert.equal(app.billing.clouds.get(cloud)!.wantPower, "on");
+  const declined = { action: "cancel", id: person, when: "now" }, code = (await call("plan_change", declined)).body.confirm as string, plan = () => app.billing.service.subscriptions(person)[0]!.status, before = plan();
+  assert.match((await call("plan_change", { ...declined, confirm: code })).head.refused as string, /said no/);
+  assert.equal(plan(), before);
+  assert.match(questions[0]!, /Nothing is refunded/);
+  assert.match((await call("plan_change", declined)).head.refused as string, /last two minutes/);
   assert.equal(questions.length, 1);
-  assert.match(questions[0]!, /The machine powers off/);
   ok("a person's no changes nothing, even with the code");
   verdict = "yes";
 

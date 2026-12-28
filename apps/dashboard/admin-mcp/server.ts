@@ -113,6 +113,7 @@ export function createTools(client: AdminClient, { ask = NOBODY, now = Date.now 
     let plan = await action.plan(given, client);
     if (twice) {
       const asked = [client.environment.origin, tool.name, name, given], shownBy = ({ state, charge }: Plan) => ({ state, charge });
+      if (confirmations.wasRefused(asked)) return say({ ...head, changed: false, refused: "The person asked said no to this, or did not answer, in the last two minutes. Nothing has changed. Don't ask again unless they bring it up." });
       const verdict = confirm === undefined ? "first" : confirmations.redeem(confirm as string, asked, shownBy(plan));
       if (verdict !== "ok") {
         const { code, expiresAt } = confirmations.issue(asked, shownBy(plan));
@@ -122,6 +123,7 @@ export function createTools(client: AdminClient, { ask = NOBODY, now = Date.now 
       }
       const verdictOf = await askInTurn({ environment: where, what: `${tool.title}: ${name.replaceAll("_", " ")}`, subject: plan.subject ?? "", lines: plan.effects }, signal);
       if (verdictOf.said === "nobody") throw new ToolError(`Nothing has changed: a person has to agree to this, and ${verdictOf.why}. It can be done in the admin panel.`);
+      if (verdictOf.said === "no" && !signal?.aborted) confirmations.refuse(asked);
       if (verdictOf.said !== "yes" || signal?.aborted) return say({ ...head, changed: false, refused: "The person asked said no, or did not answer. Nothing has changed. Don't ask again unless they bring it up." });
       const agreed = plan;
       plan = await action.plan(given, client);

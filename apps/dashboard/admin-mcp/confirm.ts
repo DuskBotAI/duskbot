@@ -1,6 +1,8 @@
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 
 export const CONFIRM_TTL_MS = 5 * 60_000;
+/** how long the same change is not put to the person again after a no */
+export const REFUSED_MS = 2 * 60_000;
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const hash = (value: string) => createHash("sha256").update(value).digest();
 /** the same value whatever order its keys came in */
@@ -23,8 +25,11 @@ export function sameChange(before: Shown, now: Shown): boolean {
 /** one-time codes for the actions that ask twice: each is good for five minutes, one use, the exact arguments it was given for, and
  *  only while what the action would change still looks the same */
 export function createConfirmations(now: () => number = Date.now) {
-  const codes = new Map<string, { args: Buffer; shown: Shown; expiresAt: number }>();
+  const codes = new Map<string, { args: Buffer; shown: Shown; expiresAt: number }>(), refused = new Map<string, number>();
+  const keyOf = (args: unknown) => hash(stable(args)).toString("hex");
   return {
+    refuse(args: unknown) { refused.set(keyOf(args), now() + REFUSED_MS); },
+    wasRefused(args: unknown) { const until = refused.get(keyOf(args)); if (until !== undefined && until <= now()) refused.delete(keyOf(args)); return until !== undefined && until > now(); },
     issue(args: unknown, shown: Shown) {
       const time = now();
       for (const [code, item] of codes) if (item.expiresAt <= time) codes.delete(code);

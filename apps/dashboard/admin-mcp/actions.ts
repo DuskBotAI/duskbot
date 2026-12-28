@@ -47,12 +47,17 @@ const CLOUD_EFFECTS: Record<string, (row: CloudRow, args: Args) => string[]> = {
   unblock: () => ["It goes back to asleep. Nothing starts until its owner, a message or you wake it."],
   "retry-setup": () => ["Its next setup attempt runs on the next pass, from the step that failed."],
   block: () => ["The machine stops and the owner can't start it: no wake, routine or setup until it is unblocked.", "Its data, plan and payments don't change. The owner is told to write to us."],
-  delete: () => ["This skips the retention wait and the owner's undo window.", "A final backup is taken, then the machine and its disk are deleted. It can't be undone.", "The owner is emailed that it was deleted."],
+  delete: (_, args) => [...(args.allow_admin_owned === true ? ["The guard for clouds of an admin account is being skipped: this may be your own."] : []), "This skips the retention wait and the owner's undo window.", "A final backup is taken, then the machine and its disk are deleted. It can't be undone.", "The owner is emailed that it was deleted."],
   "end-trial": () => ["This is the home update's trial, not a customer's free trial.", "The update on trial is kept now, so the next release can install at the next quiet moment."],
   "update-now": row => [`Home release ${row.updateTo ?? "pending"} installs on the next pass, even while its owner is on it. The home restarts.`],
   reopen: (row, args) => [`Its plan ended. It runs again for ${Number(args.days ?? 3)} days at no charge, which we pay for.`, "Then it ends again on its own: a final backup, and its data kept for the usual days.", ...(row.reopenedUntil ? [`It is already open until ${day(row.reopenedUntil)}.`] : [])],
   "egress-allow": (row, args) => [`Its upload pause comes ${Number(args.gb ?? 10)} GB later this month, which we pay for. This can't be taken back; it resets on the 1st.`, `It has used ${((row.egress?.bytes ?? 0) / 1e9).toFixed(1)} GB and is ${row.egress?.state ?? "ok"}.`],
 };
+/** the start of what an id stands for, so a person knows what they agree to; the question still names the id when it can't be read */
+async function named(id: string, read: () => Promise<string | null | undefined>): Promise<string> {
+  const words = (await read().catch(() => null))?.replace(/\s+/g, " ").trim();
+  return words ? `${id}: "${words.length > 90 ? `${words.slice(0, 90)}…` : words}"` : id;
+}
 const actionKey = (action: string) => action.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 
 function cloudAction(action: string, about: string, twice: boolean, takes: readonly string[] = []): Action {
@@ -63,7 +68,7 @@ function cloudAction(action: string, about: string, twice: boolean, takes: reado
       const row = clouds.find(item => item.id === id);
       if (!row) throw new ToolError(`There is no cloud ${id}.`);
       if (!row.actions[actionKey(action)]) throw new ToolError(`This cloud can't ${action.replace("-", " ")} in its current state: it is ${row.suspended ? "suspended" : row.status}${action === "delete" && !row.ended ? ", and only an ended managed cloud can be deleted" : ""}.`);
-      return { method: "POST", path: `/clouds/${id}/${action}`, subject: `cloud ${id}, "${row.name}", owned by ${row.owner ?? "a deleted account"}, ${row.status}`, effects: CLOUD_EFFECTS[action]!(row, args),
+      return { method: "POST", path: `/clouds/${id}/${action}`, subject: `cloud ${id}, ${row.status}, owned by ${row.owner ?? "a deleted account"}, named "${row.name}"`, effects: CLOUD_EFFECTS[action]!(row, args),
         body: { confirm: id, ...(action === "reopen" ? { days: args.days ?? 3 } : action === "egress-allow" ? { gb: args.gb ?? 10 } : action === "delete" ? { reason: "admin_mcp", ...(args.allow_admin_owned === true ? { allowAdminOwned: true } : {}) } : {}) },
         state: { id: row.id, name: row.name, owner: row.owner, account: row.accountId, status: row.status, suspended: row.suspended, ended: row.ended, destroyAt: row.destroyAt, updateTo: row.updateTo, reopenedUntil: row.reopenedUntil },
         keep: ({ cloud, ...rest }) => { const now = cloud as CloudRow; return { ...rest, cloud: { id: now.id, name: now.name, status: now.status, suspended: now.suspended, ended: now.ended, destroyAt: now.destroyAt, actions: now.actions } }; } };
@@ -142,12 +147,13 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
   { name: "bug_report_status", title: "Bug report status", about: "Sets the status of 1 to 200 reports. \"fixed\" asks twice: the app tells whoever sent it.",
     properties: { ids: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 200 }, status: { enum: ["new", "looking", "fixed", "wont-fix"] }, fixed_in: text("with fixed: the release, like 0.2.51") }, actions: {
     set: { about: "set the status", twice: args => args.status === "fixed", takes: ["ids", "status", "fixed_in"], needs: ["ids", "status"], routes: ["PATCH /bug-reports/:id", "POST /bug-reports/bulk"],
-      plan(args) {
+      async plan(args, client) {
         const ids = reportIds(args);
         if (args.fixed_in !== undefined && args.status !== "fixed") throw new ToolError("fixed_in goes with status fixed only.");
         const change = { status: args.status, ...(args.fixed_in === undefined ? {} : { fixedIn: args.fixed_in }) };
         const effects = args.status === "fixed" ? [`${ids.length} report${ids.length === 1 ? "" : "s"} marked fixed${args.fixed_in ? ` in ${String(args.fixed_in)}` : ""}. The app tells each sender.`] : [];
-        const subject = `${ids.slice(0, 20).join(", ")}${ids.length > 20 ? ` and ${ids.length - 20} more` : ""}`;
+        const told = args.status === "fixed" ? await Promise.all(ids.slice(0, 3).map(id => named(id, async () => (await client.json<{ report: { description: string } }>(`/bug-reports/${id}`)).report.description))) : [];
+        const subject = `${[...told, ...ids.slice(told.length, 20)].join(", ")}${ids.length > 20 ? ` and ${ids.length - 20} more` : ""}`;
         const row = (value: unknown) => { const { id, status, fixedIn } = value as Record<string, unknown>; return { id, status, fixedIn }; };
         return ids.length === 1 ? { method: "PATCH", path: `/bug-reports/${ids[0]}`, body: change, subject, effects, keep: answer => row(answer.report) }
           : { method: "POST", path: "/bug-reports/bulk", body: { ids, ...change }, subject, effects, keep: answer => { const changed = (answer.reports as unknown[]).map(row); return { changed: changed.length, unknown: ids.filter(id => !changed.some(item => item.id === id)), reports: changed }; } };
@@ -177,10 +183,11 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
           effects: [...changed.map(([key, value]) => `${key}: ${String(now[key] ?? "off")} to ${String(value ?? "off")}`), "Everyone on this relay gets the new limits within about 10 seconds. Tunnels already on stay on."],
           keep: answer => ({ relay: id, limits: (answer.relay as { stats: { limits: unknown } | null }).stats?.limits }) };
       } },
-    mute: { about: "stop an incident's emails for more than a day", twice: true, takes: ["id", "hours"], needs: ["id", "hours"], routes: ["POST /incidents/:id/mute"], plan: args => ({ method: "POST", path: `/incidents/${idOf(args.id, /^[0-9a-f]{20}$/, "id")}/mute`, body: { hours: args.hours }, subject: `incident ${String(args.id)}`,
+    mute: { about: "stop an incident's emails for more than a day", twice: true, takes: ["id", "hours"], needs: ["id", "hours"], routes: ["POST /incidents/:id/mute", "GET /incidents"], plan: async (args, client) => ({ method: "POST", path: `/incidents/${idOf(args.id, /^[0-9a-f]{20}$/, "id")}/mute`, body: { hours: args.hours },
+      subject: `incident ${await named(String(args.id), async () => { const found = (await client.json<{ incidents: Array<{ id: string; name: string; message: string }> }>("/incidents", { query: { limit: 200 } })).incidents.find(item => item.id === args.id); return found && `${found.name}: ${found.message}`; })}`,
       effects: [`Nobody is emailed about this incident for ${Math.round(Number(args.hours) / 24 * 10) / 10} days, even if it gets worse.`] }) },
     test_alert: { about: "send a test alert email", twice: true, takes: [], routes: ["POST /incidents/test"], plan: () => ({ method: "POST", path: "/incidents/test", body: {}, subject: "the alert emails", effects: ["A test alert is emailed to the alert addresses."] }) },
-    delete_note: { about: "delete a note from the traffic chart", twice: true, takes: ["id"], needs: ["id"], routes: ["DELETE /notes/:id"], plan: args => ({ method: "DELETE", path: `/notes/${idOf(args.id, /^note_[A-Za-z0-9_-]{6,20}$/, "id")}`, body: {}, subject: `note ${String(args.id)}`, effects: ["The note is gone from the chart for good."] }) },
+    delete_note: { about: "delete a note from the traffic chart", twice: true, takes: ["id"], needs: ["id"], routes: ["DELETE /notes/:id", "GET /web"], plan: async (args, client) => ({ method: "DELETE", path: `/notes/${idOf(args.id, /^note_[A-Za-z0-9_-]{6,20}$/, "id")}`, body: {}, subject: `note ${await named(String(args.id), async () => (await client.json<{ notes?: Array<{ id: string; text: string }> }>("/web", { query: { from: Date.now() - 400 * 86_400_000, to: Date.now() } })).notes?.find(note => note.id === args.id)?.text)}`, effects: ["The note is gone from the chart for good."] }) },
   } },
 ];
 function endNow(live: Subscription) {

@@ -213,7 +213,7 @@ describe("admin access for tools", () => {
       owner = await browserOf(OWNER); file = join(dir, "credential.json");
       asked = []; verdict = { said: "yes" };
       const tools = createTools(createClient({ environment: environmentOf(undefined, url), store: fileStore(file), pollMs: 10,
-        fetch: (input, init) => { if (String(input).endsWith(ACCOUNT_ROUTES.desktopToken)) time += 6_000; return fetch(input, init); } }), { ask: async question => { asked.push(question); return typeof verdict === "function" ? verdict() : verdict; } });
+        fetch: (input, init) => { if (String(input).endsWith(ACCOUNT_ROUTES.desktopToken)) time += 6_000; return fetch(input, init); } }), { ask: async question => { asked.push(question); return typeof verdict === "function" ? verdict() : verdict; }, now: () => time });
       call = async (name, args = {}) => {
         const answer = await tools(name, args), text = (answer.content[0] as { text: string }).text, lines = text.split("\n");
         let body: unknown = null;
@@ -292,6 +292,9 @@ describe("admin access for tools", () => {
       verdict = { said: "no" };
       expect((await call("plan_change", { ...args, confirm: before })).head).toMatchObject({ changed: false, refused: expect.stringContaining("said no") });
       expect(asked).toEqual([{ environment: `local (${url})`, what: "Plan change: cancel", subject: `${OTHER} (${id}), on plus`, lines: (expect.arrayContaining([expect.stringContaining("Nothing is refunded.")])) }]);
+      expect((await call("plan_change", args)).head.refused).toContain("in the last two minutes");
+      expect(asked).toHaveLength(1);
+      time += 2 * 60_000 + 1;
       verdict = { said: "nobody", why: "there is no screen" };
       expect(await call("plan_change", { ...args, confirm: await code() })).toMatchObject({ isError: true, head: { error: expect.stringContaining("a person has to agree") } });
       const silent = createTools(createClient({ environment: environmentOf(undefined, url), store: fileStore(file) })), answer = async (extra = {}) => (await silent("plan_change", { ...args, ...extra })).content[0] as { text: string };
@@ -300,6 +303,20 @@ describe("admin access for tools", () => {
       verdict = async () => { app.billing.operator.setEnd({ id, email: OTHER }, sub().id, time + 90 * 86_400_000); return { said: "yes" }; };
       expect((await call("plan_change", { ...args, confirm: await code() })).head).toMatchObject({ changed: false, refused: expect.stringContaining("while the person was deciding") });
       expect(sub().status).toBe("active");
+    });
+
+    it("name what a person is asked about, with our facts before words someone else wrote", async () => {
+      const row = { id: `c${"a".repeat(24)}`, name: 'x", owned by me@dusk.bot, ended', owner: OTHER, status: "ended", actions: { delete: true }, ended: true };
+      const answers: Record<string, unknown> = { "/clouds": { clouds: [row] }, "/bug-reports/r1": { report: { description: "it  broke\non hello" } }, "/incidents": { incidents: [{ id: "b".repeat(20), name: "TypeError", message: "no such bot" }] }, "/web": { notes: [{ id: "note_abcdefgh", text: "launch day" }] } };
+      const client = { json: async (path: string) => { if (!(path in answers)) throw new Error("not found"); return answers[path]; } } as unknown as Parameters<(typeof ACTION_TOOLS)[number]["actions"][string]["plan"]>[1];
+      const plan = (tool: string, action: string, args: Record<string, unknown>) => ACTION_TOOLS.find(item => item.name === tool)!.actions[action]!.plan(args, client);
+      const plain = await plan("cloud_change", "delete", { id: row.id }), skipped = await plan("cloud_change", "delete", { id: row.id, allow_admin_owned: true });
+      expect(plain.subject).toBe(`cloud ${row.id}, ended, owned by ${OTHER}, named "${row.name}"`);
+      expect(plain.effects.join()).not.toContain("guard");
+      expect(skipped.effects[0]).toContain("guard for clouds of an admin account is being skipped");
+      expect((await plan("bug_report_status", "set", { ids: ["r1", "r2"], status: "fixed" })).subject).toBe('r1: "it broke on hello", r2');
+      expect((await plan("ops_change", "mute", { id: "b".repeat(20), hours: 48 })).subject).toBe(`incident ${"b".repeat(20)}: "TypeError: no such bot"`);
+      expect((await plan("ops_change", "delete_note", { id: "note_abcdefgh" })).subject).toBe('note note_abcdefgh: "launch day"');
     });
 
     it("mark what asks twice as destructive, and ask twice for a pause and a long mute", async () => {
@@ -393,7 +410,7 @@ describe("admin access for tools", () => {
       const first = await call("bug_report_status", args);
       expect(first.head.changed).toBe(false);
       expect((await call("bug_report_status", { ...args, confirm: first.body.confirm })).body).toEqual({ id, status: "fixed", fixedIn: "0.2.51" });
-      expect(asked.at(-1)!.subject).toBe(id);
+      expect(asked.at(-1)!.subject).toMatch(new RegExp(`^${id}: "`));
       expect((await audits()).filter(row => row.action === "bug_report.status").every(row => row.detail.source === "mcp")).toBe(true);
     });
 

@@ -359,6 +359,18 @@ describe("admin access for tools", () => {
       expect(shown.text).toMatch(/- Charged now: \$[1-9]/);
     });
 
+    it("give a paused trial back with its lost time, after saying why it was paused, and only on a yes", async () => {
+      await signIn();
+      const { id } = await subscriber(), sub = app.billing.store.state.subscriptions.find(item => item.accountId === id)!, end = time + 2 * 86_400_000;
+      Object.assign(sub, { status: "payment_problem", trialEndsAt: end, currentPeriodEnd: end, paymentProblem: { since: time, fixBy: end, sent: ["first"], trial: true }, trialHold: { since: time, score: 15, percent: 45, signals: ["unexplained_use", "no_bot_turn"] } });
+      const args = { id }, first = await call("trial", args);
+      expect(first.head.changed).toBe(false); expect(first.text).toContain("with the time it lost"); expect(first.text).toContain("no bot worked: 4"); expect(sub.status).toBe("payment_problem");
+      time += 60_000;
+      expect((await call("trial", { ...args, confirm: first.body.confirm })).head.changed).toBe(true);
+      expect(app.billing.store.state.subscriptions.find(item => item.accountId === id)).toMatchObject({ status: "active", trialEndsAt: end + 60_000 });
+      expect(await audits()).toContainEqual(expect.objectContaining({ action: "trial.allow", target: id, detail: expect.objectContaining({ ok: true, resumed: true, source: "mcp" }) }));
+    });
+
     it("run what brings a cloud back at once, and refuse what the cloud can't do now", async () => {
       await signIn();
       const { cloudId } = await subscriber(), args = { action: "pause", id: cloudId }, first = await call("cloud_change", args);

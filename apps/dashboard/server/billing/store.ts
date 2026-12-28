@@ -77,6 +77,8 @@ export interface TrialHold { since: number; score: number; signals: string[]; pe
   cancelled?: true;
   /** the operator heard of it */
   told?: true }
+/** paused right now: a plan that ended since, or was bought, keeps its hold only as history */
+export const isPaused = (sub: Pick<StoredSubscription, "status" | "trialHold">) => sub.trialHold !== undefined && sub.status === "payment_problem";
 export const DUNNING_STEPS = ["first", "day_14", "final"] as const;
 export type DunningStep = (typeof DUNNING_STEPS)[number];
 /** `trial`: the charge that failed was a trial's first, so its cloud's data goes `fixBy`, 7 days after the trial's end */

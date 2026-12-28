@@ -7,6 +7,7 @@ import type { PersonDay, SnapshotRow } from "../analytics/usage.ts";
 import type { BillingState, StoredSubscription } from "../billing/store.ts";
 import type { StoredWorkspace } from "../store.ts";
 import { isOpsMade } from "./money-mode.ts";
+import { isPaused } from "../billing/store.ts";
 import type { TrialNote } from "../billing/trial-guard.ts";
 import type { TrialRules } from "../billing/trial-risk.ts";
 import { paysOf, receivedIn, refundsOf } from "../analytics/subscriptions.ts";
@@ -131,13 +132,13 @@ export interface TrialScore {
   /** `resumed`: an operator's allow lifted a pause; `would_pause`: only recorded, the rules run in watch mode */
   done: "none" | "refused" | "small_only" | "would_pause" | "paused" | "resumed" | "blocked" | "allowed"; since: number | null; gaveBackMs: number | null;
 }
-export function trialScore(note: TrialNote | undefined, subs: ReadonlyArray<Pick<StoredSubscription, "trialHold" | "trialResumed" | "trialRefused">>, rules: TrialRules): TrialScore | null {
-  const held = subs.find(sub => sub.trialHold)?.trialHold, resumed = subs.find(sub => sub.trialResumed)?.trialResumed;
+export function trialScore(note: TrialNote | undefined, subs: ReadonlyArray<Pick<StoredSubscription, "status" | "trialEndsAt" | "trialHold" | "trialResumed" | "trialRefused">>, rules: TrialRules): TrialScore | null {
+  const held = subs.find(isPaused)?.trialHold, resumed = subs.find(sub => sub.trialResumed)?.trialResumed;
   if (!note && !held && !resumed) return null;
   const facts = (signals: readonly string[], weights: Record<string, number>) => signals.map(fact => ({ fact, points: weights[fact] ?? 0, words: wordsOf(fact) })).sort((a, b) => b.points - a.points);
   const use = note?.use;
   const done = note?.blocked ? "blocked" : held ? "paused" : resumed ? "resumed" : note?.allowed ? "allowed" : use?.wouldAt !== undefined ? "would_pause"
-    : subs.some(sub => sub.trialRefused) || note?.level === "high" && !subs.some(sub => (sub as StoredSubscription).trialEndsAt !== undefined) ? "refused" : note?.level === "medium" ? "small_only" : "none";
+    : subs.some(sub => sub.trialRefused) || note?.level === "high" && !subs.some(sub => sub.trialEndsAt !== undefined) ? "refused" : note?.level === "medium" ? "small_only" : "none";
   return { signup: { score: note?.score ?? 0, line: rules.levels.high, level: note?.level ?? null, facts: facts(note?.signals ?? [], rules.weights) },
     use: held ? { score: held.score, line: rules.use.line, looks: rules.use.looks, cloudId: use?.cloudId ?? "", at: held.since, busyPercent: held.percent, facts: facts(held.signals, rules.use.weights) }
       : use ? { score: use.score, line: rules.use.line, looks: rules.use.looks, cloudId: use.cloudId, at: use.at, busyPercent: use.percent, facts: facts(use.signals, rules.use.weights) } : null,

@@ -41,6 +41,7 @@ import { countsAsBought, dailyMessages, launchStrip, SUBSCRIBER_FILTERS, subscri
 import type { BugReportStore } from "../bug-reports/store.ts";
 import { quote } from "../billing/pricing.ts";
 import type { StoredSubscription } from "../billing/store.ts";
+import { isPaused } from "../billing/store.ts";
 import type { Money } from "./payments.ts";
 import { ADMIN_ROLES, type Account, type AdminRole } from "../auth/store.ts";
 import { withSource } from "./call-source.ts";
@@ -293,7 +294,7 @@ export function createAdmin(options: AdminOptions) {
   function trialViews(emails: ReadonlyMap<string, string>) {
     const notes = billing.service.trialNotes(), subs = new Map<string, StoredSubscription[]>();
     for (const sub of store().subscriptions) { const list = subs.get(sub.accountId); if (list) list.push(sub); else subs.set(sub.accountId, [sub]); }
-    return { risk: (accountId: string) => trialRiskLine(notes.get(accountId), emails, subs.get(accountId)?.some(sub => sub.trialHold) === true),
+    return { risk: (accountId: string) => trialRiskLine(notes.get(accountId), emails, subs.get(accountId)?.some(isPaused) === true),
       score: (accountId: string) => trialScore(notes.get(accountId), subs.get(accountId) ?? [], billing.trialRules) };
   }
   function cloudRow(c: StoredCloud, emails: Map<string, string>, views = trialViews(emails)) {

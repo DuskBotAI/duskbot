@@ -602,6 +602,9 @@ describe("a running trial that works for nobody", () => {
     await f.up(t.cloud); expect(t.cloud).toMatchObject({ status: "running", destroyAt: null, subscriptionId: sub.id });
     expect((await looks(f, t.cloud, 2)).at(-1)).toBe(false);
     expect(f.state().invoices.filter(row => row.amountCents > 0)).toHaveLength(1);
+    // a yes that comes after the purchase leaves the plan they bought alone
+    const plans = structuredClone(f.state().subscriptions), answer = await allow(f, t.id);
+    expect(answer.resumed).toBeNull(); expect(answer.trialScore.done).not.toBe("paused"); expect(f.state().subscriptions).toEqual(plans);
   });
 
   it("the operator's allow gives the time back once, renews it from the new end, and nothing scores it again", async () => {

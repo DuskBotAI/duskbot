@@ -37,8 +37,8 @@ Changes that undo cleanly run at once: `cloud_power` (resume, unblock, retry set
 hours), and `bug_report_status` for anything but fixed.
 
 Changes that stop a cloud, delete, move money, reach a person or can't be undone ask twice (`destructiveHint`):
-`cloud_change`, `plan_change`, `trial` (`allow`: a paused trial runs again and may renew), `admin_role`, `ops_change` (longer mutes too), and marking a report fixed (the app tells
-its sender).
+`cloud_change`, `plan_change`, `trial` (`allow`: a paused trial runs again and may renew), `admin_role`, `ops_change`
+(longer mutes too), and marking a report fixed (the app tells its sender).
 
 1. The first call changes nothing. It says exactly what would happen and gives a code: one use, five minutes, the same
    arguments, and only while what it would change still looks the same. A prorated charge may be up to 10 cents lower by

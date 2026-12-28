@@ -2925,7 +2925,7 @@
      "quote": "From version 1.3 onward, admins can also map individual Splunk roles to individual tools"
     },
     "cost": {
-     "value": "free app. searches count toward your splunk license. splunk attributes usage to the token owner",
+     "value": "searches count toward your splunk license",
      "source": "https://community.splunk.com/t5/Splunk-Tech-Talks/Splunk-MCP-amp-Agentic-AI-Machine-Data-Without-Limits/bc-p/758048",
      "label": "splunk tech talks: mcp search charges",
      "checked": "2026-12-29",

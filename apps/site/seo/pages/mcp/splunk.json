@@ -54,7 +54,7 @@
     "steps": {
       "codex": [
         {
-          "text": "splunk mcp 2.2 lists an open codex issue, `MCPAI-279`. the native url connection can fail at startup.[^16][^17]"
+          "text": "splunk mcp 2.2 lists `MCPAI-279` as a known issue. the native url connection can fail at startup. codex closed its report as a server compatibility issue.[^16][^17]"
         },
         {
           "text": "use the `mcp-remote` workaround from the codex issue. this third-party bridge runs locally with node.js and receives your token.[^14][^17]"
@@ -154,7 +154,7 @@
     },
     {
       "h": "how do we give each claude user their own login?",
-      "md": "oauth is for splunk cloud only. for claude web, desktop and claude code, splunk lists cloud 10.7 or later.[^15][^19]\n\nfor claude web and desktop, ask your admin to register `https://claude.ai/api/mcp/auth_callback` under **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**.[^15][^6] set the client authentication method to `client_secret_post`.[^19]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\nin [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]"
+      "md": "oauth is for splunk cloud only. for claude web, desktop and claude code, use cloud 10.7 or later. splunk’s compatibility table lists mcp server 2.2.0 or later for web and desktop.[^15][^19]\n\nask your admin to open **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**. set the client authentication method to `client_secret_post`.[^15][^19]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\n**claude web and desktop:** register `https://claude.ai/api/mcp/auth_callback` as the redirect uri. in [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]\n\n**claude code 2.1.114 or later:** register `http://localhost:8787/callback` as the redirect uri. use a free port that matches the command below.[^9][^15]\n\n```sh\nclaude mcp add --transport http --callback-port 8787 --client-id YOUR_CLIENT_ID --client-secret splunk YOUR_MCP_URL\n```\n\npaste the client secret when prompted. run `/mcp` inside claude code and sign in to splunk in your browser.[^9]"
     },
     {
       "h": "how do i revoke one token?",
@@ -250,7 +250,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "splunk: claude code connection and header order",
+      "label": "splunk: claude code connection, oauth and header order",
       "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/connect-splunk-mcp-server-to-other-products-and-clients/connect-claude-to-splunk-mcp-server",
       "checked": "2026-12-29"
     },

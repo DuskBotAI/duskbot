@@ -2994,6 +2994,12 @@
   "hash": "4162884980795c90"
  },
  {
+  "id": "mcp--sharepoint",
+  "seo": "/mcp/sharepoint",
+  "alt": "connect the sharepoint mcp server: an orange pixel bot standing beside the SharePoint mark on a hill under a blue pixel sky",
+  "hash": "25a3f42f23222e6c"
+ },
+ {
   "id": "mcp--slack",
   "seo": "/mcp/slack",
   "alt": "connect the slack mcp server: a mint pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
@@ -3010,6 +3016,12 @@
   "seo": "/mcp/supabase",
   "alt": "connect the supabase mcp server: an indigo pixel bot standing beside the Supabase mark on a hill under a blue pixel sky",
   "hash": "08b6a9a10a73e224"
+ },
+ {
+  "id": "mcp--tableau",
+  "seo": "/mcp/tableau",
+  "alt": "connect the tableau mcp server: a mint pixel bot standing beside the Tableau mark on a hill under a blue pixel sky",
+  "hash": "0f01a98cab0e7e97"
  },
  {
   "id": "mcp--terraform",

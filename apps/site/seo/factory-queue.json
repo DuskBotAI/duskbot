@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 262,
+ "ready": 264,
  "pages": [
   {
    "order": 1,
@@ -6342,7 +6342,7 @@
    "search": "sharepoint mcp",
    "volume": 720,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "sharepoint mcp server 320/8"
    ],
@@ -6350,7 +6350,8 @@
    "facts": [
     "mcp.sharepoint"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 255,
@@ -6750,7 +6751,27 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 275,
+   "page": "/mcp/tableau",
+   "type": "mcp",
+   "record": "seo/pages/mcp/tableau.json",
+   "cluster": "mcp",
+   "search": "tableau mcp",
+   "volume": 1300,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "tableau mcp server 390/17"
+   ],
+   "must_have": "personal access token, cloud and server versions, the hosted one if the docs show one",
+   "facts": [
+    "mcp.tableau"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 266
+ "written": 267
 }

@@ -31,7 +31,7 @@ from the docs, read 28 december 2026.
 | ultrareview [5] | `/code-review ultra` in claude code | cloud reviewers look for bugs. you need a claude.ai sign-in. after any free runs, a review typically costs $5 to $25 in usage credits. `/ultrareview` is an alias |
 | a plan before edits [6] [3] | `claude --permission-mode plan` in your terminal | starts plan mode, the replacement for `/ultraplan` |
 
-see also: [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan), [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
+see also: [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan), [claude code subagents](https://dusk.bot/guides/claude-code-subagents)
 
 ## when should i use ultrathink vs ultracode?
 
@@ -156,10 +156,10 @@ yes. with the session switch off, put the word between backticks. to keep typing
 ## read next
 
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
-- [**how do i use claude code subagents?** a long search, a short answer.](https://dusk.bot/guides/claude-code-subagents)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
+- [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

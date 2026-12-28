@@ -43,7 +43,7 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
-see also: [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code), [claude code /goal](https://dusk.bot/guides/claude-code-goal)
+see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
 
 ## how many messages can i send on claude pro?
 
@@ -95,7 +95,7 @@ if you pay monthly, [moving from pro to max](https://dusk.bot/ai-plans/claude-pr
 
 max includes $100 in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork. [1] [4]
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
+see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## questions
 

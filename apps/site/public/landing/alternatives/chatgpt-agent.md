@@ -42,7 +42,7 @@ see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexi
 | phone access [3] [11] | pair the iphone app from the app store or use the browser on android until the google play release | ios and android, plus web access |
 | connected tools [2] [12] | connected apps assigned per bot, plus trusted mcp servers | plugins library, including slack and google drive |
 
-see also: [lindy alternatives](https://dusk.bot/alternatives/lindy)
+see also: [openai dots alternatives](https://dusk.bot/alternatives/openai-dots)
 
 ## your old agent guide might be the problem
 

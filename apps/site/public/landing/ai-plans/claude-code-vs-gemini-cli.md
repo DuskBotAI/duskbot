@@ -27,7 +27,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **[antigravity](https://dusk.bot/ai-plans/antigravity) counts the work each prompt takes.** finding a function can use less quota than updating every call to it. if you use up the week’s allowance on google ai pro by tuesday, the next session refresh won’t help. run `/usage` in antigravity cli to see when you can resume. [6]
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 ## who can still use gemini cli?
 
@@ -128,11 +128,11 @@ for a personal account, compare claude code and antigravity on separate copies o
 
 ## read next
 
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**how much does gemini cost per month?** when to pay for more than plus.](https://dusk.bot/ai-plans/gemini)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

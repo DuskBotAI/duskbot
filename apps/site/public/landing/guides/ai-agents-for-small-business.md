@@ -25,7 +25,7 @@ we compared jobs and prices on 28 december 2026 using the makers' own pages. the
 | hubspot starter, professional or enterprise [6] | customer agent | answer questions about returns | $0.50 in credits per chat resolution. some plans include monthly credits |
 | microsoft 365 [7] | copilot chat | draft a supplier email | included on eligible plans. consider copilot business for word or excel |
 
-see also: [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce), [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business), [ai agents for business](https://dusk.bot/guides/ai-agents-for-business), [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents)
+see also: [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce), [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business), [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents)
 
 ## what should i try first this week?
 
@@ -183,11 +183,11 @@ start in the zap editor if ai by zapier supports your knowledge sources. zapier 
 
 ## read next
 
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 - [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
 - [**which ai sales agent should i use?** which emails wait for your approval?](https://dusk.bot/guides/ai-sales-agent)
 - [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
 - [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

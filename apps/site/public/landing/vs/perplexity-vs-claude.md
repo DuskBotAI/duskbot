@@ -26,7 +26,7 @@ perplexity pro lets you choose claude sonnet for a search. [3] if you hit a limi
 - you want cowork to edit files in a folder on your computer. [11]
 - you want claude code on the same plan you use for writing. [7]
 
-see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
+see also: [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
 
 ## what do you get with perplexity and claude?
 
@@ -40,6 +40,8 @@ see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [p
 | editing a draft [5] [11] | ask for changes and go back to earlier versions in the same session | highlight a paragraph in a doc or markdown draft and tell claude what to change [18] |
 | is there a coding tool? [19] [7] | yes, perplexity for engineering, on paid plans | yes, claude code, on paid plans |
 | pro price in the us [17] [7] | $17 a month when you pay for a year | $200 a year or $20 a month |
+
+see also: [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 
 ## when is a cited answer enough?
 
@@ -127,10 +129,10 @@ perplexity says its agreement bars anthropic from training on that data. [16] pe
 ## read next
 
 - [**perplexity computer vs claude cowork** both can edit the original file.](https://dusk.bot/vs/perplexity-computer-vs-claude-cowork)
+- [**perplexity vs chatgpt for research and writing** find the source or work on the draft.](https://dusk.bot/vs/perplexity-vs-chatgpt)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
+- [**what is perplexity finance and is it free?** find the filing behind the number.](https://dusk.bot/guides/perplexity-finance)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -24,8 +24,6 @@ personal use costs $0 on your computer, but it has to be awake when the job runs
 - you want separate bots for different jobs. each keeps its own chats and memory. [5] [11] attach your shortlist to the research bot’s chat. [10]
 - you want to switch models without starting over. the bot keeps its chats, files and memory. [25]
 
-see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
-
 ## which comet alternative fits my setup?
 
 **if you want to stay in chrome, try perplexity’s extension.** install it in a profile that has only the logins you want the agent to use. [15]
@@ -38,6 +36,8 @@ see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 | a local model [5] [12] | dusk bot with ollama or lm studio | keep your computer awake and the app open for scheduled jobs |
 | a separate desktop [6] [9] | dusk cloud gives each bot its own desktop. you can also use a private desktop on your server | on your own server, you handle upkeep and provide the ai |
 | chrome bookmarks and extensions [1] [16] | comet, a chromium browser with a built-in assistant. import your settings and keep most extensions | extensions that replace the new tab page won’t work in comet |
+
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ## how much does it cost to use comet as an agent?
 

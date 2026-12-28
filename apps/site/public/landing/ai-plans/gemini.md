@@ -28,6 +28,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 plus gives you 2x the standard limits and pro gives you 4x. google doesn't promise a fixed number of messages. a long chat about a spreadsheet uses more of your allowance than asking for an email subject line. [2]
 
+see also: [turn off gemini in google docs](https://dusk.bot/guides/turn-off-gemini-in-google-docs), [gemini in google messages](https://dusk.bot/guides/gemini-in-google-messages)
+
 ## which google ai plan gives the most usage per dollar?
 
 | plan | a month | usage, next to google ai plus | usage for each dollar |
@@ -40,6 +42,8 @@ plus gives you 2x the standard limits and pro gives you 4x. google doesn't promi
 **google ai plus and ultra 20x give about twice as much gemini usage per dollar as pro.** ultra 5x works out about the same as pro. [1] [2]
 
 google measures ultra's limits against pro. the table uses plus at $4.99 a month as the baseline for every plan. it counts gemini app usage alone, so storage and coding benefits don't affect the result.
+
+see also: [google ai mode vs gemini](https://dusk.bot/vs/google-ai-mode-vs-gemini)
 
 ## what does google ai pro add over plus?
 
@@ -69,8 +73,6 @@ say you use up your weekly allowance researching suppliers on tuesday. even if t
 **gemini team standard costs $25 per person each month or $240 a year.** google advertises the annual plan as $20 a month. for a six-month project, paying monthly costs $150 per person. [1]
 
 [claude team](https://dusk.bot/ai-plans/claude-team-and-enterprise) and [chatgpt business](https://dusk.bot/ai-plans/chatgpt) match gemini's standard and premium seat prices on both billing schedules. [4] [5]
-
-see also: [google ai vs chatgpt](https://dusk.bot/vs/google-ai-vs-chatgpt), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 
 ## can i still use my google ai plan in gemini cli?
 
@@ -135,9 +137,9 @@ google's help page says [plus has a yearly option too](https://support.google.co
 
 - [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
+- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
+- [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
+- [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
+- [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

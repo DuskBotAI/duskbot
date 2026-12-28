@@ -76,7 +76,7 @@ on the first weekday of each month at 10, read the customer list in your memory 
 
 first weekday of the month at 10:00 · a customer billing brief with dates and unanswered questions
 
-see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription)
+see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription), [cancel grok](https://dusk.bot/guides/cancel-grok-subscription)
 
 ## what it asks you first
 
@@ -135,8 +135,6 @@ group currencies separately. keep each amount tied to its source record.
 
 review context first. reporting and contacting customers are different jobs.
 
-see also: [shopify](https://dusk.bot/integrations/shopify)
-
 ## questions
 
 ### can a stripe ai agent issue refunds automatically?
@@ -160,11 +158,11 @@ see also: [shopify](https://dusk.bot/integrations/shopify)
 
 ## read next
 
+- [**how do i cancel my perplexity subscription?** find the button that stops renewal.](https://dusk.bot/guides/cancel-perplexity-subscription)
+- [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
+- [**is there a grok free trial?** two weeks of premium with a us referral.](https://dusk.bot/guides/grok-free-trial)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
-- [**how do i delete my chatgpt account?** save your chats before you close the account.](https://dusk.bot/guides/delete-chatgpt-account)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

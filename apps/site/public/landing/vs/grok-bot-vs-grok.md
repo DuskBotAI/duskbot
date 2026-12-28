@@ -24,8 +24,6 @@ they're separate apps from spacexsi. [4] the x subscription's premium plan is th
 - the invoice is already in gmail. you want to know why the total went up. [7] [5]
 - you want to compare a public x post with sources from the web. [23] [24]
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
-
 ## which grok app should i open?
 
 |  | Grok Bot | Grok |
@@ -103,6 +101,8 @@ each bot keeps separate conversations and can save memories without asking. a fe
 
 **grok bot** keeps conversations on spacexsi servers and the cloud computer's files and browser sessions in the us. **Privacy Mode** excludes bot data from training. cloud storage is still required. [15] [4]
 
+see also: [groq vs grok](https://dusk.bot/vs/groq-vs-grok)
+
 ## can both apps look up posts on x?
 
 **yes. grok can search public x posts and the live web.** [23] ask it to compare a supplier's announcement with the prices on its website. open the sources in the answer to verify the change. [24] [23]
@@ -173,11 +173,11 @@ on an individual plan, open **Billing & invoices** at `grok.com/dashboard/billin
 
 ## read next
 
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
 - [**five grok bot prompts for everyday work** you get the draft. you decide what goes out.](https://dusk.bot/guides/grok-bot-prompts)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
-- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

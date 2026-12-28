@@ -26,7 +26,7 @@ you don't need copilot for codex to post a review on github. [1] [3] in github's
 - you want to choose between codex and claude when assigning a github issue. [2]
 - you want to accept several suggested fixes in one commit from the pull request. [5]
 
-see also: [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+see also: [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 ## how do codex and github copilot compare?
 
@@ -76,6 +76,8 @@ codex flags only high-priority issues on github. you can add a concern to the sa
 for **github copilot**, choose **request** beside copilot under **reviewers**. copilot can suggest an edit right on the line it flags. [5]
 
 your teammates can read a reply to a copilot review comment. copilot can't. if you've enabled copilot code review and the cloud agent, **fix with copilot** lets you ask the agent to make the change. [5]
+
+see also: [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 
 ## whose credits does a review use?
 
@@ -132,10 +134,10 @@ codex does. the sandbox limits where commands can write and blocks network acces
 ## read next
 
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

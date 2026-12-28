@@ -146,6 +146,6 @@ yes. openai lets chatgpt go, plus, pro and business plans pay for use in the app
 - [**what's the best private ai assistant?** who sees your words before you get a reply.](https://dusk.bot/guides/best-private-ai)
 - [**why is my chatgpt not working?** find the error. start with the smallest fix.](https://dusk.bot/guides/chatgpt-not-working)
 - [**what is claude code router and do i need it?** see which provider got your request.](https://dusk.bot/guides/claude-code-router)
-- [**why is grok bot not working?** when to retry and when to wait.](https://dusk.bot/guides/grok-bot-not-working)
+- [**when is grok 5 coming out?** no date yet. musk promised a 4.8 beta.](https://dusk.bot/guides/grok-5-release-date)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

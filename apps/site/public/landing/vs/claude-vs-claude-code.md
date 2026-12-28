@@ -24,6 +24,8 @@ claude desktop includes chat and a code tab that runs the same agent as the term
 - you know what broke, but you don't know which file to open. [12]
 - you want to see what changed line by line and leave comments on the fix. [3]
 
+see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+
 ## what can each touch on your computer?
 
 upload a file to claude chat and the original stays put. [5] connect a folder to cowork, claude's tool for longer tasks, and claude can edit the originals. even a task you start on the web can reach that folder while claude desktop is open. [6]
@@ -38,7 +40,7 @@ upload a file to claude chat and the original stays put. [5] connect a folder to
 | which personal plan? [9] [1] | chat starts on the free plan | chat on every plan. cowork and code on pro, max or ultra | pro, max or ultra with your claude login |
 | which usage limits apply? [1] [2] [7] | your claude plan's limits | chat, cowork and code share the same limits | the same account limits with a claude login. separate billing with an api key |
 
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork), [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## do i need a second subscription for claude code?
 
@@ -124,8 +126,8 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
 - [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
+- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

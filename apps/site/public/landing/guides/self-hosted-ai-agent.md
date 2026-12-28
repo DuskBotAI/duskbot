@@ -24,7 +24,7 @@ dusk bot, which we make, runs several bots with separate memories. [18] personal
 | n8n [17] [29] | building a repeatable workflow in a visual editor | docker [7] | community edition costs $0 for personal or internal business use [6] |
 | dusk bot [8] [18] | giving each bot a different job and texting it from your desktop or phone [37] | your computer or a server with ubuntu 22.04 or 24.04 and at least 2 gb of ram | $0 for personal use. work requires a $12 monthly license [9] [15] |
 
-see also: [telegram ai bot](https://dusk.bot/guides/telegram-ai-agent), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [telegram ai bot](https://dusk.bot/guides/telegram-ai-agent), [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
 
 ## can a self-hosted ai agent work completely offline?
 
@@ -231,11 +231,11 @@ in dusk bot, chats, files and memory live on the machine running your bots. [35]
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**what is the best open source ai assistant?** read the licence before the feature list.](https://dusk.bot/guides/open-source-ai-assistant)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 - [**what's the best private ai assistant?** who sees your words before you get a reply.](https://dusk.bot/guides/best-private-ai)
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

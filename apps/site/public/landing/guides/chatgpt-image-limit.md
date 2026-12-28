@@ -49,6 +49,8 @@ asking for a list of poster ideas in a text chat on **Instant** uses none of tha
 
 if you’re choosing between [go and plus](https://dusk.bot/ai-plans/chatgpt-go-vs-plus), go already includes more image creation than free. [5] plus adds images with thinking. [3] see [how the shared limits work](https://dusk.bot/ai-plans/chatgpt-limits) if you also use codex.
 
+see also: [perplexity image generation](https://dusk.bot/guides/can-perplexity-generate-images)
+
 ## why can’t i make an image on free?
 
 **read which limit you hit before waiting for an image reset.** on free, uploading a picture and creating a picture have separate limits. [2]
@@ -59,8 +61,6 @@ if you’re choosing between [go and plus](https://dusk.bot/ai-plans/chatgpt-go-
 - **you have a linked teen account.** a parent or guardian may control access to image creation and editing. [3]
 
 if chatgpt is still drawing, give it a few minutes before sending the request again. you can keep using the chat while it works. [3]
-
-see also: [making videos with chatgpt](https://dusk.bot/guides/can-chatgpt-make-videos)
 
 ## how do i avoid wasting images on spelling mistakes?
 
@@ -150,8 +150,8 @@ yes. on ios or android, open the image editor, select **Remove** and brush over 
 - [**how do i set up and manage chatgpt scheduled tasks?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 - [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
+- [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 - [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
-- [**how do i use chatgpt for brainstorming?** write your five ideas first.](https://dusk.bot/guides/chatgpt-for-brainstorming)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -129,15 +129,15 @@ no. deleting gemini history leaves remote browser cookies and files on google's 
 22. [openclaw on which files its tools can reach](https://docs.openclaw.ai/concepts/agent-workspace), checked 28 december 2026
 23. [openclaw docs: security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026
 24. [openclaw docs: sandboxing](https://docs.openclaw.ai/gateway/sandboxing), checked 28 december 2026
-25. [gemini help: privacy hub](https://support.google.com/gemini/answer/13594961?hl=en), checked 28 december 2026
+25. [gemini help: privacy hub](https://support.google.com/gemini/answer/13594961?hl=en), checked 29 december 2026
 
 ## read next
 
 - [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
+- [**is google ai mode the same as gemini?** notebook sources sync. chats stay separate.](https://dusk.bot/vs/google-ai-mode-vs-gemini)
 - [**google ai vs chatgpt** when to search and when to stay in chat.](https://dusk.bot/vs/google-ai-vs-chatgpt)
+- [**is gemini replacing google assistant on all my devices?** same wake words, different answers.](https://dusk.bot/vs/google-assistant-vs-gemini)
+- [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**muse vs chatgpt** both can message you first.](https://dusk.bot/vs/muse-vs-chatgpt)
-- [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -26,7 +26,7 @@ for a browser that can fill out forms, chatgpt plus costs $20 a month. [2] [4] g
 - you need a browser that can look up a shipment using the tracking number in your email. [4]
 - you want a daily reminder on the free plan and don't mind a flexible delivery time. [22]
 
-see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt)
+see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt), [grok](https://dusk.bot/glossary/what-does-grok-mean), [groq vs grok](https://dusk.bot/vs/groq-vs-grok)
 
 ## how do grok and chatgpt compare?
 
@@ -43,8 +43,6 @@ see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 | is there a coding app? [21] [25] | yes, grok build, the new name for cursor | yes, codex, inside the chatgpt desktop app and in the cloud |
 | what can go wrong? [18] [26] | can repeat misleading or wrong facts found in public information | can sound confident when wrong, and can make up quotes or citations |
 
-see also: [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok)
-
 ## is grok better than chatgpt for breaking news?
 
 yes, if the story starts on x. grok can search public posts as people publish them. [7] either app can search the web for a company's own announcement. [18] [23]
@@ -52,6 +50,8 @@ yes, if the story starts on x. grok can search public posts as people publish th
 say customers are posting screenshots of a checkout error. ask grok for the earliest firsthand reports it can find, with links and timestamps. have grok group reposts under the original. a repost isn't another failed order.
 
 neither app can tell you how many orders failed from those posts alone. for that you need your checkout records.
+
+see also: [grok vs gemini](https://dusk.bot/vs/grok-vs-gemini)
 
 ## which is better for work?
 
@@ -78,6 +78,8 @@ grok may use regular personal chats for training. [5] openai turns sharing on by
 - in **chatgpt**, turn off **improve the model for everyone** under data controls. you keep your chat history. temporary chat skips training and history unless you save the conversation. [6]
 
 if the chat is sensitive, skip the thumbs up or down. even after you opt out, openai and x may use the conversation behind that rating for training. [6] [7]
+
+see also: [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
 
 ## is grok bot the same as grok?
 

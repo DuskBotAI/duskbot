@@ -43,7 +43,7 @@ we picked from what each maker publishes and did not run the tools side by side.
 | Duck.ai [26] [27] [28] | switching between models without an account | $0 with a daily limit | providers may keep prompts up to 30 days, with safety and legal exceptions |
 | dusk bot [29] [30] [31] | giving each bot its own job, memory and model | $0 for personal desktop use. your ai provider bills separately | no model of its own. your ai plan's limits apply |
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude), [best ai assistant](https://dusk.bot/guides/best-ai-assistant)
+see also: [claude alternatives](https://dusk.bot/alternatives/claude), [apps like grok alternatives](https://dusk.bot/alternatives/grok)
 
 ## which ai is closest to chatgpt?
 
@@ -177,11 +177,11 @@ no. in **settings**, open **data controls** and turn off **improve the model for
 
 ## read next
 
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
 - [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
 - [**how do i delete my chatgpt history?** an empty sidebar can still leave memories.](https://dusk.bot/guides/delete-chatgpt-history)
+- [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 - [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
-- [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

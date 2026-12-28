@@ -1897,5 +1897,299 @@
   "kind": "new",
   "at": "2026-12-29",
   "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-alternatives--grok",
+  "path": "/alternatives/grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-alternatives--notebooklm",
+  "path": "/alternatives/notebooklm",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-glossary--what-does-grok-mean",
+  "path": "/glossary/what-does-grok-mean",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--can-perplexity-generate-images",
+  "path": "/guides/can-perplexity-generate-images",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-copilot-subscription",
+  "path": "/guides/cancel-copilot-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-gemini-subscription",
+  "path": "/guides/cancel-gemini-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-grok-subscription",
+  "path": "/guides/cancel-grok-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-perplexity-subscription",
+  "path": "/guides/cancel-perplexity-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--copilot-for-powerpoint",
+  "path": "/guides/copilot-for-powerpoint",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--delete-grok-account",
+  "path": "/guides/delete-grok-account",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--gemini-gems",
+  "path": "/guides/gemini-gems",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--gemini-in-google-messages",
+  "path": "/guides/gemini-in-google-messages",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-5-release-date",
+  "path": "/guides/grok-5-release-date",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-cli",
+  "path": "/guides/grok-cli",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-free-trial",
+  "path": "/guides/grok-free-trial",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-heavy",
+  "path": "/guides/grok-heavy",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-high-demand",
+  "path": "/guides/grok-high-demand",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-login",
+  "path": "/guides/grok-login",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-not-working",
+  "path": "/guides/grok-not-working",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-video-generator",
+  "path": "/guides/grok-video-generator",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-video-limit",
+  "path": "/guides/grok-video-limit",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--how-to-use-grok",
+  "path": "/guides/how-to-use-grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--is-grok-free",
+  "path": "/guides/is-grok-free",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--is-perplexity-free",
+  "path": "/guides/is-perplexity-free",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-api",
+  "path": "/guides/notebooklm-api",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-for-studying",
+  "path": "/guides/notebooklm-for-studying",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-mcp",
+  "path": "/guides/notebooklm-mcp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-pricing",
+  "path": "/guides/notebooklm-pricing",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--perplexity-finance",
+  "path": "/guides/perplexity-finance",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--perplexity-mcp",
+  "path": "/guides/perplexity-mcp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--perplexity-review",
+  "path": "/guides/perplexity-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--turn-off-gemini",
+  "path": "/guides/turn-off-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--turn-off-gemini-in-google-docs",
+  "path": "/guides/turn-off-gemini-in-google-docs",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--youtube-to-notebooklm",
+  "path": "/guides/youtube-to-notebooklm",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--github-copilot-vs-microsoft-copilot",
+  "path": "/vs/github-copilot-vs-microsoft-copilot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--google-ai-mode-vs-gemini",
+  "path": "/vs/google-ai-mode-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--google-assistant-vs-gemini",
+  "path": "/vs/google-assistant-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-vs-gemini",
+  "path": "/vs/grok-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--groq-vs-grok",
+  "path": "/vs/groq-vs-grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--notebooklm-vs-gemini",
+  "path": "/vs/notebooklm-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--perplexity-vs-chatgpt-vs-claude",
+  "path": "/vs/perplexity-vs-chatgpt-vs-claude",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--perplexity-vs-gemini",
+  "path": "/vs/perplexity-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
  }
 ]

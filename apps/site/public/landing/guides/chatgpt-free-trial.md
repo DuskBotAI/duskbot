@@ -38,8 +38,6 @@ see also: [chatgpt gift cards](https://dusk.bot/guides/chatgpt-gift-card)
 
 skip anyone selling accounts or shared logins. openai says an account belongs to the person who created it. sharing a login can expose your personal and payment details. selling referral codes also breaks the offer rules. [9] [1]
 
-see also: [chatgpt without login](https://dusk.bot/guides/chatgpt-without-login)
-
 ## what should checkout show before i accept?
 
 **for a free trial billed in us dollars, look for $0.00 due today.** if you see the regular price instead, stop before you pay. [2]
@@ -92,6 +90,8 @@ a payment error alone doesn’t mean you’re ineligible. try another payment me
 set a reminder before the cancellation deadline if you want to keep using the trial. canceling the military offer can end access immediately. the student offer lasts through the current billing month, but you lose any remaining free months. [4] [5]
 
 confirm that renewal is off with your billing provider. uninstalling the app won’t cancel the subscription. [11] if you can’t find it, follow the [chatgpt cancellation guide](https://dusk.bot/guides/cancel-chatgpt-subscription).
+
+see also: [grok free trial](https://dusk.bot/guides/grok-free-trial)
 
 ## what can i do on the free plan without a trial?
 
@@ -148,11 +148,11 @@ for an apple purchase, request the refund from apple. canceling alone doesn’t 
 
 ## read next
 
+- [**can i use chatgpt without logging in?** copy your answer before starting another chat.](https://dusk.bot/guides/chatgpt-without-login)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
+- [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
+- [**how do i cancel my perplexity subscription?** find the button that stops renewal.](https://dusk.bot/guides/cancel-perplexity-subscription)
 - [**how do i delete my chatgpt account?** save your chats before you close the account.](https://dusk.bot/guides/delete-chatgpt-account)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

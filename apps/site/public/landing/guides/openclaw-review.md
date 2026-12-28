@@ -24,7 +24,7 @@ pick a job you do every week. think about what that job needs and what you’d b
 | file access [4] [6] | shell commands can change files without asking | you can set aside a machine and limit access | you expect a prompt before every edit from day one |
 | sharing [4] | an agent without a sandbox can read other agents’ chats by default | everyone sharing the gateway trusts each other | you need to keep unrelated clients’ work private on one gateway |
 
-see also: [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus), [hermes agent review](https://dusk.bot/guides/hermes-agent-review)
+see also: [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus)
 
 ## what can i ask openclaw to do from my phone?
 

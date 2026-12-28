@@ -69,7 +69,7 @@ openclaw pairing approve telegram <CODE>
 
 back in telegram, ask your bot which day comes after friday. look for saturday in the reply. that confirms your agent can answer a question in the chat.
 
-see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required)
+see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 
 ## why is my telegram bot silent even in a private chat?
 

@@ -180,8 +180,8 @@ verify the delivery address on your order and ask the recipient to look in their
 - [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
-- [**how do i delete my chatgpt account?** save your chats before you close the account.](https://dusk.bot/guides/delete-chatgpt-account)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
+- [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
+- [**how do i cancel my perplexity subscription?** find the button that stops renewal.](https://dusk.bot/guides/cancel-perplexity-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

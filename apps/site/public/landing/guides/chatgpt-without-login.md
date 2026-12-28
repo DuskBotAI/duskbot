@@ -97,7 +97,7 @@ before pasting a private email, look for the company name and its privacy policy
 
 on chatgpt.com, openai’s us privacy policy says it processes and stores personal data in the us and other countries. [12] read [what to leave out of a chat](https://dusk.bot/guides/things-to-never-tell-chatgpt) before sharing private details.
 
-see also: [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [chatgpt translate](https://dusk.bot/guides/chatgpt-translate)
+see also: [chatgpt translate](https://dusk.bot/guides/chatgpt-translate), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt)
 
 ## can i call chatgpt or message it on whatsapp without an account?
 

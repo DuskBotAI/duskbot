@@ -95,8 +95,6 @@ if you get a version number but no session, run this read-only check of the inst
 claude doctor
 ```
 
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
-
 ## how do i fix these five claude code install errors?
 
 if your editor only shows exit code 1, start `claude` in the same project's terminal. look for the specific error there. [8]

@@ -30,7 +30,7 @@ we compared the makers' prices and limits on 28 december 2026. we picked from wh
 | copilot for power bi [28] [29] [41] [42] | power bi report authors | paid fabric f2 or higher, or existing premium p1 or higher | queries and refreshes eat into f2's 3 gb per model | review copilot's dax in dax query view |
 | jupyter ai [31] [32] [33] | coding in jupyterlab | $0 for the extension. bring your own model | check how much memory your notebook has | read the code in each notebook cell |
 
-see also: [excel](https://dusk.bot/integrations/excel), [google sheets](https://dusk.bot/integrations/google-sheets)
+see also: [excel](https://dusk.bot/integrations/excel)
 
 ## how do i know the ai got the answer right?
 
@@ -76,6 +76,8 @@ hex team includes 40 ai credits per editor monthly, and optional auto top-ups co
 **dusk bot** requires a [work licence](https://dusk.bot/docs/account-and-billing) for business use ($12 a month on its own). [43] pick the bot's ai. [37] if the bot has read access to your export in a connected app, [36] schedule a monday summary. each run reports in chat. [35]
 
 [desktop routines](https://dusk.bot/docs/routines) need the app open and the computer awake. if you return less than 12 hours late, the routine runs once. otherwise it skips that week. [35]
+
+see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business)
 
 ## does a power bi pro licence include copilot?
 
@@ -160,8 +162,8 @@ rows joined superhuman and announced plans to close its spreadsheet on 31 may 20
 
 ## read next
 
+- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)

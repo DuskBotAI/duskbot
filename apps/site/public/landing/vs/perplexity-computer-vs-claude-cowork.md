@@ -144,9 +144,9 @@ on a mac, perplexity starts the new session in the cloud without the offline dev
 
 - [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
 - [**manus vs claude** task credits or a weekly allowance.](https://dusk.bot/vs/manus-vs-claude)
+- [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

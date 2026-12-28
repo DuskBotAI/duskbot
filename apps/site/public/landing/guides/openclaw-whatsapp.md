@@ -22,7 +22,7 @@ if your number is already on the allowlist, expect a reply without a pairing cod
 | 8 characters in a private chat [1] [4] | the sender gets the code. you review the request in openclaw | approval lets that sender chat privately. codes last 1 hour, with up to 3 requests pending per account |
 | qr from `openclaw qr` [1] [5] | the openclaw mobile app scans this one. keep it private | it connects the mobile app to your gateway. you can skip it for whatsapp setup |
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw on discord](https://dusk.bot/guides/openclaw-discord), [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
+see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [openclaw on discord](https://dusk.bot/guides/openclaw-discord), [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
 
 ## what do whatsapp’s terms say about bots and business use?
 

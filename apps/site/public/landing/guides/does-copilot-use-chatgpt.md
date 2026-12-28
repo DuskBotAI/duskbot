@@ -22,7 +22,7 @@ microsoft’s app can also use anthropic’s claude at work, enabled by default 
 | microsoft 365 copilot at work [3] [8] | choices in cowork include openai’s gpt-6.2 sol and anthropic’s claude sonnet 5.5 and opus 5.6. your admin controls availability. | microsoft stores chat history with your organization’s microsoft 365 data. some claude choices also let anthropic retain prompts and replies. |
 | github copilot for coding [9] [10] | options include openai’s gpt-6.3 astra, anthropic’s claude sonnet 5.6 and google’s gemini 4 carbon. | github holds cloud session records. on personal plans, sessions from its desktop app and command line save locally and sync to github by default. on business and enterprise, they stay local unless an admin sets **Store local sessions in the Cloud** to at least **View from cloud**. |
 
-see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
+see also: [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot), [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint)
 
 ## how can i tell which gpt model i’m using?
 
@@ -37,8 +37,6 @@ on chatgpt plus or pro, select the model name in the message box. with chat and 
 
 there’s a catch with the latest release. on 17 december 2026, microsoft announced gpt-6.3 astra for eligible users in word, excel, powerpoint, cowork and copilot studio. the rollout to copilot chat started through frontier. microsoft bills astra by usage, and availability depends on your region and organization. [11]
 
-see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt)
-
 ## does chatgpt plus give me paid copilot features?
 
 **no. your chatgpt plus allowance doesn’t carry over to copilot.** [4] a copilot or microsoft 365 subscription doesn’t give you chatgpt plus either.
@@ -51,6 +49,8 @@ if you’ve paid and still see an upgrade button, look up the subscription befor
 - **copilot at work.** sign in with your work account on the web. scroll to the bottom of the home screen and read the label under your name. **M365 Copilot (Premium)** means your employer assigned the add-on license. [17]
 
 if you’re deciding which subscription to keep, see [microsoft copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt).
+
+see also: [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
 
 ## can copilot see my chatgpt chats or saved memories?
 
@@ -149,11 +149,11 @@ github excludes business and enterprise customer data from training. students an
 
 ## read next
 
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 - [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
-- [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

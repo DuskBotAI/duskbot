@@ -36,7 +36,7 @@ for files that must stay local, this is the decision to make before starting. wh
 
 the [laptop-closed guide](https://dusk.bot/agents-when-laptop-closed) explains which computer has to stay awake.
 
-see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork), [perplexity computer vs claude cowork](https://dusk.bot/vs/perplexity-computer-vs-claude-cowork)
 
 ## cowork is becoming part of claude
 

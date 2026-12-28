@@ -25,7 +25,7 @@ on github, the agent uses [actions minutes as well as ai credits](https://docs.g
 
 if the bug only appears in your local changes, open claude code in your project folder. sign in with claude pro to use your claude allowance. [2]
 
-see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
+see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
 
 ## is it cheaper to buy both pro plans or copilot pro+?
 
@@ -114,8 +114,8 @@ copilot business pools credits across the team at $19 per seat per month. [3] cl
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
+- [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

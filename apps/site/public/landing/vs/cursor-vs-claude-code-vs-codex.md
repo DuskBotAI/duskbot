@@ -24,6 +24,8 @@ the cheapest pair is grok build free and codex on chatgpt free if you can select
 - you want to review edits you and the agent made in the same file. the codex desktop review pane lets you keep or undo individual changes. [8]
 - you want to limit what commands can change in powershell. codex has a sandbox on native windows. [32] claude code needs wsl2 for that on windows. [33]
 
+see also: [perplexity mcp](https://dusk.bot/guides/perplexity-mcp)
+
 ## how do cursor, claude code and codex compare?
 
 all three coding agents work in an editor and a terminal. [35] [36] when cursor became grok build on 30 november 2026, spacexsi kept the editor and your existing sessions. [37]
@@ -39,7 +41,7 @@ all three coding agents work in an editor and a terminal. [35] [36] when cursor 
 | do shell commands run in a sandbox? [24] [34] [33] [28] | yes, on in desktop auto-review, off by default in the terminal | yes for shell commands, off until you turn it on | yes, on by default, with network access off |
 | minimum age for a personal account [10] [11] [12] | 18 or the age of majority where you live, whichever is higher | 18 | 13 or the local minimum if higher. under 18, you need a parent's or guardian's permission |
 
-see also: [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor)
+see also: [grok cli](https://dusk.bot/guides/grok-cli), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor)
 
 ## how do i keep two without paying twice?
 

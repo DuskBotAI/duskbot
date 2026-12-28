@@ -162,10 +162,10 @@ yes, on eligible plus, pro, business and enterprise accounts. use **GPT-6.3 Astr
 ## read next
 
 - [**how do i make a flyer with chatgpt?** make the flyer. proof it on paper.](https://dusk.bot/guides/chatgpt-flyer)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 - [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
 - [**how do i use chatgpt for brainstorming?** write your five ideas first.](https://dusk.bot/guides/chatgpt-for-brainstorming)
 - [**how do i use chatgpt for my small business?** five jobs to try before you buy a plan.](https://dusk.bot/guides/chatgpt-for-small-business)
-- [**how do i get chatgpt to fix my grammar without rewriting me?** fix the grammar. keep the voice.](https://dusk.bot/guides/chatgpt-grammar-check)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

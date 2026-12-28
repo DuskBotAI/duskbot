@@ -85,8 +85,6 @@ two matches per run
 
 these counts assume no tests or other jobs. open **Activities** in the agents sidebar to see your own usage. at the limit, you can still chat. app triggers stop until your allowance resets or you upgrade. [14]
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
-
 ## how do i move a zapier agent without sending duplicate alerts?
 
 **turn off the original agent as soon as you publish the replacement.** otherwise, both can post the same alert. [13]
@@ -120,6 +118,8 @@ open the bot’s side panel and choose **Run now** beside the routine. compare t
 try a contact lookup with two people who have the same name. if the replacement returns the wrong person, keep that step in zapier.
 
 in dusk bot, open **Connect apps**. depending on the app, use its own sign-in, a token or your own composio account. to add an mcp server you trust, open **Plugins**, then **MCP servers**. [6]
+
+see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet)
 
 ## will dusk bot ask before posting to slack?
 
@@ -191,9 +191,9 @@ for other ways to get replies, compare [assistants you can text](https://dusk.bo
 
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 - [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

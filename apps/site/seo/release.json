@@ -2887,6 +2887,216 @@
       "cohort": "auto-2026-12-28",
       "status": "live",
       "live_at": "2026-12-29"
+    },
+    "/alternatives/grok": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/alternatives/notebooklm": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/glossary/what-does-grok-mean": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/can-perplexity-generate-images": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/cancel-copilot-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/cancel-gemini-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/cancel-grok-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/cancel-perplexity-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/copilot-for-powerpoint": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/delete-grok-account": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/gemini-gems": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/gemini-in-google-messages": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-5-release-date": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-cli": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-free-trial": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-heavy": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-high-demand": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-login": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-not-working": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-video-generator": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-video-limit": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/how-to-use-grok": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/is-grok-free": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/is-perplexity-free": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/notebooklm-api": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/notebooklm-for-studying": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/notebooklm-mcp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/notebooklm-pricing": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/perplexity-finance": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/perplexity-mcp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/perplexity-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/turn-off-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/turn-off-gemini-in-google-docs": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/youtube-to-notebooklm": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/github-copilot-vs-microsoft-copilot": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/google-ai-mode-vs-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/google-assistant-vs-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-vs-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/groq-vs-grok": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/notebooklm-vs-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/perplexity-vs-chatgpt-vs-claude": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/perplexity-vs-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
     }
   }
 }

@@ -42,7 +42,7 @@ after installation, open a new terminal to see which copy of codex starts. [3] [
 | first sign-in [6] | `codex` in your project folder | choose **sign in with chatgpt** for plus, pro, business, edu or enterprise. [15] |
 | billing [7] | `codex login status` in your terminal | chatgpt uses your plan. an api key means a separate api bill. [16] |
 
-see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows)
+see also: [grok cli](https://dusk.bot/guides/grok-cli)
 
 ## how do i install codex cli with npm or homebrew?
 

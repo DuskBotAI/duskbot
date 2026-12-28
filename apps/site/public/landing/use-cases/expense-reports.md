@@ -60,7 +60,7 @@ monica, do you have the receipt?
 draft total         £23.60
 ```
 
-see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort), [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## how do i match receipts to card transactions?
 
@@ -86,6 +86,8 @@ use **Get Spreadsheet by Data Filter** to read the full range, including cell va
 “search my work email and attachments for this trip’s receipts. match by purchase date. group forwarded copies by receipt reference. show each email’s subject and date. say which mailbox and dates you searched.”
 
 if an outlook email links to a receipt, save a copy in the trip folder. **Download Outlook attachment** needs an attached file. [6]
+
+see also: [client onboarding](https://dusk.bot/use-cases/client-onboarding)
 
 ## when should i use expense software instead?
 
@@ -134,9 +136,9 @@ yes. send the full prompt, then select **Run now** in the bot’s side panel. [3
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

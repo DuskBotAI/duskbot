@@ -35,6 +35,8 @@ see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
 
 **Read-only** keeps only tools marked as making no changes. the broader **Home Assistant** tool set can still read every entity, even those you never exposed to voice assistants. [1] [2]
 
+see also: [google assistant vs gemini](https://dusk.bot/vs/google-assistant-vs-gemini)
+
 ## which devices should i keep out of reach?
 
 **keep locks, alarm panels, garage door openers and gates out of reach even after the first week.** share the garage door's binary sensor if you have one. it reports whether the door is open. the cover is the part that can move it. [2]

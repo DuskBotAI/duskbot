@@ -126,8 +126,6 @@ without a background service, run `openclaw gateway` and leave that terminal ope
 
 if discord blocks or rate-limits the application lookup at startup, set `channels.discord.applicationId` to the application id from the developer portal. [21]
 
-see also: [hermes on discord](https://dusk.bot/guides/hermes-agent-discord)
-
 ## how do i approve my first discord dm?
 
 **with the default pairing policy, message the bot privately and approve the request matching your discord user id.** openclaw sends a code and waits for approval before processing messages from a new sender. [1] [3]
@@ -225,8 +223,8 @@ open `https://openclaw.ai/install` and choose **Community** > **Discord** for th
 - [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
 - [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
 - [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
+- [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
 - [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
-- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -80,7 +80,7 @@ in a business, enterprise, edu or chatgpt for healthcare workspace, you can’t 
 
 if the app sends you back to your chats without confirming deletion, use the privacy portal below. completing a sign-in prompt alone doesn’t confirm deletion. [1]
 
-see also: [is chatgpt safe?](https://dusk.bot/guides/is-chatgpt-safe)
+see also: [delete your grok account](https://dusk.bot/guides/delete-grok-account)
 
 ## how do i delete chatgpt if i can’t sign in?
 
@@ -164,11 +164,11 @@ no. deleting your account won’t change its sign-in method. if you signed up wi
 
 ## read next
 
+- [**is chatgpt safe to use?** turning off training keeps your chats.](https://dusk.bot/guides/is-chatgpt-safe)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
 - [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
 - [**how do i find archived chats in chatgpt?** your archived chats still show up in search.](https://dusk.bot/guides/chatgpt-archived-chats)
 - [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
-- [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

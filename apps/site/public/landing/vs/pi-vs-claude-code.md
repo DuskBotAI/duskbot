@@ -38,7 +38,7 @@ pi uses about 1,000 tokens for its instructions and four tool descriptions. [1] 
 | mcp support [31] [32] | yes, local and remote servers | yes, local and remote servers |
 | open source? [33] [34] | yes, mit licence | no, all rights reserved |
 
-see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
 
 ## what does pi leave out on purpose?
 

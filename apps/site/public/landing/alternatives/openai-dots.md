@@ -43,7 +43,7 @@ muse handles errands in the cloud for $0 up to a usage limit. [3] [12] for apps 
 | Hermes Agent [18] [6] [19] [40] | $0 to host yourself. nous portal plus includes hosting and ai for $20 | chatgpt, local models or a provider you choose | one or more agents, each with its own memory folder. they can start helpers |
 | Rakazo [20] [7] [21] | $0 to host yourself. $20 for standard, including $20 of credits for ai and the computer, up to 150 computer hours a month | chatgpt, claude, local models or api keys | several bots with separate memories on your server or rakazo’s |
 
-see also: [muse alternatives](https://dusk.bot/alternatives/muse)
+see also: [muse alternatives](https://dusk.bot/alternatives/muse), [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse)
 
 ## will i save money if i switch but keep chatgpt plus?
 
@@ -70,8 +70,6 @@ to run dusk bot without a subscription, start ollama or lm studio and choose **U
 connecting an app gives you no extra allowance. to cap how much it uses, open **Settings** in chatgpt, then **Usage**. under **App limits**, select the percentage next to a listed app. set its weekly limit and choose **Save**. [32]
 
 dusk bot is source-available under polyform noncommercial. work use requires a separate licence. it costs $12 a month for one person. [26] [30]
-
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## what’s the claude equivalent of openai dots?
 
@@ -181,11 +179,11 @@ choose grok bot for a team bot in slack. [4] for shared team computers on your o
 
 ## read next
 
-- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**muse vs chatgpt** both can message you first.](https://dusk.bot/vs/muse-vs-chatgpt)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

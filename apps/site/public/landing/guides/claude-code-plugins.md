@@ -27,7 +27,7 @@ start with what runs on its own. even at local scope, a plugin's scripts can rea
 | team install [2] [5] | **project** | commit `.claude/settings.json` to share the setting. each teammate still installs the plugin |
 | removal [1] [4] | **installed** in `/plugin` | back up saved data before uninstalling at each scope. restart open sessions, then look for unused dependencies and cached files |
 
-see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins), [claude code harness](https://dusk.bot/guides/claude-code-harness)
+see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
 
 ## what can a claude code plugin change without asking?
 
@@ -176,7 +176,7 @@ no. removing the catalog from its last scope uninstalls all its plugins and can 
 ## read next
 
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
-- [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
+- [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)

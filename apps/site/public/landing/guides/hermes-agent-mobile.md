@@ -38,6 +38,8 @@ on older phones, use `portal.nousresearch.com` in a browser. store availability 
 
 the minimum age is 13 or the local age of digital consent, whichever is higher. ages 13 to 17 need a parent or guardian's permission, supervision and payment details. [1]
 
+see also: [hermes on discord](https://dusk.bot/guides/hermes-agent-discord)
+
 ## can i run hermes directly on android with termux?
 
 **skip termux for now. as of 29 december 2026, nous research says the package is broken.** [13]
@@ -205,11 +207,11 @@ no. cancel a store subscription through the apple app store or google play. canc
 
 ## read next
 
-- [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**how do i use kanban in hermes agent?** give the reviewer the brief and the draft.](https://dusk.bot/guides/hermes-agent-kanban)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

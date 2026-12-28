@@ -25,6 +25,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **no. one month of pro costs $20.** [1] the $17 on the pricing page is the average when you pay $200 for a year up front. [4] a full year paid monthly comes to $240, so paying up front saves you $40 if you stay past 10 months.
 
+see also: [perplexity finance](https://dusk.bot/guides/perplexity-finance), [perplexity image generation](https://dusk.bot/guides/can-perplexity-generate-images)
+
 ## when is perplexity pro worth paying for?
 
 **try pro if you need to compare suppliers every friday using research.** on free, the first report uses up the month's research allowance. you can still use pro search the following friday to look up a supplier's prices. [3]
@@ -87,7 +89,7 @@ we make dusk bot, a desktop app for running ai bots. [5] for a [weekly price che
 
 personal use on your computer is free. keep the app open and the computer awake for the check to run. work requires a license. [8]
 
-see also: [perplexity computer vs claude cowork](https://dusk.bot/vs/perplexity-computer-vs-claude-cowork), [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+see also: [perplexity mcp](https://dusk.bot/guides/perplexity-mcp)
 
 ## questions
 
@@ -118,9 +120,9 @@ no. perplexity bills api use separately. if you're building an app, buy credits 
 
 - [**how much does gemini cost per month?** when to pay for more than plus.](https://dusk.bot/ai-plans/gemini)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**is perplexity good enough to pay for?** find the line behind the number.](https://dusk.bot/guides/perplexity-review)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

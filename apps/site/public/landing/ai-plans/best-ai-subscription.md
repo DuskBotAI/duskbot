@@ -86,7 +86,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 we compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers.
 
-see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [muse pricing](https://dusk.bot/ai-plans/muse)
+see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 
 ## why am i paying for api use on top of my subscription?
 

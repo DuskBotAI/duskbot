@@ -36,7 +36,7 @@ pick claude code if you already have a host in mind and want a coding agent in y
 | what can go offline [5] [19] [2] | when your paid plan ends, replit disconnects custom domains and may take apps offline | the cloud session can expire while your app keeps running on its own host |
 | free access for new users [17] [18] | starter closed to new users in november 2026. eligible users can try core for 3 days | claude's free plan doesn't include claude code |
 
-see also: [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code), [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
+see also: [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
 
 ## can claude code host my app's server?
 

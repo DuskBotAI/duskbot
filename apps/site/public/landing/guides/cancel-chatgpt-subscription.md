@@ -22,6 +22,8 @@ by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources 
 | apple app store [2] [5] | iphone **Settings** → your name → **Subscriptions** | apple |
 | google play [2] [3] | play store → your profile picture → **Payments & subscriptions** → **Subscriptions** | openai support |
 
+see also: [cancel perplexity](https://dusk.bot/guides/cancel-perplexity-subscription)
+
 ## how do i cancel chatgpt plus on the web?
 
 **sign in to the chatgpt account that bought the plan.** the same steps work for personal go, plus and pro subscriptions bought on the web. [1]
@@ -166,9 +168,9 @@ only a workspace owner can cancel a self-service business plan. on the web, swit
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
+- [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
+- [**is there a grok free trial?** two weeks of premium with a us referral.](https://dusk.bot/guides/grok-free-trial)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

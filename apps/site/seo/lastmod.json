@@ -367,6 +367,10 @@
   "hash": "67f8e1e4a3ffc519",
   "lastmod": "2026-12-28"
  },
+ "/alternatives/grok": {
+  "hash": "aca7845241d42727",
+  "lastmod": "2026-12-29"
+ },
  "/alternatives/grok-bot": {
   "hash": "078fc1155f89486a",
   "lastmod": "2026-12-29"
@@ -394,6 +398,10 @@
  "/alternatives/n8n": {
   "hash": "71f882264c445b44",
   "lastmod": "2026-11-13"
+ },
+ "/alternatives/notebooklm": {
+  "hash": "660813ec1c242e8c",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/openai-dots": {
   "hash": "c39cefff2f3a8cc4",
@@ -495,6 +503,10 @@
   "hash": "a170090e986888c8",
   "lastmod": "2026-12-28"
  },
+ "/glossary/what-does-grok-mean": {
+  "hash": "67d7d120a646a55e",
+  "lastmod": "2026-12-29"
+ },
  "/guides/ai-agent-you-can-text": {
   "hash": "5f14a697f3228e8b",
   "lastmod": "2026-12-29"
@@ -595,8 +607,28 @@
   "hash": "6546bf8712bb7d14",
   "lastmod": "2026-12-29"
  },
+ "/guides/can-perplexity-generate-images": {
+  "hash": "305a4070f9ad7cff",
+  "lastmod": "2026-12-29"
+ },
  "/guides/cancel-chatgpt-subscription": {
   "hash": "823ca8289804faf2",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/cancel-copilot-subscription": {
+  "hash": "720200765b2fd694",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/cancel-gemini-subscription": {
+  "hash": "7be4825f1f2a8d78",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/cancel-grok-subscription": {
+  "hash": "ff236c2b9342fd89",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/cancel-perplexity-subscription": {
+  "hash": "c2c1845e5d053465",
   "lastmod": "2026-12-29"
  },
  "/guides/chatgpt-archived-chats": {
@@ -835,12 +867,20 @@
   "hash": "9e7a98dfcc40c1a2",
   "lastmod": "2026-12-28"
  },
+ "/guides/copilot-for-powerpoint": {
+  "hash": "ac094b5f4f9b5c0d",
+  "lastmod": "2026-12-29"
+ },
  "/guides/delete-chatgpt-account": {
   "hash": "1b18bb1cd4a9475b",
   "lastmod": "2026-12-29"
  },
  "/guides/delete-chatgpt-history": {
   "hash": "878c26b827375140",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/delete-grok-account": {
+  "hash": "26a994908eda2141",
   "lastmod": "2026-12-29"
  },
  "/guides/discord-ai-bot": {
@@ -855,9 +895,21 @@
   "hash": "e84477818f3957e1",
   "lastmod": "2026-12-29"
  },
+ "/guides/gemini-gems": {
+  "hash": "74d330b79475e4f1",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/gemini-in-google-messages": {
+  "hash": "911915583e07998b",
+  "lastmod": "2026-12-29"
+ },
  "/guides/gemini-scheduled-actions": {
   "hash": "5153fdd827928960",
   "lastmod": "2026-12-28"
+ },
+ "/guides/grok-5-release-date": {
+  "hash": "3c6c0371e7bc1987",
+  "lastmod": "2026-12-29"
  },
  "/guides/grok-bot-connectors": {
   "hash": "ffd9b1413946ee99",
@@ -891,9 +943,41 @@
   "hash": "30962c7da80ab1fc",
   "lastmod": "2026-12-29"
  },
+ "/guides/grok-cli": {
+  "hash": "43c68759a23e0cb9",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-free-trial": {
+  "hash": "f9bcb568a7af0092",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-heavy": {
+  "hash": "eeb876b8865a3fa6",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-high-demand": {
+  "hash": "300242a50fb44036",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-login": {
+  "hash": "8ae53a494f28a43b",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-not-working": {
+  "hash": "461716a73a1f07b3",
+  "lastmod": "2026-12-29"
+ },
  "/guides/grok-tasks": {
   "hash": "770eea0008d44bfc",
   "lastmod": "2026-12-28"
+ },
+ "/guides/grok-video-generator": {
+  "hash": "e32a445afeb040b8",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-video-limit": {
+  "hash": "ab5c8c5418966b8f",
+  "lastmod": "2026-12-29"
  },
  "/guides/hermes-agent-dashboard": {
   "hash": "24b025946eab1d66",
@@ -939,6 +1023,10 @@
   "hash": "c9136512ec48f70f",
   "lastmod": "2026-12-29"
  },
+ "/guides/how-to-use-grok": {
+  "hash": "734beb15bb1ab99a",
+  "lastmod": "2026-12-29"
+ },
  "/guides/install-claude-code": {
   "hash": "f3c127deacb7921a",
   "lastmod": "2026-12-28"
@@ -963,6 +1051,10 @@
   "hash": "cbee2ec18763905c",
   "lastmod": "2026-12-29"
  },
+ "/guides/is-grok-free": {
+  "hash": "9c51f50f166bd976",
+  "lastmod": "2026-12-29"
+ },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
   "hash": "f37f8278ad0163e9",
   "lastmod": "2026-12-29"
@@ -971,8 +1063,28 @@
   "hash": "1d85744b1f4b9e71",
   "lastmod": "2026-12-29"
  },
+ "/guides/is-perplexity-free": {
+  "hash": "359733e3f99bc6e6",
+  "lastmod": "2026-12-29"
+ },
  "/guides/move-from-grok-bot": {
   "hash": "1670cddebfa3cde0",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/notebooklm-api": {
+  "hash": "7fd39cc313ffe474",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/notebooklm-for-studying": {
+  "hash": "81601a3614fe1805",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/notebooklm-mcp": {
+  "hash": "771423f7ad1977e7",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/notebooklm-pricing": {
+  "hash": "e6be992fd798439d",
   "lastmod": "2026-12-29"
  },
  "/guides/oh-my-claude-code": {
@@ -1135,6 +1247,18 @@
   "hash": "ea7dc8832d15bcbc",
   "lastmod": "2026-12-29"
  },
+ "/guides/perplexity-finance": {
+  "hash": "4d70e1d3c9ce0229",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/perplexity-mcp": {
+  "hash": "9af3732de8d36508",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/perplexity-review": {
+  "hash": "ddf0e01fd2f73f94",
+  "lastmod": "2026-12-29"
+ },
  "/guides/reduce-claude-code-token-usage": {
   "hash": "996dcef8910cb89f",
   "lastmod": "2026-12-29"
@@ -1157,6 +1281,14 @@
  },
  "/guides/things-to-never-tell-chatgpt": {
   "hash": "fdf57b22050af396",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/turn-off-gemini": {
+  "hash": "e1ea66f446becc87",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/turn-off-gemini-in-google-docs": {
+  "hash": "9d027d48daaa6cf6",
   "lastmod": "2026-12-29"
  },
  "/guides/uninstall-claude-code": {
@@ -1189,6 +1321,10 @@
  },
  "/guides/why-is-chatgpt-so-slow": {
   "hash": "2a6f9b42c074f42c",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/youtube-to-notebooklm": {
+  "hash": "8629fefa6adc2a39",
   "lastmod": "2026-12-29"
  },
  "/integrations/airtable": {
@@ -1711,9 +1847,21 @@
   "hash": "5ec394d169081239",
   "lastmod": "2026-12-29"
  },
+ "/vs/github-copilot-vs-microsoft-copilot": {
+  "hash": "3c93f9d0cca24348",
+  "lastmod": "2026-12-29"
+ },
+ "/vs/google-ai-mode-vs-gemini": {
+  "hash": "b39fd2fc8584ccc4",
+  "lastmod": "2026-12-29"
+ },
  "/vs/google-ai-vs-chatgpt": {
   "hash": "9f30ea5092f327c2",
   "lastmod": "2026-12-28"
+ },
+ "/vs/google-assistant-vs-gemini": {
+  "hash": "16c904c58a0b5b9e",
+  "lastmod": "2026-12-29"
  },
  "/vs/gpt-5-6-sol-vs-fable-5": {
   "hash": "f910481613adcf28",
@@ -1750,6 +1898,14 @@
  "/vs/grok-vs-claude": {
   "hash": "40e89ef8784ca39e",
   "lastmod": "2026-12-28"
+ },
+ "/vs/grok-vs-gemini": {
+  "hash": "f43d5888069d5ce9",
+  "lastmod": "2026-12-29"
+ },
+ "/vs/groq-vs-grok": {
+  "hash": "2172a912afa67e30",
+  "lastmod": "2026-12-29"
  },
  "/vs/hermes-agent-vs-claude-code": {
   "hash": "2dd9614898814545",
@@ -1797,6 +1953,10 @@
  },
  "/vs/notebooklm-vs-chatgpt": {
   "hash": "48ad7973d6ef4cfb",
+  "lastmod": "2026-12-29"
+ },
+ "/vs/notebooklm-vs-gemini": {
+  "hash": "411c42c51f8395bf",
   "lastmod": "2026-12-29"
  },
  "/vs/openbot": {
@@ -1863,9 +2023,17 @@
   "hash": "ed7a55bf921b912b",
   "lastmod": "2026-12-28"
  },
+ "/vs/perplexity-vs-chatgpt-vs-claude": {
+  "hash": "6f192b578f62c776",
+  "lastmod": "2026-12-29"
+ },
  "/vs/perplexity-vs-claude": {
   "hash": "fc3a855925dfac4c",
   "lastmod": "2026-12-28"
+ },
+ "/vs/perplexity-vs-gemini": {
+  "hash": "1a23cc52b9d8cae6",
+  "lastmod": "2026-12-29"
  },
  "/vs/pi-vs-claude-code": {
   "hash": "a165f957123d3c34",
@@ -1888,11 +2056,11 @@
   "lastmod": "2026-12-29"
  },
  "/guides": {
-  "hash": "106aa487889a89e4",
+  "hash": "90c3a8e808d23b22",
   "lastmod": "2026-12-29"
  },
  "/alternatives": {
-  "hash": "a9e64cafe0f9c118",
+  "hash": "61cc0b7cb60fd6f6",
   "lastmod": "2026-12-29"
  },
  "/integrations": {
@@ -1908,8 +2076,8 @@
   "lastmod": "2026-12-28"
  },
  "/glossary": {
-  "hash": "d2b3219200bf7f89",
-  "lastmod": "2026-12-28"
+  "hash": "58cc9ef6a18bc448",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans": {
   "hash": "30812d7bc821ea57",

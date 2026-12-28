@@ -24,8 +24,6 @@ in gemini notebook, you choose which files count for each question. [1] a chatgp
 - you want one general assistant for questions, writing and work tasks, as well as your files. [16]
 - you want to keep revising a draft across chats, with the same writing instructions each time. [2]
 
-see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
-
 ## what changes when you upload the same files?
 
 |  | Gemini Notebook (formerly NotebookLM) | ChatGPT |
@@ -37,6 +35,8 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 | web search [6] [7] | turn off web research for a notebook and keep the links you added as sources | chatgpt can search automatically for recent information and cite web pages |
 | without a paid plan [8] [3] | up to 50 sources per notebook, excluding notes | up to 5 files per project on chatgpt free. up to 3 uploads per day, sometimes fewer at peak times |
 | when a google drive file changes [9] [2] | imported drive sources update automatically | a project can look up a linked drive file, but doesn't sync it in advance |
+
+see also: [youtube to notebooklm](https://dusk.bot/guides/youtube-to-notebooklm), [notebooklm vs gemini](https://dusk.bot/vs/notebooklm-vs-gemini)
 
 ## how can i test both on my files in five minutes?
 
@@ -125,10 +125,10 @@ on [chatgpt free](https://dusk.bot/ai-plans/chatgpt), the daily upload limit app
 ## read next
 
 - [**perplexity vs chatgpt for research and writing** find the source or work on the draft.](https://dusk.bot/vs/perplexity-vs-chatgpt)
+- [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
+- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

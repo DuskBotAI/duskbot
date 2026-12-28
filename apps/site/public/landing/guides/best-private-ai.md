@@ -57,8 +57,6 @@ on android, download a model in pocketpal before going offline. choose one that 
 
 our [iphone pick](https://dusk.bot/guides/best-ai-app-for-iphone), **locally ai**, runs on ios 18.1 or later. skip lm link for offline chat. [8] pocketpal works from ios 15.1. [32]
 
-see also: [chatgpt alternatives](https://dusk.bot/alternatives/chatgpt)
-
 ## can cloud chat keep staff out?
 
 confer and maple encrypt prompts on your device. only isolated parts of the server, called enclaves, can open them. [9] [12]
@@ -184,10 +182,10 @@ jan costs $0. [3] on windows 10 or later, you need 8 gb of ram and 10 gb of free
 ## read next
 
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
 - [**which telegram ai bot should i use?** who reads the message and who pays for the ai.](https://dusk.bot/guides/telegram-ai-agent)
 - [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

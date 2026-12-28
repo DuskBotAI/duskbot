@@ -85,8 +85,6 @@ the rep updates the next step and books the fitting separately. the forecast kee
 
 an illustration with made-up names and numbers.
 
-see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment)
-
 ## mistakes people make
 
 **overwriting an amount with a range**

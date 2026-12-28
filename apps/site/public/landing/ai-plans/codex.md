@@ -29,7 +29,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 for a few coding sessions a week in your terminal or editor, start with plus and gpt-6.2 sol. plus also covers automatic github code reviews and the slack integration. [1]
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
+see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
 
 ## how many codex messages does plus include?
 

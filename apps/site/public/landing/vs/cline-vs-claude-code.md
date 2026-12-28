@@ -26,7 +26,7 @@ pick claude code if you already pay for claude pro or want work to continue whil
 - you want a new github pull request to start a review on anthropic's servers. [8]
 - you want to see what a subagent is doing and stop it from inside vs code. [11]
 
-see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
+see also: [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
 
 ## how do cline and claude code compare?
 
@@ -123,7 +123,7 @@ no. remote control connects your phone to a session on your computer. if the com
 
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
-- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
+- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
 - [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)

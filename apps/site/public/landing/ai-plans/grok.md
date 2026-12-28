@@ -43,8 +43,6 @@ full year monthly   12 × $30 = $360
 full year up front             $300
 ```
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
-
 ## which grok plan gives the most usage per dollar?
 
 | plan | a month | usage, next to plus | usage for each dollar |
@@ -72,6 +70,8 @@ to manage extra charges, open [Billing & invoices](https://grok.com/dashboard/bi
 
 - **Auto Top-up** charges your card when your balance runs low. it stays off until you turn it on and save it. [5]
 - **Monthly additional usage limit** caps how much credit you use. you can still buy more than that amount. leave the limit blank and there's no cap. [5]
+
+see also: [grok heavy](https://dusk.bot/guides/grok-heavy), [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
 
 ## do i have to switch from supergrok?
 
@@ -122,11 +122,11 @@ at standard global rates, grok 4.7 costs $2 per million input tokens and $6 per 
 
 ## read next
 
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
-- [**what are the best ai agents for small business?** start with the software you already pay for.](https://dusk.bot/guides/ai-agents-for-small-business)
+- [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
+- [**how do i use grok for the first time?** four prompts for your first ten minutes.](https://dusk.bot/guides/how-to-use-grok)
+- [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

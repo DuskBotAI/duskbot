@@ -45,6 +45,8 @@ ssh user@remote-host
 
 if you're using docker, skip the linux installer and systemd steps. use the docker commands below. [5]
 
+see also: [hermes agent review](https://dusk.bot/guides/hermes-agent-review)
+
 ## how do i install hermes agent on linux?
 
 **use the command-line installer on a server with systemd.** have git, curl, tar and sha-256 tools ready. [3] this line runs downloaded code immediately. verify that the host is exactly `hermesagent.com` before you run it. [23] [24]
@@ -242,11 +244,11 @@ choose hermes cloud in nous portal if you'd rather skip server upkeep and tunnel
 
 ## read next
 
-- [**is hermes agent worth hosting yourself?** a scheduled report can still go out.](https://dusk.bot/guides/hermes-agent-review)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

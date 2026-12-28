@@ -22,7 +22,7 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 | cloud session [2] [4] | work on a github branch with the laptop off | nothing on your end |
 | channels [3] | send instructions by telegram, discord or imessage | claude code with the channel enabled |
 
-see also: [claude code channels](https://dusk.bot/guides/claude-code-channels), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
+see also: [claude code channels](https://dusk.bot/guides/claude-code-channels)
 
 **where the work happens while you hold the phone**
 

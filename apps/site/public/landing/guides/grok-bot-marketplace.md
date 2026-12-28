@@ -25,7 +25,7 @@ you can preview a template on the web. to add your copy, you need grok bot, spac
 | share a template [2] [6] | in bot details, choose **share**, then **create a copy**. remove secrets before you choose **publish** and **copy link** | a new template link is public by default. anyone with the link can read the bot's identity, description, skills and routines |
 | turn off the link [2] | **share**, then **delete template** | the link stops working without deleting the original bot or its chats |
 
-see also: [grok bot fixes](https://dusk.bot/guides/grok-bot-not-working)
+see also: [grok bot fixes](https://dusk.bot/guides/grok-bot-not-working), [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok)
 
 ## what should i read before adding a grok bot template?
 
@@ -110,11 +110,11 @@ on the x subscription, premium, super and ultra include grok bot. free and plus 
 
 ## read next
 
-- [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**can i still use chatgpt on whatsapp?** the number works for some country codes.](https://dusk.bot/integrations/whatsapp)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

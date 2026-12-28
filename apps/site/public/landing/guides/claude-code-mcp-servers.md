@@ -27,7 +27,7 @@ a remote server can have `local` scope. the url tells claude code where to conne
 | connection status [1] [2] | `claude mcp list` in the terminal | for browser sign-in, open `/mcp` inside claude code |
 | context use [8] [9] | `/context` inside claude code | tool names and server instructions take space even before the first call |
 
-see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp), [claude code settings](https://dusk.bot/guides/claude-code-settings)
+see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp)
 
 ## how do i know which mcp servers to trust?
 
@@ -102,6 +102,8 @@ claude mcp list
 ```
 
 select the server, choose **authenticate** and finish in your browser. if no tab opens, copy the link from the terminal. [1]
+
+see also: [notebooklm mcp](https://dusk.bot/guides/notebooklm-mcp)
 
 ## why did my mcp server disappear in another folder?
 

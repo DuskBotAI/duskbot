@@ -24,7 +24,7 @@ pick claude code to fix bugs and open pull requests on claude pro. [20] [21] her
 - you want to run parallel coding sessions in anthropic's cloud. [20]
 - you already pay for claude pro and want the fix to count toward your plan. [21] [24]
 
-see also: [hermes use cases](https://dusk.bot/guides/hermes-agent-use-cases)
+see also: [hermes use cases](https://dusk.bot/guides/hermes-agent-use-cases), [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 
 ## how do hermes agent and claude code compare?
 
@@ -151,8 +151,6 @@ for a say on every hermes shell command, set `terminal: ask` under `approvals.to
 
 we compared hermes setup and security guides with anthropic's published plan and claude code details on 29 december 2026. the requirements for claude sign-in through hermes come from nous research. we didn't run either tool or measure coding performance.
 
-see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
-
 ## questions
 
 ### can i continue a claude code conversation in hermes?
@@ -218,11 +216,11 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 
 ## read next
 
-- [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

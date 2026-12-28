@@ -27,7 +27,7 @@ dusk bot fits if you want several bots on your own chatgpt, claude, gemini or gr
 - you switch models mid-chat or use imessage on a mac. **turnstone** supports both. [25]
 - you need a hosted personal assistant. **muse** costs $0 up to a usage limit. [11] [12]
 
-see also: [rakazo vs dusk bot](https://dusk.bot/vs/rakazo), [openmausbot vs dusk bot](https://dusk.bot/vs/openmausbot)
+see also: [openmausbot vs dusk bot](https://dusk.bot/vs/openmausbot), [rakazo vs dusk bot](https://dusk.bot/vs/rakazo), [apps like grok alternatives](https://dusk.bot/alternatives/grok)
 
 ## which grok bot alternatives work with my laptop closed?
 

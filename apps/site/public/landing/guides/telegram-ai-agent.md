@@ -27,7 +27,7 @@ telegram stores bot chats. the bot receives what you send it. [1] [2] we compare
 | n8n [19] [20] [37] [38] | replies that follow fixed steps | your server or n8n cloud, plus any model you send the text to | n8n cloud charges by workflow runs. model costs depend on setup |
 | dusk bot [22] [23] [31] [39] | choosing who can instruct your bot | your computer, server or dusk cloud, plus any outside ai provider | desktop and dusk cloud include free models. local or paid models work too |
 
-see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot), [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
+see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
 
 ## when should i make my own bot?
 
@@ -168,10 +168,10 @@ openai doesn't list a telegram bot among its official accounts and apps. [28] lo
 ## read next
 
 - [**what's the best private ai assistant?** who sees your words before you get a reply.](https://dusk.bot/guides/best-private-ai)
-- [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
 - [**what is the best open source ai assistant?** read the licence before the feature list.](https://dusk.bot/guides/open-source-ai-assistant)
 - [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
 - [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
+- [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

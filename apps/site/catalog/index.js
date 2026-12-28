@@ -92,7 +92,7 @@ export function createCatalog({ dir, root, siteUrl = 'https://dusk.bot', poll = 
     if (e.none) return false;
     const headers = { 'Cache-Control': e.cache, ...e.headers };
     if (e.robots && !res.hasHeader('X-Robots-Tag')) headers['X-Robots-Tag'] = e.robots;
-    if (e.location) { res.writeHead(e.status, { ...headers, Location: e.location, 'Content-Length': 0 }); res.end(); return true; }
+    if (e.location) { res.writeHead(e.status, { ...headers, Location: encodeURI(e.location), 'Content-Length': 0 }); res.end(); return true; }
     headers.Vary = e.vary || 'Accept-Encoding'; headers['Content-Type'] = e.type; headers.ETag = e.tag;
     if (e.status === 200 && String(req.headers['if-none-match'] || '').split(',').some((t) => t.trim() === e.tag)) { res.writeHead(304, headers); res.end(); return true; }
     let body = e.body;

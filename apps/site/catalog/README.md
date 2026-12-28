@@ -40,3 +40,69 @@ export function createFamily({ dataDir, siteUrl, page, asset, state, log, now })
 | off for good | `DUSK_CATALOG=0`: as if it never existed |
 | ask nobody | `DUSK_CATALOG=still` |
 | how it is | `/catalog/health.json` |
+
+## what is released, and who decides
+
+`release/released.json` in the data folder says which addresses are released and in which wave. Only `release.mjs` and the daily job
+write it, one at a time. The site reads it again within 5 seconds: no deploy, no restart. It is not in git.
+
+`loop.mjs` runs once a day after the seo loop (`seo/loop/daily.sh`), when `DUSK_CATALOG_DIR` is set in the loop's environment. It looks at up to
+300 released pages in Google's index, never past 1,800 looks a day together with the seo loop (Google allows 2,000), and decides for each
+family by the numbers in `pace.json`:
+
+| what it does | when |
+| --- | --- |
+| wait | the pages or the last wave are younger than 7 days |
+| hold | too few pages looked at, or between the lines |
+| grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
+| shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
+| stop everything | clicks on our main pages, or the whole site's impressions, fall far under their usual days, or `MANUAL_ACTION` is there |
+
+A family's first wave is always made by hand. A stop writes `release/HOLD` and stays until a person runs `--go`. It does not take pages back.
+**Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
+The daily words are in `catalog/report.md` in that private state folder, with a copy of the release file.
+
+## runbook
+
+Not done yet on the server when this was written. The steps on the server need the owner's yes.
+
+**1. Before the first deploy**, as root on the server, once. The site runs as root and fills the folder; the loop runs as `agent` and writes `release/`:
+
+```sh
+install -d -m 755 /var/lib/dusk-catalog
+install -d -o agent -g agent -m 755 /var/lib/dusk-catalog/release
+```
+
+**2. First data.** Build it on the Mac (each family's README says how), look at it locally, then copy it while the site is not using the folder:
+before the first deploy, or with a `STOP` file in place.
+
+```sh
+rsync -a --chmod=D755,F644 <data>/status/ contabo:/var/lib/dusk-catalog/status/
+rsync -a --chmod=D755,F644 <data>/models/ contabo:/var/lib/dusk-catalog/models/
+```
+
+**3. Deploy.** The code must be on `main` too, or the seo loop refuses to push. Preview first: `apps/site/deploy.sh preview`. It reads the same folder and asks nobody.
+Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.json` and one page of each family. All of them say `noindex` now.
+
+**4. Wave 1**, as `agent` on the server, from a copy of the branch that is live:
+
+```sh
+git -C /code/duskbot fetch origin && git -C /code/duskbot worktree add --detach /tmp/dusk-wave origin/seo/auto && cd /tmp/dusk-wave/apps/site
+export DUSK_CATALOG_DIR=/var/lib/dusk-catalog
+nice node catalog/release.mjs --wave --count 2000 --dry-run     # read the first and last ones
+nice node catalog/release.mjs --wave --count 2000
+node catalog/release.mjs --status
+node catalog/release.mjs --ping                                 # 500 a day; the daily job sends the rest
+```
+
+Then add `DUSK_CATALOG_DIR=/var/lib/dusk-catalog` to `~/.config/dusk-seo.env` and bring `daily.sh` up to date with `git -C /code/duskbot pull`.
+
+**5. Take back.** `--back` takes an address, `'/status/github/*'`, a family or `wave-1`. They stay reachable, say `noindex` within 5 seconds (up to
+the page's cache time at the edge) and do not go out again until `--free` with the same words.
+
+**6. Switch off.** The `STOP` file (see switches) is for an hour or a day. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
+the site's environment and a deploy.
+
+## load numbers
+
+`node catalog/load.mjs` measures the real server with 100,000 made-up released addresses. Run it on the Mac, never on the server.

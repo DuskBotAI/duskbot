@@ -13,11 +13,11 @@ import { FAMILIES, LIMITS } from './config.js';
 import { createHost } from './host.js';
 import { readState, writeState } from './state.js';
 import { problems } from '../check-index.mjs';
-import { ENDPOINT } from '../seo/jobs/indexnow.mjs';
-import { localDay } from '../seo/quality.mjs';
+import { localDay } from './rules.mjs';
 import { State } from '../seo/loop/state.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// nothing of the written pages is loaded here: taking pages back has to work on a day when their code does not
+const here = path.dirname(fileURLToPath(import.meta.url)), ENDPOINT = 'https://api.indexnow.org/indexnow';
 export const pace = JSON.parse(fs.readFileSync(path.join(here, 'pace.json'), 'utf8'));
 export const landing = path.join(here, '..', 'public', 'landing');
 export const familyOf = (p, families = FAMILIES) => Object.keys(families).find((id) => families[id].prefixes.some((x) => (x.endsWith('/') ? p.startsWith(x) : p === x))) || null;
@@ -90,7 +90,7 @@ export async function ping({ dir, siteUrl, state, today, log = console, dry = fa
   for (let i = 0; i < todo.length; i += per) {
     const batch = todo.slice(i, i + per), probe = batch.filter((_, k) => k % Math.ceil(batch.length / 4) === 0);
     for (const p of probe) {
-      const r = await fetchImpl(siteUrl + encodeURI(p), { redirect: 'manual', signal: AbortSignal.timeout(20_000) }), html = await r.text();
+      const r = await fetchImpl(`${siteUrl}${encodeURI(p)}?seo-loop=${Date.now()}`, { redirect: 'manual', signal: AbortSignal.timeout(20_000) }), html = await r.text();
       if (r.status !== 200 || /noindex/i.test(r.headers.get('x-robots-tag') || '') || /<meta name="robots" content="[^"]*noindex/i.test(html)) throw new Error(`${p} is not released on the live site yet (${r.status}); ${sent} were sent before it`);
     }
     const res = await fetchImpl(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(siteUrl).host, key, keyLocation: `${siteUrl}/${key}.txt`, urlList: batch.map((p) => siteUrl + encodeURI(p)) }), signal: AbortSignal.timeout(30_000) });

@@ -1,6 +1,7 @@
 // when a family gets more pages into google, keeps what it has, or gives some back, and when everything stops. pure: numbers
 // in, a decision and its reason in plain words out. the numbers it goes by are in pace.json
 export const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 const share = (n, of) => (of ? n / of : 0), pct = (x) => `${Math.round(x * 100)}%`;
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;

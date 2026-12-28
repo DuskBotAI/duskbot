@@ -62,6 +62,8 @@ export interface StoredCheckout {
   pageClosed?: true;
   /** the operator was told it was charged and never started */
   unstartedTold?: true;
+  /** when it was first found paid beside a plan this person has, while its charge is looked for */
+  secondSince?: number;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
 }
 /** a keyed hash (trial-risk.ts trialKey) and when it is dropped */

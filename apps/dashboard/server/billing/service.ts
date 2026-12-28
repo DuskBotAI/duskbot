@@ -81,6 +81,10 @@ export const otherTermsWords = (plan: string, cents: number, interval: Cart["int
 const TERMS_FRESH_MS = 60 * 60_000;
 /** how long the provider keeps a payment page payable */
 const PAGE_LIVES_MS = 24 * 60 * 60_000;
+/** a page paid just before it closed is asked about until this long after it opened, and one that says nothing an hour after it closed is left at that */
+const PAGE_ASKED_MS = 2 * PAGE_LIVES_MS, PAGE_QUIET_MS = PAGE_LIVES_MS + 60 * 60_000;
+/** how long the charge of a second plan is looked for before the plan is cancelled without it */
+const SECOND_LOOK_MS = 12 * 60 * 60_000;
 /** a paid trial the provider started whose charge was never seen: asked for after a moment, and let go after a day */
 export const FEE_WAIT = { lookMs: 2 * 60_000, againMs: 10 * 60_000, giveUpMs: 24 * 60 * 60_000 } as const;
 /** the winback email goes this many days after a person turned renewal off; one the sweep reaches past `lateDays` is let go */
@@ -869,17 +873,18 @@ export function createBillingService(options: BillingServiceOptions) {
       && (checkout.replaces?.includes(other.id) || other.replaces?.includes(checkout.id)) && !state.duplicates!.some(row => row.checkoutId === other.id)
       && (() => { const plan = state.subscriptions.find(sub => sub.checkoutId === other.id); return plan && plan.status !== "pending" ? plan.status !== "ended" : chargeSeen(other); })());
   }
-  function settleDuplicate(checkout: StoredCheckout, providerId: string, input: { paymentId?: string; ended?: boolean } = {}) {
-    let entry = state.duplicates!.find(row => row.id === providerId);
+  function settleDuplicate(checkout: StoredCheckout, providerId: string, input: { paymentId?: string; ended?: boolean; unfound?: boolean } = {}) {
+    let entry = state.duplicates!.find(row => row.id === providerId), fresh = false;
     if (!entry) {
       entry = { id: providerId, accountId: checkout.accountId, checkoutId: checkout.id, cancelledAt: input.ended ? now() : null, payments: [] };
-      state.duplicates!.push(entry);
-      console.warn("billing: ALERT a duplicate subscription is cancelled and refunded");
+      state.duplicates!.push(entry); fresh = true;
     }
     for (const invoice of state.invoices) if (invoice.checkoutId === checkout.id && invoice.status === "paid" && !invoice.trialFee && !entry.payments.some(row => row.id === invoice.providerPaymentId)) {
       entry.payments.push({ id: invoice.providerPaymentId, refundedAt: null });
     }
     if (input.paymentId && !entry.payments.some(row => row.id === input.paymentId)) entry.payments.push({ id: input.paymentId, refundedAt: null });
+    if (fresh) console.warn(`billing: ALERT duplicate subscription ${providerId} is cancelled; ${entry.payments.length ? "its charge is refunded" : input.unfound ? "no charge of it was found, so it is not refunded: look it up at the provider"
+      : checkout.trialFee ? "its trial's charge is not refunded" : "its charge is refunded once it is heard of"}`);
     if (checkout.status === "open") checkout.status = "completed";
     if (checkout.cloudId && !checkout.revive && !checkout.subscriptionId) clouds.abandon(checkout.cloudId);
     return entry;
@@ -1194,13 +1199,14 @@ export function createBillingService(options: BillingServiceOptions) {
       productId: wait.productId, addons: wait.addons, nextBillingAt: wait.nextBillingAt, cancelAtPeriodEnd: false, status: "active" };
     applySubscription(event, wait.at); ledgerOf(`fee:${sub.id}`, wait.at, event, prior);
   }
-  /** the charge of a checkout's subscription among the provider's listed payments, as its webhook would have told it */
-  async function readCharge(rows: Array<Record<string, unknown>>, checkout: StoredCheckout, subscriptionId: string, customerId: string | null): Promise<Extract<BillingEvent, { kind: "payment" }> | null> {
+  /** the charge of a checkout's subscription among the provider's listed payments, as its webhook would have told it: null when it is
+   *  not there, undefined when it could not be read */
+  async function readCharge(rows: Array<Record<string, unknown>>, checkout: StoredCheckout, subscriptionId: string, customerId: string | null): Promise<Extract<BillingEvent, { kind: "payment" }> | null | undefined> {
     const found = rows.find(row => row.subscription_id === subscriptionId && row.status === "succeeded" && Number.isSafeInteger(row.total_amount) && (row.total_amount as number) > 0 && typeof row.payment_id === "string");
     if (!found) return null;
     // the list leaves out the tax and what a charge in another currency settles for: only the payment itself has them
     const full = provider.payment ? await provider.payment(found.payment_id as string).catch(error => { console.warn(`billing: reading the charge of checkout ${checkout.id} failed, tried again (${(error as Error).message})`); return null; }) : found;
-    if (!full) return null;
+    if (!full) return undefined;
     const own = found.customer && typeof found.customer === "object" ? (found.customer as Record<string, unknown>).customer_id : null;
     return { kind: "payment", type: "succeeded", paymentId: found.payment_id as string, subscriptionId, customerId: typeof own === "string" ? own : customerId, checkoutId: checkout.id, accountId: checkout.accountId,
       amountCents: found.total_amount as number, currency: typeof found.currency === "string" ? found.currency : config.currency, ...detailsOf(full) };
@@ -1433,7 +1439,7 @@ export function createBillingService(options: BillingServiceOptions) {
     : state.invoices.find(invoice => invoice.checkoutId === row.id && invoice.status === "paid");
   /** a live provider subscription of a recent checkout of ours that never became a plan here (its webhook was refused or
    *  lost): read back from the provider and applied as its subscription.active would have been */
-  async function recoverUnapplied({ timer = false, only }: { /** the minute's pass: what was charged, and every ten minutes the last day's pages nothing was heard of */ timer?: boolean; only?: string } = {}): Promise<{ recovered: number }> {
+  async function recoverUnapplied({ timer = false, only }: { /** the minute's pass: what was charged, and every ten minutes the last two days' pages nothing was heard of */ timer?: boolean; only?: string } = {}): Promise<{ recovered: number }> {
     if (!provider.list) return { recovered: 0 };
     const since = now() - RECOVER_WINDOW_MS, waiting = new Set<string>(), unheard = timer && now() - askedUnheard >= FEE_WAIT.againMs;
     let oldestAsked = now();
@@ -1449,7 +1455,7 @@ export function createBillingService(options: BillingServiceOptions) {
         }
       }
       const silent = !row.subscriptionId && !row.providerSubscriptionId && !state.duplicates!.some(entry => entry.checkoutId === row.id);
-      if (!paid && !(silent && (!timer || unheard && row.providerSessionId && row.createdAt > now() - PAGE_LIVES_MS && now() - row.createdAt >= FEE_WAIT.lookMs))) continue;
+      if (!paid && !(silent && (!timer || unheard && row.providerSessionId && (row.secondSince !== undefined || row.createdAt > now() - PAGE_ASKED_MS && (lookedFor.get(row.id) ?? 0) < row.createdAt + PAGE_QUIET_MS) && now() - row.createdAt >= FEE_WAIT.lookMs))) continue;
       waiting.add(row.id); oldestAsked = Math.min(oldestAsked, row.createdAt);
     }
     if (!waiting.size) return { recovered: 0 };
@@ -1465,23 +1471,27 @@ export function createBillingService(options: BillingServiceOptions) {
       const oldest = Date.parse(String(items.at(-1)?.created_at ?? ""));
       if (items.length < SYNC_PAGE || Number.isFinite(oldest) && oldest < oldestAsked - 3_600_000) break;
     }
+    // whoever the provider knows nothing of has been asked about; the rest stay on the list
+    if (unheard) for (const id of waiting) if (!found.some(item => (item.metadata as Record<string, unknown>).checkoutId === id)) lookedFor.set(id, now());
     // each is one more read, and the provider turns a burst away: a few a pass, the ones not tried yet first
     if (timer) {
       const tried = (item: Record<string, unknown>) => triedAt.get(item.subscription_id as string) ?? 0;
       found = found.sort((a, b) => tried(a) - tried(b)).slice(0, RECOVER_PER_PASS);
       for (const item of found) triedAt.set(item.subscription_id as string, now());
     }
-    let recovered = 0, charges: Promise<Array<Record<string, unknown>>> | null = null;
+    let recovered = 0, charges: Promise<Array<Record<string, unknown>> | null> | null = null;
     for (const item of found) {
       const providerId = item.subscription_id as string, metadata = item.metadata as Record<string, unknown>;
       // a second plan beside the one this person has: its charge is read in place of the subscription and settled as its webhook would.
-      // a free trial has none; one not found yet is looked for again, but never so long that the plan could bill
+      // a free trial has none; one that can't be read is read again, and one that is not there is looked for half a day more
       const twice = state.checkouts.find(row => row.id === metadata.checkoutId)!, isSecond = () => duplicateEvent({ kind: "subscription", type: "active", subscriptionId: providerId, checkoutId: twice.id, accountId: twice.accountId } as Extract<BillingEvent, { kind: "subscription" }>, twice);
       if (isSecond()) {
-        const nothing = twice.trialDays !== undefined && !twice.trialFee, charge = nothing ? null : await readCharge(await (charges ??= provider.list("payments", 0).catch(() => [])), twice, providerId, null);
-        if (!isSecond() || !charge && !nothing && now() - twice.createdAt < PAGE_LIVES_MS / 2) continue;
+        const nothing = twice.trialDays !== undefined && !twice.trialFee, rows = nothing ? [] : await (charges ??= provider.list("payments", 0).catch(error => { console.warn(`billing: looking for the charge of a second plan failed, tried again (${(error as Error).message})`); return null; }));
+        if (twice.secondSince === undefined) { twice.secondSince = now(); store.commit(); }
+        const charge = rows && await readCharge(rows, twice, providerId, null);
+        if (!isSecond() || !rows || charge === undefined || !charge && !nothing && now() - twice.secondSince < SECOND_LOOK_MS) continue;
         const before = copy(state);
-        try { if (charge) applyPayment(charge); else settleDuplicate(twice, providerId); store.commit(); }
+        try { if (charge) applyPayment(charge); else settleDuplicate(twice, providerId, { unfound: !nothing }); store.commit(); }
         catch (error) { Object.assign(state, before); throw error; }
         kickProviderCancels(); continue;
       }

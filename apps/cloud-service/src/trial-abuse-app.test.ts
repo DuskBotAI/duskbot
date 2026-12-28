@@ -1092,7 +1092,8 @@ describe("a paid trial for whoever gets no free one", () => {
     await pass(); expect(asked).toEqual([]); f.advance(3 * MINUTE); expect(await pass()).toEqual({ recovered: 0 }); expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) }); expect(asked).toEqual(["subscriptions"]);
     const g = await attacked(), two = await refusedOnce(g); await pageOf(g, two.cookie); const quiet = lists(g, () => []); g.advance(3 * MINUTE);
     for (let n = 0; n < 20; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(MINUTE); } expect(quiet).toHaveLength(2);
-    g.advance(DAY); await g.billing.service.recoverUnapplied({ timer: true }); expect(quiet).toHaveLength(2);
+    // once more after it closed, for one paid at the very end, and then never
+    g.advance(DAY); for (let n = 0; n < 5; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(HOUR); } expect(quiet).toHaveLength(3);
   });
   it.each(["a second $1", "the full price"])("the timer reads the charge of a second plan before it cancels it, and a webhook that comes after changes nothing (%s)", async what => {
     const f = await attacked(), one = await refusedOnce(f), fake = f.billing.fake!; fake.closeAnswer = "unavailable";
@@ -1106,9 +1107,29 @@ describe("a paid trial for whoever gets no free one", () => {
     settled(); expect(asked).toEqual(["subscriptions", "payments", "subscriptions", "payments"]); expect(fake.subscription).not.toHaveBeenCalled();
     deliver(f, [sentAt(f, "3", b.payment, f.now()), sentAt(f, "4", b.active, f.now()), sentAt(f, "5", b.payment, f.now())]); await f.billing.service.drainProviderCancels(); settled();
   });
-  it("a second plan whose charge is never found is cancelled within the day, before it could bill", async () => {
+  /** one plan running and a second page paid at the provider, neither webhook of which came */
+  async function second() {
     const f = await attacked(), one = await refusedOnce(f), fake = f.billing.fake!; fake.closeAnswer = "unavailable"; const a = await pageOf(f, one.cookie); f.advance(2 * MINUTE); await seesPeople(f); f.app.auth.accountByEmail("first.last@gmail.com")!.createdAt = f.now(); const b = await pageOf(f, one.cookie);
-    deliver(f, [sentAt(f, "1", a.payment, f.now()), sentAt(f, "2", a.active, f.now())]); lists(f, () => [live(f, b)]); f.advance(13 * HOUR); await f.billing.service.recoverUnapplied({ timer: true }); await f.billing.service.drainProviderCancels(); expect(fake.cancelNowCalls).toEqual([b.active.data.subscription_id]);
+    deliver(f, [sentAt(f, "1", a.payment, f.now()), sentAt(f, "2", a.active, f.now())]); const row = f.state().checkouts.find(item => item.id === b.id)!; delete row.trialFee; delete row.trialDays; b.payment.data.total_amount = 2000; fake.payments.set(b.payment.data.payment_id, { amount: 2000, currency: "USD" });
+    const pass = async () => { await f.billing.service.recoverUnapplied({ timer: true }); await f.billing.service.drainProviderCancels(); }, said = () => vi.mocked(console.warn).mock.calls.flat().filter(line => /ALERT duplicate/.test(String(line))).join("\n");
+    return { f, fake, b, pass, said, gone: b.active.data.subscription_id as string, paid: { ...b.payment.data, status: "succeeded" } };
+  }
+  it.each(["the list", "the payment"])("a second plan's charge that can't be read is read again however long it takes, and then refunded (%s fails)", async what => {
+    const { f, fake, b, pass, said, gone, paid } = await second(); let down = true;
+    Object.assign(fake, { list: async (kind: string) => { if (kind === "subscriptions") return [live(f, b)]; if (down && what === "the list") throw new Error("503"); return [paid]; }, payment: async () => { if (down) throw new Error("503"); return paid; } });
+    for (let n = 0; n < 6; n++) { f.advance(13 * HOUR); await pass(); } expect(fake.cancelNowCalls).toEqual([]); expect(f.state().duplicates).toEqual([]); expect(said()).toBe("");
+    down = false; f.advance(11 * MINUTE); await pass(); expect(fake.cancelNowCalls).toEqual([gone]); expect(fake.refundCalls).toHaveLength(1); expect(said()).toContain("its charge is refunded");
+  });
+  it("a second plan whose charge is not there is looked for twelve hours from when it was found, then cancelled, and the alert says it was not refunded", async () => {
+    const { f, fake, b, pass, said, gone } = await second(); lists(f, () => [live(f, b)]); f.advance(20 * HOUR); await pass(); expect(fake.cancelNowCalls).toEqual([]);
+    f.advance(11 * HOUR); await pass(); expect(fake.cancelNowCalls).toEqual([]); f.advance(HOUR + MINUTE); await pass(); expect(fake.cancelNowCalls).toEqual([gone]); expect(fake.refundCalls).toEqual([]); expect(said()).toContain("it is not refunded"); expect(said()).not.toContain("charge is refunded");
+    deliver(f, [sentAt(f, "late", b.payment, f.now())]); await f.billing.service.drainProviderCancels(); expect(fake.refundCalls).toHaveLength(1);
+  });
+  it("a page paid in its last hour is found for two days, and one nobody paid is not asked about for longer than before", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie); let there = false; lists(f, () => there ? [live(f, page)] : []); const pass = () => f.billing.service.recoverUnapplied({ timer: true });
+    f.advance(23 * HOUR); await pass(); there = true; f.advance(24 * HOUR); await pass(); expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) });
+    const g = await attacked(), two = await refusedOnce(g); await pageOf(g, two.cookie); const asked = lists(g, () => []); g.advance(23 * HOUR); for (let n = 0; n < 150; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(10 * MINUTE); }
+    expect(asked).toHaveLength(13);
   });
   it("many lost at once are read a few a pass, and one that can't be applied never keeps the others waiting", async () => {
     const f = await attacked(), pages: Array<Awaited<ReturnType<typeof pageOf>>> = [];

@@ -127,7 +127,7 @@ hermes agent and nanoclaw use the mit licence. [1] [9] rakazo uses apache 2.0. [
 
 yes. you can keep the same telegram or discord bot when you move to dusk bot. [34] the people you’ve already allowed can still talk to it. dusk bot doesn’t support whatsapp.
 
-if you need whatsapp groups, keep openclaw. [7] rakazo supports direct messages only on whatsapp. [10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp. [15] [17]
+for whatsapp groups, you can keep openclaw or move to hermes agent or nanoclaw. [7] [35] [36] hermes ignores groups until you allow them in its settings. [35] rakazo supports direct messages only on whatsapp. [10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp. [15] [17]
 
 ### can i use dusk bot from my phone when my laptop is closed?
 
@@ -173,6 +173,8 @@ get the iphone app from the app store or the android `.apk` from [our download p
 32. [openclaw sandboxing defaults](https://docs.openclaw.ai/gateway/sandboxing), checked 28 december 2026
 33. [rakazo desktop requirements and licence](https://github.com/elie222/rakazo), checked 28 december 2026
 34. [dusk bot changelog for telegram and discord](https://dusk.bot/changelog)
+35. [hermes agent on whatsapp groups](https://hermesagent.com/docs/user-guide/messaging/whatsapp), checked 29 december 2026
+36. [nanoclaw on whatsapp chats and groups](https://docs.nanoclaw.dev/channels/whatsapp), checked 29 december 2026
 
 ## read next
 

@@ -255,3 +255,10 @@ test('the seo loop leaves these pages alone: they are not in its plan, and waves
   const site_ = { '/sitemap.xml': '<sitemapindex><sitemap><loc>https://dusk.bot/sitemaps/core.xml</loc></sitemap><sitemap><loc>https://dusk.bot/sitemaps/wave-1.xml</loc></sitemap></sitemapindex>', '/sitemaps/core.xml': '<url><loc>https://dusk.bot/a</loc><lastmod>2026-12-01</lastmod></url>', '/releases/changelog.json': '{"releases":[{"version":"1.0.0"}]}' };
   const live = await readLive('https://dusk.bot', async (u) => { const at = new URL(u).pathname; assert.ok(site_[at], `${at} was asked for`); return new Response(site_[at]); }); assert.deepEqual([...live.pages.keys()], ['/a']);
 });
+
+test('a server started without a data folder has no catalog and asks nobody', async (t) => {
+  const port = 20000 + Math.floor(Math.random() * 20000), env = { ...process.env, PORT: String(port), MONGODB_URI: '', DUSK_STATUS: 'still' }; delete env.DUSK_CATALOG_DIR; delete env.DUSK_CATALOG;
+  const child = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('..', import.meta.url), env, stdio: ['ignore', 'pipe', 'pipe'] }); t.after(() => child.kill());
+  const get = (at) => fetch(`http://127.0.0.1:${port}${at}`).catch(() => null); await until(async () => (await get('/healthz'))?.ok);
+  assert.equal((await get('/catalog/health.json')).status, 404); assert.equal((await get('/models')).status, 404); assert.equal((await get('/status')).status, 200);
+});

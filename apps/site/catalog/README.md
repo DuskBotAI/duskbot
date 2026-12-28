@@ -39,7 +39,7 @@ export function createFamily({ dataDir, siteData, siteUrl, page, asset, state, l
 | what | how |
 | --- | --- |
 | off while it runs | `echo "why" > $DUSK_CATALOG_DIR/STOP`: within 5 s every address here answers 503 and the waves leave the sitemap. delete the file to go on |
-| off for good | `DUSK_CATALOG=0`: as if it never existed |
+| off for good | `DUSK_CATALOG=0`, or no `DUSK_CATALOG_DIR` (tests, a server started by hand): as if it never existed |
 | ask nobody | `DUSK_CATALOG=still` |
 | how it is | `/catalog/health.json` |
 

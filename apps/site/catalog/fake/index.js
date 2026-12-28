@@ -14,8 +14,11 @@ export function createFamily({ dataDir, siteUrl, asset, now }) {
       things = Array.from({ length: count }, (_, i) => ({ name: `thing ${i + 1}`, group: `g${i % 10}`, parts: Array.from({ length: 12 }, (_, k) => (i * 31 + k * 7) % 97), note: `made-up words about thing ${i + 1}` })); at = now(); },
     stop() {},
     health: () => ({ ok: true, updatedAt: at, note: `${count} things` }),
+    // thing 5 was called was-5 once
+    former: (p) => (p === '/fake/thing-5' ? ['/fake/was-5'] : []),
     owns: (p) => p === '/fake' || /^\/fake\/[a-z0-9-]+$/.test(p),
     render(p, { query }) {
+      if (p === '/fake/was-5') return { redirect: '/fake/thing-5' };
       if (p === '/fake/old-name') return { redirect: '/fake/thing-1' };
       if (p === '/fake/broken') throw new Error('made to fail');
       if (p === '/fake/hang') for (;;);

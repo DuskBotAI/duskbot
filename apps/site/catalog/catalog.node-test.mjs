@@ -8,8 +8,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
-import { ReleaseLost, readState, releaseFile, restoreState, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, main as releaseMain } from './release.mjs';
+import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
 import { run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
@@ -163,14 +163,27 @@ test('the data folder is never taken from the shell that deploys', () => { asser
 test('a release file that is gone or empty is a loss, not "nothing released": nobody writes, the backup stays, the site goes on with it', async (t) => {
   const dir = folder(t), one = (n, from = 1) => Array.from({ length: n }, (_, i) => ({ path: `/fake/thing-${i + from}`, family: 'fake' })); let s = addWave(readState(dir), one(30), '2026-12-28'); writeState(dir, s); s = addWave(s, one(10, 31), '2026-12-29'); writeState(dir, s);
   const file = releaseFile(dir), before = fs.readFileSync(`${file}.before`, 'utf8');
-  for (const break_ of [() => fs.rmSync(file), () => fs.writeFileSync(file, ''), () => fs.writeFileSync(file, '{}')]) {
+  for (const break_ of [() => fs.rmSync(file), () => fs.writeFileSync(file, ''), () => fs.writeFileSync(file, '{}'), () => fs.writeFileSync(file, '{"v":1,"waves":[],"pages":{},"held":[]}')]) {
     break_(); assert.throws(() => readState(dir), ReleaseLost); assert.throws(() => writeState(dir, { v: 1, waves: [], pages: {}, held: [] }), ReleaseLost); assert.equal(fs.readFileSync(`${file}.before`, 'utf8'), before);
-    const w = watchState(dir, quiet); w.refresh(); assert.equal(w.stateOf('/fake/thing-1'), 'released'); assert.match(w.trouble, /backup has 30 pages/);
+    const w = watchState(dir, quiet); w.refresh(); assert.equal(w.stateOf('/fake/thing-1'), 'released'); assert.match(w.trouble, /backup has 40 pages/);
   }
   const { catalog, get } = await site(t, dir, { down: true }); assert.equal(await until(async () => { const r = await get('/fake/thing-1'); return r.status === 200 && String(r.headers.get('x-robots-tag')); }), 'null'); await until(() => /backup/.test(catalog.health().families.fake.note)); assert.equal(catalog.health().ok, false);
-  assert.equal(Object.keys(restoreState(dir).pages).length, 30); assert.equal(Object.keys(readState(dir).pages).length, 30);
+  assert.equal(Object.keys(restore(dir).pages).length, 40); assert.equal(Object.keys(readState(dir).pages).length, 40);
 });
-test('an empty state never becomes the backup of a full one', (t) => { const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29')); writeState(dir, { ...readState(dir), pages: {} }); writeState(dir, { ...readState(dir), held: [{ what: 'fake' }] }); assert.equal(Object.keys(JSON.parse(fs.readFileSync(`${releaseFile(dir)}.before`, 'utf8')).pages).length, 1); });
+test('there is a backup from the first write on, and an empty state never takes its place', (t) => {
+  const dir = folder(t), before = () => Object.keys(JSON.parse(fs.readFileSync(`${releaseFile(dir)}.before`, 'utf8')).pages).length; writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29')); assert.equal(before(), 1);
+  writeState(dir, { v: 1, waves: [], pages: {}, held: [] }); assert.equal(before(), 1); assert.throws(() => readState(dir), /empty; its backup has 1 pages/);
+});
+test('a running site notices when the file goes or is emptied, also when there is no backup', (t) => {
+  for (const break_ of [(f) => fs.rmSync(f), (f) => fs.writeFileSync(f, '{"v":1,"waves":[],"pages":{},"held":[]}')]) { const dir = folder(t), file = releaseFile(dir); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29')); const w = watchState(dir, quiet); w.refresh(); assert.equal(w.trouble, null); fs.rmSync(`${file}.before`); break_(file); w.refresh(); assert.ok(w.trouble); assert.equal(w.stateOf('/fake/thing-1'), 'released'); }
+  // everything taken back on purpose is not a loss
+  const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29')); const w = watchState(dir, quiet); w.refresh(); writeState(dir, takeBack(readState(dir), 'fake', { today: '2026-12-29' }).state); w.refresh(); assert.equal(w.trouble, null); assert.equal(w.stateOf('/fake/thing-1'), 'stock');
+});
+test('putting a copy back never releases what was taken back since', (t) => {
+  const dir = folder(t), old = path.join(dir, 'old.json'); let st = addWave(readState(dir), [1, 2, 3].map((n) => ({ path: `/fake/thing-${n}`, family: 'fake' })), '2026-12-28'); writeState(dir, st); fs.copyFileSync(releaseFile(dir), old);
+  st = takeBack(readState(dir), '/fake/thing-2', { today: '2026-12-29', why: 'wrong' }).state; writeState(dir, st); const back = restore(dir, old); assert.deepEqual(Object.keys(back.pages), ['/fake/thing-1', '/fake/thing-3']); assert.deepEqual(readState(dir).held.map((h) => h.what), ['/fake/thing-2']);
+  fs.writeFileSync(releaseFile(dir), ''); assert.deepEqual(Object.keys(restore(dir).pages), ['/fake/thing-1', '/fake/thing-3']);
+});
 
 test('the release file: a broken one is never written over and keeps the last good answer', (t) => {
   const dir = folder(t); assert.equal(readState(dir).waves.length, 0);
@@ -322,4 +335,32 @@ test('a page whose address changed stays released under its new one', async (t) 
   const { createHost } = await import('./host.js'), dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/was', family: 'fake' }], '2026-12-29')); const h = await createHost({ id: 'fake', dir, root: landing, siteUrl, log: quiet }); h.family.start(); h.family.former = (p) => (p === '/fake/thing-4' ? ['/fake/was'] : []);
   assert.equal((await h.answer('/fake/thing-4')).robots, null); assert.equal((await h.answer('/fake/thing-5')).robots, 'noindex, follow'); assert.match((await h.sitemaps()).waves[0].xml, /thing-4</);
   assert.ok(!(await choose({ hosts: [h], state: readState(dir), count: 50, siteUrl, log: quiet })).paths.some((x) => x.path === '/fake/thing-4'));
+  // taken back by the address it has now: the old one goes too, and neither comes back until it is let go
+  const back = takeBack(readState(dir), '/fake/thing-4', { today: '2026-12-30', former: h.family.former }); assert.equal(back.n, 1); assert.deepEqual(back.state.pages, {}); assert.deepEqual(back.state.held.map((x) => [x.what, x.for]), [['/fake/thing-4', undefined], ['/fake/was', '/fake/thing-4']]);
+  assert.ok(!(await choose({ hosts: [h], state: { ...back.state, held: [back.state.held[1]] }, count: 50, siteUrl, log: quiet })).paths.some((x) => x.path === '/fake/thing-4'), 'held under its old address only');
+});
+
+test('a wave from a list takes exactly what is on it, and names what it leaves out', async (t) => {
+  const dir = folder(t), list = path.join(dir, 'wave.tsv'), said = []; fs.writeFileSync(list, 'address\tgroup\nhttps://dusk.bot/fake/thing-7\tx\nhttps://dusk.bot/fake/thing-31\tx\nhttps://dusk.bot/fake/thing-7\tx\nhttps://dusk.bot/fake/gone\tx\n');
+  const go = () => releaseMain(['--wave', '--from', list], { DUSK_CATALOG_DIR: dir, DUSK_CATALOG_FAMILIES: 'fake' }, { ...quiet, log: (x) => said.push(x) });
+  await go(); assert.deepEqual(Object.keys(readState(dir).pages).sort(), ['/fake/thing-31', '/fake/thing-7']); assert.ok(said.some((x) => /1 of the list stay in stock: \/fake\/gone/.test(x)));
+  await go(); assert.equal(readState(dir).waves.length, 1); assert.ok(said.includes('nothing to release')); fs.writeFileSync(list, ''); await assert.rejects(go(), /needs a file/);
+});
+
+test('--back and --free from the keyboard know a page by the address it has now', async (t) => {
+  const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/was-5', family: 'fake' }, { path: '/fake/thing-9', family: 'fake' }], '2026-12-29')); const env = { DUSK_CATALOG_DIR: dir, DUSK_CATALOG_FAMILIES: 'fake' };
+  await releaseMain(['--back', '/fake/thing-5'], env, quiet); assert.deepEqual(Object.keys(readState(dir).pages), ['/fake/thing-9']); assert.equal(readState(dir).held.length, 2); await releaseMain(['--free', '/fake/thing-5'], env, quiet); assert.equal(readState(dir).held.length, 0);
+});
+test('a whole day: everything taken back on purpose is accepted, and the private copy follows', async (t) => {
+  const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }); seedWave(dir, 200, addDays(today, -12)); state.write('released.json', readState(dir)); writeState(dir, takeBack(readState(dir), 'fake', { today }).state);
+  assert.equal((await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]) }))).state, 'ok'); assert.equal(Object.keys(state.read('released.json').pages).length, 0); assert.equal(state.read('released.json').held.length, 1);
+});
+test('a whole day: a page that moved is looked at under the address it has now', async (t) => {
+  const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }); writeState(dir, addWave(readState(dir), [{ path: '/fake/was-5', family: 'fake' }], addDays(today, -12))); const gsc = console_(dir), asked = [], inspect = gsc.inspect; gsc.inspect = (u) => { asked.push(u); return inspect(); };
+  await run(asFake(dir, { state, gsc, fetchImpl: engine([]) })); assert.deepEqual(asked, ['https://dusk.bot/fake/thing-5']); assert.ok(state.read('index.json')['/fake/was-5']);
+});
+test('indexnow: a page that has gone holds nobody up, half of them gone stops it', async (t) => {
+  const dir = folder(t); seedWave(dir, 30, today); const sent = [], ok = engine(sent), without = (gone) => (url, o) => (gone.some((n) => new RegExp(`thing-${n}\\?`).test(url)) ? Promise.resolve(new Response('', { status: 301 })) : ok(url, o)), go = (o) => ping({ dir, siteUrl, state: readState(dir), today, log: quiet, most: 100, per: 10, key: 'k', ...o });
+  assert.equal(await go({ fetchImpl: without([1, 14]) }), 28); assert.ok(!sent.some((u) => /thing-(1|14)$/.test(u))); assert.equal(await go({ fetchImpl: ok }), 0, 'not asked for again the next minute'); assert.equal(await go({ fetchImpl: ok, today: addDays(today, 15) }), 2);
+  fs.rmSync(path.join(dir, 'release', 'pinged.json')); await assert.rejects(go({ fetchImpl: without([1, 2, 3, 4, 5, 6]) }), /not released on the live site yet/);
 });

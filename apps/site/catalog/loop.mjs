@@ -12,7 +12,7 @@ import { loadSettings, LAG_DAYS } from '../seo/loop/config.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { gscClient, gscConfigured } from '../seo/jobs/gsc.mjs';
 import { FAMILIES } from './config.js';
-import { readState, sizeOf, writeState } from './state.js';
+import { isBlank, readState, sizeOf, writeState } from './state.js';
 import { addDays, decide, localDay, perDay, reasonsToStop, toInspect } from './rules.mjs';
 import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, locked, openHosts, pace as numbers, ping, statusText, takeBack } from './release.mjs';
 
@@ -20,7 +20,8 @@ const pathOf = (url) => { try { return decodeURIComponent(new URL(url).pathname)
 const quote = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // what search console says, and today's share of the index looks
-export async function measure({ gsc, state, released, pace, today, siteUrl, mainSpent, dry = false, log }) {
+// moved: a released page's older address to the one it has now, which is the one google knows by now
+export async function measure({ gsc, state, released, moved = new Map(), pace, today, siteUrl, mainSpent, dry = false, log }) {
   const until = addDays(today, -LAG_DAYS), days = pace.stop.recent_days + pace.stop.usual_days + 7;
   const brandPages = `^${quote(siteUrl)}(?:${pace.stop.brand_pages.map((p) => quote(p)).join('|')})$`;
   const [site, brand, rows] = await Promise.all([
@@ -28,6 +29,7 @@ export async function measure({ gsc, state, released, pace, today, siteUrl, main
     gsc.query({ startDate: addDays(until, -days), endDate: until, dimensions: ['date'], filters: [{ dimension: 'page', operator: 'includingRegex', expression: brandPages }] }),
     gsc.pages(addDays(today, -pace.look.window_days), today)]);
   const seen = {}; for (const [url, r] of Object.entries(rows)) seen[pathOf(url)] = r;
+  for (const [old, now] of moved) if (seen[now]) seen[old] = { impressions: (seen[old]?.impressions || 0) + seen[now].impressions, clicks: (seen[old]?.clicks || 0) + seen[now].clicks };
   const byFamily = {}; for (const [p, [wave, day]] of Object.entries(released.pages)) { const f = familyOf(p); if (f) (byFamily[f] ??= []).push({ path: p, wave, day }); }
   const index = state.read('index.json', {});
   for (const p of Object.keys(index)) if (!released.pages[p]) delete index[p];
@@ -37,7 +39,7 @@ export async function measure({ gsc, state, released, pace, today, siteUrl, main
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (next < todo.length && failed < 6) {
       const p = todo[next++]; state.spend('inspect');
-      try { const r = await gsc.inspect(siteUrl + encodeURI(p)); index[p] = { indexed: r.indexed, coverage: r.coverage, checked: today }; done++; } catch (err) { failed++; log.log(`inspect ${p}: ${err.message.slice(0, 160)}`); }
+      try { const r = await gsc.inspect(siteUrl + encodeURI(moved.get(p) || p)); index[p] = { indexed: r.indexed, coverage: r.coverage, checked: today }; done++; } catch (err) { failed++; log.log(`inspect ${p}: ${err.message.slice(0, 160)}`); }
     }
   }));
   state.write('index.json', index);
@@ -67,8 +69,11 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     state.write('ran.json', { day: today });
     let released = readState(dir);
     // the whole folder may be lost, backup and all: the private copy still knows better
-    const kept = sizeOf(state.read('released.json', null)); if (kept > 20 && !sizeOf(released)) throw new Error(`the release file says nothing is released, but the copy of the last run has ${kept} pages. put it back: node catalog/release.mjs --restore ${state.file('released.json')}`);
-    const m = await measure({ gsc, state, released, pace, today, siteUrl, mainSpent, dry, log: { log: say } });
+    const kept = sizeOf(state.read('released.json', null)); if (kept > 20 && isBlank(released)) throw new Error(`the release file says nothing is released, but the copy of the last run has ${kept} pages. put it back: node catalog/release.mjs --restore ${state.file('released.json')}`);
+    const hosts = await openHosts({ dir, siteUrl, root, named, families, log });
+    try {
+    const moved = new Map(); for (const h of hosts) if (h.family.former) for (const x of h.family.list()) for (const old of h.family.former(x.path)) if (released.pages[old]) moved.set(old, x.path);
+    const m = await measure({ gsc, state, released, moved, pace, today, siteUrl, mainSpent, dry, log: { log: say } });
     const notice = state.readText('MANUAL_ACTION', '').trim(), hold = heldBack(dir), stop = reasonsToStop({ ...m, notice, pace });
     if (stop.length && !hold && !dry) fs.writeFileSync(holdFile(dir), `${today}: ${stop.join('; ')}\n`);
     const all = Object.values(m.byFamily).flat(), settled = all.filter((p) => p.day <= addDays(today, -pace.look.settled_days));
@@ -82,8 +87,8 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
       // no new pages for a site that does not show the ones it has
       const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
       if (grow.length) {
-        const hosts = await openHosts({ dir, siteUrl, root, named, families, log }), picked = [];
-        try { for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); } } finally { await closeHosts(hosts); }
+        const picked = [];
+        for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); }
         if (picked.length) { released = addWave(released, picked, today); const w = released.waves.at(-1); say(`wave ${w.n} ${dry ? 'would go' : 'goes'} out: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}`); } else say('nothing left in stock that may go out');
       }
       if (!dry && (grow.length || plans.some((p) => p.back.length))) {
@@ -98,6 +103,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     state.writeText('report.md', `# pages made from data, ${today}\n\n${lines.map((l) => `- ${l}`).join('\n')}\n\n${statusText(released, dir)}\n`);
     state.writeText(`reports/${today}.md`, state.readText('report.md'));
     return { state: stop.length || hold ? 'stopped' : 'ok', plans, stop, released };
+    } finally { await closeHosts(hosts); }
   });
 }
 

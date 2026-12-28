@@ -78,11 +78,11 @@ test('the budget: conditional requests, the long list only when something moved,
   t += 5 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 1, 'nothing moved: one small request');
   answers['https://status.acme.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); t += 15 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 3, 'it moved: the list too');
   answers['https://status.acme.test/api/v2/summary.json'] = () => new Response('', { status: 429, headers: { 'retry-after': '900' } }); await f.book.check('acme'); const m = f.book.meta.get('acme'); assert.equal(m.fails, 1); assert.equal(m.retry, 900_000); assert.match(m.error, /429/);
-  assert.deepEqual(BUDGET.every, [5 * MIN, 30 * MIN, 360 * MIN]); assert.deepEqual([BUDGET.openEvery, BUDGET.openEveryElse, BUDGET.openTop], [5 * MIN, 20 * MIN, 500]); assert.ok(BUDGET.atOnce <= 6); await f.stop();
+  assert.deepEqual(BUDGET.every, [6 * MIN, 30 * MIN, 360 * MIN]); assert.deepEqual([BUDGET.openEvery, BUDGET.openEveryElse, BUDGET.openTop], [5 * MIN, 20 * MIN, 500]); assert.ok(BUDGET.atOnce <= 6); await f.stop();
 });
 test('the rhythm: said as it is, faster with trouble, and an answer older than twice its time says nothing', async () => {
   let t = NOW; const answers = good(), { f } = await family(answers, { now: () => t }), see = (p) => text(f.render(p));
-  assert.match(see('/status/acme'), /every 5 minutes/); assert.match(see('/status/calm'), /every 6 hours, more often while a notice is open, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
+  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/calm'), /every 6 hours, more often while a notice is open, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
   t += 11 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 11 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
   t += 61 * MIN; assert.match(see('/status/calm'), /we can't tell right now/);
   answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }, [inc('c1', 1, null)]); await f.book.check('calm'); assert.equal(f.book.every('calm'), 5 * MIN); assert.match(see('/status/calm'), /every 5 minutes/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 5); await f.stop();
@@ -111,7 +111,7 @@ test('a notice that leaves the list is closed, a failing feed keeps the last ans
   assert.equal(f.book.get('acme').inc.find((i) => i.id === 'live').end, null);
   answers['https://status.acme.test/api/v2/summary.json'] = summary(); t += 5 * MIN; await f.book.check('acme'); const i = f.book.get('acme').inc.find((x) => x.id === 'live'); assert.ok(i.end !== null && i.guess);
   answers['https://status.acme.test/api/v2/incidents.json'] = list([]); t += 2 * DAY; const n = f.book.get('acme').inc.length; await f.book.check('acme', { list: true }); assert.equal(f.book.get('acme').inc.length, n); assert.match(f.book.meta.get('acme').listError, /empty/);
-  answers['https://status.acme.test/api/v2/summary.json'] = () => { throw new Error('gone'); }; await f.book.check('acme'); t += 11 * MIN; const o = f.render('/status/acme'); assert.match(text(o), /we can't tell right now/); assert.match(text(o), /we last got an answer/); assert.doesNotMatch(text(o), /no\. acme is up/); await f.stop();
+  answers['https://status.acme.test/api/v2/summary.json'] = () => { throw new Error('gone'); }; await f.book.check('acme'); t += 13 * MIN; const o = f.render('/status/acme'); assert.match(text(o), /we can't tell right now/); assert.match(text(o), /we last got an answer/); assert.doesNotMatch(text(o), /no\. acme is up/); await f.stop();
 });
 test('what is kept survives a restart, and broken files do not stop the start', async () => {
   const { f, dir } = await family(good()); await f.book.save(true); await f.stop(); fs.writeFileSync(path.join(dir, 'c', 'status', 's', 'calm.json'), '{"v":1');
@@ -197,7 +197,7 @@ test('an open notice: every 5 minutes for the well known, every 20 for the other
 });
 test('the whole list, with as many open notices as on 29 december and as many visitors as may ask, is asked well within twice its time', () => {
   const r = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8')), n = [0, 0, 0]; for (const s of Object.values(r.sources)) n[(s.t || 3) - 1]++;
-  const [a, b, c] = BUDGET.every, S = 1000, need = n[0] / (a / S) + n[1] / (b / S) + n[2] / (c / S) + 33 / (BUDGET.openEvery / S) + 98 / (BUDGET.openEveryElse / S); assert.ok(need < 1.1, `${need.toFixed(2)} a second`); assert.ok((need + BUDGET.wantsAMinute / 60) * (BUDGET.gap / 1000) < 1.5); assert.ok(BUDGET.gap >= 1000);
+  const [a, b, c] = BUDGET.every, S = 1000, need = n[0] / (a / S) + n[1] / (b / S) + n[2] / (c / S) + 33 / (BUDGET.openEvery / S) + 98 / (BUDGET.openEveryElse / S); assert.ok(need < 1, `${need.toFixed(2)} a second`); assert.ok((need + BUDGET.wantsAMinute / 60) * (BUDGET.gap / 1000) < 1.35); assert.ok(BUDGET.gap >= 1000);
 });
 test('the disk limit counts what is written while it runs', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), b = createBook({ dir, sources: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test` }])), budget: { diskMb: 1 }, log: quiet }), big = (n) => ({ v: 1, parts: null, planned: [], inc: [{ id: 'a', at: NOW, end: NOW, up: [], title: 'x'.repeat(n) }] }); b.load();

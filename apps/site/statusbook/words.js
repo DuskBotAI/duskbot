@@ -28,6 +28,10 @@ export function span(min) {
   if (m < 48 * 60) { const h = Math.floor(m / 60), r = m % 60; return r && h < 10 ? `${h} h ${r} min` : `${Math.round(m / 60)} h`; }
   return `${Math.round(m / 1440)} days`;
 }
+// how often something is asked: "every 5 minutes", "every 3 hours"
+export const often = (ms) => { const m = Math.round(ms / MIN); return m < 60 ? `every ${m} minutes` : m === 60 ? 'every hour' : `every ${Math.round(m / 60)} hours`; };
+// how old an answer is, once that is worth saying
+export const age = (at, now) => (now - at < 2 * MIN ? '' : `, ${span((now - at) / MIN)} ago`);
 // a company's title for a notice, as this site writes: small letters, no shouting, no full stop at the end
 export const small = (t) => plain(t).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.!]+$/, '');
 export const quote = (t, n = 90) => { const s = small(t); return `"${s.length > n ? `${s.slice(0, n - 3).replace(/\s+\S*$/, '')}...` : s}"`; };

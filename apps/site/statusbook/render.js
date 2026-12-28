@@ -24,6 +24,7 @@ export function createPages({ siteUrl, bot, book, api }) {
   const noticeLink = (s, p, i, max) => { const own = p.incidents.get(i.id), t = max ? quote(i.title, max) : small(i.title); return own ? `<a href="/status/${s.id}/${own.slug}">${esc(t)}</a>` : `<a href="${esc(i.url)}" rel="nofollow noopener">${esc(t)}</a>`; };
   const quoted = (s, p) => (i) => noticeLink(s, p, i, 80);
   const state = (v) => (v.stale ? 'unknown' : v.state);
+  const checkLine = (v, now, asked) => (v.checkedAt ? `${v.stale ? 'last answer' : 'checked'} at ${stamp(v.checkedAt)}<span data-age="${v.checkedAt}">${W.age(v.checkedAt, now)}</span>. ${asked ? 'asking again now. ' : ''}` : '');
 
   // ---- pieces ----
   function noticeRows(s, p, rows, { names, year = false, parts = true } = {}) {
@@ -43,23 +44,23 @@ export function createPages({ siteUrl, bot, book, api }) {
   const tile = ({ s, v }) => `<li><a href="${api.href(s)}">${D.mark(state(v))}<span>${esc(s.low)}</span><em>${SHORT[state(v)]}</em></a></li>`;
   function source(s, d, m, { more = '' } = {}) {
     const from = knownFrom(d), proof = api.proof(s);
-    return `<section class="wrap sb-from" aria-labelledby="from"><h2 id="from">where this comes from</h2><p>we read ${s.from} (<a href="${esc(s.url)}" rel="noopener">${esc(s.url.replace(/^https:\/\/(?:www\.)?|\/$/g, ''))}</a>) every ${s.fast ? 'minute' : 'five minutes'}. we do not test ${esc(s.low)} ourselves and take no reports from visitors, so in the first minutes of trouble ${s.vendor === s.low && !s.many ? 'the company' : esc(s.vendor)} may know more than this page. dusk bot has no tie to ${esc(s.vendor)}.</p><p>${m.since ? `our own checks began on ${date(m.since)}. ` : ''}${d.inc.length ? (d.full ? `the notices before that are everything on the company's own list${d.made ? `, which began on ${date(d.made)}` : ''}.` : from ? `the notices before that come from the company's own list, back to ${date(from)}.` : '') : 'the company lists no older notices.'}${proof ? ` since then its page said ${esc(s.low)} was up in ${proof.share}% of ${num(proof.n)} checks.` : ''}</p>${more}</section>`;
+    return `<section class="wrap sb-from" aria-labelledby="from"><h2 id="from">where this comes from</h2><p>we read ${s.from} (<a href="${esc(s.url)}" rel="noopener">${esc(s.url.replace(/^https:\/\/(?:www\.)?|\/$/g, ''))}</a>) ${W.often(api.every(s))}${api.every(s) > 5 * MIN ? ', more often while it has trouble, and again when somebody opens this page' : ''}. we do not test ${esc(s.low)} ourselves and take no reports from visitors, so ${s.vendor === s.low && !s.many ? 'the company' : esc(s.vendor)} can know about trouble before this page does. dusk bot has no tie to ${esc(s.vendor)}.</p><p>${m.since ? `our own checks began on ${date(m.since)}. ` : ''}${d.inc.length ? (d.full ? `the notices before that are everything on the company's own list${d.made ? `, which began on ${date(d.made)}` : ''}.` : from ? `the notices before that come from the company's own list, back to ${date(from)}.` : '') : 'the company lists no older notices.'}${proof ? ` since then its page said ${esc(s.low)} was up in ${proof.share}% of ${num(proof.n)} checks.` : ''}</p>${more}</section>`;
   }
   const useIt = (s) => `<section class="wrap sb-use" aria-labelledby="use"><h2 id="use">get told when it changes</h2><div class="sb-cards"><div><h3>follow it</h3><p>rss for every notice as it opens and closes, and a calendar of planned work.</p><p>${button(`/status/${s.id}.xml`, 'rss')} ${button(`/status/${s.id}.ics`, 'calendar')} ${button(`/status/${s.id}.json`, 'json')}</p></div><div><h3>show it</h3><p>a badge for a readme or a help page. always current, no key.</p><p class="sb-badge"><img src="/status/${s.id}.svg" alt="${esc(s.low)} status badge" height="24"></p><div class="code"><pre><code>[![${esc(s.low)} status](${SITE}/status/${s.id}.svg)](${SITE}${api.href(s)})</code></pre><button class="copy" type="button" data-copy>copy</button></div></div><div class="is-bot"><h3>have a bot watch it</h3><p>in dusk bot, give a bot this routine and it writes to you when the answer changes.</p><div class="code"><pre><code>every 10 minutes read ${SITE}/status/${s.id}.json. tell me when "state" is not what it was last time.</code></pre><button class="copy" type="button" data-copy>copy</button></div></div></div></section>`;
 
   // ---- one service ----
-  function service(s, { d, v, p, m, now }) {
+  function service(s, { d, v, p, m, now, asked }) {
     const mine = noticesOf(s, d), from = knownFrom(d), r = record(mine, from, now), names = p.names, tops = byPart(r.list, names), run = quietRun(r.days), name = s.low, [yes, rest] = W.answer(name, v), be = s.many ? 'are' : 'is', at = api.href(s);
     const months = lastMonths(s, mine, from, now), w = mine.length >= 30 ? whens(mine) : null, link = quoted(s, p), text = W.recordText(s, r, { parts: tops, run, months, link, now });
     const last = mine.find((i) => i.end !== null), planned = (d.planned || []).filter((i) => (!s.only || i.p?.some((x) => partsOf(s, d)?.some((q) => q.id === x))) && (i.until || i.at) > now - 6 * 3.6e6).sort((a, b) => a.at - b.at).slice(0, 5);
     const label = r.known ? `the last ${r.known} days, one block a day. ${r.touched ? `${plural(r.touched, 'day')} had a notice` : 'no day had a notice'}` : 'no record of past days yet';
     const title = `${s.many ? 'Are' : 'Is'} ${s.name} down? Live status and outage history`, desc = descOf(s, r, now);
-    const body = `<div class="sb" data-status="${s.id}" data-state="${state(v)}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}">
+    const body = `<div class="sb" data-status="${s.id}" data-state="${state(v)}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}"${asked ? ' data-asked' : ''}>
 <header class="sb-top wrap">${crumb(['status', FRONT], [name])}
 <h1>${be} ${esc(name)} down?</h1>
 <p class="sb-answer" data-slot="answer" aria-live="polite"><b>${esc(yes)}</b> ${esc(many(s, rest))}</p>
 <p class="sb-now" data-slot="now">${W.sentence(s, v)}</p>
-<p class="sb-check"><span data-slot="check">${v.checkedAt ? `${v.stale ? 'last answer' : 'checked'} at ${stamp(v.checkedAt)}. ` : ''}</span><a href="${esc(s.url)}" rel="noopener">see ${s.from}</a></p>
+<p class="sb-check"><span data-slot="check">${checkLine(v, now, asked)}</span><a href="${esc(s.url)}" rel="noopener">see ${s.from}</a></p>
 </header>
 <div data-slot="scene">${D.ninety(bot, s, state(v), r.days, label)}</div>
 ${reading(r.days, { first: `<i class="far">${dayName(r.days[0].day, false)}</i><i class="near">${dayName(r.days[45].day, false)}</i>`, say: r.known ? `one block is one day. a hole is a day with a notice, deeper when it lasted longer.${r.known < DAYS ? ' dotted days are before the list starts.' : ''}` : 'dotted days are days we have no list for.', last: 'today' })}
@@ -77,7 +78,7 @@ ${useIt(s)}
 ${source(s, d, m)}
 </div>`;
     const faq = [last ? [`When was the last ${s.name} outage or notice?`, words(`${s.vendor} last closed a notice on ${dayName(last.end)}: ${quote(last.title)}.${lengthOf(last) ? ` it was open for ${span(lengthOf(last))}.` : ''}`)] : null, r.known >= 60 && r.count ? [`How often does ${s.name} go down?`, `${s.vendor} posted ${plural(r.count, 'notice')}${s.only ? ` about ${name}` : ''} in the last ${r.known} days, on ${plural(r.touched, 'different day')}.${r.typical !== null ? ` half of those with a known length were over within ${span(r.typical)}.` : ''} not every notice is a full outage.`] : null].filter(Boolean);
-    return { title: W.cutTitle(title, 70), description: desc, body, canonical: at, updatedAt: movedAt(mine, d), jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, at]]), webPage(siteUrl, at, title, desc, movedAt(mine, d)), ...(faq.length ? [] : [])], cacheSeconds: s.fast ? 20 : 60 };
+    return { title: W.cutTitle(title, 70), description: desc, body, canonical: at, updatedAt: movedAt(mine, d), jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, at]]), webPage(siteUrl, at, title, desc, movedAt(mine, d)), ...(faq.length ? [] : [])], cacheSeconds: 60 };
   }
   // the oldest notices come from a page that does not name parts, so what is said about parts starts later
   const partsFrom = (d, l) => { const from = knownFrom(d); return l.some((i) => !i.p) ? Math.max(from || 0, l.findLast((i) => i.p?.length)?.at || 0) : from; };
@@ -87,7 +88,7 @@ ${source(s, d, m)}
   const partTitle = (n) => { const base = `Is ${n} down?`; for (const more of [' Status and past outages', ' Past outages', '']) if ((base + more).length <= 72) return base + more; return `Is ${W.cutTitle(n, 130)} down?`; };
   function descOf(s, r, now) {
     const a = `Live answer from ${its(s.officialName || s.name)} own status page.`, b = !r.known ? '' : r.count ? `${plural(r.count, 'notice')} in the last ${r.known} days${r.sized > 2 ? `, half of them over within ${span(r.typical)}` : r.sized === 1 && r.count === 1 ? `, over after ${span(r.typical)}` : ''}.` : `No notice in the last ${r.known} days.`;
-    return W.describe([a, b, 'Parts, past outages and a check from your side.', 'Read every few minutes.'], 160);
+    return W.describe([a, b, 'Parts, past outages and a check from your side.'], 160);
   }
   function lastMonths(s, mine, from, now) {
     const out = []; let m = monthOf(now);
@@ -101,7 +102,7 @@ ${source(s, d, m)}
   }
 
   // ---- one part of a service ----
-  function part(s, slug, { d, v, p, m, now }) {
+  function part(s, slug, { d, v, p, m, now, asked }) {
     const x = p.parts.get(slug); if (!x) return null;
     const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), full = low.includes(s.low) || s.low.includes(low) ? low : `${s.low} ${low}`, twin = q.group && own.some((y) => y !== q && y.name === q.name) ? `${q.group} ` : '', title_ = W.plain(q.name.toLowerCase().includes(s.name.toLowerCase()) && !twin ? q.name : `${s.name} ${twin}${q.name}`);
     const listed = noticesOf(s, d).filter((i) => i.p?.length), mine = listed.filter((i) => i.p.includes(x.id)), start = listed.at(-1).at, r = record(mine, partsFrom(d, noticesOf(s, d)), now), st = v.stale ? 'unknown' : q.state, open = v.open.filter((i) => i.p?.includes(x.id));
@@ -110,12 +111,12 @@ ${source(s, d, m)}
     const at = `/status/${s.id}/${slug}`, title = partTitle(title_), desc = W.describe([`How it is now, read from ${its(s.vendorName || s.name)} status page, and the ${mine.length} notices that named ${W.cutTitle(title_, 60)} since ${W.titleDay(mine.at(-1).at)}.`, r.sized > 2 ? `Half of the latest ones were over within ${span(r.typical)}.` : '']);
     const text = W.partText(s, { low }, r, mine, { link, others, place: x.place, total: listed.length });
     if (here.typical !== null && whole.typical !== null && here.sized > 4) { const a = here.typical, b = whole.typical; text.push(a > b * 1.3 ? `its notices last longer than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : a < b * 0.75 ? `its notices are shorter than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : ''); }
-    const body = `<div class="sb" data-status="${s.id}" data-state="${st}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}">
+    const body = `<div class="sb" data-status="${s.id}" data-state="${st}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}"${asked ? ' data-asked' : ''}>
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [low])}
 <h1>is ${esc(full)} down?</h1>
 <p class="sb-answer" data-slot="answer" aria-live="polite"><b>${ans[0]}</b> ${ans[1]}</p>
 <p class="sb-now" data-slot="now">${st === 'unknown' ? W.sentence(s, v) : `${s.from} marks ${esc(low)} as ${st === 'up' ? 'working' : st === 'down' ? 'down' : st === 'maintenance' ? 'under maintenance' : 'having trouble'}.${open.length ? ` an open notice names it: ${noticeLink(s, p, open[0], 80)}.` : ''}${st === 'up' && v.state !== 'up' && v.state !== 'quiet' && !open.length ? ` other parts of ${esc(s.low)} do have trouble.` : ''}`}</p>
-<p class="sb-check"><span data-slot="check">${v.checkedAt ? `${v.stale ? 'last answer' : 'checked'} at ${stamp(v.checkedAt)}. ` : ''}</span><a href="${api.href(s)}">all of ${esc(s.low)}</a></p></header>
+<p class="sb-check"><span data-slot="check">${checkLine(v, now, asked)}</span><a href="${api.href(s)}">all of ${esc(s.low)}</a></p></header>
 <div data-slot="scene">${D.ninety(bot, s, st, r.days, `the last 90 days of ${low}, one block a day. ${plural(r.touched, 'day')} had a notice`)}</div>
 ${reading(r.days, { first: `<i class="far">${dayName(r.days[0].day, false)}</i><i class="near">${dayName(r.days[45].day, false)}</i>`, say: `only the days on which a notice named ${esc(low)}.${r.known < DAYS ? ' dotted days are before the list starts.' : ''}`, last: 'today' })}
 <div class="wrap sb-main"><section aria-labelledby="record"><h2 id="record">${r.count ? `a notice on ${r.touched} of ${r.known >= DAYS ? 'the last 90 days' : `${r.known} days`}` : 'quiet for 90 days'}</h2><div class="sb-say">${text.filter(Boolean).map((t) => `<p>${t}</p>`).join('')}</div></section>
@@ -197,7 +198,7 @@ ${minor.length ? `<h3>a smaller part has trouble</h3><ul class="sb-rows is-short
 <section class="wrap sb-asked" aria-labelledby="asked"><h2 id="asked">the ones people ask about most</h2><p class="sb-text">the strip is the last 90 days. a dip is a day with a notice.</p><ul class="sb-rows is-known" data-slot="asked">${top.slice(0, 40).map(known).join('')}</ul></section>
 <section class="wrap sb-beside" aria-labelledby="beside"><h2 id="beside">put two side by side</h2><p class="sb-text">same 90 days, same rules: how often each one broke and how fast it was fixed.</p><p>${[['github', 'gitlab'], ['aws', 'google-cloud'], ['zoom', 'google-meet'], ['shopify', 'bigcommerce'], ['vercel', 'netlify']].filter(([a, b]) => api.byId(a) && api.byId(b)).map(([a, b]) => button(`/status/compare?a=${a}&amp;b=${b}`, `${api.byId(a).low} and ${api.byId(b).low}`)).join(' ')}</p></section>
 <section class="wrap sb-dir" aria-labelledby="dir" data-dir>${D.marks}<h2 id="dir">every one we read</h2>${cats.map((c) => { const l = rows.filter((r) => r.s.cat === c).sort((a, b) => a.s.low.localeCompare(b.s.low)); return `<div data-c="${c}"><h3 id="${c}">${CATS[c]} <span>${num(l.length)}</span></h3><ul>${l.map((r) => { const k = keyOf(r.s); return `<li><a href="${api.href(r.s)}"${k ? ` data-k="${esc(k)}"` : ''}>${D.tiny(state(r.v))}${esc(r.s.low)}</a></li>`; }).join('')}</ul></div>`; }).join('')}</section>
-<section class="wrap sb-from" aria-labelledby="from"><h2 id="from">how to read this</h2><p>we only repeat what a company publishes on its own status page. we do not test the services, and we take no reports from visitors. a page that has not answered us lately says so and stops saying up.</p><p>partly down means a third of a service's parts have trouble, or a critical notice is open. mostly up means a smaller piece has trouble. some companies post notices only; for those the best answer is that none is open.</p><p>names belong to their owners, and dusk bot has no tie to any of them. the whole list as data: <a href="/status/all.json">json</a>.</p></section></div>`;
+<section class="wrap sb-from" aria-labelledby="from"><h2 id="from">how to read this</h2><p>we only repeat what a company publishes on its own status page. we do not test the services, and we take no reports from visitors. the most looked for are read every 5 minutes, the next ones every 30 minutes and the rest every 3 hours. any of them is read every 5 minutes while it has trouble, and again when somebody opens its page. an answer older than twice its time no longer counts: the page then says that it cannot tell.</p><p>partly down means a third of a service's parts have trouble, or a critical notice is open. mostly up means a smaller piece has trouble. some companies post notices only; for those the best answer is that none is open.</p><p>names belong to their owners, and dusk bot has no tie to any of them. the whole list as data: <a href="/status/all.json">json</a>.</p></section></div>`;
     return { title, description: desc.slice(0, 165), body, updatedAt: checkedAt, card: 'status', jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT]]), webPage(siteUrl, FRONT, title, desc, checkedAt)], cacheSeconds: 30 };
   }
   // other words people may type for it: its address when that is not its name, and what it was called before
@@ -226,9 +227,9 @@ ${minor.length ? `<h3>a smaller part has trouble</h3><ul class="sb-rows is-short
 // ---- data for other people's pages and programs ----
 const CODE = { quiet: 'no_open_notice', watching: 'fix_being_watched', mostly: 'mostly_up' };
 export const code = (s) => CODE[s] || s;
-export function serviceJson(s, { d, v, p, m, now, href, rev }) {
+export function serviceJson(s, { d, v, p, m, now, href, rev, every }) {
   const mine = noticesOf(s, d), r = record(mine, knownFrom(d), now), st = v.stale ? 'unknown' : v.state, out = (i) => ({ title: i.title, url: i.url, page: p.incidents.has(i.id) ? `${SITE}/status/${s.id}/${p.incidents.get(i.id).slug}` : null, started_at: iso(i.at), ended_at: i.end === null || i.unsure ? null : iso(i.end), open: i.end === null, rated: i.impact || null, parts: (i.p || []).map((x) => p.names.get(x)).filter(Boolean) });
-  return { id: s.id, name: s.name, state: code(st), answer: W.answer(s.low, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, stale: v.stale, last_known_state: code(v.last), rev, page: SITE + href, official_page: s.url, parts: (v.parts || []).map((x) => ({ name: x.name, group: x.group || null, state: v.stale ? 'unknown' : x.state })), open: v.open.map(out), planned: (d.planned || []).slice(0, 10).map((i) => ({ title: i.title, url: i.url, from: iso(i.at), until: i.until ? iso(i.until) : null })), last_90_days: { days_on_record: r.known, notices: r.count, days_with_a_notice: r.touched, typical_minutes: r.typical === null ? null : Math.round(r.typical), longest_minutes: r.longest ? lengthOf(r.longest) : null }, recent: mine.slice(0, 10).map(out), watching_since: m.since ? iso(m.since) : null, note: 'read from the company\'s own status page. dusk bot does not test the service and is not affiliated with it.' };
+  return { id: s.id, name: s.name, state: code(st), answer: W.answer(s.low, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, stale: v.stale, last_known_state: code(v.last), read_every_minutes: Math.round(every / 60000), rev, page: SITE + href, official_page: s.url, parts: (v.parts || []).map((x) => ({ name: x.name, group: x.group || null, state: v.stale ? 'unknown' : x.state })), open: v.open.map(out), planned: (d.planned || []).slice(0, 10).map((i) => ({ title: i.title, url: i.url, from: iso(i.at), until: i.until ? iso(i.until) : null })), last_90_days: { days_on_record: r.known, notices: r.count, days_with_a_notice: r.touched, typical_minutes: r.typical === null ? null : Math.round(r.typical), longest_minutes: r.longest ? lengthOf(r.longest) : null }, recent: mine.slice(0, 10).map(out), watching_since: m.since ? iso(m.since) : null, note: 'read from the company\'s own status page. dusk bot does not test the service and is not affiliated with it.' };
 }
 const x = (v) => esc(v).replace(/&#39;/g, '&apos;');
 export function serviceRss(s, { d, p, href }) {

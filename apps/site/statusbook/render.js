@@ -169,7 +169,7 @@ ${source(s, d, m)}</div>`;
     const steps = [{ at: i.at, stage: 'start', word: 'opened' }]; for (const [when, stage] of ups) { const word = { 'cause found': 'cause found', 'watching the fix': 'fix in', resolved: 'closed' }[stage]; if (word && when > steps.at(-1).at && !steps.some((x) => x.stage === stage)) steps.push({ at: when, stage, word }); }
     if (!open && steps.at(-1).stage !== 'resolved') steps.push({ at: Math.max(i.end, steps.at(-1).at + MIN), stage: 'resolved', word: 'closed' });
     const idx = all.indexOf(i), before = all.slice(idx + 1).find((x) => p.incidents.has(x.id) && !p.incidents.get(x.id).owner), after = all.slice(0, idx).reverse().find((x) => p.incidents.has(x.id) && !p.incidents.get(x.id).owner), beside = api.beside(s, i);
-    const title = `${s.name}: ${W.cutTitle(i.title, Math.max(24, 65 - s.name.length - W.titleDay(i.at).length - 4))}, ${W.titleDay(i.at)}`, desc = named(W.describe(text.map(words)), { low: s.vendor, name: s.vendorName }, s);
+    const title = W.noticeTitle(s, i), desc = named(W.describe(text.map(words)), { low: s.vendor, name: s.vendorName }, s);
     const story = (t_, k) => { const same = k && dayStart(t_) === dayStart(ups[k - 1][0]); return `<time datetime="${iso(t_)}" data-t="${same ? 'time' : 'full'}">${hm(t_)} utc${same ? '' : ` on ${dayName(t_, false)}`}</time>`; };
     const body = `<div class="sb" data-status="${s.id}" data-page="incident" data-rev="${open ? api.rev(v) : ''}" data-at="${v.checkedAt || 0}">
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [dayName(i.at)])}

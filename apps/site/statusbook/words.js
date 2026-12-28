@@ -156,6 +156,8 @@ export function describe(sentences, most = 160) { let out = ''; for (const s of 
 // november in a title is a name
 export const titleDay = (t) => dayName(t).replace(/[a-z]+/, cap);
 export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`; };
+// a notice in a search result: whose, what, when
+export const noticeTitle = (s, i) => `${s.name}: ${cutTitle(i.title, Math.max(24, 65 - s.name.length - titleDay(i.at).length - 4))}, ${titleDay(i.at)}`;
 export { DAY, monthStart };
 
 // ---- names a person would type ----

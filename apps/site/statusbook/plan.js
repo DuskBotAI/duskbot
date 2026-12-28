@@ -1,5 +1,5 @@
 // which pages a service has earned. a part, a month or a notice gets one only when it has something of its own to say
-import { typed } from './words.js';
+import { typed, fullName, noticeTitle } from './words.js';
 import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf, clean } from './facts.js';
 
 export const RULES = {
@@ -37,7 +37,7 @@ export function planOf(s, d, now, siblings = []) {
       if (s.elsewhere?.has(x.p.name) || taken_(x.p) || [s.name, s.also].some((n) => n && n.toLowerCase() === x.p.name.toLowerCase()) || /^(?:others?|misc\w*|general|all|various|test\w*|n\/a)$/i.test(x.p.name)) continue;
       const twin = own.some((q) => q !== x.p && q.name === x.p.name), short = slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), full = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), at = !twin && short.length > 1 && !taken.has(short) ? short : full;
       // two long names that only differ at their end would read the same in a title
-      const head = at.slice(0, 34), label = `${twin ? x.p.group : ''} ${clean(x.p.name)}`.toLowerCase(); if (!at || taken.has(at) || heads.has(head) || labels.has(label) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); labels.add(label); if (at.length >= 34) heads.add(head);
+      const head = at.slice(0, 34), label = fullName({ name: '', ...s }, x.p, own).toLowerCase(); if (!at || taken.has(at) || heads.has(head) || labels.has(label) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); labels.add(label); if (at.length >= 34) heads.add(head);
       parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, typed: Boolean(s.names?.[x.p.name]) || typed(s.name || '', twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), n: x.list.length, at: x.list[0].at });
     }
   }
@@ -49,7 +49,7 @@ export function planOf(s, d, now, siblings = []) {
   // ---- notices ----
   const first = new Map();
   for (const i of list) if (worthReading(i, now)) {
-    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; const head = base.slice(0, 46), at = first.get(head) || base; first.set(head, at);
+    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; const head = noticeTitle({ name: s.name || '' }, i).toLowerCase(), at = first.get(head) || (bySlug.has(base) ? null : base); if (!at) continue; first.set(head, at);
     // the same words (or nearly) twice on one day: one page is enough, the one that says more
     if (bySlug.has(at)) { const was = list.find((x) => x.id === bySlug.get(at)); if (ownWords(was) >= ownWords(i)) continue; incidents.delete(was.id); }
     const other = ownerOf(i); if (other) { incidents.set(i.id, { slug: at, owner: other.id }); continue; }

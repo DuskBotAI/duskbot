@@ -123,6 +123,14 @@ test('words of a feed are never code, on any page or file', async () => {
   assert.doesNotMatch(f.files('/status/acme.xml').body, /<script/); const j = JSON.parse(f.files('/status/acme.json').body); assert.equal(j.state, 'up'); assert.equal(j.last_90_days.notices, 6);
   assert.match(f.files('/status/acme.svg').body, /^<svg/); assert.match(f.files('/status/acme.ics').body, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/); assert.equal(f.files('/status/nobody.json'), null); assert.ok(JSON.parse(f.files('/status/all.json').body).services.length === 3); await f.stop();
 });
+test('two rivals get a page when both lists say something, at one address', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), answers = { ...good(), 'https://status.calm.test/api/v2/incidents.json': list([inc('c1', 40, 39), inc('c2', 2400, 2399)]) };
+  const f = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme'], ['acme', 'calm'], ['acme', 'nobody']], fetch: net(answers), now: () => NOW, log: quiet }); await f.start({ poll: false }); for (const id of ['acme', 'calm']) await f.book.check(id, { list: true });
+  // acme's own list only reaches back 18 days, which is too little to compare
+  assert.ok(![...f.list()].some((x) => x.group === 'pair')); f.book.get('acme').made = NOW - 200 * DAY; f.book.put('acme', f.book.get('acme')); await f.stop();
+  const g = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme']], now: () => NOW, log: quiet }); await f.book.save(true); await g.start({ poll: false });
+  assert.deepEqual([...g.list()].filter((x) => x.group === 'pair').map((x) => x.path), ['/status/acme-vs-calm']); const o = text(g.render('/status/acme-vs-calm')); assert.match(o, /calm, lately/); assert.match(o, /acme had a notice on 6 of the last 90 days, calm on 1/); assert.deepEqual(g.render('/status/calm-vs-acme'), { redirect: '/status/acme-vs-calm' }); assert.ok(!g.owns('/status/acme-vs-nobody')); await g.stop();
+});
 test('the older pages keep their address', async () => {
   const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), log: quiet, now: () => NOW }); assert.deepEqual(f.render('/status/claude'), { redirect: '/is-claude-down' }); assert.ok(![...f.list()].some((x) => x.path === '/status/claude')); await f.stop();
 });

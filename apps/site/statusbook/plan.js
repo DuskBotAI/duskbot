@@ -55,9 +55,10 @@ export function planOf(s, d, now) {
 // expected search visits a month. demand is how often people ask for a service being down, its status or an outage (measured
 // for about 230 of them in december 2026, worked out from how well known the name is for the rest); a page of ours can hope for a
 // small share of that, a part, a month or an old notice for a smaller one
-export const SHARE = { service: 0.03, part: 0.0045, month: 0.0012, incident: 0.0008 };
+export const SHARE = { service: 0.03, pair: 0.004, part: 0.0045, month: 0.0012, incident: 0.0008 };
 export function scoreOf(kind, demand, x, now) {
   if (kind === 'service') return demand * SHARE.service * (x.n ? 1 : 0.6);
+  if (kind === 'pair') return demand * SHARE.pair;
   if (kind === 'part') return demand * SHARE.part * (0.4 + 1.6 * x.share);
   const age = Math.max(0, now - x.at) / DAY;
   if (kind === 'month') return demand * SHARE.month * Math.exp(-age / 120) * (0.6 + Math.min(1.4, x.n / 15));

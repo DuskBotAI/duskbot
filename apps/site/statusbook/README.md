@@ -10,6 +10,7 @@ The older pages (`/is-claude-down` and its kind, `../status/`) stay as they are 
 | `/status/<service>/<part>` | one part, only when at least 3 notices name it and not all of them do |
 | `/status/<service>/<2026-11>` | one month, only with 3 notices (or 2, one of them major) and when the whole month is on record |
 | `/status/<service>/<2026-11-25-title>` | one notice, only when the company wrote something of its own and it was major or lasted 45 minutes |
+| `/status/<a>-vs-<b>` | two rivals people choose between (`pairs.json`), only when both lists cover 60 of the 90 days and hold 5 notices together |
 | `/status/compare?a=github&b=gitlab` | two side by side; one address for search engines |
 | `/status/<service>.json .xml .svg .ics`, `/status/all.json` | data, rss, badge, calendar of planned work |
 
@@ -46,6 +47,7 @@ Never on the production server.
 
 ```sh
 node statusbook/tools/build.mjs <folder>/status        # about 25 minutes; can be stopped and started again
+node statusbook/tools/deepen.mjs <folder>/status       # older notices in full, from each company's own page for them; an hour or more
 DUSK_CATALOG_DIR=<folder> node catalog/audit.mjs status
 rsync -a --chmod=D755,F644 <folder>/status/ contabo:/var/lib/dusk-catalog/status/   # step 2 of the catalog's runbook; needs the owner's yes
 ```

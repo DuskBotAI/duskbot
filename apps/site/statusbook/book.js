@@ -133,7 +133,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
       load_.failed++; m.fails++; m.retry = Math.min(err.wait || 0, B.longest); m.error = err.name === 'TimeoutError' ? 'no answer in time' : String(err.cause?.code || err.message || err.name).slice(0, 80); dirty = true;
       onChange(id, false); return false;
     }
-    const age = now() - m.listAt, live = urls.list && (list || age > B.listEvery || (moved && age > B.listGap) || (m.owed && age > B.listGap) || (kind === KINDS.instatus && age > Math.max(30 * MIN, every(id) * 0.9)));
+    const age = now() - m.listAt, live = urls.list && (list || age > B.listEvery || (moved && age > B.listGap) || (m.owed && age > B.listGap) || (kind.openInList && age > Math.max(30 * MIN, every(id) * 0.9)));
     if (moved && !live) m.owed = true;
     if (live) try {
       const got = await text(id, 'list', urls.list); m.listAt = now(); m.owed = false;
@@ -142,7 +142,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
         const was = d.full, had = d.from, changed = merge(d, r.incidents.map((i) => ({ ...i, guess: undefined })));
         d.full = r.full; const oldest = r.incidents.at(-1)?.at; if (oldest && (!d.from || oldest < d.from)) d.from = oldest;
         // a feed that has no short answer about open notices closes them here
-        if (kind === KINDS.instatus) { const open = new Set(r.incidents.filter((i) => i.end === null).map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, m.okAt); i.stage = 'resolved'; i.guess = true; } }
+        if (kind.openInList) { const open = new Set(r.incidents.filter((i) => i.end === null).map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, m.okAt); i.stage = 'resolved'; i.guess = true; } }
         if (changed || was !== d.full || had !== d.from) { put(id, d); moved = true; }
         m.tags.list = got.tag;
       }

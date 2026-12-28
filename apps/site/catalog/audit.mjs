@@ -21,7 +21,7 @@ for (const x of all) {
   for (const why of problems(siteUrl + encodeURI(x.path), { status: out.status, headers: { 'content-type': out.type }, body: html.replace('content="noindex, follow"', 'content="max-image-preview:large"') })) note(why.replace(/\d+ words/, 'few words'), x.path);
   if (titles.has(title)) note('same title as another page', `${x.path} and ${titles.get(title)}`); titles.set(title, x.path);
   if (/<style|\sstyle="|\son[a-z]+="/.test(html)) note('inline style or script, blocked by the content policy', x.path);
-  if (/undefined|NaN|\[object |Invalid Date/.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) note('says undefined or NaN', x.path);
+  if (/undefined|NaN|\[object [A-Z]|Invalid Date/.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) note('says undefined or NaN', x.path);
   if (html.includes('\u2014')) note('an em dash', x.path);
   for (const [, href] of html.matchAll(/\shref="(\/[^"#?]*)/g)) if (!links.has(href)) links.set(href, x.path);
 }

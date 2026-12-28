@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { parseToolScope } from "../shared/tool-scope.ts";
 
 import { bridgedCallName } from "./agents-bridge-names.ts";
-import { TOOL_BRIDGE_ENV } from "./drivers/agents-bridge.ts";
+import { TOOL_BRIDGE_ENV, TOOL_BRIDGE_WIDE_ENV } from "./drivers/agents-bridge.ts";
 import { decodeInjectId } from "./drivers/local-inject.ts";
 import { onThisNetwork } from "./drivers/openai-compat.ts";
 import { isLoopback } from "./provider-key-check.ts";
@@ -316,15 +316,18 @@ function logWord(read: () => unknown, absent = false): string | null {
   }
 }
 
-/** The decision as the agents proxy's environment entry: "1" or "0", never left out. */
+/** The decision as the agents proxy's environment entry: "1" or "0", never left out. A hosted API model has the window
+ * for a wider list; one on this machine or network gets the shortest. */
 export function agentsToolBridgeEnv(
   cfg: BridgeConfig,
   bot: { toolScope?: unknown; modelSelection?: { model?: unknown } } | null | undefined,
   engine: BridgeEngine | null | undefined,
   env: NodeJS.ProcessEnv = process.env,
   host?: EngineHost,
-): { [TOOL_BRIDGE_ENV]: "1" | "0" } {
-  return { [TOOL_BRIDGE_ENV]: agentsToolBridgeRefusal(cfg, bot, engine, env, host) === null ? "1" : "0" };
+): { [TOOL_BRIDGE_ENV]: "1" | "0"; [TOOL_BRIDGE_WIDE_ENV]?: "1" } {
+  if (agentsToolBridgeRefusal(cfg, bot, engine, env, host) !== null) return { [TOOL_BRIDGE_ENV]: "0" };
+  const wide = engine && CHAT_RUNTIME_DRIVERS.has(engine.driverKind) && modelPlace(bot, engine) === "hosted";
+  return { [TOOL_BRIDGE_ENV]: "1", ...(wide ? { [TOOL_BRIDGE_WIDE_ENV]: "1" as const } : {}) };
 }
 
 /** Caps the bridged-thread marks so the set cannot grow with every thread ever bridged. */

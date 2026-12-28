@@ -75,6 +75,7 @@ const CASES: Record<string, { tool: string; args: Record<string, unknown>; check
   data: { tool: "data_sql", args: { sql: "SELECT median(x) AS m FROM (VALUES (3),(9),(14),(20),(31),(55)) t(x)" }, check: ({ reply }) => /\b17(\.0)?\b/.test(reply) },
   chats: { tool: "session_search", args: { query: "sourdough starter" }, check: ({ reply }) => /sourdough/i.test(reply) && !/not found:/.test(reply) },
   widget: { tool: "show_widget", args: { kind: "poll" }, check: ({ reply }) => !/was not found|not listed|Unknown tool/.test(reply) },
+  servers: { tool: "mcp_server", args: { action: "list" }, check: ({ reply }) => /orders/.test(reply) },
   connector: { tool: "order_status", args: { order: "4471" }, check: ({ reply }) => existsSync(ordersLog) && readFileSync(ordersLog, "utf8").includes("4471") && /Tuesday/.test(reply) },
   browser: { tool: "agent_browser_open", args: { url: "data:text/html,<title>Stock</title><h1>Shelf code QUARTZ-58</h1>" }, check: ({ reply }) => /heading .{0,4}Shelf code QUARTZ-58/.test(reply) },
   handoff: { tool: "coordinate_bots", args: { bot_ids: ["Scout"], message: "Pick a name for a small boat and tell me the name." },

@@ -9,7 +9,7 @@ import { launchSandbox } from "../scripts/memory-eval/sandbox.ts";
 import { AGENTS_DEFER_ENV } from "./drivers/agents-mcp-env.ts";
 import { agentsToolList } from "./drivers/agents-mcp.ts";
 
-const API_FIRST_REQUEST_BYTES = 76_000;
+const API_FIRST_REQUEST_BYTES = 100_000;
 const DEFERRED_AGENTS_TOOLS_BYTES = 31_500;
 
 it("sends a hosted API model's first request inside its budget, once", async () => {

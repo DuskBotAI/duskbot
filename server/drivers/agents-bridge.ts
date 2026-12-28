@@ -61,6 +61,16 @@ export const BRIDGE_HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
   "read_pages",
 ]);
 
+/** "1" beside the bridge's own switch: only RARELY_ASKED_TOOL_NAMES wait behind find_tool. */
+export const TOOL_BRIDGE_WIDE_ENV = "DUSK_AGENTS_TOOL_BRIDGE_WIDE";
+
+/** What a hosted model's bridge hides: tools a bot uses in its own work, and two that models did look up. A weaker model
+ * asked a plain question ("which documents have you made?") says there are none sooner than search for the tool, so a
+ * tool a person's words can call for stays listed (docs/agents-tool-bridge.md has the runs). */
+export const RARELY_ASKED_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "assignment_status", "background_job", "checklist", "close_thread", "decide", "extract", "mcp_server", "memory_log", "x_search",
+]);
+
 /** A listed tool bigger than this goes in short: the lead of its description and of each field's, with every type,
  * enum, limit and required field kept; find_tool gives the whole of it. */
 export const BRIDGE_COMPACT_OVER_CHARS = 2_000;
@@ -223,9 +233,9 @@ export function listedUpFront(name: string, profile: ReadonlySet<string>): boole
 }
 
 /** The bridge over one turn's profile: `tools` is the whole of what the turn may call. */
-export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
+export function createToolBridge(tools: readonly BridgeTool[], wide = false): ToolBridge {
   const profile = new Set(tools.map((tool) => tool.name));
-  const hot = tools.filter((tool) => listedUpFront(tool.name, profile) || calledByItsOwnName(tool.name));
+  const hot = tools.filter((tool) => (wide ? !RARELY_ASKED_TOOL_NAMES.has(tool.name) : listedUpFront(tool.name, profile)) || calledByItsOwnName(tool.name));
   const hotNames = new Set(hot.map((tool) => tool.name));
   const hidden = tools.filter((tool) => !hotNames.has(tool.name));
 

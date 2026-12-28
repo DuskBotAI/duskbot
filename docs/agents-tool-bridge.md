@@ -11,7 +11,10 @@ two more:
   results apply. Nothing about a tool is checked by `use_tool` that a direct
   call is not checked for.
 
-The list is then about 30 KB. What a turn may call does
+The list is then about 30 KB for a local model. A hosted API model gets a wider one,
+about 54 KB: every tool a person can ask for in plain words stays listed, the big ones
+in short, and only the nine in `RARELY_ASKED_TOOL_NAMES`
+(`server/drivers/agents-bridge.ts`) are hidden. What a turn may call does
 not change: the tools behind `use_tool` are exactly the ones the turn would
 have been listed.
 
@@ -24,11 +27,37 @@ engines get it" still apply.
 
 It is off by default on Claude Code, which has a tool search of its own: there the
 rarely used tools wait behind that, under their own names
-(`server/drivers/claude-tool-search.ts`). Pi 0.99 and later does the same with its
-`tool_search` (`server/drivers/pi-mcp-extension.ts`); an older Pi is listed every tool.
+(`server/drivers/claude-tool-search.ts`). Pi 0.99 and later hides the same nine tools as
+a hosted API model behind its `tool_search` (`server/drivers/pi-mcp-extension.ts`); an
+older Pi is listed every tool.
 On both, `trigger` is listed in short and `trigger_info` with `action=guide` gives
 its whole description. What each engine is sent, and the check that every group of
 tools is still reachable: [Context size](verification/context-size.md).
+
+## Why a hosted model's list is wide
+
+`scripts/context-tool-choice.ts` on 2026-12-28: 16 everyday asks that each need a tool the
+short list hides, 2 runs each (the wide list on claude-haiku-5-5: 1 run), through the
+hosted API path, no browser. Runs cut by a network error are left out. Tokens are the
+provider's own count of input over the whole turn, averaged per ask.
+
+| Model | List | Right tool | Model calls | Input tokens a turn | Input tokens, no tool needed |
+|---|---|---|---|---|---|
+| claude-haiku-5-5 | full | 31 of 32 | 3.1 | 142,100 | 44,800 |
+| claude-haiku-5-5 | short | 30 of 32 | 3.7 | 102,700 | 26,200 |
+| claude-haiku-5-5 | **wide** | 16 of 16 | 3.6 | 129,600 | 35,500 |
+| grok-4.3 | full | 26 of 32 | 2.2 | 68,500 | 30,800 |
+| grok-4.3 | short | 13 of 28 | 2.8 | 51,900 | 18,300 |
+| grok-4.3 | **wide** | 26 of 32 | 2.3 | 55,400 | 24,300 |
+
+With the short list grok-4.3 answered "None yet" to "list the documents you have made for
+me" and "None installed" about its skills, without looking. A weaker model does not search
+for a tool it cannot see, so a tool belongs in `RARELY_ASKED_TOOL_NAMES` only when a
+person's plain words would not call for it, or when a run shows that models look it up
+(`mcp_server` and `x_search`: 2 of 2 on both). Local models keep the short list for the
+sake of their windows and probably miss the same way; that has not been measured.
+On Pi 1.12.0 with grok-4.3 (6 asks, 1 run) both lists reached 6 of 6, with whole-turn
+tokens level.
 
 ## What it costs
 

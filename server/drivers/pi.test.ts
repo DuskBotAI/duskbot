@@ -189,7 +189,7 @@ describe("buildMcpServers", () => {
     });
     expect(servers).toEqual({
       composio: { command: "node", args: ["c"], env: { A: "1" } },
-      agents: { command: "node", args: ["a"], env: { B: "2", DUSK_AGENTS_DEFER: "1" } },
+      agents: { command: "node", args: ["a"], env: { B: "2", DUSK_AGENTS_DEFER: "1", DUSK_AGENTS_TOOL_BRIDGE_WIDE: "1" } },
       phone: { command: "node", args: ["p"], env: {} },
     });
   });

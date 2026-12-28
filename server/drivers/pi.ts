@@ -57,7 +57,7 @@ export { fetchPiModels, parsePiCatalog, updatePiModelCatalog } from "./pi-models
 const DRIVER_KIND = "piAgent";
 const PI_PROMPT_RE_ANCHOR_TURNS = 8;
 /** True on a Pi without tool_search too, where every tool is listed. */
-const PI_DEFERRED_NOTE = "If tool_search is in your tool list, some of your dusk bot tools (such as agents_show_widget, agents_session_search, agents_wait_until, data_data_sql) are not listed up front: find one through tool_search by its name or by what you need, then call it as usual.";
+const PI_DEFERRED_NOTE = "If tool_search is in your tool list, some of your dusk bot tools (such as agents_mcp_server, agents_x_search, agents_background_job) are not listed up front: find one through tool_search by its name or by what you need, then call it as usual.";
 /** How long to wait after a finished turn_end for agent_end, which some runtimes never send. */
 const PI_AGENT_END_GRACE_MS = 60_000;
 /** A prompt sent before pi answers new_session or switch_session runs on a session pi then replaces, so the turn waits

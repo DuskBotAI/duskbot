@@ -85,8 +85,6 @@ interface PiExtensionApi {
 
 /** Pi's own loader (0.99+): it finds a `deferred` tool and declares it under its own name from the next request on. */
 const PI_TOOL_SEARCH = "tool_search";
-/** dusk bot's servers a chat turn rarely needs; the agents server marks its own rarely used tools itself. */
-const DEFERRED_SERVERS: ReadonlySet<string> = new Set(["data", "device", "email", "phone"]);
 
 const MCP_STARTUP_TIMEOUT_MS = 8_000;
 const MCP_TOOL_TIMEOUT_MS = AGENTS_TOOL_TIMEOUT_SECONDS * 1000;
@@ -697,8 +695,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
       const directoryTool = def.directory === true && isDirectoryTool(toolName);
       if (scope !== undefined && !directoryTool && !allowsTool(scope, identity)) continue;
       const name = allocateToolName(serverName, toolName, used);
-      const deferred = scope === undefined && def.scope === undefined
-        && (DEFERRED_SERVERS.has(serverName) || (serverName === "agents" && tool._meta?.["anthropic/alwaysLoad"] === false));
+      const deferred = scope === undefined && serverName === "agents" && tool._meta?.["anthropic/alwaysLoad"] === false;
       try {
         const parameters = toTypebox(tool.inputSchema);
         pi.registerTool({

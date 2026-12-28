@@ -330,7 +330,7 @@ describe("Pi MCP extension registration", () => {
     };
 
     it("wait behind Pi's own tool_search, and the person's servers stay listed", async () => {
-      expect(await mounted(["read", "tool_search"])).toEqual(["agents_hot", "notes_cold", "notes_hot", "read", "tool_search"]);
+      expect(await mounted(["read", "tool_search"])).toEqual(["agents_hot", "data_cold", "data_hot", "notes_cold", "notes_hot", "read", "tool_search"]);
     });
 
     it("are all listed on a Pi with no tool_search", async () => {

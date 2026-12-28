@@ -21,9 +21,9 @@ First request of a new chat, browser on, 2026-12-28 (Claude Code 2.1.314, Codex
 
 | Engine | Before | After | Tenth turn, before | Tenth turn, after |
 |---|---|---|---|---|
-| Hosted API model | 155.5 KB | 105.6 KB | 164.7 KB | 114.9 KB |
-| Pi | 165.1 KB | 106.3 KB | 167.3 KB | 108.4 KB |
-| Claude Code | 142.5 KB | 130.2 KB | 152.9 KB | 140.6 KB |
+| Hosted API model | 155.5 KB | 129.4 KB | 164.7 KB | 138.6 KB |
+| Pi | 165.1 KB | 148.3 KB | 167.3 KB | 150.5 KB |
+| Claude Code | 142.5 KB | 130.1 KB | 152.9 KB | 140.6 KB |
 | Codex | 108.2 KB | 108.2 KB | 123.7 KB | 123.7 KB |
 
 The figure under a reply (Settings > Advanced) adds up every model call of the turn,
@@ -37,7 +37,15 @@ node --experimental-strip-types scripts/context-capabilities.ts [--engines api,p
 
 The model is scripted: it calls one tool per group, through the engine's own search
 when the request does not list it, and each case is checked by what the tool did.
-It does not show that a model would think of the tool.
+It does not show that a model would think of the tool. For that, with a real model behind
+an OpenAI-compatible address (it costs model calls):
+
+```sh
+node --experimental-strip-types scripts/context-tool-choice.ts --url http://127.0.0.1:PORT/v1 --models <a weak one>,<another>
+```
+
+Run it before hiding another tool; the last results are in
+[Agents tool bridge](../agents-tool-bridge.md).
 
 ## Budget
 

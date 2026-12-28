@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { catalogProfileFromEnv } from "./agents-catalog-profile.ts";
-import { BRIDGE_HOT_TOOL_NAMES } from "./agents-bridge.ts";
+import { BRIDGE_HOT_TOOL_NAMES, RARELY_ASKED_TOOL_NAMES, TOOL_BRIDGE_ENV, TOOL_BRIDGE_WIDE_ENV } from "./agents-bridge.ts";
 import { AGENTS_DEFER_ENV, AGENTS_MCP_ENV } from "./agents-mcp-env.ts";
 import { agentsMcp, agentsToolList } from "./agents-mcp.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "../tool-schema-profile.ts";
@@ -27,6 +27,15 @@ describe("the agents server's settings", () => {
     expect(up, "a reminder needs no tool search").toContain("trigger");
     expect(up, "tidying a routine needs no tool search").toContain("delete_trigger");
     expect(meta(deferred.find((tool) => tool.name === "cancel_wait")!), "cancelling a wait loads through tool search").toBe(false);
+  });
+
+  it("wide: every tool a person can ask for by name stays listed, bridged or deferred", () => {
+    const env = { DUSK_BOT_ID: "b", DUSK_THREAD_ID: "t", DUSK_MEMORY_ENABLED: "1", DUSK_SKILL_AUTHORING_ENABLED: "1", [TOOL_BRIDGE_WIDE_ENV]: "1" };
+    const bridge = agentsToolList({ ...env, [TOOL_BRIDGE_ENV]: "1" });
+    for (const tool of bridge.bridge!.hidden) expect(RARELY_ASKED_TOOL_NAMES.has(tool.name), tool.name).toBe(true);
+    const deferred = agentsToolList({ ...env, [AGENTS_DEFER_ENV]: "1" }).listed.filter((tool) => (tool as { _meta?: object })._meta).map((tool) => tool.name);
+    expect(deferred).toEqual(bridge.bridge!.hidden.map((tool) => tool.name));
+    expect(bridge.listed.map((tool) => tool.name)).toEqual(expect.arrayContaining(["session_search", "show_widget", "react", "create_bot", "list_documents", "usage_limits", "skill_manage", "skills_list", "wait_until", "find_tool"]));
   });
 
   it("defer: trigger is listed in short, with every field, and trigger_info gives its whole guide", async () => {

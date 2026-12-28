@@ -100,7 +100,7 @@ describe("which engines a turn is bridged on", () => {
     ["openai-compat"], ["cerebras"], ["greenference"], ["grok"], ["groq"], ["meta"], ["minimax"], ["mistral"],
   ])("bridges %s", (driverKind) => {
     expect(engineBridgeRefusal(ON, { driverKind }, {}, HOST)).toBeNull();
-    expect(agentsToolBridgeEnv(ON, bot, { driverKind }, {})).toEqual(on);
+    expect(agentsToolBridgeEnv(ON, bot, { driverKind }, {})).toEqual({ ...on, DUSK_AGENTS_TOOL_BRIDGE_WIDE: "1" });
   });
 
   it("bridges Claude Code, on a current CLI in a folder whose settings name none of these tools", () => {
@@ -169,7 +169,7 @@ describe("which engines a turn is bridged on", () => {
       expect(agentsToolBridgeEnv({ features: { agentsToolBridge: true, claudeUserMcp: true } }, bot, CLAUDE, {})).toEqual(off);
       expect(agentsToolBridgeEnv({ features: { agentsToolBridge: true, claudeUserMcp: false } }, bot, CLAUDE, {})).toEqual(on);
       // neither is a reason on another engine
-      expect(agentsToolBridgeEnv({ features: { agentsToolBridge: true, claudeUserMcp: true } }, bot, { driverKind: "openai-compat" }, { DUSK_CLAUDE_INHERIT_USER_CONFIG: "1" })).toEqual(on);
+      expect(agentsToolBridgeEnv({ features: { agentsToolBridge: true, claudeUserMcp: true } }, bot, { driverKind: "openai-compat" }, { DUSK_CLAUDE_INHERIT_USER_CONFIG: "1" })).toMatchObject(on);
     });
 
     const PATTERNS = "the engine's tool patterns name the agents server or match tools by pattern";
@@ -479,7 +479,7 @@ describe("which engines a turn is bridged on", () => {
 
     it("reads none of this for another engine", () => {
       const cwd = inFolder("settings.json", { permissions: { deny: ["mcp__agents__vm_exec"] } }).cwd;
-      for (const driverKind of ["openai-compat", "mistral"]) expect(agentsToolBridgeEnv(ON, bot, { driverKind, cwd }), driverKind).toEqual(on);
+      for (const driverKind of ["openai-compat", "mistral"]) expect(agentsToolBridgeEnv(ON, bot, { driverKind, cwd }), driverKind).toMatchObject(on);
     });
   });
 
@@ -519,6 +519,12 @@ describe("a bot on an API or local model gets the bridge without the switch", ()
     expect(agentsToolBridgeRefusal({ features: { agentsToolBridge: false } }, {}, hosted, {})).toBe("the switch is off");
     expect(agentsToolBridgeRefusal({}, {}, hosted, { DUSK_AGENTS_TOOL_BRIDGE: "0" })).toBe("the switch is off");
     expect(agentsToolBridgeRefusal({}, { toolScope: { allow: ["native:read"] } }, hosted, {})).toBe("the bot has a tool selection");
+  });
+
+  it("with the shortest list only for the local one", () => {
+    expect(agentsToolBridgeEnv({}, {}, onServer("https://openrouter.ai/api/v1"), {})).toEqual({ ...on, DUSK_AGENTS_TOOL_BRIDGE_WIDE: "1" });
+    expect(agentsToolBridgeEnv({}, {}, onServer("http://127.0.0.1:1234/v1"), {})).toEqual(on);
+    expect(agentsToolBridgeEnv({}, onOllama, onServer("https://openrouter.ai/api/v1"), {})).toEqual(on);
   });
 
   it("not an engine with a tool search of its own", () => {

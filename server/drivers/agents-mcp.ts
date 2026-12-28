@@ -2,7 +2,7 @@
 // harness sets for it (see agents-proxy.ts): the stdio proxy an engine starts and the HTTP endpoint an engine reaches
 // both answer through it.
 import { resolveAgentsCall } from "../../shared/agents-tool-names.ts";
-import { TOOL_BRIDGE_ENV, createToolBridge, listedUpFront, shortTrigger, toolGuide } from "./agents-bridge.ts";
+import { RARELY_ASKED_TOOL_NAMES, TOOL_BRIDGE_ENV, TOOL_BRIDGE_WIDE_ENV, createToolBridge, listedUpFront, shortTrigger, toolGuide } from "./agents-bridge.ts";
 import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { callTool, capResult, toolCallContextFromEnv } from "./agents-call.ts";
@@ -19,10 +19,12 @@ const ALWAYS_LOAD_META = "anthropic/alwaysLoad";
 /** What the agents server lists for `env`, before any tool limit. */
 export function agentsToolList(env: NodeJS.ProcessEnv) {
   const available = availableTools(catalogProfileFromEnv(env));
-  const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available) : undefined;
+  const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available, env[TOOL_BRIDGE_WIDE_ENV] === "1") : undefined;
   const profile = new Set(available.map((tool) => tool.name));
+  const wide = env[TOOL_BRIDGE_WIDE_ENV] === "1";
+  const upFront = (name: string) => wide ? !RARELY_ASKED_TOOL_NAMES.has(name) : listedUpFront(name, profile);
   const listed = bridge ? bridge.listed : env[AGENTS_DEFER_ENV] === "1"
-    ? shortTrigger(available).map((tool) => listedUpFront(tool.name, profile) ? tool : { ...tool, _meta: { [ALWAYS_LOAD_META]: false } })
+    ? shortTrigger(available).map((tool) => upFront(tool.name) ? tool : { ...tool, _meta: { [ALWAYS_LOAD_META]: false } })
     : available;
   return { available, bridge, listed };
 }

@@ -66,6 +66,8 @@ import { workspaceTurns } from "./admin/metrics.ts";
 import { factWords } from "./admin/subscribers.ts";
 import { createClientActivity } from "./billing/client-activity.ts";
 import { createIncidents, type Incidents } from "./incidents/index.ts";
+import { createModelFeed, MODEL_FILE } from "./model-feed/index.ts";
+import type { ModelFeedStore } from "./model-feed/store.ts";
 import { memoryIncidentStore } from "./incidents/store.ts";
 import { createIncidentRoutes, IncidentRouteError } from "./incidents/routes.ts";
 import { BUG_REPORT_PATH, createBugReports } from "./bug-reports/index.ts";
@@ -104,6 +106,8 @@ export interface DashboardAppOptions {
   siteUpstream?: string | null;
   /** the link service beside this one (loopback): dusk.bot/s/<code>, the own-server short line, is its, behind Cloudflare */
   linkUpstream?: string | null;
+  /** keeps the site's model list current (model-feed/index.ts); only beside a site */
+  modelFeed?: { store: ModelFeedStore; on: boolean } | null;
   now?: () => number;
   fetch?: typeof fetch;
   /** stands in for the DNS the trial rules ask for a domain's mail host */
@@ -304,6 +308,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const ownIncidents = options.incidents ? null : createIncidents({ env: options.admin?.environment ?? "development", store: memoryIncidentStore(), to: () => [], mailers: [],
     email: emailCfg, panelUrl: `${publicUrl}${ADMIN_PATH}/health`, mail: false, timers: false, now });
   const incidents = options.incidents ?? ownIncidents!;
+  const modelFeed = options.modelFeed && options.siteUpstream ? createModelFeed({ ...options.modelFeed, siteUpstream: options.siteUpstream, publicFile: `${publicUrl}${MODEL_FILE}`, incidents, now, fetch: options.fetch }) : null;
   const usage = createUsage({ store: options.analytics?.usage ?? memoryUsageStore(now), now, optedOut: id => analytics.optedOut(id), notesOn: id => analytics.notesOf(id),
     isTest: (accountId, workspaceId, ran) => isTestInstall(workspaceId) || isDevBuild(ran?.version) || (!!accountId && isTestAccount(auth.account(accountId)?.email ?? "")),
     newProblem: group => {
@@ -492,6 +497,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     emails: () => new Map(auth.directory().accounts.map(account => [account.id, account.email])), customers: () => admin.customers(),
     ledger: () => billing.store.state.ledger ?? [], invoices: () => billing.store.state.invoices, errors: errorsSeen,
     incidents: options.incidents ? { report: input => incidents.report(input), recovered: (id, note) => incidents.recovered(id, note) } : null,
+    modelFeed: () => modelFeed?.status() ?? null,
     selfUrl: dev ? null : new URL(publicUrl).origin, environment: options.admin?.environment ?? (dev ? "development" : "production"),
     fixture: options.admin?.opsFixture ? () => opsFixture(now()) : undefined, host: !options.admin?.opsFixture && !!options.analytics?.ops,
     mailUsage: "usage" in options.mailer && typeof options.mailer.usage === "function" ? () => (options.mailer as RoutedMailer).usage() : null });
@@ -842,7 +848,10 @@ export function createDashboardApp(options: DashboardAppOptions) {
     // someone signed in lands on their dashboard, not the marketing home; /?home still shows the home page
     if (site && pageBase && (method === "GET" || method === "HEAD") && path === "/" && !url.searchParams.has("home") && auth.webSession(req)) return moved(res, 302, `${pageBase}/`);
     if (site && !ACCOUNT_PREFIXES.some(prefix => path.startsWith(prefix)) && !(path === pageBase || path.startsWith(`${pageBase}/`))
-      && !(method === "GET" && PAGE_ROUTES.some(route => path === route || path.startsWith(`${route}/`)))) { analytics.crawlerVisit(req, new URL(publicUrl).hostname); return site(req, res); }
+      && !(method === "GET" && PAGE_ROUTES.some(route => path === route || path.startsWith(`${route}/`)))) {
+      if (modelFeed && path === MODEL_FILE && await modelFeed.serve(req, res)) return;
+      analytics.crawlerVisit(req, new URL(publicUrl).hostname); return site(req, res);
+    }
     if ((method === "GET" || method === "HEAD") && path === MCP_CLIENT_METADATA_PATH) {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" });
       res.end(method === "HEAD" ? undefined : JSON.stringify(MCP_CLIENT_METADATA));
@@ -1311,6 +1320,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
       ops.close();
       healthWatch.close();
       edgeHost.close();
+      modelFeed?.close();
       billing.close();
       closed = true;
       for (const wait of Array.from(waits.values())) wait.cancel();

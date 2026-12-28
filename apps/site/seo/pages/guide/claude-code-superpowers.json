@@ -1,0 +1,255 @@
+{
+  "path": "/guides/claude-code-superpowers",
+  "type": "guide",
+  "title": "Claude Code Superpowers plugin setup and first task",
+  "nav": "claude code superpowers",
+  "h1": "should i use superpowers in claude code?",
+  "description": "Compare Superpowers with Claude Code’s plan mode. Install it in one repository, run a skill by hand and find out why a skill didn’t start.",
+  "keyword": "claude code superpowers",
+  "keywords": [
+    "superpowers plugin claude code",
+    "obra superpowers",
+    "superpowers claude code install"
+  ],
+  "tags": [
+    "claude code",
+    "plugins",
+    "skills",
+    "plan mode"
+  ],
+  "related": [
+    "/guides/claude-code-plugins",
+    "/guides/claude-code-plan-mode",
+    "/guides/claude-skills",
+    "/guides/claude-code-subagents"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-plug",
+      "s-notebook"
+    ],
+    "bubble": "write the test first"
+  },
+  "og_line": "what happens after you approve the plan.",
+  "answer": "superpowers is a third-party claude code plugin by jesse vincent and the team at prime radiant.[^1] its skills guide claude through design questions, planning, test-first coding and review.[^1] it can run code without asking.[^commands.claude-code-superpowers.runs_code] to try it in one repository, review `superpowers` under `/plugin` → `Discover` and choose local scope.[^3]",
+  "table": {
+    "h": "should i use superpowers or claude code’s plan mode?",
+    "intro": "use [plan mode](/guides/claude-code-plan-mode) if you want to review a proposal before claude edits files. choose superpowers if you also want a routine for writing and reviewing the code.[^5][^1]\n\nplan mode controls permissions. superpowers gives claude instructions it can follow across different permission modes.[^4][^5]",
+    "cols": [
+      "what you need",
+      "plain plan mode",
+      "superpowers"
+    ],
+    "rows": [
+      {
+        "label": "a starting point",
+        "cells": [
+          "start claude code with `--permission-mode plan`",
+          "describe the job. claude looks for a skill that fits"
+        ],
+        "src": [
+          5,
+          1
+        ]
+      },
+      {
+        "label": "help deciding what to build",
+        "cells": [
+          "claude can ask about unclear requirements before drafting a plan",
+          "`brainstorming` draws out what you want and gives you a chance to correct it"
+        ],
+        "src": [
+          7,
+          6
+        ]
+      },
+      {
+        "label": "control over file edits",
+        "cells": [
+          "claude usually needs approval to edit through its file tools. shell commands can still change files",
+          "the design approval guides claude’s work. plugin hooks run with your own permissions"
+        ],
+        "src": [
+          5,
+          4,
+          1
+        ]
+      },
+      {
+        "label": "a say in the plan",
+        "cells": [
+          "press [[Ctrl+G]] to edit the proposal or choose `No, keep planning`",
+          "approve the design first. `writing-plans` then lists the files and verification steps for each task"
+        ],
+        "src": [
+          5,
+          1
+        ]
+      },
+      {
+        "label": "a separate copy of the project",
+        "cells": [
+          "start a separate git worktree yourself if you want one",
+          "`using-git-worktrees` sets up a separate branch and runs the tests before work starts"
+        ],
+        "src": [
+          8,
+          1
+        ]
+      },
+      {
+        "label": "a test for the new behaviour",
+        "cells": [
+          "ask claude to include the test in its plan and run it during implementation",
+          "`test-driven-development` calls for a failing test before claude writes the fix"
+        ],
+        "src": [
+          8,
+          1
+        ]
+      },
+      {
+        "label": "review as work progresses",
+        "cells": [
+          "choose `Yes, manually approve edits` to review individual edits",
+          "choose a review after each subagent task or one branch review after working in the same session"
+        ],
+        "src": [
+          5,
+          1
+        ]
+      },
+      {
+        "label": "a small fix you can describe exactly",
+        "cells": [
+          "skip planning if you already know which lines to change",
+          "from v7.1.0, you can approve the whole fix in chat and skip the written plan"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install superpowers in claude code?",
+      "md": "**start with local scope to keep superpowers in one repository.** anthropic runs the official marketplace. the plugin comes from `obra/superpowers`.[^1][^2]\n\nanthropic’s listing shows 15 skills and a `SessionStart` hook in superpowers v7.1.0.[^2] the hook loads instructions about choosing skills when a session starts.[^12] hooks run outside the [claude code sandbox](/guides/claude-code-sandbox) with your access to files and shell commands.[^4]\n\n1. in a claude code terminal session, type `/plugin` and open **discover**.[^3]\n2. search for `superpowers` and press [[Enter]]. look for `claude-plugins-official` in the **marketplace** row.[^3]\n3. read **will install**. choose **view on github** and inspect `hooks/hooks.json` before you accept.[^4]\n4. choose **install for you, in this repo only (local scope)**. claude code saves that choice in `.claude/settings.local.json`.[^3]\n\nif you want superpowers in every project on this machine, the maker’s readme gives this command for the official marketplace.[^commands.claude-code-superpowers.official_install] **from claude code v2.1.339, it installs without confirmation.** review the source first. type it inside claude code.[^commands.claude-code-superpowers.direct_install]\n\n```text\n/plugin install superpowers@claude-plugins-official\n```\n\nprefer your shell? after reviewing the plugin, run this from the project folder to limit the installation to that repository. the official marketplace comes with your first interactive terminal session.[^3]\n\n```sh\nclaude plugin install superpowers@claude-plugins-official --scope local\n```"
+    },
+    {
+      "h": "what changes when i ask claude to build a feature?",
+      "md": "**superpowers asks you to settle decisions that would change the code.** its skills can start from an ordinary request.[^1] the test-first skill tells claude to delete implementation code it wrote before the test.[^commands.claude-code-superpowers.test_first] save any work you want to keep before letting it edit.\n\nsuppose you type this at the claude code prompt.\n\n```text\nadd a csv export to the orders page\n```\n\nshould the file include the orders on screen or every order matching the current filters? the answer changes both the export and the test.\n\n1. **agree on the design.** `brainstorming` asks about the missing decision. you can ask for every matching order, including those on later pages.[^1]\n2. **review the tasks.** `writing-plans` names the files to change and how to verify each task. look for a test that covers more than one page.[^1]\n3. **choose who writes the code.** superpowers prepares a git worktree. you can keep the work in this session or give each task to a fresh [subagent](/guides/claude-code-subagents).[^1]\n4. **watch the test fail first.** claude writes the smallest change that makes it pass, then cleans up the code.[^1][^2]\n5. **review the branch.** the reviewer compares the work with the plan. after the tests pass, you can keep the branch, merge it or open a pull request.[^1]"
+    },
+    {
+      "h": "how do i run one superpowers skill by hand?",
+      "md": "**type the plugin name, a colon and the skill name after `/`.** claude code lists plugin skills in that form.[^commands.claude-code-superpowers.skill_command] you can put the request on the same line.[^10]\n\nfor example, type this inside claude code to talk through the export before deciding what to build.\n\n```text\n/superpowers:brainstorming help me decide which orders the csv export should include\n```\n\nsuperpowers v7.1.0 treats an explicit request to brainstorm differently. it waits for your answer to its question. when brainstorming starts automatically, claude can offer a design alongside the question.[^6]\n\nfor a broken export, choose `systematic-debugging` instead. that skill asks claude to find the cause before proposing a fix.[^2] the [guide to claude skills](/guides/claude-skills) explains how to call a skill you’ve added yourself."
+    },
+    {
+      "h": "when is superpowers too much?",
+      "md": "**skip it for a spelling correction or a change you can describe down to the line.** the extra questions and tokens buy little when you already know the answer.\n\nsuperpowers v7.1.0 has a shorter route for small fixes. if claude can show the entire edit in one message, approve it there. you can skip the design document and the plan.[^commands.claude-code-superpowers.small_fix]\n\neven when no skill runs, its name and description take up space in claude’s context.[^11] to see the estimate for your installation, run this in your shell. claude code added the command in v2.1.139.[^7]\n\n```sh\nclaude plugin details superpowers\n```\n\nread `Always-on` for the tokens the plugin adds to each session. the `on-invoke` column estimates the extra instructions each skill loads when it runs.[^11] neither figure tells you how many tokens claude will spend coding.\n\nif you want a proposal without the extra skills, disable superpowers and start claude code in plan mode from your shell.[^5]\n\n```sh\nclaude --permission-mode plan\n```"
+    },
+    {
+      "h": "why isn’t superpowers working in claude code?",
+      "md": "**first find out whether claude code loaded the plugin.** in your shell, list the installed plugins and look for the `Version`, `Scope` and `Status` lines under `superpowers`.[^3]\n\n```sh\nclaude plugin list\n```\n\n- **missing in another project.** a local installation applies to one repository. return to that folder or install at user scope after reviewing the plugin.[^3]\n- **installed but off.** inside claude code, open `/plugin` → **installed** → `superpowers`. choose **enable plugin** if you trust the hook.[^3][^4]\n- **part of the plugin didn’t load.** open `/plugin` → **errors** for the reason. the [claude code plugins guide](/guides/claude-code-plugins) covers the install and loading steps.[^3]\n\nif the install summary asks for a reload, type this inside claude code. the command arrived in v2.1.69.[^3][^7]\n\n```text\n/reload-plugins\n```\n\ntype `/` and look for `/superpowers:brainstorming`.[^3] if the skill appears but claude ignored the plan, ask for a diagnosis at the same prompt. `diagnosing-superpowers` reads the transcript and points to the lines that explain what happened.[^commands.claude-code-superpowers.diagnose_session]\n\n```text\nfigure out what went wrong with superpowers in this session\n```"
+    },
+    {
+      "h": "how do i turn off superpowers or remove it?",
+      "md": "**disable it first if you might want it back.** inside claude code, open `/plugin` → **installed** → `superpowers` → **disable plugin**.[^3]\n\nif your team enabled it for the project, you can turn it off for yourself. run this in your shell from the repository. the local setting takes priority over the shared one.[^9]\n\n```sh\nclaude plugin disable superpowers@claude-plugins-official --scope local\n```\n\n**removing the last installation normally deletes the plugin’s saved options, secrets and data directory.** reinstalling won’t restore deleted data. `--keep-data` preserves the directory. save any options you need separately.[^9]\n\nfor a local installation from the official marketplace, run this in your shell. replace `local` with `user` if you used the all-projects shortcut.[^3][^9]\n\n```sh\nclaude plugin uninstall superpowers@claude-plugins-official --scope local --keep-data\n```\n\nrestart open claude code sessions. they can still run the old copy after you uninstall it.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to add the obra superpowers marketplace?",
+      "a": "no. the official marketplace already carries superpowers. the maker also runs a separate marketplace with related plugins.[^1]\n\nif you want that catalogue, review its source and the plugin first. the second command can install across your projects without confirmation on claude code v2.1.339 and later.[^4][^commands.claude-code-superpowers.direct_install] type these lines inside claude code instead of using the official marketplace command.[^commands.claude-code-superpowers.maker_install]\n\n```text\n/plugin marketplace add obra/superpowers-marketplace\n/plugin install superpowers@superpowers-marketplace\n```"
+    },
+    {
+      "q": "what does superpowers send to prime radiant?",
+      "a": "the optional visual companion for brainstorming loads a logo from prime radiant’s website by default. the request includes your superpowers version. the maker says it leaves out your project, prompt and coding agent. it doesn’t report your clicks.[^1]\n\nto stop that request, set this variable in bash or zsh before starting claude code from the same shell.[^commands.claude-code-superpowers.visual_telemetry]\n\n```sh\nexport SUPERPOWERS_DISABLE_TELEMETRY=true\n```\n\nsuperpowers also honours `DISABLE_TELEMETRY` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.[^1]"
+    },
+    {
+      "q": "do i need to install superpowers again in vs code?",
+      "a": "no, if you installed it at user scope on the same computer. the terminal, local desktop sessions and vs code share those settings. in the claude code panel in vs code, type `/plugins` and open **manage plugins** → **plugins** to find it.[^3]\n\na local or user installation on your computer doesn’t carry over to a cloud session.[^3]"
+    },
+    {
+      "q": "what licence does superpowers use?",
+      "a": "superpowers uses the mit licence. you can use, modify and distribute the software. include the copyright and permission notices when you distribute copies or substantial portions of it.[^13]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "superpowers installation, workflow and telemetry",
+      "url": "https://github.com/obra/superpowers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "superpowers in anthropic’s plugin marketplace",
+      "url": "https://claude.com/marketplace/plugins/superpowers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing and managing claude code plugins",
+      "url": "https://code.claude.com/docs/en/plugins/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "plugin permissions and source review",
+      "url": "https://code.claude.com/docs/en/plugins/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code plan mode and approval options",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "superpowers v7.1.0 changes to brainstorming and small fixes",
+      "url": "https://github.com/obra/superpowers/releases/tag/v7.1.0",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code command and behaviour changes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "planning, testing and worktrees in claude code",
+      "url": "https://code.claude.com/docs/en/common-workflows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "plugin commands and what an uninstall keeps",
+      "url": "https://code.claude.com/docs/en/plugins/cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "calling claude code skills with arguments",
+      "url": "https://code.claude.com/docs/en/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "estimating a plugin’s token cost",
+      "url": "https://code.claude.com/docs/en/plugins/measure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the superpowers session startup script",
+      "url": "https://github.com/obra/superpowers/blob/main/hooks/session-start",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "superpowers mit licence",
+      "url": "https://github.com/obra/superpowers/blob/main/LICENSE",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

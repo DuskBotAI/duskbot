@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 100,
+ "ready": 107,
  "pages": [
   {
    "order": 1,
@@ -6601,7 +6601,162 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/claude-code-websites",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-websites.json",
+   "cluster": "claude code help",
+   "search": "claude code websites",
+   "volume": 2900,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "build a website with claude code",
+    "claude code web design",
+    "claude code website examples"
+   ],
+   "must_have": "the searcher wants to make a site with claude code, often not a developer.",
+   "facts": [
+    "commands.claude-code-websites"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 151,
+   "page": "/guides/claude-code-plan-mode",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-plan-mode.json",
+   "cluster": "claude code help",
+   "search": "claude code plan mode",
+   "volume": 2400,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude code /plan",
+    "claude plan mode",
+    "how to use plan mode in claude code"
+   ],
+   "must_have": "how to enter and leave (shift+tab, /plan, the flag, the setting, vs code and desktop), what plan mode really stops and what it still lets run, every choice on the approval screen and what mode each leaves you in, how to edit the plan before approving, where the plan is saved, which model plans (opusplan), when it is a waste.",
+   "facts": [
+    "commands.claude-code-plan-mode"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 152,
+   "page": "/guides/claude-code-best-practices",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-best-practices.json",
+   "cluster": "claude code help",
+   "search": "claude code best practices",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude code tips",
+    "how to use claude code effectively",
+    "claude code workflow"
+   ],
+   "must_have": "not a list of 40 tips.",
+   "facts": [
+    "commands.claude-code-best-practices"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 153,
+   "page": "/guides/claude-code-superpowers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-superpowers.json",
+   "cluster": "claude code help",
+   "search": "claude code superpowers",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "superpowers plugin claude code",
+    "obra superpowers",
+    "superpowers claude code install"
+   ],
+   "must_have": "what superpowers is (third-party plugin, name who makes it, not anthropic's), the install command from the maker's readme and from the official marketplace, the stages it takes a job through, what it changes about an ordinary request, when it is too much (small fixes; extra tokens and questions), how to run one skill by hand, how to turn it off or remove it, its licence.",
+   "facts": [
+    "commands.claude-code-superpowers"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 154,
+   "page": "/guides/claude-code-btw",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-btw.json",
+   "cluster": "claude code help",
+   "search": "claude code /btw",
+   "volume": 480,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude code /btw",
+    "/btw command",
+    "claude code side question"
+   ],
+   "must_have": "what /btw does (a side question that never enters the conversation), when to use it, what it cannot do (tools, follow-up), how to close, scroll or keep the answer, whether it costs tokens and why it is cheap, how it differs from a queued message, /fork and a subagent in one table.",
+   "facts": [
+    "commands.claude-code-btw"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 155,
+   "page": "/guides/claude-code-output-styles",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-output-styles.json",
+   "cluster": "claude code help",
+   "search": "claude code output styles",
+   "volume": 320,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude code output style",
+    "claude code explanatory mode",
+    "claude code learning mode",
+    "make claude code less verbose"
+   ],
+   "must_have": "what a style changes and what it does not, the built-in ones in a table, how to switch now (say if the old command is gone), a copyable custom style file with every field in the docs, where it goes, when a line in claude.md or a skill is better, the catch about coding instructions, when the change takes effect.",
+   "facts": [
+    "commands.claude-code-output-styles"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 156,
+   "page": "/guides/claude-code-prompt-is-too-long",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-prompt-is-too-long.json",
+   "cluster": "claude code help",
+   "search": "claude code prompt is too long",
+   "volume": 320,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "prompt is too long claude code",
+    "claude code context limit reached",
+    "claude code conversation too long"
+   ],
+   "must_have": "the exact message and what it means, the fastest way out without losing the work, in order, with commands; what to do when /compact itself fails; causes that come back (huge file or log, too many mcp tools, big claude.md, images or pdfs); the related messages that need another fix (request too large, output token maximum, usage limit) in a table so people land on the right one; how to stop it happening.",
+   "facts": [
+    "commands.claude-code-prompt-is-too-long"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 100
+ "written": 107
 }

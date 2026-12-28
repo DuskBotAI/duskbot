@@ -1,0 +1,212 @@
+{
+  "path": "/guides/claude-code-best-practices",
+  "type": "guide",
+  "title": "Claude Code best practices from prompt to commit",
+  "nav": "claude code best practices",
+  "h1": "how do i use claude code effectively?",
+  "description": "Turn a bug report into a test Claude Code can run. See when to plan, how to undo a bad edit and what to look for in the diff before you commit.",
+  "keyword": "claude code best practices",
+  "keywords": [
+    "claude code tips",
+    "how to use claude code effectively",
+    "claude code workflow"
+  ],
+  "tags": [
+    "claude code",
+    "coding",
+    "testing",
+    "project instructions"
+  ],
+  "related": [
+    "/guides/claude-code-plan-mode",
+    "/guides/claude-code-memory",
+    "/guides/claude-code-compact",
+    "/guides/reduce-claude-code-token-usage"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-laptop",
+      "p-magnifier"
+    ],
+    "bubble": "keep the comma"
+  },
+  "og_line": "make the test fail for the right reason.",
+  "answer": "give claude code the expected result and a test command, then ask for the output before and after the fix.[^1] plan big changes first, keep `CLAUDE.md` short and review the diff before you commit.[^1][^2] for a bug, make sure the first run fails for the reason you reported.",
+  "table": {
+    "h": "what should i type when claude code goes off track?",
+    "intro": "anthropic recommends giving claude a way to verify its work and asking for evidence.[^1] the prompts below are ours. type them inside claude code unless the row says shell.\n\nsave edits you want to keep before restoring files. rewind can’t undo a deployment or recover changes made solely through shell commands.[^1][^3] subagents and independent reviews use extra tokens.[^1]",
+    "cols": [
+      "symptom",
+      "habit",
+      "what to type"
+    ],
+    "rows": [
+      {
+        "label": "claude says it’s fixed but the bug remains",
+        "cells": [
+          "reproduce the bug before editing",
+          "`write a failing test and show me the failure before changing the code`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "the change affects several parts of the app",
+        "cells": [
+          "agree on the approach first",
+          "`claude --permission-mode plan` in your shell"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "every session needs the same correction",
+        "cells": [
+          "start a short `CLAUDE.md` if you don’t have one",
+          "`/init`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "you’re moving to an unrelated job",
+        "cells": [
+          "name the old session and start fresh",
+          "`/clear csv-export`"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "claude starts editing the wrong file",
+        "cells": [
+          "interrupt and narrow the task",
+          "[[Esc]] then `leave the reader alone. change only the exporter`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "the unwanted edit is already on disk",
+        "cells": [
+          "choose an earlier prompt in the local terminal",
+          "`/rewind`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "you need to know who calls a function",
+        "cells": [
+          "delegate the search and ask for a short answer",
+          "`use a subagent to list callers of exportRow and their file paths`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "the tests pass and you’re ready to commit",
+        "cells": [
+          "get a fresh review of the changes",
+          "`/code-review` in the terminal session"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what should i put in a claude code prompt?",
+      "md": "**name the symptom, give an example and say how to tell when the fix works.** anthropic recommends including the relevant file and a test claude can run.[^1]\n\nsuppose a shop exports its products to a csv file. a comma in a product name shifts the stock value into the wrong column. the example project uses pnpm and vitest.\n\n**before.** at the claude code prompt, you might type this.\n\n```text\nfix the csv export\n```\n\n**after.** paste this instead, replacing the paths and test command with yours. the `@` reference includes the source file if it fits.[^2]\n\n```text\n@src/export.ts splits product names at commas.\nadd a test in tests/export.test.ts that exports this row:\n[\"tea, loose\", \"in stock\"]\nread it back with our existing csv reader.\nexpect the same two fields, comma included.\nrun pnpm vitest run tests/export.test.ts before editing the exporter.\nif the name splits, fix the exporter and rerun the same command.\nshow both outputs. leave the reader alone.\n```\n\nour advice is to read the first failure. if the test can’t load the csv reader, fix the setup first. a test that counts columns alone would also pass if the exporter threw away the comma."
+    },
+    {
+      "h": "when should i use plan mode?",
+      "md": "**use plan mode when you want to choose an approach before claude edits files.** claude reads the project and proposes a plan.[^commands.claude-code-best-practices.plan_mode]\n\nwe’d skip it for the comma bug. changing the export format across the whole app deserves a plan. decide how the importer should handle files customers saved last year.\n\nfrom your shell in the project folder, start claude code in [plan mode](/guides/claude-code-plan-mode).\n\n```sh\nclaude --permission-mode plan\n```\n\nlook for `plan mode on` in the status bar.[^2] then type this at the claude code prompt.\n\n```text\nfind every place that reads our csv exports. propose a change that keeps old files readable. which tests would catch a break?\n```"
+    },
+    {
+      "h": "which project instructions should i save?",
+      "md": "**keep the exact test command and decisions claude can’t infer from the code in `CLAUDE.md`.** anthropic suggests staying under 200 lines.[^1][^4]\n\nif you have no project instructions yet, type this in claude code to get a starting file.[^commands.claude-code-best-practices.init]\n\n```text\n/init\n```\n\ncut the folder tour and anything obvious from the source. for the example project, these lines earn their place in `CLAUDE.md`.\n\n```markdown\n- run one test file with pnpm vitest run path/to/file.test.ts\n- customers still import last year’s exports. keep the old column order.\n```\n\nopen a fresh session with remote control off. type the following command, then look under **memory files** for `CLAUDE.md`.[^1]\n\n```text\n/context all\n```\n\nif the file loads but claude keeps missing a rule, try an audit. it flags outdated or conflicting instructions and waits for your approval before changing anything.[^commands.claude-code-best-practices.prompt_audit][^1]\n\n```text\n/doctor prompt-audit\n```\n\nthe [claude code memory guide](/guides/claude-code-memory) covers where to put instructions that apply to one folder."
+    },
+    {
+      "h": "should i correct claude, rewind or clear the chat?",
+      "md": "**interrupt a wrong turn, rewind an unwanted edit and clear the chat between unrelated jobs.**[^1]\n\n- **still working.** press [[Esc]] once to stop the current turn. tell claude which file to leave alone. if the same correction fails twice, anthropic recommends starting fresh with a prompt that includes what you learned.[^1]\n- **already edited.** save any work you want to keep. in a local terminal session, press [[Esc]] twice at an empty prompt. pick the earlier prompt, then choose whether to restore the code, the conversation or both.[^commands.claude-code-best-practices.rewind]\n\nrewind covers edits claude made with its file tools in the main conversation. shell changes can remain. restoring files also skips symbolic links and hard links.[^1][^3]\n\n**switching jobs.** type this in the terminal session when you finish the export fix. it names the conversation you’re leaving so you can find it later in `/resume`.[^commands.claude-code-best-practices.named_clear]\n\n```text\n/clear csv-export\n```\n\nif you still need the discussion, [compact the conversation](/guides/claude-code-compact) instead. writing the summary uses tokens. give it a focus at the claude code prompt.[^3][^4]\n\n```text\n/compact keep the csv compatibility decision and the failing test command\n```"
+    },
+    {
+      "h": "when should i give a subagent the reading?",
+      "md": "**delegate a broad search when you only need the findings.** a [subagent](/guides/claude-code-subagents) keeps its tool calls in a separate context and sends back a summary.[^commands.claude-code-best-practices.subagent_summary]\n\nour rule is to read a known file in the current chat. bring in another reader when you need to trace a change across the project. each subagent makes its own requests against the same usage allowance.[^1]\n\nat the claude code prompt, give the reader a question it can answer without editing.\n\n```text\nuse a subagent to find every caller of exportRow.\nreturn the file path and the column order each caller expects.\nflag any caller that relies on a fixed position. make no edits.\n```\n\nif the reader must have no editing tools, give a custom subagent only `tools: Read, Grep, Glob` in its definition under `.claude/agents/`.[^1]"
+    },
+    {
+      "h": "what should i review before i commit?",
+      "md": "**read the test changes first. make sure the fix still has to meet the original requirement.** claude can edit the tests as well as the code.[^5]\n\nfor the export bug, we’d look for three things in the diff.\n\n1. the test still expects `tea, loose` with its comma.\n2. the stock value still has its own column.\n3. the csv reader hasn’t changed to accept a broken export.\n\nto rerun the example test yourself, type this in your shell from the project folder.\n\n```sh\npnpm vitest run tests/export.test.ts\n```\n\nfor a bigger change, an independent review costs extra tokens.[^1] type this inside the claude code terminal session. a fresh subagent reviews the diff without seeing your conversation.[^commands.claude-code-best-practices.code_review]\n\n```text\n/code-review\n```\n\nif compatibility depends on a decision you made in chat, give the reviewer that requirement. anthropic also recommends asking for a review against a written spec.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "which claude code tips are out of date?",
+      "a": "anthropic now advises against adding capital letters for emphasis or writing a tour of the project in `CLAUDE.md`. phrases like `think harder` don’t raise the effort setting either.[^1][^5]\n\nhigher effort can take more time and tokens. for a tricky bug, change it at the claude code prompt.[^1]\n\n```text\n/effort high\n```"
+    },
+    {
+      "q": "why does claude code edit files without asking?",
+      "a": "from v2.1.283, interactive terminal and vs code sessions start in auto mode by default. earlier versions used that default on pro, max, ultra and team. a classifier reviews most actions and can let edits through without asking you.[^3]\n\npress [[Shift+Tab]] until you reach **manual** to approve edits yourself. for an action auto mode stopped, open `/permissions` and look under **recently blocked**.[^1]"
+    },
+    {
+      "q": "can i make claude code run tests before it stops?",
+      "a": "yes. put a `Stop` command hook in `.claude/settings.json`. have the script send failures to standard error and exit with code `2` to send claude back to work.[^commands.claude-code-best-practices.stop_hook]\n\nafter eight consecutive blocks without a tool call, claude code lets the next stop through by default.[^1] if passing tests must be a condition of merging, require the test job in your branch rules too.[^5]"
+    },
+    {
+      "q": "why does a short question use so many tokens?",
+      "a": "claude code sends the conversation history with each request. a short question can carry hours of earlier work.[^4] type this at the claude code prompt to see where the usage went.\n\n```text\n/usage\n```\n\npro, max, ultra, team and enterprise subscribers get a breakdown with recommendations.[^commands.claude-code-best-practices.usage_breakdown] press [[d]] for the last day or [[w]] for the last week. the figures cover this machine. a recommendation’s percentage tells you how much usage it concerns, not how much you’ll save.[^4] see [how to cut token usage](/guides/reduce-claude-code-token-usage)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s best practices for claude code",
+      "url": "https://code.claude.com/docs/en/best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code workflows for bugs, tests and planning",
+      "url": "https://code.claude.com/docs/en/common-workflows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how claude code handles sessions, permissions and checkpoints",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code token costs and usage breakdown",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on outdated instructions and protecting tests",
+      "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

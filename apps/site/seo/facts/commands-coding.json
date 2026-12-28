@@ -4107,6 +4107,633 @@
      "os": "any"
     }
    }
+  },
+  "claude-code-btw": {
+   "name": "claude code: btw",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "what": {
+     "value": "asks a side question without adding the exchange to the main conversation",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/btw [question]",
+     "os": "any"
+    },
+    "mid_turn": {
+     "value": "runs without interrupting the main task and cannot see the reply in progress",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "side questions while claude works",
+     "checked": "2026-12-29"
+    },
+    "tools": {
+     "value": "has no tools and answers from information already in context",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "side question tool access",
+     "checked": "2026-12-29"
+    },
+    "cost": {
+     "value": "with a warm prompt cache, a side question about the main chat costs little beyond the reply",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "side question cost and prompt caching",
+     "checked": "2026-12-29"
+    },
+    "fork_answer": {
+     "value": "press f in a local session to continue the side exchange with full tool access",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "forking a side question",
+     "checked": "2026-12-29"
+    },
+    "reopen": {
+     "value": "from v2.1.212, /btw alone reopens the most recent side exchange",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "reopening side questions in v2.1.212",
+     "checked": "2026-12-29",
+     "command": "/btw",
+     "os": "any"
+    },
+    "history_keys": {
+     "value": "v2.1.257 changed side question history navigation to shift plus the left or right arrow",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "side question shortcuts in v2.1.257",
+     "checked": "2026-12-29"
+    },
+    "local_history": {
+     "value": "the local terminal overlay can use the newest 20 side exchanges until you clear them or exit",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "local side question history",
+     "checked": "2026-12-29"
+    },
+    "vs_code": {
+     "value": "the vs code extension supports follow-ups in the side question panel from v2.1.227",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "side questions in vs code",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-plan-mode": {
+   "name": "claude code: plan mode",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "facts": {
+    "start": {
+     "value": "start a terminal session in plan mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "starting plan mode",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode plan",
+     "os": "any",
+     "risk": "shell commands can still change files during planning"
+    },
+    "exit": {
+     "value": "dismiss the approval prompt before using the mode shortcut to leave",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "leaving plan mode",
+     "checked": "2026-12-29",
+     "risk": "the mode shortcut approves the plan while the approval prompt is open"
+    },
+    "writes": {
+     "value": "plan mode usually blocks file tool edits, but shell commands can still change files",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "what plan mode blocks",
+     "checked": "2026-12-29"
+    },
+    "sidebar": {
+     "value": "the plan sidebar keeps your current permission mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "planning in a sidebar",
+     "checked": "2026-12-29",
+     "command": "/plan",
+     "os": "any",
+     "risk": "claude can still edit if the current mode allows edits"
+    },
+    "plan_prompt": {
+     "value": "put a task after /plan to start planning in the same message",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "starting a plan with a task",
+     "checked": "2026-12-29",
+     "command": "/plan fix the auth bug",
+     "os": "any"
+    },
+    "edit_plan": {
+     "value": "edit the proposed plan in your default text editor before approving it",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "editing a proposed plan",
+     "checked": "2026-12-29"
+    },
+    "open_plan": {
+     "value": "open the current plan in the sidebar or an editor from a local terminal session",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "opening a saved plan",
+     "checked": "2026-12-29",
+     "command": "/plan open",
+     "os": "any"
+    },
+    "project_default": {
+     "value": "set plan mode as the starting permission mode for a project's terminal sessions",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "starting a project in plan mode",
+     "checked": "2026-12-29"
+    },
+    "opusplan": {
+     "value": "opusplan uses opus for planning and sonnet for implementation when both are available",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "the opusplan model setting",
+     "checked": "2026-12-29",
+     "command": "/model opusplan",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-best-practices": {
+   "name": "claude code: best practices",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/common-workflows",
+   "facts": {
+    "plan_mode": {
+     "value": "claude reads files and proposes a plan before starting work",
+     "source": "https://code.claude.com/docs/en/common-workflows",
+     "label": "plan before editing",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode plan",
+     "os": "any"
+    },
+    "init": {
+     "value": "generates a starter project instruction file",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "claude code project setup",
+     "checked": "2026-12-29",
+     "command": "/init",
+     "os": "any"
+    },
+    "prompt_audit": {
+     "value": "reviews project instructions and skills for advice the current model no longer needs",
+     "source": "https://claude.dev/blog/rethinking-claude-code-best-practices/",
+     "label": "anthropic on auditing instructions",
+     "checked": "2026-12-29",
+     "command": "/doctor prompt-audit",
+     "os": "any"
+    },
+    "named_clear": {
+     "value": "names the terminal session you leave when starting a fresh chat",
+     "source": "https://code.claude.com/docs/en/best-practices",
+     "label": "naming a session before clearing",
+     "checked": "2026-12-29",
+     "command": "/clear csv-export",
+     "os": "any"
+    },
+    "rewind": {
+     "value": "restores code, conversation history or both to an earlier prompt in a local terminal session",
+     "source": "https://code.claude.com/docs/en/best-practices",
+     "label": "claude code rewind menu",
+     "checked": "2026-12-29",
+     "command": "/rewind",
+     "os": "any",
+     "risk": "restoring code can replace wanted edits and leaves shell-only changes outside its coverage"
+    },
+    "subagent_summary": {
+     "value": "subagent tool calls stay out of the main context and claude receives a summary",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "how subagents use context",
+     "checked": "2026-12-29"
+    },
+    "code_review": {
+     "value": "a fresh subagent reviews the diff without the main conversation",
+     "source": "https://code.claude.com/docs/en/best-practices",
+     "label": "independent local code review",
+     "checked": "2026-12-29",
+     "command": "/code-review",
+     "os": "any",
+     "risk": "the reviewer uses extra tokens"
+    },
+    "stop_hook": {
+     "value": "a stop hook can send claude back to work when its script exits with code 2",
+     "source": "https://code.claude.com/docs/en/best-practices",
+     "label": "enforcing a test with a stop hook",
+     "checked": "2026-12-29"
+    },
+    "usage_breakdown": {
+     "value": "pro, max, ultra, team and enterprise plans include a usage breakdown and recommendations",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code plan usage breakdown",
+     "checked": "2026-12-29",
+     "command": "/usage",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-websites": {
+   "name": "claude code: websites",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/desktop",
+   "facts": {
+    "desktop_preview": {
+     "value": "open a local html file from claude’s reply in the desktop browser pane",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "claude desktop app previews",
+     "checked": "2026-12-29"
+    },
+    "manual_start": {
+     "value": "start a terminal session that asks before most edits and shell commands",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code manual mode",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode default",
+     "os": "any"
+    },
+    "file_reference": {
+     "value": "type @ followed by a filename to give claude the file as context",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "adding files to a claude code prompt",
+     "checked": "2026-12-29"
+    },
+    "direct_upload_git": {
+     "value": "a cloudflare pages direct upload project cannot switch to git integration",
+     "source": "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+     "label": "cloudflare pages direct upload",
+     "checked": "2026-12-29",
+     "risk": "automatic git deployments require a new project"
+    },
+    "github_free": {
+     "value": "github free requires a public repository for github pages",
+     "source": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site",
+     "label": "github pages availability",
+     "checked": "2026-12-29",
+     "risk": "anyone can read the files in a public repository"
+    },
+    "github_entry": {
+     "value": "put the home file at the top of the folder github pages publishes",
+     "source": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site",
+     "label": "github pages entry file location",
+     "checked": "2026-12-29"
+    },
+    "github_delay": {
+     "value": "github pages changes can take up to 10 minutes to publish",
+     "source": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site",
+     "label": "github pages publishing time",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-prompt-is-too-long": {
+   "name": "claude code: prompt is too long",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/errors",
+   "facts": {
+    "context_limit": {
+     "value": "the conversation and attachments exceed the model’s context window",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code error reference",
+     "checked": "2026-12-29"
+    },
+    "compact_focus": {
+     "value": "add instructions to guide what the conversation summary keeps",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/compact [instructions]",
+     "os": "any",
+     "risk": "a summary can leave out details from earlier messages"
+    },
+    "restore_conversation": {
+     "value": "restore an earlier point in the conversation while keeping the current code",
+     "source": "https://code.claude.com/docs/en/checkpointing",
+     "label": "claude code checkpointing",
+     "checked": "2026-12-29",
+     "command": "/rewind",
+     "os": "any",
+     "risk": "the code restore options can discard later edits to tracked files"
+    },
+    "single_exchange": {
+     "value": "a single exchange can fill the window without leaving earlier messages to summarize",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code error reference",
+     "checked": "2026-12-29"
+    },
+    "failed_compaction": {
+     "value": "fix the error that stopped automatic compaction before retrying manually",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code error reference",
+     "checked": "2026-12-29",
+     "command": "/compact",
+     "os": "any"
+    },
+    "context_breakdown": {
+     "value": "see how much space the system prompt, tools, memory files and messages take",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code context usage",
+     "checked": "2026-12-29",
+     "command": "/context",
+     "os": "any"
+    },
+    "disable_server": {
+     "value": "disabling an unused mcp server removes its tool definitions from context",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code context limits",
+     "checked": "2026-12-29",
+     "command": "/mcp disable <name>",
+     "os": "any",
+     "risk": "the server’s tools stay unavailable until you enable it again"
+    },
+    "request_size": {
+     "value": "the api limits the raw request to 32mb before counting tokens",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code request size errors",
+     "checked": "2026-12-29"
+    },
+    "auto_compact": {
+     "value": "auto-compact starts on by default and normally prevents a full context window",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "claude code automatic compaction",
+     "checked": "2026-12-29",
+     "command": "/config",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-superpowers": {
+   "name": "claude code: superpowers",
+   "maker": "Anthropic",
+   "url": "https://claude.com/marketplace/plugins/superpowers",
+   "facts": {
+    "runs_code": {
+     "value": "superpowers can run code without asking",
+     "source": "https://claude.com/marketplace/plugins/superpowers",
+     "label": "superpowers marketplace listing",
+     "checked": "2026-12-29",
+     "risk": "plugin code can run with your user permissions"
+    },
+    "official_install": {
+     "value": "install superpowers from anthropic’s official marketplace",
+     "source": "https://github.com/obra/superpowers",
+     "label": "superpowers installation instructions",
+     "checked": "2026-12-29",
+     "command": "/plugin install superpowers@claude-plugins-official",
+     "os": "any",
+     "risk": "review the plugin before installing it across projects"
+    },
+    "direct_install": {
+     "value": "claude code v2.1.339 and later installs a fully named plugin at user scope without confirmation",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "claude code plugin installation",
+     "checked": "2026-12-29",
+     "risk": "the plugin applies to every project on this machine"
+    },
+    "maker_install": {
+     "value": "install superpowers from the maker’s separate marketplace after registering it",
+     "source": "https://github.com/obra/superpowers",
+     "label": "superpowers marketplace instructions",
+     "checked": "2026-12-29",
+     "command": "/plugin install superpowers@superpowers-marketplace",
+     "os": "any",
+     "risk": "review the third-party marketplace and plugin before installation"
+    },
+    "test_first": {
+     "value": "the test-first skill tells claude to delete implementation code written before tests",
+     "source": "https://github.com/obra/superpowers",
+     "label": "superpowers test-driven development",
+     "checked": "2026-12-29",
+     "risk": "implementation work written before a failing test can be lost"
+    },
+    "skill_command": {
+     "value": "call a plugin skill with the plugin name followed by a colon and the skill name",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "finding installed plugin skills",
+     "checked": "2026-12-29",
+     "command": "/superpowers:brainstorming",
+     "os": "any"
+    },
+    "small_fix": {
+     "value": "superpowers v7.1.0 lets you approve a small fix in chat without a design document or plan",
+     "source": "https://github.com/obra/superpowers/releases/tag/v7.1.0",
+     "label": "superpowers v7.1.0 release notes",
+     "checked": "2026-12-29"
+    },
+    "diagnose_session": {
+     "value": "the diagnostic skill uses transcript lines to explain what went wrong in a session",
+     "source": "https://github.com/obra/superpowers",
+     "label": "diagnosing superpowers sessions",
+     "checked": "2026-12-29"
+    },
+    "visual_telemetry": {
+     "value": "you can turn off the visual companion’s version reporting with an environment variable",
+     "source": "https://github.com/obra/superpowers",
+     "label": "superpowers visual companion telemetry",
+     "checked": "2026-12-29",
+     "command": "export SUPERPOWERS_DISABLE_TELEMETRY=true"
+    }
+   }
+  },
+  "claude-code-output-styles": {
+   "name": "claude code: output styles",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/output-styles",
+   "facts": {
+    "what": {
+     "value": "an output style sets the role, tone and reply format for a session",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "claude code output styles",
+     "checked": "2026-12-29"
+    },
+    "switch_command": {
+     "value": "the current output style command requires claude code v2.1.269 or later",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/output-style concise",
+     "os": "any"
+    },
+    "list_styles": {
+     "value": "the command without a style name lists choices and marks the current style",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "changing output styles",
+     "checked": "2026-12-29",
+     "command": "/output-style",
+     "os": "any"
+    },
+    "switch_timing": {
+     "value": "switching styles takes effect on the next message from v2.1.251 onward",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "when output style changes take effect",
+     "checked": "2026-12-29"
+    },
+    "project_setting": {
+     "value": "the command and both menus save the choice for the current project",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "where output styles are saved",
+     "checked": "2026-12-29"
+    },
+    "reload_file": {
+     "value": "restart claude code in the terminal after creating or editing a style file",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "loading custom output styles",
+     "checked": "2026-12-29"
+    },
+    "coding_instructions": {
+     "value": "custom styles omit the full prompt’s engineering instructions unless you explicitly keep them",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "how custom styles affect coding instructions",
+     "checked": "2026-12-29"
+    },
+    "status_files": {
+     "value": "status lists broken output style files from v2.1.327 onward",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.327 changelog",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "os": "any"
+    },
+    "debug_yaml": {
+     "value": "debug mode shows parsing errors in a custom style’s yaml header",
+     "source": "https://code.claude.com/docs/en/output-styles",
+     "label": "output style frontmatter reference",
+     "checked": "2026-12-29",
+     "command": "claude --debug",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-buddy": {
+   "name": "claude code: buddy",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/buddy",
+   "facts": {
+    "window": {
+     "value": "you can hatch a buddy from 15 december through 3 january utc",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "claude code buddy dates",
+     "checked": "2026-12-29",
+     "command": "/buddy",
+     "os": "any"
+    },
+    "plans": {
+     "value": "buddy requires a pro, max or ultra plan",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code buddy plans",
+     "checked": "2026-12-29",
+     "command": "/buddy",
+     "os": "any"
+    },
+    "hatch": {
+     "value": "type /buddy and press enter twice to hatch your pet",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "hatching a claude code buddy",
+     "checked": "2026-12-29",
+     "command": "/buddy",
+     "os": "any",
+     "risk": "hatching sends anthropic your folder name and, in the terminal, recent commit titles"
+    },
+    "terminal_version": {
+     "value": "the terminal requires claude code v2.1.347 or later from the latest release channel",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "claude code buddy terminal requirements",
+     "checked": "2026-12-29",
+     "command": "/buddy",
+     "os": "any"
+    },
+    "fullscreen": {
+     "value": "run /tui fullscreen inside claude code to switch to fullscreen",
+     "source": "https://code.claude.com/docs/en/fullscreen",
+     "label": "claude code fullscreen rendering",
+     "checked": "2026-12-29",
+     "command": "/tui fullscreen",
+     "os": "any",
+     "risk": "avoid fullscreen in iterm2’s tmux integration mode"
+    },
+    "account": {
+     "value": "each account gets one buddy across the terminal, desktop app and browser",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "one claude code buddy per account",
+     "checked": "2026-12-29"
+    },
+    "hide": {
+     "value": "select no buddy separately in each place you want to hide it",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "turning off a claude code buddy",
+     "checked": "2026-12-29",
+     "command": "/buddy",
+     "os": "any"
+    },
+    "excerpt": {
+     "value": "anthropic receives parts of your last three messages, claude’s replies and recent tool output for buddy comments",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "what claude code sends for buddy comments",
+     "checked": "2026-12-29"
+    },
+    "usage": {
+     "value": "buddy comments don’t count toward your usage limits",
+     "source": "https://code.claude.com/docs/en/buddy",
+     "label": "claude code buddy usage limits",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-vs-code": {
+   "name": "claude code: vs code",
+   "maker": "Anthropic",
+   "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
+   "facts": {
+    "extension_id": {
+     "value": "anthropic.claude-code",
+     "source": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
+     "label": "anthropic’s vs code marketplace listing",
+     "checked": "2026-12-29"
+    },
+    "minimum_editor": {
+     "value": "1.94.0 or later",
+     "source": "https://code.claude.com/docs/en/vs-code",
+     "label": "vs code extension prerequisites",
+     "checked": "2026-12-29"
+    },
+    "terminal_command": {
+     "value": "the extension includes claude code for chat but the terminal command needs a separate cli install",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "running the claude code cli with vs code",
+     "checked": "2026-12-29",
+     "command": "claude",
+     "os": "any"
+    },
+    "auto_default": {
+     "value": "auto is the starting mode for interactive terminal and vs code sessions from v2.1.283 unless another setting takes precedence",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code starting permission modes",
+     "checked": "2026-12-29",
+     "risk": "claude can edit files without asking you first"
+    },
+    "diff_save": {
+     "value": "saving a proposed diff can approve the edit",
+     "source": "https://code.claude.com/docs/en/vs-code-guide",
+     "label": "reviewing a proposed edit in vs code",
+     "checked": "2026-12-29",
+     "risk": "keep the diff open and unsaved until you decide in the chat panel"
+    },
+    "session_review": {
+     "value": "session review needs v2.1.334 or later and can omit files changed only by shell commands",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "vs code session review command",
+     "checked": "2026-12-29",
+     "command": "Claude Code: Review Session Changes",
+     "os": "any"
+    },
+    "resume_chat": {
+     "value": "resume a chat panel conversation from its original project folder in the cli",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "continuing a vs code conversation in the cli",
+     "checked": "2026-12-29",
+     "command": "claude --resume",
+     "os": "any"
+    },
+    "external_ide": {
+     "value": "connect an external claude code terminal to vs code from the same folder",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "connecting an external terminal to vs code",
+     "checked": "2026-12-29",
+     "command": "/ide",
+     "os": "any"
+    }
+   }
   }
  }
 }

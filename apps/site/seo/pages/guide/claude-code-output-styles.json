@@ -1,0 +1,191 @@
+{
+  "path": "/guides/claude-code-output-styles",
+  "type": "guide",
+  "title": "Claude Code output styles and how to write your own",
+  "nav": "claude code output styles",
+  "h1": "how do i change the way claude code replies?",
+  "description": "Compare the five built-in choices, switch with /output-style or /config and copy a custom style that keeps Claude Code’s coding instructions.",
+  "keyword": "claude code output styles",
+  "keywords": [
+    "claude code output style",
+    "claude code explanatory mode",
+    "claude code learning mode",
+    "make claude code less verbose"
+  ],
+  "tags": [
+    "claude code",
+    "output styles",
+    "settings"
+  ],
+  "related": [
+    "/guides/claude-code-settings",
+    "/guides/claude-code-memory",
+    "/guides/claude-code-rules",
+    "/guides/restart-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-palette",
+      "p-bubbles"
+    ],
+    "bubble": "give me the short version"
+  },
+  "og_line": "shorter replies, same coding work.",
+  "answer": "claude code output styles set claude’s role, tone and reply format for a session.[^commands.claude-code-output-styles.what] for shorter answers, type `/output-style concise` at the claude code prompt in v2.1.269 or later, or choose `/config` → `Output style` → `Concise` in the terminal.[^commands.claude-code-output-styles.switch_command][^1] the change takes effect on your next message.[^commands.claude-code-output-styles.switch_timing]",
+  "table": {
+    "h": "which claude code output style should i use?",
+    "intro": "pick **explanatory** if you want to understand a fix. pick **learning** if you want to write part of it yourself.[^1]\n\nclaude code starts on **default**. the other four built-in styles keep its usual coding instructions. with a custom style, you choose which instructions to keep.[^1]",
+    "cols": [
+      "what you want",
+      "style",
+      "what changes"
+    ],
+    "rows": [
+      {
+        "label": "the usual coding help",
+        "cells": [
+          "default",
+          "claude works from its standard coding instructions without extra directions about style"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "the answer without the running commentary",
+        "cells": [
+          "concise",
+          "claude gives the result first and skips the recap. it does the same engineering work"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "the reason behind a code change",
+        "cells": [
+          "explanatory",
+          "claude adds an `Insight` block with two or three points about the code"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "practice making coding decisions",
+        "cells": [
+          "learning",
+          "claude explains its choices and leaves a comment where you take over"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "fewer questions about routine decisions",
+        "cells": [
+          "proactive",
+          "claude starts work and makes assumptions you can correct. ask for a plan if you want one"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a reply that puts unfinished work first",
+        "cells": [
+          "custom with `keep-coding-instructions: true`",
+          "your instructions set the order of the reply. the full system prompt keeps its coding guidance"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "an editor for your writing",
+        "cells": [
+          "custom with `keep-coding-instructions: false`",
+          "you describe the editor’s job. claude code leaves the engineering section out of the full system prompt"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "does /output-style still work?",
+      "md": "**yes. claude code deprecated `/output-style` in v2.1.73 and brought it back in v2.1.269.**[^3]\n\nat the claude code prompt, list the available styles. a mark shows which one you’re using.[^commands.claude-code-output-styles.list_styles]\n\n```text\n/output-style\n```\n\nto make claude code less verbose, type this at the same prompt.[^2]\n\n```text\n/output-style concise\n```\n\nto go back to the usual replies, select **default**.[^1]\n\n```text\n/output-style default\n```\n\nif claude code doesn’t recognize the command, open the terminal settings menu instead. type this at the claude code prompt and select `Output style`.[^1]\n\n```text\n/config\n```\n\nclaude code added **concise** in v2.1.237.[^3] before v2.1.251, you had to start a fresh session for a switch to take effect. on newer versions, you can stay in the conversation.[^1]"
+    },
+    {
+      "h": "how do i keep the same style across projects?",
+      "md": "**set `outputStyle` in `~/.claude/settings.json` to make it your default across projects.**[^1]\n\nfor example, use this setting for explanations alongside your code. if the file already has other settings, add the field alongside them.[^4]\n\n```json\n{\n  \"outputStyle\": \"Explanatory\"\n}\n```\n\nmatch the capital letters in the style’s name. the slash command ignores case, but the settings file expects `Explanatory`.[^1]\n\nthe command and both menus save your choice in `.claude/settings.local.json` for the current project.[^commands.claude-code-output-styles.project_setting] project settings take precedence over your personal default. if one project keeps giving you longer replies, look in its [claude code settings files](/guides/claude-code-settings) first.[^1]\n\n- **vs code.** type `/` in the extension and select `Output styles`. the menu includes custom styles from v2.1.257 onward.[^1]\n- **desktop.** edit `outputStyle` in a settings file. here, `/config` opens `Settings` → `Code` or `Settings` → `Claude Code` instead of the terminal picker.[^1]"
+    },
+    {
+      "h": "how do i create a custom output style?",
+      "md": "**save a markdown file in `.claude/output-styles/` for one project or `~/.claude/output-styles/` for all your projects.**[^1]\n\nfor example, save this as `.claude/output-styles/shift-notes.md` to put anything that needs your attention at the top of the reply.\n\n```markdown\n---\nname: handoff\ndescription: put unfinished work and decisions first\nkeep-coding-instructions: true\nforce-for-plugin: false\n---\n\nif you need a decision from me, ask for it on the first line.\notherwise, start with the result.\n\nfor code changes, name each file and what changed for the caller.\nreport failing tests before passing ones. say if you ran none.\nfinish with the next step only when work remains.\n```\n\nthe four fields between the `---` lines are optional. `name` gives this style the menu label `handoff`. without it, claude code uses the file name. `description` tells you what the style does in the picker.[^1]\n\n`force-for-plugin` applies only to styles that come with a plugin. leave it out of personal files if you like. a plugin that sets it to `true` overrides your `outputStyle` setting.[^1]\n\nif the terminal session was open when you saved the file, [restart claude code](/guides/restart-claude-code) so it reads the new instructions.[^commands.claude-code-output-styles.reload_file] then type this at the claude code prompt.[^1]\n\n```text\n/output-style handoff\n```\n\nin vs code v2.1.261 or later, you can also create the file through `/` → `Output styles` → `Build a custom style`.[^3]"
+    },
+    {
+      "h": "why does a custom style change how claude writes code?",
+      "md": "**a custom style can drop claude code’s built-in guidance on how to edit and verify code.**[^commands.claude-code-output-styles.coding_instructions]\n\nthat guidance covers how much to change, when to write comments and how to verify the work. to keep it, include `keep-coding-instructions: true` at the top of your style file. the field defaults to `false`.[^1] claude code added it in v2.0.37.[^3]\n\nthere’s a second condition. the shorter system prompt lacks that section entirely, so changing the field there has no effect. if you rely on those instructions, set `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` to `0` in your environment. that selects the full prompt on any model.[^1]"
+    },
+    {
+      "h": "why is my custom style missing or ignoring my edits?",
+      "md": "**switching to a style takes one message. creating or editing its file in the terminal takes a restart.**[^commands.claude-code-output-styles.switch_timing][^commands.claude-code-output-styles.reload_file]\n\nif a restart didn’t help, look for the symptom that matches.\n\n- **the file name appears instead of `handoff`.** an error in the yaml header can make claude code ignore every field. a misspelled field alone gets no warning.[^1]\n- **the name looks right, but the instructions are wrong.** look for another style with the same name between your working folder and the repository root. since v2.1.178, the closest project folder wins.[^1][^3]\n- **a plugin keeps choosing the style.** look for `force-for-plugin: true` in its style file. if several plugins request this, claude code uses the first one it loads.[^1]\n\nfrom v2.1.327, you can see broken output style files by typing this at the claude code prompt.[^commands.claude-code-output-styles.status_files]\n\n```text\n/status\n```\n\nto see the exact yaml error, launch claude code from your shell with debugging on.[^commands.claude-code-output-styles.debug_yaml]\n\n```sh\nclaude --debug\n```"
+    },
+    {
+      "h": "when should i use CLAUDE.md or a skill instead?",
+      "md": "**put project facts in `CLAUDE.md` and instructions for a particular job in a skill.**[^1]\n\nsuppose you’re working on a checkout form.\n\n- **project memory.** put the location of the payment tests in `CLAUDE.md`. those [project instructions](/guides/claude-code-memory) stay available whichever style you choose.[^1]\n- **skill.** put your refund review procedure in a [claude skill](/guides/claude-skills). claude loads it when you ask for it or the task matches.[^1]\n- **output style.** ask claude to put any decision you need to make at the top of every reply.[^1]\n\nif you need to format a file after every edit or block a command, use a hook. claude code runs the hook itself. an output style gives claude instructions it can miss.[^1] the [guide to claude code rules](/guides/claude-code-rules) covers which controls can stop an edit."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does concise still give me long answers?",
+      "a": "claude aims for one to three sentences on simple questions. ask for a detailed explanation and it gives you one. it also keeps error reports, failing test output, security warnings and confirmations for destructive actions in full.[^1]"
+    },
+    {
+      "q": "what do i do when claude stops at `Learn by Doing`?",
+      "a": "in **learning**, write the missing code where claude left a comment and tell claude you’re done. claude gives you one `Insight` about your code and continues the task. switch to **explanatory** if you want the explanations without the coding exercise.[^1]"
+    },
+    {
+      "q": "does proactive skip permission prompts?",
+      "a": "no. your permission mode still decides which tools can run without asking. **proactive** also tells claude to ask you in the conversation before deleting data or changing a shared or production system. that request is separate from a tool permission prompt.[^1]"
+    },
+    {
+      "q": "can i change the output style from my phone?",
+      "a": "yes. in v2.1.269 or later, use `/output-style` through [remote control on your phone](/claude-code-from-your-phone). you can list and select built-in styles there. custom styles aren’t available through remote control.[^1] if the session refuses the command, v2.1.340 fixed that problem in remote control and cloud sessions.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code output styles and custom style files",
+      "url": "https://code.claude.com/docs/en/output-styles",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and version requirements",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code changelog and output style changes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code settings reference",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

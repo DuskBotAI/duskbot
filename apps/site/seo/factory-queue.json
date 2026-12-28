@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 141,
+ "ready": 145,
  "pages": [
   {
    "order": 1,
@@ -2715,7 +2715,7 @@
    "search": "grok bot vs hermes",
    "volume": 90,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes vs grok bot",
     "grok bot vs hermes agent"
@@ -2727,83 +2727,7 @@
     "commands.hermes-models"
    ],
    "written": true,
-   "draft": {
-    "title": "Grok Bot vs Hermes Agent for overnight work",
-    "nav": "grok bot vs hermes",
-    "h1": "grok bot vs hermes agent",
-    "description": "Compare a shared cloud computer with a local Hermes setup. See who picks the model and what happens if your first provider fails.",
-    "og_line": "local models run on your machine.",
-    "tags": [
-     "grok-bot",
-     "hermes",
-     "hosting"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-cloud",
-      "s-server"
-     ],
-     "bubble": "who’s on call?"
-    },
-    "questions": [
-     "whose computer has to stay on overnight?",
-     "what do my grok bots share on the cloud computer?",
-     "can i choose my model or run it locally?",
-     "when does a new model choice take effect in hermes?",
-     "can hermes try another provider if the first one fails overnight?",
-     "who looks after the computer if a job fails at night?"
-    ],
-    "table": "Compare Grok Bot and a local Hermes setup by host, model selection, what needs to stay on, provider fallback and what you maintain yourself.",
-    "risk": "",
-    "related": [
-     "/guides/grok-bot-marketplace",
-     "/guides/openclaw-mac-mini",
-     "/vs/openclaw-vs-manus"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: overview",
-      "url": "https://docs.grok.com/grok-bot/overview.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: bots",
-      "url": "https://docs.grok.com/grok-bot/bots.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: faq",
-      "url": "https://docs.grok.com/grok-bot/faq.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: security",
-      "url": "https://hermesagent.com/docs/user-guide/security.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: configuring models",
-      "url": "https://hermesagent.com/docs/user-guide/configuring-models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: cli commands",
-      "url": "https://hermesagent.com/docs/reference/cli-commands.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: providers",
-      "url": "https://hermesagent.com/docs/integrations/providers.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: local models",
-      "url": "https://hermesagent.com/docs/user-guide/local-models.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 113,
@@ -3050,7 +2974,7 @@
    "search": "best model for hermes agent",
    "volume": 210,
    "difficulty": 4,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes agent best model",
     "hermes agent local model"
@@ -3064,144 +2988,7 @@
     "models.kimi-k3.1-pro"
    ],
    "written": true,
-   "draft": {
-    "title": "How to pick the best model for Hermes Agent",
-    "nav": "hermes models",
-    "h1": "what’s the best model for hermes agent?",
-    "description": "Pick a main model and a cheaper one for side jobs. Estimate a day’s API bill from token counts and choose a fallback if the main model fails.",
-    "og_line": "side jobs go on the bill too.",
-    "tags": [
-     "hermes",
-     "models",
-     "pricing"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-coins",
-      "p-receipt"
-     ],
-     "bubble": "what did today cost?"
-    },
-    "questions": [
-     "which model should i use for the main job and which for side jobs?",
-     "how do sonnet, gpt, deepseek and kimi compare on long prompts?",
-     "which side jobs make sense for a cheaper or local model?",
-     "what would a day of main and side jobs cost at api rates?",
-     "how do i switch models, and why hasn’t my current chat changed?",
-     "how do i add a fallback provider if the main model fails?"
-    ],
-    "table": "Compare Sonnet 5.6, GPT-6.2 Sol, DeepSeek Flash and Kimi K3.1 Pro by job, input, cached input and output rates per million tokens, rate changes and example daily cost.",
-    "risk": "A fallback can send work to another provider when the main model fails. Choose one you trust with the task and budget for its rates.",
-    "related": [
-     "/guides/claude-api-pricing",
-     "/vs/deepseek-vs-claude",
-     "/vs/kimi-vs-claude",
-     "/guides/claude-code-ollama"
-    ],
-    "sources": [
-     {
-      "label": "hermes: configuring models",
-      "url": "https://hermesagent.com/docs/user-guide/configuring-models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: cli commands",
-      "url": "https://hermesagent.com/docs/reference/cli-commands.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: providers",
-      "url": "https://hermesagent.com/docs/integrations/providers.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: local models",
-      "url": "https://hermesagent.com/docs/user-guide/local-models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude docs: models overview",
-      "url": "https://platform.claude.com/docs/en/models/overview",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude docs: claude sonnet 5.6",
-      "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude docs: model deprecations",
-      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude docs: pricing",
-      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude docs: effort",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openai docs: models",
-      "url": "https://developers.openai.com/api/docs/models",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openai docs: changelog",
-      "url": "https://developers.openai.com/api/docs/changelog",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openai docs: gpt-6.2-sol",
-      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openai docs: pricing",
-      "url": "https://developers.openai.com/api/docs/pricing",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt docs: models",
-      "url": "https://learn.chatgpt.com/docs/models",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "deepseek api docs: models and pricing",
-      "url": "https://api-docs.deepseek.com/quick_start/pricing",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "deepseek api docs: change log",
-      "url": "https://api-docs.deepseek.com/updates",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "deepseek api docs: thinking mode",
-      "url": "https://api-docs.deepseek.com/guides/thinking_mode",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "deepseek on hugging face: deepseek-v4.1-flash-1214",
-      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "kimi: introducing kimi k3.1 pro",
-      "url": "https://www.kimi.com/blog/kimi-k3-1-pro",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "kimi api docs: model list",
-      "url": "https://platform.kimi.ai/docs/models",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 120,
@@ -3507,7 +3294,7 @@
    "search": "is grok bot safe",
    "volume": 170,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "grok bot security 90/0",
     "grok bot privacy 70/0"
@@ -3519,74 +3306,7 @@
     "commands.grok-bot-safety-approvals"
    ],
    "written": true,
-   "draft": {
-    "title": "Is Grok Bot safe if your bots share a computer?",
-    "nav": "grok bot safety",
-    "h1": "is grok bot safe to use with my accounts?",
-    "description": "See what your bots share, when Grok Bot asks for approval and what can survive deletion. Learn how privacy mode turns off training.",
-    "og_line": "deleting a bot can leave logins behind.",
-    "tags": [
-     "grok-bot",
-     "privacy",
-     "approvals"
-    ],
-    "art": {
-     "label": "Grok Bot",
-     "props": [
-      "s-computer",
-      "s-key"
-     ],
-     "bubble": "who shares this login?"
-    },
-    "questions": [
-     "do all my bots share the same computer?",
-     "which accounts can a bot use, and can the model see my passwords?",
-     "when does grok bot ask me before acting on my desktop?",
-     "how do auto review and ask first differ?",
-     "where is my data stored, and how do i turn off training?",
-     "what files and logins can stay behind when i delete a bot?",
-     "how does deleting a chat differ from deleting my account?"
-    ],
-    "table": "Compare auto review, ask first rules and commands on your desktop by action, default reviewer, when you see an approval request and limits of approval.",
-    "risk": "",
-    "related": [
-     "/guides/grok-bot-marketplace",
-     "/vs/grok-vs-chatgpt",
-     "/vs/grok-vs-claude"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: computer and apps",
-      "url": "https://docs.grok.com/grok-bot/computer-and-apps.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: faq",
-      "url": "https://docs.grok.com/grok-bot/faq.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: security overview",
-      "url": "https://docs.grok.com/grok-bot/security.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: data and privacy",
-      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: approvals",
-      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: auto-review",
-      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 129,
@@ -4046,7 +3766,7 @@
    "search": "grok bot not working",
    "volume": 70,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "grok bot failed to respond",
     "grok bot login loop",
@@ -4058,53 +3778,7 @@
     "commands.grok-bot-status-page"
    ],
    "written": true,
-   "draft": {
-    "title": "Grok Bot not working? Fix login loops and missing replies",
-    "nav": "grok bot fixes",
-    "h1": "why is grok bot not working?",
-    "description": "Quit and reopen the app first. Then follow the steps for a login loop, “failed to respond” or “computer unreachable” and see when to wait.",
-    "og_line": "during an outage, leave the computer alone.",
-    "tags": [
-     "grok-bot",
-     "troubleshooting",
-     "sign-in"
-    ],
-    "art": {
-     "label": "Grok Bot",
-     "props": [
-      "p-bubbles",
-      "s-clock"
-     ],
-     "bubble": "still waiting for a reply?"
-    },
-    "questions": [
-     "what should i try first when grok bot stops working?",
-     "how do i tell if there's an outage?",
-     "how do i get out of a sign-in loop?",
-     "when should i retry a message after “failed to respond”?",
-     "when should i use “recover computer” for a “computer unreachable” error?",
-     "why did my approval request expire?",
-     "what do i do when a site blocks the cloud computer?"
-    ],
-    "table": "Compare fixes in order by error message, first step, when to wait and next action, with one link to [is grok bot down?](/is-grok-bot-down) before any recovery step.",
-    "risk": "During an incident, wait. Avoid resetting the computer or reinstalling the app while the service is down.",
-    "related": [
-     "/guides/grok-bot-marketplace",
-     "/vs/grok-vs-chatgpt"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: troubleshooting",
-      "url": "https://docs.grok.com/grok-bot/troubleshooting.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: faq",
-      "url": "https://docs.grok.com/grok-bot/faq.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 150,

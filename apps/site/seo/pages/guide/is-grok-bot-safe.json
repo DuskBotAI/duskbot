@@ -1,0 +1,262 @@
+{
+  "path": "/guides/is-grok-bot-safe",
+  "type": "guide",
+  "title": "Is Grok Bot safe? What it can do without asking",
+  "nav": "grok bot safety",
+  "h1": "is grok bot safe to use with my accounts?",
+  "description": "Find out which logins your bots share, when email goes out without a click, how to opt out of training and what to remove before deleting a bot.",
+  "keyword": "is grok bot safe",
+  "keywords": [
+    "grok bot security",
+    "grok bot privacy"
+  ],
+  "tags": [
+    "grok-bot",
+    "privacy",
+    "approvals"
+  ],
+  "related": [
+    "/guides/grok-bot-connectors",
+    "/guides/grok-bot-for-teams",
+    "/guides/grok-bot-marketplace",
+    "/guides/move-from-grok-bot"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot",
+    "props": [
+      "s-computer",
+      "s-key"
+    ],
+    "bubble": "who shares this login?"
+  },
+  "og_line": "deleting a bot can leave you signed in.",
+  "answer": "grok bot is safest for read-only tasks and drafts.[^1] **Auto-review** checks risky actions by default, but most actions run without asking you.[^2][^1] your personal bots share one cloud computer, including files and logins.[^commands.grok-bot-what-it-is.shared_computer] use separate accounts to keep client logins apart.[^4] turn on **Privacy Mode** to opt out of training.[^commands.grok-bot-privacy.training]",
+  "table": {
+    "h": "when does grok bot wait for my approval?",
+    "intro": "**auto review is on by default.** a second model can let a risky action run, ask you or block it.[^2] it skips memory updates and most settings changes.[^commands.grok-bot-safety-approvals.auto_review]\n\nmembers can turn **Auto-review** off unless an enterprise admin enables **Enforce Auto-review**.[^commands.grok-bot-safety-approvals.default][^commands.grok-bot-safety-approvals.enforce] without enforcement, team bots skip **Auto-review** in slack channels and group chats.[^commands.grok-bot-safety-approvals.group_review]\n\nthe email examples cover the built-in `mail.grokbot.com` address. on teams, **Agent Email** is off by default.[^3]",
+    "cols": [
+      "action",
+      "who decides",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "use an app or run a cloud command",
+        "cells": [
+          "auto review",
+          "if it asks, a card shows the action and its inputs"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "an **Ask first** rule applies",
+        "cells": [
+          "the model decides what matches",
+          "you choose **Allow** or **Not now** on a match"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "run a desktop command",
+        "cells": [
+          "auto review and you",
+          "by default, you see the exact command and can refuse it"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "send an email you requested in chat",
+        "cells": [
+          "auto review",
+          "once it clears the message, the email goes out"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "forward mail or send an attachment auto review can't fully read",
+        "cells": [
+          "you",
+          "the bot always waits for your approval"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "prepare email during a routine",
+        "cells": [
+          "you",
+          "the draft waits for **Send**"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i give only my expenses bot access to gmail?",
+      "md": "**no. connect gmail for receipts and every personal bot can use that mailbox.**[^commands.grok-bot-connectors.account_wide]\n\nthe [gmail connector](/guides/grok-bot-connectors) lets a bot read and send mail without seeing your sign-in token.[^3] that includes reading one-time codes that land in your inbox.[^5]\n\nyour primary bot can read connected apps during check-ins without asking. muting **Notifications** won't stop it.[^commands.grok-bot-initiative.app_reads] disconnect the app for all your bots or ask support to turn off check-ins.[^18]\n\nyour bots have separate chats and screens. they share cookies, files and command-line credentials.[^3][^14] for an isolated computer and separate logins, use a separate grok bot user account.[^commands.grok-bot-security.separate_account][^4]"
+    },
+    {
+      "h": "can grok bot see my password or card number?",
+      "md": "**vault hides passwords from the model. a bot in the grok bot app can see a saved card's number and security code.**[^commands.grok-bot-security.passwords][^commands.grok-bot-security.card_visibility]\n\n**Vault** needs grok bot 0.75.2 or later.[^commands.grok-bot-security.vault_version] every personal bot can use its contents. [team bots](/guides/grok-bot-for-teams) can't use your personal vault.[^commands.grok-bot-security.vault_scope][^5]\n\nkeep passwords out of chat. use a **Secure Form** after confirming the site it names.[^5]\n\na saved card can fill at checkout without asking each time.[^commands.grok-bot-safety-approvals.vault_card] to approve each payment yourself, leave **Securely save to Bot's vault** unchecked. no checkbox? don't submit the form. it saves the card automatically.[^5][^commands.grok-bot-safety-approvals.vault_form_save]\n\nif you've already saved a card, select it in **Settings → Vault** and choose **Remove**.[^5]"
+    },
+    {
+      "h": "how do i make grok bot ask before emailing a client?",
+      "md": "**add an Ask first rule for external email.** a model decides what matches, so it can miss a send.[^commands.grok-bot-safety-approvals.ask_first][^2]\n\n1. on desktop, go to **Settings → General → Bot**. keep **Auto-review** on. turning it off hides and disables your rules.[^13][^commands.grok-bot-safety-approvals.rules_off]\n2. choose **Custom rules**. under **When Grok Bot wants to:** enter `send email outside the company`.[^1]\n3. under **It should:** choose **Ask first**, then press **Add Rule**.[^1]\n\n**Ask first** wins if **Allow automatically** also matches.[^commands.grok-bot-safety-approvals.rule_priority] a test email could go out, so use a harmless message and an outside address you control.[^1][^17] ask the bot to send it. look for the recipient and message on the card, then choose **Not now**.[^1]\n\nno card? confirm **Auto-review** is on and look for your rule in **Custom rules**.[^1] if you can't risk a send from gmail, leave it disconnected. sign out in the cloud browser and ask for a draft in chat.[^1][^3]\n\nthe built-in `mail.grokbot.com` address is separate. once you claim it, you can't rename or delete it.[^commands.grok-bot-connectors.permanent_address] anyone can send mail to it.[^commands.grok-bot-connectors.incoming_mail]"
+    },
+    {
+      "h": "how do i stop grok bot from running commands on my laptop?",
+      "md": "**set each desktop to Never allow.** your bots can still work on the cloud computer.[^1]\n\nin **Settings → Computer → Your computer**, find **Execution on this computer**. if no desktop appears yet, look for **Execution on local computer**.[^1]\n\n**Ask every time** is the default.[^commands.grok-bot-security.own_desktop] on the first local command prompt, choose **Never** to set **Never allow** for every bot on that desktop.[^1][^commands.grok-bot-security.local_prompt_scope]\n\n**Allow once** permits a single command. **Always allow** removes the local prompt for every bot on that desktop.[^1][^commands.grok-bot-security.local_prompt_scope] stricter team limits apply.[^2]"
+    },
+    {
+      "h": "where does grok bot keep my data and how do i turn off training?",
+      "md": "**turn on Privacy Mode to keep grok bot data out of training.** grok bot still requires cloud storage.[^commands.grok-bot-privacy.training][^commands.grok-bot-privacy.legacy_mode]\n\n**personal account.** look in your grok build account settings. grok bot's guide gives no personal default or exact menu path.[^1] if sign-in asks you to switch from **Privacy Mode (Legacy)**, choose **Privacy Mode**.[^8]\n\nthe grok build editor's privacy instructions cover code. if you can't confirm your grok bot setting, ask support at `grok.com/help?contact=1` before sharing sensitive files.[^9][^13]\n\n**team seat.** ask your admin whether **Privacy Mode** is on. members can't change the team's setting.[^commands.grok-bot-privacy.team_mode] an admin can enable and enforce **Privacy Mode** in **Settings** on the team dashboard.[^10]\n\nspacexsi keeps chats and memories on servers in the us. the cloud computer's encrypted disk holds files and browser sessions there.[^7] outside model providers may retain content flagged for abuse. connected services handle data under their terms.[^6][^commands.grok-bot-connectors.third_party_terms]"
+    },
+    {
+      "h": "what happens to files and logins when i delete a bot?",
+      "md": "**deleting a bot erases an invoice attached to its chat. a copy on the cloud computer can stay, along with your logins.**[^6][^commands.grok-bot-privacy.delete_bot]\n\n**stop related work.** click the bot's name above the chat on desktop. in **Details**, switch off each routine and look for **Paused**. **Hide from sidebar** leaves routines running.[^12][^commands.grok-bot-usage-limits.hidden_routines]\n\n**removing access affects all your personal bots.**[^3][^5] sign out of websites in the cloud browser. select old logins in **Settings → Vault** and choose **Remove**.[^1][^5] in **Connect apps**, select the connected count beside the title. choose the app, then **Remove**. revoke access at the service too.[^13][^1]\n\n**remove sensitive project files** from `/workspace`.[^1] for personal data, request deletion from support with your account email, bot name and file description.[^9]\n\n**deletion is permanent.** you lose the bot's profile, chats, memory, routines, attachments and shared facts it saved. its [template link](/guides/grok-bot-marketplace) stops working.[^commands.grok-bot-privacy.deleted_profile] to proceed, right-click the bot in the sidebar and choose **Delete**.[^11]"
+    },
+    {
+      "h": "can i clear a chat without deleting my account?",
+      "md": "**if a blocked message offers Reset, you can restart the conversation and keep the bot.** its memory, files, routines and settings stay.[^11][^commands.grok-bot-privacy.reset_memory]\n\nthe grok bot guides give no menu path for permanently erasing an individual chat. enterprise admins can set messages and attachments to expire after 30 to 365 days. that setting starts off and leaves memories intact.[^6][^11]\n\n**account deletion permanently removes your grok build account too.** within 30 days, you lose your bots, chats, cloud computer, connected apps and grok build settings. local files stay.[^14][^commands.grok-bot-privacy.delete_account]\n\ncancel active subscriptions first. if **Billing** shows **Manage in Stripe**, choose it, then **Cancel Subscription**.[^15] cancel app store, google play and linked plans separately.[^14]\n\n**desktop or web.** for a personal account, go to `grok.com/dashboard` and choose **Settings → More → Delete Account → Delete**. confirm.[^14]\n\n**no More?** grok build lists a different path. go to `grok.com/dashboard/my-settings` and find **Danger zone**. next to **Delete account**, choose **Delete**, type `DELETE` and confirm.[^15]\n\n**iphone or android.** tap your avatar to open **Settings**. tap your account, then **Delete Account** and confirm. sign in on the browser page, type `Delete` and confirm again.[^14]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can a website trick a bot into sharing data?",
+      "a": "yes. instructions hidden in emails or web pages can mislead a bot.[^17] the cloud computer has internet access by default. blocking a connector leaves the website reachable. on enterprise, admins can restrict destinations with **Network Controls**.[^16]"
+    },
+    {
+      "q": "what does an expired approval mean?",
+      "a": "the action didn't run. earlier work stands.[^commands.grok-bot-safety-approvals.no_undo] approvals for work you start in chat have no timer. background approvals expire after 30 minutes. sending another message in that chat or changing auto review settings also closes the card. ask the bot to try again.[^1]"
+    },
+    {
+      "q": "can my employer see my grok bot messages?",
+      "a": "on enterprise, admins can send messages and replies to company systems through **OpenTelemetry Export**. conversation export is off by default. ask your admin whether **Conversation content** is on for any destination.[^commands.grok-bot-privacy.chat_export][^19]"
+    },
+    {
+      "q": "how do i get a bot to forget something?",
+      "a": "ask the bot what it remembers about you, then tell it which detail to forget. personal bots can save memories without asking. to remove a shared fact completely, ask the bot that saved it.[^11]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok bot approval cards, custom rules and removing access",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot action reviews and local command permissions",
+      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot browser sessions, connected accounts and email",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot user accounts and computer isolation",
+      "url": "https://docs.grok.com/grok-bot/teams-and-enterprises",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot passwords, secure forms and card payments",
+      "url": "https://docs.grok.com/grok-bot/vault",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot training, data retention and deletion",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot storage locations and security controls",
+      "url": "https://docs.grok.com/grok-bot/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot sign-in and switching from legacy privacy mode",
+      "url": "https://docs.grok.com/grok-bot/get-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build privacy settings and personal data requests",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build team privacy mode settings",
+      "url": "https://docs.grok.com/build/agents-window/enterprise/privacy-and-data-governance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot memory, conversation resets and bot deletion",
+      "url": "https://docs.grok.com/grok-bot/bots",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot routine controls and paused status",
+      "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot app removal, expired approvals and support",
+      "url": "https://docs.grok.com/grok-bot/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot account deletion and separate subscriptions",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build account deletion through the dashboard",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot internet access and limits on connectors",
+      "url": "https://docs.grok.com/grok-bot/security/network-and-connectivity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot protections against instructions hidden in content",
+      "url": "https://docs.grok.com/grok-bot/security/recommended-configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot background access and notification settings",
+      "url": "https://docs.grok.com/grok-bot/initiative",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot conversation export on enterprise",
+      "url": "https://docs.grok.com/grok-bot/security/logging-and-audit",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -90,7 +90,7 @@
       {
         "label": "default approval",
         "cells": [
-          "`smart` lets a second model assess flagged commands",
+          "`smart` has a separate model call assess flagged commands",
           "in the terminal, a model reviews actions in auto mode[^agents.claude-code.permission_default]"
         ],
         "src": [

@@ -322,10 +322,11 @@
    "url": "https://docs.openclaw.ai/install",
    "facts": {
     "runtime": {
-     "value": "node 24.16.0 or newer, or 26.1.0 or newer, with 26 recommended",
-     "source": "https://docs.openclaw.ai/install.md",
-     "label": "openclaw: system requirements",
-     "checked": "2026-12-28"
+     "value": "node 24.16.0 or newer on 24.x, or 26.1.0 or newer. node 25 and 26.0 are not supported",
+     "source": "https://docs.openclaw.ai/install/node-compatibility.md",
+     "label": "openclaw: node compatibility",
+     "checked": "2026-12-29",
+     "quote": "The exact engines expression is `>=24.16.0 <25 || >=26.1.0`."
     },
     "operating_systems": {
      "value": "macos, linux or windows",
@@ -2385,10 +2386,11 @@
      "risk": "runs the model on a schedule and uses tokens"
     },
     "interval": {
-     "value": "every 30 minutes by default once enabled",
-     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
-     "label": "openclaw: heartbeat migration",
-     "checked": "2026-12-28"
+     "value": "once enabled, normally every 30 minutes, or every hour with anthropic oauth or token sign-in",
+     "source": "https://docs.openclaw.ai/start/openclaw.md",
+     "label": "openclaw: personal assistant setup",
+     "checked": "2026-12-29",
+     "quote": "Once enabled, it normally runs every 30 minutes, or every hour with Anthropic OAuth or token sign-in."
     },
     "list_all": {
      "value": "include disabled jobs when looking for a heartbeat",
@@ -2586,13 +2588,14 @@
      "os": "any"
     },
     "gateway_restart": {
-     "value": "restart through the service manager, --safe waits for active work",
+     "value": "a plain restart goes through the service manager. --safe asks the running gateway to restart when active work is done, after 5 minutes at most",
      "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
-     "label": "openclaw: cli reference",
-     "checked": "2026-12-28",
+     "label": "openclaw: restart and supervision",
+     "checked": "2026-12-29",
      "command": "openclaw gateway restart --safe",
      "os": "any",
-     "risk": "interrupts running work without --safe"
+     "risk": "interrupts running work without --safe",
+     "quote": "Ask the running Gateway to restart itself when active work is done. After 5 minutes it restarts anyway."
     },
     "logs": {
      "value": "follow the gateway log, local or remote",
@@ -2628,13 +2631,14 @@
      "os": "any"
     },
     "uninstall": {
-     "value": "remove the gateway service and local data, the cli stays",
-     "source": "https://docs.openclaw.ai/cli/uninstall.md",
-     "label": "openclaw: cli reference",
-     "checked": "2026-12-28",
+     "value": "asks what to remove, with only the gateway service selected at first. the cli stays",
+     "source": "https://docs.openclaw.ai/install/uninstall.md",
+     "label": "openclaw: uninstall",
+     "checked": "2026-12-29",
      "command": "openclaw uninstall",
      "os": "any",
-     "risk": "deletes local data"
+     "risk": "deletes local data",
+     "quote": "The prompt preselects only the Gateway service."
     },
     "channels": {
      "value": "manage chat accounts and check their status",
@@ -4289,6 +4293,13 @@
      "label": "hermes mobile: missing plans or credits",
      "checked": "2026-12-29",
      "quote": "Check the email shown in the bottom-left of [portal.nousresearch.com](https://portal.nousresearch.com), then log out in Hermes Mobile, tap **Switch account**, and sign in with that exact email."
+    },
+    "windows_startup": {
+     "value": "the windows gateway starts when you sign in after a reboot",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: gateway startup on windows",
+     "checked": "2026-12-29",
+     "quote": "Installs a Scheduled Task triggered **at login, not at boot**. After a reboot, sign in to your Windows account so the gateway starts."
     }
    }
   },
@@ -4476,10 +4487,11 @@
      "checked": "2026-12-28"
     },
     "storage": {
-     "value": "tasks are stored in ~/.hermes/kanban.db",
-     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
-     "label": "hermes: kanban",
-     "checked": "2026-12-28"
+     "value": "the default board is ~/.hermes/kanban.db. other boards have a file each under ~/.hermes/kanban/boards",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban-tutorial.md",
+     "label": "hermes: kanban tutorial",
+     "checked": "2026-12-29",
+     "quote": "per-board SQLite DB (`~/.hermes/kanban.db` for the default board, `~/.hermes/kanban/boards/<slug>/kanban.db` for any board you create later)"
     },
     "cli": {
      "value": "you drive the board with hermes kanban or /kanban",
@@ -4641,10 +4653,11 @@
      "checked": "2026-12-28"
     },
     "server_members_intent": {
-     "value": "server members intent is listed as required",
+     "value": "server members intent is needed when the allowlist uses usernames or roles. numeric user ids work without it",
      "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
      "label": "hermes: discord",
-     "checked": "2026-12-28"
+     "checked": "2026-12-29",
+     "quote": "It also requests **Server Members Intent** when your allowlist uses usernames (not numeric IDs) or when `DISCORD_ALLOWED_ROLES` is set."
     },
     "allowed_users": {
      "value": "access is limited by DISCORD_ALLOWED_USERS",
@@ -4781,10 +4794,11 @@
      "checked": "2026-12-28"
     },
     "session_scope": {
-     "value": "a model change applies to new sessions only",
+     "value": "a new default applies to new sessions. /model switches the open chat",
      "source": "https://hermesagent.com/docs/user-guide/configuring-models.md",
      "label": "hermes: configuring models",
-     "checked": "2026-12-28"
+     "checked": "2026-12-29",
+     "quote": "any chat tab you already have open keeps running whatever model it started with. To hot-swap the current chat, use the `/model` slash command inside it."
     },
     "fallback": {
      "value": "fallback providers are tried when the main model errors",
@@ -4950,14 +4964,6 @@
      "checked": "2026-12-29",
      "quote": "Codex uses its account catalog's window instead, with offline defaults of\n272,000 for Astra and 500,000 for Sol from OpenAI's Codex catalog."
     },
-    "ollama_endpoint": {
-     "value": "choose custom endpoint in hermes setup, use http://localhost:11434/v1 and leave the api key blank",
-     "source": "https://hermesagent.com/docs/guides/local-ollama-setup.md",
-     "label": "hermes: connect to local ollama",
-     "checked": "2026-12-29",
-     "command": "hermes setup",
-     "quote": "When prompted for a provider, select **Custom Endpoint** and enter:\n\n- **Base URL:** `http://localhost:11434/v1`\n- **API Key:** Leave empty or type `no-key` (Ollama doesn't need one)\n- **Model:** `gemma4:31b` (or whichever model you pulled)"
-    },
     "ollama_systemd": {
      "value": "set ollama’s context to 64,000 tokens in the systemd service override, reload systemd and restart ollama",
      "source": "https://hermesagent.com/docs/integrations/providers.md",
@@ -5005,6 +5011,14 @@
      "checked": "2026-12-29",
      "command": "ollama pull gemma4:31b",
      "quote": "Pull your chosen model:\n\n```bash\nollama pull gemma4:31b\n```"
+    },
+    "ollama_ps": {
+     "value": "the context column shows the running model’s configured context length",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: ollama context verification",
+     "checked": "2026-12-29",
+     "command": "ollama ps",
+     "quote": "ollama ps\n# Look at the CONTEXT column"
     }
    }
   },
@@ -5491,12 +5505,13 @@
    "url": "https://hermesagent.com/docs/user-guide/security",
    "facts": {
     "default_mode": {
-     "value": "smart, a second model assesses risky commands",
-     "source": "https://hermesagent.com/docs/user-guide/security.md",
-     "label": "hermes: security",
-     "checked": "2026-12-28",
+     "value": "smart, a separate review call assesses flagged commands. it uses the main chat model unless you pick another",
+     "source": "https://hermesagent.com/docs/user-guide/configuration.md",
+     "label": "hermes: configuration",
+     "checked": "2026-12-29",
      "command": "approvals.mode: smart",
-     "os": "any"
+     "os": "any",
+     "quote": "currently: auto / main model"
     },
     "manual_mode": {
      "value": "manual always prompts on dangerous commands",
@@ -5507,22 +5522,24 @@
      "os": "any"
     },
     "off_mode": {
-     "value": "off disables all approval checks",
+     "value": "off skips dangerous-command prompts. hard blocks, per-tool rules and declared mcp spend limits still apply",
      "source": "https://hermesagent.com/docs/user-guide/security.md",
      "label": "hermes: security",
-     "checked": "2026-12-28",
+     "checked": "2026-12-29",
      "command": "approvals.mode: off",
      "os": "any",
-     "risk": "removes the dangerous command safety check"
+     "risk": "removes the dangerous command safety check",
+     "quote": "An MCP server's declared spend limit still asks"
     },
     "yolo": {
-     "value": "--yolo bypasses all checks except a hardline blocklist",
+     "value": "--yolo skips approval prompts. a hardline blocklist and per-tool ask and deny rules stay on",
      "source": "https://hermesagent.com/docs/user-guide/security.md",
      "label": "hermes: security",
-     "checked": "2026-12-28",
+     "checked": "2026-12-29",
      "command": "hermes --yolo",
      "os": "any",
-     "risk": "removes the dangerous command safety check"
+     "risk": "removes the dangerous command safety check",
+     "quote": "so it fires **even under `--yolo` / `/yolo` / `approvals.mode: off`**, and it is never auto-approved"
     },
     "deny_rules": {
      "value": "approvals.deny blocks matching commands even under yolo",
@@ -6425,67 +6442,6 @@
      "checked": "2026-12-29",
      "quote": "In group chats and\n  conversations that aren't the member's own, it shows \"Bot failed to respond\"\n  with \"Blocked by your organization's policy. Send a different message, or\n  contact your admin if this keeps happening,\""
     },
-    "signin_wait": {
-     "value": "for a new sign-in error, wait 30 to 60 minutes before trying again",
-     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
-     "label": "grok bot: troubleshooting",
-     "checked": "2026-12-29",
-     "quote": "If the error started recently, wait 30 to 60 minutes and retry."
-    },
-    "computer_hosts": {
-     "value": "the cloud computer needs both *.cursorvm.com and *.*.cursorvm.com on a company gateway",
-     "source": "https://docs.grok.com/grok-bot/proxies.md",
-     "label": "grok bot: company network checks",
-     "checked": "2026-12-29",
-     "quote": "| `*.cursorvm.com` | The hosted computer and its control plane |\n| `*.*.cursorvm.com` | The same, one level deeper. Required. |"
-    },
-    "computer_lookup": {
-     "value": "a working lookup returns addresses for the test computer hostname",
-     "source": "https://docs.grok.com/grok-bot/proxies.md",
-     "label": "grok bot: company network checks",
-     "checked": "2026-12-29",
-     "command": "nslookup test.us9.cursorvm.com",
-     "quote": "nslookup test.us9.cursorvm.com\n```\n\nYou should get addresses back."
-    },
-    "update_kinds": {
-     "value": "a software update keeps installed apps while a full computer update removes them",
-     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
-     "label": "grok bot: troubleshooting",
-     "checked": "2026-12-29",
-     "risk": "a full computer update removes installed apps and packages",
-     "quote": "A software update keeps everything, including installed apps. A full computer\nupdate keeps your Bots, files, and logins but removes installed apps and\npackages, and you may be able to schedule it for later."
-    },
-    "recovery_losses": {
-     "value": "recovery tries to save work before rebuilding the computer from saved data",
-     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
-     "label": "grok bot: computer updates and recovery",
-     "checked": "2026-12-29",
-     "risk": "recovery interrupts work and removes installed apps and packages. unsaved changes can be lost",
-     "quote": "| **Recover** | Saves what it can, then builds a new computer on the latest version from your saved data. Running work is interrupted. | Bots, files, and logins that were saved | Installed apps and packages, and very recent changes if the computer could not be reached to save them |"
-    },
-    "retry_limit": {
-     "value": "retry a failed recovery or reset once before contacting support",
-     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
-     "label": "grok bot: troubleshooting",
-     "checked": "2026-12-29",
-     "risk": "repeated resets can interrupt a restore",
-     "quote": "If **Recover** or **Reset** fails, use **Retry Recovery** or\n**Retry Reset** once, then stop and\n[contact support](#before-contacting-support)."
-    },
-    "browser_route": {
-     "value": "desktop routing applies to new browser connections while the desktop app is open",
-     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
-     "label": "grok bot: troubleshooting",
-     "checked": "2026-12-29",
-     "risk": "sites see your desktop's ip address",
-     "quote": "The Bot's browser uses your\n  desktop's connection, so the site sees your network and IP address. It\n  applies to new connections and works while the Grok Bot desktop app is open."
-    },
-    "request_id": {
-     "value": "right-click the message to copy its request id when available",
-     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
-     "label": "grok bot: troubleshooting",
-     "checked": "2026-12-29",
-     "quote": "right-click the message and choose **Copy request ID**"
-    },
     "desktop_route": {
      "value": "routing browser traffic through the desktop requires the desktop app to stay open",
      "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
@@ -6493,6 +6449,37 @@
      "checked": "2026-12-29",
      "risk": "a website that needs the desktop connection can become unreachable during a cloud routine",
      "quote": "**Route traffic through this computer.** The Bot's browser uses your\n  desktop's connection, so the site sees your network and IP address. It\n  applies to new connections and works while the Grok Bot desktop app is open."
+    },
+    "update_required": {
+     "value": "an update is required when the installed version is more than 14 days old and a newer version is available",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot troubleshooting and support",
+     "checked": "2026-12-29",
+     "quote": "Grok Bot requires an update when your version is more than 14 days old and a\nnewer version is out. It covers its window with **Update required** and says\nyour version is no longer supported."
+    },
+    "deb_update": {
+     "value": "update the grok bot deb package on debian or ubuntu",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot troubleshooting and support",
+     "checked": "2026-12-29",
+     "command": "sudo apt update && sudo apt install --only-upgrade grok-bot",
+     "quote": "Debian or Ubuntu: `sudo apt update && sudo apt install --only-upgrade grok-bot`"
+    },
+    "rpm_update": {
+     "value": "update the grok bot rpm package on fedora or other rpm systems",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot troubleshooting and support",
+     "checked": "2026-12-29",
+     "command": "sudo dnf upgrade --refresh grok-bot",
+     "quote": "Fedora or other RPM systems: `sudo dnf upgrade --refresh grok-bot`"
+    },
+    "project_folders": {
+     "value": "node_modules and python virtual environments are not saved",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot troubleshooting and support",
+     "checked": "2026-12-29",
+     "risk": "reinstall project dependencies after a full computer update, recovery or reset",
+     "quote": "Project folders such as `node_modules` or a Python virtual environment are not\nsaved. Reinstall them after a computer update, **Recover**, or **Reset**."
     }
    }
   },
@@ -6568,14 +6555,6 @@
      "label": "grok bot: data and privacy",
      "checked": "2026-12-29",
      "quote": "For a member,\nthe team's setting applies, and the member can't change it."
-    },
-    "synced_files": {
-     "value": "reopening the cloud computer can restore synced files",
-     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
-     "label": "grok bot: computer and apps",
-     "checked": "2026-12-29",
-     "risk": "removing a file from the computer may leave a synced copy",
-     "quote": "Grok Bot keeps a durable copy of\nsynced computer data, and reopening the computer restores from that copy, so\nsynced files usually come back."
     },
     "deleted_profile": {
      "value": "deleting a bot erases its chats, memory, routines, attachments, shared facts and published template",
@@ -6689,6 +6668,14 @@
      "checked": "2026-12-29",
      "risk": "you cannot reserve a saved login for a particular personal bot",
      "quote": "Vault covers your whole account: everything you save is available to every Bot\non your account, and you can't limit an item to one Bot."
+    },
+    "idle_image_update": {
+     "value": "idle team and enterprise computers move to the newest system image automatically",
+     "source": "https://docs.grok.com/grok-bot/security/bot-computers.md",
+     "label": "grok bot: automatic computer updates",
+     "checked": "2026-12-29",
+     "risk": "the update removes installed apps and packages that overnight routines may need",
+     "quote": "An idle computer\n  is moved to the newest image automatically, and you can also update from\n  settings at any time. Files in your workspace and home folder and your\n  browser logins are kept; installed apps and packages are removed."
     }
    }
   },
@@ -6801,13 +6788,6 @@
      "label": "grok bot: paying without saving a card",
      "checked": "2026-12-29",
      "quote": "A card you don't save there gets no order card; the Bot asks you\nto approve the exact total in the chat instead."
-    },
-    "personal_rules": {
-     "value": "add personal rules under settings > general > auto-review",
-     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
-     "label": "grok bot: personal approval rules",
-     "checked": "2026-12-29",
-     "quote": "Members add their own rules under **Settings > General > Auto-review**."
     },
     "draft_default": {
      "value": "bots draft outgoing messages for review by default",
@@ -6941,13 +6921,6 @@
      "risk": "moving a link to another account requires support",
      "quote": "A link is permanent, and you cannot move it yourself."
     },
-    "premium_features": {
-     "value": "grok build lists cloud agents, automations and grok bot starting with premium",
-     "source": "https://docs.grok.com/build/agents-window/models-and-pricing.md",
-     "label": "grok build: features by plan",
-     "checked": "2026-12-29",
-     "quote": "* **Premium.** Everything in Plus, with 4x the usage. Adds Cloud Agents and Automations, code hosting on [Origin](/build/agents-window/origin), code review with [Bugbot](/build/agents-window/bugbot), third-party models at API list price, and Grok Bot."
-    },
     "monthly_limit": {
      "value": "individual plans can cap paid extra usage under additional usage credits",
      "source": "https://docs.grok.com/x-subscription/prepaid-balance.md",
@@ -6955,6 +6928,13 @@
      "checked": "2026-12-29",
      "risk": "the cap limits paid extra usage and does not limit purchases of prepaid credit",
      "quote": "Under **Additional usage credits**, find \"Monthly additional usage limit\" and click **Edit** to set your spending cap. Leave it unset for no cap."
+    },
+    "desktop_reset": {
+     "value": "an available usage limit reset returns weekly usage to 0% immediately",
+     "source": "https://docs.grok.com/grok-bot/settings-and-notifications.md",
+     "label": "grok bot settings, updates and notifications",
+     "checked": "2026-12-29",
+     "quote": "A usage limit reset brings your weekly usage back to 0% right away, without\nwaiting for your regular weekly reset. Resets you have are listed under\n**Resets** in **Usage & billing**, each as a **Usage reset** row with the date\nit expires. Click **Use reset**, then **Confirm**."
     }
    }
   },
@@ -7087,6 +7067,13 @@
      "label": "grok bot: save a skill",
      "checked": "2026-12-29",
      "quote": "To use a skill, ask the Bot for it by name"
+    },
+    "inactivity_pause": {
+     "value": "after a long absence, grok bot may ask whether to keep routines running and pause them if you don't answer",
+     "source": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+     "label": "grok bot: routines after a long absence",
+     "checked": "2026-12-29",
+     "quote": "Grok Bot may ask whether to keep routines running\nafter a long period away and pause them if there is no response."
     }
    }
   },
@@ -7143,15 +7130,6 @@
      "command": "openclaw models auth login --provider openai --method api-key",
      "risk": "api usage is billed separately from the chatgpt plan",
      "quote": "# OpenAI Platform API key\nopenclaw models auth login --provider openai --method api-key"
-    },
-    "set_model": {
-     "value": "select gpt-6 astra as the default model",
-     "source": "https://docs.openclaw.ai/providers/openai/models.md",
-     "label": "openclaw: select gpt-6 astra",
-     "checked": "2026-12-29",
-     "command": "openclaw models set openai/gpt-6-astra",
-     "risk": "the change also affects scheduled jobs that inherit the default",
-     "quote": "Select `openai/gpt-6-astra` with an API-key profile or a ChatGPT/Codex subscription that\nhas access to it.\n\n```bash\nopenclaw models set openai/gpt-6-astra"
     },
     "runtime_check": {
      "value": "chat status identifies the native openai codex runtime",

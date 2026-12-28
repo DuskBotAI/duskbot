@@ -117,7 +117,7 @@
     },
     {
       "h": "which linux user should run hermes?",
-      "md": "**install hermes under the non-root account that will run the gateway.**[^4] by default, hermes can access the same files as that account.[^commands.hermes-vps.local_files] in `smart` mode, the default, a second model can approve low-risk commands without asking you.[^commands.hermes-permissions.default_mode][^4]\n\nconnect from your laptop. replace `user` with that account and `remote-host` with your server address.[^6] a browser console can change punctuation in pasted commands or tokens.[^commands.hermes-vps.browser_console]\n\n```sh\nssh user@remote-host\n```\n\nif you're using docker, skip the linux installer and systemd steps. use the docker commands below.[^5]"
+      "md": "**install hermes under the non-root account that will run the gateway.**[^4] by default, hermes can access the same files as that account.[^commands.hermes-vps.local_files] in `smart` mode, the default, a model review can approve low-risk commands without asking you.[^commands.hermes-permissions.default_mode][^4]\n\nconnect from your laptop. replace `user` with that account and `remote-host` with your server address.[^6] a browser console can change punctuation in pasted commands or tokens.[^commands.hermes-vps.browser_console]\n\n```sh\nssh user@remote-host\n```\n\nif you're using docker, skip the linux installer and systemd steps. use the docker commands below.[^5]"
     },
     {
       "h": "how do i install hermes agent on linux?",

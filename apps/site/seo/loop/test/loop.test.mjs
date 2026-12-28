@@ -10,7 +10,7 @@ import { anyapiClient } from '../anyapi.mjs';
 import { fromCrumbs, names, nimbleClient } from '../nimble.mjs';
 import { claudeArgs, cleanEnv } from '../claude.mjs';
 import { addDays, NeedsPerson, PACE } from '../config.mjs';
-import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand, withPages } from '../measure.mjs';
+import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand, measure, withPages } from '../measure.mjs';
 import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, trackRecord } from '../plan.mjs';
 import { weigh } from '../families.mjs';
 import { findOpenings } from '../openings.mjs';
@@ -388,6 +388,13 @@ test('a fact needs a quote that is in the release notes, and both passes', async
   assert.match(out.text, /read up to 0\.2\.50\)\n- Bots can be paused from the phone\. \(\/changelog, 0\.2\.50\)\n\n## things never/);
   assert.equal(await refreshFacts({ text: out.text, changelog, claude, folder: temp(), log: quiet }), null);
   const twice = withFacts(out.text, [{ line: 'Two.', version: '0.2.51' }], '0.2.51'); assert.equal(twice.match(/from the release notes/g).length, 1); assert.match(twice, /phone\..*\n- Two\./); assert.match(twice, /## things never to claim\n- x/);
+});
+
+test('a day whose nimble calls are used up still gets its measurements', async () => {
+  const state = new State(temp(), { caps: { nimble: 0, inspect: 0 }, today }), spend = async () => { state.spend('nimble'); };
+  const seeds = { keywords: [{ q: 'ai agent' }], questions: [{ q: 'which ai agent runs on my own computer' }] };
+  const out = await measure({ gsc: { query: async () => [] }, nimble: { rank: spend, answer: spend }, state, seeds, siteUrl, paths: ['/'], today, log: quiet });
+  assert.equal(out.taken, today); assert.deepEqual(out.ranks, {});
 });
 
 // ── shipping ──

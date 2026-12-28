@@ -1,6 +1,7 @@
 // one day's look at how the site does: search console for this and the last 28 days, which pages google indexed, our rank
 // for the tracked searches, and once a week whether chatgpt and gemini name us
 import { addDays, daysBetween, LAG_DAYS, RANKS_PER_DAY, TRACKED_MAX } from './config.mjs';
+import { BudgetSpent } from './state.mjs';
 
 // a search for us by name is not a search we can win. every "dusk ..." search is either ours or another dusk's
 export const isBrand = (q) => /(?:^|[^a-z])du[sc]k(?:[^a-z]|$)|dus[kt]?y?[\s._-]*bots?\b|dusk(?:ai|cloud|ly|s)\b|\bdask[\s._-]*bot/i.test(q);

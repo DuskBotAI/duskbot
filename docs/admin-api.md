@@ -9,6 +9,8 @@ working unchanged until the panel moves to these.
 - **Auth.** Every route needs a signed-in web session (`401 signed_out`) whose email
   is in `DUSK_ADMIN_EMAILS` (`403 not_admin`). Same cookie and CSRF rules as v1.
   All v2 routes are `GET`.
+  An admin grant's bearer works in place of the session on every `/v1/admin/*` route
+  ([admin-mcp.md](admin-mcp.md)): `401 invalid_token` once it ended.
 - **Errors.** Always JSON `{ "error": "<sentence for a person>", "code": "<code>" }`.
 
   | status | code | meaning |

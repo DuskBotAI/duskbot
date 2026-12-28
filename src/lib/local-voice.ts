@@ -62,7 +62,7 @@ export function localSystemVoicesAvailable(): boolean {
 type HostVoice = { configured?: boolean; ready?: boolean; standIn?: "system" } | undefined;
 
 /** True when the bots' server cannot speak at all: no key for its voice service, and no computer voice standing in. */
-export function botsHaveNoVoice(tts: ConfigStatus["tts"]): tts is NonNullable<ConfigStatus["tts"]> {
+export function botsHaveNoVoice(tts: ConfigStatus["tts"]): boolean {
   return Boolean(tts && !tts.configured && !tts.included && !tts.standIn);
 }
 

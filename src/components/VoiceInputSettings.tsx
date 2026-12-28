@@ -24,7 +24,7 @@ import { OpenSystemSettings } from "./OpenSystemSettings";
 import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 import { SettingsSelect } from "./SettingsSelect";
 import { hearModelLabel, VoiceLocalModelRow } from "./VoiceLocalModelRow";
-import { BotVoiceNotice, SpokenProgressRow } from "./VoiceServerRows";
+import { BotVoiceRow, SpokenProgressRow } from "./VoiceServerRows";
 
 type Engine = VoicePrefs["engine"];
 
@@ -532,7 +532,7 @@ export function VoiceInputSettings() {
     <>
       <SettingsGroup block="voice-bots">
         <SettingsRows>
-          <BotVoiceNotice />
+          <BotVoiceRow />
         </SettingsRows>
       </SettingsGroup>
       <SettingsGroup label={t("settings.voice.group.input")} block="voice">

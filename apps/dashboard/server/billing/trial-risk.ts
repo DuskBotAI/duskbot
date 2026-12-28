@@ -19,8 +19,8 @@ export const TRAIT_SIGNALS: readonly TrialSignal[] = ["caught_card", "caught_dev
 export const ADDRESS_SIGNALS: readonly TrialSignal[] = ["odd_dots", "made_up_name"];
 // a sibling address is no such sign: a name with a number after it is what people pick when theirs is taken
 const REAL_SIGNS: readonly TrialSignal[] = ["network_crowd", "scripted_signup", ...TRAIT_SIGNALS];
-/** what a running trial's use can show (trial-use.ts). Nothing pauses without `unexplained_use` */
-export const USE_SIGNALS = ["unexplained_use", "unexplained_hour", "detached_program", "no_bot_turn", "no_client_activity", "silent_app", "long_connection", "signup_medium", "signup_high", "caught_trait"] as const;
+/** what a running trial's use can show (trial-use.ts) */
+export const USE_SIGNALS = ["unexplained_use", "unexplained_hour", "detached_program", "no_bot_turn", "no_client_activity", "silent_app", "long_connection", "traced_program", "unjudged_use", "signup_medium", "signup_high", "caught_trait"] as const;
 export type UseSignal = (typeof USE_SIGNALS)[number];
 /** a trait several accounts share; it is caught when enough of its trials were just blocked, and most of them */
 export const TRAITS = ["card", "device", "domain"] as const;
@@ -50,13 +50,13 @@ export const TRIAL_RULES = {
   /** a running trial is paused at `line` points at `looks` looks in a row */
   use: {
     line: 15, looks: 2,
-    /** of the whole machine, over ten minutes and over an hour, spent by programs no bot, job, browser or update explains */
+    /** from when on a machine counts as busy, in percent of it */
     busyPercent: 20,
     /** a bot's work this recent speaks for the person: longer than a trial by default */
     turnHours: 96,
     /** a trial this close to its end is left alone: its first charge may be on its way */
     endMinutes: 60,
-    weights: { unexplained_use: 3, unexplained_hour: 1, detached_program: 2, no_bot_turn: 4, no_client_activity: 4, silent_app: 1, long_connection: 2, signup_medium: 1, signup_high: 2, caught_trait: 1 } as Record<UseSignal, number>,
+    weights: { unexplained_use: 3, unexplained_hour: 1, detached_program: 2, no_bot_turn: 4, no_client_activity: 4, silent_app: 1, long_connection: 2, traced_program: 1, unjudged_use: 1, signup_medium: 1, signup_high: 2, caught_trait: 1 } as Record<UseSignal, number>,
   },
   windowHours: { repeat: 24, mailServer: 7 * 24, hold: 7 * 24 },
   /** how long each keyed hash is kept */
@@ -73,26 +73,38 @@ export function trialMode(value: string | undefined): TrialMode {
   if (value !== "on" && value !== "watch" && value !== "off") throw new Error("Invalid DUSK_TRIAL_RISK.");
   return value;
 }
+/** DUSK_TRIAL_USE: what the score of a running trial's use does. `watch`, the default, keeps when it would have paused and why.
+ *  Without `DUSK_TRIAL_RISK=on` nothing pauses whatever this says */
+export function trialUseMode(value: string | undefined): TrialMode {
+  if (value === undefined || value === "") return "watch";
+  if (value !== "on" && value !== "watch" && value !== "off") throw new Error("Invalid DUSK_TRIAL_USE.");
+  return value;
+}
 export function trialRules(json: string | undefined): TrialRules {
-  const rules = structuredClone(TRIAL_RULES);
+  const rules = structuredClone(TRIAL_RULES), given = new Set<string>();
   const merge = (into: Record<string, unknown>, from: unknown) => {
     if (!from || typeof from !== "object" || Array.isArray(from)) throw new Error("Invalid DUSK_TRIAL_RULES.");
     for (const [key, value] of Object.entries(from)) {
       if (!Object.hasOwn(into, key)) throw new Error("Invalid DUSK_TRIAL_RULES.");
+      if (into === rules.use.weights) given.add(key);
       if (typeof into[key] === "object") merge(into[key] as Record<string, unknown>, value);
       else if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) into[key] = value;
       else throw new Error("Invalid DUSK_TRIAL_RULES.");
     }
   };
   if (json) {
-    let given: unknown;
-    try { given = JSON.parse(json); } catch { throw new Error("Invalid DUSK_TRIAL_RULES."); }
-    merge(rules, given);
+    let said: unknown;
+    try { said = JSON.parse(json); } catch { throw new Error("Invalid DUSK_TRIAL_RULES."); }
+    merge(rules, said);
   }
   const { medium, high } = rules.levels, ordinary = ORDINARY_SIGNALS.reduce((sum, signal) => sum + rules.weights[signal], 0);
   if (medium < 1 || high <= medium || Math.max(...Object.values(rules.weights)) >= high || ordinary >= high) throw new Error("Invalid DUSK_TRIAL_RULES.");
-  // the machine alone never pauses anyone, nor the machine and missing analytics together: a bot's work always speaks louder
-  const use = rules.use.weights, machine = use.unexplained_use + use.unexplained_hour + use.detached_program + use.long_connection;
+  // no single kind of fact may pause a trial by itself: a table where one could is refused
+  const use = rules.use.weights, seen = use.unexplained_use + use.unexplained_hour + use.detached_program + use.long_connection;
+  // these came later, so an operator's table from before them stays valid
+  let room = rules.use.line - 1 - seen - use.no_client_activity;
+  for (const late of ["traced_program", "unjudged_use"] as const) { if (!given.has(late)) use[late] = Math.max(0, Math.min(use[late], room)); room -= use[late]; }
+  const machine = seen + use.traced_program + use.unjudged_use;
   if (Math.max(...Object.values(use)) >= rules.use.line || machine + use.no_client_activity >= rules.use.line || rules.use.looks < 1 || rules.use.busyPercent < 1
     || rules.counts.decideSeconds < 1 || rules.attack.blocked > 0 && rules.attack.hours < 1 || rules.caught.commonAccounts < 1 || rules.caught.blocked < 1 || rules.caught.percent < 1 || rules.caught.days < 1) throw new Error("Invalid DUSK_TRIAL_RULES.");
   // an odd address counts beside a crowded network, which an office or a school is too: a new person there keeps the small trial

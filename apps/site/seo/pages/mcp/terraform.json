@@ -41,14 +41,15 @@
   },
   "og_line": "look up providers locally without a token.",
   "answer": "hashicorp’s official terraform mcp server needs no login for public docs locally, but an hcp token can allow writes.[^mcp.terraform.made_by][^mcp.terraform.sign_in] use `{{mcp.terraform.command}}` for public registry lookups.[^mcp.terraform.command]\n\nlocal hcp terraform access requires `TFE_TOKEN`. even with `ENABLE_TF_OPERATIONS` off by default, your app can edit variables and queue runs.[^1][^2] with apply permission and workspace auto-apply, those runs can change infrastructure without confirmation.[^21][^22]",
-  "before": "start docker. skip the token for local public registry lookups.[^3][^mcp.terraform.sign_in]\n\n**for one workspace’s run history**, team management requires essentials, standard or premium. on hcp terraform free, stick to local public lookups. the owners team token grants full organization access.[^4][^19]\n\n1. ask an owner or team manager to open organization **Settings** → **Teams** → **Create a team**. name it `mcp`, click **Create** and leave organization permissions off.[^6][^23]\n2. new teams default to **Secret**, so ask an organization owner to open workspace **Settings** → **Team Access** → **Add team and permissions**.[^23][^5] select `mcp`, then **Customize permissions for this team**.[^4]\n3. set **Run access** to **Read**. choose **No access** for variables and state. the preset **Read** role includes both.[^5]\n4. open organization **Settings** → **API tokens** → **Team Tokens** → **Create a team token**. select your team and expiry, then **Create**. revoke it there with **…** → **Delete** → **Confirm**.[^6][^19]\n\nkeep tokens out of chat and git. a user token acts as you across every organization you belong to. revoke it under **Account settings** → **Tokens** with the trash icon.[^7][^9]\n\nfor run history alone, set `TFE_TOKEN` in your app’s environment. replace the public docker command with this one.[^8][^mcp.terraform.read_only]\n\n```sh\ndocker run -i --rm -e TFE_TOKEN hashicorp/terraform-mcp-server --tools=list_runs\n```",
+  "before": "start docker. skip the token for local public registry lookups.[^3][^mcp.terraform.sign_in]\n\n**for one workspace’s run history**, team management requires essentials, standard or premium. on hcp terraform free, stick to local public lookups. the owners team token grants full organization access.[^4][^19]\n\n1. ask an owner or team manager to open organization **Settings** → **Teams** → **Create a team**. name it `mcp`, click **Create** and leave organization permissions off.[^6][^23]\n2. new teams default to **Secret**, so ask an organization owner to open workspace **Settings** → **Team Access** → **Add team and permissions**.[^23][^5] select `mcp`, then **Customize permissions for this team**.[^4]\n3. set **Run access** to **Read**. choose **No access** for variables and state. the preset **Read** role includes both.[^5]\n4. open organization **Settings** → **API tokens** → **Team Tokens** → **Create a team token**. select your team and expiry, then **Create**. revoke it there with **…** → **Delete** → **Confirm**.[^6][^19]\n\nkeep tokens out of chat and git. a user token acts as you across every organization you belong to. revoke it under **Account settings** → **Tokens** with the trash icon.[^7][^9]\n\nfor claude code, codex or grok build, run `read -rs TFE_TOKEN && export TFE_TOKEN` in bash. paste the team token and press enter. start the app from that terminal so it inherits `TFE_TOKEN`.[^25][^8]\n\nfor run history alone, replace the public docker command with this one.[^8][^mcp.terraform.read_only]\n\n```sh\ndocker run -i --rm -e TFE_TOKEN hashicorp/terraform-mcp-server --tools=list_runs\n```",
   "after": "using `list_runs` alone? name your organization and workspace. ask for the latest run’s status and compare it under **Runs**.[^1][^14]",
   "apps": {
     "notes": {
       "claude-code": "for run history, use `claude mcp add terraform --env TFE_TOKEN=\"$TFE_TOKEN\" -- docker run -i --rm -e TFE_TOKEN hashicorp/terraform-mcp-server --tools=list_runs` instead.[^11][^8] with a claude.ai login, open `/mcp` and disable any broader terraform connection.[^11]",
       "claude": "for desktop run history, add `\"env\": {\"TFE_TOKEN\": \"YOUR_TEAM_TOKEN\"}` beside `args` in `claude_desktop_config.json` and replace `args` with `[\"run\",\"-i\",\"--rm\",\"-e\",\"TFE_TOKEN\",\"hashicorp/terraform-mcp-server\",\"--tools=list_runs\"]` for the local server.[^3][^24] on the web, use the hosted beta instructions below.",
       "codex": "for run history, add `env_vars = [\"TFE_TOKEN\"]` under `[mcp_servers.terraform]` in your codex config.[^12] in `args`, insert `\"-e\", \"TFE_TOKEN\"` before the image and append `\"--tools=list_runs\"` after it.[^8]",
-      "cursor": "for run history, put `\"env\": {\"TFE_TOKEN\": \"${env:TFE_TOKEN}\"}` beside `args` in the terraform entry.[^13] in `args`, insert `\"-e\", \"TFE_TOKEN\"` before the image and append `\"--tools=list_runs\"` after it.[^8]"
+      "cursor": "for run history, put `\"env\": {\"TFE_TOKEN\": \"${env:TFE_TOKEN}\"}` beside `args` in the terraform entry.[^13] in `args`, insert `\"-e\", \"TFE_TOKEN\"` before the image and append `\"--tools=list_runs\"` after it.[^8]",
+      "dusk": "run `docker pull hashicorp/terraform-mcp-server` before pasting so the image download won’t delay the connection test.[^20] for run history, paste the claude code run-history command above and enter the team token when asked."
     }
   },
   "can": {
@@ -141,7 +142,7 @@
   "sections": [
     {
       "h": "what does ENABLE_TF_OPERATIONS change?",
-      "md": "with the flag off, `create_run` still offers `plan_and_apply`.[^1] if the workspace has auto-apply on and the token can apply runs, a successful plan can apply without confirmation.[^21][^22]\n\nchoose `plan_only` for previews. to prevent applies, give the team **Read** or **Plan** run access. for history alone, leave `create_run` out of the `--tools` list.[^1][^5]\n\n`ENABLE_TF_OPERATIONS=true` lets your app apply, discard or cancel runs. `auto_approve` skips manual approval. `is_destroy` creates a plan to remove infrastructure.[^1]\n\nthe flag also permits permanent team deletion. it allows workspace deletion only if the workspace manages no resources. projects must contain no workspaces or stacks before deletion. force unlocking requires workspace admin access.[^1]"
+      "md": "with the flag off, `create_run` still offers `plan_and_apply`.[^1] if the workspace has auto-apply on and the token can apply runs, a successful plan can apply without confirmation.[^21][^22]\n\nchoose `plan_only` for previews. to prevent applies, give the team **Read** or **Plan** run access. for history alone, leave `create_run` out of the `--tools` list.[^1][^5]\n\n`ENABLE_TF_OPERATIONS=true` lets your app apply, discard or cancel runs. `auto_approve` skips manual approval. `is_destroy` creates a plan to remove infrastructure.[^1]\n\nthe flag also permits permanent team deletion. it allows workspace deletion only if the workspace manages no resources. projects must contain no workspaces or stacks before deletion. force unlocking requires workspace admin access.[^1][^23]"
     },
     {
       "h": "how do i connect from claude on the web?",
@@ -150,9 +151,9 @@
   ],
   "errors": [
     {
-      "see": "codex times out on first launch",
-      "why": "docker’s image download can exceed the 10-second startup limit.",
-      "fix": "run `docker pull hashicorp/terraform-mcp-server` first, then reconnect.",
+      "see": "the first connection test or launch times out",
+      "why": "docker’s first image download can exceed the app’s startup limit. codex defaults to 10 seconds.",
+      "fix": "run `docker pull hashicorp/terraform-mcp-server` in a terminal. reconnect when the download finishes.",
       "src": [
         8,
         12,
@@ -162,10 +163,11 @@
     {
       "see": "public docs work but workspace tools are missing",
       "why": "docker lacks a valid token or a filter excludes those tools.",
-      "fix": "pass `-e TFE_TOKEN` before the image name. include the read tool you need in `--tools`",
+      "fix": "start the app from the terminal where you exported `TFE_TOKEN`. pass `-e TFE_TOKEN` before the image name. include the read tool you need in `--tools`",
       "src": [
         1,
-        8
+        8,
+        25
       ]
     },
     {
@@ -179,7 +181,7 @@
     },
     {
       "see": "`Terraform token is unauthorized` on the hosted beta",
-      "why": "the token may have expired, lost access or come from hcp europe.",
+      "why": "the token may be expired or revoked, or come from hcp europe.",
       "fix": "replace expired or revoked tokens. for hcp europe, skip the us endpoint.",
       "src": [
         9
@@ -255,12 +257,12 @@
     },
     {
       "label": "openai: codex mcp environment variables and startup timeout",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp configuration and approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -317,11 +319,18 @@
       "label": "anthropic: local mcp servers on claude desktop",
       "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "bash: silent input and exported environment variables",
+      "url": "https://man7.org/linux/man-pages/man1/bash.1.html",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
   },
   "voice": 2
 }

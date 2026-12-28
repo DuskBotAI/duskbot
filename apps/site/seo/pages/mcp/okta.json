@@ -40,7 +40,7 @@
   },
   "og_line": "find apps assigned to everyone.",
   "answer": "okta hosts its official managed mcp server at `{{mcp.okta.address}}`.[^mcp.okta.address] register an oidc app, enter its client id and sign in through okta with pkce.[^2][^mcp.okta.client_id]\n\nonly workforce identity orgs qualify for early access. ask your okta account team to enable it.[^1] for group assignments, start with `okta.groups.read` alone.[^3]",
-  "before": "core identity requires universal directory, sso, mfa, adaptive mfa or lifecycle management. okta excludes government moderate, government high and us military orgs.[^1]\n\nyour client must support mcp `2025-11-25` or `2026-07-28`.[^mcp.okta.protocol] enable the early access features your group tools need. for self-service features, a super admin opens **Settings** → **Features** → **Edit**, selects them and clicks **Save**.[^24][^25]\n\nskip `okta.groups.manage`. adding someone to a group can give them its apps without an okta confirmation prompt.[^3][^4]\n\n1. in the admin console, click your username at the top right. copy the domain for `YOUR_OKTA_DOMAIN`.[^5]\n2. open **Applications and Resources** → **Applications** → **Create App Integration** → **Classic experience**. choose **OIDC - OpenID Connect**.[^6] choose **Web Application** for claude on web and desktop. anthropic hosts both connections. choose **Native Application** for the other clients.[^2][^8]\n3. click **Next**, name the app and select **Authorization code**. enter your client’s callback under **Sign-in redirect URIs**.[^2] if you need the client id first, save with a temporary loopback uri and replace it before signing in.[^6][^9]\n4. **Assignments** defaults to everyone. choose **Limit access to selected groups**, enter your group and click **Save**.[^6]\n5. ask a super admin to click **Grant** only for `okta.groups.read` under **Okta API Scopes**.[^mcp.okta.scope_grants][^3] under **General**, confirm **Proof Key for Code Exchange (PKCE)** and copy **Client ID**. for native apps, set **Client authentication** to **None**.[^2][^6]\n6. for clients that reveal their callback after setup, return to **General** → **General Settings** → **Edit**. replace the temporary entry under **Sign-in redirect URIs** and click **Save**.[^6]\n\naccess tokens last one hour.[^mcp.okta.token_lifetime] for automatic renewal, enable **Refresh Token** under **Grant type**.[^26] in codex, grok build and dusk bot (which we make), request `offline_access` as shown below. claude requests it automatically when okta advertises it. claude code adds it to pinned scopes under the same condition.[^7][^8]",
+  "before": "core identity requires universal directory, sso, mfa, adaptive mfa or lifecycle management. okta excludes government moderate, government high and us military orgs.[^1]\n\nyour client must support mcp `2025-11-25` or `2026-07-28`.[^mcp.okta.protocol] enable the early access features your group tools need. for self-service features, a super admin opens **Settings** → **Features** → **Edit**, selects them and clicks **Save**.[^24][^25]\n\nskip `okta.groups.manage`. adding someone to a group can give them its apps without an okta confirmation prompt.[^3][^4]\n\nsign in with an admin role that can view groups. read-only admin works.[^28][^29] the token can read every group your role covers. for a super admin, that means the whole org.[^1][^30]\n\n1. in the admin console, click your username at the top right. copy the domain for `YOUR_OKTA_DOMAIN`.[^5]\n2. open **Applications and Resources** → **Applications** → **Create App Integration** → **Classic experience**. choose **OIDC - OpenID Connect**.[^6] for claude web and desktop, we recommend **Web Application** because anthropic hosts both connections and accepts a client secret.[^8][^28] choose **Native Application** for the other clients.[^2]\n3. click **Next**, name the app and select **Authorization code**. enter your client’s callback under **Sign-in redirect URIs**.[^2] if you need the client id first, save with a temporary loopback uri and replace it before signing in.[^6][^9]\n4. **Assignments** defaults to everyone. choose **Limit access to selected groups**, enter a dedicated group of authorized admins and click **Save**.[^6] okta bars its built-in **Okta Administrators** group from app assignments.[^4]\n5. ask a super admin to click **Grant** only for `okta.groups.read` under **Okta API Scopes**.[^mcp.okta.scope_grants][^3] under **General**, confirm **Proof Key for Code Exchange (PKCE)** and copy **Client ID**. for native apps, set **Client authentication** to **None**.[^2][^6]\n6. for clients that reveal their callback after setup, return to **General** → **General Settings** → **Edit**. replace the temporary entry under **Sign-in redirect URIs** and click **Save**.[^6]\n\naccess tokens last one hour.[^mcp.okta.token_lifetime] for automatic renewal, enable **Refresh Token** under **Grant type**.[^26] in codex, grok build and dusk bot (which we make), request `offline_access` as shown below. claude and claude code add it when okta advertises it.[^7][^8]",
   "after": "look for `read_group` in your app’s tools. if `manage_group` appears, review your grants before continuing.[^3]",
   "apps": {
     "unlisted": true,
@@ -79,16 +79,27 @@
         {
           "text": "for refresh tokens, use `codex mcp login okta --scopes okta.groups.read,offline_access` instead.[^9][^26]"
         }
+      ],
+      "cursor": [
+        {
+          "text": "for grok build desktop, register `http://localhost:8787/callback` in okta. replace `YOUR_OKTA_DOMAIN` and `YOUR_CLIENT_ID` below. the native app needs no client secret.[^6][^10]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"okta\": {\n      \"url\": \"https://YOUR_OKTA_DOMAIN/mcp\",\n      \"auth\": {\n        \"CLIENT_ID\": \"YOUR_CLIENT_ID\",\n        \"scopes\": [\"okta.groups.read\"]\n      }\n    }\n  }\n}",
+          "label": "use .cursor/mcp.json for one project or ~/.cursor/mcp.json for all projects"
+        },
+        {
+          "text": "if the file already has `mcpServers`, add only the `okta` entry inside it. for refresh tokens, add `\"offline_access\"` to `scopes`. save and complete sign-in in your browser.[^10][^26]"
+        }
       ]
     },
     "notes": {
-      "claude": "choose **Your own OAuth client** on web and desktop. register `https://claude.ai/api/mcp/auth_callback` and enter the client id plus any secret okta issued.[^8] keep the secret out of chat and git. retire old secrets under **General** → **Client Secrets** → **Inactive**.[^27]",
-      "cursor": "on desktop, register `http://localhost:8787/callback` and set `\"auth\": {\"CLIENT_ID\":\"YOUR_CLIENT_ID\",\"scopes\":[\"okta.groups.read\"]}` beside `url`. for refresh tokens, add `\"offline_access\"` to that array.[^10][^26]",
+      "claude": "choose **Your own OAuth client** on web and desktop. register `https://claude.ai/api/mcp/auth_callback` and enter the web app’s client id and secret.[^8][^28] keep the secret out of chat and git. retire old secrets under **General** → **Client Secrets** → **Inactive**.[^27]",
       "dusk": "under **Sign-in app**, enter **Client ID** and set **Scopes** to `okta.groups.read` or `okta.groups.read offline_access` for refresh tokens. save, then register the redirect uri the editor shows before signing in.[^11][^26]"
     }
   },
   "can": {
-    "intro": "this setup allows group reads only. every action below needs both the matching scope and your own okta permissions.[^1][^12]",
+    "intro": "this setup allows group reads only. your admin role limits which groups you can see. every action below also needs its matching scope.[^1][^12]",
     "rows": [
       {
         "label": "groups",
@@ -147,7 +158,7 @@
     },
     {
       "h": "can i restrict lookups to one group?",
-      "md": "**Assignments** limits who connects. `okta.groups.read` can expose other groups, their members and assigned apps within your permissions.[^2][^3]\n\nkeep separate oidc apps for readers and admins.[^2]"
+      "md": "**Assignments** limits who connects. `okta.groups.read` can expose other groups, their members and assigned apps within your permissions.[^2][^3]\n\nask for a custom admin role with **View groups** limited to the groups you need.[^31] keep separate oidc apps for readers and admins.[^2]"
     }
   ],
   "errors": [
@@ -168,6 +179,16 @@
         3,
         12,
         24
+      ]
+    },
+    {
+      "see": "`read_group` appears but group lookups fail",
+      "why": "okta can issue the scope even when your account lacks permission to view groups.",
+      "fix": "sign in with an assigned admin account that can view those groups. read-only admin works.",
+      "src": [
+        28,
+        29,
+        31
       ]
     },
     {
@@ -334,6 +355,26 @@
     {
       "label": "okta: manage and retire oidc client secrets",
       "url": "https://help.okta.com/oie/en-us/content/topics/apps/oauth-client-cred-mgmt.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: oauth app types, admin permissions and silent downscoping",
+      "url": "https://developer.okta.com/docs/guides/implement-oauth-for-okta/main/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: read-only administrator permissions",
+      "url": "https://help.okta.com/en-us/content/topics/security/administrators-read-only-admin.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: super administrator access",
+      "url": "https://help.okta.com/oie/en-us/content/topics/security/administrators-super-admin.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: custom administrator permissions for viewing groups",
+      "url": "https://help.okta.com/en-us/Content/Topics/Security/custom-admin-role/about-role-permissions.htm",
       "checked": "2026-12-29"
     }
   ],

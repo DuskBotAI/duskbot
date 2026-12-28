@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 249,
+ "ready": 258,
  "pages": [
   {
    "order": 1,
@@ -6280,7 +6280,7 @@
    "search": "terraform mcp server",
    "volume": 390,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "terraform mcp 390/14"
    ],
@@ -6288,7 +6288,8 @@
    "facts": [
     "mcp.terraform"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 252,
@@ -6299,7 +6300,7 @@
    "search": "godot mcp",
    "volume": 2400,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "godot mcp server 390/3"
    ],
@@ -6307,7 +6308,8 @@
    "facts": [
     "mcp.godot"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 253,
@@ -6357,7 +6359,7 @@
    "search": "microsoft learn mcp server",
    "volume": 480,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "microsoft learn mcp 320/29"
    ],
@@ -6365,7 +6367,8 @@
    "facts": [
     "mcp.microsoft-learn"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 256,
@@ -6416,7 +6419,7 @@
    "search": "zapier mcp",
    "volume": 2400,
    "difficulty": 7,
-   "ready": false,
+   "ready": true,
    "also": [
     "zapier mcp server 320/8"
    ],
@@ -6424,7 +6427,8 @@
    "facts": [
     "mcp.zapier"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 259,
@@ -6435,7 +6439,7 @@
    "search": "linkedin mcp",
    "volume": 1900,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "linkedin mcp server 590/8"
    ],
@@ -6443,7 +6447,8 @@
    "facts": [
     "mcp.linkedin"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 260,
@@ -6454,7 +6459,7 @@
    "search": "grafana mcp",
    "volume": 1900,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "grafana mcp server 590/7"
    ],
@@ -6462,7 +6467,8 @@
    "facts": [
     "mcp.grafana"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 261,
@@ -6492,7 +6498,7 @@
    "search": "filesystem mcp server",
    "volume": 880,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "filesystem mcp 590/16"
    ],
@@ -6500,7 +6506,8 @@
    "facts": [
     "mcp.filesystem"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 263,
@@ -6661,7 +6668,47 @@
    "facts": [],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 271,
+   "page": "/mcp/sentry",
+   "type": "mcp",
+   "record": "seo/pages/mcp/sentry.json",
+   "cluster": "mcp",
+   "search": "sentry mcp",
+   "volume": 1600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "sentry mcp server 320/21"
+   ],
+   "must_have": "org and project in the address path, seer costs, stdio for self-hosted",
+   "facts": [
+    "mcp.sentry"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 272,
+   "page": "/mcp/home-assistant",
+   "type": "mcp",
+   "record": "seo/pages/mcp/home-assistant.json",
+   "cluster": "mcp",
+   "search": "home assistant mcp",
+   "volume": 1300,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "home assistant mcp server 480/16"
+   ],
+   "must_have": "the built-in integration at /api/mcp and the community ha-mcp. only exposed entities. your address is your own, so claude on the web needs it reachable from the internet: say the risk",
+   "facts": [
+    "mcp.home-assistant"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 262
+ "written": 264
 }

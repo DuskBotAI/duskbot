@@ -420,7 +420,7 @@
      "quote": "Callers need `EXECUTE` on the MCP, `USE CATALOG` and `USE SCHEMA` on its parents, and assignment to the workspace."
     },
     "read_only": {
-     "value": "apply a read-only policy to genie one to block ontology drafts and feedback",
+     "value": "use a service policy to deny ontology_create_page and ontology_submit_feedback",
      "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology.md",
      "label": "databricks: unity ontology mcp tools",
      "checked": "2026-12-29",
@@ -820,18 +820,18 @@
      "quote": "Both the MCP service and the required product API must be enabled in the Google Cloud project that owns your OAuth client."
     },
     "read_only": {
-     "value": "request only gmail.readonly to read messages and settings",
-     "source": "https://developers.google.com/workspace/gmail/api/auth/scopes.md.txt",
-     "label": "google: gmail oauth scopes",
-     "checked": "2026-12-29",
-     "quote": "`https://www.googleapis.com/auth/gmail.readonly` | View your email messages and settings."
-    },
-    "message_access": {
-     "value": "gmail.messages.readonly lets you read email without granting settings access",
+     "value": "request only gmail.messages.readonly to search and read email",
      "source": "https://raw.githubusercontent.com/googleapis/google-api-python-client/main/googleapiclient/discovery_cache/documents/gmail.v1.json",
      "label": "google: gmail api discovery document",
      "checked": "2026-12-29",
      "quote": "\"https://www.googleapis.com/auth/gmail.messages.readonly\": {\n\"description\": \"Read your emails\""
+    },
+    "message_access": {
+     "value": "gmail.readonly also lets you read drafts and settings",
+     "source": "https://developers.google.com/workspace/gmail/api/auth/scopes.md.txt",
+     "label": "google: gmail oauth scopes",
+     "checked": "2026-12-29",
+     "quote": "`https://www.googleapis.com/auth/gmail.readonly` | View your email messages and settings."
     },
     "cost": {
      "value": "standard tier includes 5,000 free requests per project daily",
@@ -1310,6 +1310,13 @@
      "label": "home assistant: connecting claude",
      "checked": "2026-12-29",
      "quote": "Claude connects to your MCP server from the cloud, also when you use Claude Desktop. Your Home Assistant instance must be accessible from the internet."
+    },
+    "account_access": {
+     "value": "regular users and admins can control the same entities. admin settings require separate permission",
+     "source": "https://contributors.home-assistant.io/core/internals/permissions/",
+     "label": "home assistant: user and administrator permissions",
+     "checked": "2026-12-29",
+     "quote": "Users and administrators can control the same entities. What sets administrators apart is user.is_admin, which code checks separately for anything that changes configuration."
     }
    }
   },
@@ -1602,7 +1609,7 @@
     },
     "read_only": {
      "value": "in codex, use enabled_tools to allow only read tools",
-     "source": "https://developers.openai.com/codex/mcp.md",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
      "label": "openai: codex mcp tool permissions",
      "checked": "2026-12-29",
      "quote": "`enabled_tools` (optional): Tool allow list."

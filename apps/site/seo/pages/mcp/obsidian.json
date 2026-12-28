@@ -46,10 +46,24 @@
     "unlisted": true,
     "notes": {
       "claude-code": "leave `--scope user` out of bitbonsai’s example to keep this vault private to the current project.[^4][^7]",
-      "claude": "obsidian’s own claude plugin adds skills. to see mcpvault’s tools in claude desktop, open **+** → **Connectors** in the chat box.[^1][^8]",
-      "dusk": "existing bots can read the folder by default. to limit access, stop each other bot’s running turns and deselect obsidian under **Tools** → **Access** → **MCP servers**.[^21]"
+      "claude": "obsidian’s own claude plugin adds skills. to see mcpvault’s tools in claude desktop, open **+** → **Connectors** in the chat box.[^1][^8]"
     },
     "steps": {
+      "claude": [
+        {
+          "text": "in claude desktop, open the **Claude** menu → **Settings…** → **Developer** → **Edit Config**. this creates the file if it’s missing.[^19]\n\n- mac: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux: `~/.config/Claude/claude_desktop_config.json`[^19]"
+        },
+        {
+          "text": "if the file already has an `mcpServers` section, add only the `obsidian` entry inside it.[^3]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"obsidian\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@bitbonsai/mcpvault@latest\", \"/path/to/your/vault\", \"--read-only\"]\n    }\n  }\n}",
+          "label": "replace the folder path before saving"
+        },
+        {
+          "text": "save the file, quit claude desktop completely and reopen it.[^19]"
+        }
+      ],
       "codex": [
         {
           "text": "to limit the vault to one trusted project, add this block to that project’s `.codex/config.toml` file.[^4][^9]"
@@ -66,6 +80,21 @@
         {
           "code": "{\n  \"mcpServers\": {\n    \"obsidian\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@bitbonsai/mcpvault@latest\", \"/path/to/your/vault\", \"--read-only\"]\n    }\n  }\n}",
           "label": "replace the folder path before saving"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "**before adding obsidian**, existing bots get access by default once the server passes its test. for any bot that must never read the folder, stop its running turns. open that bot’s **Tools** → **Access** → **MCP servers** and select only the servers it should use.[^21]"
+        },
+        {
+          "text": "open **Plugins** → **MCP servers** → **Add server** and paste the command below.[^21]"
+        },
+        {
+          "code": "npx -y @bitbonsai/mcpvault@latest /path/to/your/vault --read-only",
+          "label": "replace the folder path before adding"
+        },
+        {
+          "text": "press **Add**. the server turns on when it passes the connection test.[^21]"
         }
       ]
     }
@@ -131,7 +160,7 @@
     },
     {
       "h": "do i need the local rest api plugin to read the active note?",
-      "md": "no. turn on obsidian’s cli (see when a plain integration is simpler below), then run `obsidian read`, which prints the active note. the cli reaches the whole vault and can delete notes and run javascript. mcpvault’s folder and read-only limits don’t apply.[^14][^4]\n\ncoddingtonbear’s community plugin **Local REST API with MCP** requires an api key. its server can edit the open note, delete files and run obsidian commands.[^13]\n\nstick with mcpvault if you want to search saved notes while obsidian is closed.[^5]"
+      "md": "no. turn on obsidian’s cli (see when a plain integration is simpler below), then use `obsidian read` to print the active note. the cli reaches the whole vault and can delete notes and run javascript. mcpvault’s folder and read-only limits don’t apply.[^14][^4]\n\ncoddingtonbear’s community plugin **Local REST API with MCP** requires an api key. its server can edit the open note, delete files and run obsidian commands.[^13]\n\nstick with mcpvault if you want to search saved notes while obsidian is closed.[^5]"
     }
   ],
   "errors": [
@@ -190,7 +219,7 @@
     },
     {
       "q": "can i allow edits but block deletes?",
-      "a": "yes. in mcpvault 0.20.0 or later, replace `--read-only` with `--disable-tools delete_note,move_note,move_file` to block deletes and moves. back up first. `write_note` can still overwrite a whole note.[^3][^11]"
+      "a": "yes. in mcpvault 0.20.0 or later, replace `--read-only` with `--disable-tools=delete_note,move_note,move_file` to block deletes and moves. back up first. `write_note` can still overwrite a whole note.[^3][^11]"
     },
     {
       "q": "will moving a note fix the links pointing to it?",
@@ -240,12 +269,12 @@
     },
     {
       "label": "openai: codex mcp settings",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: project settings and approvals",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -289,7 +318,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "model context protocol: windows paths in json",
+      "label": "model context protocol: claude desktop configuration and windows paths",
       "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
       "checked": "2026-12-29"
     },

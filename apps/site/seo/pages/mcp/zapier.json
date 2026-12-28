@@ -45,7 +45,7 @@
   "after": "refresh your tool list. look for your first gmail search in the server’s **History** tab.[^5][^1]",
   "apps": {
     "notes": {
-      "claude-code": "on claude team or enterprise, an owner may need to approve the server first.[^12] with a claude.ai login, look for zapier in `/mcp` before adding it again.[^13] after a direct install, restart claude code and choose **Authenticate**, then **Copy prompt** → **Continue** → **Allow** after reviewing access.[^12]",
+      "claude-code": "the command adds zapier only to this project. add `--scope user` before `zapier` for every project.[^13] on claude team or enterprise, an owner may need to approve the server first.[^12] with a claude.ai login, look for zapier in `/mcp` before adding it again.[^13] after a direct install, restart claude code and choose **Authenticate**, then **Copy prompt** → **Continue** → **Allow** after reviewing access.[^12]",
       "codex": "skip the login command if adding zapier opened your browser. confirm `zapier` appears in the `/mcp` list after sign-in.[^14]"
     },
     "steps": {
@@ -62,11 +62,14 @@
       ],
       "cursor": [
         {
-          "text": "the plugin adds four skills, including onboarding, and a rule for every zapier interaction. if your team chose **Default Off**, use **Customize** → **Zapier** → **Install** instead.[^15][^16]"
+          "text": "the plugin adds four skills, including onboarding, and a rule for every zapier interaction.[^15] if your team already enabled it, skip installation.[^16]"
         },
         {
           "code": "/add-plugin zapier",
-          "label": "run in grok build unless your team already distributed zapier"
+          "label": "run in grok build"
+        },
+        {
+          "text": "or open **Customize**, find **Zapier** in the marketplace and click **Install**. use this route if your team chose **Default Off**.[^23][^16]"
         },
         {
           "text": "open a new **Agent** chat and ask which zapier actions you have enabled. sign in when prompted.[^15][^16]"
@@ -77,7 +80,10 @@
           "text": "**Connected apps** → **Zapier** offers built-in sign-in on zapier’s page. the docs don’t say if it uses your default mcp server.[^22]"
         },
         {
-          "text": "to use the limits from steps 1–4, open that server in [zapier mcp](https://mcp.zapier.com) → **Settings** → **API token** → **Generate token**. copy the token and keep it out of chat and git.[^17]"
+          "text": "no server yet? at [zapier mcp](https://mcp.zapier.com), click **Add MCP server** → **Other**, then follow steps 1–4 above.[^17]"
+        },
+        {
+          "text": "on that server, open **Settings** → **API token** → **Generate token**. copy the token and keep it out of chat and git.[^17]"
         },
         {
           "text": "open **plugins** → **MCP servers** → **Add server**. enter `{{mcp.zapier.address}}` and add the header `Authorization: Bearer YOUR_CONNECTION_TOKEN` with your token.[^22][^17]"
@@ -174,10 +180,11 @@
     {
       "see": "removed tools still appear",
       "why": "your app may have cached the old list.",
-      "fix": "restart claude desktop or reload the grok build window. for other oauth apps, disconnect and reconnect under **Clients**.",
+      "fix": "restart claude desktop or reload the grok build window. in claude code, open `/mcp` → `zapier` → **Reconnect**. restart other apps first. if you remove an oauth app under **Clients**, sign in again.",
       "src": [
         5,
-        9
+        9,
+        13
       ]
     },
     {
@@ -262,7 +269,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "anthropic: claude.ai connectors in claude code",
+      "label": "anthropic: claude code mcp scopes, connectors and refresh",
       "url": "https://code.claude.com/docs/en/mcp.md",
       "checked": "2026-12-29"
     },
@@ -310,11 +317,18 @@
       "label": "dusk bot: files and apps",
       "url": "https://dusk.bot/docs/files-and-apps",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: installing marketplace plugins",
+      "url": "https://docs.grok.com/build/agents-window/plugins.md",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
   },
   "voice": 2
 }

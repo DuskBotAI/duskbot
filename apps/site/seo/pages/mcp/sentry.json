@@ -1,0 +1,427 @@
+{
+  "path": "/mcp/sentry",
+  "type": "mcp",
+  "server": "sentry",
+  "part": "code",
+  "title": "Sentry MCP server setup, project URLs and Seer costs",
+  "nav": "sentry",
+  "h1": "how to connect sentry mcp to one project",
+  "description": "Connect Sentry MCP to Claude Code, Claude, Codex or Grok Build. Limit access to one project, avoid Seer charges and use stdio for self-hosted Sentry.",
+  "keyword": "sentry mcp",
+  "keywords": [
+    "sentry mcp server",
+    "sentry mcp claude code",
+    "sentry mcp codex",
+    "sentry mcp cursor",
+    "sentry mcp read only",
+    "sentry mcp self hosted",
+    "sentry seer pricing"
+  ],
+  "tags": [
+    "mcp",
+    "sentry",
+    "debugging",
+    "error tracking"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/sentry",
+    "/mcp/github",
+    "/mcp/chrome-devtools",
+    "/mcp/playwright"
+  ],
+  "art": {
+    "logo": "sentry",
+    "label": "Sentry",
+    "props": [
+      "p-magnifier",
+      "p-shield"
+    ],
+    "bubble": "which release broke it?"
+  },
+  "og_line": "trace the error without changing it.",
+  "answer": "sentry runs its official mcp server at `{{mcp.sentry.address}}`.[^mcp.sentry.address] sign in to sentry with oauth in your browser.[^mcp.sentry.sign_in]\n\nthe first approval screen selects every permission.[^mcp.sentry.default_access] that can let your app resolve issues and permanently delete dashboards.[^2][^mcp.sentry.deletion] to investigate a crash, choose one project and keep only **Inspect Issues & Events**.[^mcp.sentry.read_only]",
+  "before": "self-hosting sentry? skip the hosted addresses and use the stdio instructions below.[^17]\n\nin sentry, open **Settings** → **Projects** and select your project.[^5] for `acme.sentry.io/projects/checkout/` the organization slug is `acme` and the project slug is `checkout`. ignore the numeric `project` query parameter.[^6]\n\nreplace the base address in your app’s setup before connecting.[^1]\n\n- one project: `https://mcp.sentry.dev/mcp/YOUR_ORG/YOUR_PROJECT`\n- one organization: `https://mcp.sentry.dev/mcp/YOUR_ORG`\n\nuse your slugs in place of the capitals. a distributed trace can still show spans from other projects you can access.[^mcp.sentry.traces]\n\nat sign-in, clear every box except **Inspect Issues & Events**, then click **Approve**. this also leaves seer off.[^2][^24]",
+  "after": "ask your app to run sentry’s `whoami` and return only `sessionConstraints`. for a project connection, look for both `organizationSlug` and `projectSlug`. a `null` result means the connection has no url restrictions.[^11]",
+  "apps": {
+    "notes": {
+      "claude-code": "using a claude.ai login? open `/mcp` and turn off any broader sentry connector for this project.[^7]",
+      "claude": "the directory’s **Sentry** connector uses the base address.[^8] for one project, choose **+ Add** → **Add custom connector** and paste the longer address.[^9]",
+      "codex": "run `codex mcp get sentry` and look for `enabled: true` plus both slugs.[^5]",
+      "cursor": "keep the project address in `.cursor/mcp.json` to use it only in this codebase. the file under `~/.cursor/mcp.json` applies across projects.[^10]"
+    },
+    "steps": {
+      "codex": [
+        {
+          "code": "codex mcp add sentry --url https://mcp.sentry.dev/mcp/YOUR_ORG/YOUR_PROJECT",
+          "label": "replace both slugs and run in your terminal"
+        },
+        {
+          "code": "codex mcp login sentry",
+          "label": "run unless you already signed in"
+        },
+        {
+          "text": "approve in your browser with only **Inspect Issues & Events** selected.[^5][^28]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "open **plugins** → **MCP servers** and paste your project address.[^35]"
+        },
+        {
+          "code": "https://mcp.sentry.dev/mcp/YOUR_ORG/YOUR_PROJECT",
+          "label": "replace both slugs before pasting"
+        },
+        {
+          "text": "at sentry’s oauth prompt, keep only **Inspect Issues & Events** selected.[^1][^5]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "**Inspect Issues & Events** gives you read-only access. seer analysis needs a separate permission. other actions depend on your sentry permissions.[^2][^4]\n\nclaude’s **Allow always** lets a tool run again without asking. grok build asks before each tool call by default.[^9][^10]",
+    "rows": [
+      {
+        "label": "issues",
+        "cells": [
+          "read the latest stack trace, suspect commit and event details",
+          "with **Triage Issues**, assign or resolve an issue or post a note the whole team sees. no mcp tool deletes the note"
+        ],
+        "src": [
+          2,
+          12,
+          30
+        ]
+      },
+      {
+        "label": "traces and replays",
+        "cells": [
+          "follow spans across services and inspect a session replay",
+          "no"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "projects, teams and dsns",
+        "cells": [
+          "find projects, teams and dsns",
+          "create or change them with **Manage Projects & Teams**. a project connection hides `create_project`"
+        ],
+        "src": [
+          2,
+          19,
+          25
+        ]
+      },
+      {
+        "label": "dashboards",
+        "cells": [
+          "read widget queries, filters and layout",
+          "create, edit or permanently delete a dashboard and its widgets"
+        ],
+        "src": [
+          2,
+          3,
+          13
+        ]
+      },
+      {
+        "label": "alerts and monitors",
+        "cells": [
+          "inspect alert rules and cron, uptime and metric monitors",
+          "create or edit rules and monitors. deleting a rule permanently removes its notifications but keeps its monitors. separate tools permanently delete uptime monitors, metric monitors or individual cron environments"
+        ],
+        "src": [
+          2,
+          25,
+          26,
+          31,
+          32,
+          33
+        ]
+      },
+      {
+        "label": "snapshots",
+        "cells": [
+          "view snapshots and their images",
+          "with **Approve Snapshots**, approve changes so the status check passes"
+        ],
+        "src": [
+          2,
+          25
+        ]
+      },
+      {
+        "label": "seer",
+        "cells": [
+          "with **Seer** access, see an existing root cause and suggested fix. inspect alone hides the analysis",
+          "start a new analysis with **Seer** access. no mcp tool can cancel it"
+        ],
+        "src": [
+          12,
+          14
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "which unresolved issue did sentry see most recently in this project over the past 24 hours? search all environments. return only its short id, title and last seen time. skip seer and make no changes.",
+    "why": "open **Issues** → **Feed**, select the same project and last 24 hours, then filter by `is:unresolved`. sort by **Last Seen**.[^20][^27]\n\ncompare the first row. if it differs, clear any environment filter and refresh."
+  },
+  "sections": [
+    {
+      "h": "when does seer spend credit?",
+      "md": "reading a stack trace needs no seer run. granting **Seer** to read an old analysis also lets `analyze_issue_with_seer` start a paid run. it does that when no analysis exists or the last run failed.[^12][^14]\n\nseer charges per action. you can use it on a paid plan or trial. paid plans include $5 in credit each billing cycle.[^16][^mcp.sentry.cost]\n\nin the billing overview, open the seer credit section. set a daily usage limit. with auto-reload on, sentry buys more credit when your balance reaches $5 or less.[^15]"
+    },
+    {
+      "h": "how do i connect self-hosted sentry over stdio?",
+      "md": "use the sentry cli. local connections normally include write tools and omit seer on self-hosted instances.[^17][^19]\n\nfor oauth on sentry 26.1.0 or later, open **Settings** → **Developer Settings** → **Applications** → **Create New Application**. choose **Public**. enter a name and any redirect url, such as `https://example.com/callback` then save and copy the **Client ID**.[^18]\n\nreplace the client id and host, then run these commands in your terminal.[^17][^18]\n\n```sh\nnpm install -g sentry\nSENTRY_CLIENT_ID=YOUR_CLIENT_ID sentry auth login --url https://sentry.example.com\n```\n\nchoose your app below. replace the host and both slugs. each setup limits tools to reads and switches off server telemetry.[^17][^19]\n\n**codex**[^28]\n\n```sh\ncodex mcp add sentry --env SENTRY_HOST=sentry.example.com --env SENTRY_CLI_NO_TELEMETRY=1 -- sentry mcp YOUR_ORG/YOUR_PROJECT --access=inspect\n```\n\n**claude code**[^7]\n\n```sh\nclaude mcp add --env SENTRY_HOST=sentry.example.com --env SENTRY_CLI_NO_TELEMETRY=1 --transport stdio sentry -- sentry mcp YOUR_ORG/YOUR_PROJECT --access=inspect\n```\n\n**grok build** uses `.cursor/mcp.json` in your project.[^10]\n\n**claude desktop** uses these files.[^34]\n\n- macos: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n\nadd the `sentry` entry under `mcpServers` in your app’s file.\n\n```json\n{\n  \"mcpServers\": {\n    \"sentry\": {\n      \"command\": \"sentry\",\n      \"args\": [\"mcp\", \"YOUR_ORG/YOUR_PROJECT\", \"--access=inspect\"],\n      \"env\": {\n        \"SENTRY_HOST\": \"sentry.example.com\",\n        \"SENTRY_CLI_NO_TELEMETRY\": \"1\"\n      }\n    }\n  }\n}\n```\n\nrestart claude desktop.[^34] open **Settings** → **Desktop app** → **Manage** next to **Extensions**. look under **Local MCP servers** for the connection status.[^29]\n\nsee [claude desktop’s local server settings](/guides/claude-desktop-mcp-servers). web connectors run from anthropic’s cloud.[^9]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "`find_projects` disappears after sign-in",
+      "why": "the project address hides the project picker.",
+      "fix": "ask about the project directly. if you need to compare projects, reconnect with the organization address.",
+      "src": [
+        1,
+        19
+      ]
+    },
+    {
+      "see": "claude code says `MCP server sentry already exists in local config`",
+      "why": "you already added a server with that name at the same scope.",
+      "fix": "open `/mcp` and inspect the existing connection before adding another.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "see": "sentry returns `Rate Limited`",
+      "why": "parallel tool calls can exhaust sentry’s api allowance.",
+      "fix": "wait until the time in the message. ask your app to fetch one issue at a time.",
+      "src": [
+        17
+      ]
+    },
+    {
+      "see": "self-hosted sign-in fails even with `SENTRY_HOST` set",
+      "why": "the cli requires the host in the login command before it trusts that server.",
+      "fix": "include `--url` with your instance’s full https address when you sign in.",
+      "src": [
+        18
+      ]
+    },
+    {
+      "see": "the local server connects but ai search tools are missing",
+      "why": "natural language search needs a model provider on the local server.",
+      "fix": "give your app one issue url and ask for `get_issue_details`. that lookup works without a search provider.",
+      "src": [
+        12,
+        17
+      ]
+    }
+  ],
+  "simpler": "for one exception, open the event in sentry and find **Stack Trace**. copy the failing line and nearby frames into chat. leave out request headers, cookies and customer details.[^21]",
+  "faq": [
+    {
+      "q": "why does sentry still ask for write permissions after i choose inspect?",
+      "a": "sentry’s hosted server requests the same api permissions for every connection. the mcp permission screen controls which tools your app gets. the server keeps the broader credential.[^4]"
+    },
+    {
+      "q": "what if my self-hosted version predates 26.1.0?",
+      "a": "create a personal token under **Account Settings** → **Developer Settings** → **Personal Tokens**.[^18][^22] for reads, choose `org:read`, `project:read`, `team:read` and `event:read` only.[^19]\n\npass it through `SENTRY_AUTH_TOKEN` in the local server’s environment. it acts as you and overrides the saved login.[^17][^22] keep it out of chat and git. revoke it under **Personal Tokens**.[^22]"
+    },
+    {
+      "q": "do i need to install sentry’s mcp monitoring sdk?",
+      "a": "no. mcp monitoring records calls and failures in servers you build. to investigate errors your project already reports, connect to sentry’s hosted server.[^23][^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "sentry: mcp server setup and project urls",
+      "url": "https://mcp.sentry.dev/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: mcp access groups and permission names",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/access.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: dashboard deletion and recovery",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/delete-dashboard.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: oauth permissions and trace constraints",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/docs/operations/security.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: connect one project to codex",
+      "url": "https://sentry.io/cookbook/telemetry-gardener-codex/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: finding organization and project slugs",
+      "url": "https://docs.sentry.io/platforms/dotnet/guides/blazor-webassembly/configuration/msbuild/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: sentry setup and claude.ai connectors in claude code",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: sentry connector and server url",
+      "url": "https://claude.com/marketplace/plugins/sentry-connector",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors and tool approval",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: project settings and mcp approval",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: whoami and session constraints",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/whoami.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: issue details and stack traces",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/get-issue-details.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: dashboard details tool",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/get-dashboard-details.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: when the seer tool starts an analysis",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/analyze-issue-with-seer.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: seer billing and daily usage limits",
+      "url": "https://docs.sentry.io/pricing/quotas/manage-seer-budget/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: seer pricing and trial access",
+      "url": "https://sentry.io/product/seer/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: stdio setup, search providers and rate limits",
+      "url": "https://github.com/getsentry/toolkit",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: self-hosted cli login and oauth requirements",
+      "url": "https://cli.sentry.dev/self-hosted/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: local access, token scopes and telemetry",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: issues feed, filters and sorting",
+      "url": "https://docs.sentry.io/product/issues/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: event details and stack trace",
+      "url": "https://docs.sentry.io/product/issues/issue-details/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: personal tokens and revocation",
+      "url": "https://docs.sentry.io/account/auth-tokens/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: mcp monitoring",
+      "url": "https://docs.sentry.io/product/mcp-servers/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: oauth approval screen and remembered permissions",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-cloudflare/src/server/lib/approval-dialog.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: mcp tool catalog",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/index.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: alert rule deletion",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/delete-alert-rule.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: issue search filters and last seen order",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/search-issues.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex stdio setup and oauth login",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local mcp servers in claude desktop",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: team-visible issue notes",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/add-issue-note.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: cron monitor environment deletion",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/delete-monitor-environment.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: metric monitor deletion",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/delete-metric-monitor.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sentry: uptime monitor deletion",
+      "url": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/delete-uptime-monitor.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol: claude desktop configuration files",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: files and apps",
+      "url": "https://dusk.bot/docs/files-and-apps",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

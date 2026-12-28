@@ -108,10 +108,10 @@ when a grok 4.7 prompt reaches 200,000 tokens, the rates double for every token 
 | claude pro | $20 | cowork uses your plan allowance. [8] |
 | claude max | $100 | includes $100 in monthly api credits [8] |
 | claude ultra | $200 | includes $200 in monthly api credits [8] |
-| x plus | $8 | excludes grok bot, xai’s agent app [19] |
-| x premium | $30 | grok bot draws on your weekly allowance. [19] |
-| x super | $100 | grok bot with a higher weekly allowance. [19] |
-| x ultra | $200 | the largest weekly allowance for grok bot. [19] |
+| x subscription plus | $8 | excludes grok bot, xai’s agent app [19] |
+| x subscription premium | $30 | grok bot draws on your weekly allowance. [19] |
+| x subscription super | $100 | grok bot with a higher weekly allowance. [19] |
+| x subscription ultra | $200 | the largest weekly allowance for grok bot. [19] |
 
 claude prices exclude tax. subtract only the credits anthropic applies to [your api bill](https://dusk.bot/guides/claude-subscription-vs-api). [8]
 

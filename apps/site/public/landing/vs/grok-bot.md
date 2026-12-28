@@ -60,8 +60,8 @@ these prices assume light use at your desk. your current ai plan covers dusk bot
 suppose you want a personal report ready before you open your laptop. here are the monthly bills if your existing ai plan covers the report. [3] [4]
 
 ```
-x plus and dusk cloud plus   $8 + $20 = $28
-x premium with grok bot                 $30
+plus and dusk cloud plus     $8 + $20 = $28
+premium with grok bot                   $30
 difference                  $30 - $28 = $2
 ```
 

@@ -133,7 +133,7 @@ Exit 0: all read, nothing changed. 10: prices changed, commit `plans.json`. 20: 
 
 Facts about products, models, coding agents and commands live in `seo/facts/products.json`, `models.json`, `agents.json`, `commands-coding.json` and `commands-assistants.json`, each value with its source and the day it was read. Any record may name one, so one correction fixes every page (`seo/facts.mjs`):
 
-- `{{products.claude.context_window}}` prints it. `{{plans.claude.pro.month}}` prints a price from `plans.json`: never type a plan price.
+- `{{products.claude.context_window}}` prints it. `{{plans.claude.pro.month}}` prints a price from `plans.json`: never type a plan price. The mark prints its own currency sign: write `{{plans.claude.pro.month}}`, never `$` in front of it.
 - `[^agents.codex.sandbox]` cites the page it was read from.
 - `{ "fact": "agents.sandbox", "of": ["claude-code", "codex"], "label": "sandbox" }` is a whole table row, sources included.
 
@@ -144,6 +144,7 @@ What an independent reviewer had to correct on the first 17 pages, so do not rep
 - **Look at the other side before you call something exclusive.** ChatGPT also has an Excel add-in, OpenCode also takes a Claude plan, Claude also connects to Outlook on a personal account. Before "only x can" or a reason to pick x, open the other maker's page for the same feature. If both have it, it is not a reason.
 - **State a training default in the maker's own terms**: opt-out or opt-in, per plan, as its pricing table words it. "only with your permission" was wrong for Claude: its pricing table says opt-out on free, pro, max and ultra.
 - **Give the limit that decides the choice**: which plan, which country, what age, how many minutes or files, which operating system or chip. "on paid plans" is wrong when the cheapest paid plan leaves it out.
+- **Grok's plans are Plus, Premium, Super and Ultra, under The X Subscription.** Call the $30 one "the X Subscription's Premium plan". X Premium is an older plan from X that new customers can't buy.
 - **Say when a plan pays extra.** If a model or feature runs on paid credits for some plans, name those plans.
 - **The risk comes before the command** that skips a permission, every time it appears, and so does the way to limit it (no internet access, a throwaway machine).
 - **A cited page must say what it is cited for.** Open it and find the line.

@@ -13,8 +13,9 @@ const EXAMPLE = { pillar: 'pillar/agents-when-laptop-closed', guide: 'guide/is-i
 const brief = (name) => fs.readFileSync(path.join(seoDir, 'loop', 'briefs', `${name}.md`), 'utf8');
 const json = (v) => JSON.stringify(v, null, 2) + '\n';
 const REPAIRS = 2;
-// what one more try can put right: a wrong line or a source that does not open. a page nobody needs is not repaired
-export const repairable = (review) => review.useful && !review.template_like && !review.worse_than_before && review.claims.length > 0;
+// what one more try can put right: a wrong line, which can also be what makes a page worse, or a source that does not open.
+// a page nobody needs, or one that is worse with nothing wrong on it, is not repaired
+export const repairable = (review) => review.useful && !review.template_like && review.claims.length > 0 && (!review.worse_than_before || review.claims.some((c) => !c.ok));
 export const findings = (review, { mustFetch }) => [
   ...review.claims.filter((c) => !c.ok).map((c) => `this claim fails: ${c.claim.slice(0, 400)} (what was found: ${c.support.slice(0, 400)})`),
   ...mustFetch.filter((url) => { const f = review.fetched.find((x) => x.url.replace(/\/+$/, '') === url.replace(/\/+$/, '')); return !f?.loaded || !f.supports; }).map((url) => `this new source did not open or does not say it, so cite one from facts/ that does or take out what rests on it: ${url}`),

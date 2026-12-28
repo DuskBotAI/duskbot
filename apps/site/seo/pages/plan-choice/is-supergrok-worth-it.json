@@ -42,7 +42,7 @@
   ],
   "sections": [
     {
-      "h": "what changes if i switch from supergrok to x premium?",
+      "h": "what changes if i switch from supergrok to the x subscription?",
       "md": "**on premium, grok chat and grok bot share a weekly allowance.**[^x-pricing] if your bot spends monday researching a report, you have less left for chat. on a [linked supergrok account](https://docs.x.ai/grok-bot/faq.md), the bot has its own allowance.\n\nif you pay for supergrok and x premium separately, add up the monthly charges. if the total is close to {{grok.premium.month}}, keep the separate limits. [xai can't undo the switch](https://docs.x.ai/x-subscription/grok-bot.md)."
     },
     {

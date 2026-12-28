@@ -348,8 +348,9 @@ test('what the reviewer found is put right once, and a fresh reviewer reads the 
 test('a second no is final, and a page that is not needed gets no second try', async () => {
   const twice = await write({ writes: [{ answer: 'b' }, 0, { answer: 'c' }], reviews: [wrong, wrong] }); assert.equal(twice.out.ok, false); assert.equal(twice.calls.length, 4);
   const same = await write({ writes: [{ answer: 'b' }], reviews: [wrong, good] }); assert.equal(same.out.ok, false); assert.equal(same.calls.length, 3);
+  const slip = await write({ writes: [{ answer: 'b' }, 0, { answer: 'c' }], reviews: [{ ...wrong, worse_than_before: true }, good] }); assert.equal(slip.out.ok, true);
   const mute = await write({ writes: [{ answer: 'b' }, 0, { answer: 'c' }], reviews: [{ ...good, approve: false }, good] }); assert.equal(mute.out.ok, false); assert.equal(mute.calls.length, 2);
-  for (const over of [{ useful: false }, { worse_than_before: true }, { template_like: true }]) { const one = await write({ writes: [{ answer: 'b' }], reviews: [{ ...wrong, ...over }, good] }); assert.equal(one.out.ok, false); assert.equal(one.calls.length, 2); }
+  for (const over of [{ useful: false }, { worse_than_before: true, claims: good.claims }, { template_like: true }]) { const one = await write({ writes: [{ answer: 'b' }], reviews: [{ ...wrong, ...over }, good] }); assert.equal(one.out.ok, false); assert.equal(one.calls.length, 2); }
   let n = 0; const broken = await write({ writes: [{ answer: 'b' }], reviews: [wrong, good], check: async () => (n++ ? ['too long'] : []) }); assert.equal(broken.out.ok, false); assert.equal(broken.calls.filter((c) => c.schema).length, 1);
 });
 test('a rejected, skipped or unchanged page does not ship', async () => {

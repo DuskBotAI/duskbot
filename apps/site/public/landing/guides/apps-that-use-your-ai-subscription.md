@@ -93,7 +93,7 @@ google's coding tool, **antigravity**, has a separate rule. another app can run 
 
 **yes, through grok build.** sign in through your browser the first time you run it. grok build works in scripts, bots and other apps. [5]
 
-grok and grok build share a weekly allowance for grok models. [6] on x premium, super and ultra, claude and gpt in grok build use prepaid credits from the first request. that's true even if you haven't touched your weekly allowance. x plus doesn't offer those models. [6] [20]
+grok and grok build share a weekly allowance for grok models. [6] on the x subscription's premium, super and ultra plans, claude and gpt in grok build use prepaid credits from the first request. that's true even if you haven't touched your weekly allowance. plus doesn't offer those models. [6] [20]
 
 ## when should i use an api key instead?
 

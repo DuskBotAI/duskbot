@@ -207,7 +207,7 @@
   "sections": [
     {
       "h": "what happened to cursor?",
-      "md": "cursor became grok build on 30 november 2026. you keep the editor and your agent sessions.[^1]\n\nnew x plans start at $0 with limited chat and agent use. at $8 a month, plus offers grok and composer at fixed settings. neither plan lets you pick third-party models.[^2][^35]\n\npaid x plans share a weekly allowance across grok build and the grok apps. grok bot shares it on premium and above.[^2][^3]\n\non x premium ($30 a month) and above, choosing claude, gpt or gemini costs extra. grok build charges prepaid credit at api rates from the first request unless you use your own key.[^2][^3][^35][^36] let cost mode pick and the request counts against your weekly allowance instead.[^3]"
+      "md": "cursor became grok build on 30 november 2026. you keep the editor and your agent sessions.[^1]\n\nnew x plans start at $0 with limited chat and agent use. at $8 a month, plus offers grok and composer at fixed settings. neither plan lets you pick third-party models.[^2][^35]\n\npaid x plans share a weekly allowance across grok build and the grok apps. grok bot shares it on premium and above.[^2][^3]\n\non the x subscription's premium plan ($30 a month) and above, choosing claude, gpt or gemini costs extra. grok build charges prepaid credit at api rates from the first request unless you use your own key.[^2][^3][^35][^36] let cost mode pick and the request counts against your weekly allowance instead.[^3]"
     },
     {
       "h": "do i need a new editor or would a terminal agent do?",
@@ -227,7 +227,7 @@
     },
     {
       "h": "can i keep using cursor?",
-      "md": "yes. keep cursor pro at $20 a month if you're already on it. new customers can't buy it. once you switch to an x plan, you can't switch back.[^4]\n\nif apple bills you for cursor, cancel that subscription separately when you switch to avoid paying for both plans.[^2]\n\nyou can use your own api key for chat on legacy pro, pro+ and ultra or x premium, super and ultra. your provider bills you directly. tab completion still uses built-in models.[^36]\n\ngrok build routes chat requests through its servers with your key attached. its zero data retention policy doesn't cover requests made with your key.[^36]\n\na new dusk bot starts on full access. it can run commands and change or delete files without asking.[^43]\n\ndusk bot's chats and files stay on your computer. what you send your ai provider falls under its training policy.[^44]"
+      "md": "yes. keep cursor pro at $20 a month if you're already on it. new customers can't buy it. once you switch to an x plan, you can't switch back.[^4]\n\nif apple bills you for cursor, cancel that subscription separately when you switch to avoid paying for both plans.[^2]\n\nyou can use your own api key for chat on legacy pro, pro+ and ultra, or the x subscription's premium, super and ultra. your provider bills you directly. tab completion still uses built-in models.[^36]\n\ngrok build routes chat requests through its servers with your key attached. its zero data retention policy doesn't cover requests made with your key.[^36]\n\na new dusk bot starts on full access. it can run commands and change or delete files without asking.[^43]\n\ndusk bot's chats and files stay on your computer. what you send your ai provider falls under its training policy.[^44]"
     }
   ],
   "method": "we compared monthly prices for one person. we counted a model as included only if the plan pays for it.",

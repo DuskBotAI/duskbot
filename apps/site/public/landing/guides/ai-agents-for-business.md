@@ -29,7 +29,7 @@ we compared vendor prices and help pages on 28 december 2026. each example cover
 | glean [27] [29] [30] | search across company tools | ask for a quote | no price listed | sso and admin logs for scheduled runs that individual users activate |
 | dusk bot team [31] [32] [33] [34] | using your own computer and ai plan | $30 monthly for 2 seats, plus $20 monthly per extra seat | $490 for seats, plus any ai and hosting costs | confirm both before buying |
 
-see also: [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+see also: [best ai assistant](https://dusk.bot/guides/best-ai-assistant), [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 ## what are ai agents for business good at?
 
@@ -95,8 +95,6 @@ microsoft 365 business basic includes purview audit standard. [11] to manage cop
 salesforce stores einstein audit data and session traces in data 360. both need a qualifying einstein add-on with enterprise, performance or unlimited. [14] [15]
 
 people in a connected slack channel can invoke the agent, so limit channel access when its shared connections reach private data. [16]
-
-see also: [personal ai agent](https://dusk.bot/personal-ai-agent)
 
 ## when does dusk bot fit a business?
 
@@ -184,11 +182,11 @@ google workspace business plans take up to 300 users. [2] claude team covers 2 t
 
 ## read next
 
+- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

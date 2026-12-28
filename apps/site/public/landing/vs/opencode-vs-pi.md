@@ -26,6 +26,8 @@ by default, both can edit your code without asking. [3] [4] when the read tool o
 - you want to change a tool's arguments before it runs. [11]
 - you like to go back to an earlier question and keep both versions of the conversation. [13]
 
+see also: [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
+
 ## what comes with opencode and pi?
 
 |  | OpenCode | Pi |
@@ -43,7 +45,7 @@ by default, both can edit your code without asking. [3] [4] when the read tool o
 | mcp support [17] [18] | yes, local and remote servers | yes, local and remote servers |
 | open source [19] [20] | yes, mit licence | yes, mit licence |
 
-see also: [claude code vs opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code)
 
 ## when do opencode and pi ask permission?
 
@@ -142,11 +144,11 @@ yes. both read `AGENTS.md` files. opencode falls back to `CLAUDE.md` when the sa
 
 ## read next
 
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
+- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

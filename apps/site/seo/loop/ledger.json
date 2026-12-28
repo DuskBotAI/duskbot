@@ -90,5 +90,383 @@
   "kind": "new",
   "at": "2026-12-28",
   "live_at": "2026-12-28"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-assistant",
+  "path": "/guides/best-ai-assistant",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-agent-teams",
+  "path": "/guides/claude-code-agent-teams",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-router",
+  "path": "/guides/claude-code-router",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--codex-usage-reset",
+  "path": "/guides/codex-usage-reset",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-marketplace",
+  "path": "/guides/grok-bot-marketplace",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--claude-chat-vs-cowork",
+  "path": "/vs/claude-chat-vs-cowork",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--chatgpt-work-vs-chat",
+  "path": "/vs/chatgpt-work-vs-chat",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--codex-vs-cursor",
+  "path": "/ai-plans/codex-vs-cursor",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--uninstall-claude-code",
+  "path": "/guides/uninstall-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--oh-my-claude-code",
+  "path": "/guides/oh-my-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-channels",
+  "path": "/guides/claude-code-channels",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--claude-code-vs-codex",
+  "path": "/ai-plans/claude-code-vs-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--claude-code-vs-github-copilot",
+  "path": "/ai-plans/claude-code-vs-github-copilot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--codex-mobile",
+  "path": "/guides/codex-mobile",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-alternatives--claude-code",
+  "path": "/alternatives/claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--deepseek-vs-chatgpt",
+  "path": "/vs/deepseek-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-alternatives--claude",
+  "path": "/alternatives/claude",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-ultracode",
+  "path": "/guides/claude-code-ultracode",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--claude-opus-5-vs-opus-4-8",
+  "path": "/vs/claude-opus-5-vs-opus-4-8",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--deepseek-vs-claude",
+  "path": "/vs/deepseek-vs-claude",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-memory",
+  "path": "/guides/claude-code-memory",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--kiro-vs-claude-code",
+  "path": "/vs/kiro-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--install-claude-code-windows",
+  "path": "/guides/install-claude-code-windows",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-ultraplan",
+  "path": "/guides/claude-code-ultraplan",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-sandbox",
+  "path": "/guides/claude-code-sandbox",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-harness",
+  "path": "/guides/claude-code-harness",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-ollama",
+  "path": "/guides/claude-code-ollama",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-goal",
+  "path": "/guides/claude-code-goal",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--google-ai-vs-chatgpt",
+  "path": "/vs/google-ai-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--kimi-vs-claude",
+  "path": "/vs/kimi-vs-claude",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--manus-vs-claude",
+  "path": "/vs/manus-vs-claude",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-plugins",
+  "path": "/guides/claude-code-plugins",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-browser-relay",
+  "path": "/guides/openclaw-browser-relay",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-mac-mini",
+  "path": "/guides/openclaw-mac-mini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--restart-openclaw",
+  "path": "/guides/restart-openclaw",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-mission-control",
+  "path": "/guides/openclaw-mission-control",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-telegram",
+  "path": "/guides/openclaw-telegram",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-nemoclaw",
+  "path": "/vs/openclaw-vs-nemoclaw",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-plugins",
+  "path": "/guides/openclaw-plugins",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-architecture",
+  "path": "/guides/openclaw-architecture",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-mcp",
+  "path": "/guides/openclaw-mcp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-slack",
+  "path": "/guides/openclaw-slack",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-gateway-token",
+  "path": "/guides/openclaw-gateway-token",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-qmd",
+  "path": "/guides/openclaw-qmd",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-opencode",
+  "path": "/vs/openclaw-vs-opencode",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-n8n",
+  "path": "/vs/openclaw-vs-n8n",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-nanoclaw",
+  "path": "/vs/openclaw-vs-nanoclaw",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-obsidian",
+  "path": "/guides/openclaw-obsidian",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-web-search",
+  "path": "/guides/openclaw-web-search",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-gmail",
+  "path": "/guides/openclaw-gmail",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-hooks",
+  "path": "/guides/openclaw-hooks",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-manus",
+  "path": "/vs/openclaw-vs-manus",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-gemini-spark",
+  "path": "/vs/openclaw-vs-gemini-spark",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--openclaw-vs-perplexity-computer",
+  "path": "/vs/openclaw-vs-perplexity-computer",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
  }
 ]

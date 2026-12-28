@@ -40,8 +40,6 @@ when a job needs a login, sign in to that account alone. i’d keep these out of
 - your password manager and the inbox that gets your password reset links
 - admin accounts for systems other people rely on
 
-see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
-
 ## can a website or email trick an ai agent?
 
 **yes. an ai can mistake text on a page or in an email for instructions from you.** that’s called **prompt injection**. [1]
@@ -132,9 +130,9 @@ only for work you can undo, with private data out of reach. try a job where you 
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

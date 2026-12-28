@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
 
-see also: [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
 
 ## how long can i use claude code on pro?
 
@@ -37,8 +37,6 @@ see also: [install claude code](https://dusk.bot/guides/install-claude-code)
 open **settings** in claude and select **usage** to see [both reset times](https://dusk.bot/ai-plans/claude-limits). your first message starts the session clock. your weekly allowance resets at a fixed time, even if you start a new session. [5]
 
 for a few evenings a week, try pro. if you keep running out mid-task, max gives you 5 times pro's allowance per session and per week. for long jobs, ultra removes the session limit on verified accounts. the weekly limit still applies. [2] [1]
-
-see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 ## why does claude code show a cost if i pay for pro?
 
@@ -73,7 +71,7 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [devin pricing](https://dusk.bot/ai-plans/devin), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
+see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [devin pricing](https://dusk.bot/ai-plans/devin), [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
 
 ## does it cost extra to run two sessions at once?
 
@@ -145,10 +143,10 @@ no. sign in to the vs code extension with the same claude account you use in the
 ## read next
 
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

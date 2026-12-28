@@ -47,7 +47,7 @@ both can talk to you, remember details and search the web. if you need realistic
 | training on personal chats [13] [14] | you choose at signup. anthropic's pricing page lists training on personal plans as opt-out [15] | on by default for free, plus and pro. you can opt out and keep your history |
 | us prices, billed monthly [15] [16] | free plan available. pro costs $20 | free plan available. go costs $8 and plus costs $20. free and go may show ads |
 
-see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
 
 ## is claude better than chatgpt for writing?
 
@@ -60,6 +60,8 @@ to find out which sounds more like you, give both the same rough paragraph and a
 suppose your notes say the board discussed a hiring freeze. if the shorter draft says the board approved it, the edit changed the story.
 
 both can invent quotes. [28] [29] before you publish an interview, find each quote in the original transcript.
+
+see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for research with lots of pdfs?
 
@@ -105,7 +107,7 @@ yes. in claude, start an incognito chat outside a project. it stays out of your 
 
 ### should i use claude or chatgpt for coding?
 
-for a coding agent on a free plan, start with codex. chatgpt includes limited codex access in the desktop app. [32] anthropic includes claude code on paid plans starting with pro. [15] compare claude code and codex before choosing a paid plan.
+for a coding agent on a free plan, start with codex. chatgpt includes limited codex access in the desktop app. [32] anthropic includes claude code on paid plans starting with pro. [15] compare [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex) before choosing a paid plan.
 
 ## sources
 
@@ -149,6 +151,6 @@ for a coding agent on a free plan, start with codex. chatgpt includes limited co
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

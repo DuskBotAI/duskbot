@@ -25,7 +25,7 @@ if your terminal says **command not found**, skip to [manual service removal](ht
 | workspace [1] [3] | `openclaw uninstall --workspace` | deletes the workspace and its contents, including instructions, memory and skills. keeps sessions and credentials |
 | mac app [1] [2] | `openclaw uninstall --app` | removes the app at `/Applications/OpenClaw.app` |
 
-see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
+see also: [uninstall claude code](https://dusk.bot/guides/uninstall-claude-code)
 
 ## where should i run the uninstall commands?
 
@@ -199,11 +199,11 @@ no. the gateway and its data stay on the server until you remove them there. [2]
 
 ## read next
 
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
+- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
+- [**how do i set up an openclaw slack bot?** two tokens, no public address.](https://dusk.bot/guides/openclaw-slack)
+- [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
+- [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -20,7 +20,7 @@ obsidian work here uses markdown files on your computer. give a local bot the pr
 
 the bot also keeps its own markdown memory. open that from its memory settings in obsidian; it is separate from the vault you choose for project work.
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory)
+see also: [openclaw and obsidian](https://dusk.bot/guides/openclaw-obsidian), [claude code memory](https://dusk.bot/guides/claude-code-memory)
 
 ## connect Obsidian
 
@@ -138,9 +138,9 @@ look at the bot’s model choice. local files can still send text to an ai provi
 
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
+- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
 - [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

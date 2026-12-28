@@ -31,7 +31,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 go, plus and pro renew monthly. openai lists no annual option for these plans. you can cancel before the next renewal. [1] [2]
 
-see also: [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [codex mobile](https://dusk.bot/guides/codex-mobile)
 
 ## when is it worth upgrading from chatgpt plus to pro?
 
@@ -120,7 +120,7 @@ you may be in the wrong account. switch to your personal workspace and sign in t
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
 - [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

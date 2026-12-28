@@ -34,6 +34,8 @@ if you need a spreadsheet, try the free plan first. claude can run code and crea
 
 you'll need a paid plan if you want claude to open a folder of receipts and update the spreadsheet every friday. [2] [4]
 
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+
 ## why does claude pro say $17 a month?
 
 **$17 is the rounded monthly cost of an annual subscription.** you pay the full $200 up front. [1]

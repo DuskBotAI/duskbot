@@ -40,7 +40,7 @@ start with where your files live. if the document and the conversation disagree,
 | can you see web sources? [19] [20] | yes, a sources button under answers that used the web | yes, search answers can carry citations and a sources list |
 | where answers go wrong [14] [21] | can misstate what even good web sources say | can sound confident when wrong, and can make up quotes or citations |
 
-see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
+see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 ## which copilot do i have?
 
@@ -129,8 +129,8 @@ microsoft doesn't train its foundation models on copilot chat prompts, attachmen
 - [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
-- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

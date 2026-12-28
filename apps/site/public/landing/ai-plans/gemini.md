@@ -70,7 +70,7 @@ say you use up your weekly allowance researching suppliers on tuesday. even if t
 
 [claude team](https://dusk.bot/ai-plans/claude-team-and-enterprise) and [chatgpt business](https://dusk.bot/ai-plans/chatgpt) match gemini's standard and premium seat prices on both billing schedules. [4] [5]
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini), [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions)
+see also: [google ai vs chatgpt](https://dusk.bot/vs/google-ai-vs-chatgpt), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 
 ## can i still use my google ai plan in gemini cli?
 
@@ -81,6 +81,8 @@ see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini), [gemini sche
 our own record of these prices starts on 28 december 2026. nothing here has changed since. when one does, the old value stays here with its dates.
 
 **no. use antigravity cli (`agy`) for a personal google account.** google moved free individual access there along with pro and ultra. [6]
+
+see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 
 ## how much does the gemini api cost?
 
@@ -131,11 +133,11 @@ google's help page says [plus has a yearly option too](https://support.google.co
 
 ## read next
 
+- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

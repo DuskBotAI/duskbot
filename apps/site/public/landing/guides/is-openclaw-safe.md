@@ -32,6 +32,8 @@ openclaw security audit
 | open chats [6] [9] | anyone who can message the agent shares its tools. most channels send strangers a pairing code. approve only your own account. |
 | a public gateway [5] [6] | keep the gateway port off the internet. it normally listens only on its own machine. containers are an exception and need authentication. |
 
+see also: [openclaw hooks](https://dusk.bot/guides/openclaw-hooks), [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
+
 ## which version of openclaw should i run?
 
 **use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable. [2]
@@ -57,6 +59,8 @@ see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-claw
 
 sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default. [12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy. [15]
 
+see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp), [openclaw vs nemoclaw](https://dusk.bot/vs/openclaw-vs-nemoclaw)
+
 ## can an email trick openclaw if only i can message it?
 
 **yes. the sender controls the text you ask openclaw to summarise.** an email could include instructions to forward an earlier invoice to a different address. that's prompt injection. a web page can do the same. [8]
@@ -64,6 +68,8 @@ sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to
 an inbox summary needs no send button. give the agent read-only access to a test mailbox if the connection allows it. keep it out of any browser where you're signed in to your real inbox.
 
 openclaw marks web pages as untrusted. it treats attachments you send as your own input. no model is immune. openclaw advises against [small or older models](https://dusk.bot/guides/best-model-for-openclaw) for agents that use tools. [8]
+
+see also: [openclaw browser relay](https://dusk.bot/guides/openclaw-browser-relay)
 
 ## are clawhub skills safe to install?
 
@@ -78,8 +84,6 @@ clawhub shows an audit result for each release. `pass` means the scan found no i
 **stop the gateway and remove public access first.** if the skill could read your credentials, change the gateway password or token. replace any exposed app credentials and api keys from a clean device. [13]
 
 some paired devices can still connect after a password change. once you restart, use `openclaw devices list` and `openclaw nodes list` to find pairings you don't recognise. remove them, review the logs and run `openclaw security audit --deep` to look for remaining problems. [13]
-
-see also: [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw)
 
 ## would dusk bot ask before sending a message?
 
@@ -137,7 +141,7 @@ no. an advisory tells you which versions have a flaw and which fix it. the malic
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
+- [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

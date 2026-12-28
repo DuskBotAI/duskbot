@@ -40,7 +40,7 @@ left out on purpose:
 - your internet bill
 - your ai plan, which every option uses and your ai provider bills
 
-see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+see also: [openclaw on a mac mini](https://dusk.bot/guides/openclaw-mac-mini), [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
 
 ## reading the result
 
@@ -86,11 +86,11 @@ no. it runs in your browser and sends nothing.
 
 ## read next
 
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

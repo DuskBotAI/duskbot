@@ -31,6 +31,8 @@ anthropic's published rules don't name opencode as approved. [4] use claude code
 
 say you hit your [weekly claude limit](https://dusk.bot/ai-plans/claude-limits) on thursday. opening opencode won't give you more claude usage. opencode says your plan covers claude agent, so it draws on the limit you share with claude code and your claude chats. [2] [6] you can switch to another provider and keep the conversation.
 
+see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
+
 ## how much do claude code and opencode cost?
 
 |  | claude pro [1] | opencode go [3] | opencode go plus [3] |
@@ -47,7 +49,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 the optional opencode go subscription covers a selection of lower-cost models, mostly open-weight. kimi k3 is one example. go plus raises the limits on the same models. [3]
 
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
 
 ## how long does opencode go last?
 
@@ -129,11 +131,11 @@ try a free model in opencode first. pay for go if you want one of its models for
 
 ## read next
 
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

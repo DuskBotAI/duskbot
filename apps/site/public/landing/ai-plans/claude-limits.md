@@ -41,6 +41,8 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
+see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams)
+
 ## how many messages can i send on claude pro?
 
 **claude pro has no fixed message count.** “what changed?” is a short question. with two contracts attached, it's a long read. if you only need to compare the cancellation clauses, paste those instead. [1]
@@ -65,7 +67,7 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 
 on max and ultra, fable has its own limit within the weekly allowance. if you reach only the fable limit, switch to another model. on pro, fable uses paid usage credits from the start. [1] [2]
 
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [claude code ultracode](https://dusk.bot/guides/claude-code-ultracode), [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## how do i check my usage in claude code?
 
@@ -91,7 +93,7 @@ if you pay monthly, [moving from pro to max](https://dusk.bot/ai-plans/claude-pr
 
 max includes $100 in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork. [1] [4]
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
+see also: [claude alternatives](https://dusk.bot/alternatives/claude), [claude code /goal](https://dusk.bot/guides/claude-code-goal)
 
 ## questions
 

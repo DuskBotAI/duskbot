@@ -36,7 +36,7 @@ for repetitive jobs you can verify automatically, haiku is the fastest of the th
 | base api price per million output tokens [13] [12] [14] | $10 | $20 | $0.50 |
 | long prompts, per million tokens [2] | same price across the whole 1 million token window | same price across the whole 1 million token window | over 100,000 tokens: $0.50 input and $2.50 output |
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
 
 ## when is opus worth it for coding?
 
@@ -63,6 +63,8 @@ hours left at this pace = points left ÷ points used in an hour
 compare each estimate with that bar's reset time. if the session bar will reset before it fills, the weekly limit could still stop you. to compare models, keep the work and effort level similar.
 
 december can give you a misleading estimate. from 21 december 2026 until 4 pm pacific on 3 january 2027, eligible accounts use both allowances at half the usual rate. [7] on pro and max, you qualify if you opened your account before 10 am pacific on 21 december. the offer excludes api calls and usage credits. [7]
+
+see also: [claude code router](https://dusk.bot/guides/claude-code-router)
 
 ## what does an hour of coding cost on the claude api?
 
@@ -145,10 +147,10 @@ yes, if the warning names opus alone. switching models won't restore a shared se
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

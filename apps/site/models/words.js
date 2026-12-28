@@ -1,9 +1,9 @@
 // the sentences. every one is made from the numbers of the page it is on
 import { MAKERS, makerName, KNOWN, ROUTERS } from './makers.js';
-import { usd, count, tokens, short, words, date, list, low, plural, apart } from './format.js';
+import { usd, tokens, short, words, list, plural } from './format.js';
 
 export const seller = (c, id) => (c.store.providers[id]?.name || id).toLowerCase();
-const POSS = (s) => (/s$/.test(s) ? `${s}'` : `${s}'s`);
+const POSS = (s) => (s.endsWith('s') ? `${s}'` : `${s}'s`);
 export const maker = (m) => makerName(m.maker).toLowerCase();
 const KIND = { text: 'text', image: 'images', audio: 'audio', video: 'video', pdf: 'pdfs' };
 export const takes = (m) => list(m.input.map((k) => KIND[k]));

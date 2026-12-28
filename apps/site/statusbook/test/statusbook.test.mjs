@@ -142,7 +142,7 @@ test('sentences', () => {
 });
 test('the list of services: every one has a feed, a name and a kind we can read, and no address twice', () => {
   const r = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8')); assert.ok(r.services.length >= 1000); assert.equal(new Set(r.services.map((s) => s.id)).size, r.services.length);
-  for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && /^https:\/\//.test(s.url), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
+  for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && s.url.startsWith('https://'), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
   const t = (n) => Object.values(r.sources).filter((x) => x.t === n).length; assert.ok(t(1) <= 150 && t(2) <= 500);
 });
 test('plan: parts that always fail together get one page', () => {

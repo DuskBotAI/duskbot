@@ -102,7 +102,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   const api = { href, near, beside, watched: (t) => watched.filter((s) => { const x = sum.get(s.id); return x && x.from !== null && x.from !== undefined && x.from <= t; }).length, byId: (id) => byId.get(id), countOf: (c) => cats.get(c)?.length || 0, rev: (v) => v.rev || '', revAll: () => hash(services.map((s) => sum.get(s.id)?.state || '').join()),
     // said only after a week of our own checks
     every: (s) => book.every(s.src), proof: (s) => { const c = counts[s.id], m = book.meta.get(s.src); return c && c[0] >= 50 && now() - m.since > 7 * DAY ? { n: c[0], share: (Math.floor((c[1] / c[0]) * 1000) / 10).toFixed(1) } : null; } };
-  const pages = createPages({ siteUrl, bot, book, api });
+  const pages = createPages({ siteUrl, bot, api });
   function facts(s) {
     if (!sum.has(s.id)) work(s);
     const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t);

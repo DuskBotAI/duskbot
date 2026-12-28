@@ -1,6 +1,6 @@
 // the pages. what they are given in, html out. words from the data go through esc()
-import { esc, usd, count, tokens, short, words, date, monthName, list, low, plural, apart } from './format.js';
-import { sky, bot } from './sky.js';
+import { esc, usd, count, tokens, short, date, monthName, list, low, plural, apart } from './format.js';
+import { sky } from './sky.js';
 import { seller, maker, takes, KINDNAME, both, priceFrom, limits, sellersSay, versus, inDusk, POSS } from './words.js';
 import { MAKERS, makerName, KNOWN } from './makers.js';
 
@@ -30,7 +30,6 @@ export function renderer({ c, arts, notes, retired, files, hasPage = () => true,
   const caps = (t) => t.replace(/(\d )(january|february|march|april|may|june|july|august|september|october|november|december)\b/g, (_, a, b) => a + b[0].toUpperCase() + b.slice(1));
   const page = ({ title, description, ...o }) => ({ title: caps(title), description: clip(caps(description)), kind: 'md', styles: [files.css], scripts: [files.js], cacheSeconds: 900, updatedAt: store.day, ...o });
   const tools = (m) => [m.open && 'open weights', m.tools && 'tools', m.think && 'thinking', ...m.input.filter((k) => k !== 'text').map((k) => ({ image: 'images', pdf: 'pdf', audio: 'audio', video: 'video' })[k])].filter(Boolean);
-  const chips = (m) => tools(m).map((t) => `<span class="chip">${t}</span>`).join('');
   const face = (m, size = 28) => { const a = art(m); return `<svg class="md-face" viewBox="0 0 ${a.g} ${a.g}" width="${size}" height="${size}" aria-hidden="true" fill="${a.c}"><path d="${a.b}"/><path fill="#fff" d="${a.e}"/></svg>`; };
 
   // ---- the table every list uses ----
@@ -119,7 +118,7 @@ ${foot()}`;
     const na = nick(a, b), nb = nick(b, a), nl = lo === a ? na : nb, nh = lo === a ? nb : na;
     const answer = same ? 'they cost the same.' : r >= 1.95 ? `${nh} costs ${r >= 9.5 ? Math.round(r) : +r.toFixed(1)} times as much.` : `${nl} costs ${Math.round((1 - 1 / r) * 100)}% less.`;
     const dead = [a, b].find((m) => c.off(m)), heir = dead && c.successor(dead);
-    const why = (m, o) => { const s = [], other = low(o); const cheaper = c.blend(m) < c.blend(o) * 0.98;
+    const why = (m, o) => { const s = []; const cheaper = c.blend(m) < c.blend(o) * 0.98;
       if (cheaper) s.push(`the bill matters: ${both(m.price)} against ${both(o.price)}`);
       if (m.price.cr !== null && o.price.cr !== null && m.price.cr < o.price.cr * 0.9) s.push(`you run agents that send the same text again: cached input is ${usd(m.price.cr)} against ${usd(o.price.cr)}`);
       if (m.ctx > o.ctx * 1.1) s.push(`you feed it more than ${short(o.ctx)} tokens at once. it reads ${short(m.ctx)}`);
@@ -131,7 +130,7 @@ ${foot()}`;
       if (m.sellers > o.sellers * 1.6 && m.sellers > 12) s.push(`you want a choice of who runs it: ${m.sellers} companies sell it, ${o.sellers} sell ${nick(o, m)}`);
       if (!s.length && m.released > o.released) s.push(`you want the newer one. it came out on ${date(m.released)}, ${Math.max(1, Math.round((Date.parse(m.released) - Date.parse(o.released)) / DAY))} days after ${nick(o, m)}`);
       return s; };
-    const wa = why(a, b), wb = why(b, a), none = (m, o) => [`you already use it and like its answers. the numbers here give no other reason`];
+    const wa = why(a, b), wb = why(b, a), none = () => [`you already use it and like its answers. the numbers here give no other reason`];
     const better = (x, y, dir) => (x === null || y === null || x === undefined || y === undefined || x === y ? [0, 0] : (dir < 0 ? x < y : x > y) ? [1, 0] : [0, 1]);
     const row = (k, x, y, w = [0, 0]) => `<tr><th scope="row">${k}</th><td${w[0] ? ' class="is-best"' : ''}>${esc(x)}</td><td${w[1] ? ' class="is-best"' : ''}>${esc(y)}</td></tr>`;
     const yes = (v) => (v ? 'yes' : 'no'), P = (m) => m.price;

@@ -62,7 +62,7 @@ if (root) {
   // ---- is it just me ----
   const me = $('[data-me]');
   if (me) {
-    const run = $('[data-run]', me), rows = $$('li', me), verdict = $('[data-verdict]', me), { name, site, from, many } = me.dataset, is = many ? 'are' : 'is', host = new URL(site).hostname.replace(/^www\./, '');
+    const run = $('[data-run]', me), rows = $$('li', me), verdict = $('[data-verdict]', me), { site } = me.dataset, host = new URL(site).hostname.replace(/^www\./, '');
     const set = (i, how, text) => { rows[i].dataset.is = how; $('[data-out]', rows[i]).textContent = text; };
     const timed = async (what, options) => { const t = performance.now(); const r = await fetch(what, { cache: 'no-store', signal: AbortSignal.timeout(8000), ...options }); return [Math.max(1, Math.round(performance.now() - t)), r]; };
     run.addEventListener('click', async () => {

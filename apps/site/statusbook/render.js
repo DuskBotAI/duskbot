@@ -4,7 +4,7 @@ import { dayStart, monthOf, monthStart, monthEnd, noticesOf, partsOf, knownFrom,
 import * as W from './words.js';
 import * as D from './draw.js';
 
-const { esc, list, num, count, plural, span, date, stamp, small, quote, its, partName, monthName, dayName, iso, hm, SHORT, TROUBLE } = W;
+const { esc, num, count, plural, span, date, stamp, small, quote, its, partName, monthName, dayName, iso, hm, SHORT } = W;
 export const SITE = 'https://dusk.bot', FRONT = '/status/all';
 export const CATS = { ai: 'ai', developer: 'developer tools', cloud: 'cloud and hosting', work: 'work apps', sales: 'sales and marketing', money: 'money', shops: 'shops and orders', games: 'games', media: 'music, video and reading', social: 'social and chat', phone: 'phone and internet', school: 'school', health: 'health', security: 'security and sign-in', home: 'home and devices', travel: 'travel and maps', public: 'public services', other: 'everything else' };
 const CHIP = { developer: 'developers', cloud: 'cloud', sales: 'sales', shops: 'shops', media: 'media', social: 'social', phone: 'phone', security: 'security', home: 'home', travel: 'travel', public: 'public', other: 'other', work: 'work' };
@@ -17,9 +17,9 @@ const words = (html) => html.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').rep
 
 // the line of days for the script: how many notices and minutes each one had
 const dayData = (days) => days.map((d) => (d.m === null ? '-' : `${d.n}.${d.m}`)).join(' ');
-const reading = (days, { first, mid, last, say }) => `<div class="wrap sb-read" data-slot="read" data-list="${dayData(days)}" data-first="${iso(days[0].day)}"><span>${first}</span><p data-say>${say}</p><span>${last}</span></div>`;
+const reading = (days, { first, last, say }) => `<div class="wrap sb-read" data-slot="read" data-list="${dayData(days)}" data-first="${iso(days[0].day)}"><span>${first}</span><p data-say>${say}</p><span>${last}</span></div>`;
 
-export function createPages({ siteUrl, bot, book, api }) {
+export function createPages({ siteUrl, bot, api }) {
   // links to our own page about a notice when it has one, and to the company's page when it does not
   const noticeLink = (s, p, i, max) => { const own = p.incidents.get(i.id), t = max ? quote(i.title, max) : small(i.title); return own ? `<a href="/status/${s.id}/${own.slug}">${esc(t)}</a>` : `<a href="${esc(i.url)}" rel="nofollow noopener">${esc(t)}</a>`; };
   const quoted = (s, p) => (i) => noticeLink(s, p, i, 80);
@@ -88,7 +88,7 @@ ${source(s, d, m)}
   const movedAt = (l, d) => Math.max(0, ...l.slice(0, 40).flatMap((i) => [i.at, i.end || 0, i.up[0]?.[0] || 0]).filter((t) => t <= Date.now())) || d.made || null;
   // the whole name, however long, since two parts may differ in one word; more when there is room
   const partTitle = (n) => { const base = `Is ${n} down?`; for (const more of [' Status and past outages', ' Past outages', '']) if ((base + more).length <= 72) return base + more; return `Is ${W.cutTitle(n, 130)} down?`; };
-  function descOf(s, r, now) {
+  function descOf(s, r) {
     const a = `Live answer from ${its(s.officialName || s.name)} own status page.`, b = !r.known ? '' : r.count ? `${plural(r.count, 'notice')} in the last ${r.known} days${r.sized > 2 ? `, half of them over within ${span(r.typical)}` : r.sized === 1 && r.count === 1 ? `, over after ${span(r.typical)}` : ''}.` : `No notice in the last ${r.known} days.`;
     return W.describe([a, b, 'Parts, past outages and a check from your side.'], 160);
   }
@@ -129,7 +129,7 @@ ${source(s, d, m, { more: `<p>the list with the parts named goes back to ${date(
   }
 
   // ---- one month ----
-  function month(s, ym, { d, v, p, m, now }) {
+  function month(s, ym, { d, p, m, now }) {
     const x = p.months.get(ym); if (!x) return null;
     const a = monthStart(ym), b = monthEnd(ym), all = noticesOf(s, d), from = knownFrom(d), mine = all.filter((i) => i.at >= a && i.at < b), n = Math.round((b - a) / DAY), over = b <= now;
     const counted = asCounted(all, now), days = Array.from({ length: n }, (_, k) => dayFacts(counted, 0, Math.min(now, b), a + k * DAY)).map((q) => (q.day > now ? { ...q, n: 0, m: 0 } : q)), past = days.filter((q) => q.day <= now), r = { count: mine.length, known: past.length, touched: past.filter((q) => q.n).length, ...sums(mine, now) };
@@ -156,7 +156,7 @@ ${source(s, d, m)}</div>`;
   // ---- one notice ----
   function incident(s, slug, { d, v, p, m, now }) {
     const id = p.bySlug.get(slug), i = id && noticesOf(s, d).find((x) => x.id === id); if (!i) return null;
-    const all = noticesOf(s, d), l = lengthOf(i), sized = all.filter((x) => lengthOf(x) !== null), longer = l === null ? 0 : sized.filter((x) => x.id !== i.id && lengthOf(x) < l).length, sameDay = all.filter((x) => dayStart(x.at) === dayStart(i.at)).length, open = i.end === null, t = small(i.title), at = `/status/${s.id}/${slug}`, day = dayName(i.at);
+    const all = noticesOf(s, d), l = lengthOf(i), sized = all.filter((x) => lengthOf(x) !== null), longer = l === null ? 0 : sized.filter((x) => x.id !== i.id && lengthOf(x) < l).length, sameDay = all.filter((x) => dayStart(x.at) === dayStart(i.at)).length, open = i.end === null, t = small(i.title), at = `/status/${s.id}/${slug}`;
     const text = W.incidentText(s, i, { names: p.names, longer, sized: sized.length, sameDay, now }), ups = [...i.up].sort((a, b) => a[0] - b[0]);
     // the picture's steps: the first time each stage was named
     const steps = [{ at: i.at, stage: 'start', word: 'opened' }]; for (const [when, stage] of ups) { const word = { 'cause found': 'cause found', 'watching the fix': 'fix in', resolved: 'closed' }[stage]; if (word && when > steps.at(-1).at && !steps.some((x) => x.stage === stage)) steps.push({ at: when, stage, word }); }

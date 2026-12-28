@@ -175,6 +175,8 @@ const programOf = (prefix: string, cli: string) => join(binDirOf(prefix), window
 
 /** A part of an install: the package's folder or one of its commands, `at` relative to the prefix. */
 interface Part { name: string; at: string; had: boolean }
+/** What a swap notes before its first move: `put` tells the package it puts in from one a person installs later. */
+interface SwapRecord { put: string | null; parts: Part[] }
 
 async function replaceOnce(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
   const files = options.files ?? diskFiles, modules = npmModulesDir(prefix);
@@ -211,7 +213,7 @@ async function swapIn(prefix: string, stage: string, pkg: string, cli: string, e
     .map(([name, path]) => ({ name: name!, at: relative(prefix, path!), had: present(path!) }))
     .filter(({ at }) => present(join(stage, at)));
   try {
-    writeFileSync(join(before, RECORD), JSON.stringify(parts));
+    writeFileSync(join(before, RECORD), JSON.stringify({ put: folderId(join(stage, relative(prefix, join(modules, pkg)))), parts } satisfies SwapRecord));
     for (const { name, at, had } of parts) {
       if (had) await renameWhenFree(join(prefix, at), join(before, name), files);
       await renameWhenFree(join(stage, at), join(prefix, at), files);
@@ -230,7 +232,7 @@ async function swapIn(prefix: string, stage: string, pkg: string, cli: string, e
 /** The parts `before` holds go back to their places; what stands there is moved, never deleted, first. A part that cannot go
  * back yet stays in `before`, and the commands start the kept copy from there until it can. */
 async function putBack(prefix: string, pkg: string, before: string, files: SwapFiles): Promise<void> {
-  const parts = partsOf(before);
+  const parts = recordOf(before)?.parts;
   if (!parts) return discard(before, files);
   let whole = true;
   for (const { name, at, had } of parts) {
@@ -262,18 +264,25 @@ function commandFor(folder: string | null, pkg: string, kept: string, place: str
   } catch {}
 }
 
-/** Finishes what a stopped server, or a disk that refused, left in this npm folder: a copy in place that starts stays, else the
- * one before comes back. True when it put one back. */
+/** Finishes what a stopped server, or a disk that refused, left in this npm folder. The one before comes back only over a
+ * command that is missing or cannot run, and never over a package somebody installed since; it is kept until the one in place
+ * has fully proved itself. True when it put one back. */
 async function recoverOnce(prefix: string, pkg: string, cli: string, env: NodeJS.ProcessEnv, files: SwapFiles = diskFiles): Promise<boolean> {
   let restored = false;
+  const program = programOf(prefix, cli), home = join(npmModulesDir(prefix), pkg);
   for (const folder of leftovers(npmModulesDir(prefix))) {
-    if (basename(folder).startsWith(BEFORE) && partsOf(folder)) {
-      const program = programOf(prefix, cli);
-      if (startsFrom(folder, program) || "failure" in await provePackage(pkg, program, env)) {
+    const record = basename(folder).startsWith(BEFORE) ? recordOf(folder) : null;
+    if (record) {
+      // with the kept package gone from here, the one in place is that one
+      const returned = record.parts.some(({ name, had }) => name === "package" && had) && !present(join(folder, "package"));
+      const theirs = !returned && present(home) && folderId(home) !== record.put;
+      const answer = await proveCli(program, env);
+      if (!theirs && (startsFrom(folder, program) || ("failure" in answer && !answer.unsure))) {
         await putBack(prefix, pkg, folder, files);
         restored = true;
         continue;
       }
+      if ("failure" in answer || "failure" in await provePackage(pkg, program, env)) continue;
     }
     discard(folder, files);
   }
@@ -331,8 +340,13 @@ function leftovers(modules: string): string[] {
   }).map((name) => join(modules, name));
 }
 
-function partsOf(before: string): Part[] | null {
-  try { return JSON.parse(readFileSync(join(before, RECORD), "utf8")) as Part[]; } catch { return null; }
+function recordOf(before: string): SwapRecord | null {
+  try { return JSON.parse(readFileSync(join(before, RECORD), "utf8")) as SwapRecord; } catch { return null; }
+}
+
+/** A folder keeps this when it is moved; a new one in its place has another. */
+function folderId(path: string): string | null {
+  try { const { ino, birthtimeMs } = statSync(path); return `${ino}:${birthtimeMs}`; } catch { return null; }
 }
 
 /** What cannot be deleted now is deleted at a later update; without its record it is no backup any more. */
@@ -447,13 +461,16 @@ const probeCli = async (cli: string, env: NodeJS.ProcessEnv): Promise<string | n
   return "failure" in proof ? proof.failure : null;
 };
 
-function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string }> {
+/** `unsure`: this computer could not run or finish it just now, which says nothing about the copy. */
+function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string; unsure?: boolean }> {
   return new Promise((resolveProbe) => {
     execCli(cli, ["--version"], { env: { ...env, PATH: augmentedPath() }, timeout: PROBE_TIMEOUT_MS, killSignal: "SIGKILL", maxBuffer: MAX_OUTPUT }, (error, stdout, stderr) => {
       if (!error) return resolveProbe({ version: stdout.trim() });
       const lines = stripVTControlCharacters(`${stderr ?? ""}\n${stdout}`).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       const said = lines.find((line) => /^\w*Error: /.test(line)) ?? lines[0] ?? error.message;
-      resolveProbe({ failure: said.slice(0, 400) });
+      const { code, killed, signal } = error as { code?: unknown; killed?: boolean; signal?: string };
+      const unsure = killed === true || signal === "SIGKILL" || (typeof code === "string" && !["ENOENT", "EACCES", "ENOEXEC"].includes(code));
+      resolveProbe({ failure: said.slice(0, 400), ...(unsure ? { unsure } : {}) });
     });
   });
 }

@@ -109,11 +109,11 @@ export function claudeRenewalSource(env: NodeJS.ProcessEnv): RenewalSource | nul
   };
 }
 
-/** Taken before a Claude process starts: only one of them renews a due login at a time, on the whole install, and none starts
- * while a copy of Claude is being replaced. */
-export async function enterClaudeRenewal(env: NodeJS.ProcessEnv, clock?: RenewalClock): Promise<RenewalHold> {
+/** Taken before a process of `cli` starts: only one of them renews a due login at a time, on the whole install, and none starts
+ * while its copy of Claude is being replaced. */
+export async function enterClaudeRenewal(cli: string, env: NodeJS.ProcessEnv, clock?: RenewalClock): Promise<RenewalHold> {
   const hold = await enterRenewal(claudeRenewalSource(env), clock);
-  await claudeFree();
+  await claudeFree(cli);
   return hold;
 }
 

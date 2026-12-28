@@ -92,7 +92,7 @@ function signedOutEnvironment(env: NodeJS.ProcessEnv, home: string): NodeJS.Proc
   return { ...own, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: join(home, ".claude"), DISABLE_AUTOUPDATER: "1" };
 }
 
-/** `started`: the CLI ran and answered something, or only refused the question, so nothing is wrong with the copy. */
+/** `started`: the CLI answered the question with nothing to use, or does not know it, so nothing is wrong with the copy. */
 export class ClaudeListError extends Error {
   readonly started: boolean;
   constructor(message: string, started: boolean) {
@@ -100,8 +100,11 @@ export class ClaudeListError extends Error {
     this.started = started;
   }
 }
-/** A CLI that does not know a flag, or this question: said on stderr before it leaves. */
-const REFUSED_QUESTION = /unknown (?:option|argument|command|request|control)|unrecognized|unsupported|not supported/i;
+/** Whether a CLI says it does not know a flag it was given, or this request. Any other complaint is a failure. */
+function unknownQuestion(said: string): boolean {
+  const flag = /^(?:error: )?(?:unknown|unrecognized) (?:option|argument|flag):? ['"`]?(--?[\w-]+)/im.exec(said)?.[1];
+  return (flag !== undefined && LIST_ARGS.includes(flag)) || /^(?:error: )?(?:unknown|unrecognized|unsupported) (?:control )?request\b/im.test(said);
+}
 
 /** Rejects when the CLI cannot say: it is missing, slow, or older than 2.1 and refuses a flag. */
 export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, timeoutMs = LIST_TIMEOUT_MS): Promise<string[]> {
@@ -135,24 +138,24 @@ export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, t
     child.stdout.on("data", (chunk: string) => {
       if (settled) return;
       output += chunk;
-      if (output.length > MAX_OUTPUT) return finish(new ClaudeListError("Claude Code's model list was too large", true));
+      if (output.length > MAX_OUTPUT) return finish(new ClaudeListError("Claude Code's model list was too large", false));
       let newline: number;
       while (!settled && (newline = output.indexOf("\n")) >= 0) {
         const line = output.slice(0, newline);
         output = output.slice(newline + 1);
-        let message: { type?: unknown; response?: { subtype?: unknown; response?: unknown } };
+        let message: { type?: unknown; response?: { subtype?: unknown; response?: unknown; error?: unknown } };
         try { message = JSON.parse(line); } catch { continue; }
-        if (message?.type === "result") return finish(new ClaudeListError("Claude Code took the request for a message", true));
+        if (message?.type === "result") return finish(new ClaudeListError("Claude Code took the request for a message", false));
         if (message?.type !== "control_response") continue;
-        const ids = message.response?.subtype === "success" ? claudeModelsFrom(message.response.response) : [];
-        finish(ids.length ? ids : new ClaudeListError("Claude Code listed no models", true));
+        const answered = message.response?.subtype === "success", ids = answered ? claudeModelsFrom(message.response?.response) : [];
+        finish(ids.length ? ids : new ClaudeListError("Claude Code listed no models", answered || unknownQuestion(String(message.response?.error ?? ""))));
       }
     });
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk: string) => { complaint = (complaint + chunk).slice(-2_000); });
     child.stdin.on("error", () => {});
     child.on("error", (error) => { left = true; removeHome(); finish(error); });
-    child.on("close", (code) => { left = true; removeHome(); finish(new ClaudeListError(`Claude Code exited ${code} before listing its models`, REFUSED_QUESTION.test(complaint))); });
+    child.on("close", (code) => { left = true; removeHome(); finish(new ClaudeListError(`Claude Code exited ${code} before listing its models`, unknownQuestion(complaint))); });
     child.stdin.write(`${JSON.stringify({ type: "control_request", request_id: "models", request: { subtype: "initialize" } })}\n`);
   });
 }
@@ -206,7 +209,7 @@ export async function claudeCliModels(cli: string, env: NodeJS.ProcessEnv, versi
   const known = rows.find((row) => row.copy === copy), same = known && (known.version === version || (!options.changed && (version === null || known.version === null)));
   if (same && version !== null && known.version === null) keepAsked({ ...known, version }, rows);
   if (same && now - known.at >= 0 && now - known.at < (known.failure ? ASK_FAILED_AGAIN_MS : ASK_AGAIN_MS)) return known;
-  const running = asking.get(copy) ?? claudeFree().then(() => readClaudeCliModels(cli, env))
+  const running = asking.get(copy) ?? claudeFree(cli).then(() => readClaudeCliModels(cli, env))
     .then((ids): Asked => ({ copy, version, at: now, ids }), (error: unknown): Asked => ({ copy, version, at: now, ids: known?.ids ?? [], failure: error instanceof Error ? error.message : String(error) }))
     .then((row) => {
       keepAsked(row, readAsked());

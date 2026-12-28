@@ -173,7 +173,7 @@ export function runForkedPrompt<T>(opts: {
     cleanup();
     return Promise.resolve(opts.failed(`the ${what} could not start: ${(error as Error).message}`));
   }
-  return enterClaudeRenewal(env).then((renewal) => new Promise<T>((resolve) => {
+  return enterClaudeRenewal(opts.cli, env).then((renewal) => new Promise<T>((resolve) => {
     let child: ReturnType<typeof spawnCli>;
     try {
       child = trackClaude(opts.cli, spawnCli(opts.cli, args, { cwd: contract.cwd, env, stdio: ["pipe", "pipe", "pipe"], engineHome: true, botWork: true }));

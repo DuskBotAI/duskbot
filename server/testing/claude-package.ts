@@ -11,17 +11,22 @@ export const binOf = (prefix: string) => windows ? prefix : join(prefix, "bin");
 export const claudeOf = (prefix: string) => join(binOf(prefix), windows ? "claude.cmd" : "claude");
 
 /** `full` starts everywhere, `beside` only in npm's working folder, `mute` answers `--version` alone, `refuses` does not know the
- * models question, `broken` is npm's launcher without its program. */
-export type Kind = "full" | "beside" | "mute" | "refuses" | "broken";
+ * models question, `old-node` cannot run a session on this Node, `broken` is npm's launcher without its program. */
+export type Kind = "full" | "beside" | "mute" | "refuses" | "old-node" | "broken";
 
 const program = (version: string, kind: Kind) => `#!${process.execPath}
 const args = process.argv.slice(2), { existsSync, writeFileSync } = require("node:fs"), kind = ${JSON.stringify(kind)};
 if (kind === "broken" || (kind === "beside" && !__filename.includes(".dusk-stage-"))) { console.error("Error: claude native binary not installed."); process.exit(1); }
 if (args.includes("--version")) console.log("${version} (Claude Code)");
-else if (args[0] === "auth") console.log(JSON.stringify({ loggedIn: true }));
+else if (args[0] === "auth" && args[1] === "status") { console.log(JSON.stringify({ loggedIn: false })); process.exit(1); }
+else if (args[0] === "auth") {
+  console.log("If the browser didn't open, visit: https://claude.com/cai/oauth/authorize?code=true&client_id=${version}&state=abc\\nPaste code here if prompted > ");
+  process.stdin.resume();
+}
 else if (args[0] === "--help") console.log("");
 else if (args.includes("stream-json")) {
   if (kind === "mute") { console.error("Error: Cannot find module './session.js'"); process.exit(1); }
+  if (kind === "old-node") { console.error("Error: this Node.js version is not supported"); process.exit(1); }
   if (kind === "refuses") { console.error("error: unknown option '--input-format'"); process.exit(1); }
   process.stdin.once("data", (line) => console.log(JSON.stringify({ type: "control_response", response: { subtype: "success", request_id: JSON.parse(String(line)).request_id, response: { models: [{ value: "claude-opus-5-6" }] } } })));
 } else {

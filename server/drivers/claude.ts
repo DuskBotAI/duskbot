@@ -1307,7 +1307,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       }
 
       let child: ReturnType<typeof spawnCli>;
-      const renewal = await enterClaudeRenewal(env);
+      const renewal = await enterClaudeRenewal(config.cli, env);
       try {
         child = trackClaude(config.cli, spawnCli(config.cli, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"], box: { ...(broker ? { rw: [broker.socketPath] } : {}), ...(hookTokenPath ? { ro: [dirname(hookTokenPath)] } : {}) } }, "bot"));
       } catch (error) {
@@ -1929,7 +1929,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
     /** One-shot call, prompt on stdin (approval summaries can hold secrets), no tools or MCP servers. */
     const generateReview = async (prompt: string, signal?: AbortSignal, onUsage?: TextGenerationOptions["onUsage"], timeoutMs?: number, named?: string): Promise<string> => {
       await ensureCliVersion(environment());
-      const renewal = await enterClaudeRenewal(environment(named ?? config.managedModels?.[0] ?? "claude-haiku-5-5"));
+      const renewal = await enterClaudeRenewal(config.cli, environment(named ?? config.managedModels?.[0] ?? "claude-haiku-5-5"));
       return new Promise((resolve, reject) => {
         if (config.requireApiKey && !input.environment.ANTHROPIC_API_KEY) {
           renewal.release();

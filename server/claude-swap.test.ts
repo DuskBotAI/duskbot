@@ -1,14 +1,16 @@
 import { spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { claudeFree, quietClaude } from "./claude-in-use.ts";
 import { claudeCopy, claudeInstall } from "./claude-install.ts";
 import { updateClaudeCli } from "./claude-update.ts";
 import type { ProviderInstance } from "./contracts.ts";
 import { ClaudeDriver } from "./drivers/claude.ts";
-import { installNpmEngine, enginesBinDir, replaceNpmPackage } from "./engine-install.ts";
+import { ClaudeLoginController } from "./drivers/claude-login-auth.ts";
+import { installNpmEngine, enginesBinDir, recoverClaude, replaceNpmPackage } from "./engine-install.ts";
 import { findCliCandidates, registerPathDir, resetPathCacheForTests } from "./env-path.ts";
 import { answers, binOf, claudeOf, layClaude, modulesOf, npmLays, PACKAGE, type Kind } from "./testing/claude-package.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -169,6 +171,36 @@ await replaceNpmPackage(${JSON.stringify(own)}, PACKAGE, { cli: "claude", npm: n
     }
   }, 120_000);
 
+  const recoverWithoutTemp = async () => {
+    for (const name of ["TMPDIR", "TEMP", "TMP"]) vi.stubEnv(name, join(root, "missing"));
+    try { await recoverClaude(cli); } finally { vi.unstubAllEnvs(); }
+  };
+
+  it("keeps the new copy that was already in when this computer cannot ask it", async () => {
+    layClaude(own, "2.1.314");
+    await killedAfter(4);
+    await recoverWithoutTemp();
+    expect([await answers(cli), beside().some((name) => name.startsWith(".dusk-before-"))]).toEqual(["2.1.358", true]);
+    await recoverClaude(cli);
+    expect([await answers(cli), beside()]).toEqual(["2.1.358", []]);
+  }, 60_000);
+
+  it("leaves a Claude somebody installed since alone, whatever this computer refuses", async () => {
+    for (const kind of ["full", "broken"] as const) {
+      await removeTempDir(own);
+      layClaude(own, "2.1.314");
+      await killedAfter(1);
+      layClaude(own, "2.1.400", kind);
+      const program = join(modulesOf(own), PACKAGE), { ino } = statSync(program);
+      await recoverWithoutTemp();
+      expect([kind, statSync(program).ino, await answers(cli)]).toEqual([kind, ino, kind === "full" ? "2.1.400" : null]);
+      // what was kept goes only once the one in place has proved itself
+      expect(beside().some((name) => name.startsWith(".dusk-before-"))).toBe(true);
+      await recoverClaude(cli);
+      expect(beside().some((name) => name.startsWith(".dusk-before-"))).toBe(kind === "broken");
+    }
+  }, 120_000);
+
   it("updates from there when a person presses Update first", async () => {
     layClaude(own, "2.1.314");
     await killedAfter(1);
@@ -184,6 +216,12 @@ describe("what counts as a Claude that starts", () => {
     layClaude(own, "2.1.314");
     const updateNpm = (prefix: string) => replaceNpmPackage(prefix, PACKAGE, { cli: "claude", npm: npmLays("2.1.358", "mute") });
     await expect(updateClaudeCli(cli, { ...process.env }, undefined, { updateNpm, latest: async () => "2.1.358", log: () => {} })).rejects.toThrow("is still version 2.1.314");
+    expect(await answers(cli)).toBe("2.1.314");
+  });
+
+  it("refuses one that says anything but that it does not know the question", async () => {
+    layClaude(own, "2.1.314");
+    await expect(replace("2.1.358", "old-node")).rejects.toThrow("does not start");
     expect(await answers(cli)).toBe("2.1.314");
   });
 
@@ -213,6 +251,45 @@ it("waits for a short background call, and holds the next one until the new copy
   await swap;
   expect(await second).toContain("answered by 2.1.358");
 }, 60_000);
+
+it("waits for a sign-in in progress, and holds the next one until the new copy is in", async () => {
+  layClaude(own, "2.1.314");
+  const signIn = (home: string) => new ClaudeLoginController({ cli, environment: () => ({ ...process.env, HOME: join(root, home), USERPROFILE: join(root, home), CLAUDE_CONFIG_DIR: join(root, home, ".claude") }), onAuthenticated: async () => {} });
+  const first = signIn("a"), second = signIn("b"), moves: string[] = [];
+  try {
+    expect((await first.start()).authorizationUrl).toContain("client_id=2.1.314");
+    let staged = false;
+    const swap = replace("2.1.358", "full", { accept: () => (staged = true), files: { rename: (from: string, to: string) => { moves.push(from); rename(from, to); }, remove } });
+    await vi.waitFor(() => expect(staged).toBe(true), { timeout: 20_000 });
+    const next = second.start();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(moves).toEqual([]);
+    await first.cancel();
+    await swap;
+    expect((await next).authorizationUrl).toContain("client_id=2.1.358");
+  } finally {
+    await first.dispose();
+    await second.dispose();
+  }
+}, 60_000);
+
+it("holds only the copy being replaced, by every name it has and while its command is missing", async () => {
+  const other = join(root, "other"), link = join(root, "link");
+  layClaude(own, "2.1.314");
+  layClaude(other, "2.1.314");
+  if (process.platform !== "win32") symlinkSync(cli, link);
+  process.env.PATH = [binOf(own), binOf(other), path].join(delimiter);
+  resetPathCacheForTests();
+  const release = await quietClaude(cli);
+  const free = async (command: string) => Promise.race([claudeFree(command).then(() => true), new Promise((resolve) => setTimeout(resolve, 50, false))]);
+  const names = [cli, "claude", ...(process.platform === "win32" ? [cli.replace(/\.cmd$/, ".CMD")] : [link])];
+  const held = async () => { const all: unknown[] = []; for (const name of [...names, claudeOf(other)]) all.push(await free(name)); return all; };
+  expect(await held()).toEqual([...names.map(() => false), true]);
+  rmSync(cli);
+  expect(await held()).toEqual([...names.map(() => false), true]);
+  release();
+  expect(await free(cli)).toBe(true);
+});
 
 it("knows npm's three Windows commands as one copy, in any case", () => {
   for (const name of ["claude", "claude.cmd", "claude.ps1"]) {

@@ -30,4 +30,9 @@ describe("botVoiceKey", () => {
     expect(botVoiceKey(tts({ provider: "chatterbox" }))).toEqual({ id: "elevenlabs", switchTo: "elevenlabs" });
     expect(botVoiceKey(tts({ provider: "system" }))).toEqual({ id: "elevenlabs", switchTo: "elevenlabs" });
   });
+
+  it("asks for the picked service's key and switches to it only when another is in use", () => {
+    expect(botVoiceKey(tts({ provider: "elevenlabs" }), "gemini")).toEqual({ id: "geminiTts", switchTo: "gemini" });
+    expect(botVoiceKey(tts({ provider: "gemini" }), "gemini")).toEqual({ id: "geminiTts" });
+  });
 });

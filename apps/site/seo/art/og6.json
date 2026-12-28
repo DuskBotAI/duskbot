@@ -1008,6 +1008,12 @@
   "hash": "27fbb807e8c33351"
  },
  {
+  "id": "guides--grok-bot-connectors",
+  "seo": "/guides/grok-bot-connectors",
+  "alt": "grok bot connectors: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "79a463bc18dac9d6"
+ },
+ {
   "id": "guides--grok-bot-for-teams",
   "seo": "/guides/grok-bot-for-teams",
   "alt": "grok bot for teams: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
@@ -1032,6 +1038,12 @@
   "hash": "4a634da5906eb996"
  },
  {
+  "id": "guides--grok-bot-prompts",
+  "seo": "/guides/grok-bot-prompts",
+  "alt": "grok bot prompts: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "952cc80cf187ed7f"
+ },
+ {
   "id": "guides--grok-bot-review",
   "seo": "/guides/grok-bot-review",
   "alt": "is grok bot worth paying for?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
@@ -1050,10 +1062,34 @@
   "hash": "ad1a4f055f64733f"
  },
  {
+  "id": "guides--hermes-agent-discord",
+  "seo": "/guides/hermes-agent-discord",
+  "alt": "hermes on discord: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "f8a1bdd5311ad1fe"
+ },
+ {
+  "id": "guides--hermes-agent-kanban",
+  "seo": "/guides/hermes-agent-kanban",
+  "alt": "hermes kanban: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "ee032c4dd3ad8c55"
+ },
+ {
   "id": "guides--hermes-agent-mobile",
   "seo": "/guides/hermes-agent-mobile",
   "alt": "hermes on mobile: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
   "hash": "e5d808b38b61f635"
+ },
+ {
+  "id": "guides--hermes-agent-plugins",
+  "seo": "/guides/hermes-agent-plugins",
+  "alt": "hermes plugins: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "27bcf6ff136c0bc1"
+ },
+ {
+  "id": "guides--hermes-agent-review",
+  "seo": "/guides/hermes-agent-review",
+  "alt": "is hermes agent worth hosting yourself?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "c0163584fcee9d38"
  },
  {
   "id": "guides--hermes-agent-use-cases",
@@ -1278,6 +1314,12 @@
   "hash": "c4e4eb3fe8febb7c"
  },
  {
+  "id": "guides--openclaw-openrouter",
+  "seo": "/guides/openclaw-openrouter",
+  "alt": "openclaw openrouter: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "b4c44b8fdb0f0a90"
+ },
+ {
   "id": "guides--openclaw-pairing-required",
   "seo": "/guides/openclaw-pairing-required",
   "alt": "why does openclaw say “pairing required”?: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
@@ -1294,6 +1336,24 @@
   "seo": "/guides/openclaw-qmd",
   "alt": "openclaw qmd: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
   "hash": "43fde4f3439b9c1b"
+ },
+ {
+  "id": "guides--openclaw-raspberry-pi",
+  "seo": "/guides/openclaw-raspberry-pi",
+  "alt": "openclaw raspberry pi: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "4c7a49974f471a41"
+ },
+ {
+  "id": "guides--openclaw-review",
+  "seo": "/guides/openclaw-review",
+  "alt": "is openclaw worth running yourself?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "9cee10f8e168c4bd"
+ },
+ {
+  "id": "guides--openclaw-sandbox",
+  "seo": "/guides/openclaw-sandbox",
+  "alt": "is openclaw sandboxed by default?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "0559e5fb28bde94c"
  },
  {
   "id": "guides--openclaw-slack",
@@ -1366,6 +1426,12 @@
   "seo": "/guides/uninstall-claude-code",
   "alt": "how do i uninstall claude code?: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
   "hash": "2a667ad010bc6c4c"
+ },
+ {
+  "id": "guides--uninstall-hermes-agent",
+  "seo": "/guides/uninstall-hermes-agent",
+  "alt": "how to uninstall hermes agent: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "3dc217c8d68cb336"
  },
  {
   "id": "guides--uninstall-openclaw",
@@ -2776,6 +2842,12 @@
   "seo": "/vs/hermes-agent-vs-claude-code",
   "alt": "hermes agent vs claude code: a pink pixel bot beside tiles saying Hermes Agent and Claude Code, on a hill under a blue pixel sky",
   "hash": "37b3fd32cfff4bbc"
+ },
+ {
+  "id": "vs--hermes-agent-vs-opencode",
+  "seo": "/vs/hermes-agent-vs-opencode",
+  "alt": "hermes agent vs opencode: a mint pixel bot beside tiles saying Hermes Agent and OpenCode, on a hill under a blue pixel sky",
+  "hash": "5199973d7e0ede4e"
  },
  {
   "id": "vs--kimi-vs-claude",

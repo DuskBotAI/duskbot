@@ -1220,7 +1220,14 @@ finish_interrupted() {
   return 2
 }
 
+# `claude update` reinstalls into npm's default folder, /usr here, which the server account may not write: point the
+# account's npm at the folder its engines live in. a prefix someone set stays
+npm_home() {
+  # shellcheck disable=SC2016
+  as_user sh -c 'grep -qsE "^[[:space:]]*prefix[[:space:]]*=" "$HOME/.npmrc" || printf "prefix=%s\n" "$1" >> "$HOME/.npmrc"' npm-home "$SVC_HOME/.local" || true
+}
 do_engines() {
+  npm_home
   missing=""
   [ -x "$SVC_HOME/.local/bin/claude" ] || missing="$missing @anthropic-ai/claude-code"
   [ -x "$SVC_HOME/.local/bin/codex" ] || missing="$missing @openai/codex"

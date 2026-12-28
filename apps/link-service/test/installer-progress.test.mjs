@@ -329,6 +329,21 @@ do_engines
     expect(calls.filter((line) => line.endsWith("/.local/bin/duskbot free-backup install"))).toHaveLength(2);
   });
 
+  it("points the server account's npm at the engines' folder once, and keeps a prefix someone set", async () => {
+    const out = await fixture(`
+SVC_HOME=$TMP/home
+mkdir -p "$SVC_HOME/.local/bin"
+for cli in claude codex; do touch "$SVC_HOME/.local/bin/$cli"; chmod +x "$SVC_HOME/.local/bin/$cli"; done
+as_user() { case "$1" in sh) HOME="$SVC_HOME" "$@" ;; esac; }
+do_engines >/dev/null; do_engines >/dev/null
+sed "s|$SVC_HOME|HOME|" "$SVC_HOME/.npmrc"
+echo "prefix = /opt/mine" > "$SVC_HOME/.npmrc"
+do_engines >/dev/null
+cat "$SVC_HOME/.npmrc"
+`, async ({ run: execute }) => (await execute()).stdout);
+    expect(out.trim().split("\n")).toEqual(["prefix=HOME/.local", "prefix = /opt/mine"]);
+  });
+
   it("keeps going when the free backup ai cannot be downloaded", async () => {
     const out = await fixture(`
 SVC_HOME=$TMP/home

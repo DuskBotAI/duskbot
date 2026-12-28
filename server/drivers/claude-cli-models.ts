@@ -116,3 +116,8 @@ export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, t
 const UNRECOGNIZED_MODEL = /^.*\[claude-code:unrecognized_model\].*(?:\r?\n|$)/gm;
 
 export const withoutModelWarnings = (stderr: string): string => stderr.replace(UNRECOGNIZED_MODEL, "");
+
+export function exitedBeforeResult(code: number | null, stderr: string): string {
+  const said = withoutModelWarnings(stderr).trim().slice(-300);
+  return `claude exited ${code} before result${said ? `: ${said}` : ""}`;
+}

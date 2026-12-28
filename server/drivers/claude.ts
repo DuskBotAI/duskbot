@@ -8,7 +8,6 @@ import { homedir, tmpdir } from "node:os";
 import { join, dirname, isAbsolute, normalize } from "node:path";
 
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "../config.ts";
-import { laterStartup, openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
 import { writeFileAtomicIfChanged } from "../atomic.ts";
 import { augmentedPath } from "../env-path.ts";
 import { brokerSocketPath, cliVersionReader, describeSpawnFailure, execCli, killCliTree, lentBotFolders, readOnlyBotFolders, spawnCli } from "../procs.ts";
@@ -20,7 +19,8 @@ import { botSettingsFor, withBotSettings } from "./claude-bot-settings.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery } from "./claude-auth-recovery.ts";
 import { claudeModelExtras } from "./claude-model-extras.ts";
-import { claudeFallbackModel, readClaudeCliModels, withClaudeModels, withoutModelWarnings } from "./claude-cli-models.ts";
+import { claudeFallbackModel, exitedBeforeResult, withoutModelWarnings } from "./claude-cli-models.ts";
+import { openClaudeModelList } from "./claude-model-list.ts";
 import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts"; import { claudeScreenRules } from "../look-tools.ts";
 import { cliExitCode } from "../../shared/usage-signals.ts";
 import { claudeElicitations } from "./claude-elicitation.ts";
@@ -118,11 +118,6 @@ export function claudeResultError(frame: { errors?: unknown; result?: unknown; s
   if (errors.length) return errors.join("; ");
   if (typeof frame.result === "string" && frame.result.trim()) return claudeApiErrorMessage(frame, frame.result);
   return `Claude ended the turn with an error (${String((frame.subtype !== "success" && frame.subtype) || frame.terminal_reason || "unknown")}).`;
-}
-
-function exitedBeforeResult(code: number | null, stderr: string): string {
-  const said = withoutModelWarnings(stderr).trim().slice(-300);
-  return `claude exited ${code} before result${said ? `: ${said}` : ""}`;
 }
 
 /** The CLI environment shared by auth probes and turns, so a probe never reports an API-key login
@@ -741,48 +736,12 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
     }
     let models = config.managedModels ? { default: config.managedModels[0], options: config.managedModels.map(id => ({ id, label: id })) } : STATIC_CLAUDE_MODELS;
     const orgBlocks = createOrgModelBlocks(() => engineHomes.everyHome(catalogEnv), (blocked) => { models = withOrgBlocks(models, blocked); });
-    let modelsCliVersion: string | null = null;
-    let ownModels: string[] = [];
-    let ownModelsFailure: string | null = null;
-    /** Adds what the installed CLI offers; the last answer stands while it cannot say. */
-    const addCliModels = async (): Promise<void> => {
-      if (config.managed || config.managedModels) return;
-      try {
-        ownModels = await readClaudeCliModels(config.cli, environment());
-        ownModelsFailure = null;
-      } catch (error) {
-        const why = error instanceof Error ? error.message : String(error);
-        if (why !== ownModelsFailure) console.warn(`[engines] ${instanceId}: Claude Code did not list its models (${why}); using dusk bot's own list`);
-        ownModelsFailure = why;
-      }
-      const added = withClaudeModels(models, ownModels);
-      if (added === models) return;
-      models = added;
-      await orgBlocks.refresh(true);
-      try { writeStartupModelCache(instanceId, models); } catch {}
-    };
-    const readOwnList = async () => {
-      if (config.managed) return;
-      try {
-        const resolved = await mergeLocalInject(readClaudeModelCatalog(catalogEnv), catalogEnv);
-        if (resolved.options.length) models = withClaudeModels(resolved, ownModels); else unconfirmedModelCatalog(models);
-        await orgBlocks.refresh(true);
-      } catch { unconfirmedModelCatalog(models); }
-      try { writeStartupModelCache(instanceId, models); } catch {}
-    };
-    const refreshModels = async () => {
-      await readOwnList();
-      await addCliModels();
-    };
-    // A first start waits for its list, so there the CLI is asked behind it.
-    const firstStart = !laterStartup();
-    const opened = config.managed ? null : (await openStartupModelCatalog({
-      instanceId,
-      use: (catalog) => { models = catalog; },
-      current: () => models,
-      refresh: firstStart ? readOwnList : refreshModels,
-    }))?.pending ?? null;
-    const startupModelRefresh = opened ?? (firstStart && !config.managed ? addCliModels() : null);
+    const list = await openClaudeModelList({
+      instanceId, cli: config.cli, environment, managed: config.managed === true, fixed: config.managed === true || config.managedModels !== undefined,
+      current: () => models, use: (catalog) => { models = catalog; },
+      read: () => mergeLocalInject(readClaudeModelCatalog(catalogEnv), catalogEnv), blocks: orgBlocks,
+    });
+    const { refresh: refreshModels, startup: startupModelRefresh } = list;
 
     let cliVersion: ClaudeCliVersion | null = null;
     let cliVersionChecked = false;
@@ -1957,11 +1916,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const { version } = probe;
       cliVersion = parseClaudeCliVersion(version);
       cliVersionChecked = true;
-      modelsCliVersion ??= version;
-      if (modelsCliVersion !== version) {
-        modelsCliVersion = version;
-        await refreshModels();
-      }
+      await list.sawVersion(version);
       if (version !== cliHelpVersion) await readCliHelp(version, env);
       const update = claudeCliUpdate(version, config.cli);
       const warning = claudeInheritWarning(env);

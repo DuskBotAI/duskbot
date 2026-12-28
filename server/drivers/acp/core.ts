@@ -84,9 +84,7 @@ export interface AcpSupport {
   displayName: string;
   /** Omit for subscription CLIs. Custom-only CLIs have no first-party cloud catalog. */
   access?: "subscription" | "custom";
-  models: ModelCatalog;
-  /** This engine's section of dusk.bot's model list, for a CLI that cannot say which models it runs. */
-  modelCatalogKey?: string;
+  models: ModelCatalog; modelCatalogKey?: ProviderInstance["modelCatalogKey"];
   /** Effort levels the CLI accepts, ascending; omit when it has none. Static because describe()
    * runs before any session exists. */
   effortLevels?: readonly EffortLevel[];
@@ -1847,8 +1845,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         get modelsUnconfirmed() {
           return catalog.unconfirmed;
         },
-        ...(support.modelCatalogKey ? { modelCatalogKey: support.modelCatalogKey } : {}),
-        refreshModels: support.resolveModels ? () => refreshModels(true) : undefined,
+        modelCatalogKey: support.modelCatalogKey, refreshModels: support.resolveModels ? () => refreshModels(true) : undefined,
         resetModels: support.resolveModels ? () => catalog.reset() : undefined,
         ...(startupModelRefresh ? { startupModelRefresh } : {}),
         ...(deviceSignIn ? {

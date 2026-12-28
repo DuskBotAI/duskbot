@@ -68,10 +68,10 @@ export const TRIAL_COPY = {
 const dollarsOf = (cents: number) => `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
 const dayOf = (at: number) => { const date = new Date(at); return `${date.getUTCDate()} ${["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"][date.getUTCMonth()]} ${date.getUTCFullYear()}`; };
 /** the same beside the plans, where none is chosen yet */
-const paidTrialNote = (days: number, today: string, prices: string, from: string) => `you can try a plan for ${days} days for ${today}. ${today} is charged today, then the plan's normal price from ${from} unless you cancel before that: ${prices}. tax is added where it applies. one trial per person and card. questions? write to hello@dusk.bot.`;
+const paidTrialNote = (days: number, today: string, prices: string, from: string) => `you can try a plan for ${days} days for ${today}. ${today} is charged today, then the plan's normal price from ${from} unless you cancel before that: ${prices}. tax is added where it applies. one trial per person. questions? write to hello@dusk.bot.`;
 /** what choosing a plan with a paid trial does: the charge today, the one after, and its day */
 export const paidTrialWords = (plan: string, days: number, feeCents: number, thenCents: number, interval: Cart["interval"], at: number) =>
-  `this starts ${plan} with ${days} days for ${dollarsOf(feeCents)}. ${dollarsOf(feeCents)} is charged today, then ${dollarsOf(thenCents)} a ${interval} from ${dayOf(at)} unless you cancel before that. tax is added where it applies. one trial per person and card. to go on, choose the plan again.`;
+  `this starts ${plan} with ${days} days for ${dollarsOf(feeCents)}. ${dollarsOf(feeCents)} is charged today, then ${dollarsOf(thenCents)} a ${interval} from ${dayOf(at)} unless you cancel before that. tax is added where it applies. one trial per person. to go on, choose the plan again.`;
 /** a paid trial's terms once said stand this long: past it the day in them may be wrong */
 const TERMS_FRESH_MS = 60 * 60_000;
 /** a paid trial the provider started whose charge was never seen: asked for after a moment, and let go after a day */
@@ -491,20 +491,24 @@ export function createBillingService(options: BillingServiceOptions) {
     return (cart ? allowed[trialSize(cart)] : allowed.small) ? days : null;
   }
   /** what a first plan starts with: the free days, the paid ones for whoever the rules keep the free ones from, or nothing. somebody
-   *  who already had a trial or was blocked, and a card that already ran one, get neither */
+   *  who already had a trial or was blocked gets neither */
   function trialTerms(account: AccountRef | null, cart?: Cart, start?: TrialStart): { kind: "free" | "paid"; days: number } | null {
     const free = trialDays(account, cart, start);
     if (free !== null || !account || !config.trial || !config.trialPaid || cart && (!trialCovers(cart) || !trialProduct(cart, config))) return free === null ? null : { kind: "free", days: free };
     const allowed = guard?.allowed(account, start);
     if (allowed?.same) return null;
     // refused on the largest size alone: the free days on the small one stand
-    if (firstTrial(account, cart) !== null ? allowed?.small : !refusedForKind(account)) return null;
+    if (firstTrial(account, cart) !== null ? allowed?.small : !refusedForCard(account)) return null;
     return { kind: "paid", days: config.trial.days };
   }
-  /** its only refusals were for its card's kind, and no plan of it ever ran */
-  function refusedForKind(account: AccountRef): boolean {
+  /** the accounts blocked for abuse, whether or not the trial rules run */
+  const blockedIds = (): ReadonlySet<string> => guard?.blockedIds() ?? new Set((clouds.all?.() ?? []).filter(abusive).map(cloud => cloud.accountId));
+  /** a card an account blocked for abuse used */
+  const blockedCard = (key: string | undefined, accountId: string, blocked = blockedIds()) => key !== undefined && state.checkouts.some(row => row.accountId !== accountId && row.card?.key === key && blocked.has(row.accountId));
+  /** its free trials were refused for a card alone, none of a blocked account, and no plan of it ever ran */
+  function refusedForCard(account: AccountRef): boolean {
     const owners = ownersOf(account), refusals = state.checkouts.filter(row => owners.has(row.accountId) && row.trialRefused === "card_used");
-    return refusals.length > 0 && refusals.every(row => row.trialCardRegion || row.trialCardGroup) && !state.subscriptions.some(sub => owners.has(sub.accountId) && usedPlan(sub));
+    return refusals.length > 0 && refusals.every(row => !row.trialFee && !blockedCard(row.card?.key, row.accountId)) && !state.subscriptions.some(sub => owners.has(sub.accountId) && usedPlan(sub));
   }
   /** a paid trial's terms, by account and plan, and when they were said */
   const saidTerms = new Map<string, number>();
@@ -552,11 +556,12 @@ export function createBillingService(options: BillingServiceOptions) {
     checkout.card = { key, type: card.type, country: card.country, network: card.network };
     const ran = (other: StoredCheckout) => other.id !== checkout.id && other.accountId !== checkout.accountId && other.card?.key === key && other.trialDays !== undefined && !other.trialRefused
       && state.subscriptions.some(sub => sub.checkoutId === other.id && usedPlan(sub));
-    // a paid trial's card proved itself with a real charge: only one that already had a trial is refused
+    // a paid trial was paid for, so it runs, on a card others had a trial with too: only a block for abuse stops it
     if (checkout.trialFee) {
-      if (!state.checkouts.some(ran)) return;
+      const blocked = blockedIds(), own = blocked.has(checkout.accountId);
+      if (!own && !blockedCard(key, checkout.accountId, blocked)) return;
       checkout.trialRefused = "card_used"; refuseTrial(checkout);
-      console.warn(`billing: ALERT the card of paid trial ${checkout.id} already had a trial on another account: it was charged for this one, which did not start. refund it by hand if it looks like a mistake`);
+      console.warn(`billing: ALERT paid trial ${checkout.id} was charged and did not start: ${own ? "its account is" : "its card belongs to an account that is"} blocked for abuse. refund it by hand if it looks like a mistake`);
       return;
     }
     const region = card.network === "unionpay" && card.country === "CN";

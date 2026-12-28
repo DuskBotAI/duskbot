@@ -295,6 +295,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
       const row = touch(account.id); row.use = look; row.expiresAt = Math.max(row.expiresAt, now() + 30 * DAY);
       return { look, due: over && enforced, changed };
     },
+    blockedIds: () => safely("so nobody reads as blocked", blockedAccounts, new Set<string>()),
     attack: () => safely("so no attack is seen", attack, null),
     vouched: (accountId: string) => safely("so the account reads as not vouched for", () => rowOf(accountId)?.allowedAt !== undefined, false), caughtMs: rules.caught.days * DAY,
     decideMs: rules.counts.decideSeconds * 1000, line: rules.use.line, endMs: rules.use.endMinutes * 60_000,

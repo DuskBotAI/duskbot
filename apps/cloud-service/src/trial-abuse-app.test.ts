@@ -847,10 +847,10 @@ describe("a paid trial for whoever gets no free one", () => {
 
   it("says what is charged today, after and when, never free, and only the next click opens the page; the plan then costs its normal price on the normal day", async () => {
     const f = await attacked(), { cookie, said } = await refusedOnce(f);
-    expect(said).toBe("this starts plus with 3 days for $1. $1 is charged today, then $20 a month from 29 dec 2026 unless you cancel before that. tax is added where it applies. one trial per person and card. to go on, choose the plan again.");
+    expect(said).toBe("this starts plus with 3 days for $1. $1 is charged today, then $20 a month from 29 dec 2026 unless you cancel before that. tax is added where it applies. one trial per person. to go on, choose the plan again.");
     const page = await f.catalog(cookie) as { trialPaid?: unknown; trialNote?: string };
     expect(page).toMatchObject({ trialPaid: { days: 3, todayCents: 100 } }); expect(page).not.toHaveProperty("trialDays");
-    expect(page.trialNote).toBe("you can try a plan for 3 days for $1. $1 is charged today, then the plan's normal price from 29 dec 2026 unless you cancel before that: plus is $20 a month, pro is $50 a month. tax is added where it applies. one trial per person and card. questions? write to hello@dusk.bot.");
+    expect(page.trialNote).toBe("you can try a plan for 3 days for $1. $1 is charged today, then the plan's normal price from 29 dec 2026 unless you cancel before that: plus is $20 a month, pro is $50 a month. tax is added where it applies. one trial per person. questions? write to hello@dusk.bot.");
     for (const words of [said, page.trialNote!]) expect(words).not.toMatch(/free|risk|score|attack/i);
     expect(f.state().checkouts).toEqual([]);
     const opened = await f.checkout(cookie, "plus"), start = f.now();
@@ -924,13 +924,25 @@ describe("a paid trial for whoever gets no free one", () => {
     expect((await f.checkout(one.cookie, "plus")).status).toBe(200); expect(f.state().subscriptions.at(-1)).toMatchObject({ status: "active", trialFeeCents: 100 });
   });
 
-  it("whoever already had a trial, by mailbox or by card, gets neither; a second card charge starts nothing and tells the operator", async () => {
+  it("whoever already had a trial by mailbox gets neither", async () => {
+    const f = await fixture(on); await f.trial("leo.dev@gmail.com"); underAttack(f); await seesPeople(f);
+    const page = await f.catalog(await f.login("leodev+again@googlemail.com")); expect(page).not.toHaveProperty("trialDays"); expect(page).not.toHaveProperty("trialPaid");
+  });
+  it("a family's one card: the second free trial is refused before any charge, the paid one is offered instead and runs with that same card", async () => {
     const f = await fixture(on); await f.trial("leo.dev@gmail.com", "plus", undefined, "4242");
-    underAttack(f); await seesPeople(f);
-    const again = await f.login("leodev+again@googlemail.com"), page = await f.catalog(again); expect(page).not.toHaveProperty("trialDays"); expect(page).not.toHaveProperty("trialPaid");
-    const one = await refusedOnce(f, "other.person@gmail.com"), opened = await f.checkout(one.cookie, "plus"), warn = vi.mocked(console.warn), mails = f.mailer.outbox.length, sub = await f.pay(opened.body.checkoutId!, "4242");
-    expect(sub).toMatchObject({ status: "ended", trialRefused: "card_used" }); await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([sub.providerSubscriptionId])); expect(f.billing.fake!.refundCalls).toEqual([]);
-    expect(warn.mock.calls.flat().join(" ")).toMatch(/ALERT the card of paid trial/); expect(f.mailer.outbox).toHaveLength(mails); expect(await f.catalog(one.cookie)).not.toHaveProperty("trialPaid");
+    const cookie = await f.login("nora.dev@gmail.com"), first = await f.pay((await f.checkout(cookie, "plus")).body.checkoutId!, "4242");
+    expect(first).toMatchObject({ status: "ended", trialRefused: "card_used" }); expect(f.state().invoices.filter(row => row.amountCents > 0)).toEqual([]);
+    expect(await f.catalog(cookie)).toMatchObject({ trialPaid: { days: 3, todayCents: 100 } }); expect((await f.checkout(cookie, "plus")).status).toBe(409); decides(f);
+    expect(await f.pay((await f.checkout(cookie, "plus")).body.checkoutId!, "4242")).toMatchObject({ status: "active", trialFeeCents: 100, trialEndsAt: expect.any(Number) });
+  });
+  it.each(["card", "account"])("only a block for abuse stops a paid trial after its charge: of the %s", async what => {
+    const f = await fixture(on), bad = await f.trial("hello@wikinime.com", "plus", undefined, "4242"); underAttack(f); await seesPeople(f);
+    if (what === "card") { await f.billing.clouds.suspend(bad.cloud.id, "abuse"); f.billing.service.answerLocks(); }
+    const one = await refusedOnce(f, "other.person@gmail.com"), opened = await f.checkout(one.cookie, "plus"), mails = f.mailer.outbox.length;
+    if (what === "account") f.state().trialChecks!.find(row => row.accountId === one.id)!.blockedAt = f.now();
+    const sub = await f.pay(opened.body.checkoutId!, what === "card" ? "4242" : "5555"), warned = vi.mocked(console.warn).mock.calls.flat().join(" ");
+    expect(sub).toMatchObject({ status: "ended", trialRefused: "card_used" }); await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toContain(sub.providerSubscriptionId)); expect(f.billing.fake!.refundCalls).toEqual([]);
+    expect(warned).toContain(`did not start: ${what === "card" ? "its card belongs to an account that is" : "its account is"} blocked for abuse`); expect(f.mailer.outbox).toHaveLength(mails); expect(await f.catalog(one.cookie)).not.toHaveProperty("trialPaid");
   });
   it("a refused kind of card may start the paid trial with that very card; its free one stays refused", async () => {
     const f = await fixture(on), cookie = await f.login("mei.lin@gmail.com"), opened = await f.checkout(cookie, "plus"), fake = f.billing.fake!;

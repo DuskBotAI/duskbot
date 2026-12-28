@@ -5243,5 +5243,16 @@
   "giveFeedback.historyOneImage": "1 hình ảnh",
   "giveFeedback.historyImages": "{n} hình ảnh",
   "settings.docs.ws.showThisMac": "Hiện máy Mac này trong menu máy chủ",
-  "settings.docs.ws.showThisComputer": "Hiện máy tính này trong menu máy chủ"
+  "settings.docs.ws.showThisComputer": "Hiện máy tính này trong menu máy chủ",
+  "trialHold.title": "Gói dùng thử miễn phí của bạn đang tạm dừng.",
+  "trialHold.calm": "Không có gì bị mất. Bạn không bị tính phí.",
+  "trialHold.why": "Cloud của bạn làm việc nhiều trong khi không có bot nào của bạn hoạt động, nên chúng tôi đã tạm dừng.",
+  "trialHold.kept": "Bot, cuộc trò chuyện và tệp của bạn an toàn đến {date}. Bắt đầu gói để tiếp tục ngay.",
+  "trialHold.keptPlain": "Bot, cuộc trò chuyện và tệp của bạn an toàn đến {date}.",
+  "trialHold.keptNoDate": "Bot, cuộc trò chuyện và tệp của bạn hiện vẫn an toàn.",
+  "trialHold.start": "Bắt đầu gói của tôi",
+  "trialHold.opened": "Hoàn tất trong trình duyệt. Cloud của bạn tự trở lại khi gói bắt đầu.",
+  "trialHold.wrong": "Bạn nghĩ đây là nhầm lẫn? Chúng tôi sẽ xem lại.",
+  "trialHold.write": "Viết cho chúng tôi",
+  "trialHold.mailSubject": "Gói dùng thử miễn phí của tôi đang tạm dừng"
 }

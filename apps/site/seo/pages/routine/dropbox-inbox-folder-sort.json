@@ -30,8 +30,7 @@
   "related": [
     "/integrations/dropbox",
     "/use-cases/file-organizer",
-    "/use-cases/expense-reports",
-    "/routines/weekly-receipts-sweep"
+    "/use-cases/expense-reports"
   ],
   "art": {
     "logo": "dropbox",

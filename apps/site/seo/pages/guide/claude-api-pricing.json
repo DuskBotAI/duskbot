@@ -1,0 +1,285 @@
+{
+  "path": "/guides/claude-api-pricing",
+  "type": "guide",
+  "title": "Claude API pricing by model, December 2026",
+  "nav": "claude api pricing",
+  "h1": "claude api pricing by model",
+  "description": "Compare Claude API prices per million tokens and four example bills. See why the same 10,000 invoices can cost 50 cents or $5 on Haiku 5.5.",
+  "keyword": "claude api pricing",
+  "keywords": [
+    "claude model pricing",
+    "claude token cost",
+    "anthropic api pricing",
+    "claude opus api price"
+  ],
+  "tags": [
+    "claude",
+    "anthropic",
+    "api",
+    "pricing"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/guides/claude-subscription-vs-api",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-receipt",
+      "s-coins"
+    ],
+    "bubble": "how much per job?"
+  },
+  "og_line": "the same invoices for 50 cents or $5.",
+  "answer": "claude api pricing starts at {{models.claude-haiku-5-5.api_input_per_mtok}} per million input tokens and {{models.claude-haiku-5-5.api_output_per_mtok}} per million output tokens on haiku 5.5.[^models.claude-haiku-5-5.api_input_per_mtok] claude opus 5.6 costs {{models.claude-opus-5-6.api_input_per_mtok}} per million input tokens and {{models.claude-opus-5-6.api_output_per_mtok}} per million output tokens.[^models.claude-opus-5-6.api_input_per_mtok] only haiku 5.5 charges more for long prompts. above 100,000 input tokens, haiku charges five times its base rates for the whole prompt and reply.[^1]",
+  "table": {
+    "h": "how much does each claude model cost per million tokens?",
+    "intro": "on every claude model, one output token costs as much as five ordinary input tokens.[^1] the cache read rate covers the part of an earlier prompt claude reuses. the batch api takes {{models.claude-sonnet-5-6.batch_discount}} both input and output.[^1]\n\nprices are in us dollars for the claude api with global routing on 28 december 2026. mythos requires verification from anthropic.[^1][^2]",
+    "cols": [
+      "claude model",
+      "uncached input",
+      "output",
+      "cache read"
+    ],
+    "rows": [
+      {
+        "label": "**haiku 5.5** up to 100,000 input tokens",
+        "cells": [
+          "{{models.claude-haiku-5-5.api_input_per_mtok}}",
+          "{{models.claude-haiku-5-5.api_output_per_mtok}}",
+          "{{models.claude-haiku-5-5.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "**haiku 5.5** over 100,000 input tokens",
+        "cells": [
+          "$0.50",
+          "$2.50",
+          "$0.05"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "**sonnet 5.6** and 5.5",
+        "cells": [
+          "{{models.claude-sonnet-5-6.api_input_per_mtok}}",
+          "{{models.claude-sonnet-5-6.api_output_per_mtok}}",
+          "{{models.claude-sonnet-5-6.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "**opus 5.6** and 5.5",
+        "cells": [
+          "{{models.claude-opus-5-6.api_input_per_mtok}}",
+          "{{models.claude-opus-5-6.api_output_per_mtok}}",
+          "{{models.claude-opus-5-6.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "**fable 5.2** and mythos 5.2",
+        "cells": [
+          "{{models.claude-fable-5-2.api_input_per_mtok}}",
+          "{{models.claude-fable-5-2.api_output_per_mtok}}",
+          "{{models.claude-fable-5-2.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "haiku 4.5",
+        "cells": [
+          "{{models.claude-haiku-4-5.api_input_per_mtok}}",
+          "{{models.claude-haiku-4-5.api_output_per_mtok}}",
+          "{{models.claude-haiku-4-5.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "sonnet 5",
+        "cells": [
+          "{{models.claude-sonnet-5.api_input_per_mtok}}",
+          "{{models.claude-sonnet-5.api_output_per_mtok}}",
+          "{{models.claude-sonnet-5.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "sonnet 4.6",
+        "cells": [
+          "{{models.claude-sonnet-4-6.api_input_per_mtok}}",
+          "{{models.claude-sonnet-4-6.api_output_per_mtok}}",
+          "{{models.claude-sonnet-4-6.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "opus 5, 4.8, 4.7 and 4.6",
+        "cells": [
+          "{{models.claude-opus-5.api_input_per_mtok}}",
+          "{{models.claude-opus-5.api_output_per_mtok}}",
+          "{{models.claude-opus-5.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "opus 4.5 ({{models.claude-opus-4-5.status}})",
+        "cells": [
+          "{{models.claude-opus-4-5.api_input_per_mtok}}",
+          "{{models.claude-opus-4-5.api_output_per_mtok}}",
+          "{{models.claude-opus-4-5.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "fable 5.1 and mythos 5.1",
+        "cells": [
+          "{{models.claude-fable-5-1.api_input_per_mtok}}",
+          "{{models.claude-fable-5-1.api_output_per_mtok}}",
+          "{{models.claude-fable-5-1.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "fable 5 and mythos 5",
+        "cells": [
+          "{{models.claude-fable-5.api_input_per_mtok}}",
+          "{{models.claude-fable-5.api_output_per_mtok}}",
+          "{{models.claude-fable-5.cached_input_per_mtok}}"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how many words are in 1,000 claude tokens?",
+      "md": "about 555 words on the latest claude models.[^2] a token can be a whole word, part of one or a single character.[^4] the count varies by language and model. haiku 5.5 counts about 30% more tokens than haiku 4.5 for the same text.[^models.claude-haiku-5-5.api_input_per_mtok]\n\nask for a one-line summary of a report and you pay for the whole report as **input**.[^5] **output** includes the reply and any tokens claude spends thinking.[^6]\n\nfor a closer estimate, give anthropic's token counter your full prompt and model name. counting costs nothing.[^5] after the call, look for `input_tokens` and `output_tokens` under `usage` in the response.[^7]"
+    },
+    {
+      "h": "how much does a code review cost on claude opus?",
+      "md": "one review on opus 5.6 costs **12 cents** at the token counts below.[^1] we chose the counts for all four examples. each output total includes any thinking.\n\nsay the change and surrounding code take 20,000 tokens. the review takes 2,000. price the input and output separately, then add the charges.[^models.claude-opus-5-6.api_output_per_mtok]\n\n```text\ninput    20,000 × {{models.claude-opus-5-6.api_input_per_mtok}} ÷ 1,000,000 = $0.08\noutput    2,000 × {{models.claude-opus-5-6.api_output_per_mtok}} ÷ 1,000,000 = $0.04\nreview   $0.08 + $0.04 = $0.12\n1,000 reviews × $0.12 = $120\n```\n\nfor a small bug fix, sonnet 5.6 costs half as much at those token counts.[^models.claude-sonnet-5-6.strongest_at] save opus for a change that spans several parts of an app.[^models.claude-opus-5-6.strongest_at] to estimate [the full cost of a coding agent](/guides/how-much-does-an-ai-agent-cost), count every call. each test failure you send back adds input tokens.[^1]"
+    },
+    {
+      "h": "how much does the batch api save on 10,000 invoices?",
+      "md": "the batch api cuts the cost from **$1 to 50 cents** on haiku 5.5 in our example.[^1] each invoice gets its own request. assume 500 input tokens for the instructions and invoice text, then 100 output tokens for the vendor, dates and line items.\n\n```text\ninput    10,000 × 500 = 5,000,000 tokens\noutput   10,000 × 100 = 1,000,000 tokens\ninput    5,000,000 × {{models.claude-haiku-5-5.api_input_per_mtok}} ÷ 1,000,000 = $0.50\noutput   1,000,000 × {{models.claude-haiku-5-5.api_output_per_mtok}} ÷ 1,000,000 = $0.50\nstandard $0.50 + $0.50 = $1.00\nbatch    $1.00 × 50% = $0.50\n```\n\na batch suits last month's invoices. it can take up to 24 hours, and unfinished requests expire.[^8] use a regular request if someone's waiting for you to confirm a total."
+    },
+    {
+      "h": "when does haiku 5.5 charge more for a long prompt?",
+      "md": "at **100,001 input tokens**, haiku 5.5 raises the rate on every input and output token in that request.[^models.claude-haiku-5-5.long_context_price] both cache reads and writes count toward the threshold. the reply doesn't.[^1]\n\nsonnet 5.6, opus 5.6 and fable 5.2 keep their usual rates across the full million-token window.[^1]\n\nthe batch api prices each request separately.[^8] suppose you put 250 invoices in each prompt instead. keep the same total token counts as before. now every prompt crosses the threshold.[^1]\n\n```text\nprompts          10,000 ÷ 250 = 40\ninput per prompt    250 × 500 = 125,000 tokens\nall input    5,000,000 × $0.50 ÷ 1,000,000 = $2.50\nall output   1,000,000 × $2.50 ÷ 1,000,000 = $2.50\nstandard     $2.50 + $2.50 = $5.00\nbatch        $5.00 × 50% = $2.50\n```\n\nthe same invoices cost **$5 in long, regular prompts** or **50 cents as separate requests in a batch**. keeping invoices separate saves more here than the batch discount does."
+    },
+    {
+      "h": "when does prompt caching pay for itself on sonnet?",
+      "md": "a five-minute cache pays for itself on the first read. an hour-long cache takes two reads.[^1] each read restarts the clock.[^9]\n\nwriting the prompt to the cache costs more up front. you pay 1.25 times the input rate for five minutes or twice the rate for an hour.[^1]\n\nsuppose sonnet 5.6 answers ten separate questions about the same 20,000-token returns policy. cache the policy at the start of each prompt, before the customer's question. with one five-minute write and nine hits, the whole job costs **10 cents**.[^9][^models.claude-sonnet-5-6.cached_input_per_mtok]\n\n```text\npolicy without caching\n10 × 20,000 × {{models.claude-sonnet-5-6.api_input_per_mtok}} ÷ 1,000,000 = $0.400\n\npolicy with caching\nwrite   20,000 × {{models.claude-sonnet-5-6.api_input_per_mtok}} × 1.25 ÷ 1,000,000 = $0.050\nreads   9 × 20,000 × {{models.claude-sonnet-5-6.cached_input_per_mtok}} ÷ 1,000,000 = $0.018\npolicy  $0.050 + $0.018 = $0.068\n\nquestions and answers either way\n10 × 100 input tokens × {{models.claude-sonnet-5-6.api_input_per_mtok}} ÷ 1,000,000 = $0.002\n10 × 300 output tokens × {{models.claude-sonnet-5-6.api_output_per_mtok}} ÷ 1,000,000 = $0.030\n\nwithout cache  $0.400 + $0.002 + $0.030 = $0.432\nwith cache     $0.068 + $0.002 + $0.030 = $0.10\n```\n\neven a different customer name before the policy can prevent a match.[^9] you can combine caching with batches, but requests can run at the same time. don't budget for a hit on every repeat.[^8]"
+    },
+    {
+      "h": "how much would fable 5.2 charge to compare three proposals?",
+      "md": "the comparison costs **$1.24**, with $1.20 of that going to input.[^models.claude-fable-5-2.api_input_per_mtok] say you want to find fees that one bidder includes and another lists as optional. the proposals and instructions take 150,000 input tokens. assume 1,000 output tokens for reasoning and a short list of differences.\n\n```text\ninput   150,000 × {{models.claude-fable-5-2.api_input_per_mtok}} ÷ 1,000,000 = $1.20\noutput    1,000 × {{models.claude-fable-5-2.api_output_per_mtok}} ÷ 1,000,000 = $0.04\ntotal   $1.20 + $0.04 = $1.24\n```\n\nif all three bidders attached the same specifications, send one copy. shortening the reply can save at most four cents here. reserve fable for comparisons where opus still misses important differences at higher effort.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does claude pro include api credits?",
+      "a": "no. only [claude max, ultra and team plans](/ai-plans/claude) include monthly api credits. new subscribers can claim them after seven days by linking a claude console organization. unused credits expire each cycle.[^10] if you only want to chat, compare [a claude subscription with api billing](/guides/claude-subscription-vs-api) before buying credits."
+    },
+    {
+      "q": "can i try the claude api for free?",
+      "a": "anthropic offers no free tier or self-service trial. a new account comes without starter credits. you can buy credits in the claude console or claim them through an eligible plan.[^1]"
+    },
+    {
+      "q": "why is my claude input token count so low?",
+      "a": "with prompt caching, `input_tokens` only counts ordinary input. look in `usage` for `cache_creation_input_tokens` and `cache_read_input_tokens` too. all three count toward haiku 5.5's long-prompt threshold, but each has its own price.[^9][^1]"
+    },
+    {
+      "q": "does claude charge extra for web searches?",
+      "a": "yes. anthropic charges $10 per 1,000 searches on the claude api. a search that returns several results still counts once. the results also count as input tokens each time you send them back to claude.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic's claude api prices, discounts and long prompt rates",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's model list and word counts",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's model status and retirement dates",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how anthropic defines a token",
+      "url": "https://platform.claude.com/docs/en/about-claude/glossary",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how to count input tokens before a request",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude bills thinking tokens",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude messages api response and usage fields",
+      "url": "https://platform.claude.com/docs/en/api/messages/create",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude message batches, timing and cache hits",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude matches cached prompts and reports usage",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's eligibility rules for monthly api credits",
+      "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

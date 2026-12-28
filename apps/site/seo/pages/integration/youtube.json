@@ -1,11 +1,11 @@
 {
   "path": "/integrations/youtube",
   "type": "integration",
-  "title": "YouTube AI assistant for comments and channel reviews",
+  "title": "Can a free YouTube comment bot draft replies without posting?",
   "nav": "youtube",
-  "h1": "a youtube assistant for the work around your videos",
-  "description": "Review YouTube comments, playlists and channel data with dusk bot. See available caption actions, three routines and the limits on video summaries.",
-  "answer": "**your next video idea may already be sitting in the comments.** a dusk bot can collect viewer questions, group recurring topics and bring you the comments behind them. it also reads video details and playlists with the ai you choose. spoken-content summaries need downloadable captions; that action requires video ownership, so a link alone is not enough.",
+  "h1": "can i use a youtube comment bot for free?",
+  "description": "Find unanswered questions with a YouTube comment bot that’s free for personal use on your computer. Draft replies in chat and choose when to post.",
+  "answer": "**with youtube set to read only, dusk bot can group viewer questions and draft replies in chat without posting.** the desktop app is free for personal use on your computer. a work license costs $12 a month.[^4] if you enable replies, a new bot on **Full access** can send up to 25 messages, comments and posts a day without asking.",
   "tags": [
     "video",
     "comments",
@@ -27,97 +27,105 @@
     ],
     "bubble": "questions worth answering next"
   },
-  "og_line": "turn comments into a useful review list.",
+  "og_line": "find the questions you haven’t answered.",
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "choose Ask every time for youtube replies and Ask for approval for changes to video descriptions."
+  },
   "app": {
     "name": "YouTube",
     "toolkit": "youtube",
-    "intro": "**turn the work around your videos into a list you can act on.**\n\n- comments show what viewers keep asking.\n- playlists show the videos in your series.\n- video details give you titles and descriptions to review.\n- captions, when available, give you the spoken content for a summary.",
+    "intro": "**youtube sends the bot up to 5 replies with each comment thread.**[^6] your answer could be the sixth.\n\nbefore drafting a reply, ask the bot to compare the number of replies it sees with youtube’s total. if the counts differ, have it fetch the rest with **List Comments**.\n\nthe table and setup steps assume you’ve set **Sending on your behalf** to **Ask every time**.[^3] turn it on before you allow replies.",
     "highlight": [
       {
-        "slug": "YOUTUBE_LIST_CHANNEL_VIDEOS",
-        "use": "**find the uploads.** collect videos from the channel you name."
-      },
-      {
-        "slug": "YOUTUBE_GET_VIDEO_DETAILS_BATCH",
-        "use": "**spot outdated descriptions.** read the details of selected videos together."
-      },
-      {
         "slug": "YOUTUBE_LIST_COMMENT_THREADS2",
-        "use": "**gather viewer questions.** read comment threads for the chosen videos."
+        "use": "read 20 threads per page by default, newest first. ask for more pages to include older questions.[^7]"
       },
       {
         "slug": "YOUTUBE_LIST_COMMENTS",
-        "use": "**read the replies.** inspect individual comments needed for a response review."
-      },
-      {
-        "slug": "YOUTUBE_LIST_PLAYLIST_ITEMS",
-        "use": "**review a lesson series.** list the videos in the playlist you give it."
-      },
-      {
-        "slug": "YOUTUBE_LIST_CAPTION_TRACK",
-        "use": "**find the caption track.** see what the connection returns for your video."
-      },
-      {
-        "slug": "YOUTUBE_LOAD_CAPTIONS",
-        "use": "**download an owned track.** get caption text when your account owns the video."
+        "use": "fetch replies using the original comment’s id."
       },
       {
         "slug": "YOUTUBE_CREATE_COMMENT_REPLY",
-        "use": "**answer a viewer.** send a reviewed reply under the sending rule."
+        "use": "post a reply under the viewer’s comment. **Ask every time** holds it for your approval."
+      },
+      {
+        "slug": "YOUTUBE_LIST_CHANNEL_VIDEOS",
+        "use": "give the bot your channel handle to find your uploads."
+      },
+      {
+        "slug": "YOUTUBE_GET_VIDEO_DETAILS_BATCH",
+        "use": "read several titles and descriptions together to find outdated links."
+      },
+      {
+        "slug": "YOUTUBE_LIST_PLAYLIST_ITEMS",
+        "use": "compare the videos in a playlist with your lesson plan."
+      },
+      {
+        "slug": "YOUTUBE_LIST_CAPTION_TRACK",
+        "use": "find the track id for the language you want."
+      },
+      {
+        "slug": "YOUTUBE_LOAD_CAPTIONS",
+        "use": "get the text of an accessible caption track on a video you own."
+      },
+      {
+        "slug": "YOUTUBE_UPDATE_VIDEO",
+        "use": "replace an old link in the description. leave tags out of the request to keep them. an empty list removes them all."
       }
     ],
-    "setup": "**start with the questions under one video.**\n\nconnect youtube with read access and name the channel or videos. leave replies and moderation out of that first job.\n\nfor captions, allow the download action separately: dusk counts it as a change, so read only blocks it. your account must still own the video; extra app access does not bypass that requirement."
+    "setup": "**choose read only for drafts.**[^1] in **Connect apps**, link your own composio account and sign in to youtube. pick claude, chatgpt or a model that comes with dusk bot.[^5]\n\npaste a video link from your channel into chat with this request.\n\n```\nread the questions under this video. fetch any replies missing from the thread preview. skip questions my channel has answered. if a thread is incomplete, flag it for me. otherwise, show the original question and a draft reply here. don’t post or moderate anything.\n```"
   },
-  "routines_intro": "**have the useful bits ready for the next recording.** keep video links, lesson lists and current contact details in project files. these routines bring the review to chat without publishing or moderating.",
+  "routines_intro": "**all three routines work with read-only access.** put the links and notes in the bot’s project folder. send the message, then open the routine in the bot’s side panel. choose **Run now** to see the result in chat.[^2]",
   "routines": [
     {
-      "name": "viewer question notebook",
-      "message": "every tuesday at 10, read the beginner-series video links in the project’s youtube-review file. gather their youtube comment threads. group practical questions by topic, with the video and comment behind each. return the notebook here. never reply or moderate comments.",
+      "name": "what should i cover in the next video?",
+      "message": "every tuesday at 10 am, read the last 7 days of youtube comments on the beginner videos in my youtube-review file. group repeated questions by topic. show the video link and the viewer’s words for each one. read the replies and flag questions my channel already answered. put the list here. don’t reply or moderate.",
       "when": "tuesdays at 10:00",
-      "output": "a topic notebook for the next recording"
+      "output": "recurring questions with the original comments"
     },
     {
-      "name": "playlist coverage check",
-      "message": "on the first friday of each month at noon, read the onboarding playlist link and lesson checklist in the project folder. list its youtube videos and compare their titles with that checklist. show possible missing topics here. flag title gaps for a lesson review; do not assume the lesson itself is missing. never change the playlist.",
+      "name": "which lessons are hard to find?",
+      "message": "at noon on the first friday of each month, open the youtube playlist linked in my lesson plan. compare each topic in the plan with the video titles. if no title mentions a topic, show me the closest match here so i can watch it before recording a replacement. leave the playlist alone.",
       "when": "first friday monthly at 12:00",
-      "output": "a playlist review with possible topic gaps"
+      "output": "topics to look for inside the lessons"
     },
     {
-      "name": "video description housekeeping",
-      "message": "every thursday at 3, read video links from the project’s description-review file. compare their youtube descriptions with the current contact address and resource links in that file. show mismatches beside the current wording here. never update the videos.",
+      "name": "which descriptions still point to the old files?",
+      "message": "every thursday at 3 pm, read the youtube descriptions for the videos in my description-review file. compare the contact address and resource links with the current ones in that file. for each mismatch, show the video, the old line and its replacement here. if everything matches, stay quiet. don’t edit any videos.",
       "when": "thursdays at 15:00",
-      "output": "description mismatches beside the current wording"
+      "output": "old and proposed wording side by side"
     }
   ],
-  "asks": "**a viewer will read the reply as yours.** comments and replies ask first by default; a daily sending amount lets the bot send within it.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\nvideo edits, playlist changes and moderation use different rules. read-only access blocks them. if you allow writes, choose the exact actions and say \"ask me before you change anything\". the question notebook can stay read only.",
+  "asks": "a new bot starts on **Full access**. emails through connected apps still wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\n**to reply without starting new threads**, allow **Insert Comment Reply** alongside **List Comment Threads** and **List Comments**. leave **Post Comment on Video** off. these rules cover connected apps only. they won’t stop a bot from clicking a post button on a website.\n\nread only also blocks moderation, playlist changes and edits to video details. if you allow any of those actions, choose **Ask for approval** to review each change.[^3]",
   "cannot": [
-    "**summaries need caption text.** downloading it requires video ownership and a track the connection can access.",
-    "**use titles and comments for a details review.** they cannot tell you what the speaker said.",
-    "**allow caption download separately.** dusk counts it as a change, which read-only access blocks.",
-    "**a sleeping laptop misses scheduled reviews.** local jobs need dusk running on an awake computer. dusk cloud provides a host that stays on."
+    "**the bot can’t diagnose a broken link from a complaint alone.** open the link while signed out. you might see a request for access instead of a missing file.",
+    "**titles alone can’t tell you which lessons to record.** a video may cover a topic without naming it. watch the closest match first.",
+    "**local routines pause when your computer sleeps or you close dusk bot.** a routine you missed by less than 12 hours runs once when you return. dusk bot skips older runs. dusk cloud wakes up for scheduled runs.[^2]"
   ],
   "sections": [
     {
-      "h": "viewer questions can shape the next recording",
-      "md": "**make the next recording answer a question people actually asked.** group repeated viewer questions and keep the original comment beside each summary. read the tone and context before choosing a topic. a reported problem alone cannot tell you what caused it.\n\n[market research](/use-cases/market-research) covers broader topic work. for a [newsletter](/use-cases/newsletter), keep caption evidence separate from your own commentary."
+      "h": "do i need a bot to find unanswered youtube comments?",
+      "md": "**no. for a quick search, use youtube studio.** on your computer, open **Community** and select **Published**. filter by questions and response status.[^8]\n\nopen the three-dot menu on a published comment and choose **Find similar comments**. youtube looks back 90 days for similar comments. to find older ones, search by keyword.[^8]\n\nuse dusk bot if you want a weekly list across videos. for [market research](/use-cases/market-research), keep each viewer’s wording beside the topic so you can tell a request from a complaint."
     },
     {
-      "h": "choose the review you need",
-      "md": "**for channel planning, comments and video details may be plenty.** ask for a question list or description review by name. you can get useful work without a transcript.\n\nfor a spoken-content summary, get the caption track and text first. if the download fails, have the bot say so and stop that summary. titles and comments cannot stand in for the words spoken."
+      "h": "can claude summarise any youtube video from a link?",
+      "md": "**no. claude needs caption text to summarise what the speaker said.** a link alone isn’t enough. this youtube connection can only download accessible tracks on videos your account owns.\n\n1. ask the bot to list caption tracks for the video.\n2. allow **Download YouTube caption track** separately. dusk bot counts this download as a change, so read only blocks it.\n3. ask it to download the text using the caption track id. the video id won’t work.\n\nif the download fails, skip the summary. you can still review titles, descriptions and comments. if you use captions for a [newsletter](/use-cases/newsletter), keep the speaker’s words separate from your commentary."
     }
   ],
   "faq": [
     {
-      "q": "can claude summarise any youtube video here?",
-      "a": "**no, caption access must succeed first.** this download action requires ownership of the video. if the bot has only titles and descriptions, it should say that and review those details."
+      "q": "do i need a paid ai plan to use a youtube comment bot?",
+      "a": "**no. the dusk bot desktop app comes with free models.** if you use your own ai plan, your provider bills you separately.[^5] the youtube connection needs your own composio account. its free plan includes 10,000 tool calls a month.[^9] reading a page of threads and fetching more replies use separate calls."
     },
     {
-      "q": "can it answer comments for me?",
-      "a": "**yes, use the reply action for an answer you reviewed.** keep sending on **Ask every time** for replies you want to approve.[^3] the question routine only reads."
+      "q": "can a youtube bot reply to comments for me?",
+      "a": "**yes, if you allow the reply action.** set **Sending on your behalf** to **Ask every time** to review each reply through the youtube connection.[^3] avoid posting the same promotion across videos. youtube treats repetitive comments meant to drive traffic as spam.[^10]"
     },
     {
-      "q": "what can it do besides video summaries?",
-      "a": "**get viewer questions and channel housekeeping into a short list.** group recurring questions, compare playlist titles with a lesson plan or find descriptions with outdated links."
+      "q": "can it edit videos?",
+      "a": "**the youtube connection can edit titles, descriptions and tags. it can’t cut footage.** to trim a video under 6 hours long, open **Content** in youtube studio on a computer. select the video, then **Editor** and **Trim & cut**. you keep the same link, views and comments.[^11]"
     }
   ],
   "sources": [
@@ -132,6 +140,44 @@
     {
       "label": "dusk bot docs: approval and sending",
       "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot personal use and work licenses",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot models and ai costs",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "youtube data api, reply counts and missing replies",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/commentThreads",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "youtube data api, comment order and page size",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "youtube help, finding and answering comments in studio",
+      "url": "https://support.google.com/youtube/answer/9482367?co=GENIE.Platform%3DDesktop&hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "composio free plan and monthly tool calls",
+      "url": "https://composio.dev/pricing/for-you",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "youtube help, comment spam",
+      "url": "https://support.google.com/youtube/answer/2801973?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "youtube help, trimming a video in studio",
+      "url": "https://support.google.com/youtube/answer/9057455?hl=en",
+      "checked": "2026-12-28"
     }
   ],
   "keyword": "claude youtube",
@@ -139,32 +185,11 @@
     "chatgpt youtube",
     "youtube mcp"
   ],
-  "updated": "2026-11-12",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
-  },
-  "quick": {
-    "steps": [
-      "connect youtube with read only",
-      "give one video link from your channel",
-      "ask for practical questions from its comments",
-      "read the original comments beside the grouped questions"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "asking for a summary when only the title came back",
-      "fix": "require caption text first. if unavailable, stop or request a details review."
-    },
-    {
-      "mistake": "treating a playlist-title gap as a missing lesson",
-      "fix": "read the actual lesson before planning a replacement."
-    }
-  ],
-  "tip": {
-    "text": "ask for the comment behind every topic. a viewer’s own words are a better brief than a guess."
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

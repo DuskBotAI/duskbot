@@ -43,7 +43,7 @@
     "toolkit": "googlecalendar",
     "slug": "GOOGLECALENDAR_FIND_EVENT"
   },
-  "what": "**a topic and a date window beat scrolling through a busy month.** the search covers titles, descriptions, locations and people. name the calendar as well as the clue. broad words bring back more candidates.\n\nneed every training date? ask for each occurrence of repeating meetings within that window. the bot must follow further results even after an empty batch.\n\nfound the right one? hand it to [patch event](/integrations/google-calendar/patch-event) for a change, or [delete event](/integrations/google-calendar/delete-event) to cancel it. for every date of a series, use [get event instances](/integrations/google-calendar/get-event-instances).",
+  "what": "**a topic and a date window beat scrolling through a busy month.** the search covers titles, descriptions, locations and people. name the calendar as well as the clue. broad words bring back more candidates.\n\nneed every training date? ask for each occurrence of repeating meetings within that window. the bot must follow further results even after an empty batch.\n\nfound the right one? hand it to [patch event](/integrations/google-calendar/create-event) for a change, or [delete event](/integrations/google-calendar/create-event) to cancel it. for every date of a series, use [get event instances](/integrations/google-calendar).",
   "uses": [
     "**find a guest’s workshop.** their name may appear only in the description.",
     "**recover an old discussion.** search last quarter by the office-move venue.",

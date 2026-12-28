@@ -27,7 +27,6 @@
     "calendly"
   ],
   "related": [
-    "/routines/calendly-booking-prep",
     "/integrations/zoom",
     "/use-cases/client-onboarding"
   ],

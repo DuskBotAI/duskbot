@@ -1,22 +1,24 @@
 {
   "path": "/guides/apps-that-use-your-ai-subscription",
   "type": "guide",
-  "title": "Which apps can sign in to your ChatGPT or Claude plan?",
-  "nav": "which apps can sign in",
-  "h1": "which apps can sign in to your chatgpt or claude plan?",
-  "description": "Find which apps can use your AI plan, how the sign-in works and which limits pay for the work. Dated rules for ChatGPT, Claude, Google and Grok.",
+  "title": "Can I use my ChatGPT subscription with OpenClaw and other apps?",
+  "nav": "apps that use your subscription",
+  "h1": "can i use my chatgpt subscription with openclaw?",
+  "description": "Yes. See which OpenClaw login lets you cap ChatGPT usage, when Claude costs extra and which apps can use a Google AI Ultra or Grok plan.",
   "keyword": "can i use my chatgpt subscription with openclaw",
   "keywords": [
+    "can i use my chatgpt subscription with openclaw",
+    "use claude subscription in other apps",
     "claude subscription third party apps",
-    "claude oauth third party",
-    "anthropic openclaw subscription"
+    "chatgpt plan in other apps",
+    "google ai ultra openclaw"
   ],
-  "answer": "**your existing ai plan can pay for work in another app. the route matters.** as of 12 november 2026, openai lists openclaw for eligible chatgpt go, plus, pro and business plan access. requests use your existing limits.[^10] anthropic, google and xai have different rules. find the app's exact sign-in method, then read your provider's current terms before relying on it.",
-  "updated": "2026-11-12",
+  "answer": "yes, openclaw can use chatgpt plus ($20 a month) without an api key.[^10][^11] eligible go, pro and business plans work too.[^1] openclaw draws on your existing allowance. choose **sign in with chatgpt** to set a weekly cap for openclaw.[^1][^10] **codex login** also uses your plan, but has no per-app cap.[^10]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "terms",
@@ -27,9 +29,9 @@
   ],
   "connectors": [],
   "related": [
-    "/use-your-ai-subscription",
     "/guides/claude-subscription-vs-api",
-    "/guides/gemini-scheduled-actions"
+    "/guides/best-model-for-openclaw",
+    "/run-claude-code-24-7"
   ],
   "art": {
     "props": [
@@ -38,173 +40,204 @@
     ],
     "bubble": "check the date"
   },
-  "og_line": "a dated record of provider sign-in rules.",
+  "og_line": "which login uses your plan and what costs extra.",
+  "shot": {
+    "id": "models",
+    "at": "how does dusk bot use my subscription?",
+    "caption": "a bot keeps its chats, files and memory when you switch models."
+  },
+  "voice": 2,
+  "table": {
+    "h": "how do i connect chatgpt to openclaw?",
+    "intro": "**start in openclaw's model settings.** openai asks separately for permission to use your plan.[^1][^10]\n\n1. in openclaw, open **settings**, then **models**. select your agent and choose **connect provider**, then **openai**.[^10]\n2. select **sign in with chatgpt**. on openai's site, allow **use your chatgpt plan**.[^1] never paste a session token into an app.\n3. back in openclaw, [pick a model](/guides/best-model-for-openclaw) and choose **test & use**. type `/status` in the chat to see which login it uses.[^10]\n\nfor terminal setup, run this on the same computer as openclaw. without `--method siwc`, openclaw defaults to codex login.[^10]\n\n```sh\nopenclaw models auth login --provider openai --method siwc\n```",
+    "cols": [
+      "openclaw login",
+      "billing",
+      "what it covers"
+    ],
+    "rows": [
+      {
+        "label": "sign in with chatgpt",
+        "cells": [
+          "your chatgpt plan",
+          "chat with a weekly app limit. generating images and transcribing audio require another login."
+        ],
+        "src": [
+          1,
+          10
+        ]
+      },
+      {
+        "label": "codex login",
+        "cells": [
+          "codex usage on your chatgpt plan",
+          "chat, plus image generation and transcription if your account includes them. no per-app cap."
+        ],
+        "src": [
+          10
+        ]
+      },
+      {
+        "label": "openai api key",
+        "cells": [
+          "separate api bill",
+          "models and tools your api project can access. plus doesn't cover these charges."
+        ],
+        "src": [
+          10,
+          11
+        ]
+      }
+    ]
+  },
   "sections": [
     {
-      "h": "read a date and an access method together",
-      "md": "**save yourself the afternoon of conflicting reddit answers: keep the date beside the login method.** copied account access, a vendor's own app and an api key are different arrangements.\n\nthe source log is dated 12 november 2026. archives preserve earlier wording. a date range brackets snapshots rather than an exact publication day.\n\nread the current terms for the method you will use. the [sign-in overview](/use-your-ai-subscription) explains what dusk runs."
+      "h": "how do i stop openclaw from using up my chatgpt plan?",
+      "md": "**in chatgpt, open settings, then usage.** under **app limits**, find openclaw, choose a weekly percentage and select **save**.[^1]\n\na cap doesn't reserve part of your plan. suppose you set openclaw's limit to 20% and use codex until only 5% remains. openclaw can use at most that last 5%.[^1]\n\n**go, plus and pro.** a cap below 100% also prevents the app from spending credits. at 100%, you still have to allow credit use separately.[^12] on plus, look at both reset times. a five-hour reset won't refill your weekly allowance.[^11]\n\n**business.** your admin decides which apps can use the plan. on standard and premium seats, your cap applies to the share your admin allows. a 50% app cap can be less than half your plan.[^12]\n\n```text\nshare for all apps       20%\nopenclaw's cap           50% of that share\nmaximum for openclaw     20% × 50% = 10% of your allowance\n```"
     },
     {
-      "h": "anthropic: the history behind conflicting answers",
-      "md": "**claude's rules changed during 2026. keep the dates attached.**\n\n- **8 october 2025:** consumer terms took effect. they bar automated access except through an anthropic api key or explicit permission.[^1]\n- **2 to 18 february 2026:** authentication wording appeared on the code legal page. the 18 february archive limited free, pro and max account sign-in to claude code and claude.ai. it prohibited reuse in other products, including the agent sdk. that wording later changed.[^2]\n- **3 april 2026:** claude code lead boris cherny announced a change for noon pacific the next day. claude plans would no longer cover third-party tools such as openclaw. later updates changed the picture again.[^3]\n- **13 may 2026:** anthropic announced separate monthly credits for agent sdk plan use from 15 june. the new stack reported that announcement.[^19]\n- **15 june 2026:** anthropic paused that change. support said agent sdk, `claude -p` and third-party app usage still used plan limits for now.[^4]\n- **16 june to 17 july 2026:** archived legal wording tied account sign-in to purchasers' ordinary use of claude code and other native anthropic apps.[^5]\n- **16 to 30 august 2026:** the legal page added hosted-product conditions. it described end users signing into the unmodified claude code app, including on a platform's hosted machine.[^6]\n- **7 october 2026:** support again said signed-in agent sdk and `claude -p` used plan limits. max, ultra and team now included monthly api credits.[^4]\n\n**as of 12 november 2026, read the current sources together.** the legal page permits your own sign-in to unmodified claude code under hosting conditions. it restricts developers collecting or handling your account credentials.[^7]\n\nthe login article allows discretion for certain third-party tools when paid subscribers enable usage credits. anthropic can charge those credits instead of plan limits.[^8]\n\nneither an old ban nor the paused-change note answers every app question today. the [subscription and api comparison](/guides/claude-subscription-vs-api) separates costs from access rules."
+      "h": "which other apps can use my chatgpt subscription?",
+      "md": "**notion can use your chatgpt allowance.** canva can only sign you in. look for the separate **use your chatgpt plan** permission after you choose **continue with chatgpt**.[^1]\n\nas of 28 december 2026, five apps accept both chatgpt and google ai ultra plans.[^1][^4]\n\n| app | chatgpt plan | google ai ultra pilot |\n| --- | --- | --- |\n| amp code (amp), hermes agent, openclaw, opencode, pi | yes | yes |\n| conductor, dactyl, devin, hyperagent, kilo code, notion, t3, vercel, vorflux, warp | yes | no |\n| airtable, canva, gitlab, hubspot, supabase | sign-in only | no |\n| fx, omp | not on openai's list | yes |\n\nan app can still charge for features or hosting. look for it on your provider's current list before you connect.[^1][^4]"
     },
     {
-      "h": "openai: codex and supported-app access",
-      "md": "**chatgpt subscribers get supported-app access within their existing limits.** as of 12 november 2026, codex offers chatgpt sign-in and api keys for usage-based billing. its docs recommend api keys for automated workflows such as ci jobs.[^9]\n\nthe supported-app program lists openclaw, opencode, pi and t3. eligible go, plus, pro and business subscribers can choose plan access. connecting an app adds no allowance. apps can charge their own fees. you can cap each app's weekly share.[^10]\n\nfind your app in the current provider listing before budgeting around that access."
+      "h": "can i use my claude subscription with openclaw?",
+      "md": "**openclaw can use claude code on the same computer.** anthropic may bill you for usage credits even if you have plan usage left.[^3][^9]\n\nchoose **claude cli** in openclaw setup. try a short request, then open **settings** and **usage** in claude to see what it cost.[^9]\n\na claude plan is meant for anthropic's own apps. pro ($20 a month), max and ultra cover ordinary use of claude and claude code.[^2][^15] you can sign in to the unmodified claude code app yourself, even when another company hosts it under anthropic's conditions.[^2]\n\ndevelopers can't put a claude.ai login in their own apps or send requests through your plan for you.[^2] for third-party tools, open source ones included, anthropic prefers an api key. it may allow certain tools if you enable usage credits, and can charge the credits instead of your plan.[^3]\n\n**hermes agent** requires claude max and purchased credits for claude sign-in. it spends only those credits, leaving your included max allowance untouched. claude pro doesn't qualify.[^14]"
     },
     {
-      "h": "google: a new cli did not remove the restriction",
-      "md": "**the product name changed. the third-party restriction remains.**\n\n- **27 february 2026:** gemini cli terms named third-party access, including openclaw with gemini cli sign-in, as a terms violation.[^11]\n- **19 may 2026:** google announced the move to antigravity cli. gemini cli would stop serving consumer google ai pro, ultra and free individual accounts on 18 june 2026.[^12]\n\n**as of 12 november 2026:** google's terms prohibit third-party access. its faq says wrapping `agy` in third-party apps is unsupported under consumer plans.[^13][^14]\n\ngoogle also describes editors starting `agy acp` directly. that editor route doesn't grant every app the same access.[^15] [gemini scheduled actions](/guides/gemini-scheduled-actions) belong to gemini apps, a separate feature."
+      "h": "can i use google ai ultra with openclaw?",
+      "md": "**yes, google ai ultra works in openclaw through 9 january 2027.** all seven apps in the pilot share a separate monthly allowance. using it leaves your gemini app, ai studio and antigravity limits untouched.[^4]\n\n1. in openclaw, open **models**, then **add a provider**. choose **google**, then **sign in with google (ai ultra)**. other apps may call it **google ai ultra plan**.[^4][^16]\n2. sign in with the personal gmail account that pays for ultra. only the plan manager qualifies on a family plan. work accounts don't qualify.[^4]\n3. confirm that google's consent screen names openclaw. reconnect every 7 days. if you have google ai pro or plus, use a gemini api key instead.[^4][^16]\n\n**keep private work out of the pilot.** google may log prompts, code, tool calls and responses and use them to improve its products.[^4]\n\ngoogle's coding tool, **antigravity**, has a separate rule. another app can run the unmodified tool through a supported interface. it can't use antigravity's credentials to call the model directly.[^7]"
     },
     {
-      "h": "xai: what grok build says",
-      "md": "**grok build covers unattended scripts as well as interactive work.** as of 12 november 2026, its docs also cover acp in other apps. sign in through a browser, or use an api key without one.[^16]\n\non 12 october 2026, xai introduced the x subscription. it folded in standalone supergrok for new customers; existing subscribers could keep their plan.[^17]\n\nconsumer terms updated 27 october prohibit sharing credentials or making your account available to someone else.[^18] read the current terms and product instructions for your route, including desktop apps like dusk."
+      "h": "does my x subscription cover grok in other apps?",
+      "md": "**yes, through grok build.** sign in through your browser the first time you run it. grok build works in scripts, bots and other apps.[^5]\n\ngrok and grok build share a weekly allowance for grok models.[^6] on the x subscription's premium, super and ultra plans, claude and gpt in grok build use prepaid credits from the first request. that's true even if you haven't touched your weekly allowance. plus doesn't offer those models.[^6][^20]"
+    },
+    {
+      "h": "when should i use an api key instead?",
+      "md": "**use a key for jobs that run unattended all day or serve a team.** openclaw recommends an anthropic api key for shared production work.[^9] for apps you build for others, anthropic also suggests a supported cloud provider or linked billing.[^2][^3]\n\nfor your own chats, drafts or occasional routines, start with a plan if the provider allows it. [compare claude plan and api costs](/guides/claude-subscription-vs-api) before you schedule more. set a monthly spending limit where available."
+    },
+    {
+      "h": "how does dusk bot use my subscription?",
+      "md": "**dusk bot runs the provider's own command-line app.** you sign in to openai's codex for chatgpt, claude code for claude or grok's own app for grok. your sign-in stays on the machine running your bots.[^17][^18]\n\nwe make dusk bot, a desktop app for running several ai bots on your computer. personal use costs $0. a work license costs $12 a month. your ai provider bills you separately.[^21]\n\nif you want a weekly chatgpt cap for the app, choose openclaw. dusk bot isn't on openai's list.[^1][^10] this describes how it works. your provider's current terms decide what your plan covers. anthropic sets conditions for products that run claude code.[^2] when you reach a limit, wait for the reset or switch models.[^19]\n\ndusk bot has no model of its own. the desktop app comes with free models through opencode.[^8] you can also add a key under **settings**, then **api keys**. for a local model, start ollama or lm studio and choose **use a local model**.[^8]"
     }
   ],
   "faq": [
     {
-      "q": "has claude oauth for third-party apps come back?",
-      "a": "**look up your exact sign-in route.** as of 12 november 2026, support says signed-in agent sdk and `claude -p` use plan limits. legal and login pages retain credential restrictions and usage-credit discretion.[^4][^7][^8]"
+      "q": "will i pay extra to use chatgpt plus with openclaw?",
+      "a": "if you already pay $20 a month for plus, eligible replies within your allowance cost $0 extra.[^11] openclaw has no subscription fee. you still pay for any server you rent, api usage or extra credits.[^12][^13]"
     },
     {
-      "q": "can i sign in to codex with a chatgpt plan?",
-      "a": "**yes, as of 12 november 2026.** the authentication docs list that method alongside api keys. they recommend api keys for automated workflows such as ci.[^9]"
+      "q": "can openclaw read my chatgpt conversations?",
+      "a": "no. letting openclaw use your chatgpt plan doesn't give it access to your conversations or memories. review any other permissions separately.[^1]"
     },
     {
-      "q": "is this a list of apps approved by the vendors?",
-      "a": "**use the vendor's own listing for approval.** this guide traces statements and dates. it cannot certify an app's implementation. read your provider's current rules."
+      "q": "how do i disconnect openclaw from chatgpt?",
+      "a": "in chatgpt, open **settings**, then **security and login**. under **login connections**, choose **sign in with chatgpt**. select openclaw, then **manage connection**. choose **disconnect** and confirm. signing out of the app alone leaves its access in place.[^1][^12]"
+    },
+    {
+      "q": "can i lose access for using my subscription in another app?",
+      "a": "yes. google can permanently withdraw pilot access if you use an unlisted app.[^4] it can also suspend antigravity access for misuse, with an option to appeal.[^7] anthropic can enforce its sign-in rules without notice.[^2]"
     }
   ],
   "sources": [
     {
-      "label": "anthropic: consumer terms",
-      "url": "https://www.anthropic.com/legal/consumer-terms",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic: february legal archive",
-      "url": "https://web.archive.org/web/20260218171531/https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic announcement: boris cherny, 3 april",
-      "url": "https://x.com/bcherny/status/2040206440556826908",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic: agent sdk plan usage",
-      "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic: july legal archive",
-      "url": "https://web.archive.org/web/20260717070253/https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic: august legal archive",
-      "url": "https://web.archive.org/web/20260830094710/https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic: current legal and compliance",
-      "url": "https://code.claude.com/docs/en/legal-and-compliance",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "anthropic: account login",
-      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "openai: codex authentication",
-      "url": "https://learn.chatgpt.com/docs/auth",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "openai: supported app sign-in",
+      "label": "openai: sign in with chatgpt",
       "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "google: february terms change",
-      "url": "https://github.com/google-gemini/gemini-cli/commit/83a3851dfd6a002ef4552d34cb6c4e76e0640b98",
-      "checked": "2026-11-12"
+      "label": "claude code docs: legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
     },
     {
-      "label": "google: cli transition",
-      "url": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/",
-      "checked": "2026-11-12"
+      "label": "claude help: logging in, and third-party tools",
+      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
     },
     {
-      "label": "google: antigravity terms",
-      "url": "https://antigravity.google/terms",
-      "checked": "2026-11-12"
+      "label": "google: using an ai ultra plan in other apps",
+      "url": "https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
+      "checked": "2026-12-28"
     },
     {
-      "label": "google: antigravity faq",
-      "url": "https://antigravity.google/docs/faq",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "google: antigravity acp",
-      "url": "https://antigravity.google/docs/cli/acp/",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "xai: grok build",
+      "label": "grok build docs: terminal, scripts and other apps",
       "url": "https://docs.x.ai/build/overview",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "xai: x subscription",
-      "url": "https://x.ai/news/x-subscription",
-      "checked": "2026-11-12"
+      "label": "x subscription usage limits",
+      "url": "https://docs.x.ai/x-subscription/usage-limits.md",
+      "checked": "2026-12-28"
     },
     {
-      "label": "xai: consumer terms",
-      "url": "https://x.ai/legal/terms-of-service",
-      "checked": "2026-11-12"
+      "label": "google antigravity faq",
+      "url": "https://antigravity.google/docs/faq",
+      "checked": "2026-12-28"
     },
     {
-      "label": "the new stack: paused agent sdk subscription change",
-      "url": "https://thenewstack.io/anthropic-pauses-claude-agent-sdk-subscription-change/",
-      "checked": "2026-11-12"
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "openclaw docs: anthropic billing",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: chatgpt sign-in, codex login and api keys",
+      "url": "https://docs.openclaw.ai/providers/openai/authentication",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai: chatgpt plus pricing and usage limits",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai: app limits, credits and disconnecting an app",
+      "url": "https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: hosting and fees",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent docs: plan sign-in and billing",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: google ai ultra setup",
+      "url": "https://docs.openclaw.ai/providers/google-ai-ultra-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: running the provider's own app",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot docs: where sign-ins stay",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "dusk bot docs: switching models",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "grok build: third-party models and prepaid credits",
+      "url": "https://docs.grok.com/x-subscription/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: personal use, work licenses and ai billing",
+      "url": "/docs/account-and-billing"
     }
-  ],
-  "quick": {
-    "steps": [
-      "name the ai provider and plan you use",
-      "find the exact sign-in method the app runs",
-      "read the current rule beside its date",
-      "find which bill and limits that method uses"
-    ]
-  },
-  "checklist": {
-    "h": "before you rely on a sign-in",
-    "items": [
-      "the rule covers this exact access method",
-      "you read current terms, not just an old announcement",
-      "you know whether plan limits or extra credits pay",
-      "you know how to cap or stop the usage"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "treating a june support note as the whole policy",
-      "fix": "read the current legal and login pages too. they can describe different conditions."
-    },
-    {
-      "mistake": "assuming a new app adds more allowance",
-      "fix": "openai says supported-app requests still count against existing plan limits.[^10]"
-    },
-    {
-      "mistake": "carrying an editor exception into every app",
-      "fix": "read the exact route. google's editor acp instructions and third-party app restrictions are separate."
-    }
-  ],
-  "tip": {
-    "text": "save the source date with the rule. screenshots without dates outlive the policy that made them true."
-  },
-  "voice": 2
+  ]
 }

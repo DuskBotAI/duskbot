@@ -7,6 +7,7 @@ import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { friendlyError } from "@/lib/plain-error";
 import { putConfig } from "@/lib/sealed-send";
+import { useLocalVoiceStatus } from "@/lib/voice-call/availability";
 import { api, useStore, type ConfigStatus } from "@/state/store";
 import { keyEntry, type KeyId } from "./keys/key-catalog";
 import { saveKey } from "./keys/key-save";
@@ -71,11 +72,12 @@ export function BotVoiceNotice() {
   const { state, dispatch } = useStore();
   const id = useId();
   const tts = state.config?.tts;
+  const builtIn = useLocalVoiceStatus();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  if (!botsHaveNoVoice(tts)) return null;
+  if (!botsHaveNoVoice(tts) || builtIn?.available) return null;
   const need = botVoiceKey(tts);
   const entry = keyEntry(need.id);
   const target = entry.target!;
@@ -100,7 +102,7 @@ export function BotVoiceNotice() {
 
   return (
     <div data-bot-voice-missing="" role="alert" className="flex flex-col gap-1.5">
-      <SettingRow title={t("settings.voice.botVoice.title")} subtitle={t("settings.voice.botVoice.body")}>
+      <SettingRow title={t("settings.voice.botVoice.title")} subtitle={builtIn?.reason ?? t("settings.voice.botVoice.body")}>
         {!open && <button type="button" data-bot-voice-fix="" className="ui-button ui-button-primary" onClick={() => setOpen(true)}>{t("settings.voice.botVoice.fix")}</button>}
       </SettingRow>
       {open && (

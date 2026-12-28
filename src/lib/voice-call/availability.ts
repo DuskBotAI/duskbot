@@ -1,10 +1,11 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 type Availability = boolean | null;
+type LocalVoiceStatus = { available: boolean; reason?: string };
 
 const UNANSWERED_RETRY_MS = 5_000;
 
-let current: Availability = null;
+let current: LocalVoiceStatus | null = null;
 let asking: Promise<void> | null = null;
 let place = 0;
 let retry: ReturnType<typeof setTimeout> | undefined;
@@ -16,12 +17,12 @@ function pageCanCall(): boolean {
     && typeof globalThis.AudioContext === "function";
 }
 
-async function placeAnswer(): Promise<boolean | null> {
+async function placeAnswer(): Promise<LocalVoiceStatus | null> {
   try {
     const res = await fetch("/api/voice/local");
     if (!res.ok) return null;
-    const body: { available?: boolean } = await res.json();
-    return body.available === true;
+    const body: Partial<LocalVoiceStatus> = await res.json();
+    return { available: body.available === true, ...(typeof body.reason === "string" ? { reason: body.reason } : {}) };
   } catch {
     return null;
   }
@@ -29,10 +30,6 @@ async function placeAnswer(): Promise<boolean | null> {
 
 function ask(): void {
   if (current !== null || asking) return;
-  if (!pageCanCall()) {
-    current = false;
-    return;
-  }
   const askedOf = place;
   asking = placeAnswer().then((answer) => {
     if (askedOf !== place) return;
@@ -47,21 +44,27 @@ function ask(): void {
   });
 }
 
+function watch(fn: () => void): () => void {
+  watchers.add(fn);
+  ask();
+  return () => watchers.delete(fn);
+}
+const watchNothing = () => () => {};
+const snapshot = () => current;
+
+export function useLocalVoiceStatus(): LocalVoiceStatus | null {
+  return useSyncExternalStore(watch, snapshot, snapshot);
+}
+
 /** Whether a voice call with the built-in voice can run here: null until the server has answered. */
 export function useLocalVoiceCall(): Availability {
-  useEffect(ask, []);
-  return useSyncExternalStore(
-    (fn) => {
-      watchers.add(fn);
-      return () => watchers.delete(fn);
-    },
-    () => current,
-    () => current,
-  );
+  const canCall = pageCanCall();
+  const status = useSyncExternalStore(canCall ? watch : watchNothing, snapshot, snapshot);
+  return canCall ? status?.available ?? null : false;
 }
 
 export function localVoiceCallKnown(): Availability {
-  return current;
+  return pageCanCall() ? current?.available ?? null : false;
 }
 
 /** The app now talks to another place (a phone switching computer or cloud): that place's answer is asked for afresh. */
@@ -77,7 +80,7 @@ export function forgetLocalVoiceCall(): void {
 
 /** The runtime turned out not to load here: calls go back to Take turns. */
 export function markLocalVoiceUnavailable(): void {
-  if (current === false) return;
-  current = false;
+  if (current?.available === false) return;
+  current = { available: false };
   for (const fn of Array.from(watchers)) fn();
 }

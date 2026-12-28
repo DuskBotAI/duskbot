@@ -20,6 +20,7 @@ import { botSettingsFor, withBotSettings } from "./claude-bot-settings.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery } from "./claude-auth-recovery.ts";
 import { claudeModelExtras } from "./claude-model-extras.ts";
+import { claudeFallbackModel, readClaudeCliModels, withClaudeModels, withoutModelWarnings } from "./claude-cli-models.ts";
 import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts"; import { claudeScreenRules } from "../look-tools.ts";
 import { cliExitCode } from "../../shared/usage-signals.ts";
 import { claudeElicitations } from "./claude-elicitation.ts";
@@ -117,6 +118,11 @@ export function claudeResultError(frame: { errors?: unknown; result?: unknown; s
   if (errors.length) return errors.join("; ");
   if (typeof frame.result === "string" && frame.result.trim()) return claudeApiErrorMessage(frame, frame.result);
   return `Claude ended the turn with an error (${String((frame.subtype !== "success" && frame.subtype) || frame.terminal_reason || "unknown")}).`;
+}
+
+function exitedBeforeResult(code: number | null, stderr: string): string {
+  const said = withoutModelWarnings(stderr).trim().slice(-300);
+  return `claude exited ${code} before result${said ? `: ${said}` : ""}`;
 }
 
 /** The CLI environment shared by auth probes and turns, so a probe never reports an API-key login
@@ -265,8 +271,10 @@ export const STATIC_CLAUDE_MODELS: ModelCatalog = {
     { id: "claude-fable-5-2", label: "Claude Fable 5.2", contextWindow: 1_000_000 },
     { id: "claude-fable-5-1", label: "Claude Fable 5.1" },
     { id: "claude-fable-5", label: "Claude Fable 5" },
+    { id: "claude-opus-5-6", label: "Claude Opus 5.6", contextWindow: 1_000_000 },
     { id: "claude-opus-5-5", label: "Claude Opus 5.5", contextWindow: 1_000_000 },
     { id: "claude-opus-5", label: "Claude Opus 5" },
+    { id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6", contextWindow: 1_000_000 },
     { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", contextWindow: 1_000_000 },
     { id: "claude-sonnet-5", label: "Claude Sonnet 5" },
     { id: "claude-haiku-5-5", label: "Claude Haiku 5.5", contextWindow: 1_000_000 },
@@ -733,11 +741,26 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
     }
     let models = config.managedModels ? { default: config.managedModels[0], options: config.managedModels.map(id => ({ id, label: id })) } : STATIC_CLAUDE_MODELS;
     const orgBlocks = createOrgModelBlocks(() => engineHomes.everyHome(catalogEnv), (blocked) => { models = withOrgBlocks(models, blocked); });
+    let modelsCliVersion: string | null = null;
+    let ownModels: string[] = [];
+    let ownModelsFailure: string | null = null;
+    /** What the installed CLI offers; the last answer stands while it cannot say. */
+    const cliModels = async (): Promise<string[]> => {
+      try {
+        ownModels = await readClaudeCliModels(config.cli, environment());
+        ownModelsFailure = null;
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        if (why !== ownModelsFailure) console.warn(`[engines] ${instanceId}: Claude Code did not list its models (${why}); using dusk bot's own list`);
+        ownModelsFailure = why;
+      }
+      return ownModels;
+    };
     const refreshModels = async () => {
       if (config.managed) return;
       try {
-        const resolved = await mergeLocalInject(readClaudeModelCatalog(catalogEnv), catalogEnv);
-        if (resolved.options.length) models = resolved; else unconfirmedModelCatalog(models);
+        const [resolved, own] = await Promise.all([mergeLocalInject(readClaudeModelCatalog(catalogEnv), catalogEnv), cliModels()]);
+        if (resolved.options.length) models = withClaudeModels(resolved, own); else unconfirmedModelCatalog(models);
         await orgBlocks.refresh(true);
       } catch { unconfirmedModelCatalog(models); }
       try { writeStartupModelCache(instanceId, models); } catch {}
@@ -753,6 +776,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
     let cliVersionChecked = false;
     // Whether `claude --help` lists --autocompact: 2.1.129 rejects it despite the floor.
     let cliHasAutocompact: boolean | null = null;
+    let cliHasModelFallback = false;
     let cliHelpVersion: string | null = null;
     const versionOf = cliVersionReader(config.cli);
     const readCliVersion = (env: NodeJS.ProcessEnv) => new Promise<ReturnType<typeof versionOf>>((resolve) => {
@@ -772,6 +796,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           execCli(config.cli, ["--help"], { timeout: 8000, env }, (err, stdout) => resolve(err ? null : stdout));
         }).then((help) => {
           cliHasAutocompact = help === null ? null : /^\s*--autocompact\b/m.test(help);
+          cliHasModelFallback = help !== null && /^\s*--fallback-model\b/m.test(help);
           cliHelpVersion = version;
           if (helpRead === read) helpRead = null;
         }),
@@ -1013,6 +1038,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const turnModel = config.managed ? turn.model : await resolveClaudeTurnModel(turn.model, turnEnvironment);
       const injected = config.managed ? { model: turnModel ?? null, injected: false } : applyClaudeInject({ ...turnEnvironment }, turnModel);
       if (injected.model) args.push("--model", injected.model);
+      const fallbackModel = cliHasModelFallback && !injected.injected && !config.managed ? claudeFallbackModel(injected.model, models) : undefined;
+      if (fallbackModel) args.push("--fallback-model", fallbackModel);
       const effortControl = effortByControl();
       if (turn.effort && !effortControl) args.push("--effort", turn.effort);
 
@@ -1703,7 +1730,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
             emit({
               ...base(threadId, currentTurnId()),
               type: "runtime.error",
-              message: `claude exited ${code} before result${session.stderr ? `: ${session.stderr.trim().slice(-300)}` : ""}`,
+              message: exitedBeforeResult(code, session.stderr),
               errorCode: cliExitCode({ code, output: true, version: cliVersion }),
             });
             settleResult({ ...held, ok: false, stopReason: "exit_before_result" });
@@ -1711,7 +1738,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         } else if (session.turn && !session.turn.settled) {
           const { turnId, input: turn, retryAbort } = session.turn;
           const retry = retryState.get(threadId) ?? { attempt: 0, cancelled: false };
-          const message = `claude exited ${code} before result${session.stderr ? `: ${session.stderr.trim().slice(-300)}` : ""}`;
+          const message = exitedBeforeResult(code, session.stderr);
           const verdict = classifyError({ exitCode: code, stderr: message });
           const endedBeforeTurn = session.turn.awaitingInit === true;
           if (
@@ -1918,6 +1945,11 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const { version } = probe;
       cliVersion = parseClaudeCliVersion(version);
       cliVersionChecked = true;
+      modelsCliVersion ??= version;
+      if (modelsCliVersion !== version) {
+        modelsCliVersion = version;
+        await refreshModels();
+      }
       if (version !== cliHelpVersion) await readCliHelp(version, env);
       const update = claudeCliUpdate(version, config.cli);
       const warning = claudeInheritWarning(env);
@@ -1997,7 +2029,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
                 cachedInput,
                 costUsd: count(result.total_cost_usd),
               });
-              if (result.is_error === true) throw new Error(typeof result.result === "string" && result.result.trim() ? result.result : stderr.trim() || "Claude text generation failed");
+              if (result.is_error === true) throw new Error(typeof result.result === "string" && result.result.trim() ? result.result : withoutModelWarnings(stderr).trim() || "Claude text generation failed");
               if (typeof result.result !== "string") throw new Error("Claude text generation returned no text");
               stdout = result.result;
             } catch (error) {
@@ -2006,7 +2038,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
             }
           }
           if (code === 0) finish();
-          else finish(new Error(stderr.trim() || stdout.trim().slice(0, 500) || `Claude review exited ${code}`));
+          else finish(new Error(withoutModelWarnings(stderr).trim() || stdout.trim().slice(0, 500) || `Claude review exited ${code}`));
         });
         if (signal?.aborted) onAbort();
         else {

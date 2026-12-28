@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 183,
+ "ready": 225,
  "pages": [
   {
    "order": 1,
@@ -4771,7 +4771,7 @@
    "written": true
   },
   {
-   "order": 150,
+   "order": 188,
    "page": "/guides/grok-login",
    "type": "guide",
    "record": "seo/pages/guide/grok-login.json",
@@ -4793,7 +4793,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 151,
+   "order": 189,
    "page": "/guides/is-grok-free",
    "type": "guide",
    "record": "seo/pages/guide/is-grok-free.json",
@@ -4821,7 +4821,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 152,
+   "order": 190,
    "page": "/glossary/what-does-grok-mean",
    "type": "glossary",
    "record": "seo/pages/glossary/what-does-grok-mean.json",
@@ -4844,7 +4844,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 153,
+   "order": 191,
    "page": "/guides/grok-free-trial",
    "type": "guide",
    "record": "seo/pages/guide/grok-free-trial.json",
@@ -4869,7 +4869,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 154,
+   "order": 192,
    "page": "/guides/grok-5-release-date",
    "type": "guide",
    "record": "seo/pages/guide/grok-5-release-date.json",
@@ -4893,7 +4893,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 155,
+   "order": 193,
    "page": "/guides/gemini-gems",
    "type": "guide",
    "record": "seo/pages/guide/gemini-gems.json",
@@ -4919,7 +4919,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 156,
+   "order": 194,
    "page": "/guides/grok-video-generator",
    "type": "guide",
    "record": "seo/pages/guide/grok-video-generator.json",
@@ -4944,7 +4944,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 157,
+   "order": 195,
    "page": "/guides/grok-cli",
    "type": "guide",
    "record": "seo/pages/guide/grok-cli.json",
@@ -4972,7 +4972,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 158,
+   "order": 196,
    "page": "/guides/microsoft-365-copilot-add-on-licenses",
    "type": "guide",
    "record": "seo/pages/guide/microsoft-365-copilot-add-on-licenses.json",
@@ -4995,7 +4995,7 @@
    "hold": "not before 1 january 2027: the page says microsoft's copilot business offer has ended, and it runs until 31 december 2026. on or after that day read microsoft's pricing page again (offer, bundle prices), correct the page, review it, then mark it reviewed"
   },
   {
-   "order": 159,
+   "order": 197,
    "page": "/guides/copilot-for-powerpoint",
    "type": "guide",
    "record": "seo/pages/guide/copilot-for-powerpoint.json",
@@ -5018,7 +5018,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 160,
+   "order": 198,
    "page": "/guides/notebooklm-pricing",
    "type": "guide",
    "record": "seo/pages/guide/notebooklm-pricing.json",
@@ -5043,7 +5043,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 161,
+   "order": 199,
    "page": "/guides/perplexity-finance",
    "type": "guide",
    "record": "seo/pages/guide/perplexity-finance.json",
@@ -5068,7 +5068,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 162,
+   "order": 200,
    "page": "/guides/turn-off-gemini",
    "type": "guide",
    "record": "seo/pages/guide/turn-off-gemini.json",
@@ -5096,7 +5096,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 163,
+   "order": 201,
    "page": "/guides/gemini-in-google-messages",
    "type": "guide",
    "record": "seo/pages/guide/gemini-in-google-messages.json",
@@ -5121,7 +5121,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 164,
+   "order": 202,
    "page": "/guides/grok-high-demand",
    "type": "guide",
    "record": "seo/pages/guide/grok-high-demand.json",
@@ -5149,7 +5149,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 165,
+   "order": 203,
    "page": "/guides/is-perplexity-free",
    "type": "guide",
    "record": "seo/pages/guide/is-perplexity-free.json",
@@ -5176,7 +5176,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 166,
+   "order": 204,
    "page": "/vs/groq-vs-grok",
    "type": "comparison",
    "record": "seo/pages/comparison/groq-vs-grok.json",
@@ -5206,7 +5206,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 167,
+   "order": 205,
    "page": "/guides/grok-not-working",
    "type": "guide",
    "record": "seo/pages/guide/grok-not-working.json",
@@ -5234,7 +5234,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 168,
+   "order": 206,
    "page": "/guides/grok-heavy",
    "type": "guide",
    "record": "seo/pages/guide/grok-heavy.json",
@@ -5265,7 +5265,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 169,
+   "order": 207,
    "page": "/guides/cancel-gemini-subscription",
    "type": "guide",
    "record": "seo/pages/guide/cancel-gemini-subscription.json",
@@ -5290,7 +5290,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 170,
+   "order": 208,
    "page": "/guides/cancel-grok-subscription",
    "type": "guide",
    "record": "seo/pages/guide/cancel-grok-subscription.json",
@@ -5316,7 +5316,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 171,
+   "order": 209,
    "page": "/guides/perplexity-review",
    "type": "guide",
    "record": "seo/pages/guide/perplexity-review.json",
@@ -5345,7 +5345,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 172,
+   "order": 210,
    "page": "/guides/perplexity-mcp",
    "type": "guide",
    "record": "seo/pages/guide/perplexity-mcp.json",
@@ -5370,7 +5370,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 173,
+   "order": 211,
    "page": "/guides/notebooklm-api",
    "type": "guide",
    "record": "seo/pages/guide/notebooklm-api.json",
@@ -5394,7 +5394,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 174,
+   "order": 212,
    "page": "/guides/notebooklm-mcp",
    "type": "guide",
    "record": "seo/pages/guide/notebooklm-mcp.json",
@@ -5422,7 +5422,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 175,
+   "order": 213,
    "page": "/vs/google-assistant-vs-gemini",
    "type": "comparison",
    "record": "seo/pages/comparison/google-assistant-vs-gemini.json",
@@ -5447,7 +5447,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 176,
+   "order": 214,
    "page": "/guides/grok-video-limit",
    "type": "guide",
    "record": "seo/pages/guide/grok-video-limit.json",
@@ -5476,7 +5476,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 177,
+   "order": 215,
    "page": "/guides/delete-grok-account",
    "type": "guide",
    "record": "seo/pages/guide/delete-grok-account.json",
@@ -5503,7 +5503,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 178,
+   "order": 216,
    "page": "/vs/perplexity-vs-gemini",
    "type": "comparison",
    "record": "seo/pages/comparison/perplexity-vs-gemini.json",
@@ -5534,7 +5534,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 179,
+   "order": 217,
    "page": "/alternatives/grok",
    "type": "alternative",
    "record": "seo/pages/alternative/grok.json",
@@ -5575,7 +5575,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 180,
+   "order": 218,
    "page": "/vs/grok-vs-gemini",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-vs-gemini.json",
@@ -5613,7 +5613,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 181,
+   "order": 219,
    "page": "/guides/how-to-use-grok",
    "type": "guide",
    "record": "seo/pages/guide/how-to-use-grok.json",
@@ -5642,7 +5642,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 182,
+   "order": 220,
    "page": "/guides/turn-off-gemini-in-google-docs",
    "type": "guide",
    "record": "seo/pages/guide/turn-off-gemini-in-google-docs.json",
@@ -5667,7 +5667,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 183,
+   "order": 221,
    "page": "/vs/github-copilot-vs-microsoft-copilot",
    "type": "comparison",
    "record": "seo/pages/comparison/github-copilot-vs-microsoft-copilot.json",
@@ -5694,7 +5694,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 184,
+   "order": 222,
    "page": "/vs/google-ai-mode-vs-gemini",
    "type": "comparison",
    "record": "seo/pages/comparison/google-ai-mode-vs-gemini.json",
@@ -5722,7 +5722,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 185,
+   "order": 223,
    "page": "/alternatives/notebooklm",
    "type": "alternative",
    "record": "seo/pages/alternative/notebooklm.json",
@@ -5759,7 +5759,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 186,
+   "order": 224,
    "page": "/vs/notebooklm-vs-gemini",
    "type": "comparison",
    "record": "seo/pages/comparison/notebooklm-vs-gemini.json",
@@ -5787,7 +5787,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 187,
+   "order": 225,
    "page": "/guides/can-perplexity-generate-images",
    "type": "guide",
    "record": "seo/pages/guide/can-perplexity-generate-images.json",
@@ -5817,7 +5817,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 188,
+   "order": 226,
    "page": "/vs/perplexity-vs-chatgpt-vs-claude",
    "type": "comparison",
    "record": "seo/pages/comparison/perplexity-vs-chatgpt-vs-claude.json",
@@ -5852,7 +5852,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 189,
+   "order": 227,
    "page": "/guides/youtube-to-notebooklm",
    "type": "guide",
    "record": "seo/pages/guide/youtube-to-notebooklm.json",
@@ -5879,7 +5879,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 190,
+   "order": 228,
    "page": "/guides/notebooklm-for-studying",
    "type": "guide",
    "record": "seo/pages/guide/notebooklm-for-studying.json",
@@ -5903,7 +5903,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 191,
+   "order": 229,
    "page": "/guides/cancel-perplexity-subscription",
    "type": "guide",
    "record": "seo/pages/guide/cancel-perplexity-subscription.json",
@@ -5931,7 +5931,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 192,
+   "order": 230,
    "page": "/guides/cancel-copilot-subscription",
    "type": "guide",
    "record": "seo/pages/guide/cancel-copilot-subscription.json",
@@ -5956,5 +5956,5 @@
    "reviewed": "2026-12-29"
   }
  ],
- "written": 183
+ "written": 226
 }

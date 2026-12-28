@@ -39,7 +39,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   function work(s) {
     const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t, bySource.get(s.src)), mine = noticesOf(s, d), from = knownFrom(d);
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
-    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
+    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count, touched: x.touched }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
       pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at, x.typed]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
@@ -81,7 +81,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   const OLD_CAT = { copilot: 'developer', 'claude-code': 'developer', codex: 'developer', cursor: 'developer' }, OLD_VOL = { chatgpt: 600000, gemini: 60000, grok: 60000, copilot: 14000, 'claude-code': 14000, codex: 9000, cursor: 5000, deepseek: 5000, openrouter: 1500, 'grok-bot': 300 };
   function rows() {
     const was = older(), out = [];
-    for (const s of services) { const o = s.legacy && was.get(s.legacy), x = sum.get(s.id); if (!x) continue; out.push({ s, v: o ? oldView(o) : light(s), strip: stripOf(x), last: x.last, demand: s.vol }); }
+    for (const s of services) { const o = s.legacy && was.get(s.legacy), x = sum.get(s.id); if (!x) continue; out.push({ s, v: o ? oldView(o) : light(s), strip: stripOf(x), last: x.last, r: x.r, demand: s.vol }); }
     for (const s of OLD) if (!services.some((x) => x.legacy === s.id) && was.has(s.id)) { const o = was.get(s.id); out.push({ s: { id: s.id, name: s.name, low: s.name, cat: OLD_CAT[s.id] || 'ai', site: new URL(s.official).hostname, path: s.path, bot: s.bot, many: 0 }, v: oldView(o), strip: null, last: o.last, demand: OLD_VOL[s.id] || 500 }); }
     return out;
   }
@@ -135,9 +135,10 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     },
     stop: () => (polling ? book.stop() : book.reader.stop()),
     health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
-    owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && (m[1] === 'all' || m[1] === 'compare'))); },
+    owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && (m[1] === 'all' || m[1] === 'compare')) || (m[1] === 'all' && Boolean(CATS[m[2]]))); },
     render(p, { query = {} } = {}) {
       if (p === FRONT) { const l = rows(), at = l.map((r) => r.v.checkedAt).filter(Boolean); return wear(pages.front({ rows: l, now: now(), checkedAt: at.length ? Math.max(...at) : null })); }
+      if (p.startsWith(`${FRONT}/`)) { const c = p.slice(FRONT.length + 1), l = rows(); return CATS[c] && l.some((r) => r.s.cat === c) ? wear(pages.group(c, { rows: l, now: now(), checkedAt: Math.max(0, ...l.map((r) => r.v.checkedAt || 0)) || null })) : null; }
       if (p === '/status/compare') { const one = (q) => { const s = byId.get(q); return s && { s, ...facts(s) }; }, a = one(query.a), b = one(query.b); return wear(pages.compare(a, b && b.s !== a?.s ? b : null, choices, now())); }
       const m = AT.exec(p), s = m && byId.get(m[1]);
       if (!s) { const q = m && !m[2] && pairOf(m[1]); if (!q) return null; return q.id === m[1] ? wear(pages.versus({ s: q.a, ...facts(q.a) }, { s: q.b, ...facts(q.b) }, now())) : { redirect: q.href }; }
@@ -148,6 +149,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     },
     *list() {
       const t = now(); yield { path: FRONT, score: 3000, family: 'status', updatedAt: book.movedAt || t, group: 'front' };
+      for (const [c, l] of cats) if (l.length > 9) yield { path: `${FRONT}/${c}`, score: Math.min(400, l.reduce((a, s) => a + s.vol, 0) * 0.0006), family: 'status', updatedAt: book.movedAt || t, group: 'group' };
       for (const q of pairs.values()) if (okAt(q.a) && okAt(q.b) && good(q)) yield { path: q.href, score: scoreOf('pair', weight(q), {}, t), family: 'status', updatedAt: Math.max(sum.get(q.a.id).last, sum.get(q.b.id).last), group: 'pair' };
       for (const s of services) {
         const x = sum.get(s.id); if (!x || !okAt(s)) continue; const base = `/status/${s.id}`;
@@ -159,7 +161,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     },
     files(p) {
       const m = FILE.exec(p); if (!m) return null; const [, id, kind] = m;
-      if (id === 'all' && kind === 'json') { const l = rows(); return { type: 'application/json; charset=utf-8', cacheSeconds: 30, body: `${JSON.stringify({ checked_at: new Date(Math.max(0, ...l.map((r) => r.v.checkedAt || 0))).toISOString(), rev: api.revAll(), services: l.map((r) => ({ id: r.s.id, name: r.s.name, group: CATS[r.s.cat], state: code(r.v.stale ? 'unknown' : r.v.state), page: SITE + href(r.s) })), note: 'read from the companies\' own status pages. dusk bot is not affiliated with them.' })}\n` }; }
+      if (id === 'all' && kind === 'json') { const l = rows(); return { type: 'application/json; charset=utf-8', cacheSeconds: 30, body: `${JSON.stringify({ checked_at: new Date(Math.max(0, ...l.map((r) => r.v.checkedAt || 0))).toISOString(), rev: api.revAll(), services: l.map((r) => ({ id: r.s.id, name: r.s.name, group: CATS[r.s.cat], also: [r.s.site, r.s.also].filter(Boolean).join(' '), state: code(r.v.stale ? 'unknown' : r.v.state), page: SITE + href(r.s) })), note: 'read from the companies\' own status pages. dusk bot is not affiliated with them.' })}\n` }; }
       const s = byId.get(id); if (!s) return null; const f = facts(s), more = { ...f, href: href(s), rev: f.v.rev, every: book.every(s.src) };
       if (kind === 'json') return { type: 'application/json; charset=utf-8', cacheSeconds: f.asked ? 5 : 60, body: `${JSON.stringify(serviceJson(s, more))}\n` };
       if (kind === 'svg') return { type: 'image/svg+xml; charset=utf-8', cacheSeconds: 30, body: badge(s.low, f.v.state, SHORT[f.v.state]) };

@@ -6,6 +6,7 @@ The older pages (`/is-claude-down` and its kind, `../status/`) stay as they are 
 | address | what it is |
 | --- | --- |
 | `/status/all` | all of them: search, what is broken now, groups, the ones people ask about most |
+| `/status/all/<group>` | one group, such as games: what is broken in it, which ones broke most and least in 90 days, all of them by name |
 | `/status/<service>` | how it is now, part by part, 90 days, months, when it breaks, past notices, a check from the visitor's side |
 | `/status/<service>/<part>` | one part, only when at least 3 notices name it and not all of them do |
 | `/status/<service>/<2026-11>` | one month, only with 3 notices (or 2, one of them major) and when the whole month is on record |

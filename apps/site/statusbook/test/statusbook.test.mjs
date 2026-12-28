@@ -133,6 +133,9 @@ test('words of a feed are never code, on any page or file', async () => {
   assert.doesNotMatch(f.files('/status/acme.xml').body, /<script/); const j = JSON.parse(f.files('/status/acme.json').body); assert.equal(j.state, 'up'); assert.equal(j.last_90_days.notices, 6);
   assert.match(f.files('/status/acme.svg').body, /^<svg/); assert.match(f.files('/status/acme.ics').body, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/); assert.equal(f.files('/status/nobody.json'), null); assert.ok(JSON.parse(f.files('/status/all.json').body).services.length === 3); await f.stop();
 });
+test('a group has a page, and only a group that exists', async () => {
+  const { f } = await family(good()); const o = f.render('/status/all/work'); assert.match(text(o), /nothing big in all 3/); assert.ok(f.owns('/status/all/work') && !f.owns('/status/all/nonsense')); assert.equal(f.render('/status/all/games'), null); assert.ok(![...f.list()].some((x) => x.group === 'group'), 'three services are no group'); await f.stop();
+});
 test('two rivals get a page when both lists say something, at one address', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), answers = { ...good(), 'https://status.calm.test/api/v2/incidents.json': list([inc('c1', 40, 39), inc('c2', 2400, 2399)]) };
   const f = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme'], ['acme', 'calm'], ['acme', 'nobody']], fetch: net(answers), now: () => NOW, log: quiet }); await f.start({ poll: false }); for (const id of ['acme', 'calm']) await f.book.check(id, { list: true });
@@ -145,6 +148,8 @@ test('the older pages keep their address', async () => {
   const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), log: quiet, now: () => NOW }); assert.deepEqual(f.render('/status/claude'), { redirect: '/is-claude-down' }); assert.ok(![...f.list()].some((x) => x.path === '/status/claude')); await f.stop();
 });
 test('sentences', () => {
+  assert.equal(W.small('[Resolved] Slow Pages'), 'slow pages'); assert.equal(W.small('Resolved: slow pages'), 'slow pages'); assert.equal(W.small('Resolved'), 'resolved'); assert.equal(W.small('Resolver is slow'), 'resolver is slow');
+  assert.match(W.incidentText({ low: 'acme', vendor: 'acme' }, { at: NOW - 90 * DAY, end: null, up: [[NOW - 89 * DAY, '', 'x']], p: null, impact: null }, { names: new Map(), longer: 0, sized: 0, sameDay: 1, now: NOW })[0], /never closed it/);
   assert.equal(W.its('atlassian'), "atlassian's"); assert.equal(W.its('epic games'), "epic games'"); assert.equal(W.span(75), '1 h 15 min'); assert.equal(W.span(0.2), '1 min'); assert.equal(W.list(['a', 'b', 'c']), 'a, b and c'); assert.equal(W.some(['a', 'b', 'c', 'd', 'e']), 'a, b and 3 more'); assert.equal(W.small('  SLOW Pages.  '), 'slow pages');
   const v = { state: 'mostly', checkedAt: NOW, parts: [{ id: 'a', name: 'Api', state: 'down' }, { id: 'b', name: 'Web', state: 'up' }, { id: 'c', name: 'App', state: 'up' }, { id: 'd', name: 'Db', state: 'up' }], open: [] }; assert.deepEqual(W.answer('acme', v), ['mostly up.', 'api has trouble.']);
 });

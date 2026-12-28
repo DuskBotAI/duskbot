@@ -921,6 +921,41 @@
      "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
      "label": "perplexity help: file uploads",
      "checked": "2026-12-28"
+    },
+    "free_basic_searches": {
+     "value": "practically unlimited basic searches",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on basic searches with the free plan",
+     "checked": "2026-12-29",
+     "quote": "Practically unlimited basic searches"
+    },
+    "minimum_age": {
+     "value": "18",
+     "source": "https://www.perplexity.ai/hub/legal/terms-of-service",
+     "label": "perplexity terms on minimum age and legal adulthood",
+     "checked": "2026-12-29",
+     "quote": "You must be at least 18 years old and legally an adult under the laws where you live to use the Services."
+    },
+    "video_length": {
+     "value": "8 seconds",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity",
+     "label": "perplexity help on maximum video length",
+     "checked": "2026-12-29",
+     "quote": "Each video is up to 8 seconds long and may include audio through Veo 3.1."
+    },
+    "video_window": {
+     "value": "rolling 30-day",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity",
+     "label": "perplexity help on the rolling video allowance",
+     "checked": "2026-12-29",
+     "quote": "once you've used your monthly allocation, you'll need to wait for credits to replenish on a rolling 30-day basis."
+    },
+    "individual_image_use": {
+     "value": "personal, non-commercial use only",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on commercial use of generated images",
+     "checked": "2026-12-29",
+     "quote": "Images generated through our service by users in Free and individual Pro and Max plans are for personal, non-commercial use only."
     }
    }
   },
@@ -2103,6 +2138,1546 @@
      "source": "https://search.google/ways-to-search/ai-mode/",
      "label": "google: ai mode",
      "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-trial": {
+   "name": "Grok Premium referral trial",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/x-subscription/referral-program.md",
+   "facts": {
+    "duration": {
+     "value": "two weeks",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok premium referral trial length",
+     "checked": "2026-12-29",
+     "quote": "A 2-week free trial of Premium."
+    },
+    "card": {
+     "value": "a us-issued credit or debit card",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok referral trial card requirement",
+     "checked": "2026-12-29",
+     "quote": "Enters a credit or debit card issued in the US at checkout"
+    },
+    "reminder_notice": {
+     "value": "7 days",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok referral trial reminder",
+     "checked": "2026-12-29",
+     "quote": "A reminder 7 days before their first charge, so they have time to cancel if they don't want to continue."
+    },
+    "referrer_wait": {
+     "value": "24 hours",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok referral waiting period for paying subscribers",
+     "checked": "2026-12-29",
+     "quote": "At least 24 hours since your first payment"
+    },
+    "referrals_path": {
+     "value": "grok.com/dashboard/referrals",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok referrals dashboard on the web",
+     "checked": "2026-12-29",
+     "quote": "On the web: go to grok.com/dashboard/referrals."
+    },
+    "referral_limit": {
+     "value": "20 friends per calendar month",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok monthly referral limit",
+     "checked": "2026-12-29",
+     "quote": "You can refer up to 20 friends each calendar month"
+    },
+    "excluded_stores": {
+     "value": "the app store or google play",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "store purchases that don't count as grok referrals",
+     "checked": "2026-12-29",
+     "quote": "A purchase or upgrade through the App Store or Google Play doesn't count."
+    },
+    "email_credit_limit": {
+     "value": "once",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok referral credit limit per email account",
+     "checked": "2026-12-29",
+     "quote": "each email account earns the credit once."
+    },
+    "eligibility": {
+     "value": "new grok users in the us with an eligible email address",
+     "source": "https://docs.grok.com/x-subscription/referral-program.md",
+     "label": "grok referral trial eligibility",
+     "checked": "2026-12-29",
+     "quote": "New to Grok Located in the US Signs up with an eligible email address"
+    }
+   }
+  },
+  "grok-billing": {
+   "name": "Grok subscription billing",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/pricing",
+   "facts": {
+    "renewal_notice": {
+     "value": "24 hours",
+     "source": "https://grok.com/pricing",
+     "label": "grok cancellation notice before renewal",
+     "checked": "2026-12-29",
+     "quote": "Cancel anytime, at least 24 hours prior to renewal to avoid additional charges."
+    },
+    "third_party_rate": {
+     "value": "api list prices",
+     "source": "https://docs.grok.com/x-subscription/overview",
+     "label": "grok build charges for third-party models",
+     "checked": "2026-12-29",
+     "quote": "You can still use them in Grok Build, billed at API list prices from the first use and paid from your prepaid credit."
+    }
+   }
+  },
+  "grok-on-x": {
+   "name": "Grok on X",
+   "maker": "X",
+   "url": "https://help.x.com/en/using-x/about-grok",
+   "facts": {
+    "navigation": {
+     "value": "grok icon in the navigation bar",
+     "source": "https://help.x.com/en/using-x/about-grok",
+     "label": "where to open grok on x",
+     "checked": "2026-12-29",
+     "quote": "Access Grok by selecting the Grok icon in the navigation bar"
+    },
+    "training_path": {
+     "value": "Privacy & Safety → Data sharing and personalization → Grok & Third-party Collaborators → Data Sharing",
+     "source": "https://help.x.com/en/using-x/about-grok",
+     "label": "grok training controls in x settings",
+     "checked": "2026-12-29",
+     "quote": "Select \"Privacy & Safety\" Scroll to \"Data sharing and personalization\" Select \"Grok & Third-party Collaborators\" You will see \"Data Sharing\""
+    }
+   }
+  },
+  "grok-usage": {
+   "name": "Grok usage and billing",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/help/usage-and-limits",
+   "facts": {
+    "limit_card": {
+     "value": "when your limit resets",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "reset times on grok usage limit cards",
+     "checked": "2026-12-29",
+     "quote": "Usage limit cards now show when your limit resets."
+    },
+    "capacity_card": {
+     "value": "resumes on its own",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "what happens when grok reaches capacity",
+     "checked": "2026-12-29",
+     "quote": "When Grok is at capacity you see a wait card that resumes on its own instead of a failed response."
+    },
+    "usage_path": {
+     "value": "Settings → Usage",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "where to see grok usage on web and mobile",
+     "checked": "2026-12-29",
+     "quote": "Go to Settings → Usage (available on web and mobile)."
+    },
+    "top_up_invoices": {
+     "value": "billing",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "where grok lists automatic credit purchases",
+     "checked": "2026-12-29",
+     "quote": "Invoices for automatic credit top-ups appear in the Billing tab."
+    },
+    "free_tier_reset": {
+     "value": "a separate reset schedule for free chat and voice limits",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how free chat and voice limits reset",
+     "checked": "2026-12-29",
+     "quote": "You will still have access to Grok's free tier limits on Chat and Voice (these are separate from your weekly usage limit and resets on their own schedule)."
+    },
+    "weekly_pause": {
+     "value": "paid features pause until your weekly limit resets",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "what happens when you reach grok's weekly limit",
+     "checked": "2026-12-29",
+     "quote": "When your weekly usage limit is met, paid features will pause until your weekly limit resets."
+    }
+   }
+  },
+  "grok-account": {
+   "name": "Grok account settings",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/faq.md",
+   "facts": {
+    "connect_x_path": {
+     "value": "Settings → Account → Connect your X Account",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how to connect an x account on the grok website",
+     "checked": "2026-12-29",
+     "quote": "On Grok Website, go to Settings → Account. Click the Connect your X Account button."
+    }
+   }
+  },
+  "grok-build": {
+   "name": "Grok Build",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/x-subscription/usage-limits.md",
+   "facts": {
+    "third_party_plans": {
+     "value": "premium, super and ultra",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "grok build plans with paid third-party models",
+     "checked": "2026-12-29",
+     "quote": "Supported third-party models remain available in Grok Build as paid Additional Usage on Premium, Super, and Ultra (they are not available on Plus)."
+    },
+    "grok_47_fast_standard_rate": {
+     "value": "twice",
+     "source": "https://docs.grok.com/developers/release-notes.md",
+     "label": "grok 4.7 fast standard token rate multiplier in grok build",
+     "checked": "2026-12-29",
+     "quote": "Grok 4.7 Fast is the same model and costs 2x the standard token rates, or 1.5x for long-context requests."
+    },
+    "grok_47_fast_long_context_rate": {
+     "value": "1.5 times",
+     "source": "https://docs.grok.com/developers/release-notes.md",
+     "label": "grok 4.7 fast long-context token rate multiplier in grok build",
+     "checked": "2026-12-29",
+     "quote": "Grok 4.7 Fast is the same model and costs 2x the standard token rates, or 1.5x for long-context requests."
+    },
+    "team_auto_paid_modes": {
+     "value": "balance or intelligence",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "grok build team auto modes that can use paid third-party models",
+     "checked": "2026-12-29",
+     "quote": "On a unified self-serve Team plan, Auto in Balance or Intelligence mode can route to third-party models and requires available prepaid credits and headroom under your monthly additional usage limit."
+    },
+    "team_auto_cost": {
+     "value": "included first-party models",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "grok build team auto cost mode and weekly usage",
+     "checked": "2026-12-29",
+     "quote": "Auto in Cost mode uses included first-party models from your seat's weekly pool."
+    }
+   }
+  },
+  "grok-chat": {
+   "name": "Grok Chat",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com",
+   "facts": {
+    "picker_shortcut": {
+     "value": "cmd+/",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok model picker keyboard shortcut",
+     "checked": "2026-12-29",
+     "quote": "Cmd+/ opens the model picker and Cmd+I focuses the composer, matching Grok Desktop."
+    },
+    "cycle_shortcut": {
+     "value": "shift+tab",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "grok shortcut for cycling through model modes",
+     "checked": "2026-12-29",
+     "quote": "Shift+Tab cycles model modes in the composer."
+    }
+   }
+  },
+  "grok-api": {
+   "name": "Grok API",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/developers/models.md",
+   "facts": {
+    "grok_47_id": {
+     "value": "grok-4.7",
+     "source": "https://docs.grok.com/developers/release-notes.md",
+     "label": "grok 4.7 public api model name",
+     "checked": "2026-12-29",
+     "quote": "Grok 4.7, SpaceXSI's frontier model for coding, agentic tasks, and knowledge work, is now available on the xAI API as grok-4.7."
+    },
+    "grok_47_context": {
+     "value": "500k",
+     "source": "https://docs.grok.com/developers/release-notes.md",
+     "label": "grok 4.7 api context window",
+     "checked": "2026-12-29",
+     "quote": "It has a 500k context window, text and image inputs with text-only output, and no text output limit."
+    },
+    "grok_47_cutoff": {
+     "value": "may 2026",
+     "source": "https://docs.grok.com/developers/models.md",
+     "label": "grok 4.7 knowledge cutoff",
+     "checked": "2026-12-29",
+     "quote": "The knowledge cut-off date of Grok 4.7 is May 2026."
+    },
+    "grok_47_fast_access": {
+     "value": "grok build only",
+     "source": "https://docs.grok.com/developers/release-notes.md",
+     "label": "grok 4.7 fast availability",
+     "checked": "2026-12-29",
+     "quote": "Grok 4.7 Fast is the same model and costs 2x the standard token rates, or 1.5x for long-context requests. It's available only in Grok Build, not on the public xAI API"
+    },
+    "grok_47_long_context_threshold": {
+     "value": "200k",
+     "source": "https://docs.grok.com/developers/models.md",
+     "label": "grok 4.7 prompt token threshold for higher api rates",
+     "checked": "2026-12-29",
+     "quote": "grok-4.7 (≥ 200k prompt tokens) | 500k | $4.00 | $1.00 | $12.00"
+    },
+    "free_access": {
+     "value": "not included",
+     "source": "https://grok.com/pricing",
+     "label": "grok api access and build requests on the free plan",
+     "checked": "2026-12-29",
+     "quote": "Grok API access Not included Included Included Included Included Grok Build Agent Limited Included Included Included Included"
+    }
+   }
+  },
+  "grok-launch": {
+   "name": "Grok announcement and public links",
+   "maker": "SpaceXSI (formerly xAI)",
+   "url": "https://x.ai/news/grok",
+   "facts": {
+    "announcement_date": {
+     "value": "november 3, 2023",
+     "source": "https://x.ai/news/grok",
+     "label": "grok announcement date",
+     "checked": "2026-12-29",
+     "quote": "Nov 3, 20234 min read Announcing Grok"
+    },
+    "chat_link": {
+     "value": "try grok",
+     "source": "https://x.ai/news/grok",
+     "label": "grok announcement link to the app",
+     "checked": "2026-12-29",
+     "quote": "Contact sales Try Grok Try Grok"
+    },
+    "x_handle": {
+     "value": "@grok",
+     "source": "https://x.ai/news/grok",
+     "label": "grok account handle on x",
+     "checked": "2026-12-29",
+     "quote": "AUPBrand @SpaceXSI@grokDiscord"
+    }
+   }
+  },
+  "grok-login": {
+   "name": "Grok sign-in and account recovery",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com",
+   "facts": {
+    "x_phone_button": {
+     "value": "Sign in with X",
+     "source": "https://docs.grok.com/x-subscription/sign-in.md",
+     "label": "grok sign-in with an x phone number",
+     "checked": "2026-12-29",
+     "quote": "If your X account uses a phone number, choose Sign in with X and complete any phone or SMS verification shown."
+    },
+    "x_connect_path": {
+     "value": "Settings → Account → Connect your X Account",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "grok settings for adding x as a sign-in method",
+     "checked": "2026-12-29",
+     "quote": "On Grok Website, go to Settings → Account. Click the Connect your X Account button."
+    },
+    "apple_relay": {
+     "value": "sign in with apple",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "grok subscriptions bought with apple hide my email",
+     "checked": "2026-12-29",
+     "quote": "If you created the subscription using Apple's private relay email, you must sign in with Apple (not with the relay email via Google/email) for it to be recognized."
+    },
+    "unified_dashboard": {
+     "value": "grok.com/dashboard",
+     "source": "https://docs.grok.com/x-subscription/unify-accounts",
+     "label": "billing dashboard after combining grok accounts",
+     "checked": "2026-12-29",
+     "quote": "After you unify, you manage your plan, billing, and settings at grok.com/dashboard."
+    },
+    "build_code_button": {
+     "value": "Continue with Grok",
+     "source": "https://docs.grok.com/x-subscription/sign-in.md",
+     "label": "grok build sign-in without access to the original email",
+     "checked": "2026-12-29",
+     "quote": "If you can no longer receive verification codes at your original Grok Build email address, choose Continue with Grok on the sign-in screen"
+    },
+    "build_sign_in_host": {
+     "value": "accounts.spacexsi.com",
+     "source": "https://docs.grok.com/x-subscription/sign-in-domains.md",
+     "label": "current grok build sign-in address",
+     "checked": "2026-12-29",
+     "quote": "Grok Build sign-in has moved to accounts.spacexsi.com, which replaces authenticator.cursor.sh as the sign-in page. accounts.x.ai also serves it during the transition."
+    },
+    "workspace_selector": {
+     "value": "bottom left",
+     "source": "https://docs.grok.com/grok/user-guide",
+     "label": "location of the grok business workspace selector",
+     "checked": "2026-12-29",
+     "quote": "To switch between workspaces, use the workspace selector in the bottom left navigation on grok.com."
+    },
+    "restore_window": {
+     "value": "30 days",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "grok account restoration period after deletion",
+     "checked": "2026-12-29",
+     "quote": "You can restore your account within 30 days by logging in again and confirming restoration."
+    }
+   }
+  },
+  "gemini-gems": {
+   "name": "Gemini Gems",
+   "maker": "Google",
+   "url": "https://gemini.google.com",
+   "facts": {
+    "personal_start": {
+     "value": "november 2026",
+     "source": "https://support.google.com/gemini/answer/15236321?hl=en",
+     "label": "google help on the personal account transition to skills",
+     "checked": "2026-12-29",
+     "quote": "Starting in November 2026, Gems will go away on personal Google accounts and automatically transition to skills."
+    },
+    "personal_age": {
+     "value": "13 or the applicable age in your country",
+     "source": "https://support.google.com/gemini/answer/15146780?hl=en",
+     "label": "google help on age requirements for personal gems",
+     "checked": "2026-12-29",
+     "quote": "To create and use Gems with a personal Google Account, you must also be 13 (or the applicable age in your country) or over."
+    },
+    "create_path": {
+     "value": "settings → gems → new gem",
+     "source": "https://support.google.com/gemini/answer/15146780?hl=en",
+     "label": "google help on creating a gem on the web",
+     "checked": "2026-12-29",
+     "quote": "On your computer, go to gemini.google.com. 2. At the bottom, click Settings Gems. 3. Click New Gem."
+    },
+    "business_earliest": {
+     "value": "1 march 2027",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/about-the-transition-to-skills",
+     "label": "google workspace on the earliest business and enterprise migration date",
+     "checked": "2026-12-29",
+     "quote": "No sooner than March 1, 2027 | Business and Enterprise Skills fully replace Gems, and users can no longer create, edit, or use Gems."
+    },
+    "education_earliest": {
+     "value": "1 june 2027",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/about-the-transition-to-skills",
+     "label": "google workspace on the earliest education migration date",
+     "checked": "2026-12-29",
+     "quote": "No sooner than June 1, 2027 | Education Skills fully replace Gems, and users can no longer create, edit, or use Gems."
+    },
+    "draft_menu": {
+     "value": "customize",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/about-the-transition-to-skills",
+     "label": "google workspace on finding and activating migrated gems",
+     "checked": "2026-12-29",
+     "quote": "Migrated Gems are listed in Customize in the left navigation menu as inactive drafts. Creators must review and activate each skill before they can use or share it."
+    },
+    "drive_requirements": {
+     "value": "history on and google workspace connected to gemini",
+     "source": "https://support.google.com/gemini/answer/15146780?hl=en",
+     "label": "google help on adding drive files to a gem",
+     "checked": "2026-12-29",
+     "quote": "To add files from your Drive, you need to have History on and connect Google Workspace to Gemini Apps."
+    }
+   }
+  },
+  "gemini-skills": {
+   "name": "Gemini Skills",
+   "maker": "Google",
+   "url": "https://gemini.google/overview/productivity/",
+   "facts": {
+    "import_path": {
+     "value": "settings → skills → upload",
+     "source": "https://gemini.google/overview/productivity/",
+     "label": "google on importing skills from other apps",
+     "checked": "2026-12-29",
+     "quote": "To upload, go to Settings > skills > Upload."
+    },
+    "active_limit": {
+     "value": "100",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/prepare-for-the-transition-to-skills",
+     "label": "google workspace on the maximum number of active skills",
+     "checked": "2026-12-29",
+     "quote": "Users can store an unlimited number of inactive skills in their library, but can have at most 100 active skills turned on at one time."
+    },
+    "studio_uploads": {
+     "value": "no local file uploads",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/prepare-for-the-transition-to-skills",
+     "label": "google workspace on file attachments in studio skills",
+     "checked": "2026-12-29",
+     "quote": "No direct file attachments yet: Users can't directly attach or upload local files to a skill."
+    },
+    "workspace_age": {
+     "value": "18",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/about-the-transition-to-skills",
+     "label": "google workspace on age and edition requirements for skills in workspace apps",
+     "checked": "2026-12-29",
+     "quote": "Available to users age 18 and older with Business Starter, Standard, and Plus; Enterprise Standard and Plus; Google AI Pro for Education; or the AI Expanded Access add-on."
+    },
+    "unsupported_files": {
+     "value": "video, audio and github files",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/prepare-for-the-transition-to-skills",
+     "label": "google workspace on unsupported files in gemini app skills",
+     "checked": "2026-12-29",
+     "quote": "Skills support text and document files only. Video and audio files, GitHub files, and developer repository connections aren't supported."
+    }
+   }
+  },
+  "gemini-notebook": {
+   "name": "Gemini Notebook",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+   "facts": {
+    "eea_connection": {
+     "value": "manual connection in the european economic area",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help on connecting gemini notebook in the european economic area",
+     "checked": "2026-12-29",
+     "quote": "In the European Economic Area, you'll need to connect it manually."
+    }
+   }
+  },
+  "grok-cli": {
+   "name": "Grok Build CLI",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/build/overview",
+   "facts": {
+    "linux_glibc": {
+     "value": "glibc 2.28 or later",
+     "source": "https://docs.grok.com/build/overview",
+     "label": "grok build cli minimum glibc version on linux",
+     "checked": "2026-12-29",
+     "quote": "Linux (x86_64 or arm64) with glibc 2.28 or later."
+    },
+    "unified_prefix": {
+     "value": "2.",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "grok build unified cli version prefix",
+     "checked": "2026-12-29",
+     "quote": "If the version starts with 2., you're on the new CLI."
+    },
+    "device_login": {
+     "value": "grok login --device-auth",
+     "source": "https://docs.grok.com/build/overview",
+     "label": "grok build cli device code sign-in over ssh",
+     "checked": "2026-12-29",
+     "quote": "SSH or a remote machine | Device code | grok login --device-auth"
+    },
+    "plan_edit_scope": {
+     "value": "markdown files only",
+     "source": "https://docs.grok.com/build/overview",
+     "label": "files grok build can edit before plan approval",
+     "checked": "2026-12-29",
+     "quote": "in Plan, Grok edits only Markdown until you approve."
+    },
+    "usage_command": {
+     "value": "/usage",
+     "source": "https://docs.grok.com/build/overview",
+     "label": "grok build terminal command for credit usage",
+     "checked": "2026-12-29",
+     "quote": "In a session, /usage shows your credit usage."
+    },
+    "legacy_upgrade": {
+     "value": "grok update --channel unified",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "upgrade from the older grok cli to the unified cli",
+     "checked": "2026-12-29",
+     "quote": "The legacy Grok CLI | grok update --channel unified"
+    },
+    "cursor_upgrade": {
+     "value": "cursor-agent update --channel grok",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "upgrade from the older cursor agent cli to grok build",
+     "checked": "2026-12-29",
+     "quote": "The legacy agent CLI | cursor-agent update --channel grok"
+    },
+    "sessions_path": {
+     "value": "~/.grok/sessions/",
+     "source": "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/01-getting-started.md",
+     "label": "grok build terminal session storage directory",
+     "checked": "2026-12-29",
+     "quote": "Sessions are automatically saved to ~/.grok/sessions/ and can be resumed later."
+    },
+    "managed_upgrade": {
+     "value": "an admin has to unify your plans first",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "grok build cli upgrade requirement for managed teams",
+     "checked": "2026-12-29",
+     "quote": "Note: for organization-managed teams, an admin has to unify your plans first."
+    }
+   }
+  },
+  "grok-video": {
+   "name": "Grok Imagine video",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/help/imagine",
+   "facts": {
+    "web_references": {
+     "value": "up to 7 reference images",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "grok video reference image limit on the web",
+     "checked": "2026-12-29",
+     "quote": "When generating a video on grok.com, you can attach up to 7 reference images in the composer."
+    },
+    "extend_path": {
+     "value": "three dots at the bottom right → Extend",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how to extend a generated grok video",
+     "checked": "2026-12-29",
+     "quote": "To extend a generated video, select the three dots at the bottom right of the video and choose Extend."
+    },
+    "loop_path": {
+     "value": "Make Video → Loop",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "where to make a looping grok video from an image",
+     "checked": "2026-12-29",
+     "quote": "New Loop tile on the Imagine home: pick an image and get a video that starts and ends on it. Loop is also in an image's Make Video menu."
+    },
+    "fallback_resolution": {
+     "value": "480p",
+     "source": "https://grok.com/help/imagine",
+     "label": "grok video resolution after the 720p cap",
+     "checked": "2026-12-29",
+     "quote": "720p videos automatically fall back to 480p once you hit the 720p cap for your tier."
+    }
+   }
+  },
+  "grok-video-api": {
+   "name": "Grok Imagine video API",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/developers/models/grok-imagine-video",
+   "facts": {
+    "output_480p": {
+     "value": "$0.05 per second",
+     "source": "https://docs.grok.com/developers/models/grok-imagine-video",
+     "label": "grok-imagine-video api output price at 480p",
+     "checked": "2026-12-29",
+     "quote": "Pricing per second based on resolution | | | 480p | $0.05 | | 720p | $0.07 |"
+    },
+    "output_720p": {
+     "value": "$0.07 per second",
+     "source": "https://docs.grok.com/developers/models/grok-imagine-video",
+     "label": "grok-imagine-video api output price at 720p",
+     "checked": "2026-12-29",
+     "quote": "Pricing per second based on resolution | | | 480p | $0.05 | | 720p | $0.07 |"
+    },
+    "reference_duration": {
+     "value": "10 seconds",
+     "source": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+     "label": "grok-imagine-video api maximum duration with reference images",
+     "checked": "2026-12-29",
+     "quote": "Reference-to-video on grok-imagine-video allows up to 10 seconds."
+    }
+   }
+  },
+  "copilot-licenses": {
+   "name": "Microsoft 365 Copilot licenses",
+   "maker": "Microsoft",
+   "url": "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing",
+   "facts": {
+    "business_user_cap": {
+     "value": "300",
+     "source": "https://www.microsoft.com/en-us/microsoft-365/business/additional-services-plans-and-pricing",
+     "label": "microsoft 365 copilot business user limit",
+     "checked": "2026-12-29",
+     "quote": "Standalone Microsoft 365 apps not included. For up to 300 users."
+    },
+    "business_offer_month": {
+     "value": "$18",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "copilot business starting monthly price per user with yearly payment",
+     "checked": "2026-12-29",
+     "quote": "Originally starting from $21.00 now starting from $18.00 user/month, paid yearly"
+    },
+    "business_offer_end": {
+     "value": "31 december 2026",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "microsoft copilot business discount end date",
+     "checked": "2026-12-29",
+     "quote": "This discount offer is available between July 1, 2026, and December 31, 2026."
+    },
+    "enterprise_month": {
+     "value": "$30",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/enterprise",
+     "label": "microsoft 365 copilot enterprise monthly price per user with yearly payment",
+     "checked": "2026-12-29",
+     "quote": "Microsoft 365 Copilot $30.00 user/month, paid yearly"
+    },
+    "standard_bundle_month": {
+     "value": "$23.50",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "business standard with copilot monthly price per user with yearly payment",
+     "checked": "2026-12-29",
+     "quote": "Microsoft 365 Business Standard with Copilot $23.50 user/month, paid yearly"
+    },
+    "premium_bundle_month": {
+     "value": "$32",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "business premium with copilot monthly price per user with yearly payment",
+     "checked": "2026-12-29",
+     "quote": "Microsoft 365 Business Premium with Copilot $32.00 user/month, paid yearly"
+    },
+    "full_access_label": {
+     "value": "M365 Copilot (Premium)",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have",
+     "label": "copilot account label for full access in microsoft 365 apps",
+     "checked": "2026-12-29",
+     "quote": "M365 Copilot (Premium) - You have a Microsoft Copilot add-on license with the full experience of Copilot in Word, Excel, PowerPoint, and OneNote."
+    },
+    "spending_controls": {
+     "value": "Cost Management",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "microsoft 365 admin center menu for copilot usage charges",
+     "checked": "2026-12-29",
+     "quote": "Administrators can manage usage-based billing in Cost Management in the Microsoft 365 admin center."
+    },
+    "business_original_month": {
+     "value": "$21",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "copilot business original starting monthly price per user with yearly payment",
+     "checked": "2026-12-29",
+     "quote": "Originally starting from $21.00 now starting from $18.00 user/month, paid yearly"
+    },
+    "refund_window": {
+     "value": "seven days",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "copilot business offer cancellation window for a prorated refund",
+     "checked": "2026-12-29",
+     "quote": "Customers have a 7-day cancellation window to receive a prorated refund."
+    },
+    "chat_only_label": {
+     "value": "copilot chat (basic)",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have",
+     "label": "copilot account label without access inside powerpoint",
+     "checked": "2026-12-29",
+     "quote": "Copilot Chat (Basic) - You don't have the Microsoft Copilot add-on license and don't have access to Copilot in Word, Excel, PowerPoint and OneNote."
+    },
+    "limited_access_label": {
+     "value": "m365 copilot (basic)",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have",
+     "label": "copilot account label for limited chat in microsoft 365 apps",
+     "checked": "2026-12-29",
+     "quote": "M365 Copilot (Basic) - You don't have the Microsoft Copilot add-on license, but will have limits to Copilot Chat in the apps."
+    },
+    "included_enterprise_plan": {
+     "value": "microsoft 365 e7",
+     "source": "https://learn.microsoft.com/en-us/copilot/plan/copilot-license-options",
+     "label": "microsoft enterprise plan that includes copilot",
+     "checked": "2026-12-29",
+     "quote": "Microsoft Copilot is available with Microsoft 365 E7 or as an add-on for eligible commercial, US Government, and education Microsoft 365 subscription plans."
+    },
+    "standard_bundle": {
+     "value": "business standard with copilot",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "microsoft business standard bundle with copilot included",
+     "checked": "2026-12-29",
+     "quote": "Microsoft 365 Business Standard with Copilot Powerful apps across devices, with Copilot built in to enhance creativity, collaboration, and efficiency"
+    },
+    "premium_bundle": {
+     "value": "business premium with copilot",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "label": "microsoft business premium bundle with copilot included",
+     "checked": "2026-12-29",
+     "quote": "Microsoft 365 Business Premium with Copilot An integrated solution for productivity and security, with Copilot built in to elevate how work gets done"
+    }
+   }
+  },
+  "copilot-powerpoint": {
+   "name": "Copilot in PowerPoint",
+   "maker": "Microsoft",
+   "url": "https://powerpoint.cloud.microsoft/create/en/copilot-in-powerpoint/",
+   "facts": {
+    "chat_location": {
+     "value": "bottom-right corner of the screen",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/create-a-new-presentation-with-copilot-in-powerpoint",
+     "label": "microsoft support on opening copilot chat in powerpoint",
+     "checked": "2026-12-29",
+     "quote": "Open Copilot Chat using the Copilot icon at the bottom-right corner of the screen."
+    },
+    "platforms": {
+     "value": "windows, mac and the web",
+     "source": "https://support.microsoft.com/en-us/powerpoint/edit-with-copilot-in-powerpoint",
+     "label": "microsoft support on powerpoint platforms with copilot",
+     "checked": "2026-12-29",
+     "quote": "Copilot, including Brand Kit, is available in PowerPoint for Windows, Mac, and the web."
+    },
+    "word_size_tip": {
+     "value": "under 24 mb",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/create-a-new-presentation-with-copilot-in-powerpoint",
+     "label": "microsoft's recommended word file size for powerpoint",
+     "checked": "2026-12-29",
+     "quote": "Copilot works best with Word documents that are smaller than 24 MB."
+    },
+    "brand_menu": {
+     "value": "select brand",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/create-a-new-presentation-with-copilot-in-powerpoint",
+     "label": "microsoft support on choosing a powerpoint brand kit",
+     "checked": "2026-12-29",
+     "quote": "If your organization requires a Brand Kit, in Select brand, choose the Brand Kit you want Copilot to use for the presentation."
+    },
+    "skills_menu": {
+     "value": "+ then choose skills",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/copilot-in-powerpoint-skills",
+     "label": "microsoft support on finding copilot skills in powerpoint",
+     "checked": "2026-12-29",
+     "quote": "To use a skill, open Copilot in PowerPoint, select the + sign menu in the prompt field, and then select Choose skills."
+    },
+    "credits_menu": {
+     "value": "services & subscriptions",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+     "label": "microsoft on finding remaining ai credits",
+     "checked": "2026-12-29",
+     "quote": "You can check your remaining credits and limits in your Microsoft account under Services & subscriptions."
+    },
+    "mac_interactive_view": {
+     "value": "slide show view",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/create-interactive-slides-with-copilot-in-powerpoint",
+     "label": "microsoft support on interactive slides on mac",
+     "checked": "2026-12-29",
+     "quote": "On Mac, you can interact with the slide in slide show view but not in presenter view."
+    },
+    "teams_interaction": {
+     "value": "each attendee controls their own view",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/create-interactive-slides-with-copilot-in-powerpoint",
+     "label": "microsoft support on interactive slides in powerpoint live",
+     "checked": "2026-12-29",
+     "quote": "In PowerPoint Live in Microsoft Teams, each meeting attendee can interact independently with slides created using the Create interactive slide skill."
+    },
+    "brand_license": {
+     "value": "a microsoft copilot license",
+     "source": "https://support.microsoft.com/en-us/powerpoint/edit-with-copilot-in-powerpoint",
+     "label": "microsoft support on the enterprise brand kit license requirement",
+     "checked": "2026-12-29",
+     "quote": "Note that you must have a Microsoft Copilot license to access Brand Kit."
+    },
+    "deck_size_limit": {
+     "value": "large or complex presentations can exceed system limits",
+     "source": "https://support.microsoft.com/en-us/powerpoint/edit-with-copilot-in-powerpoint",
+     "label": "microsoft support on presentation size and complexity limits",
+     "checked": "2026-12-29",
+     "quote": "Large or complex presentations may exceed system limits."
+    },
+    "static_mobile": {
+     "value": "iphone and android",
+     "source": "https://support.microsoft.com/en-us/powerpoint/copilot/create-interactive-slides-with-copilot-in-powerpoint",
+     "label": "microsoft support on phones that display interactive slides as images",
+     "checked": "2026-12-29",
+     "quote": "On iPhone and Android, interactive slides appear as a non-interactive image."
+    }
+   }
+  },
+  "notebooklm-limits": {
+   "name": "Gemini Notebook",
+   "maker": "Google",
+   "url": "https://notebook.google/plans",
+   "facts": {
+    "free_sources": {
+     "value": "50",
+     "source": "https://notebook.google/plans",
+     "label": "google's free notebook source limit",
+     "checked": "2026-12-29",
+     "quote": "Standard limits for chat and generation of Slides, Audio Overviews, and other artifacts Access to Google's Gemini models Standard access Up to 50 per notebook"
+    },
+    "plus_sources": {
+     "value": "100",
+     "source": "https://notebook.google/plans",
+     "label": "google ai plus sources per notebook",
+     "checked": "2026-12-29",
+     "quote": "Google AI Plus For active learning and deep dives Upgrade Double the usage limits vs. standard plan1 Access to Google's Gemini models Early access Up to 100 per notebook"
+    },
+    "pro_sources": {
+     "value": "300",
+     "source": "https://notebook.google/plans",
+     "label": "google ai pro sources per notebook",
+     "checked": "2026-12-29",
+     "quote": "Google AI Pro For daily research and workflows Upgrade Four times higher usage limits vs. standard plan1 Higher access to Google's Gemini models Priority access Up to 300 per notebook"
+    },
+    "notes_through_pro": {
+     "value": "500",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "google's note source limit on free, plus and pro",
+     "checked": "2026-12-29",
+     "quote": "Notes sources | 500/notebook | 500/notebook | 500/notebook | 600/notebook | 600/notebook"
+    },
+    "ultra_notes": {
+     "value": "600",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "google's note source limit on both ultra plans",
+     "checked": "2026-12-29",
+     "quote": "Notes sources | 500/notebook | 500/notebook | 500/notebook | 600/notebook | 600/notebook"
+    },
+    "usage_path": {
+     "value": "Settings → Usage",
+     "source": "https://support.google.com/gemininotebook/answer/17670842?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "google help on finding notebook usage and weekly limits",
+     "checked": "2026-12-29",
+     "quote": "Check your AI usage & weekly limit 1. On your device, open Gemini Notebook. 2. At the top right, select Settings Usage."
+    },
+    "refresh_interval": {
+     "value": "5 hours",
+     "source": "https://support.google.com/gemininotebook/answer/17670842?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "google help on the notebook usage refresh interval",
+     "checked": "2026-12-29",
+     "quote": "the quota refreshes every 5 hours until you reach your weekly limit"
+    },
+    "watermark_countries": {
+     "value": "india, south korea or vietnam",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "google's country restrictions on visible watermark removal",
+     "checked": "2026-12-29",
+     "quote": "A visible watermark will be applied automatically if you reside in India, South Korea, or Vietnam."
+    },
+    "source_words": {
+     "value": "500,000",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on the word limit per notebook source",
+     "checked": "2026-12-29",
+     "quote": "Each source can contain up to 500,000 words or up to 200MB for uploaded files."
+    },
+    "upload_size": {
+     "value": "200 mb",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on the size limit for uploaded notebook files",
+     "checked": "2026-12-29",
+     "quote": "Each source can contain up to 500,000 words or up to 200MB for uploaded files."
+    }
+   }
+  },
+  "perplexity-finance": {
+   "name": "Perplexity Finance",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/finance",
+   "facts": {
+    "overnight_coverage": {
+     "value": "the overnight session for us stocks",
+     "source": "https://www.perplexity.ai/changelog",
+     "label": "perplexity changelog on overnight stock coverage",
+     "checked": "2026-12-29",
+     "quote": "follow US stocks through the overnight session on Perplexity Finance"
+    },
+    "web_only": {
+     "value": "internet sources only",
+     "source": "https://www.perplexity.ai/hub/workshops/financial-research-and-analysis",
+     "label": "perplexity financial research workshop on choosing web sources",
+     "checked": "2026-12-29",
+     "quote": "Click \"Choose sources\" in your search bar and select from: Web: Uses only internet sources"
+    }
+   }
+  },
+  "perplexity-finance-api": {
+   "name": "Perplexity Finance Search",
+   "maker": "Perplexity AI",
+   "url": "https://docs.perplexity.ai/docs/agent-api/tools/finance-search",
+   "facts": {
+    "price": {
+     "value": "$5 per 1,000 invocations",
+     "source": "https://docs.perplexity.ai/docs/agent-api/tools/finance-search",
+     "label": "perplexity finance search tool pricing",
+     "checked": "2026-12-29",
+     "quote": "finance_search is billed at $5 per 1,000 invocations. Model token usage is billed separately according to Agent API token pricing."
+    },
+    "minimum_steps": {
+     "value": "at least 3",
+     "source": "https://docs.perplexity.ai/docs/agent-api/tools/finance-search",
+     "label": "perplexity finance search minimum steps without an effort level",
+     "checked": "2026-12-29",
+     "quote": "When you use model or models without an effort level, set max_steps to at least 3."
+    },
+    "default_steps": {
+     "value": "1",
+     "source": "https://docs.perplexity.ai/docs/agent-api/tools/finance-search",
+     "label": "perplexity finance search direct model step default",
+     "checked": "2026-12-29",
+     "quote": "If you omit it, the direct-model default is 1 step, which does not leave enough room to initialize and run finance_search."
+    },
+    "asset_classes": {
+     "value": "public equities and etfs",
+     "source": "https://docs.perplexity.ai/docs/agent-api/tools/finance-search",
+     "label": "perplexity finance search asset coverage",
+     "checked": "2026-12-29",
+     "quote": "Public equities and ETFs."
+    },
+    "cost_estimate": {
+     "value": "an estimate",
+     "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
+     "label": "perplexity api pricing on estimated costs and actual charges",
+     "checked": "2026-12-29",
+     "quote": "When present, usage.cost.total_cost reports an estimate. Check Billing in the API Console for charged amounts."
+    }
+   }
+  },
+  "gemini-android": {
+   "name": "Gemini on Android",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/16938321?hl=en",
+   "facts": {
+    "power_path": {
+     "value": "settings → system → gestures → press & hold power button",
+     "source": "https://support.google.com/gemini/answer/16938321?hl=en",
+     "label": "google help on changing the android power button",
+     "checked": "2026-12-29",
+     "quote": "open Settings. 2. Tap System Gestures Press & hold power button."
+    },
+    "assistant_path": {
+     "value": "settings → apps → default apps → digital assistant app → default digital assistant app → none",
+     "source": "https://support.google.com/gemini/answer/16938321?hl=en",
+     "label": "google help on removing the default digital assistant",
+     "checked": "2026-12-29",
+     "quote": "open Settings. 2. Tap Apps Default apps Digital assistant app. 3. Tap Default digital assistant app. 4. Select a different assistant app or None."
+    },
+    "assistant_return": {
+     "value": "you can no longer switch to google assistant on phones and tablets",
+     "source": "https://support.google.com/gemini/answer/16938321?hl=en",
+     "label": "google help on switching back to google assistant",
+     "checked": "2026-12-29",
+     "quote": "You can no longer switch to Google Assistant on phones and tablets."
+    },
+    "voice_match_path": {
+     "value": "menu → your profile picture → manage your google account → data & privacy → voice match",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on finding hey google through voice match",
+     "checked": "2026-12-29",
+     "quote": "Tap Menu your Profile picture or initial Manage your Google account Data & privacy Voice Match. 3. Turn off Hey Google."
+    },
+    "supervised_voice": {
+     "value": "unavailable for supervised accounts",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on supervised accounts and voice activation",
+     "checked": "2026-12-29",
+     "quote": "\"Hey Google\" and Voice Match with Gemini aren't available for supervised accounts."
+    }
+   }
+  },
+  "gmail-smart-features": {
+   "name": "Gmail smart features",
+   "maker": "Google",
+   "url": "https://support.google.com/mail/answer/15604322?hl=en",
+   "facts": {
+    "workspace_menu": {
+     "value": "google workspace smart features → manage workspace smart feature settings",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "gmail help on finding workspace smart features under general",
+     "checked": "2026-12-29",
+     "quote": "Under the \"General\" tab, scroll to \"Google Workspace smart features.\" 4. Click Manage Workspace smart feature settings."
+    },
+    "gmail_checkbox": {
+     "value": "turn on smart features in gmail, chat, and meet",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "gmail help on the checkbox for inbox sorting and reply suggestions",
+     "checked": "2026-12-29",
+     "quote": "Next to \"Turn on smart features in Gmail, Chat, and Meet,\" check or uncheck the box."
+    },
+    "personal_intelligence": {
+     "value": "personal intelligence in the gemini app and search for personal accounts",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "gmail help on workspace data and personal intelligence in other google products",
+     "checked": "2026-12-29",
+     "quote": "Personal Intelligence in the Gemini app (personal accounts only) Personal Intelligence in Search services (personal accounts only)"
+    }
+   }
+  },
+  "gemini-chrome": {
+   "name": "Gemini in Chrome",
+   "maker": "Google",
+   "url": "https://support.google.com/chrome/answer/16283624?hl=en",
+   "facts": {
+    "settings_url": {
+     "value": "chrome://settings/ai/gemini",
+     "source": "https://support.google.com/chrome/answer/16283624?hl=en",
+     "label": "chrome help on the gemini settings address",
+     "checked": "2026-12-29",
+     "quote": "To turn it on or off, visit chrome://settings/ai/gemini and click the toggle next to \"Media understanding.\""
+    },
+    "desktop_platforms": {
+     "value": "a chromebook plus, mac or windows computer",
+     "source": "https://support.google.com/chrome/answer/16283624?hl=en",
+     "label": "chrome help on computers that support gemini in chrome",
+     "checked": "2026-12-29",
+     "quote": "Use a Chromebook Plus, Mac, or Windows computer."
+    },
+    "mac_shortcut": {
+     "value": "show gemini in mac menu bar and turn on keyboard shortcut",
+     "source": "https://support.google.com/chrome/answer/16283624?hl=en",
+     "label": "chrome help on the mac menu bar and keyboard shortcut",
+     "checked": "2026-12-29",
+     "quote": "Show Gemini in Mac menu bar and turn on keyboard shortcut on Mac"
+    },
+    "windows_shortcut": {
+     "value": "show gemini in system tray and turn on keyboard shortcut",
+     "source": "https://support.google.com/chrome/answer/16283624?hl=en",
+     "label": "chrome help on the windows system tray and keyboard shortcut",
+     "checked": "2026-12-29",
+     "quote": "Show Gemini in system tray and turn on keyboard shortcut on Windows"
+    }
+   }
+  },
+  "gemini-history": {
+   "name": "Gemini History",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+   "facts": {
+    "android_apps": {
+     "value": "phone, messages, whatsapp and device assistance",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on android connections with history off",
+     "checked": "2026-12-29",
+     "quote": "Some Connected Apps such as Phone, Messages, WhatsApp, and Device assistance are available on your Android mobile device, whether History is on or off."
+    },
+    "off_retention": {
+     "value": "around 2 months",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on chat retention with gemini history off",
+     "checked": "2026-12-29",
+     "quote": "Future chats will still be saved for around 2 months and used to respond to you, process your feedback, and protect Google, its users, and the public, with help from human reviewers."
+    },
+    "reviewed_retention": {
+     "value": "up to 3 years",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on how long google keeps reviewed chats",
+     "checked": "2026-12-29",
+     "quote": "Reviewed chats are saved for up to 3 years, even if you delete them."
+    },
+    "live_training_default": {
+     "value": "off by default for gemini live audio, video and screenshares",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on the training default for gemini live recordings",
+     "checked": "2026-12-29",
+     "quote": "By default, your Gemini Live audio, video and screenshares are not used to train generative AI models."
+    }
+   }
+  },
+  "grok-peak-access": {
+   "name": "Grok peak-time access",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/pricing",
+   "facts": {
+    "super_benefit": {
+     "value": "faster responses at peak times",
+     "source": "https://grok.com/pricing",
+     "label": "grok super peak-time benefit",
+     "checked": "2026-12-29",
+     "quote": "Get Super Everything in Premium, and: 15x more usage compared to Plus AI features Higher usage limits Early access to new features Faster responses at peak times"
+    },
+    "ultra_benefit": {
+     "value": "priority access at peak times",
+     "source": "https://grok.com/pricing",
+     "label": "grok ultra peak-time benefit",
+     "checked": "2026-12-29",
+     "quote": "Get Ultra Everything in Super, and: 50x more usage compared to Plus AI features Highest usage limits Earliest access to new features Priority access at peak times"
+    }
+   }
+  },
+  "grok-usage-meter": {
+   "name": "Grok weekly usage meter",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/x-subscription/usage-limits.md",
+   "facts": {
+    "reset_details": {
+     "value": "your weekly reset date and time",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "grok weekly reset details in settings",
+     "checked": "2026-12-29",
+     "quote": "A percentage breakdown by product (API, Build, Chat, image & video generation, Voice). Your weekly reset date and time. Your Extra Usage Credits balance (if any)."
+    },
+    "reset_unit": {
+     "value": "whole days",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "how grok rounds the weekly reset countdown",
+     "checked": "2026-12-29",
+     "quote": "the countdown to the next reset rounds up to whole days (for example, showing It resets in 1 day when less than 24 hours remain)."
+    },
+    "minimum_display": {
+     "value": "1%",
+     "source": "https://docs.grok.com/x-subscription/usage-limits.md",
+     "label": "minimum grok usage reading after activity following a reset",
+     "checked": "2026-12-29",
+     "quote": "Right after a weekly reset, the usage meter shows a 1% minimum display floor once any post-reset activity occurs"
+    },
+    "paid_allowance": {
+     "value": "a weekly usage allowance on paid plans",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "which grok plans include a weekly allowance",
+     "checked": "2026-12-29",
+     "quote": "When you pay for a Grok plan, you receive a weekly usage allowance included with your subscription."
+    },
+    "percentage_used": {
+     "value": "the percentage used",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "what the grok usage percentage shows",
+     "checked": "2026-12-29",
+     "quote": "The usage pool is shown as a percentage used and will be broken down by product."
+    }
+   }
+  },
+  "grok-support": {
+   "name": "Grok in-app support",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/faq.md",
+   "facts": {
+    "report_option": {
+     "value": "report an issue",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "where to report a grok app problem",
+     "checked": "2026-12-29",
+     "quote": "Use the Report an issue feature in the product."
+    }
+   }
+  },
+  "grok-plans": {
+   "name": "Grok subscription plans",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/pricing",
+   "facts": {
+    "latest_models_tier": {
+     "value": "premium",
+     "source": "https://grok.com/pricing",
+     "label": "grok pricing on access to the latest models",
+     "checked": "2026-12-29",
+     "quote": "Get Premium Everything in Plus, and: 4x more usage compared to Plus AI features Grok Bot Latest Grok models"
+    }
+   }
+  },
+  "perplexity-uploads": {
+   "name": "Perplexity file uploads",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+   "facts": {
+    "free_file_size": {
+     "value": "25 mb",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help on free file size limits",
+     "checked": "2026-12-29",
+     "quote": "Each file can be up to 25 MB on Free and up to 50 MB on Pro and Max."
+    },
+    "pro_file_size": {
+     "value": "50 mb",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help on pro file size limits in search",
+     "checked": "2026-12-29",
+     "quote": "Each file can be up to 25 MB on Free and up to 50 MB on Pro and Max."
+    },
+    "upload_window": {
+     "value": "about one week",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help on when each upload stops counting",
+     "checked": "2026-12-29",
+     "quote": "Each upload stops counting toward your allowance about one week after you attached it, so capacity frees up gradually."
+    }
+   }
+  },
+  "perplexity-computer": {
+   "name": "Perplexity Computer",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/computer",
+   "facts": {
+    "free_turns_reset": {
+     "value": "never",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on the one-time computer allowance",
+     "checked": "2026-12-29",
+     "quote": "Free turns are a one-time allowance. They don't reset, and they don't use credits."
+    },
+    "pro_monthly_credits": {
+     "value": "none",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on monthly computer credits for individual pro",
+     "checked": "2026-12-29",
+     "quote": "Consumer Pro plans do not include monthly credits"
+    },
+    "pro_bonus_expiry": {
+     "value": "30 days",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on the pro computer bonus expiry",
+     "checked": "2026-12-29",
+     "quote": "4,000 credits for paid Pro subscription users (one-time, expire in 30 days)"
+    },
+    "pro_auto_refill_threshold": {
+     "value": "500 credits",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on the pro auto-refill threshold",
+     "checked": "2026-12-29",
+     "quote": "Enable auto-refill to automatically purchase more credits when your balance drops below 500 credits on Pro or 2,500 credits on Max."
+    }
+   }
+  },
+  "perplexity-posters": {
+   "name": "Perplexify Me",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/perplexify_me",
+   "facts": {
+    "free_daily_limit": {
+     "value": "up to 3 posters a day",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11393701-image-generation-perplexify-me",
+     "label": "perplexity help on the free perplexify me poster allowance",
+     "checked": "2026-12-29",
+     "quote": "Non-subscribers can generate up to 3 posters per day"
+    }
+   }
+  },
+  "perplexity-privacy": {
+   "name": "Perplexity privacy settings",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+   "facts": {
+    "training_opt_out_scope": {
+     "value": "data perplexity collects after you opt out",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+     "label": "perplexity help on when the training opt-out takes effect",
+     "checked": "2026-12-29",
+     "quote": "Opt-outs only apply to data collected after the opt-out date"
+    }
+   }
+  },
+  "gemini-messages": {
+   "name": "Gemini in Google Messages",
+   "maker": "Google",
+   "url": "https://support.google.com/messages/answer/14599070?hl=en",
+   "facts": {
+    "minimum_age": {
+     "value": "18",
+     "source": "https://support.google.com/messages/answer/14599070?hl=en",
+     "label": "google messages help on the minimum age for gemini chat",
+     "checked": "2026-12-29",
+     "quote": "Be 18 or over. RCS chats turned on."
+    },
+    "availability": {
+     "value": "over 165 countries",
+     "source": "https://support.google.com/messages/answer/14599070?hl=en",
+     "label": "google messages help on countries with gemini chat",
+     "checked": "2026-12-29",
+     "quote": "Gemini in Messages is currently available in over 165 countries."
+    },
+    "button_menu": {
+     "value": "Messages settings → Gemini in Messages",
+     "source": "https://support.google.com/messages/answer/14599070?hl=en",
+     "label": "google messages help on hiding the gemini button",
+     "checked": "2026-12-29",
+     "quote": "At the top, tap your profile picture or initials Messages settings Gemini in Messages. 3. Turn off Show Gemini button."
+    },
+    "delete_path": {
+     "value": "More → Delete conversation",
+     "source": "https://support.google.com/messages/answer/14599070?hl=en",
+     "label": "google messages help on deleting the entire gemini chat",
+     "checked": "2026-12-29",
+     "quote": "In Messages, open your chat with Gemini. 2. At the top, tap More Delete conversation."
+    }
+   }
+  },
+  "gemini-messages-beta": {
+   "name": "Google Messages in Android beta for Gemini",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+   "facts": {
+    "default_state": {
+     "value": "off by default",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on opting into the google messages connection",
+     "checked": "2026-12-29",
+     "quote": "If you're an eligible user and choose to connect Google Messages in Android beta on your Android phone (off by default):"
+    }
+   }
+  },
+  "gemini-texting": {
+   "name": "Messages in the Gemini mobile app",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/15574940?hl=en",
+   "facts": {
+    "contact_menu": {
+     "value": "Menu → your Profile pic or Initial → Settings → Contact info from your devices",
+     "source": "https://support.google.com/gemini/answer/15574940?hl=en",
+     "label": "google help on syncing contact information for texting with gemini",
+     "checked": "2026-12-29",
+     "quote": "At the left, tap Menu your Profile pic or Initial Settings Contact info from your devices. 3. Turn on Save contact info from your signed-in devices."
+    }
+   }
+  },
+  "grok-cancel": {
+   "name": "Grok subscription cancellation and refunds",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/help/account-and-billing/cancel",
+   "facts": {
+    "web_path": {
+     "value": "current plan → options → cancel → confirm",
+     "source": "https://grok.com/help/account-and-billing/cancel",
+     "label": "grok web cancellation steps for the x subscription",
+     "checked": "2026-12-29",
+     "quote": "Open the options on the Current plan card and choose to cancel 3. Follow the prompts to confirm"
+    },
+    "supergrok_path": {
+     "value": "settings → billing",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "where to manage an older supergrok web subscription",
+     "checked": "2026-12-29",
+     "quote": "On grok.com, go to Settings → Billing to manage your subscription."
+    },
+    "apple_path": {
+     "value": "settings → your name → subscriptions",
+     "source": "https://docs.grok.com/x-subscription/app-store.md",
+     "label": "where to find apple subscriptions on iphone and ipad",
+     "checked": "2026-12-29",
+     "quote": "On your iPhone or iPad, open Settings, tap your name, tap Subscriptions, select Grok Build, then choose the available management or cancellation option."
+    },
+    "build_path": {
+     "value": "manage in stripe → cancel subscription → confirm",
+     "source": "https://grok.com/help/account-and-billing/cancel",
+     "label": "how to cancel a legacy grok build plan through cursor billing",
+     "checked": "2026-12-29",
+     "quote": "Click Manage in Stripe to open the Stripe billing portal 3. Click Cancel Subscription and confirm"
+    },
+    "billing_reply": {
+     "value": "reply to your receipt email",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how to reach grok billing support by email",
+     "checked": "2026-12-29",
+     "quote": "For billing matters, you can also reply to your receipt email."
+    },
+    "refund_form": {
+     "value": "spacexsi refund request form",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "refund requests for grok and supergrok web or google play purchases",
+     "checked": "2026-12-29",
+     "quote": "Submit your refund request using the SpaceXSI Refund Request form (sign in with the account used for the subscription)."
+    },
+    "build_refund_window": {
+     "value": "14 days",
+     "source": "https://grok.com/help/account-and-billing/refunds",
+     "label": "refund review window for unused legacy individual grok build plans",
+     "checked": "2026-12-29",
+     "quote": "The charge was made within the last 14 days You have not used the subscription during that billing period"
+    }
+   }
+  },
+  "grok-heavy": {
+   "name": "Grok Heavy and its current alternatives",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/pricing",
+   "facts": {
+    "ultra_feature": {
+     "value": "a team of experts for the hardest questions",
+     "source": "https://grok.com/pricing",
+     "label": "grok ultra's team feature",
+     "checked": "2026-12-29",
+     "quote": "A team of experts for the hardest questions"
+    },
+    "legacy_price_display": {
+     "value": "your actual price",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "which price grok displays for an older subscription",
+     "checked": "2026-12-29",
+     "quote": "Grandfathered subscriptions show your actual price instead of the current catalog price."
+    },
+    "business_license": {
+     "value": "an upgraded license",
+     "source": "https://docs.grok.com/grok/user-guide",
+     "label": "supergrok heavy access through grok business",
+     "checked": "2026-12-29",
+     "quote": "If your organization has an upgraded license, you may access SuperGrok Heavy for even more powerful performance."
+    }
+   }
+  },
+  "grok-plan-switch": {
+   "name": "Switching to The X Subscription",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/x-subscription/overview",
+   "facts": {
+    "finality": {
+     "value": "permanent",
+     "source": "https://docs.grok.com/x-subscription/overview",
+     "label": "whether support can reverse a subscription switch",
+     "checked": "2026-12-29",
+     "quote": "The switch is permanent. It can't be undone, and Support can't undo it for you."
+    },
+    "upgrade_destination": {
+     "value": "accounts.x.ai/unify",
+     "source": "https://docs.grok.com/x-subscription/pricing.md",
+     "label": "where a legacy supergrok upgrade takes you",
+     "checked": "2026-12-29",
+     "quote": "Selecting an upgrade option on a legacy SuperGrok plan sends you to accounts.x.ai/unify rather than showing standalone SuperGrok tiers."
+    },
+    "cycle_start": {
+     "value": "the day you switch",
+     "source": "https://docs.grok.com/x-subscription/overview",
+     "label": "when the new grok billing cycle starts",
+     "checked": "2026-12-29",
+     "quote": "A new billing cycle starts on the day you switch."
+    },
+    "refund_time": {
+     "value": "a few days",
+     "source": "https://docs.grok.com/x-subscription/pricing.md",
+     "label": "how long a grok plan switch refund can take",
+     "checked": "2026-12-29",
+     "quote": "Refunds can take a few days to appear, depending on your bank."
+    }
+   }
+  },
+  "grok-multi-agent": {
+   "name": "Grok multi-agent research API",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/developers/model-capabilities/text/multi-agent.md",
+   "facts": {
+    "model_id": {
+     "value": "grok-4.20-multi-agent",
+     "source": "https://docs.grok.com/developers/model-capabilities/text/multi-agent.md",
+     "label": "supported model name for grok multi-agent research",
+     "checked": "2026-12-29",
+     "quote": "Supported models grok-4.20-multi-agent"
+    }
+   }
+  },
+  "groq-cloud": {
+   "name": "GroqCloud",
+   "maker": "Groq",
+   "url": "https://console.groq.com/docs/models",
+   "facts": {
+    "models_path": {
+     "value": "getting started → models",
+     "source": "https://console.groq.com/docs/models",
+     "label": "groq docs, where to find the supported models",
+     "checked": "2026-12-29",
+     "quote": "Getting Started Overview Quickstart Models OpenAI Compatibility"
+    },
+    "models_endpoint": {
+     "value": "https://api.groq.com/openai/v1/models",
+     "source": "https://console.groq.com/docs/models",
+     "label": "groqcloud api endpoint for active models",
+     "checked": "2026-12-29",
+     "quote": "You can use the https://api.groq.com/openai/v1/models endpoint to return a JSON list of all active models"
+    },
+    "gpt_oss_20b_id": {
+     "value": "openai/gpt-oss-20b",
+     "source": "https://console.groq.com/docs/models",
+     "label": "groqcloud model id for gpt-oss 20b",
+     "checked": "2026-12-29",
+     "quote": "GPT OSS 20B openai/gpt-oss-20b | 1000 | $0.17 input$0.36 output"
+    },
+    "gpt_oss_20b_rates": {
+     "value": "$0.17 input and $0.36 output",
+     "source": "https://console.groq.com/docs/models",
+     "label": "groqcloud gpt-oss 20b rates per million tokens",
+     "checked": "2026-12-29",
+     "quote": "GPT OSS 20B openai/gpt-oss-20b | 1000 | $0.17 input$0.36 output | 250K TPM1K RPM"
+    },
+    "whisper_turbo_rate": {
+     "value": "$0.04 per hour",
+     "source": "https://console.groq.com/docs/models",
+     "label": "groqcloud whisper large v3 turbo audio rate",
+     "checked": "2026-12-29",
+     "quote": "Whisper Large V3 Turbo whisper-large-v3-turbo | - | $0.04 per hour"
+    },
+    "preview_use": {
+     "value": "evaluation only",
+     "source": "https://console.groq.com/docs/models",
+     "label": "groqcloud preview model availability and intended use",
+     "checked": "2026-12-29",
+     "quote": "Preview models are intended for evaluation purposes only and should not be used in production environments as they may be discontinued at short notice."
+    }
+   }
+  },
+  "groq-hardware": {
+   "name": "NVIDIA Groq 3 LPX",
+   "maker": "Groq",
+   "url": "https://groq.com/platform",
+   "facts": {
+    "lpus_per_rack": {
+     "value": "256",
+     "source": "https://groq.com/platform",
+     "label": "groq 3 lpx accelerators per rack",
+     "checked": "2026-12-29",
+     "quote": "each NVIDIA Groq 3 LPX rack connects 256 next-generation LPU accelerators to NVIDIA's Vera Rubin"
     }
    }
   }

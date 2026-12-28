@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 100,
+ "ready": 107,
  "pages": [
   {
    "order": 1,
@@ -6601,7 +6601,180 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/grok-login",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-login.json",
+   "cluster": "grok help",
+   "search": "grok log in",
+   "volume": 27100,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "grok login 27100/47",
+    "grok sign in 2400/24",
+    "grok login with x"
+   ],
+   "must_have": "The reader wants to get into Grok NOW. First words: the exact address and the sign-in buttons. Table: which button to press by how you signed up (google, x, apple, email, phone number, work sso), what you see if you pick the wrong one (a new empty free account). Subscription missing after sign in. Apple hide-my-email. Codes that do not arrive. Which web addresses are the real sign-in pages and why",
+   "facts": [
+    "products.grok-login"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 151,
+   "page": "/guides/is-grok-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-grok-free.json",
+   "cluster": "grok help",
+   "search": "is grok free",
+   "volume": 8100,
+   "difficulty": 23,
+   "ready": true,
+   "also": [
+    "is grok ai free",
+    "grok free plan",
+    "grok free limits"
+   ],
+   "must_have": "Yes with limits. Table free vs plus vs premium row by row from the pricing page (chat, images, video NOT included on free or plus, grok build, bots). What the maker does not publish (message count). Grok on X without paying. How to stay free without a surprise charge. When the $8 plan is enough, when it is not. Do not repeat /ai-plans/grok-limits; link it.",
+   "facts": [
+    "plans.grok",
+    "products.grok-account",
+    "products.grok-billing",
+    "products.grok-on-x",
+    "products.grok-plans",
+    "products.grok-trial",
+    "products.grok-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 152,
+   "page": "/glossary/what-does-grok-mean",
+   "type": "glossary",
+   "record": "seo/pages/glossary/what-does-grok-mean.json",
+   "cluster": "grok help",
+   "search": "what does grok mean",
+   "volume": 6600,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "grok meaning",
+    "grok definition",
+    "what is grok slang"
+   ],
+   "must_have": "SHORT. Meaning in one sentence, how to say it, forms (grokked, grokking), three example sentences you write yourself, where it comes from (heinlein, 1961), how programmers use it, \"grokking\" in machine learning in one line if sourced, why the chatbot has the name, grok the word vs grok the app vs groq the chip company, what \"@grok is this true\" means on x if sourced. No long quotes from dictionari",
+   "facts": [
+    "products.grok",
+    "products.grok-launch"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 153,
+   "page": "/guides/grok-free-trial",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-free-trial.json",
+   "cluster": "grok help",
+   "search": "grok free trial",
+   "volume": 5400,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "supergrok free trial",
+    "grok premium free trial",
+    "free grok premium"
+   ],
+   "must_have": "Is there one, who gets it, what it costs after. Only the official 2-week premium trial through a friend referral, US only, card needed, reminder 7 days before. We must not offer or link any referral code. A small dated example of the timeline (start 5 january, reminder, last day to cancel). What the trial includes and what happens to it if you cancel, if sourced. What is not a trial: third-party \"",
+   "facts": [
+    "plans.grok",
+    "products.grok-billing",
+    "products.grok-trial",
+    "products.grok-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 154,
+   "page": "/guides/grok-5-release-date",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-5-release-date.json",
+   "cluster": "grok help",
+   "search": "grok 5 release date",
+   "volume": 3600,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "when is grok 5 coming out",
+    "grok 5"
+   ],
+   "must_have": "Dated status page. No release date confirmed unless a source from the maker says so. Table: date, what was said, by whom, what happened. Split strictly: confirmed by the maker / said by musk / reported / rumor. What the newest Grok is today and where to use it. How to tell when it is out (maker changelog, models page, picker). Never give a prediction or betting odds. No parameters stated as fact u",
+   "facts": [
+    "models.md",
+    "products.grok-api",
+    "products.grok-build",
+    "products.grok-chat"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 155,
+   "page": "/guides/gemini-gems",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-gems.json",
+   "cluster": "google and gemini help",
+   "search": "google gemini gems",
+   "volume": 2900,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "gemini gems",
+    "what are gemini gems",
+    "how to create a gem in gemini",
+    "gemini gems vs skills"
+   ],
+   "must_have": "What gems are today AND the move to skills: what happens to your gems, when, what to do. Exact create path web and phone. One complete copyable gem instruction for a real job. Sharing and what others can see. Files in a gem. Table gem vs skill vs notebook vs saved info. Limits: age, account type. If the gem does not show or ignores its instructions.",
+   "facts": [
+    "products.gemini-gems",
+    "products.gemini-notebook",
+    "products.gemini-skills",
+    "products.notebooklm"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 156,
+   "page": "/guides/grok-video-generator",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-video-generator.json",
+   "cluster": "grok help",
+   "search": "grok video generator",
+   "volume": 2400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "can grok make videos 880/7",
+    "grok ai video generator",
+    "grok imagine video",
+    "grok image to video"
+   ],
+   "must_have": "Yes, on which plans (not free, not plus per the pricing table), where to click, text to video and photo to video, length, resolution, sound, watermark. A good prompt template for a product clip with shot, movement, sound. Common failures: 720p came out 480p, watermark, prompt refused (one neutral line only: it follows the maker rules; do NOT explain how to get around moderation, no adult content).",
+   "facts": [
+    "plans.grok",
+    "products.grok-video",
+    "products.grok-video-api"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 100
+ "written": 107
 }

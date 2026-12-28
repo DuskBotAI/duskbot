@@ -1,0 +1,259 @@
+{
+  "path": "/guides/grok-5-release-date",
+  "type": "guide",
+  "title": "Grok 5 release date: what's confirmed and what isn't",
+  "nav": "grok 5 release date",
+  "h1": "when is grok 5 coming out?",
+  "description": "Grok 5 has no confirmed release date. See which model Musk meant by “after Christmas” and how to find the latest Grok in chat and the API.",
+  "keyword": "grok 5 release date",
+  "keywords": [
+    "grok 5 release date",
+    "when is grok 5 coming out",
+    "grok 5"
+  ],
+  "answer": "as of 29 december 2026, spacexsi hasn't announced a grok 5 release date.[^1][^2] the company said in january that grok 5 was in training.[^3] elon musk's christmas eve post about a beta referred to grok 4.8.[^4] grok 4.7 remains the newest chat model spacexsi lists for the web and api.[^1][^5]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "spacexsi",
+    "xai",
+    "models",
+    "release dates"
+  ],
+  "connectors": [],
+  "related": [
+    "/vs/grok-vs-chatgpt",
+    "/ai-plans/grok",
+    "/guides/grok-heavy"
+  ],
+  "art": {
+    "props": [
+      "s-clock",
+      "p-newspaper"
+    ],
+    "bubble": "any date yet?",
+    "label": "Grok 5"
+  },
+  "og_line": "no date yet. musk promised a 4.8 beta.",
+  "sections": [
+    {
+      "h": "what has spacexsi confirmed about grok 5?",
+      "md": "**the word “currently” in the company's announcement refers to 6 january 2026.**[^3]\n\nopen the [series e announcement](https://x.ai/news/series-e) and find `grok 5 is currently in training`. the company still used the name xai when it published that update.[^3] its developer notes now use spacexsi.[^2]\n\nthe announcement names colossus i and ii in a paragraph about data centers. it doesn't say which one trained grok 5 or how far training had progressed.[^3]\n\nyou can also find a september date on that same announcement. scroll down to **latest news**. the 21 september headline links to a separate story about grok 4.7.[^3]"
+    },
+    {
+      "h": "what did musk mean by “2 or 3 months”?",
+      "md": "**someone asked musk how grok 4.8 compared with claude opus 5.5.** his answer on 10 november covered two versions of grok.[^7]\n\nmusk said 4.8 fell short of opus 5.5. he used the word “maybe” when discussing how long grok 5 might take to beat it.[^7] he gave no date for opening grok 5 to the public.[^7]\n\nthere's another problem with working forward from his earlier dates. musk changed which model he wanted to release as grok 4.8. on 24 december he chose the model he'd previously called grok 4.9.[^4]\n\nhe left open which model would take the 4.9 name.[^4] that makes the old gap between 4.8 and 4.9 a poor basis for dating grok 5."
+    },
+    {
+      "h": "which december reports are about grok 5?",
+      "md": "**the 20-day training estimate and the 56.8 benchmark score concern different models.**[^9][^8]\n\n- **reported by tesla north on 25 december.** musk estimated about 20 days to train a model he described as having 3.6 trillion parameters.[^9] he had described its job as teaching and grading other models. he didn't call it grok 5.[^10]\n- **reported by tesla north on 27 december.** the 56.8 score came from musk's chart for grok 4.8. tesla north couldn't find 4.8 on the public artificial analysis leaderboard that morning.[^8]\n- **rumor about grok 5.** geo toolbox describes the 1.5 million token context window as an estimate.[^11] the maker's model table has no grok 5 entry to back that number.[^5]\n\nif you're planning to send a long document through the api, use the context column for the model you'll call. grok 4.7 has a {{products.grok-api.grok_47_context}} token window there.[^products.grok-api.grok_47_context] once your prompt reaches {{products.grok-api.grok_47_long_context_threshold}} tokens, the higher rates apply to every token in that request.[^products.grok-api.grok_47_long_context_threshold]"
+    },
+    {
+      "h": "where can i use the newest grok today?",
+      "md": "**open [grok.com](https://grok.com), open the model menu in the message box and choose expert.** that's the mode spacexsi names for grok 4.7.[^1]\n\non a mac, `{{products.grok-chat.picker_shortcut}}` opens the model picker.[^products.grok-chat.picker_shortcut] you can also press `{{products.grok-chat.cycle_shortcut}}` in the message box to cycle through modes.[^products.grok-chat.cycle_shortcut]\n\nif you see **fast**, your plan matters. the 3 october release note says paid subscribers get grok 4.7 in fast mode. it doesn't name the model behind fast for everyone else.[^1]\n\nfor an api request, copy this field into the request body.[^products.grok-api.grok_47_id]\n\n```\n\"model\": \"{{products.grok-api.grok_47_id}}\"\n```\n\nthere's a naming trap here. **grok 4.7 fast** is a separate option in grok build. spacexsi doesn't offer that option through the public api.[^products.grok-api.grok_47_fast_access]\n\nit uses the same model at {{products.grok-build.grok_47_fast_standard_rate}} the standard token rates, or {{products.grok-build.grok_47_fast_long_context_rate}} the long-context rates.[^2] spacexsi bills you through your grok build plan.[^2]"
+    },
+    {
+      "h": "how will i know when grok 5 is out?",
+      "md": "**look for a release note that names the product you use.** the web app and the api have separate release records.[^1][^2]\n\n1. **for chat**, open the [grok changelog](https://grok.com/product/grok/changelog) and select **grok**. the header says 20 december 2026. the grok tab itself says 3 october 2026.[^1] read the date beside the model announcement.\n2. **for your account**, find the mode the announcement names. open the picker and see whether you can select it. the 4.7 announcement shows why a mode name matters even when you're looking for a version number.[^1]\n3. **for developers**, find `grok 5` in the [api release notes](https://docs.grok.com/developers/release-notes.md). then look under **text api pricing** in the [models list](https://docs.grok.com/developers/models.md). copy the exact model name from there before changing your request.[^2][^5]"
+    },
+    {
+      "h": "why does grok give me an old release date?",
+      "md": "**grok 4.7's knowledge cutoff is {{products.grok-api.grok_47_cutoff}}.**[^products.grok-api.grok_47_cutoff] an api request needs a search tool to bring in later news. enable **web search** when you want current release notes.[^5]\n\ntry this prompt when a headline gives you a date.\n\n```\nfind the latest spacexsi release note that names grok 5. link to it and quote the sentence about availability. give separate answers for grok.com and the public api. if you find only a training update, give its publication date and say that it covers training.\n```\n\nopen the link in the reply. if it leads to the january funding story, the date belongs to that announcement.[^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how many parameters does grok 5 have?",
+      "a": "grokshelf attributes the figure of 6 trillion parameters to musk at the november 2025 baron capital conference.[^6] spacexsi's model list gives no final parameter count for grok 5.[^5]"
+    },
+    {
+      "q": "which subscription includes grok 5?",
+      "a": "spacexsi's changelog names no subscription for grok 5.[^1] the api pricing table gives no rate for it either.[^5] if that's your reason to upgrade, wait for a plan that names it. you can compare [current grok plans](/ai-plans/grok) in the meantime."
+    },
+    {
+      "q": "did musk say grok 5 would reach agi?",
+      "a": "yes. according to geo toolbox, musk named grok 5 when someone asked on 14 september how close grok 4.8 would get to artificial general intelligence. he gave no definition of agi or benchmark in that reply.[^11]"
+    },
+    {
+      "q": "has spacexsi announced grok 5 heavy?",
+      "a": "the grok changelog and developer release notes list no grok 5 heavy edition.[^1][^2] supergrok heavy is an existing subscription name.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "spacexsi release notes for grok on the web",
+      "url": "https://grok.com/product/grok/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi developer release notes",
+      "url": "https://docs.grok.com/developers/release-notes.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "xai series e announcement on 6 january 2026",
+      "url": "https://x.ai/news/series-e",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tesla north on musk's christmas eve grok 4.8 announcement",
+      "url": "https://teslanorth.com/2026/12/25/musk-grok-4-8-1-8t-looped-beta-after-christmas/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi models and text api pricing",
+      "url": "https://docs.grok.com/developers/models.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grokshelf on musk's earlier targets and reports from grok bot users",
+      "url": "https://grokshelf.com/news/grok-4-8-grok-5-release-date",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "david hanson on yahoo finance quoting musk's 10 november reply",
+      "url": "https://finance.yahoo.com/technology/ai/articles/musk-calls-anthropic-opus-5-175532896.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tesla north on musk's grok 4.8 benchmark chart",
+      "url": "https://teslanorth.com/2026/12/27/musk-grok-4-8-benchmark-scores-preview/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tesla north on musk's 20-day training estimate",
+      "url": "https://teslanorth.com/2026/12/25/musk-spacex-grok-3-6t-training-20-days/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tesla north quoting musk on the teacher model",
+      "url": "https://teslanorth.com/2026/12/22/musk-grok-1-8t-looped-model-training/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "geo toolbox on the september roadmap and unconfirmed grok 5 specifications",
+      "url": "https://geotoolbox.ai/blog/grok-5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grokmag on musk's reported 5 august release target",
+      "url": "https://grokmag.com/grok-5/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mindstudio on the grok 5 target reported from spacex's earnings call",
+      "url": "https://www.mindstudio.ai/blog/grok-5-release-date-specs",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which grok dates led to a public release?",
+    "intro": "the dates below are when someone spoke or published an update. if you're building an app, look for an api release. if you use grok in your browser, look for a chat mode.",
+    "cols": [
+      "date",
+      "what was said",
+      "by whom",
+      "what happened"
+    ],
+    "rows": [
+      {
+        "label": "nov 2025",
+        "cells": [
+          "grok 5 in early 2026",
+          "musk at baron capital",
+          "the target passed without a launch"
+        ],
+        "src": [
+          6,
+          2
+        ]
+      },
+      {
+        "label": "6 jan 2026",
+        "cells": [
+          "grok 5 in training",
+          "xai",
+          "no release date in the announcement"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "5 aug 2026",
+        "cells": [
+          "grok 5 “within 2026”",
+          "musk on an earnings call, as reported by grokmag",
+          "no public release or exact date as of 29 december[^1][^2]"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "14 sep 2026",
+        "cells": [
+          "4.7, 4.8 and 4.9 before 5",
+          "musk on x",
+          "4.7 reached the api that month"
+        ],
+        "src": [
+          11,
+          2
+        ]
+      },
+      {
+        "label": "3 oct 2026",
+        "cells": [
+          "grok 4.7 on the web",
+          "spacexsi",
+          "available in expert mode"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "10 nov 2026",
+        "cells": [
+          "“2 or 3 months”",
+          "musk on x",
+          "a performance target for grok 5"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "15 nov 2026",
+        "cells": [
+          "4.8 in grok bot",
+          "user reports summarized by grokshelf",
+          "musk described several beta versions on 19 nov"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "24 dec 2026",
+        "cells": [
+          "4.8 beta after christmas",
+          "musk on x",
+          "4.8 preview scores followed on 27 dec"
+        ],
+        "src": [
+          4,
+          8
+        ]
+      }
+    ]
+  }
+}

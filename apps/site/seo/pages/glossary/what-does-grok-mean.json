@@ -1,0 +1,122 @@
+{
+  "path": "/glossary/what-does-grok-mean",
+  "type": "glossary",
+  "title": "What does grok mean? Pronunciation, origin and examples",
+  "nav": "grok",
+  "h1": "what does grok mean?",
+  "description": "To grok something is to understand it deeply. Learn how to say it, when to double the k, and which book gave the chatbot its name.",
+  "keyword": "what does grok mean",
+  "keywords": [
+    "grok meaning",
+    "grok definition",
+    "what is grok slang"
+  ],
+  "answer": "**to grok something is to understand it so well that it feels like second nature.**[^1] it rhymes with rock. the past tense is grokked, and the present participle is grokking.[^2] robert a. heinlein invented the word for his 1961 novel stranger in a strange land.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "programming",
+    "machine learning",
+    "glossary"
+  ],
+  "connectors": [],
+  "related": [
+    "/vs/groq-vs-grok",
+    "/guides/how-to-use-grok",
+    "/vs/grok-vs-chatgpt"
+  ],
+  "art": {
+    "props": [
+      "s-books",
+      "p-bubbles"
+    ],
+    "bubble": "now i get it.",
+    "label": "Grok"
+  },
+  "og_line": "a word from mars for when it clicks.",
+  "definition": "in american slang, **grok** is a verb that means **really get**.[^2][^3]",
+  "example": "**“i know all the steps, but i still don't grok the dance.”**",
+  "sections": [
+    {
+      "h": "how do you say and spell grok?",
+      "md": "**grok rhymes with rock.**[^2] say it in one syllable, starting with the g in go.[^3] to hear both pronunciations, go to **cambridge dictionary → grok** and choose **uk** or **us**.[^2]\n\nkeep one k in **grok** and **groks**.[^3] double it before **-ed** and **-ing**.[^1]\n\n- **grokked** works for both the simple past and the past participle.[^2] “i finally grokked the rhythm when i listened to the bass.”\n- **grokking** is the present participle.[^2] “i'm still having trouble grokking that pause before the last turn.”\n\nwiktionary also lists **groked** and **groking** as variants.[^3] stick with the double k for the spellings cambridge and merriam-webster agree on.[^1][^2]"
+    },
+    {
+      "h": "where did the word grok come from?",
+      "md": "**robert a. heinlein invented it for his 1961 novel stranger in a strange land.**[^1] valentine michael smith, a human who grows up on mars, brings the word to earth.[^1]\n\none meaning in heinlein's martian language is “to drink.”[^4] water is scarce on his mars.[^5] the book uses drinking to show how two things can become part of each other.[^5]"
+    },
+    {
+      "h": "what does it mean to grok code?",
+      "md": "**a programmer who groks a piece of code understands how its parts work together.**[^5] try predicting what the program will do before you run it.\n\nif you grok an app's undo code, you can explain why drawing a new shape clears the redo list.\n\nin machine learning, **grokking** means a model starts getting unfamiliar examples right long after it mastered the training examples.[^5]"
+    },
+    {
+      "h": "why is the chatbot called grok?",
+      "md": "**the chatbot takes its name from heinlein's verb.**[^6] the word fits the goal the xai team described in its announcement on {{products.grok-launch.announcement_date}}.[^products.grok-launch.announcement_date]\n\nthe team wanted a research assistant that could help people make sense of information.[^7] it even wanted grok to suggest which questions to ask.[^7]\n\na different book helped shape the chatbot's voice. the team took inspiration from **the hitchhiker's guide to the galaxy** and aimed for a little wit in the answers.[^7]"
+    },
+    {
+      "h": "grok the word, grok the app or groq?",
+      "md": "**look at the final letter and the words around it.** even the chip company took its name from heinlein's word.[^5]\n\n| if you see | read it as |\n| --- | --- |\n| grok the idea | understand it deeply[^1] |\n| ask grok | talk to spacexsi's ai assistant[^products.grok.maker][^7] |\n| groq lpu | groq's ai chip[^5][^6] |\n\nif your search for the app brings up chips, try `grok chat`. the maker's announcement has a **{{products.grok-launch.chat_link}}** link at the top.[^products.grok-launch.chat_link]\n\nfor the hardware, search `groq lpu`.[^5]"
+    },
+    {
+      "h": "what does “@grok is this true?” mean on x?",
+      "md": "**grok has fact-checked posts on x.**[^6] for example, you could ask `@grok is this true?` to request a fact-check. the {{products.grok-launch.x_handle}} part addresses the account.[^products.grok-launch.x_handle]\n\ncheck the evidence yourself. grok can search public x posts, but it can still give a wrong answer.[^products.grok.web_search][^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can you grok a person?",
+      "a": "yes. it can mean you understand someone through empathy.[^5] you might see why a friend turned down a job you would have taken."
+    },
+    {
+      "q": "what does re-grok mean?",
+      "a": "to get something clear in your head again. the book perl best practices uses it for recovering the details of code you once knew well.[^5]"
+    },
+    {
+      "q": "how early did grok turn up outside science fiction?",
+      "a": "tom wolfe used it in print in 1968.[^3] a 1969 volkswagen repair manual even told prospective buyers to grok the car before buying it.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "merriam-webster dictionary, grok",
+      "url": "https://www.merriam-webster.com/dictionary/grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cambridge dictionary, grok and its pronunciation",
+      "url": "https://dictionary.cambridge.org/dictionary/english/grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wiktionary, grok spellings and usage",
+      "url": "https://en.wiktionary.org/wiki/grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "britannica, the original meaning of grok",
+      "url": "https://www.britannica.com/topic/grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wikipedia, grok in fiction and computing",
+      "url": "https://en.wikipedia.org/wiki/Grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wikipedia, grok chatbot and its name",
+      "url": "https://en.wikipedia.org/wiki/Grok_(chatbot)",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "xai, announcing grok",
+      "url": "https://x.ai/news/grok",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

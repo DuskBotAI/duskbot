@@ -1050,6 +1050,12 @@
   "hash": "93b66f5d67051aa7"
  },
  {
+  "id": "guides--hermes-agent-vps",
+  "seo": "/guides/hermes-agent-vps",
+  "alt": "hermes on a vps: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "f1484b8768abcacf"
+ },
+ {
   "id": "guides--how-much-does-an-ai-agent-cost",
   "seo": "/guides/how-much-does-an-ai-agent-cost",
   "alt": "how much an ai agent costs: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
@@ -1122,10 +1128,28 @@
   "hash": "b02694e7488665d5"
  },
  {
+  "id": "guides--openclaw-change-model",
+  "seo": "/guides/openclaw-change-model",
+  "alt": "change models: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
+  "hash": "9b6f3837c10d61b8"
+ },
+ {
   "id": "guides--openclaw-clawdbot-moltbot-explained",
   "seo": "/guides/openclaw-clawdbot-moltbot-explained",
   "alt": "when did openclaw come out?: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
   "hash": "2d0af49128b2400f"
+ },
+ {
+  "id": "guides--openclaw-codex",
+  "seo": "/guides/openclaw-codex",
+  "alt": "openclaw and codex: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "b113ee38e9687d3c"
+ },
+ {
+  "id": "guides--openclaw-commands",
+  "seo": "/guides/openclaw-commands",
+  "alt": "openclaw commands: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "4683cfe20eade95b"
  },
  {
   "id": "guides--openclaw-discord",
@@ -1152,6 +1176,12 @@
   "hash": "cba42d4e2866c000"
  },
  {
+  "id": "guides--openclaw-heartbeat",
+  "seo": "/guides/openclaw-heartbeat",
+  "alt": "what happened to openclaw heartbeat?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "18cc8adfa5901cf2"
+ },
+ {
   "id": "guides--openclaw-hooks",
   "seo": "/guides/openclaw-hooks",
   "alt": "openclaw hooks: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
@@ -1164,10 +1194,22 @@
   "hash": "ee220d350986d9d5"
  },
  {
+  "id": "guides--openclaw-ios",
+  "seo": "/guides/openclaw-ios",
+  "alt": "openclaw on iphone: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "38b08e56c7083ce8"
+ },
+ {
   "id": "guides--openclaw-mac-mini",
   "seo": "/guides/openclaw-mac-mini",
   "alt": "openclaw on a mac mini: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
   "hash": "a07df81304fc962f"
+ },
+ {
+  "id": "guides--openclaw-macos-app",
+  "seo": "/guides/openclaw-macos-app",
+  "alt": "openclaw on mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "1f0a783648784902"
  },
  {
   "id": "guides--openclaw-mcp",
@@ -2646,6 +2688,12 @@
   "hash": "36ca70a77a03df8b"
  },
  {
+  "id": "vs--grok-bot-vs-chatgpt",
+  "seo": "/vs/grok-bot-vs-chatgpt",
+  "alt": "grok bot vs chatgpt: a blue pixel bot beside tiles saying Grok Bot and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "06bec0e57d8c4e59"
+ },
+ {
   "id": "vs--grok-bot-vs-claude",
   "seo": "/vs/grok-bot-vs-claude",
   "alt": "grok bot vs claude: a pink pixel bot beside tiles saying Grok Bot and Claude, on a hill under a blue pixel sky",
@@ -2674,6 +2722,12 @@
   "seo": "/vs/grok-vs-claude",
   "alt": "grok vs claude: a coral pixel bot beside tiles saying Grok and Claude, on a hill under a blue pixel sky",
   "hash": "19aa28e97d6db433"
+ },
+ {
+  "id": "vs--hermes-agent-vs-claude-code",
+  "seo": "/vs/hermes-agent-vs-claude-code",
+  "alt": "hermes agent vs claude code: a pink pixel bot beside tiles saying Hermes Agent and Claude Code, on a hill under a blue pixel sky",
+  "hash": "37b3fd32cfff4bbc"
  },
  {
   "id": "vs--kimi-vs-claude",

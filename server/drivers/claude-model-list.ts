@@ -1,7 +1,7 @@
 // One Claude instance's model list: dusk bot's own rows and the person's extras, plus what the installed Claude Code names.
 import type { ModelCatalog } from "../contracts.ts";
 import { laterStartup, openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
-import { readClaudeCliModels, withClaudeModels } from "./claude-cli-models.ts";
+import { claudeCliModels, withClaudeModels } from "./claude-cli-models.ts";
 
 interface ClaudeModelListInput {
   instanceId: string;
@@ -25,16 +25,12 @@ export async function openClaudeModelList(input: ClaudeModelListInput) {
   const save = () => { try { writeStartupModelCache(instanceId, current()); } catch {} };
 
   /** Adds what the installed CLI offers; the last answer stands while it cannot say. */
-  const askCli = async (): Promise<void> => {
+  const askCli = async (changed = false): Promise<void> => {
     if (fixed) return;
-    try {
-      named = await readClaudeCliModels(input.cli, input.environment());
-      failure = null;
-    } catch (error) {
-      const why = error instanceof Error ? error.message : String(error);
-      if (why !== failure) console.warn(`[engines] ${instanceId}: Claude Code did not list its models (${why}); using dusk bot's own list`);
-      failure = why;
-    }
+    const said = await claudeCliModels(input.cli, input.environment(), version, { changed });
+    if (said.ids.length) named = said.ids;
+    if (said.failure && said.failure !== failure) console.warn(`[engines] ${instanceId}: Claude Code did not list its models (${said.failure}); using dusk bot's own list`);
+    failure = said.failure ?? null;
     const added = withClaudeModels(current(), named);
     if (added === current()) return;
     use(added);
@@ -65,7 +61,9 @@ export async function openClaudeModelList(input: ClaudeModelListInput) {
     sawVersion: async (seen: string): Promise<void> => {
       const changed = version !== null && version !== seen;
       version = seen;
-      if (changed) await refresh();
+      if (!changed) return;
+      await readOwn();
+      await askCli(true);
     },
   };
 }

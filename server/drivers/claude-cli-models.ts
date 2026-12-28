@@ -1,15 +1,24 @@
 // The models the installed Claude Code itself offers, from its answer to the stream-json `initialize` request
 // (`models`, documented as SDKControlInitializeResponse at https://code.claude.com/docs/en/agent-sdk/typescript). No
-// prompt is sent, so no model call is made, and a signed-out CLI answers too (2.1.314, 2.1.354 and 2.1.358).
+// prompt is sent, so no model call is made. It is asked signed out, in an empty home of its own (2.1.314, 2.1.354 and
+// 2.1.358 answer), so no sign-in is there to renew or lose, on a Mac's Keychain neither.
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { writeFileAtomic } from "../atomic.ts";
+import { claudeCopy } from "../claude-install.ts";
+import { DATA_DIR } from "../config.ts";
 import type { ModelCatalog } from "../contracts.ts";
+import { listPriceFor } from "../model-prices.ts";
 import { modelContextWindow } from "../model-context-window.ts";
 import { prettyModelLabel } from "../model-catalog/dusk-models.ts";
-import { resolveCli } from "../procs.ts";
+import { killCliTree, resolveCli, spawnCli } from "../procs.ts";
 import { fixtureFolders, fixtureServer, realEngine } from "../real-engines.ts";
-import { spawnBackgroundCall } from "./claude-background.ts";
-import { enterClaudeRenewal, killClaudeTree } from "./claude-stored-login.ts";
 
 const LIST_TIMEOUT_MS = 15_000;
+const LEAVE_MS = 10_000;
+export const ASK_AGAIN_MS = 24 * 60 * 60_000;
 const MAX_OUTPUT = 4 * 1024 * 1024;
 const OFFICIAL_ID = /^claude-[a-z]+(?:-\d{1,2}){1,2}$/;
 
@@ -48,14 +57,20 @@ export function withClaudeModels(catalog: ModelCatalog, ids: readonly string[]):
   return options.length === catalog.options.length ? catalog : { ...catalog, options };
 }
 
-/** The next model of the same line the account can use, for a turn whose own model is refused or overloaded. */
+/** The next model of the same line this account can use that costs no more, in or out or from the cache, for a turn whose own
+ * model is refused or overloaded. A price dusk bot does not know is no reason to spend. */
 export function claudeFallbackModel(model: string | null | undefined, catalog: ModelCatalog): string | undefined {
-  const asked = model ? lineOf(model) : null;
-  if (!asked) return undefined;
+  const asked = model ? lineOf(model) : null, price = model ? listPriceFor(model) : null;
+  if (!asked || !price) return undefined;
+  const noDearer = (id: string) => {
+    const other = listPriceFor(id);
+    return other !== null && other.inputPerMillion <= price.inputPerMillion && other.outputPerMillion <= price.outputPerMillion
+      && (other.cachedInputPerMillion ?? other.inputPerMillion) <= (price.cachedInputPerMillion ?? price.inputPerMillion);
+  };
   return catalog.options
     .flatMap((option) => {
       const at = option.custom || option.orgBlocked ? null : lineOf(option.id);
-      return at && at.line === asked.line && at.version < asked.version ? [{ id: option.id, version: at.version }] : [];
+      return at && at.line === asked.line && at.version < asked.version && noDearer(option.id) ? [{ id: option.id, version: at.version }] : [];
     })
     .sort((a, b) => b.version - a.version)[0]?.id;
 }
@@ -65,31 +80,43 @@ const LIST_ARGS = [
   "--settings", JSON.stringify({ disableAllHooks: true }), "--no-session-persistence", "--strict-mcp-config", "--setting-sources", "project",
 ];
 
+/** Only what finds and starts the program: no sign-in, key, provider or setting of the person's. */
+function signedOutEnvironment(env: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEnv {
+  const own = Object.fromEntries(Object.entries(env).filter(([name]) => !/^(?:ANTHROPIC_|CLAUDE|AWS_|GOOGLE_|XDG_)/i.test(name)));
+  return { ...own, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: join(home, ".claude"), DISABLE_AUTOUPDATER: "1" };
+}
+
 /** Rejects when the CLI cannot say: it is missing, slow, or older than 2.1 and refuses a flag. */
 export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, timeoutMs = LIST_TIMEOUT_MS): Promise<string[]> {
   if (fixtureServer()) {
     const { command, args } = resolveCli(cli, LIST_ARGS);
     if (realEngine(command, args, fixtureFolders(), env.PATH)) throw new Error("a test fixture never starts a real Claude");
   }
-  const renewal = await enterClaudeRenewal(env);
-  let spawned: ReturnType<typeof spawnBackgroundCall>;
-  try { spawned = spawnBackgroundCall(cli, LIST_ARGS, env); } catch (error) { renewal.release(); throw error; }
-  const { child, removeCwd } = spawned;
-  renewal.track(child);
+  const home = mkdtempSync(join(tmpdir(), "dusk-claude-list-"));
+  const removeHome = () => { try { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {} };
+  let child: ReturnType<typeof spawnCli>;
+  try {
+    child = spawnCli(cli, LIST_ARGS, { cwd: home, env: signedOutEnvironment(env, home), stdio: ["pipe", "pipe", "pipe"] });
+  } catch (error) {
+    removeHome();
+    throw error;
+  }
   return new Promise<string[]>((resolve, reject) => {
-    let output = "";
-    let settled = false;
+    let output = "", settled = false, left = false;
     const finish = (result: string[] | Error) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      void killClaudeTree(child, env).finally(removeCwd);
+      child.stdin.end();
+      // It leaves by itself once its input ends; one that does not is stopped.
+      if (!left) setTimeout(() => { if (!left) void killCliTree(child); }, LEAVE_MS).unref();
       if (result instanceof Error) reject(result); else resolve(result);
     };
     const timer = setTimeout(() => finish(new Error("Claude Code did not list its models in time")), timeoutMs);
     timer.unref?.();
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk: string) => {
+      if (settled) return;
       output += chunk;
       if (output.length > MAX_OUTPUT) return finish(new Error("Claude Code's model list was too large"));
       let newline: number;
@@ -106,10 +133,59 @@ export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, t
     });
     child.stderr.resume();
     child.stdin.on("error", () => {});
-    child.on("error", (error) => finish(error));
-    child.on("close", (code) => finish(new Error(`Claude Code exited ${code} before listing its models`)));
+    child.on("error", (error) => { left = true; removeHome(); finish(error); });
+    child.on("close", (code) => { left = true; removeHome(); finish(new Error(`Claude Code exited ${code} before listing its models`)); });
     child.stdin.write(`${JSON.stringify({ type: "control_request", request_id: "models", request: { subtype: "initialize" } })}\n`);
   });
+}
+
+interface Asked { copy: string; version: string | null; at: number; ids: string[]; failure?: string }
+const askedFile = () => join(DATA_DIR, "providers", "claude-cli-models.json");
+const asking = new Map<string, Promise<Asked>>();
+
+/** The program as it is on disk: an update changes it, whichever name it is started by. */
+function programStamp(cli: string): string {
+  const copy = claudeCopy(cli);
+  try {
+    const { ino, size, mtimeMs } = statSync(copy);
+    return `${copy}:${ino}:${size}:${mtimeMs}`;
+  } catch {
+    return copy;
+  }
+}
+
+function readAsked(): Asked[] {
+  try {
+    const held = JSON.parse(readFileSync(askedFile(), "utf8")) as unknown;
+    return Array.isArray(held) ? held.filter((row): row is Asked => typeof row?.copy === "string" && (row.version === null || typeof row.version === "string") && typeof row.at === "number" && Array.isArray(row.ids) && row.ids.every((id: unknown) => typeof id === "string" && OFFICIAL_ID.test(id))) : [];
+  } catch {
+    return [];
+  }
+}
+
+function keepAsked(row: Asked, rows: readonly Asked[]): void {
+  try {
+    mkdirSync(dirname(askedFile()), { recursive: true });
+    writeFileAtomic(askedFile(), JSON.stringify([row, ...rows.filter((held) => held.copy !== row.copy)].slice(0, 8)), { durable: false });
+  } catch {}
+}
+
+/** What this copy of Claude Code offers. Every account that runs it shares one answer, kept for a day or until the copy (or
+ * the version it answers, `changed`) changes; a copy that could not say is not asked again before then either. */
+export async function claudeCliModels(cli: string, env: NodeJS.ProcessEnv, version: string | null = null, options: { now?: number; changed?: boolean } = {}): Promise<{ ids: string[]; failure?: string }> {
+  const copy = programStamp(cli), rows = readAsked(), now = options.now ?? Date.now();
+  const known = rows.find((row) => row.copy === copy), same = known && (known.version === version || (!options.changed && (version === null || known.version === null)));
+  if (same && version !== null && known.version === null) keepAsked({ ...known, version }, rows);
+  if (same && now - known.at >= 0 && now - known.at < ASK_AGAIN_MS) return known;
+  const running = asking.get(copy) ?? readClaudeCliModels(cli, env)
+    .then((ids): Asked => ({ copy, version, at: now, ids }), (error: unknown): Asked => ({ copy, version, at: now, ids: known?.ids ?? [], failure: error instanceof Error ? error.message : String(error) }))
+    .then((row) => {
+      keepAsked(row, readAsked());
+      return row;
+    })
+    .finally(() => asking.delete(copy));
+  asking.set(copy, running);
+  return running;
 }
 
 /** Claude Code (2.1.314) writes this for a model newer than itself, and then runs it. */

@@ -1,11 +1,13 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ProviderInstance } from "../contracts.ts";
+import { ProviderRegistry } from "../harness/registry.ts";
+import { DuskModelCatalog } from "../model-catalog/dusk-models.ts";
 import { startupModelCachePath } from "../startup-model-catalog.ts";
-import { claudeFallbackModel, claudeModelsFrom, readClaudeCliModels, withClaudeModels, withoutModelWarnings } from "./claude-cli-models.ts";
+import { ASK_AGAIN_MS, claudeCliModels, claudeFallbackModel, claudeModelsFrom, readClaudeCliModels, withClaudeModels, withoutModelWarnings } from "./claude-cli-models.ts";
 import { ClaudeDriver, STATIC_CLAUDE_MODELS } from "./claude.ts";
 
 const dirs: string[] = [];
@@ -81,10 +83,14 @@ describe("withClaudeModels", () => {
 });
 
 describe("claudeFallbackModel", () => {
-  it("is the next older model of the same line this account may use", () => {
+  it("is the next older model of the same line this account may use, never a dearer one", () => {
     expect(claudeFallbackModel("claude-opus-5-6", STATIC_CLAUDE_MODELS)).toBe("claude-opus-5-5");
     const blocked = { ...STATIC_CLAUDE_MODELS, options: STATIC_CLAUDE_MODELS.options.map((option) => option.id === "claude-opus-5-5" ? { ...option, orgBlocked: true as const } : option) };
-    expect(claudeFallbackModel("claude-opus-5-6", blocked)).toBe("claude-opus-5");
+    // Opus 5 and Fable 5.1 cost more, and Sonnet 5 reads its cache for twice the price
+    expect(claudeFallbackModel("claude-opus-5-6", blocked)).toBeUndefined();
+    for (const dearer of ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2"]) expect(claudeFallbackModel(dearer, STATIC_CLAUDE_MODELS)).toBeUndefined();
+    expect(claudeFallbackModel("claude-sonnet-5-6", STATIC_CLAUDE_MODELS)).toBe("claude-sonnet-5-5");
+    expect(claudeFallbackModel("claude-opus-9", withClaudeModels(STATIC_CLAUDE_MODELS, ["claude-opus-9"]))).toBeUndefined();
     expect(claudeFallbackModel("claude-haiku-4-5", STATIC_CLAUDE_MODELS)).toBeUndefined();
     expect(claudeFallbackModel("omlx::claude-opus-5-6", STATIC_CLAUDE_MODELS)).toBeUndefined();
     expect(claudeFallbackModel(null, STATIC_CLAUDE_MODELS)).toBeUndefined();
@@ -114,6 +120,70 @@ describe("the installed Claude's own list", () => {
     await expect(readClaudeCliModels(fake.cli, { ...process.env, HOME: fake.home, USERPROFILE: fake.home })).rejects.toThrow("before listing its models");
     const instance = await open(fake.cli, fake.home, "claude-list-none");
     expect(idsOf(instance)).toEqual(STATIC_CLAUDE_MODELS.options.map((option) => option.id));
+  });
+});
+
+it("says only which release a model needs, with the command that updates this copy", async () => {
+  const fake = fakeClaude({ version: "2.1.314", models: ["claude-opus-5-5"] });
+  const registry = new ProviderRegistry([ClaudeDriver], { modelCatalog: new DuskModelCatalog({ dataDir: fake.home, env: { DUSK_DISABLE_MODEL_CATALOG_FETCH: "1" } }) });
+  try {
+    await registry.load({ claude: { driver: "claudeAgent", environment: { HOME: fake.home, USERPROFILE: fake.home }, config: { cli: fake.cli } } });
+    const [claude] = await registry.describe();
+    expect(claude!.snapshot).toMatchObject({ update: { title: "Update Claude Code", message: "Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354 or newer." } });
+  } finally {
+    await registry.disposeAll();
+    rmSync(startupModelCachePath("claude")!, { force: true });
+  }
+});
+
+describe("asking a copy for its models", () => {
+  /** Notes each start: its environment, and how it ended. */
+  function noting() {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-claude-ask-"));
+    dirs.push(dir);
+    const script = join(dir, "claude"), log = join(dir, "log"), starts = join(dir, "starts");
+    writeFileSync(script, `#!${process.execPath}
+const { appendFileSync, existsSync, readdirSync } = require("node:fs");
+const note = (line) => appendFileSync(${JSON.stringify(log)}, line + "\\n");
+appendFileSync(${JSON.stringify(starts)}, JSON.stringify({ env: process.env, home: readdirSync(process.env.HOME), config: existsSync(process.env.CLAUDE_CONFIG_DIR) }) + "\\n");
+process.on("SIGTERM", () => { note("killed"); process.exit(0); });
+process.stdin.once("data", (line) => {
+  const { request_id } = JSON.parse(String(line));
+  console.log(JSON.stringify({ type: "control_response", response: { subtype: "success", request_id, response: { models: [{ value: "claude-opus-6-1" }] } } }));
+});
+process.stdin.on("end", () => setTimeout(() => { note("left"); process.exit(0); }, 300));
+`, { mode: 0o755 });
+    return { script, dir, ends: () => existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [], starts: () => existsSync(starts) ? readFileSync(starts, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [] };
+  }
+  const person = { PATH: process.env.PATH, HOME: "/home/person", CLAUDE_CONFIG_DIR: "/home/person/.claude", ANTHROPIC_API_KEY: "key", CLAUDE_CODE_OAUTH_TOKEN: "token", CLAUDE_CODE_USE_BEDROCK: "1" };
+
+  it.skipIf(process.platform === "win32")("uses an empty home without a sign-in, and lets the CLI leave by itself", async () => {
+    const claude = noting();
+    expect(await readClaudeCliModels(claude.script, person)).toEqual(["claude-opus-6-1"]);
+    await vi.waitFor(() => expect(claude.ends()).toEqual(["left"]), { timeout: 5_000 });
+    const [{ env, home, config }] = claude.starts();
+    expect([home, config]).toEqual([[], false]);
+    expect(env.HOME).not.toBe("/home/person");
+    expect(env.CLAUDE_CONFIG_DIR.startsWith(env.HOME)).toBe(true);
+    expect(Object.keys(env).filter((name) => /^(?:ANTHROPIC|CLAUDE)/.test(name))).toEqual(["CLAUDE_CONFIG_DIR"]);
+    await vi.waitFor(() => expect(existsSync(env.HOME)).toBe(false));
+  });
+
+  it.skipIf(process.platform === "win32")("asks once a day, or when the copy or its version changed, for every account that runs it", async () => {
+    const claude = noting(), link = join(claude.dir, "other-name"), at = Date.now();
+    symlinkSync(claude.script, link);
+    const ask = (cli: string, version: string | null, now: number) => claudeCliModels(cli, person, version, { now });
+    await Promise.all([ask(claude.script, null, at), ask(link, null, at)]);
+    await ask(claude.script, "2.1.358", at + 60_000);
+    await ask(link, "2.1.358", at + ASK_AGAIN_MS - 1);
+    expect(claude.starts()).toHaveLength(1);
+    await ask(claude.script, "2.1.400", at + 61_000);
+    expect(claude.starts()).toHaveLength(2);
+    utimesSync(claude.script, new Date(), new Date(at + 5_000));
+    await ask(claude.script, "2.1.400", at + 62_000);
+    expect(claude.starts()).toHaveLength(3);
+    await ask(claude.script, "2.1.400", at + 62_000 + ASK_AGAIN_MS);
+    expect(claude.starts()).toHaveLength(4);
   });
 });
 

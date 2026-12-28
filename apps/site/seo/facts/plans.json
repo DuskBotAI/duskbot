@@ -604,6 +604,67 @@
    "must": [
     "Teams and Enterprise accounts"
    ]
+  },
+  "chatgpt-pricing-de": {
+   "url": "https://chatgpt.com/de-DE/pricing/",
+   "label": "ChatGPT-Preisseite für Deutschland",
+   "must": [
+    "Plus abonnieren",
+    "Pro abonnieren"
+   ],
+   "min": 2000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "chatgpt-pro-de": {
+   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+   "label": "OpenAI-Hilfe: die drei Pro-Stufen, aus Deutschland gelesen (Englisch)",
+   "must": [
+    "Included weekly usage"
+   ],
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "claude-de-street": {
+   "url": "https://www.gradually.ai/claude-preise/",
+   "label": "gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)",
+   "must": [
+    "In Deutschland"
+   ],
+   "min": 5000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "claude-pricing-de": {
+   "url": "https://claude.com/de/pricing",
+   "label": "Claude-Preisseite auf Deutsch",
+   "must": [
+    "Die angezeigten Preise verstehen sich ohne anfallende Steuern"
+   ],
+   "min": 5000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "chatgpt-pricing-br": {
+   "url": "https://chatgpt.com/pt-BR/pricing/",
+   "label": "página de preços do ChatGPT no Brasil",
+   "must": [
+    "Assine o Plus",
+    "Assine o Pro"
+   ],
+   "min": 2000,
+   "country": "BR",
+   "locale": "pt-BR"
+  },
+  "claude-br-street": {
+   "url": "https://custosdeia.com.br/quanto-custa-claude/",
+   "label": "custosdeia.com.br: preços do Claude vistos do Brasil (não é da Anthropic)",
+   "must": [
+    "segundo a página oficial vista do Brasil"
+   ],
+   "min": 3000,
+   "country": "BR",
+   "locale": "pt-BR"
   }
  },
  "vendors": {
@@ -5062,6 +5123,182 @@
    },
    "models": {},
    "changes": []
+  }
+ },
+ "local": {
+  "_about": "prices as a buyer in another country sees them, for seo/languages. each source names the country it is read from. the claude ones come from other sites, because the vendor shows them only at checkout, and every page says so.",
+  "de": {
+   "chatgpt": {
+    "go": {
+     "month": {
+      "value": 8,
+      "currency": "EUR",
+      "source": "chatgpt-pricing-de",
+      "checked": "2026-12-28",
+      "read": "Erweiterter Zugriff ([\\d.,]+) ?€",
+      "comma": true
+     }
+    },
+    "plus": {
+     "month": {
+      "value": 23,
+      "currency": "EUR",
+      "source": "chatgpt-pricing-de",
+      "checked": "2026-12-28",
+      "read": "erreichen ([\\d.,]+) ?€",
+      "comma": true
+     }
+    },
+    "pro_100": {
+     "month": {
+      "value": 103,
+      "currency": "EUR",
+      "source": "chatgpt-pro-de",
+      "checked": "2026-12-28",
+      "read": "\\| Pro 100 \\| (?:€|R\\$) ?([\\d.,]+)"
+     }
+    },
+    "pro_200": {
+     "month": {
+      "value": 229,
+      "currency": "EUR",
+      "source": "chatgpt-pro-de",
+      "checked": "2026-12-28",
+      "read": "\\| Pro 200 \\| (?:€|R\\$) ?([\\d.,]+)"
+     }
+    },
+    "pro_500": {
+     "month": {
+      "value": 510,
+      "currency": "EUR",
+      "source": "chatgpt-pro-de",
+      "checked": "2026-12-28",
+      "read": "\\| Pro 500 \\| (?:€|R\\$) ?([\\d.,]+)"
+     }
+    }
+   },
+   "claude": {
+    "pro": {
+     "month": {
+      "value": 21.42,
+      "currency": "EUR",
+      "source": "claude-de-street",
+      "checked": "2026-12-28",
+      "read": "Pro kostet in Deutschland mit Mehrwertsteuer ([\\d.,]+) ?€",
+      "comma": true
+     },
+     "peryear": {
+      "value": 17.85,
+      "currency": "EUR",
+      "source": "claude-de-street",
+      "checked": "2026-12-28",
+      "read": "€ im Monat oder ([\\d.,]+) ?€ bei Jahreszahlung",
+      "comma": true
+     },
+     "year": {
+      "value": 214.2,
+      "currency": "EUR",
+      "source": "claude-de-street",
+      "checked": "2026-12-28",
+      "read": "17,85 ?€ ?([\\d.,]+) ?€ im Voraus",
+      "comma": true
+     }
+    },
+    "max": {
+     "month": {
+      "value": 107.1,
+      "currency": "EUR",
+      "source": "claude-de-street",
+      "checked": "2026-12-28",
+      "read": "Max kostet ([\\d.,]+) ?€ im Monat",
+      "comma": true
+     }
+    },
+    "ultra": {
+     "month": {
+      "value": 214.2,
+      "currency": "EUR",
+      "source": "claude-de-street",
+      "checked": "2026-12-28",
+      "read": "im Monat, Ultra ([\\d.,]+) ?€",
+      "comma": true
+     }
+    }
+   }
+  },
+  "br": {
+   "chatgpt": {
+    "go": {
+     "month": {
+      "value": 39.99,
+      "currency": "BRL",
+      "source": "chatgpt-pricing-br",
+      "checked": "2026-12-28",
+      "read": "Acesso ampliado R\\$ ?([\\d.,]+)",
+      "comma": true
+     }
+    },
+    "plus": {
+     "month": {
+      "value": 99.9,
+      "currency": "BRL",
+      "source": "chatgpt-pricing-br",
+      "checked": "2026-12-28",
+      "read": "avançada R\\$ ?([\\d.,]+)",
+      "comma": true
+     }
+    },
+    "pro_100": {
+     "month": {
+      "value": 525,
+      "currency": "BRL",
+      "source": "chatgpt-pricing-br",
+      "checked": "2026-12-28",
+      "read": "A partir de R\\$ ?([\\d.,]+)",
+      "comma": true
+     }
+    }
+   },
+   "claude": {
+    "pro": {
+     "month": {
+      "value": 110,
+      "currency": "BRL",
+      "source": "claude-br-street",
+      "checked": "2026-12-28",
+      "read": "O Pro custa R\\$ ?([\\d.,]+) por mês",
+      "comma": true
+     },
+     "year": {
+      "value": 1100,
+      "currency": "BRL",
+      "source": "claude-br-street",
+      "checked": "2026-12-28",
+      "read": "\\(ou R\\$ ?([\\d.,]+) por ano",
+      "comma": true
+     }
+    },
+    "max": {
+     "month": {
+      "value": 550,
+      "currency": "BRL",
+      "source": "claude-br-street",
+      "checked": "2026-12-28",
+      "read": "o Max custa R\\$ ?([\\d.,]+) por mês",
+      "comma": true
+     }
+    },
+    "ultra": {
+     "month": {
+      "value": 1100,
+      "currency": "BRL",
+      "source": "claude-br-street",
+      "checked": "2026-12-28",
+      "read": "o Ultra, R\\$ ?([\\d.,]+) por mês",
+      "comma": true
+     }
+    }
+   }
   }
  }
 }

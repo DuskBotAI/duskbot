@@ -22,7 +22,7 @@ const ASK = {
     const d = await r.json(), files = d.urls || [], days = Object.values(d.releases || {}).flat().map((f) => f.upload_time).sort(), lic = d.info.license_expression || (d.info.classifiers || []).filter((c) => c.startsWith('License ::')).map((c) => c.split(' :: ').at(-1)).filter((c) => c !== 'OSI Approved')[0] || (d.info.license && d.info.license.length < 40 ? d.info.license : null);
     return { latest: d.info.version, has: v ? v in (d.releases || {}) : true, day: day(files[0]?.upload_time), first: day(days[0]), n: Object.keys(d.releases || {}).length, licence: lic, python: d.info.requires_python?.slice(0, 40) || undefined, dead: d.info.yanked ? d.info.yanked_reason || 'withdrawn by its maker' : undefined };
   },
-  async nuget(id, v) {
+  async nuget(id) {
     const r = await get(`https://api.nuget.org/v3/registration5-gz-semver2/${id.toLowerCase()}/index.json`); if (!r) return null; if (r.status !== 200) return r.status === 404 ? { gone: true } : null;
     const d = await r.json(), last = d.items.at(-1), page = last.items ? last : await (await get(last['@id']))?.json(), e = page?.items?.at(-1)?.catalogEntry; if (!e) return { gone: true };
     return { latest: e.version, has: true, day: day(e.published), n: d.items.reduce((n, x) => n + x.count, 0), licence: e.licenseExpression || null };

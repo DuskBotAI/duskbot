@@ -1,6 +1,6 @@
 // what we say about one server, worked out from its record. everything here is a fact we can point at; what a maker says about
 // himself is only ever shown as his words
-import { date, ago, list, plural, count, size } from './format.js';
+import { date, ago, list, plural } from './format.js';
 import { usable, headersOf, remoteSetup, localSetup, local } from './setup.js';
 import { rootOf } from './rules.js';
 

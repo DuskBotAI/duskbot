@@ -1,5 +1,5 @@
 // from the registry's list and what we found out about each entry to the records the pages are made of. pure: lists in, lists out
-import { drop, makerOf, plain, repoOf, rootOf, topicsOf, TOPICS, worth, broad, owns } from './rules.js';
+import { drop, makerOf, plain, repoOf, topicsOf, TOPICS, worth, broad, owns } from './rules.js';
 
 const day = (t) => (t ? String(t).slice(0, 10) : null), official = (meta) => meta['io.modelcontextprotocol.registry/official'] || {};
 const web = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && !x.username ? x.href.slice(0, 300) : null; } catch { return null; } };
@@ -68,8 +68,8 @@ export function finish({ entries, series = new Map() }, { probes = new Map(), gi
   for (const e of entries) {
     const r = { ...e };
     if (r.net) for (const x of (r.net = r.net.map((n) => ({ ...n })))) { const p = probes.get(x.url); if (p) x.p = { is: p.is, wants: p.wants || undefined, why: p.why, s: p.s || undefined, at: p.at, day: day(new Date(p.t).toISOString()) }; }
-    if (r.pkg) for (const x of (r.pkg = r.pkg.map((n) => ({ ...n })))) { const p = packages.get(`${x.type} ${x.id}`); if (p) { const { key, t, ...rest } = p; x.x = rest; if (rest.bin) x.bin = rest.bin; } }
-    if (r.r?.at) { const g = github.get(r.r.at); if (g) { const { repo, t, ...rest } = g; r.r = { ...rest, at: g.at || r.r.at }; } }
+    if (r.pkg) for (const x of (r.pkg = r.pkg.map((n) => ({ ...n })))) { const p = packages.get(`${x.type} ${x.id}`); if (p) { x.x = { ...p, key: undefined, t: undefined }; if (p.bin) x.bin = p.bin; } }
+    if (r.r?.at) { const g = github.get(r.r.at); if (g) { r.r = { ...g, repo: undefined, t: undefined, at: g.at || r.r.at }; } }
     if (r.mass && !((r.r?.stars || 0) >= SERIES.known || (r.pkg || []).some((p) => p.x?.month >= 500))) { const n = (many.get(r.m.id) || 0) + 1; many.set(r.m.id, n); r.series = true; if (n > SERIES.shown) { no('one of a long series'); continue; } } delete r.mass;
     const net = r.net?.some((x) => x.p?.is === 'up'), pkg = r.pkg?.some((x) => x.x && !x.x.gone && !x.x.nobin), repo = r.r && !r.r.gone && (r.r.url || r.r.made), fillIn = r.net?.some((x) => x.p?.why === 'has a part to fill in') && (repo || rank.get(r.m.name));
     if (r.series) { if (net || pkg) (lists.get(r.m.id) || lists.set(r.m.id, []).get(r.m.id)).push({ t: titleOf(r), d: r.d, u: r.net?.find((x) => x.p?.is === 'up')?.url, p: r.pkg?.[0] && `${r.pkg[0].type} ${r.pkg[0].id}`, w: r.net?.find((x) => x.p?.is === 'up')?.p.wants }); else no('nothing answers'); continue; }
@@ -77,8 +77,9 @@ export function finish({ entries, series = new Map() }, { probes = new Map(), gi
     // only a repository, no way to start it: nothing to set up
     if (!net && !pkg && !fillIn) { no('no address and no package'); continue; }
     if (r.pkg) r.pkg = r.pkg.filter((x) => !x.x?.gone).length ? r.pkg.filter((x) => !x.x?.gone) : undefined;
-    // a name like undefined83 would hide a real hole in a page from the audit, which looks for that word. half a dozen in all
-    if (/undefined|NaN|\[object [A-Z]|Invalid Date/.test(JSON.stringify(r))) { no('reads like a fault'); continue; }
+    // a name like undefined83, or "no results" on a short page, reads like a hole, and the audit and the release look for just
+    // those words. ten or so in all, so they are left out and the checks stay sharp
+    if (/undefined|NaN|\[object [A-Z]|Invalid Date/.test(JSON.stringify(r)) || /nothing to report|nothing here yet|coming soon|page (?:is )?not found|this page is not here|no results|needs javascript/i.test(JSON.stringify([r.d, r.net, r.pkg]))) { no('reads like a fault'); continue; }
     r.up = net || pkg || false; out.push(r);
   }
   const sharing = new Map(); for (const r of out) if (r.r?.at) sharing.set(r.r.at, (sharing.get(r.r.at) || 0) + 1);
@@ -114,7 +115,7 @@ export function relate(list, n = 6) {
     const sum = new Map(); for (const w of all[i]) { const l = where.get(w); if (l.length < 2 || l.length > 2500) continue; const v = weight(w) ** 1.5; for (const j of l) if (j !== i) sum.set(j, (sum.get(j) || 0) + v); }
     const same = (o) => !r.k.length || !o.k.length || o.k.some((k) => r.k.includes(k)), base = [...all[i]].reduce((x, w) => x + (where.get(w).length <= 2500 ? weight(w) ** 1.5 : 0), 0) || 1, seen = new Map([[r.m.id, 1]]), out = [];
     // from one maker two at most, and never the same name twice
-    for (const [j, v] of [...sum].filter(([j]) => same(list[j])).map(([j, v]) => [j, (v / Math.sqrt(all[j].size + 4)) * (0.85 + Math.min(1, list[j].score) * 0.4), v]).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 40)) { const o = list[j], c = seen.get(o.m.id) || 0; if (c >= 2 || o.old || o.r?.archived || sum.get(j) < base * 0.08) continue; seen.set(o.m.id, c + 1); out.push(o.s); if (out.length === n) break; }
+    for (const [j] of [...sum].filter(([j]) => same(list[j])).map(([j, x]) => [j, (x / Math.sqrt(all[j].size + 4)) * (0.85 + Math.min(1, list[j].score) * 0.4)]).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 40)) { const o = list[j], c = seen.get(o.m.id) || 0; if (c >= 2 || o.old || o.r?.archived || sum.get(j) < base * 0.08) continue; seen.set(o.m.id, c + 1); out.push(o.s); if (out.length === n) break; }
     r.near = out;
   });
 }

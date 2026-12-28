@@ -14,7 +14,7 @@ export const bot = (art, x, y, s) => `<g transform="translate(${x} ${y}) scale($
 
 // one house, its left foot at x. returns what to draw and how wide it is, in pixels
 function house({ id, on, lock, net, pkg, stars }, x, ground, u, i) {
-  const f = floors(stars), k = hash(id), W = 24 + (k % 3) * 2, H = f * 10 + 10, [wall, side] = WALL[k % WALL.length], top = ground - H * u, at = (cx, cy, w, h) => r(x + cx * u, ground - cy * u, w * u, h * u);
+  const f = floors(stars), k = hash(id), W = 24 + (k % 3) * 2, H = f * 10 + 10, [wall, side] = WALL[k % WALL.length], at = (cx, cy, w, h) => r(x + cx * u, ground - cy * u, w * u, h * u);
   let body = at(0, H, W, H), shade = at(W - 3, H, 3, H), roof = '', lit = '', dark = '', frame = '';
   const flat = (k >> 3) % 3 === 0; if (flat) roof = at(-1, H + 2, W + 2, 2); else for (let s = 0; s < 4; s++) roof += at(-1 + s * 3, H + 2 + s * 2, W + 2 - s * 6, 2);
   const up = flat ? 2 : 8, extra = [];

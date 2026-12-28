@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isUp, ways } from './words.js';
 
-export const BIT = { up: 1, net: 2, pkg: 4, open: 8, key: 16, sign: 32, licence: 64, code: 128, domain: 256, retired: 512 };
+export const BIT = { up: 1, net: 2, pkg: 4, open: 8, key: 16, sign: 32, licence: 64, code: 128, domain: 256, retired: 512, free: 1024 };
 export const ROW = { slug: 0, name: 1, by: 2, maker: 3, topics: 4, bits: 5, stars: 6, score: 7, last: 8, at: 9, size: 10, text: 11, pub: 12, guide: 13 };
 export function bitsOf(r, w = ways(r)) {
   const need = w.net?.wants, keyed = (w.pkg?.need || []).some((e) => e.isSecret); let b = 0;
-  if (isUp(r)) b |= BIT.up; if (w.net) b |= BIT.net; if (w.pkg) b |= BIT.pkg; if (need === 'open' || (w.pkg && !(w.pkg.need || []).length)) b |= BIT.open; if (need === 'key' || keyed) b |= BIT.key; if (need === 'oauth') b |= BIT.sign;
+  if (isUp(r)) b |= BIT.up; if (w.net) b |= BIT.net; if (w.pkg) b |= BIT.pkg; if (need === 'open' || (w.pkg && !(w.pkg.need || []).length)) b |= BIT.open; if (need === 'key' || keyed) b |= BIT.key; if (need === 'oauth') b |= BIT.sign; if (need === 'open') b |= BIT.free;
   if (r.r?.licence && r.r.licence !== 'NOASSERTION') b |= BIT.licence; if (r.r && !r.r.gone) b |= BIT.code; if (r.m.kind === 'domain') b |= BIT.domain; if (r.old || r.r?.archived) b |= BIT.retired; return b;
 }
 export function writeStore(dir, { records, makers, topics }, { day, seen, counts }) {

@@ -9,6 +9,7 @@ const today = new Date().toISOString().slice(0, 10), rank = ranks(work), list = 
 for (const [id, d] of lines(work, 'downloads.jsonl', 'id')) { const p = packages.get(`npm ${id}`); if (p) p.month = d.month; }
 let kept = new Map(); try { const s = openStore(out); kept = new Map(s.rows.map((r, i) => [s.read(i).n, r[0]])); s.close(); } catch { /* the first time */ }
 const picked = pick(list, rank), done = finish(picked, { probes: lines(work, 'probes.jsonl', 'url'), github: lines(work, 'github.jsonl', 'repo'), packages, kept, rank, guides, today });
-const seen = fs.statSync(path.join(work, 'registry.json')).mtime.toISOString(), counts = { registry: list.length, pages: done.records.length, dropped: { ...picked.dropped, ...done.dropped } };
+const seen = fs.statSync(path.join(work, 'registry.json')).mtime.toISOString(), counts = { registry: list.length, pages: done.records.length, dropped: { ...picked.dropped, shown: done.makers.reduce((n, m) => n + (m.series?.length || 0), 0) } }; for (const [k, n] of Object.entries(done.dropped)) counts.dropped[k] = (counts.dropped[k] || 0) + n;
+const sum = counts.pages + Object.values(counts.dropped).reduce((a, b) => a + b, 0); if (sum !== counts.registry) console.warn(`${counts.registry - sum} entries are not accounted for`);
 writeStore(out, done, { day: today, seen, counts });
 console.log(counts); console.log(`${done.makers.length} makers, ${done.makers.filter((m) => m.series).length} with a long series. kept ${kept.size} addresses`);

@@ -18,12 +18,13 @@ export function makerOf(name) {
 
 // text from strangers: one line, no control or direction characters, no pictures, no markup
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", '#x27': "'" };
+// oxlint-disable-next-line no-control-regex -- taking them out is the point
 export const plain = (s, most = 400) => String(s ?? '').normalize('NFC').replace(/&(amp|lt|gt|quot|apos|nbsp|#39|#x27);/gi, (_, e) => ENTITY[e.toLowerCase()]).replace(/<\/?(?:a|abbr|b|blockquote|br|button|code|div|em|form|h[1-6]|hr|i|iframe|img|input|li|link|meta|object|ol|p|pre|q|s|script|small|span|strong|style|sub|sup|svg|table|td|th|tr|u|ul|video)\b[^>]{0,200}>/gi, ' ').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff\u00ad]/g, ' ').replace(/[\p{Extended_Pictographic}\ufe0f\u20e3\u{e0000}-\u{e007f}]/gu, '').replace(/[\u2014\u2013]/g, '-').replace(/[`*_]{2,}/g, '').replace(/\s+/g, ' ').trim().slice(0, most);
 
 // what we do not list, and why
 const DROP = [
   ['adult', /\b(porn\w*|xxx|escort (?:service|agency|girls?)|onlyfans|erotic\w*|hentai|sex(?:ual)? (?:chat|toys?|cam|roleplay)|adult (?:content|chat|toys?|entertainment)|camgirls?|ai girlfriend|nudes?|nuditok|fansly|strip ?clubs?|fetish)\b|\bnsfw\b(?!.{0,60}(?:detect|filter|moderat|classif|safe|check))(?<!(?:detect|filter|block|moderat).{0,40}nsfw)/i],
-  ['gambling', /\b(casinos?|gambl\w*|sportsbooks?|sports? bet\w*|betting|bookmakers?|wager\w*|slot machines?|poker rooms?|lotter(?:y|ies)|lotto|roulette|parlays?|odds (?:api|feed|compar\w*)|best odds|polymarket|kalshi|prediction markets?|satta|jackpots?|horse racing tips?|tipsters?)\b/i],
+  ['gambling', /\b(casinos?|gambl\w*|sportsbooks?|sports? bet\w*|betting|bookmakers?|wager\w*|slot machines?|poker rooms?|lotter(?:y|ies)|lotto|quiniela|powerball|mega millions|euromillions|roulette|parlays?|odds (?:api|feed|compar\w*)|best odds|polymarket|kalshi|prediction markets?|satta|jackpots?|horse racing tips?|tipsters?)\b/i],
   ['pump', /\b(meme ?coins?|pump\.?fun|airdrops?|presale|token launch\w*|launch (?:a |your )?tokens?|snip(?:e|er|ing) (?:bot|tokens?)|degen\w*|rug ?pulls?|shitcoins?|100x|moonshots?|alpha calls?|copy ?trad\w*|trading signals?|crypto signals?|yield farm\w*|perp(?:s|etuals?)? trad\w*|bonding curves?|whale (?:alerts?|track\w*|watch\w*)|wen moon|honeypot (?:check|detect)\w*)\b/i],
   ['harm', /\b(ddos (?:attack|for hire|tool)s?|keyloggers?|phishing kits?|carding|stolen cards?|fake (?:id|passport|review|followers?)s?|buy (?:followers|likes|reviews)|undress\w*|(?:make|create|generate) deepfakes?|stealer|bypass(?:es|ing)? (?:captchas?|paywalls?|kyc|ai detect\w*)|captcha solv\w*|solve captchas?|account generator|firearms?|ammunition|cannabis|marijuana|steroids?|essay writing service)\b/i],
   // words meant for the model that reads the list, not for a person

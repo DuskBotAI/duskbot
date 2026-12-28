@@ -13,6 +13,10 @@
    "/mcp/github",
    "github"
   ],
+  "io.github.grafana/mcp-grafana": [
+   "/mcp/grafana",
+   "grafana"
+  ],
   "com.atlassian/atlassian-mcp-server": [
    "/mcp/jira",
    "jira"
@@ -40,6 +44,10 @@
   "io.github.microsoft/playwright-mcp": [
    "/mcp/playwright",
    "playwright"
+  ],
+  "com.stripe/mcp": [
+   "/mcp/stripe",
+   "stripe"
   ],
   "com.supabase/mcp": [
    "/mcp/supabase",

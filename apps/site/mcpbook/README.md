@@ -13,21 +13,15 @@ deeper, so the two can never want the same address.
 | `/mcp/servers/<server>.json` | the same facts as data |
 | `/mcp/servers/find/<query>.json` | what the search box asks. the query is base64url, because a family's files are not given a query string |
 
-## two lines the engine still needs
+## one line the engine could still change
 
-This folder is `mcpbook/`, and `/mcp` belongs to the written guides. Until the engine says so too, nothing here is served:
+`catalog/config.js` gives this family all of `/mcp`. A written guide still shows, because the family says no to its address and the server goes on to the
+files. But the seo loop leaves out every page `isCatalog` names, so it would not see how the guides do in search. This ends that, and gives room to grow (the
+data takes about 80 MB of the thread's memory, the limit is 128):
 
 ```js
-// catalog/config.js
 mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp/servers', '/mcp/servers.md', '/mcp/servers/'], heapMb: 192 },
 ```
-
-```sh
-# deploy.sh, the list of families to copy
-for family in statusbook models mcpbook; do
-```
-
-`tools/register.mjs` says the same to one process, for trying it before that: `node --import ./mcpbook/tools/register.mjs <anything>`.
 
 ## who gets a page
 
@@ -35,7 +29,7 @@ for family in statusbook models mcpbook; do
 - Something of it is there: its address answers, or its package can be fetched. Code alone, with no way to start it, is not enough.
 - The same words, address or package a second time is a copy. The oldest entry keeps its page.
 - A maker with 15 or more entries behind one address or repository gets one page for all of them, and so does one with 60 or more. There, only a server with 3 stars or 500 downloads a month of its own keeps its own page.
-- Six or so with `undefined` or `NaN` in a name are left out, so the audit can keep looking for those words as holes in a page.
+- Ten or so whose own text has `undefined`, `NaN`, "no results" or "coming soon" in it are left out, so the audit and the release can keep taking those words for a hole in a page.
 - A server a written guide is about points search engines at the guide while the guide is there, and is not listed.
 
 `score` is expected search visits a month. Pages about one MCP server on the best known list bring about 3 each, so 3 is the most ours may hope for.
@@ -67,7 +61,7 @@ node mcpbook/tools/probe.mjs $W & node mcpbook/tools/github.mjs $W & node mcpboo
 node mcpbook/tools/probe.mjs $W --again                     # what did not answer, once more
 node mcpbook/tools/downloads.mjs $W
 node mcpbook/tools/build.mjs $W <data>/mcp                  # keeps the addresses of the build that is there
-DUSK_CATALOG_DIR=<data> node --import ./mcpbook/tools/register.mjs catalog/audit.mjs mcp
+DUSK_CATALOG_DIR=<data> node catalog/audit.mjs mcp
 ```
 
 Copy it up as in the catalog's runbook, both files together: `rsync -a --chmod=D755,F644 <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`.

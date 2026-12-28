@@ -40,7 +40,7 @@ export function createFamily({ dataDir, asset, log = console, now = Date.now, fe
     for (let n = 0; n < 200 && !stopped; n++) {
       const res = await fetchImpl(`${REGISTRY}?limit=100&updated_since=${encodeURIComponent(since)}${cursor && `&cursor=${encodeURIComponent(cursor)}`}`, { headers: { 'user-agent': 'dusk.bot mcp directory (+https://dusk.bot/mcp/servers)' }, signal: AbortSignal.timeout(30_000) }); if (!res.ok) throw new Error(`the registry answered ${res.status}`);
       const d = await res.json(); for (const x of d.servers || []) { const m = x._meta?.['io.modelcontextprotocol.registry/official'] || {}; if (m.isLatest === false) continue; if (!known.has(x.server.name)) { if (m.status === 'active' && m.publishedAt > changes.built) changes.fresh++; continue; } const s = shape(x); changes.news[s.n] = { slug: known.get(s.n), day: today(), v: s.v, upd: s.upd, ...(m.status !== 'active' && { old: true, why: s.why, gone: m.status === 'deleted' || undefined }), ...(s.net && { net: s.net }) }; }
-      cursor = d.metadata?.nextCursor; if (!cursor) break; await new Promise((r) => { setTimeout(r, 400).unref?.(); });
+      cursor = d.metadata?.nextCursor; if (!cursor) break; await new Promise((r) => { setTimeout(r, 400); });
     }
     changes.seen = started; dirty = true; save(true); note = `${store.rows.length} servers, built ${store.day}, ${changes.fresh} new ones wait for the next build`;
   }
@@ -86,7 +86,7 @@ export function createFamily({ dataDir, asset, log = console, now = Date.now, fe
       if (!p.startsWith(`${BASE}/`) || !ready()) return null;
       const f = /^\/mcp\/servers\/find\/([\w-]{0,400})\.json$/.exec(p); if (f) return { type: 'application/json; charset=utf-8', body: JSON.stringify(R.found(decode(f[1]))), cacheSeconds: 600 };
       const one = /^\/mcp\/servers\/([a-z0-9-]+)\.json$/.exec(p), i = one && store.by.get(one[1]); if (i === null || i === undefined) return null;
-      const { s, near, k, name, full, m, guide, ...r } = patch(store.read(i)); return { type: 'application/json; charset=utf-8', body: JSON.stringify({ about: 'n name, d description, v version, net addresses, pkg packages, r repository, p what we heard. from the official mcp registry (cc0), github and the package registries', page: `https://dusk.bot${BASE}/${s}`, title: name, maker: m.name, topics: k, checked: store.day, ...r }), cacheSeconds: 900 };
+      const r = patch(store.read(i)), { s, k, name, m } = r; for (const x of ['s', 'near', 'k', 'name', 'full', 'm', 'guide']) delete r[x]; return { type: 'application/json; charset=utf-8', body: JSON.stringify({ about: 'n name, d description, v version, net addresses, pkg packages, r repository, p what we heard. from the official mcp registry (cc0), github and the package registries', page: `https://dusk.bot${BASE}/${s}`, title: name, maker: m.name, topics: k, checked: store.day, ...r }), cacheSeconds: 900 };
     },
     step, news, get store() { return store; },
   };

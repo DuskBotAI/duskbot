@@ -90,7 +90,7 @@ export async function ping({ dir, siteUrl, state, today, log = console, dry = fa
   for (let i = 0; i < todo.length; i += per) {
     const batch = todo.slice(i, i + per), probe = batch.filter((_, k) => k % Math.ceil(batch.length / 4) === 0);
     for (const p of probe) {
-      const r = await fetchImpl(siteUrl + encodeURI(p), { redirect: 'manual', signal: AbortSignal.timeout(20_000) }), html = await r.text();
+      const r = await fetchImpl(`${siteUrl}${encodeURI(p)}?seo-loop=${Date.now()}`, { redirect: 'manual', signal: AbortSignal.timeout(20_000) }), html = await r.text();
       if (r.status !== 200 || /noindex/i.test(r.headers.get('x-robots-tag') || '') || /<meta name="robots" content="[^"]*noindex/i.test(html)) throw new Error(`${p} is not released on the live site yet (${r.status}); ${sent} were sent before it`);
     }
     const res = await fetchImpl(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(siteUrl).host, key, keyLocation: `${siteUrl}/${key}.txt`, urlList: batch.map((p) => siteUrl + encodeURI(p)) }), signal: AbortSignal.timeout(30_000) });

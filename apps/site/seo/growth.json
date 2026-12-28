@@ -34,6 +34,11 @@
     "max_growth_vs_last": 2,
     "per_day": 150
   },
+  "data_families": {
+    "_about": "pages made from data (status, models, mcp; apps/site/catalog) do not count against the caps above. owner, 29 december 2026: \"We'll list out 2,000 pages, I guess now, and we'll let Google parse it and make it live. Slowly, slowly, it will make the other pages live.\" written pages keep the pace above. the numbers after the first wave are in catalog/pace.json.",
+    "ordered": "2026-12-29",
+    "first_wave": 2000
+  },
   "freeze": [],
   "prune": {
     "refresh_day": 60,

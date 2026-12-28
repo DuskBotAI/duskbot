@@ -1,0 +1,26 @@
+{
+  "_about": "how fast pages made from data are given to google, by the daily job (loop.mjs). plain numbers, change them here. shares are between 0 and 1. owner, 29 december 2026: about 2,000 at once first, then more by themselves after seeing how google takes them.",
+  "families": {
+    "status": { "on": true },
+    "models": { "on": true },
+    "mcp": { "on": false, "why": "last, after status and models have shown they earn" }
+  },
+  "look": {
+    "_": "settled: a page counts once it has been out this many days. fresh: how long one look at google's index holds. enough: with fewer pages looked at than this nothing is decided. the inspection quota is 2,000 a day for the whole site; site_total is where this job stops, the written pages' loop included",
+    "settled_days": 7, "fresh_days": 14, "enough": 40, "window_days": 28, "inspect_per_day": 300, "site_total_per_day": 1800
+  },
+  "grow": {
+    "_": "a family grows when google has this share of what was looked at and has shown this share at least once. a new wave is this share of what is out, never under least or over most. earning more clicks a page than all families together doubles it, no click at all after 28 days halves it",
+    "indexed_share": 0.6, "seen_share": 0.1, "step_share": 0.3, "least": 50, "most": 1000, "rest_days": 7
+  },
+  "shrink": {
+    "_": "a family gives pages back to the stock when google has under this share of its pages that are at least page_days old. only pages google does not have and never showed go back, most of them a day",
+    "indexed_share": 0.2, "page_days": 28, "most": 300
+  },
+  "stop": {
+    "_": "everything stops when the clicks on brand_pages over recent_days are under brand_share of their usual day and under their worst recent_days of the usual_days before, or when the whole site's impressions fall under site_share the same way. under least_* a day there is too little to judge by",
+    "brand_pages": ["/", "/download", "/pricing", "/about", "/facts", "/docs"],
+    "recent_days": 3, "usual_days": 28, "brand_share": 0.6, "least_clicks": 8, "site_share": 0.4, "least_impressions": 200
+  },
+  "indexnow": { "per_day": 500, "per_request": 100 }
+}

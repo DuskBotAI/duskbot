@@ -1,0 +1,157 @@
+// gives addresses to search engines and takes them back. the only thing that writes release/released.json
+//   node catalog/release.mjs --status                          what is out, by wave and family
+//   node catalog/release.mjs --wave --count 2000 [--family f] [--dry-run]   the best pages not out yet, as one new wave
+//   node catalog/release.mjs --back <path | family | wave-3 | /status/github/*> [--why "..."]   back into stock, and it stays there
+//   node catalog/release.mjs --free <the same words>           lets something taken back go out again
+//   node catalog/release.mjs --ping [--dry-run]                tells indexnow about released pages it has not heard of, a few at a time
+//   node catalog/release.mjs --go                              takes away the hold the daily job put on when something looked wrong
+// DUSK_CATALOG_DIR is the data folder. the running site reads the file again within five seconds; no restart, no deploy
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { FAMILIES, LIMITS } from './config.js';
+import { createHost } from './host.js';
+import { readState, writeState } from './state.js';
+import { problems } from '../check-index.mjs';
+import { ENDPOINT } from '../seo/jobs/indexnow.mjs';
+import { localDay } from '../seo/quality.mjs';
+import { State } from '../seo/loop/state.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const pace = JSON.parse(fs.readFileSync(path.join(here, 'pace.json'), 'utf8'));
+export const landing = path.join(here, '..', 'public', 'landing');
+export const familyOf = (p, families = FAMILIES) => Object.keys(families).find((id) => families[id].prefixes.some((x) => (x.endsWith('/') ? p.startsWith(x) : p === x))) || null;
+
+// every family that is here, reading what is on disk and asking nobody
+export async function openHosts({ dir, siteUrl, root = landing, only = null, named = null, log = console, families = FAMILIES }) {
+  const hosts = [];
+  for (const [id, f] of Object.entries(families)) {
+    if ((only && id !== only) || (f.only === 'named' && !(named || []).includes(id)) || !fs.existsSync(new URL(f.module, import.meta.url))) continue;
+    const host = await createHost({ id, dir, root, siteUrl, log, families }); await host.family.start({ poll: false }); hosts.push(host);
+  }
+  return hosts;
+}
+export const closeHosts = (hosts) => Promise.all(hosts.map((h) => h.family.stop()));
+
+// what was taken back stays back: one address, everything under a /path/*, or a whole family
+export function holds(held) {
+  const exact = new Set(), under = [], families = new Set();
+  for (const { what } of held) if (what.endsWith('/*')) under.push(what.slice(0, -1)); else if (what.startsWith('/')) exact.add(what); else families.add(what);
+  return (p, family) => families.has(family) || exact.has(p) || under.some((u) => p.startsWith(u));
+}
+
+// the best pages that are not out, each held to what a page in the sitemap must be before it is taken
+export async function choose({ hosts, state, count, siteUrl, log = console }) {
+  const held = holds(state.held), waiting = new Map();
+  for (const h of hosts) for (const x of h.family.list()) if (!state.pages[x.path] && !held(x.path, h.id) && x.score > 0) waiting.set(x.path, { path: x.path, score: x.score, host: h });
+  const order = [...waiting.values()].sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)), taken = new Map(), titles = new Set(), skipped = [];
+  async function take(x) {
+    if (taken.has(x.path) || x.no) return;
+    // the page above it goes first, so nothing is released that hangs in the air
+    const above = waiting.get(x.path.slice(0, x.path.lastIndexOf('/')));
+    if (above) await take(above);
+    if (taken.size >= count) return;
+    let why;
+    try {
+      const out = await x.host.answer(x.path);
+      const html = out?.body && String(out.body).replace('content="noindex, follow"', 'content="max-image-preview:large"'), title = html && /<title>([^<]*)/.exec(html)?.[1];
+      why = !out ? 'no page' : out.location ? `goes to ${out.location}` : problems(siteUrl + encodeURI(x.path), { status: out.status, headers: { 'content-type': out.type }, body: html })[0] || (titles.has(title) ? `same title as another page: ${title}` : null);
+      if (!why) titles.add(title);
+    } catch (err) { why = `could not be made: ${err.message}`; }
+    if (why) { x.no = true; skipped.push({ path: x.path, why }); } else taken.set(x.path, x);
+  }
+  for (const x of order) { if (taken.size >= count) break; await take(x); }
+  if (skipped.length) log.log(`${skipped.length} pages did not pass and stay in stock, for example ${skipped.slice(0, 5).map((s) => `${s.path} (${s.why})`).join('; ')}`);
+  return { paths: [...taken.values()].map((x) => ({ path: x.path, family: x.host.id })), waiting: waiting.size, skipped };
+}
+
+export function addWave(state, picked, today) {
+  const n = Math.max(0, ...state.waves.map((w) => w.n)) + 1, families = {}, pages = { ...state.pages };
+  for (const { path: p, family } of picked) { pages[p] = [n, today]; families[family] = (families[family] || 0) + 1; }
+  return { ...state, pages, waves: [...state.waves, { n, at: today, count: picked.length, families }] };
+}
+export function takeBack(state, what, { why = '', today, families = FAMILIES }) {
+  const list = [what].flat(), wave = (w) => /^wave-(\d+)$/.exec(w)?.[1], pages = { ...state.pages }, held = [...state.held]; let n = 0;
+  for (const w of list) {
+    if (!w.startsWith('/') && !wave(w) && !families[w]) throw new Error(`${w} is not an address, a family or a wave`);
+    const hit = wave(w) ? (p, x) => x[0] === Number(wave(w)) : holds([{ what: w }]), out = [];
+    for (const [p, x] of Object.entries(pages)) if (wave(w) ? hit(p, x) : hit(p, familyOf(p, families))) { delete pages[p]; out.push(p); n++; }
+    for (const h of wave(w) ? out : [w]) if (!held.some((x) => x.what === h)) held.push({ what: h, at: today, why });
+  }
+  return { state: { ...state, pages, held }, n };
+}
+
+// indexnow hears about a page once, after the live site shows it as released. what was sent is written down after each batch
+export async function ping({ dir, siteUrl, state, today, log = console, dry = false, fetchImpl = fetch, most = pace.indexnow.per_day, per = pace.indexnow.per_request, key = fs.readFileSync(path.join(here, '..', 'seo', 'indexnow-key.txt'), 'utf8').trim() }) {
+  const file = path.join(dir, 'release', 'pinged.json'), told = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const today_ = Object.values(told).filter((d) => d === today).length, todo = Object.keys(state.pages).filter((p) => !told[p]).slice(0, Math.max(0, most - today_));
+  if (dry || !todo.length) { log.log(`indexnow: ${todo.length} pages ${dry ? 'would be sent' : 'to send'}`); return 0; }
+  let sent = 0;
+  for (let i = 0; i < todo.length; i += per) {
+    const batch = todo.slice(i, i + per), probe = batch.filter((_, k) => k % Math.ceil(batch.length / 4) === 0);
+    for (const p of probe) {
+      const r = await fetchImpl(siteUrl + encodeURI(p), { redirect: 'manual', signal: AbortSignal.timeout(20_000) }), html = await r.text();
+      if (r.status !== 200 || /noindex/i.test(r.headers.get('x-robots-tag') || '') || /<meta name="robots" content="[^"]*noindex/i.test(html)) throw new Error(`${p} is not released on the live site yet (${r.status}); ${sent} were sent before it`);
+    }
+    const res = await fetchImpl(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(siteUrl).host, key, keyLocation: `${siteUrl}/${key}.txt`, urlList: batch.map((p) => siteUrl + encodeURI(p)) }), signal: AbortSignal.timeout(30_000) });
+    if (res.status !== 200 && res.status !== 202) throw new Error(`indexnow answered ${res.status}; ${sent} were sent before it`);
+    for (const p of batch) told[p] = today;
+    fs.writeFileSync(`${file}.new`, JSON.stringify(told) + '\n'); fs.renameSync(`${file}.new`, file);
+    sent += batch.length;
+  }
+  log.log(`indexnow: ${sent} pages sent`);
+  return sent;
+}
+
+export const holdFile = (dir) => path.join(dir, 'release', 'HOLD');
+export const heldBack = (dir) => { try { return fs.readFileSync(holdFile(dir), 'utf8').trim() || 'no reason given'; } catch (err) { if (err.code === 'ENOENT') return null; throw err; } };
+// one writer at a time: the daily job and a person at the keyboard
+export async function locked(dir, today, work) {
+  const unlock = new State(path.join(dir, 'release'), { today }).lock();
+  if (!unlock) throw new Error('another release job is running; try again in a few minutes');
+  try { return await work(); } finally { unlock(); }
+}
+
+export function statusText(state, dir) {
+  const by = {}; for (const [p, [w]] of Object.entries(state.pages)) { const f = familyOf(p) || 'other'; (by[w] ??= {})[f] = (by[w][f] || 0) + 1; }
+  const lines = [`${Object.keys(state.pages).length} addresses are released`];
+  for (const w of state.waves) lines.push(`  wave ${w.n}, ${w.at}: ${w.count} went out${by[w.n] ? `, now ${Object.entries(by[w.n]).map(([f, n]) => `${n} ${f}`).join(', ')}` : ', none left'}`);
+  if (state.held.length) lines.push(`taken back and kept back: ${state.held.length}, last ${state.held.slice(-5).map((h) => `${h.what}${h.why ? ` (${h.why})` : ''}`).join(', ')}`);
+  const hold = heldBack(dir); if (hold) lines.push(`ON HOLD: ${hold}. after a look, --go starts it again`);
+  if (fs.existsSync(path.join(dir, 'STOP'))) lines.push('STOPPED: the STOP file is there, visitors get "try again" on all of these pages');
+  return lines.join('\n');
+}
+
+export async function main(argv = process.argv.slice(2), env = process.env, log = console) {
+  const has = (n) => argv.includes(`--${n}`), arg = (n) => { const i = argv.indexOf(`--${n}`), v = argv[i + 1]; return i >= 0 && v && !v.startsWith('--') ? v : null; };
+  const dir = env.DUSK_CATALOG_DIR, siteUrl = (env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''), today = localDay(), dry = has('dry-run');
+  if (!dir) throw new Error('set DUSK_CATALOG_DIR to the data folder');
+  if (has('status') || !argv.length) return log.log(statusText(readState(dir), dir));
+  if (has('ping')) return void await ping({ dir, siteUrl, state: readState(dir), today, dry, log });
+  if (has('go')) { fs.rmSync(holdFile(dir), { force: true }); return log.log('the hold is gone'); }
+  for (const verb of ['back', 'free']) if (has(verb)) {
+    const what = arg(verb); if (!what) throw new Error(`--${verb} needs an address, a family or a wave`);
+    return locked(dir, today, () => {
+      const state = readState(dir);
+      if (verb === 'free') { const held = state.held.filter((h) => h.what !== what); if (held.length === state.held.length) throw new Error(`${what} was not taken back`); if (!dry) writeState(dir, { ...state, held }); return log.log(`${what} may go out again`); }
+      const { state: next, n } = takeBack(state, what, { why: arg('why') || 'by hand', today });
+      if (!dry) writeState(dir, next);
+      log.log(`${dry ? 'would take back' : 'took back'} ${n} addresses (${what})`);
+    });
+  }
+  if (!has('wave')) throw new Error('say --status, --wave, --back, --free, --ping or --go');
+  const count = Number(arg('count')), family = arg('family');
+  if (!Number.isInteger(count) || count < 1 || count > LIMITS.perSitemap) throw new Error(`--count is a number from 1 to ${LIMITS.perSitemap}`);
+  if (family && !FAMILIES[family]) throw new Error(`there is no family ${family}`);
+  const hold = heldBack(dir); if (hold && !dry) throw new Error(`on hold: ${hold}. look first, then --go`);
+  await locked(dir, today, async () => {
+    const hosts = await openHosts({ dir, siteUrl, only: family, named: env.DUSK_CATALOG_FAMILIES?.split(','), log });
+    try {
+      const state = readState(dir), { paths, waiting } = await choose({ hosts, state, count, siteUrl, log }), next = addWave(state, paths, today), w = next.waves.at(-1);
+      if (!paths.length) return log.log('nothing to release');
+      if (!dry) writeState(dir, next);
+      log.log(`${dry ? 'would release' : 'released'} ${paths.length} of ${waiting} waiting as wave ${w.n}: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}\nfirst: ${paths.slice(0, 12).map((x) => x.path).join(' ')}\nlast: ${paths.slice(-3).map((x) => x.path).join(' ')}`);
+    } finally { await closeHosts(hosts); }
+  });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) main().then(() => process.exit(0), (err) => { console.error(`error: ${err.message}`); process.exit(1); });

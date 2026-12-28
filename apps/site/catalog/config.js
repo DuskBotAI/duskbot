@@ -29,3 +29,6 @@ export const LIMITS = {
 
 // a prefix that ends in / covers what is under it; one that does not is that address only (and its .md, .json ...)
 export const covers = (prefix, path) => (prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix || (path.startsWith(`${prefix}.`) && !path.includes('/', 1)));
+
+// made from data, so not a page the seo loop writes, merges or plans
+export const isCatalog = (path) => Object.values(FAMILIES).some((f) => f.prefixes.some((p) => covers(p, path)));

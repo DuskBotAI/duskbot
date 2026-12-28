@@ -1,0 +1,239 @@
+// node --test catalog/*.node-test.mjs
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { createCatalog } from './index.js';
+import { covers, isCatalog, FAMILIES } from './config.js';
+import { readState, writeState, watchState } from './state.js';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked } from './release.mjs';
+import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
+import { run } from './loop.mjs';
+import { State } from '../seo/loop/state.mjs';
+import { readLive } from '../seo/loop/ship.mjs';
+
+const quiet = { log() {}, info() {}, warn() {}, error() {} }, siteUrl = 'https://dusk.bot', wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const folder = (t, count = 50) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dusk-catalog-')); fs.mkdirSync(path.join(dir, 'fake')); fs.writeFileSync(path.join(dir, 'fake', 'fake.json'), JSON.stringify({ count })); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; };
+async function until(check, ms = 8000) { const end = Date.now() + ms; for (;;) { const v = await check(); if (v) return v; if (Date.now() > end) throw new Error('waited too long'); await wait(25); } }
+// a small site with the catalog in front of its own not-found page
+async function site(t, dir, options = {}) {
+  const catalog = createCatalog({ dir, root: landing, named: ['fake'], log: quiet, ...options, limits: { watchMs: 50, restartMs: 50, ...options.limits } });
+  const server = http.createServer((req, res) => { const at = req.url.split('?')[0]; const own = () => { res.writeHead(at === '/' ? 200 : 404); res.end(at === '/' ? 'home' : 'the site says no'); }; if (catalog.takes(at)) catalog.handle(req, res, at, { markdown: /markdown/.test(req.headers.accept || '') }).then((done) => done || own()); else own(); });
+  await new Promise((r) => { server.listen(0, '127.0.0.1', r); }); catalog.start();
+  t.after(async () => { server.closeAllConnections(); server.close(); await catalog.stop(); });
+  const base = `http://127.0.0.1:${server.address().port}`, get = (at, headers = {}) => fetch(base + at, { redirect: 'manual', headers });
+  await until(() => catalog.health().ok || options.down);
+  return { catalog, get };
+}
+
+test('a stock page says noindex twice, a released one not at all, and a release needs no restart', async (t) => {
+  const dir = folder(t), { get } = await site(t, dir);
+  const stock = await get('/fake/thing-3'), html = await stock.text();
+  assert.equal(stock.status, 200);
+  assert.equal(stock.headers.get('x-robots-tag'), 'noindex, follow');
+  assert.match(html, /<meta name="robots" content="noindex, follow">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/dusk\.bot\/fake\/thing-3">/);
+  assert.ok(!/\{\{\w+\}\}/.test(html));
+  writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-3', family: 'fake' }], '2026-12-29'));
+  const out = await until(async () => { const r = await get('/fake/thing-3'); return r.headers.get('x-robots-tag') === null && r; });
+  assert.match(await out.text(), /<meta name="robots" content="max-image-preview:large">/);
+  const xml = await until(async () => { const r = await get('/sitemaps/wave-1.xml'); return r.status === 200 && r.text(); });
+  assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)/g)].map((m) => [m[1], m[2]]), [['https://dusk.bot/fake/thing-3', '2026-12-04']]);
+  assert.equal((await get('/sitemaps/wave-2.xml')).status, 404);
+});
+
+test('aliases and other spellings go to the one address with a 301, what is not there is the site\'s own 404', async (t) => {
+  const { get } = await site(t, folder(t));
+  for (const [from, to] of [['/fake/old-name', '/fake/thing-1'], ['/fake/Thing-2', '/fake/thing-2'], ['/fake/thing-2/', '/fake/thing-2']]) { const r = await get(from); assert.equal(r.status, 301); assert.equal(r.headers.get('location'), to); }
+  for (const at of ['/fake/thing-51', '/fake/nope', '/fake/%00', '/fake/%zz', '/fake/thing-1/more', '/fake/thing-99.json', '/fakes', '/catalog/fake/../index.js', '/catalog/fake/index.js', '/catalog/fake/config.0123456789.js']) assert.equal((await get(at)).status, 404, at);
+  const post = await fetch(`${(await get('/')).url}fake/thing-1`, { method: 'POST' }); assert.equal(post.status, 404);
+});
+
+test('markdown for assistants, json for programs, both never indexed, and css that can be kept for good', async (t) => {
+  const { get } = await site(t, folder(t));
+  for (const [at, accept] of [['/fake/thing-1.md', '*/*'], ['/fake/thing-1', 'text/markdown']]) { const r = await get(at, { accept }); assert.match(r.headers.get('content-type'), /markdown/); assert.equal(r.headers.get('x-robots-tag'), 'noindex'); assert.equal(r.headers.get('link'), '<https://dusk.bot/fake/thing-1>; rel="canonical"'); assert.match(await r.text(), /# thing 1/); }
+  assert.match((await get('/fake/thing-1', { accept: 'text/html' })).headers.get('content-type'), /html/);
+  const json = await get('/fake/thing-7.json'); assert.deepEqual(await json.json(), { n: 7 }); assert.equal(json.headers.get('access-control-allow-origin'), '*'); assert.equal(json.headers.get('x-robots-tag'), 'noindex');
+  const css = /href="(\/catalog\/fake\/[^"]+\.css)"/.exec(await (await get('/fake/thing-1')).text())[1];
+  assert.match((await get(css)).headers.get('cache-control'), /immutable/);
+  assert.equal((await get(css.replace(/\.[0-9a-f]{10}\./, '.0123456789.'))).headers.get('cache-control'), 'no-cache');
+  const first = await get('/fake/thing-1'), again = await get('/fake/thing-1', { 'if-none-match': first.headers.get('etag') }); assert.equal(again.status, 304);
+});
+
+test('a tracking tag shares the page, a question gets its own answer that is not kept', async (t) => {
+  const { get, catalog } = await site(t, folder(t));
+  await get('/fake/thing-1?utm_source=x&ref=y'); assert.equal(catalog.kept.answers, 1);
+  assert.match(await (await get('/fake/thing-1?q=blue')).text(), /thing 1 for blue/); assert.equal(catalog.kept.answers, 1);
+  assert.doesNotMatch(await (await get('/fake/thing-1')).text(), /for blue/);
+});
+
+test('a page that throws, hangs or eats all memory costs only itself', async (t) => {
+  const { get, catalog } = await site(t, folder(t), { limits: { answerMs: 300 } });
+  assert.equal((await get('/fake/broken')).status, 503); assert.equal((await get('/fake/thing-1')).status, 200);
+  await get('/fake/thing-2');
+  const slow = get('/fake/hang'); await wait(20);
+  const t0 = Date.now(); assert.equal((await get('/')).status, 200); assert.ok(Date.now() - t0 < 150, 'the site waited for a hung page');
+  const hung = await slow; assert.equal(hung.status, 503); assert.ok(hung.headers.get('retry-after'));
+  assert.equal((await get('/fake/thing-2')).status, 200, 'a kept answer is served while the family is away');
+  await until(async () => (await get('/fake/thing-4')).status === 200);
+  const t1 = Date.now(); assert.equal((await get('/fake/hang')).status, 503); assert.ok(Date.now() - t1 < 100, 'the same page may not hang it twice');
+  assert.equal((await get('/fake/thing-5')).status, 200);
+  assert.equal(catalog.health().families.fake.ok, true);
+});
+
+test('a family that runs out of memory is started again and the site never notices', async (t) => {
+  const { get } = await site(t, folder(t), { limits: { answerMs: 20_000 }, families: { fake: { ...FAMILIES.fake, heapMb: 48 } } });
+  const hungry = get('/fake/hungry'); assert.equal((await get('/')).status, 200);
+  assert.equal((await hungry).status, 503);
+  await until(async () => (await get('/fake/thing-1')).status === 200);
+});
+
+test('the STOP file turns everything off within seconds and back on', async (t) => {
+  const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29'));
+  const { get, catalog } = await site(t, dir), index = '<sitemapindex>\n</sitemapindex>';
+  await until(() => catalog.sitemapIndex(index).includes('/sitemaps/wave-1.xml'));
+  fs.writeFileSync(path.join(dir, 'STOP'), 'trying it');
+  const off = await until(async () => { const r = await get('/fake/thing-1'); return r.status === 503 && r; }); assert.equal(off.headers.get('retry-after'), '3600');
+  assert.equal(catalog.sitemapIndex(index), index); assert.equal((await get('/sitemaps/wave-1.xml')).status, 503); assert.equal((await get('/')).status, 200);
+  fs.rmSync(path.join(dir, 'STOP')); await until(async () => (await get('/fake/thing-1')).status === 200);
+  await until(() => catalog.sitemapIndex(index).includes('/sitemaps/wave-1.xml'));
+});
+
+test('a family that cannot load leaves the rest standing', async (t) => {
+  const { get, catalog } = await site(t, folder(t), { down: true, families: { fake: FAMILIES.fake, status: { ...FAMILIES.fake, prefixes: ['/broken/'] } }, named: ['fake', 'status'] });
+  await until(async () => (await get('/fake/thing-1')).status === 200);
+  assert.equal((await get('/broken/x')).status, 503); assert.equal(catalog.health().families.status.ok, false); assert.equal((await get('/')).status, 200);
+});
+
+test('the real server: off is as if it never existed, on it serves pages and lists the wave, and nothing private is served', async (t) => {
+  const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29'));
+  for (const mode of ['1', '0']) {
+    const port = 20000 + Math.floor(Math.random() * 20000), child = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('..', import.meta.url), env: { ...process.env, PORT: String(port), MONGODB_URI: '', DUSK_STATUS: 'still', DUSK_STATUS_DIR: dir, DUSK_CATALOG_DIR: dir, DUSK_CATALOG: mode, DUSK_CATALOG_FAMILIES: 'fake' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    t.after(() => child.kill());
+    const get = (at) => fetch(`http://127.0.0.1:${port}${at}`, { redirect: 'manual' }).catch(() => null);
+    await until(async () => (await get('/healthz'))?.ok);
+    if (mode === '1') { await until(async () => (await get('/fake/thing-1')).status === 200); await until(async () => (await (await get('/sitemaps/wave-1.xml')).text()).includes('/fake/thing-1')); assert.equal((await get('/catalog/health.json')).status, 200); } else { assert.equal((await get('/fake/thing-1')).status, 404); assert.equal((await get('/catalog/health.json')).status, 404); }
+    for (const at of ['/', '/pricing', '/status', '/is-claude-down', '/status/claude.json', '/sitemap.xml']) assert.equal((await get(at)).status, 200, at);
+    assert.equal((await get('/_shell.json')).status, 404);
+    const gone = new Promise((r) => { child.once('exit', r); }); child.kill('SIGTERM'); assert.equal(await gone, 0);
+  }
+});
+
+test('the release file: a broken one is never written over and keeps the last good answer', (t) => {
+  const dir = folder(t); assert.equal(readState(dir).waves.length, 0);
+  writeState(dir, addWave(readState(dir), [{ path: '/a', family: 'fake' }], '2026-12-29')); const w = watchState(dir, quiet); w.refresh(); assert.equal(w.stateOf('/a'), 'released'); assert.equal(w.stateOf('/b'), 'stock');
+  fs.writeFileSync(path.join(dir, 'release', 'released.json'), '{"v":1,'); assert.throws(() => readState(dir)); w.refresh(); assert.equal(w.stateOf('/a'), 'released');
+});
+
+test('a wave takes the best pages, never one twice, and what was taken back stays back', async (t) => {
+  const dir = folder(t, 30), hosts = await openHosts({ dir, siteUrl, named: ['fake'], only: 'fake', log: quiet }); t.after(() => closeHosts(hosts));
+  let state = readState(dir); const one = await choose({ hosts, state, count: 10, siteUrl, log: quiet });
+  assert.deepEqual(one.paths.map((p) => p.path), Array.from({ length: 10 }, (_, i) => `/fake/thing-${i + 1}`));
+  state = addWave(state, one.paths, '2026-12-29');
+  let back = takeBack(state, '/fake/thing-3', { today: '2026-12-29' }); assert.equal(back.n, 1);
+  back = takeBack(back.state, 'wave-1', { today: '2026-12-29' }); assert.equal(back.n, 9); assert.equal(Object.keys(back.state.pages).length, 0);
+  const two = await choose({ hosts, state: back.state, count: 5, siteUrl, log: quiet }); assert.equal(two.paths[0].path, '/fake/thing-11');
+  assert.equal(takeBack(addWave(state, [{ path: '/fake/thing-20', family: 'fake' }], '2026-12-30'), 'fake', { today: '2026-12-30' }).n, 11);
+  assert.equal((await choose({ hosts, state: { ...state, held: [{ what: 'fake' }] }, count: 5, siteUrl, log: quiet })).paths.length, 0);
+  assert.throws(() => takeBack(state, 'nonsense', { today: '2026-12-29' }));
+  assert.ok(holds([{ what: '/status/github/*' }])('/status/github/actions', 'status')); assert.ok(!holds([{ what: '/status/github/*' }])('/status/github', 'status'));
+});
+
+test('thin, broken, moved and twin pages never go out, and a page follows the one above it', async () => {
+  const words = 'word '.repeat(150), html = (p, title, text) => `<head><title>${title}</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}${p}"></head><main>${text}</main>`;
+  const pages = { '/x/a/deep': [9, html('/x/a/deep', 'deep', words)], '/x/a': [1, html('/x/a', 'a', words)], '/x/thin': [8, html('/x/thin', 'thin', 'few words')], '/x/twin': [7, html('/x/twin', 'deep', words)], '/x/other': [6, html('/x/a', 'other', words)], '/x/none': [5, null], '/x/b': [4, html('/x/b', 'b', words)], '/x/zero': [0, html('/x/zero', 'z', words)] };
+  const host = { id: 'fake', family: { list: () => Object.entries(pages).map(([p, [score]]) => ({ path: p, score })) }, answer: async (p) => pages[p][1] && { status: 200, type: 'text/html', body: pages[p][1] } };
+  const out = await choose({ hosts: [host], state: { pages: {}, held: [] }, count: 10, siteUrl, log: quiet });
+  assert.deepEqual(out.paths.map((p) => p.path), ['/x/a', '/x/a/deep', '/x/b']); assert.equal(out.skipped.length, 4);
+});
+
+// ---- the rules, with made-up answers from google ----
+const today = '2027-01-20', rules = { ...pace, families: { status: { on: true }, models: { on: true }, mcp: { on: false, why: 'last' } } };
+const made = (n, daysOld, { indexed = 0, seen = 0, clicks = 0, looked = n, from = 0 } = {}) => { const pages = [], index = {}, shown = {}; for (let i = from; i < from + n; i++) { const p = `/status/s${i}`, k = i - from; pages.push({ path: p, wave: 1, day: addDays(today, -daysOld) }); if (k < looked) index[p] = { indexed: k < indexed, checked: today }; if (k < seen) shown[p] = { impressions: 3, clicks: k < clicks ? 1 : 0 }; } return { pages, index, seen: shown }; };
+const say = (m, more = {}) => decide({ family: 'status', ...m, pace: rules, today, ...more });
+
+test('grow, hold, wait and shrink', () => {
+  assert.equal(say({ pages: [], index: {}, seen: {} }).state, 'new');
+  assert.equal(decide({ family: 'mcp', ...made(10, 20), pace: rules, today }).state, 'off');
+  assert.equal(say(made(200, 3)).state, 'wait');
+  const grow = say(made(200, 10, { indexed: 140, seen: 40, clicks: 4 })); assert.equal(grow.state, 'grow'); assert.equal(grow.count, 60);
+  assert.equal(say(made(200, 10, { indexed: 140, seen: 40, clicks: 10 }), { clicksPerPage: 0.01 }).count, 120);
+  assert.equal(say(made(400, 35, { indexed: 300, seen: 80 })).count, 60, 'no click after 28 days halves it');
+  assert.equal(say(made(9000, 10, { indexed: 9000, seen: 9000, clicks: 9 })).count, rules.grow.most);
+  assert.equal(say(made(200, 10, { indexed: 100, seen: 40 })).state, 'hold');
+  assert.equal(say(made(200, 10, { indexed: 180, seen: 5 })).state, 'hold');
+  assert.equal(say(made(200, 10, { indexed: 20, looked: 20, seen: 40 })).state, 'hold', 'too few looked at');
+  const young = made(200, 20, { indexed: 180, seen: 90 }), newer = made(60, 2, { from: 500 }); assert.equal(say({ ...young, pages: [...young.pages, ...newer.pages] }).state, 'wait');
+  const low = say(made(500, 30, { indexed: 50, seen: 60 })); assert.equal(low.state, 'shrink'); assert.equal(low.count, 0); assert.equal(low.back.length, 300); assert.ok(!low.back.includes('/status/s0') && !low.back.includes('/status/s59'), 'what google has or showed stays');
+  assert.equal(say(made(500, 20, { indexed: 50, seen: 60 })).state, 'hold', 'too young to give up on');
+});
+
+const steady = (n, value, last = []) => Array.from({ length: n }, (_, i) => ({ day: addDays('2026-12-01', i), value: i >= n - last.length ? last[i - n + last.length] : value + (i % 7 === 0 ? -value / 4 : i % 3) }));
+test('everything stops on a clear fall of the brand, a site-wide fall or a notice, and not on a weekend', () => {
+  const s = pace.stop, fall = (days) => fell(days, { recent: s.recent_days, usual: s.usual_days, under: s.brand_share, least: s.least_clicks, what: 'clicks' });
+  assert.equal(fall(steady(40, 40)), null); assert.equal(fall(steady(40, 40, [32, 28, 30])), null); assert.match(fall(steady(40, 40, [12, 10, 9])), /fell to 10/);
+  assert.equal(fall(steady(40, 4, [0, 0, 0])), null, 'too little to judge'); assert.equal(fall(steady(8, 40, [1, 1, 1])), null, 'no history');
+  const ok = { brand: steady(40, 40), site: steady(40, 3000), pace }; assert.deepEqual(reasonsToStop({ ...ok, notice: '' }), []);
+  assert.equal(reasonsToStop({ ...ok, notice: 'pure spam' }).length, 1); assert.equal(reasonsToStop({ ...ok, site: steady(40, 3000, [300, 200, 200]) }).length, 1);
+  assert.deepEqual(perDay([{ keys: ['b'] }, { keys: ['a'] }], [{ keys: ['b'], clicks: 2 }], 'clicks'), [{ day: 'a', value: 0 }, { day: 'b', value: 2 }]);
+});
+
+test('the looks at google\'s index are shared fairly and never go to young or freshly looked at pages', () => {
+  const a = made(100, 10, { looked: 0 }), b = made(5, 10, { from: 900, looked: 0 }), young = made(50, 2, { from: 2000, looked: 0 });
+  const out = toInspect({ byFamily: { status: [...a.pages, ...young.pages], models: b.pages }, index: { '/status/s1': { indexed: true, checked: today } }, pace, today, most: 20 });
+  assert.equal(out.length, 20); assert.equal(out.filter((p) => b.pages.some((x) => x.path === p)).length, 5); assert.ok(!out.includes('/status/s1')); assert.ok(!out.some((p) => young.pages.some((x) => x.path === p)));
+});
+
+// a whole day against a made-up search console
+function console_(dir, { indexed = 0.8, brand = 40, brandNow = brand } = {}) {
+  const until_ = addDays(today, -3), days = Array.from({ length: 38 }, (_, i) => addDays(until_, i - 37)), calls = { inspect: 0 };
+  return { calls, async inspect() { calls.inspect++; return { indexed: calls.inspect % 10 < indexed * 10, coverage: 'x' }; },
+    async pages() { return Object.fromEntries(Object.keys(readState(dir).pages).map((p, i) => [siteUrl + p, { impressions: i % 2, clicks: i % 5 ? 0 : 1 }])); },
+    async query({ filters }) { return days.map((d, i) => ({ keys: [d], clicks: i > 34 ? brandNow : brand, impressions: filters ? 100 : 5000 })); } };
+}
+const rulesFake = { ...pace, families: { fake: { on: true } } }, asFake = (dir, options) => ({ dir, siteUrl, pace: rulesFake, today, families: FAMILIES, named: ['fake'], root: landing, log: quiet, ...options });
+const seedWave = (dir, n, day) => writeState(dir, addWave(readState(dir), Array.from({ length: n }, (_, i) => ({ path: `/fake/thing-${i + 1}`, family: 'fake' })), day));
+const engine = (sent) => async (url, options) => { if (options?.method === 'POST') { sent.push(...JSON.parse(options.body).urlList); return new Response('', { status: 202 }); } return new Response('<meta name="robots" content="max-image-preview:large">'); };
+
+test('a whole day: it looks, grows, pings in small batches, and a second run the same day does nothing', async (t) => {
+  const dir = folder(t, 1000), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }), sent = []; seedWave(dir, 200, addDays(today, -12));
+  const gsc = console_(dir), out = await run(asFake(dir, { state, gsc, fetchImpl: engine(sent) }));
+  assert.equal(out.plans[0].state, 'grow'); assert.equal(gsc.calls.inspect, 60); assert.equal(readState(dir).waves.length, 2); assert.equal(Object.keys(readState(dir).pages).length, 260); assert.equal(sent.length, 260);
+  assert.match(state.readText('report.md'), /wave 2 goes out: 60 fake/); assert.equal(state.read('released.json').waves.length, 2);
+  assert.equal((await run(asFake(dir, { state, gsc, fetchImpl: engine(sent) }))).state, 'done'); assert.equal(readState(dir).waves.length, 2);
+  assert.equal(fs.existsSync(path.join(dir, 'release', 'lock')), false);
+});
+test('a whole day: the quota left by the other loop is never passed', async (t) => {
+  const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 300 }, log: quiet }); seedWave(dir, 200, addDays(today, -12));
+  const gsc = console_(dir); await run(asFake(dir, { state, gsc, mainSpent: 1790, fetchImpl: engine([]) })); assert.equal(gsc.calls.inspect, 10);
+});
+test('a whole day: a brand fall puts a hold on, which stays until a person takes it away', async (t) => {
+  const dir = folder(t, 1000), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }), sent = []; seedWave(dir, 200, addDays(today, -12));
+  const out = await run(asFake(dir, { state, gsc: console_(dir, { brandNow: 8 }), fetchImpl: engine(sent) }));
+  assert.equal(out.state, 'stopped'); assert.equal(readState(dir).waves.length, 1); assert.equal(sent.length, 0); assert.ok(fs.existsSync(holdFile(dir)));
+  assert.equal((await run(asFake(dir, { state, again: true, gsc: console_(dir), fetchImpl: engine(sent) }))).state, 'stopped'); fs.rmSync(holdFile(dir));
+  assert.equal((await run(asFake(dir, { state, again: true, gsc: console_(dir), fetchImpl: engine(sent) }))).state, 'ok');
+});
+test('a whole day: a dry run writes nothing, a family google does not want goes back, and a notice stops it', async (t) => {
+  const dir = folder(t, 1000), day = (dry) => new State(path.join(dir, 'private'), { today, dry, caps: { inspect: 300 }, log: quiet }); seedWave(dir, 200, addDays(today, -40)); const before = JSON.stringify(readState(dir));
+  await run(asFake(dir, { dry: true, state: day(true), gsc: console_(dir, { indexed: 0.1 }), fetchImpl: engine([]) })); assert.equal(JSON.stringify(readState(dir)), before); assert.ok(!fs.existsSync(path.join(dir, 'private', 'report.md')));
+  const state = day(false); state.writeText('MANUAL_ACTION', 'unnatural pages'); assert.equal((await run(asFake(dir, { state, gsc: console_(dir, { indexed: 0.1 }), fetchImpl: engine([]) }))).state, 'stopped'); assert.equal(JSON.stringify(readState(dir)), before);
+  state.writeText('MANUAL_ACTION', ''); fs.rmSync(holdFile(dir)); const out = await run(asFake(dir, { state, again: true, gsc: console_(dir, { indexed: 0.1 }), fetchImpl: engine([]) }));
+  assert.equal(out.plans[0].state, 'shrink'); assert.equal(Object.keys(readState(dir).pages).length, 200 - out.plans[0].back.length); assert.ok(readState(dir).held.length > 0);
+});
+
+test('indexnow: only what the live site shows as released, never twice, a few hundred a day', async (t) => {
+  const dir = folder(t); seedWave(dir, 30, today); const sent = [], go = (o = {}) => ping({ dir, siteUrl, state: readState(dir), today, log: quiet, fetchImpl: engine(sent), most: 20, per: 7, key: 'k', ...o });
+  await assert.rejects(go({ fetchImpl: async () => new Response('<meta name="robots" content="noindex, follow">') }), /not released on the live site/); assert.equal(sent.length, 0);
+  assert.equal(await go(), 20); assert.equal(await go(), 0); assert.equal(await go({ today: addDays(today, 1) }), 10); assert.equal(new Set(sent).size, 30);
+});
+test('two release jobs never run at once', async (t) => { const dir = folder(t); await locked(dir, today, () => assert.rejects(locked(dir, today, () => {}), /another release job/)); await locked(dir, today, () => {}); });
+
+test('the seo loop leaves these pages alone: they are not in its plan, and waves do not make the live site look newer', async () => {
+  assert.ok(isCatalog('/status/github')); assert.ok(isCatalog('/models')); assert.ok(!isCatalog('/status')); assert.ok(!isCatalog('/models-of-care')); assert.ok(covers('/models', '/models.json'));
+  const site_ = { '/sitemap.xml': '<sitemapindex><sitemap><loc>https://dusk.bot/sitemaps/core.xml</loc></sitemap><sitemap><loc>https://dusk.bot/sitemaps/wave-1.xml</loc></sitemap></sitemapindex>', '/sitemaps/core.xml': '<url><loc>https://dusk.bot/a</loc><lastmod>2026-12-01</lastmod></url>', '/releases/changelog.json': '{"releases":[{"version":"1.0.0"}]}' };
+  const live = await readLive('https://dusk.bot', async (u) => { const at = new URL(u).pathname; assert.ok(site_[at], `${at} was asked for`); return new Response(site_[at]); }); assert.deepEqual([...live.pages.keys()], ['/a']);
+});

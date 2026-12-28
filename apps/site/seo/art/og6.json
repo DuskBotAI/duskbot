@@ -750,6 +750,12 @@
   "hash": "faade8058c6f6ae1"
  },
  {
+  "id": "guides--best-model-for-hermes-agent",
+  "seo": "/guides/best-model-for-hermes-agent",
+  "alt": "hermes models: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "f37909c6fa0126d8"
+ },
+ {
   "id": "guides--best-model-for-openclaw",
   "seo": "/guides/best-model-for-openclaw",
   "alt": "best model for openclaw: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
@@ -1032,6 +1038,12 @@
   "hash": "9152082b0e03ac97"
  },
  {
+  "id": "guides--grok-bot-not-working",
+  "seo": "/guides/grok-bot-not-working",
+  "alt": "why is grok bot not working?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "a0f425bde819eb15"
+ },
+ {
   "id": "guides--grok-bot-pricing",
   "seo": "/guides/grok-bot-pricing",
   "alt": "how much does grok bot cost?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
@@ -1132,6 +1144,12 @@
   "seo": "/guides/install-codex-cli",
   "alt": "install codex cli: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
   "hash": "ae6316b52084f70d"
+ },
+ {
+  "id": "guides--is-grok-bot-safe",
+  "seo": "/guides/is-grok-bot-safe",
+  "alt": "grok bot safety: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "6e1385188167949f"
  },
  {
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
@@ -2818,6 +2836,12 @@
   "seo": "/vs/grok-bot-vs-grok",
   "alt": "grok bot vs grok: a green pixel bot beside tiles saying Grok Bot and Grok, on a hill under a blue pixel sky",
   "hash": "b9f5d3bb57c69419"
+ },
+ {
+  "id": "vs--grok-bot-vs-hermes-agent",
+  "seo": "/vs/grok-bot-vs-hermes-agent",
+  "alt": "grok bot vs hermes agent: a blue pixel bot beside tiles saying Grok Bot and Hermes Agent, on a hill under a blue pixel sky",
+  "hash": "46c6b7af4ee0375b"
  },
  {
   "id": "vs--grok-bot-vs-muse",

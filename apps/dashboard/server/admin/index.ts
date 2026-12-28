@@ -588,7 +588,7 @@ export function createAdmin(options: AdminOptions) {
     }
     try {
       if (action === "pause") await billing.clouds.power(cloud.accountId, cloud.id, "off");
-      else if (action === "block") await billing.clouds.suspend(cloud.id, "abuse");
+      else if (action === "block") { await billing.clouds.suspend(cloud.id, "abuse"); billing.service.answerLocks(); }
       else if (action === "unblock") await billing.clouds.resume(cloud.id);
       else if (action === "resume") { if (cloud.suspended !== null) await billing.clouds.resume(cloud.id); else { billing.clouds.managed?.allowLockedTry?.(cloud); await billing.clouds.power(cloud.accountId, cloud.id, "on"); } }
       else {

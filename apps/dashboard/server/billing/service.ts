@@ -517,6 +517,38 @@ export function createBillingService(options: BillingServiceOptions) {
     if (!bought(sub) || !inTrial(sub) || closureFor(sub.accountId)) return null;
     return state.invoices.some(row => row.accountId === sub.accountId && row.status !== "failed" && row.amountCents > 0) ? null : sub;
   }
+  /** a blocked trial's plan is over at the provider before anything is charged, and here at the trial's end; its files stay
+   *  as the block left them. `also` is stored with it */
+  function cancelBlockedTrial(sub: StoredSubscription, also?: () => void) {
+    const before = copy(state);
+    try {
+      if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+      sub.cancelAtPeriodEnd = true; sub.providerEndedAt ??= now(); delete sub.pendingChange; delete sub.scheduledChange; sub.updatedAt = now(); sub.version++;
+      for (const row of state.winbacks!) if (row.subscriptionId === sub.id && row.sentAt === null) row.skipped = "closed";
+      guard?.blocked(sub.accountId); also?.();
+      store.commit();
+    } catch (error) { Object.assign(state, before); throw error; }
+  }
+  /** trials blocked for abuse by anyone, the operator included, whose plan the provider would still charge: whatever the
+   *  trial rules' mode, and also the ones blocked before a restart. A cancelled one is no longer held there, so each is done once */
+  function cancelBlockedTrials() {
+    let cancelled = 0;
+    for (const cloud of clouds.all?.() ?? []) {
+      if (!abusive(cloud)) continue;
+      const sub = freeTrialOf(cloud);
+      if (!sub || !heldAtProvider(sub)) continue;
+      // a change sent a moment ago may be being charged right now: asked again once it settled
+      if (sub.pendingChange && (sub.pendingChange.at ?? 0) > now() - PENDING_CHANGE_TTL_MS) continue;
+      const email = state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email;
+      if (!email || options.trials?.exempt(email)) continue;
+      try { cancelBlockedTrial(sub); } catch (error) { console.warn(`billing: cancelling the plan of blocked cloud ${cloud.id} failed, tried again (${(error as Error).message})`); continue; }
+      cancelled++;
+      console.warn(`billing: WARN cloud ${cloud.id} is blocked during its free trial: its plan is cancelled and never charged`);
+      options.trials?.onDecision?.({ action: "trial.cancelled", accountId: sub.accountId, cloudId: cloud.id });
+    }
+    if (cancelled) kickProviderCancels();
+    return cancelled;
+  }
   /** the provider's abuse check locked a cloud's machine: on a free trial the cloud is blocked, its plan cancelled at the
    *  provider before anything is charged, and the account gets no further trial. true when it is blocked now. safe to run
    *  again at any point: the lock is marked answered last */
@@ -529,14 +561,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (!sub || !email || guard.exempt(email) || guard.lockSeen(sub.accountId, lock)) return abusive(cloud);
     if (cloud.suspended === null) void clouds.suspend(cloud.id, "abuse_auto").catch(error => console.warn(`billing: blocking cloud ${cloud.id} failed, tried again (${(error as Error).message})`));
     if (cloud.suspended === null) return false;
-    const before = copy(state);
-    try {
-      if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
-      sub.cancelAtPeriodEnd = true; sub.providerEndedAt ??= now(); delete sub.pendingChange; delete sub.scheduledChange; sub.updatedAt = now(); sub.version++;
-      for (const row of state.winbacks!) if (row.subscriptionId === sub.id && row.sentAt === null) row.skipped = "closed";
-      guard.blocked(sub.accountId); guard.lockDone(sub.accountId, lock);
-      store.commit();
-    } catch (error) { Object.assign(state, before); throw error; }
+    cancelBlockedTrial(sub, () => guard.lockDone(sub.accountId, lock));
     console.warn(`billing: WARN cloud ${cloud.id} is on a free trial and the provider locked it (${reason}): blocked, its plan is cancelled and never charged`);
     options.trials?.onDecision?.({ action: "cloud.auto_block", accountId: sub.accountId, cloudId: cloud.id, signals: reason });
     kickProviderCancels();
@@ -550,9 +575,8 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   /** locks a restart or a failed step left unanswered; a machine the operator lets try again is left alone */
   function answerLocks() {
-    if (guard?.mode !== "on") return 0;
     let blocked = 0;
-    for (const cloud of clouds.all?.() ?? []) {
+    if (guard?.mode === "on") for (const cloud of clouds.all?.() ?? []) {
       // a mining block that stopped the cloud and failed before the plan's cancel was stored
       const mined = cloud.suspended === "abuse_auto" ? cloud.managed?.pools?.seenAt : null;
       if (mined && !guard.lockSeen(cloud.accountId, `${cloud.id}:${mined}`)) try { abuseLocked(cloud, "abuse_pool_tries", mined); } catch (error) { console.warn(`billing: finishing the block of cloud ${cloud.id} failed, tried again (${(error as Error).message})`); }
@@ -560,6 +584,7 @@ export function createBillingService(options: BillingServiceOptions) {
       if (!lock || lock.retry || lock.serverId !== cloud.serverId || guard.lockSeen(cloud.accountId, `${cloud.id}:${lock.since}`)) continue;
       try { if (abuseLocked(cloud, lock.reason, lock.since)) blocked++; } catch (error) { console.warn(`billing: answering the lock of cloud ${cloud.id} failed, tried again (${(error as Error).message})`); }
     }
+    cancelBlockedTrials();
     // a blocked trial's cancel the provider did not take yet must land before the trial's end
     const waiting = new Set(state.providerCancels!.filter(row => row.completedAt === null).map(row => row.id));
     if (waiting.size && state.subscriptions.some(sub => sub.status === "active" && sub.providerEndedAt !== undefined && sub.providerSubscriptionId !== null && waiting.has(sub.providerSubscriptionId))) kickProviderCancels();

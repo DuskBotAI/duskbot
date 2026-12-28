@@ -20,7 +20,7 @@ export interface TrialGuardOptions {
   /** the hour's new trials reached rules.trialsPerHour */
   onSurge?(count: number): void;
 }
-export interface TrialDecision { action: "trial.none" | "trial.small" | "trial.flagged" | "trial.allowed" | "cloud.auto_block"; accountId: string; cloudId?: string; score?: number; signals?: string }
+export interface TrialDecision { action: "trial.none" | "trial.small" | "trial.flagged" | "trial.allowed" | "trial.cancelled" | "cloud.auto_block"; accountId: string; cloudId?: string; score?: number; signals?: string }
 /** what the operator reads beside a person or a cloud */
 export interface TrialNote { level: TrialLevel | null; signals: string[]; blocked: boolean; allowed: boolean; linked: Array<{ accountId: string; by: string[] }> }
 

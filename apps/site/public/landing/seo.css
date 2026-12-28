@@ -29,6 +29,8 @@
 .seo .table .seo-refs sup { vertical-align: baseline; font-size: 11px; line-height: 1; }
 /* on a phone a table of three columns or more becomes one card per row: the row's name, then each column by its name */
 @media (max-width: 760px) {
+  /* two columns share the width, so no words end behind the edge */
+  .seo .table table:not(.stack) :is(th, td) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   .seo .table:has(> .stack) { background: none; border-radius: 0; overflow: visible; }
   .seo .table .stack, .seo .table .stack tbody { display: grid; gap: 10px; }
   .seo .table .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

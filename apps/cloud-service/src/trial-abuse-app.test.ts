@@ -1100,3 +1100,59 @@ describe("a paid trial for whoever gets no free one", () => {
   });
 });
 const overviewOf = async (f: Fixture, cookie: string) => await (await f.page("/v1/billing/overview", undefined, cookie)).json() as { clouds: unknown[] };
+
+/** the orders dodo's test mode really sent its events in, 2026-12-28. "paid" is payment.succeeded, the rest subscription.* */
+describe.each(["free", "paid"] as const)("the provider's own orders, on a %s trial", kind => {
+  type Data = Record<string, any>;
+  const PRODUCTS = JSON.stringify({ "trial_desktop_shared_s:month": "a", "trial_desktop_shared_s:year": "b", "trial_plan_pro:month": "c", "trial_plan_pro:year": "d" }), email = "first.last@gmail.com";
+  const STARTS = ["paid updated active updated", "updated active renewed paid updated", "paid active renewed updated updated"];
+  const withLate = STARTS.flatMap(order => [[order, "in its place"], [order, "an hour late"]] as const);
+  async function opened() {
+    const f = await fixture({ DUSK_DODO_PRODUCTS: PRODUCTS }), cookie = await f.login(email);
+    if (kind === "paid") { underAttack(f); await seesPeople(f); expect((await f.checkout(cookie, "plus")).status).toBe(409); decides(f); }
+    const page = await f.checkout(cookie, "plus"), id = page.body.checkoutId!, fake = f.billing.fake!; fake.card = { network: "visa", last4: "4242", type: "credit", country: "GB" };
+    const [pay, start] = fake.complete(f.state().checkouts.find(row => row.id === id)!.providerSessionId!).map(d => (JSON.parse(d.body.toString("utf8")) as { data: Data }).data) as [Data, Data], begun = f.now(), end = begun + 3 * DAY; let n = 0;
+    /** each event a tenth of a second after the last, then the lot again under new ids, as dodo's retries come */
+    const send = (order: string, data: Partial<Record<string, Data>> = {}) => { const list = order.split(" ").map((word, k) => ({ type: word === "paid" ? "payment.succeeded" : word === "payment.failed" ? word : `subscription.${word}`, data: data[word] ?? (word.startsWith("pa") ? pay : start), timestamp: new Date(f.now() + k * 100).toISOString(), business_id: "fake" }));
+      for (let round = 0; round < 2; round++) for (const event of list) f.billing.service.handleWebhook(...(({ headers, body }) => [headers, body] as const)(fake.sign(`real_${++n}`, event))); };
+    const sub = () => f.state().subscriptions.find(row => row.checkoutId === id)!, cloud = () => f.billing.clouds.get(sub().cloudId!)!, mails = (about: RegExp) => f.mailer.outbox.filter(mail => mail.to === email && about.test(mail.subject)).length;
+    return { f, cookie, pay, start, begun, end, send, sub, cloud, mails, full: () => f.state().invoices.filter(row => row.status === "paid" && row.amountCents >= 2000) };
+  }
+  const started = async () => { const t = await opened(); t.send(STARTS[1]!); expect(t.sub()).toMatchObject({ status: "active", trialEndsAt: t.end }); return t; };
+
+  it.each(withLate)("starts once on %s, the payment %s; a renewed there is no new period", async (order, late) => {
+    const t = await opened();
+    // what dodo works out a moment after the start may say an end a few seconds on
+    const drift = { ...t.start, next_billing_date: new Date(t.end + 6_000).toISOString() };
+    if (late === "in its place") t.send(order, { renewed: drift });
+    else { t.send(order.replace(/ ?paid ?/, " ").trim(), { renewed: drift }); if (kind === "paid") { expect(t.sub()).toMatchObject({ status: "pending" }); expect(t.cloud().status).toBe("checkout"); } t.f.advance(HOUR); t.send("paid"); }
+    const sub = t.sub(), start = kind === "paid" && late !== "in its place" ? t.begun + HOUR : t.begun;
+    expect(sub).toMatchObject({ status: "active", currentPeriodStart: start, cancelAtPeriodEnd: false }); expect(sub.trialEndsAt! - t.end).toBeLessThanOrEqual(6_000); expect(sub.trialEndsAt! - t.end).toBeGreaterThanOrEqual(0); expect(sub.currentPeriodEnd).toBe(sub.trialEndsAt); expect(sub).not.toHaveProperty("feeWait");
+    expect(t.cloud().status).not.toBe("checkout"); expect(t.full()).toEqual([]); expect(t.f.state().invoices).toHaveLength(1); expect(t.f.billing.service.freeTrial(t.cloud())).toBe(true); expect((t.f.state().ledger ?? []).filter(row => row.type === "subscription.renewed")).toEqual([]);
+    if (kind === "paid") await vi.waitFor(() => expect(t.mails(/receipt/)).toBe(1)); expect(t.f.billing.fake!.cancelNowCalls).toEqual([]);
+  });
+  it.each(["failed payment.failed updated", "payment.failed failed updated"])("a declined card starts nothing (%s)", async order => {
+    const t = await opened(), failed = { ...t.start, status: "failed", next_billing_date: new Date(t.begun).toISOString() }; t.send(order, { failed, updated: failed, "payment.failed": { ...t.pay, payment_id: "pay_declined" } });
+    expect(t.sub()).toMatchObject({ status: "ended" }); expect(t.f.state().invoices.filter(row => row.status === "paid")).toEqual([]); expect(t.mails(/receipt/)).toBe(0); await vi.waitFor(() => expect(t.f.billing.clouds.get(t.sub().cloudId!)?.status ?? "destroyed").not.toMatch(/provisioning|running/));
+  });
+  it.each(["in its place", "an hour late"])("a plan changed inside the trial keeps the trial and its day, its $0 payment %s", async late => {
+    const t = await started(), owner = { id: t.sub().accountId, email }, pro = t.f.billing.service.quote({ interval: "month", license: { kind: "solo" }, desktop: { kind: "shared_m", region: "us-west-2" } }).cart;
+    t.f.advance(HOUR); const shown = await t.f.billing.service.previewChange(owner, t.sub().id, pro); await t.f.billing.service.change(owner, t.sub().id, shown.confirmation); const { productId, addons } = t.f.billing.fake!.changeCalls.at(-1)!;
+    const now = { ...t.start, product_id: productId, addons: addons.map(addon => ({ addon_id: addon.addonId, quantity: addon.quantity })) }, nothing = { ...t.pay, payment_id: "pay_change", total_amount: 0 }, data = { updated: now, plan_changed: now, renewed: now, paid: nothing }, before = { start: t.sub().currentPeriodStart, mails: t.mails(/./) };
+    if (late === "in its place") t.send("updated plan_changed updated renewed paid updated", data); else { t.send("updated plan_changed updated renewed updated", data); t.f.advance(HOUR); t.send("paid", data); }
+    expect(t.sub()).toMatchObject({ status: "active", totalCents: 5000, trialEndsAt: t.end, currentPeriodEnd: t.end, currentPeriodStart: before.start, cancelAtPeriodEnd: false }); expect(t.full()).toEqual([]); expect(t.mails(/./)).toBe(before.mails); expect((t.f.state().ledger ?? []).filter(row => row.type === "subscription.renewed")).toEqual([]);
+  });
+  it.each(["updated updated cancelled updated", "updated cancelled cancelled updated"])("a cancel at the provider inside the trial runs to the trial's end, says so once and is never undone (%s)", async order => {
+    const t = await started(), gone = { ...t.start, status: "cancelled", cancel_at_next_billing_date: false }; t.f.advance(HOUR); t.send(order, { updated: gone, cancelled: gone });
+    const first = t.f.now(); await vi.waitFor(() => expect(t.mails(/cancel|end/i)).toBe(1)); expect(t.sub()).toMatchObject({ status: "active", cancelAtPeriodEnd: true, trialEndsAt: t.end, providerEndedAt: first });
+    t.f.advance(HOUR); t.send("cancelled updated", { updated: gone, cancelled: gone }); expect(t.sub()).toMatchObject({ cancelAtPeriodEnd: true, providerEndedAt: first }); expect(t.mails(/cancel|end/i)).toBe(1); expect(t.f.state().winbacks ?? []).toHaveLength(1);
+    t.f.advance(3 * DAY); t.f.billing.service.dunning(); expect(t.sub().status).toBe("ended"); expect(t.full()).toEqual([]);
+  });
+  it.each(["renewed paid", "paid renewed"])("the first full charge turns it into the plan once, and a cancel after it ends the plan once (%s)", async order => {
+    const t = await started(); t.f.advance(3 * DAY); t.send("updated updated"); t.f.advance(13_000); const next = t.end + 31 * DAY, live = { ...t.start, next_billing_date: new Date(next).toISOString() };
+    t.send(order, { renewed: live, paid: { ...t.pay, payment_id: "pay_full", total_amount: 2000 } });
+    expect(t.sub()).toMatchObject({ status: "active", currentPeriodStart: t.end, currentPeriodEnd: next }); expect(t.full()).toHaveLength(1); expect(t.full()[0]).not.toHaveProperty("trialFee"); expect((t.f.state().ledger ?? []).filter(row => row.type === "subscription.renewed")).toHaveLength(1); expect(t.f.billing.service.freeTrial(t.cloud())).toBe(false); await vi.waitFor(() => expect(t.mails(/receipt/)).toBe(kind === "paid" ? 2 : 1));
+    const mails = t.mails(/./), gone = { ...live, status: "cancelled" }; t.f.advance(40_000); t.send("updated cancelled cancelled updated", { updated: gone, cancelled: gone }); expect(t.sub().status).toBe("ended"); const at = t.cloud().endsAt;
+    t.f.advance(HOUR); t.send("cancelled updated", { updated: gone, cancelled: gone }); expect(t.sub().status).toBe("ended"); expect(t.cloud().endsAt).toBe(at); expect(t.mails(/./) - mails).toBeLessThanOrEqual(1); expect((t.f.state().ledger ?? []).filter(row => row.type === "subscription.cancelled")).toHaveLength(1);
+  });
+});

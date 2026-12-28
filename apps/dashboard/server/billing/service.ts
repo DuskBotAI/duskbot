@@ -89,6 +89,8 @@ export const WINBACK = { afterDays: 7, lateDays: 14 } as const;
 const SURVEY_MATCH_MS = 30 * 60_000;
 /** after a failed paid renewal: the reminder 14 days in, and the last one this many days before the data is deleted */
 export const DUNNING = { reminderDay: 14, finalDaysBefore: 3 } as const;
+/** the provider works a trial's end out more than once while it starts: an end this much later is the same one, not a new period */
+const SAME_END_MS = 3_600_000;
 /** a scheduled change's renewal may arrive this much before the date we stored */
 const SCHEDULED_EARLY_MS = 3_600_000;
 /** a change sent to the provider and not seen back by then was not made there (an unpaid card check, say) */
@@ -922,7 +924,7 @@ export function createBillingService(options: BillingServiceOptions) {
    *  one runs to its period end: the plan keeps the rest of its trial here, as a cancel at the period end does, and ends
    *  at the trial's end with no provider event to come */
   function endAtTrialEnd(sub: StoredSubscription) {
-    sub.providerEndedAt = now();
+    sub.providerEndedAt ??= now();
     if (!sub.cancelAtPeriodEnd) { notices.push(cancelledNotice({ ...sub, cancelAtPeriodEnd: true })); queueWinback(sub); }
     sub.cancelAtPeriodEnd = true; delete sub.pendingChange; delete sub.scheduledChange;
     const license = state.licenses.find(license => license.id === sub.licenseId); if (license) license.validUntil = sub.currentPeriodEnd;
@@ -1091,6 +1093,9 @@ export function createBillingService(options: BillingServiceOptions) {
       delete sub.feeWait; dropNeverPaid(sub, checkout); queueProviderCancel(event.subscriptionId, true);
       sub.updatedAt = now(); sub.version++; return;
     }
+    // dodo follows each cancel with an "updated" that no longer says it was cancelled (2026-12-28): what has ended there stays ended,
+    // and its time counts for nothing, so a cancel that arrives after it still lands
+    if ((event.type === "updated" || event.type === "plan_changed") && (sub.providerEndedAt !== undefined || event.status === "cancelled" || event.status === "expired")) return;
     sub.lastEventAt = at;
     if (sub.trialHold && !pausedEvent(sub, event)) { sub.updatedAt = now(); sub.version++; return; }
     const changing = ["plan_changed", "active", "renewed"].includes(event.type) && event.status === "active";
@@ -1107,9 +1112,11 @@ export function createBillingService(options: BillingServiceOptions) {
       if (sub.status === "payment_problem") notices.push({ kind: "payment_recovered", accountId: sub.accountId, description: planLabel(sub), cloudId: sub.cloudId });
       delete sub.paymentProblem;
       const trialStarts = first && checkout.trialDays !== undefined && sub.trialEndsAt === undefined && sub.currentPeriodEnd === null;
-      // a renewal that starts a period past the trial's end ends the trial, even one charged early; dodo also sends
-      // renewed for a plan change inside the trial (do_not_bill, 2026-11), with the trial's end as its next date
-      if (event.type === "renewed" && sub.trialEndsAt !== undefined && sub.trialEndsAt > now() && event.nextBillingAt !== null && event.nextBillingAt > sub.trialEndsAt) {
+      // a renewal that starts a period past the trial's end ends the trial, even one charged early; dodo also sends renewed as a
+      // trial starts and for a plan change inside it (do_not_bill, 2026-11), with the trial's end as its next date
+      const moved = sub.trialEndsAt !== undefined && sub.trialEndsAt > now() && event.nextBillingAt !== null ? event.nextBillingAt - sub.trialEndsAt : 0;
+      if (moved > 0 && moved <= SAME_END_MS && sub.currentPeriodEnd === sub.trialEndsAt) sub.trialEndsAt = sub.currentPeriodEnd = event.nextBillingAt!;
+      else if (event.type === "renewed" && moved > SAME_END_MS) {
         sub.trialEndsAt = now(); if (sub.currentPeriodEnd !== null && sub.currentPeriodEnd > now()) sub.currentPeriodEnd = now();
       }
       sub.status = "active"; delete sub.feeWait; period(sub, event.nextBillingAt); if (event.type === "active") sub.cancelAtPeriodEnd = event.cancelAtPeriodEnd; checkout.status = "completed";
@@ -1160,7 +1167,7 @@ export function createBillingService(options: BillingServiceOptions) {
   function pausedEvent(sub: StoredSubscription, event: Extract<BillingEvent, { kind: "subscription" }>): boolean {
     if (event.type === "cancelled" || event.type === "expired") { sub.providerEndedAt ??= now(); return false; }
     if (event.type === "on_hold" || event.type === "failed") { if (heldAtProvider(sub)) queueProviderCancel(event.subscriptionId, true); return false; }
-    if (event.type !== "renewed" || event.nextBillingAt === null || event.nextBillingAt <= sub.trialEndsAt!) return false;
+    if (event.type !== "renewed" || event.nextBillingAt === null || event.nextBillingAt <= sub.trialEndsAt! + SAME_END_MS) return false;
     paidWhilePaused(sub); return true;
   }
   function paidWhilePaused(sub: StoredSubscription) {
@@ -1354,7 +1361,8 @@ export function createBillingService(options: BillingServiceOptions) {
     if ((event.type === "active" || event.type === "renewed") && sub.status === "active" && was === "payment_problem") {
       record(draft({ ...fields, key: `subscription.recovered:${sub.providerSubscriptionId}:${sub.currentPeriodEnd ?? webhookId}`, type: "subscription.recovered", status: "active" }));
     }
-    if (event.type === "renewed" && sub.status === "active") record(draft({ ...fields, key: `subscription.renewed:${sub.providerSubscriptionId}:${event.nextBillingAt ?? webhookId}`, type: "subscription.renewed", status: "active" }));
+    // one inside the trial billed nothing: it is no renewal
+    if (event.type === "renewed" && sub.status === "active" && !(sub.trialEndsAt !== undefined && sub.trialEndsAt > now())) record(draft({ ...fields, key: `subscription.renewed:${sub.providerSubscriptionId}:${event.nextBillingAt ?? webhookId}`, type: "subscription.renewed", status: "active" }));
     if ((event.type === "on_hold" || event.type === "failed") && was !== "payment_problem" && sub.status === "payment_problem") {
       record(draft({ ...fields, key: `subscription.${event.type}:${sub.providerSubscriptionId}:${sub.currentPeriodEnd ?? webhookId}`, type: `subscription.${event.type}`, status: event.status, reason: event.reason ?? null }));
     }

@@ -2,7 +2,7 @@
   "path": "/guides/openclaw-gui-501-gateway-error",
   "type": "guide",
   "title": "How to fix the OpenClaw gui/501 error on a Mac",
-  "nav": "gui/501 error",
+  "nav": "openclaw gui/501 error",
   "h1": "how do i fix the openclaw gui/501 error on my mac?",
   "description": "Fix OpenClaw’s gui/501 error over SSH or on a headless Mac. Find the right desktop account and tell a missing LaunchAgent from a stopped one.",
   "keyword": "openclaw gui/501 error",

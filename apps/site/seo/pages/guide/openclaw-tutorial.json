@@ -2,7 +2,7 @@
   "path": "/guides/openclaw-tutorial",
   "type": "guide",
   "title": "OpenClaw tutorial for beginners, from setup to Telegram",
-  "nav": "getting started",
+  "nav": "openclaw tutorial",
   "h1": "how do i get started with openclaw?",
   "description": "Install OpenClaw, connect Telegram and summarize a pasted note. Limit the agent’s tools, approve your account and find out why a reply is missing.",
   "keyword": "openclaw tutorial",

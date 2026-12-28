@@ -2,7 +2,7 @@
   "path": "/guides/hermes-agent-dashboard",
   "type": "guide",
   "title": "How to open the Hermes Agent dashboard now",
-  "nav": "hermes dashboard",
+  "nav": "hermes agent dashboard",
   "h1": "how do i open the hermes agent dashboard?",
   "description": "Open the Hermes Webapp, find your chats and scheduled jobs, preview a dashboard migration and sign in from another computer over HTTPS.",
   "keyword": "hermes agent dashboard",

@@ -135,6 +135,6 @@ only for work you can undo, with private data out of reach. try a job where you 
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

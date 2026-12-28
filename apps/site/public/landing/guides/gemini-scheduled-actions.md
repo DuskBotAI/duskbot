@@ -129,6 +129,6 @@ as of 28 december 2026, google allows other tools to call the unmodified cli. yo
 - [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
 - [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
 - [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

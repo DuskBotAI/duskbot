@@ -92,8 +92,6 @@ to make your allowance last longer, try these changes.
 - schedule [grok bot routines](https://dusk.bot/guides/grok-tasks) a few times a day instead of every few minutes. [4]
 - limit slack triggers to a quiet channel. a busy one can use a week's allowance in a day. [5]
 
-see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits)
-
 ## what happens when i hit the weekly limit?
 
 **grok bot uses prepaid credit if you have it.** otherwise it stops and tells you why. you can wait for the weekly reset or buy credit to continue. [3] [6]
@@ -115,6 +113,8 @@ on a legacy grok build plan, open **settings** → **usage & billing**. turn off
 grok bot picks the model for each job. [2] if you already pay for claude or chatgpt, consider [alternatives that use your plan](https://dusk.bot/alternatives/grok-bot) before adding another subscription.
 
 we make [dusk bot](https://dusk.bot/vs/grok-bot), where you choose the model for each bot. [13] [15] personal use on your computer is free, but routines stop when it sleeps. [9] [14] dusk cloud plus costs $20 a month. your provider bills you separately for paid ai use. [9]
+
+see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## questions
 

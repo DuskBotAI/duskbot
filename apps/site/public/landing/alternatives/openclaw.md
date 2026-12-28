@@ -181,6 +181,6 @@ get the iphone app from the app store or the android `.apk` from [our download p
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

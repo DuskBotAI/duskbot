@@ -24,9 +24,10 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 
 ## how it works, and the fine print
 
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**how do i set up and manage chatgpt scheduled tasks?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
@@ -43,10 +44,12 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**how do i export my grok bot setup?** save the setup. keep chats separately.](https://dusk.bot/guides/move-from-grok-bot)
-- [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+- [**when did openclaw come out?** warelay came out in november 2025.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
 - [**how to update claude code** find your copy, then update it.](https://dusk.bot/guides/update-claude-code)

@@ -31,7 +31,7 @@ claude code edits your files and runs commands. [29] the model decides what to c
 | claude chat on the free plan [18] [24] | limited coding help in chat | no claude code. you apply the fix to your files |
 | shared logins or keys [19] | access to someone else's account | skip these offers. anthropic bars credential sharing |
 
-see also: [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 ## how do i try claude code without getting charged?
 
@@ -83,7 +83,7 @@ anthropic doesn't support using other models in claude code. [23] ollama lists g
 
 ## what if my laptop can't run a model?
 
-if you can switch coding tools, opencode offers hosted models at no charge inside its own app. read the privacy notes for the model you pick. for instance, the provider behind big pickle can use your data to improve the model. [17]
+if you can switch coding tools, [opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode) offers hosted models at no charge inside its own app. read the privacy notes for the model you pick. for instance, the provider behind big pickle can use your data to improve the model. [17]
 
 openrouter offers 50 requests a day on free models. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
 

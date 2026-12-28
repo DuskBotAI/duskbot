@@ -24,7 +24,7 @@ personal use costs $0 on your computer, but it has to be awake when the job runs
 - you want separate bots for different jobs. each keeps its own chats and memory. [5] [11] attach your shortlist to the research bot’s chat. [10]
 - you want to switch models without starting over. the bot keeps its chats, files and memory. [25]
 
-see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude), [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
 
 ## which comet alternative fits my setup?
 
@@ -38,8 +38,6 @@ see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 | a local model [5] [12] | dusk bot with ollama or lm studio | keep your computer awake and the app open for scheduled jobs |
 | a separate desktop [6] [9] | dusk cloud gives each bot its own desktop. you can also use a private desktop on your server | on your own server, you handle upkeep and provide the ai |
 | chrome bookmarks and extensions [1] [16] | comet, a chromium browser with a built-in assistant. import your settings and keep most extensions | extensions that replace the new tab page won’t work in comet |
-
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ## how much does it cost to use comet as an agent?
 
@@ -178,10 +176,10 @@ get the iphone app from the app store or the android `.apk` from [dusk bot downl
 ## read next
 
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**which gumloop alternative fits my workflow?** one workflow, four ways to pay.](https://dusk.bot/alternatives/gumloop)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

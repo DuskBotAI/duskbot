@@ -154,7 +154,7 @@
     },
     {
       "h": "is it worth upgrading from plus to premium for grok bot?",
-      "md": "**upgrading costs $2 more a month than keeping plus and adding dusk cloud plus.** the $8 plus plan on the x subscription leaves out grok bot.[^1]\n\nsuppose you want a personal report ready before you open your laptop. here are the monthly bills if your existing ai plan covers the report.[^3][^4]\n\n```text\nx plus and dusk cloud plus   $8 + $20 = $28\nx premium with grok bot                 $30\ndifference                  $30 - $28 = $2\n```\n\npremium costs less if the report adds more than $2 a month to your ai bill. the report still needs to fit within your grok allowance.[^1][^12]"
+      "md": "**upgrading costs $2 more a month than keeping plus and adding dusk cloud plus.** the $8 plus plan on the x subscription leaves out grok bot.[^1]\n\nsuppose you want a personal report ready before you open your laptop. here are the monthly bills if your existing ai plan covers the report.[^3][^4]\n\n```text\nplus and dusk cloud plus     $8 + $20 = $28\npremium with grok bot                   $30\ndifference                  $30 - $28 = $2\n```\n\npremium costs less if the report adds more than $2 a month to your ai bill. the report still needs to fit within your grok allowance.[^1][^12]"
     },
     {
       "h": "which app can run my 8 am report while my laptop sleeps?",

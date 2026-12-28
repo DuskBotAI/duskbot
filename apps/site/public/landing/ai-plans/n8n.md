@@ -47,7 +47,7 @@ n8n      20 × 30     =   600 runs
 zapier   20 × 30 × 4 = 2,400 tasks
 ```
 
-that fits n8n starter at €20 a month billed yearly. it exceeds the 2,000 tasks included in zapier team's starting tier. [3]
+that fits n8n starter at €20 a month billed yearly. it exceeds the 2,000 tasks included in [zapier team's starting tier](https://dusk.bot/ai-plans/zapier). [3]
 
 if you only need the spreadsheet row, zapier uses 600 tasks. that fits professional, which starts at $19.99 a month billed yearly for 750 tasks. [3]
 
@@ -118,10 +118,10 @@ your workflows keep running, but n8n may charge for extra executions. if you use
 ## read next
 
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

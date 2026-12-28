@@ -39,6 +39,8 @@ cloud tasks in claude cowork and claude code can keep running. [2] [12] for a sc
 | dusk bot on your computer [6] [11] | bots with separate jobs and memories | routines need the computer awake and the app open [8] | $0 for personal use. a work license costs $12 |
 | dusk cloud plus [9] [11] | running those bots while your computer is off | dusk cloud wakes up to run the routine | $20 for personal use. ai charges are separate |
 
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+
 ## can i use claude code for non-coding work?
 
 **yes. claude code can write release notes from changes in a project.** [14] for a report based on documents, start in cowork. cowork uses the same technology as claude code to work through a task without a terminal. [3]
@@ -166,6 +168,6 @@ say a weekly review was due on friday and you open the app on monday. claude cod
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

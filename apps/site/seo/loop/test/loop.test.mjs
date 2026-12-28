@@ -189,6 +189,10 @@ test('twenty new pages a day to start, thirty while google takes them, five when
   assert.equal(paceOf([...many, ...outOn(20, '2027-01-21', older, 12), ...outOn(25, day, loopCohortId(day))]).room, 5, 'a second run the same day only fills up');
   assert.equal(paceOf(many, undefined, { pace: { ...PACE, releaseStart: 3 } }).room, 3);
 });
+test('pages google was never asked about do not count as refused, known ones do', () => {
+  const room = (index) => releasePace({ records: many, release: { cohorts: [first] }, index, snapshot: { pages: Object.fromEntries(many.map((r) => [siteUrl + r.path, { indexed: true, impressions: 3 }])) }, growth, today: day, siteUrl }).room;
+  assert.equal(room({}), 20); assert.equal(room(Object.fromEntries(many.map((r, i) => [r.path, { indexed: i < 7 }]))), 7);
+});
 test('growth.json stays above the pace: its freeze, its cap and its gate on the pages before the first ones', () => {
   assert.equal(paceOf(many, undefined, { growth: { ...growth, freeze: [{ from: '2027-02-01', until: '2027-02-20', why: 'x' }] } }).room, 0);
   assert.equal(paceOf(many, undefined, { growth: { ...growth, caps: { ...growth.caps, per_day: 8 } } }).room, 8);
@@ -319,9 +323,9 @@ test('a yes that does not match the reviewer\'s own findings is a no', () => {
   assert.ok(ok({})); assert.ok(!ok({ approve: false })); assert.ok(!ok({ answers_first: false })); assert.ok(!ok({ template_like: true })); assert.ok(!ok({ claims: [] })); assert.ok(!ok({ claims: [{ claim: 'c', support: '', ok: false }] }));
   assert.ok(!ok({}, ['https://b.example'])); assert.ok(ok({ fetched: [{ url: 'https://b.example/', loaded: true, supports: true }] }, ['https://b.example']));
 });
-async function write({ writes, review = good, check = async () => [], kind = 'improve' }) {
+async function write({ writes, review = good, reviews = null, check = async () => [], kind = 'improve' }) {
   const folder = path.join(temp(), 'w'), calls = [];
-  const claude = async (o) => { calls.push(o); if (o.schema) return { data: review, text: '' }; const w = writes[Math.min(calls.length, writes.length) - 1]; if (typeof w === 'string') return { text: w }; fs.writeFileSync(path.join(o.cwd, 'page.json'), JSON.stringify({ ...before, ...w })); return { text: 'made the answer direct' }; };
+  const claude = async (o) => { calls.push(o); if (o.schema) return { data: reviews ? reviews[Math.min(calls.filter((c) => c.schema).length, reviews.length) - 1] : review, text: '' }; const w = writes[Math.min(calls.length, writes.length) - 1]; if (typeof w === 'string') return { text: w }; fs.writeFileSync(path.join(o.cwd, 'page.json'), JSON.stringify({ ...before, ...w })); return { text: 'made the answer direct' }; };
   const out = await writeAndReview({ action: { kind, path: '/guides/a', queries: [{ q: 'k', impressions: 3 }] }, before, livePages: [], folder, write: async ({ desk, prompt }) => ({ ...(await claude({ cwd: desk, prompt, tools: ['Read', 'Write'] })), by: 'codex' }), claude, check, nimble: null, lessons: '', today, log: quiet });
   return { out, calls, folder };
 }
@@ -334,6 +338,20 @@ test('an approved page carries the loop\'s stamp, and the reviewer never sees th
 test('checks that fail are repaired twice at most, then the page is dropped without a review', async () => {
   const { out, calls } = await write({ writes: [{ answer: 'b' }], check: async () => ['too long'] });
   assert.equal(out.ok, false); assert.equal(calls.length, 3); assert.ok(calls.every((c) => !c.schema)); assert.match(calls[1].prompt, /too long/);
+});
+const wrong = { ...good, approve: false, claims: [{ claim: 'poke is free', support: 'poke.com says $19', ok: false }] };
+test('what the reviewer found is put right once, and a fresh reviewer reads the page again', async () => {
+  const { out, calls } = await write({ writes: [{ answer: 'b' }, { answer: 'c' }, { answer: 'c' }], reviews: [wrong, good] });
+  assert.equal(out.ok, true); assert.deepEqual(calls.map((c) => Boolean(c.schema)), [false, true, false, true]);
+  assert.match(calls[2].prompt, /poke is free[\s\S]*poke\.com says \$19/); assert.equal(calls[3].prompt, calls[1].prompt); assert.notEqual(calls[3].cwd, calls[1].cwd); assert.equal(out.record.answer, 'c');
+});
+test('a second no is final, and a page that is not needed gets no second try', async () => {
+  const twice = await write({ writes: [{ answer: 'b' }, 0, { answer: 'c' }], reviews: [wrong, wrong] }); assert.equal(twice.out.ok, false); assert.equal(twice.calls.length, 4);
+  const same = await write({ writes: [{ answer: 'b' }], reviews: [wrong, good] }); assert.equal(same.out.ok, false); assert.equal(same.calls.length, 3);
+  const slip = await write({ writes: [{ answer: 'b' }, 0, { answer: 'c' }], reviews: [{ ...wrong, worse_than_before: true }, good] }); assert.equal(slip.out.ok, true);
+  const mute = await write({ writes: [{ answer: 'b' }, 0, { answer: 'c' }], reviews: [{ ...good, approve: false }, good] }); assert.equal(mute.out.ok, false); assert.equal(mute.calls.length, 2);
+  for (const over of [{ useful: false }, { worse_than_before: true, claims: good.claims }, { template_like: true }]) { const one = await write({ writes: [{ answer: 'b' }], reviews: [{ ...wrong, ...over }, good] }); assert.equal(one.out.ok, false); assert.equal(one.calls.length, 2); }
+  let n = 0; const broken = await write({ writes: [{ answer: 'b' }], reviews: [wrong, good], check: async () => (n++ ? ['too long'] : []) }); assert.equal(broken.out.ok, false); assert.equal(broken.calls.filter((c) => c.schema).length, 1);
 });
 test('a rejected, skipped or unchanged page does not ship', async () => {
   assert.equal((await write({ writes: [{ answer: 'b' }], review: { ...good, useful: false } })).out.ok, false);

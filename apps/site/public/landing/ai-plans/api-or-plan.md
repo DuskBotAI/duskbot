@@ -74,7 +74,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 a coding agent can send the same files back to claude at each step. on sonnet, a cache read costs 5% of the usual input price. [1] set **percent of those from cache** to zero to see what repeated reading would cost without caching.
 
-see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek), [kimi pricing](https://dusk.bot/ai-plans/kimi), [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
+see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek), [kimi pricing](https://dusk.bot/ai-plans/kimi)
 
 ## what if i already pay for claude pro?
 

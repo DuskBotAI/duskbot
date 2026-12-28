@@ -73,7 +73,7 @@ see also: [devin pricing](https://dusk.bot/ai-plans/devin)
 
 ## do i need cursor if i already pay for claude?
 
-**no. claude pro costs $20 a month and includes claude code.** if your work fits within that plan's limits, you can skip the editor subscription. [7]
+**no. claude pro costs $20 a month and includes [claude code](https://dusk.bot/ai-plans/claude-code-vs-cursor).** if your work fits within that plan's limits, you can skip the editor subscription. [7]
 
 for jobs outside the editor, we make dusk bot, a desktop app for running ai bots. you can [schedule a morning summary of github issues](https://dusk.bot/docs/routines) using your own claude code, codex or grok sign-in. [8]
 
@@ -118,7 +118,7 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

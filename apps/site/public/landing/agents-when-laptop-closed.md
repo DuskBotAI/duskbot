@@ -70,7 +70,7 @@ confirm the time and select **schedule**. [9] leave the laptop shut through the 
 | claude cowork [9] [10] | $20 on pro | runs as often as hourly using connected apps. |
 | claude duet [14] [10] | $20 on claude pro | routines count toward your plan's usage limits. not on plans billed in the uk, switzerland or the eea. |
 | dusk bot on dusk cloud [2] [3] | $20 for plus, $50 for pro | wakes for routines. pro includes a work license for one person. |
-| [grok bot](https://dusk.bot/guides/grok-tasks), xai's agent app [8] [15] | $30 on x premium | includes ai usage and a cloud browser. routines keep running even with every device off. |
+| [grok bot](https://dusk.bot/guides/grok-tasks), xai's agent app [8] [15] | $30 on the x subscription's premium plan | includes ai usage and a cloud browser. routines keep running even with every device off. |
 
 if the report is due at 7 am, leave time for the job itself. on eligible paid plans, chatgpt can schedule a 7 am task to start up to 5 minutes early or late. delivery can take longer. [11] gemini may miss the 6:45 am export altogether. [12]
 

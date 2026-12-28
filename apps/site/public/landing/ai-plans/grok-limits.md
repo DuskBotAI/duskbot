@@ -85,7 +85,7 @@ see also: [cursor pricing](https://dusk.bot/ai-plans/cursor)
 | [chatgpt plus](https://dusk.bot/ai-plans/chatgpt-limits) | a 5-hour limit and a weekly limit, shared with codex (rolling out) [6] |
 | [gemini on google ai pro](https://dusk.bot/ai-plans/gemini-limits) | Your limit refreshes every 5 hours until you reach your weekly limit. [7] |
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
+see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 ## can i keep a bot from using up my grok allowance?
 
@@ -128,9 +128,9 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

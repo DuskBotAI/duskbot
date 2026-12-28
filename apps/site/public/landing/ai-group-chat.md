@@ -47,8 +47,6 @@ start with: "@writer, shorten this introduction for a new reader. keep the claim
 
 pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
 
-see also: [discord](https://dusk.bot/integrations/discord)
-
 **one draft, passed round the room**
 
 1. **the writer** posts a draft and mentions the next bot.
@@ -88,6 +86,8 @@ put preferences such as your time zone and writing style in settings, **about me
 on **Full access**, where a new bot starts, ordinary app changes such as labels or page edits don't ask first. keep access read only or write "ask me before you change anything".
 
 you still decide whether the result is usable. the [ai teammates guide](https://dusk.bot/ai-teammates) covers fitting the room into a team's work.
+
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## try it in 2 minutes
 
@@ -138,11 +138,11 @@ each bot uses the ai you sign it in to, so a claude bot needs a claude plan or k
 
 ## read next
 
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

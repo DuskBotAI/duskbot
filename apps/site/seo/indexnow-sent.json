@@ -129,7 +129,7 @@
  "https://dusk.bot/guides/gemini-scheduled-actions": "2026-12-28",
  "https://dusk.bot/guides/grok-tasks": "2026-12-28",
  "https://dusk.bot/guides/how-much-does-an-ai-agent-cost": "2026-12-28",
- "https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained": "2026-11-20",
+ "https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained": "2026-12-28",
  "https://dusk.bot/integrations/linkedin": "2026-12-28",
  "https://dusk.bot/integrations/shopify": "2026-12-28",
  "https://dusk.bot/routines/meeting-prep-brief": "2026-12-28",
@@ -379,5 +379,15 @@
  "https://dusk.bot/vs/muse-vs-chatgpt": "2026-12-28",
  "https://dusk.bot/vs/muse-vs-claude": "2026-12-28",
  "https://dusk.bot/vs/opencode-vs-pi": "2026-12-28",
- "https://dusk.bot/vs/perplexity-vs-claude": "2026-12-28"
+ "https://dusk.bot/vs/perplexity-vs-claude": "2026-12-28",
+ "https://dusk.bot/ai-plans/claude-code-vs-cursor": "2026-12-28",
+ "https://dusk.bot/ai-plans/claude-code-vs-opencode": "2026-12-28",
+ "https://dusk.bot/ai-plans/zapier": "2026-12-28",
+ "https://dusk.bot/alternatives/chatgpt": "2026-12-28",
+ "https://dusk.bot/guides/ai-agents-for-business": "2026-12-28",
+ "https://dusk.bot/guides/install-claude-code": "2026-12-28",
+ "https://dusk.bot/guides/install-codex-cli": "2026-12-28",
+ "https://dusk.bot/vs/claude-chatgpt-gemini-grok": "2026-12-28",
+ "https://dusk.bot/vs/claude-vs-claude-code": "2026-12-28",
+ "https://dusk.bot/vs/perplexity-vs-chatgpt": "2026-12-28"
 }

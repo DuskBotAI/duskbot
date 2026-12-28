@@ -79,9 +79,9 @@ every value was read on its vendor's own page, as a visitor in the united states
 | [devin](https://dusk.bot/ai-plans/devin) pro | $20 | monthly billing only | "increased quotas", extra at api pricing | no | 28 dec 2026 · [source](https://devin.ai/pricing) |
 | [devin](https://dusk.bot/ai-plans/devin) max | $200 | monthly billing only | "significantly higher quotas" | no | 28 dec 2026 · [source](https://devin.ai/pricing) |
 | [devin](https://dusk.bot/ai-plans/devin) teams | $80 | monthly billing only | shared on-demand credits for the whole team | no | 28 dec 2026 · [source](https://devin.ai/pricing) |
-| zapier free | free | - | 100 tasks a month, two-step zaps | no | 28 dec 2026 · [source](https://zapier.com/pricing) |
-| zapier professional | $29.99 | $239.88 a year ($19.99 a month) | 750 tasks a month, more at higher prices | no | 28 dec 2026 · [source](https://zapier.com/pricing) |
-| zapier team | $103.50 | $828 a year ($69 a month) | 2,000 tasks a month for up to 25 users | no | 28 dec 2026 · [source](https://zapier.com/pricing) |
+| [zapier](https://dusk.bot/ai-plans/zapier) free | free | - | 100 tasks a month, two-step zaps | no | 28 dec 2026 · [source](https://zapier.com/pricing) |
+| [zapier](https://dusk.bot/ai-plans/zapier) professional | $29.99 | $239.88 a year ($19.99 a month) | 750 tasks a month, more at higher prices | no | 28 dec 2026 · [source](https://zapier.com/pricing) |
+| [zapier](https://dusk.bot/ai-plans/zapier) team | $103.50 | $828 a year ($69 a month) | 2,000 tasks a month for up to 25 users | no | 28 dec 2026 · [source](https://zapier.com/pricing) |
 | [n8n](https://dusk.bot/ai-plans/n8n) community (self-hosted) | free | - | no limit from n8n; you pay for the server | no | 28 dec 2026 · [source](https://n8n.io/pricing/) |
 | [n8n](https://dusk.bot/ai-plans/n8n) starter | €24 | €240 a year (€20 a month) | 2,500 workflow runs a month, any number of steps | no | 28 dec 2026 · [source](https://n8n.io/pricing/) |
 | [n8n](https://dusk.bot/ai-plans/n8n) pro | €60 | €600 a year (€50 a month) | 10,000 workflow runs a month | no | 28 dec 2026 · [source](https://n8n.io/pricing/) |
@@ -122,6 +122,7 @@ list prices, as a visitor in the united states sees them. rows marked china are 
 - [**how much does meta muse cost per month?** extra tokens don't need a subscription.](https://dusk.bot/ai-plans/muse)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
 
 ## usage limits
 
@@ -141,3 +142,8 @@ list prices, as a visitor in the united states sees them. rows marked china are 
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**is claude pro worth $20 a month?** chat and claude code share a limit.](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 - [**is supergrok worth it?** your old plan may already cover grok bot.](https://dusk.bot/ai-plans/is-supergrok-worth-it)
+
+## coding tools compared
+
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)

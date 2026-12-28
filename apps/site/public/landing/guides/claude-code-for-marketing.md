@@ -122,8 +122,6 @@ don’t edit, send or publish anything.
 
 the routine card shows the next runs and gives you **Edit**, **Pause** and **Undo**. open the routine in the bot’s side panel to see recent runs or choose **Run now**. [3]
 
-see also: [claude code pricing](https://dusk.bot/ai-plans/claude-code)
-
 ![Quill drafts a holiday newsletter in dusk bot and asks which subject line to use. The email promises holiday delivery for orders placed by 15 December.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 
 in this dusk bot demo, the draft promises holiday delivery. before choosing a subject line, ask where the 15 december cutoff came from.

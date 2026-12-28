@@ -40,8 +40,10 @@ export function releasePace({ release, records, index, snapshot, growth, today, 
       else if (gate.state !== 'green') return { room: 0, daily, why: `cohort ${last.id} is ${gate.state}: ${gate.why}` };
     }
   }
+  // google's daily limit can leave most pages unread, and a page nobody looked at is not a page google refused
+  const live = records.filter((r) => r.indexable), known = live.filter((r) => index[r.path]).length * 2 >= live.length;
   const out = mine.filter((r) => r.state.live_at === today).length, biggest = Math.max(...release.cohorts.filter((c) => c.released).map((c) => records.filter((r) => r.state.cohort === c.id).length), 1);
-  const room = sliceSize({ waiting: Math.max(0, daily - out), growth: { ...growth, caps: { ...growth.caps, per_day: Math.max(0, growth.caps.per_day - out) } }, indexedTotal: records.filter((r) => r.indexable && index[r.path]?.indexed).length, lastCohortSize: biggest });
+  const room = sliceSize({ waiting: Math.max(0, daily - out), growth: { ...growth, caps: { ...growth.caps, per_day: Math.max(0, growth.caps.per_day - out) } }, indexedTotal: known ? live.filter((r) => index[r.path]?.indexed).length : Infinity, lastCohortSize: biggest });
   return { room, daily, share, why };
 }
 

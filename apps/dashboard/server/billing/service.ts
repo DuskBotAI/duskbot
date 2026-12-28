@@ -477,7 +477,8 @@ export function createBillingService(options: BillingServiceOptions) {
     const days = firstTrial(account);
     if (days === null || !account || !guard) return { days };
     const allowed = guard.allowed(account);
-    guard.shown(account.id, [...(allowed.small ? [] : ["small" as const]), ...(allowed.large ? [] : ["large" as const])]);
+    const sizes = ["small", "large"] as const;
+    guard.shown(account.id, sizes.filter(size => !allowed[size]), sizes.filter(size => allowed[size]));
     if (!allowed.small) return { days: null, note: TRIAL_COPY.trial_unavailable };
     return allowed.large ? { days } : { days, desktops: ["shared_s"], note: TRIAL_COPY.trial_smaller };
   }

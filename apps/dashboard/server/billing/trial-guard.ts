@@ -223,7 +223,9 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
         return waits.length ? Promise.all(waits).then(() => {}) : undefined;
       }, undefined);
     },
-    shown(accountId: string, sizes: Array<"small" | "large">) {
+    /** `free`: the sizes offered with free days now, so an older notice about them no longer lets a click buy */
+    shown(accountId: string, sizes: Array<"small" | "large">, free: Array<"small" | "large"> = []) {
+      for (const size of free) told.get(accountId)?.delete(size);
       if (!sizes.length) return;
       if (told.size > 10_000) told.clear();
       const said = told.get(accountId) ?? new Map<"small" | "large", number>(); for (const size of sizes) if (!said.has(size)) said.set(size, now()); told.set(accountId, said);

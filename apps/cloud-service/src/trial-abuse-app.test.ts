@@ -555,6 +555,15 @@ describe("a trial's start", () => {
     for (const row of f.state().trialChecks!) delete row.blockedAt;
     expect(await f.catalog(other)).toMatchObject({ trialDays: 3 }); expect((await f.checkout(other, "plus")).status).toBe(200); expect(f.state().checkouts.at(-1)).toMatchObject({ trialDays: 3 });
   });
+  it("free days offered again take the old notice back: a later refusal is said before anything can be bought", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f); const cookie = await f.login("comes.back@gmail.com");
+    expect((await f.checkout(cookie, "plus")).status).toBe(409); decides(f);
+    const was = f.state().trialChecks!.map(row => row.blockedAt); for (const row of f.state().trialChecks!) delete row.blockedAt;
+    expect(await f.catalog(cookie)).toMatchObject({ trialDays: 3 }); decides(f);
+    f.state().trialChecks!.forEach((row, n) => { if (was[n] !== undefined) row.blockedAt = was[n]; }); await seesPeople(f);
+    expect(await f.checkout(cookie, "plus")).toMatchObject({ status: 409, body: { code: "trial_unavailable" } });
+    decides(f); expect((await f.checkout(cookie, "plus")).status).toBe(200);
+  });
   it("a held decision ends on its day however often the person asks", async () => {
     const f = await fixture(); await f.trial("hello@wikinime.com"); const cookie = await f.login("other@wikinime.com");
     expect((await f.checkout(cookie, "plus")).status).toBe(409);

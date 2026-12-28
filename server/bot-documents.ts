@@ -44,6 +44,7 @@ export const MANUAL_REFUSAL = "This is the person's manual: you read it and foll
 export class BotDocuments {
   private readonly dir: string;
   private readonly now: () => number;
+  private readonly unreadable = new Set<string>();
 
   constructor(dir: string, now: () => number = Date.now) {
     this.dir = dir;
@@ -61,7 +62,12 @@ export class BotDocuments {
       const stored = JSON.parse(readFileSync(join(folder, `${id}.json`), "utf8")) as StoredDocument;
       return stored.id === id && stored.botId === botId && isDocumentKind(stored.kind) ? stored : null;
     } catch (error) {
-      console.warn(`bot document ${id} for ${botId} is unreadable and is treated as missing: ${error instanceof Error ? error.message : String(error)}`);
+      // Security: a JSON parse error's message quotes the document's own text, so only its name is logged.
+      const reason = (error as NodeJS.ErrnoException).code ?? (error as Error).name;
+      if (reason !== "ENOENT" && !this.unreadable.has(`${botId}/${id}`)) {
+        this.unreadable.add(`${botId}/${id}`);
+        console.warn(`bot document ${id} of ${botId} could not be read: ${reason}`);
+      }
       return null;
     }
   }

@@ -1185,6 +1185,7 @@
   "settings.profile.subtitle": "サイドバーに表示されます。入力するそばから保存されます。",
   "settings.profile.sharedSubtitle": "あなたの情報と共有の背景情報です。変更は随時保存されます。",
   "settings.profile.name": "あなたの名前",
+  "settings.profile.namePlaceholder": "ユウタ",
   "settings.profile.avatar.choose": "写真を選択",
   "settings.profile.avatar.uploading": "アップロード中…",
   "settings.profile.avatar.remove": "写真を削除",

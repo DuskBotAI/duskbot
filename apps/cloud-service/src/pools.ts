@@ -353,6 +353,8 @@ export function createPoolGuard(deps: PoolGuardDeps) {
   const looking = new Set<string>(), looks = turns(LOOKS_AT_ONCE), installs = turns(INSTALLS_AT_ONCE);
   let closed = false;
   const watch = watchPackage(), watched = (c: StoredCloud) => deps.watch?.(c.id, deps.trial(c)) ?? false;
+  /** clouds whose last look brought no answer */
+  const silent = new Set<string>();
   /** paying customers with a find within the hour, and until when endings are stopped */
   const finds = new Map<string, number>();
   let stoppedUntil: number | null = null;
@@ -407,6 +409,7 @@ export function createPoolGuard(deps: PoolGuardDeps) {
       const tries = read && recent ? Number(read[1]) + Number(read[3] ?? 0) : 0, named = read && recent ? Number(read[2]) : 0;
       const miners = (report ? Math.max(0, report.ended - since.ended) : 0) + Number(look?.[1] ?? 0), sure = !!report && report.sure > since.sure || Number(look?.[4] ?? 0) > 0;
       const counters = report ? { busy: report.busy, total: report.total } : look ? { busy: Number(look[2]), total: Number(look[3]) } : null;
+      if (counters) silent.delete(c.id); else silent.add(c.id);
       const next: PoolState = { serverId, at: t, tries: (last?.tries ?? 0) + tries, seenAt: last?.seenAt ?? null, miners: (last?.miners ?? 0) + (miners ? 1 : 0), sure: (last?.sure ?? 0) + (sure ? 1 : 0),
         failed: read ? 0 : (last?.failed ?? 0) + (counters ? 1 : 0), namedAt: last?.namedAt ?? null, flatAt: last?.flatAt ?? null, cpu: null };
       const there = report ? { version: watch.version, id: report.id, ended: report.ended, sure: report.sure, triedAt: null, tries: 0 } : gone ? null : last || !kept ? kept : { ...kept, version: null, triedAt: null, tries: 0 };
@@ -474,7 +477,8 @@ export function createPoolGuard(deps: PoolGuardDeps) {
   }
   function due(c: StoredCloud) {
     const last = c.managed?.pools;
-    if (deps.on && last?.mode && last.serverId === c.serverId && watched(c) && last.mode !== modeOf(c) && deps.now() - last.at >= MODE_WAIT_MS) return true;
+    if (deps.on && last?.mode && last.serverId === c.serverId && watched(c) && last.mode !== modeOf(c)
+      && deps.now() - last.at >= (silent.has(c.id) ? TRIAL_LOOK_MS : MODE_WAIT_MS)) return true;
     return !deps.on || !last || last.serverId !== c.serverId || last.at < c.powerSince || deps.now() - last.at >= (deps.trial(c) ? TRIAL_LOOK_MS : POOLS_LOOK_MS);
   }
   return guard;

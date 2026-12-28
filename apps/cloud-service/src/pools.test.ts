@@ -180,6 +180,19 @@ it("a cloud whose trial turned into a plan is looked at at once, as a paying cus
   trial = true; const plain = { ...c, managed: {} } as unknown as StoredCloud, h = guards("off"); await h.step(plain, true); trial = false; time += 15_000; await h.step(plain, true); expect(modes.slice(2)).toEqual(["plain"]);
 });
 
+it("a cloud that does not answer after its rules changed is asked again once a minute, not at every pass", async () => {
+  let time = 1_000_000, trial = true, answers = true, looks = 0;
+  const run = async (_id: string, cmd: string) => { if (cmd === WATCH.install) return { ok: true, stdout: "watch installed" }; looks++; if (!answers) throw new Error("no answer"); return { ok: true, stdout: said(0) }; };
+  const g = createPoolGuard({ on: true, provider: { run } as never, now: () => time, save: () => {}, log: () => {}, trial: () => trial, mining: () => true, alert: () => {}, names: async () => [], watch: watchScope("all") });
+  const c = { id: "c", serverId: "m_1", accountId: "x", suspended: null, powerSince: 0, managed: {} } as unknown as StoredCloud;
+  await g.step(c, true); trial = false; answers = false; looks = 0;
+  for (let pass = 0; pass < 28; pass++) { time += 10_000; await g.step(c, true); }
+  expect(looks).toBe(5);
+  answers = true; time += 60_000; await g.step(c, true); expect(looks).toBe(6);
+  // it answered: the ordinary times are back
+  time += 60_000; await g.step(c, true); expect(looks).toBe(6);
+});
+
 it("the look ends a miner that talks through a local program or has very many open files", () => {
   const miner = { up: 1, args: ["./a"], exe: "stratum+tcp argon2id_fill", spends: 100, ...RELAYED(3333) };
   for (const out of [1, 2]) for (const name of ["python3", "socat"]) expect(machine({ ...HOME, 20: miner, 21: { up: 1, args: [name], listens: [3333], links: [[3333, "127.0.0.1", 4000], ...Array.from({ length: out }, (_, n) => [5000 + n, "203.0.113.9", 443] as [number, string, number])] } }, false, "trial")).toEqual({ ended: [20], said: expect.stringMatching(/ sure 1$/m) });

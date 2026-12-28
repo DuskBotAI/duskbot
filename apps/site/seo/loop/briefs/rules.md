@@ -5,6 +5,8 @@ THE FOLDER
 - `task.json`: what to do, on which page, and the real searches it is about.
 - `page.json`: the page record. This is the only file you change. Everything else is for reading.
 - `WRITING.md`: how a record is built and how it must sound. Read all of it first.
+- `facts/named.json`: the names this page uses instead of typing a fact. `{{agents.codex.sandbox}}` prints that value, `[^agents.codex.sandbox]`
+  cites its source, and a row with `"fact"` and `"of"` fills itself. Leave those marks exactly as they are, so the page follows the facts.
 - `site-voice.md`, if it is there: how the site should sound. It settles any question of tone.
 - `example.json`: a finished page of the same type. Match its shape and quality, never its sentences.
 - `facts/`: what is true. `dusk.md` is the only source for anything about dusk bot. Not in there means you do not say it.

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { frozen, lastInLane, evaluateGate, sliceSize } from '../jobs/release.mjs';
 import { seoDir } from '../records.mjs';
 import { addDays, daysBetween, omit, PACE } from './config.mjs';
+import { demandOf, tokens } from './plan.mjs';
 
 const text = (v) => (typeof v === 'string' ? v : '');
 // the queue, whatever its exact shape: a list, or a list under pages, queue or items. each entry says which page, the
@@ -12,7 +13,7 @@ const text = (v) => (typeof v === 'string' ? v : '');
 export function readQueue(file = path.join(seoDir, 'factory-queue.json')) {
   if (!fs.existsSync(file)) return [];
   const data = JSON.parse(fs.readFileSync(file, 'utf8')), rows = Array.isArray(data) ? data : data.pages || data.queue || data.items || [];
-  return rows.map((r) => ({ path: text(r.page) || text(r.path), q: (text(r.search) || text(r.target) || text(r.target_search) || text(r.keyword) || text(r.q)).toLowerCase(), volume: Number(r.volume) || 0, kd: Number(r.difficulty ?? r.kd ?? 30), type: text(r.type) || null, ready: r.ready === true || r.status === 'ready' }))
+  return rows.map((r) => ({ path: text(r.page) || text(r.path), q: (text(r.search) || text(r.target) || text(r.target_search) || text(r.keyword) || text(r.q)).toLowerCase(), volume: Number(r.volume) || 0, kd: Number(r.difficulty ?? r.kd ?? 30), type: text(r.type) || null, also: (Array.isArray(r.also) ? r.also : []).map((a) => /^(.+?)\s+(\d+)\/(\d+)$/.exec(text(a))).filter(Boolean).map(([, q, volume, kd]) => ({ q: q.toLowerCase(), volume: Number(volume), kd: Number(kd) })), ready: r.ready === true || r.status === 'ready' }))
     .filter((r) => /^\/[a-z0-9]+(?:[/-][a-z0-9]+)*$/.test(r.path));
 }
 
@@ -39,18 +40,27 @@ export function releasePace({ release, records, index, snapshot, growth, today, 
       else if (gate.state !== 'green') return { room: 0, daily, why: `cohort ${last.id} is ${gate.state}: ${gate.why}` };
     }
   }
+  // google's daily limit can leave most pages unread, and a page nobody looked at is not a page google refused
+  const live = records.filter((r) => r.indexable), known = live.filter((r) => index[r.path]).length * 2 >= live.length;
   const out = mine.filter((r) => r.state.live_at === today).length, biggest = Math.max(...release.cohorts.filter((c) => c.released).map((c) => records.filter((r) => r.state.cohort === c.id).length), 1);
-  const room = sliceSize({ waiting: Math.max(0, daily - out), growth: { ...growth, caps: { ...growth.caps, per_day: Math.max(0, growth.caps.per_day - out) } }, indexedTotal: records.filter((r) => r.indexable && index[r.path]?.indexed).length, lastCohortSize: biggest });
+  const room = sliceSize({ waiting: Math.max(0, daily - out), growth: { ...growth, caps: { ...growth.caps, per_day: Math.max(0, growth.caps.per_day - out) } }, indexedTotal: known ? live.filter((r) => index[r.path]?.indexed).length : Infinity, lastCohortSize: biggest });
   return { room, daily, share, why };
 }
 
-// approved pages that are not out: the factory's ready ones in its order, then the loop's own by demand
-export function inStock({ records, release, queue }) {
+// the visits a page could bring from the searches it is for, whoever planned it: the queue's numbers and the tracked list's
+const meaning = (q) => tokens(q).sort().join(' ');
+export function expectedVisits(record, { queue = [], tracked = [] }) {
+  const mine = new Set([record.keyword, ...(record.keywords || [])].filter(Boolean).map(meaning)), entry = queue.find((q) => q.path === record.path), by = new Map();
+  for (const k of [...(entry ? [entry, ...(entry.also || [])] : []), ...tracked.filter((t) => t.page === record.path || (!t.page && mine.has(meaning(t.q))))]) { const key = meaning(k.q); if (k.volume && demandOf(k, 0) > (by.get(key) || 0)) by.set(key, demandOf(k, 0)); }
+  return [...by.values()].reduce((a, b) => a + b, 0);
+}
+// approved pages that are not out, the most expected visits first. `hold` are pages that still say a fact that has changed
+export function inStock({ records, release, queue, tracked = [], hold = new Set() }) {
   const held = new Set(release.cohorts.filter((c) => c.hold).map((c) => c.id)), by = new Map(records.map((r) => [r.path, r]));
   const waits = (r) => r && r.review?.status === 'approved' && ['draft', 'queued'].includes(r.state.status) && !held.has(r.state.cohort);
-  const ready = queue.filter((q) => q.ready && waits(by.get(q.path))).map((q) => q.path);
-  const own = records.filter((r) => waits(r) && r.state.stock === 'loop' && !ready.includes(r.path)).sort((a, b) => (b.state.score || 0) - (a.state.score || 0) || a.path.localeCompare(b.path)).map((r) => r.path);
-  return [...ready, ...own];
+  const ready = new Set(queue.filter((q) => q.ready).map((q) => q.path)), stock = [...by.values()].filter((r) => waits(r) && !hold.has(r.path) && (ready.has(r.path) || r.state.stock === 'loop'));
+  const visits = new Map(stock.map((r) => [r.path, expectedVisits(r, { queue, tracked })]));
+  return stock.sort((a, b) => visits.get(b.path) - visits.get(a.path) || (b.state.score || 0) - (a.state.score || 0) || a.path.localeCompare(b.path)).map((r) => r.path);
 }
 // how many more pages to write today, so that the stock lasts a few days
 export const toWrite = ({ stock, daily, pace = PACE }) => (stock < pace.stockDays * daily ? Math.min(pace.writePerDay, Math.ceil(pace.stockDays * daily - stock)) : 0);

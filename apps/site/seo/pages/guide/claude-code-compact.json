@@ -1,0 +1,234 @@
+{
+  "path": "/guides/claude-code-compact",
+  "type": "guide",
+  "title": "Claude Code /compact vs /clear and when to use each",
+  "nav": "claude code /compact",
+  "h1": "when should i use claude code’s /compact command?",
+  "description": "Learn what Claude Code keeps after /compact and when to start fresh. Guide the summary, see your context usage and change when auto-compact runs.",
+  "keyword": "claude code compact",
+  "keywords": [
+    "claude code /compact",
+    "claude code auto compact",
+    "claude code context window"
+  ],
+  "tags": [
+    "claude code",
+    "context window",
+    "memory"
+  ],
+  "related": [
+    "/guides/claude-code-memory",
+    "/guides/claude-code-subagents",
+    "/guides/reduce-claude-code-token-usage"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-notebook",
+      "p-folder"
+    ],
+    "bubble": "keep the decision"
+  },
+  "og_line": "keep the decisions you can’t read in the code.",
+  "answer": "claude code’s `/compact` frees space by replacing earlier messages with a summary.[^commands.claude-code-compact.what] use `/compact` if you’d otherwise have to explain a decision again. for unrelated work, `/clear` starts a new session in the same terminal.[^1] to keep both jobs going, open claude code in a second terminal.[^14]",
+  "table": {
+    "h": "should i compact, clear or start a new claude code session?",
+    "intro": "if the files alone tell you what to do next, skip the summary. clearing ends any active goal, so keep that session open if the goal still matters.[^3] claude code, anthropic’s coding assistant, treats `/new` and `/clear` as the same command.[^1][^5]\n\ncommands from the docs, read 28 december 2026.",
+    "cols": [
+      "what you need",
+      "what to use",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "room to finish the same job",
+        "cells": [
+          "`/compact`",
+          "you continue in the same session with a summary. claude code rereads the project’s root `CLAUDE.md` file"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "a specific decision in the summary",
+        "cells": [
+          "`/compact` followed by what to keep",
+          "the summary focuses on that decision. save the exact wording in a file if you need it"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "part of the chat word for word",
+        "cells": [
+          "a summary option in `/rewind`",
+          "choose which end of the chat to shorten. the other end stays intact"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "a fresh start on unrelated work",
+        "cells": [
+          "`/clear`",
+          "a new session keeps project memory. use `/resume` to reopen the old chat"
+        ],
+        "src": [
+          1,
+          7
+        ]
+      },
+      {
+        "label": "both jobs open at once",
+        "cells": [
+          "`claude` in another terminal",
+          "the chats are separate. give each session its own git worktree if both will edit files"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "automatic summaries earlier or later",
+        "cells": [
+          "`/autocompact`",
+          "claude code summarizes as the window fills. add a size to change the window for this model"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i tell claude code what to keep?",
+      "md": "at the claude code prompt, type `/compact` followed by what you want the summary to keep.[^commands.claude-code-compact.focus]\n\n```text\n/compact focus on the auth bug fix\n```\n\nsuppose you doubled the login timeout, saw the same test fail and undid the edit. ask claude to keep the test name and why you ruled out a longer timeout. that’s the part the changed files can’t tell you.\n\nto guide every summary, add a `Compact Instructions` section to the `CLAUDE.md` file at the project root.[^commands.claude-code-compact.instructions] list the results you want claude to carry forward. write permanent rules directly in that file so claude code rereads them word for word.[^commands.claude-code-compact.claude_md]"
+    },
+    {
+      "h": "what does claude code remember after /compact?",
+      "md": "claude code keeps your requests and key pieces of code in the summary.[^5] an early correction you typed in chat can disappear. your file edits stay on disk.[^6]\n\n- **project instructions.** claude code rereads the root `CLAUDE.md` file, project-wide rules, auto memory and any plan it wrote in plan mode.[^4]\n- **folder rules.** claude code loads nested `CLAUDE.md` files and path-specific rules again when it needs them.[^commands.claude-code-compact.claude_md] the [claude code memory guide](/guides/claude-code-memory) shows where each rule belongs.\n- **skills.** claude code adds back the skills you used, up to a size limit. it cuts long ones from the end and drops the oldest first.[^4]\n- **background work.** commands and [subagents](/guides/claude-code-subagents) running in the background keep going. wait for their results before starting the same work again.[^4]\n\nif you see `Referenced file` next to a filename, claude has only the path. ask claude to read the file again before relying on a particular line.[^4]"
+    },
+    {
+      "h": "can i compact just part of the conversation?",
+      "md": "yes. claude code can summarize either side of a prompt you choose. use a **summarize** option in the rewind menu. restoring code there can undo edits you made yourself.[^6]\n\n```text\n/rewind\n```\n\n- **keep the beginning.** select the first prompt you can afford to shorten. choose **summarize from here** to condense that prompt and what follows.[^6]\n- **keep the end.** select the first prompt you still need word for word. choose **summarize up to here** to condense the earlier messages.[^6]\n\nuse the arrow keys to highlight your choice if you want to add instructions. the number key starts the summary immediately.[^6]"
+    },
+    {
+      "h": "when does claude code auto compact?",
+      "md": "in claude code, compaction {{commands.claude-code-compact.auto}}.[^commands.claude-code-compact.auto] the context window holds what claude can read in one turn, including files and command output.[^14] the auto-compact window sets how much of that space to use before summarizing.[^9]\n\n| claude code terminal session | when to expect a summary |\n| --- | --- |\n| sonnet 5 or another model with a native 1m window on `auto`, v2.1.334 or later | with the usual 400k window, claude code compacts at about 367k tokens.[^9] |\n| a native 1m model on `auto` before v2.1.334 | the default window is 1m tokens.[^9] |\n| a 1m model with the auto-compact window set manually to `1M` | claude code compacts at about 967k tokens.[^9] |\n| sonnet 4.6 or opus 4.6 without extended context | the default window is 200k tokens.[^9] |\n\non a native 1m model, resuming a chat already past 400k tokens can raise the window to 1m until the next summary.[^9] claude code can also raise the window when tools and instructions take up too much space at startup.[^9]"
+    },
+    {
+      "h": "how do i make claude code compact earlier or later?",
+      "md": "give `/autocompact` a smaller size to compact sooner or a larger size to keep more history.[^commands.claude-code-compact.autocompact] the command works in claude code v2.1.221 and later.[^1]\n\nwithout a size, the command shows the current window. if you resumed the chat, wait for claude’s first reply.[^9]\n\n```text\n/autocompact\n```\n\nif your model defaults to 400k tokens, a 500k window gives you more room before the summary.[^9] the minimum is 100k tokens. claude code caps larger values at the model’s context limit.[^9]\n\n```text\n/autocompact 500k\n```\n\nfrom v2.1.288 onward, claude code saves your choice for future sessions on the current model.[^9] earlier versions applied the change to every model.[^9]\n\nthe `auto` option restores the model’s default window.[^9]\n\n```text\n/autocompact auto\n```\n\nfor one session, set the size when you launch claude code from your shell. your saved setting stays the same.[^9]\n\n```sh\nclaude --autocompact 500k\n```\n\nif the size won’t change, look for `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in your environment. a valid value overrides both the flag and the saved preference.[^9]"
+    },
+    {
+      "h": "why did claude code compact while i was away?",
+      "md": "idle compaction can run below the window you picked. by default, an interactive terminal session needs at least 200k tokens and the one-hour prompt cache.[^10] with auto-compact on, claude code can summarize about an hour after the last request if your computer stays awake.[^10]\n\nto keep automatic summaries while you work, switch off only **idle compaction** in claude code’s settings. claude code added that menu option in v2.1.302.[^10]\n\n```text\n/config\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i undo /compact by resuming the session?",
+      "a": "no. claude code resumes with the latest summary, any messages left intact and everything since.[^7] to save the full conversation, export a copy before compacting. by default, claude code deletes local terminal transcripts after 30 days of inactivity.[^7][^10]\n\n```text\n/export\n```"
+    },
+    {
+      "q": "does /compact save tokens?",
+      "a": "claude code sends less history with later messages, but writing the summary itself uses tokens.[^commands.claude-code-compact.cost] if you’re done with the task, `/clear` costs nothing.[^commands.claude-code-costs.clear] if you need the history, compact before a long break. claude can reuse cached input for [lower token costs](/guides/reduce-claude-code-token-usage) until the cache expires.[^11]"
+    },
+    {
+      "q": "can i turn off auto-compact and still use /compact?",
+      "a": "yes. turn off **auto-compact** in claude code’s settings. that also stops idle summaries.[^10] if the window fills, new messages can fail until you make room.[^12]\n\nin bash or zsh, you can also set a variable before you launch claude code from that terminal. it stops automatic summaries and leaves the manual command available.[^commands.claude-code-compact.disable_auto]\n\n```text\nexport DISABLE_AUTO_COMPACT=1\n```\n\nif the manual command is missing too, look for this second variable. it disables all compaction, including the rewind menu’s summary options.[^commands.claude-code-compact.disable_all]\n\n```text\nDISABLE_COMPACT=1\n```"
+    },
+    {
+      "q": "why does claude code keep compacting?",
+      "a": "a single file or command result can fill the window again right after a summary.[^13] a context warning can appear even when you have plenty of usage left on your plan.[^commands.claude-code-compact.cost] at the claude code prompt, see what’s taking up space.[^commands.claude-code-costs.context_command]\n\n```text\n/context\n```\n\nif **messages** takes the most space, ask claude to read one function or a range of lines. if the rows above it take up more room even in a fresh chat, trim the instructions and tools that load at startup.[^13]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code commands and aliases",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "starting a claude code terminal session",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what clears an active claude code goal",
+      "url": "https://code.claude.com/docs/en/goal",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what survives claude code compaction",
+      "url": "https://code.claude.com/docs/en/context-window",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude code handles a full context window",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "choosing which messages to summarize",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "resuming a session and saving a transcript",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "keeping parallel edits in separate worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "auto-compact defaults by model and version",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "idle compaction and transcript retention settings",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the prompt cache affects the cost of a summary",
+      "url": "https://code.claude.com/docs/en/prompt-caching",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what happens at the context limit",
+      "url": "https://code.claude.com/docs/en/errors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what to do when the context keeps filling up",
+      "url": "https://code.claude.com/docs/en/troubleshooting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code sessions and context windows",
+      "url": "https://code.claude.com/docs/en/glossary",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

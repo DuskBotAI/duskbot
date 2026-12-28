@@ -99,7 +99,7 @@ ollama recommends you use a 64k or larger context window for bigger repositories
 
 ## how do i use openrouter without claude code router?
 
-point claude code at openrouter's api and use your openrouter key. the hosted gateway charges those requests to your openrouter credits. [5]
+point claude code at openrouter's api and use your openrouter key. the hosted gateway charges those requests to your [openrouter credits](https://dusk.bot/ai-plans/openrouter). [5]
 
 if you previously signed in with anthropic, openrouter asks you to sign out once in claude code. this clears the saved login. [5]
 
@@ -172,11 +172,11 @@ no. remote control and voice dictation are unavailable with a gateway key. to [u
 
 ## read next
 
+- [**how do i use claude code with openrouter?** one key goes in. one stays blank.](https://dusk.bot/guides/claude-code-openrouter)
+- [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

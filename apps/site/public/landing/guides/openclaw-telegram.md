@@ -69,7 +69,7 @@ openclaw pairing approve telegram <CODE>
 
 back in telegram, ask your bot which day comes after friday. look for saturday in the reply. that confirms your agent can answer a question in the chat.
 
-see also: [openclaw architecture](https://dusk.bot/guides/openclaw-architecture)
+see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 
 ## why is my telegram bot silent even in a private chat?
 
@@ -176,11 +176,11 @@ yes. openclaw can save messages the bot receives from allowed senders even with 
 
 ## read next
 
-- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
-- [**how do i set up an openclaw slack bot?** two tokens, no public address.](https://dusk.bot/guides/openclaw-slack)
-- [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
+- [**how do i connect openclaw to imessage?** keep system integrity protection on.](https://dusk.bot/guides/openclaw-imessage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

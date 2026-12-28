@@ -24,6 +24,8 @@ you can start or continue a task without a separate codex download. [1] on iphon
 | decide whether a command can run [1] | open the request from your connected computer | read the command and choose **approve** or **deny** |
 | review the fix [1] [3] | open the changed files and test results | the diff shows the lines codex added or removed |
 
+see also: [hermes on mobile](https://dusk.bot/guides/hermes-agent-mobile), [openclaw on iphone](https://dusk.bot/guides/openclaw-ios)
+
 ## how do i pair my phone with my mac or windows pc?
 
 on your mac or pc, open **settings** in the chatgpt desktop app and choose **connections**. a paired phone can direct codex to use that computer's files and signed-in accounts. only pair devices you own and trust. [2]
@@ -52,8 +54,6 @@ in the chatgpt desktop app, codex defaults to **approve for me** unless you or y
 
 to decide for yourself, open the permissions menu below the message box in that desktop chat. choose **ask for approval** if your workspace allows it. this changes who reviews requests. routine edits can still go ahead. [4] [5]
 
-see also: [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
-
 ## can i close my laptop while codex works?
 
 yes, if you started the task in codex cloud. [3] for a local task, your phone loses access if the laptop sleeps or goes offline. quitting the chatgpt desktop app also breaks the connection. [2]
@@ -78,8 +78,6 @@ make sure chatgpt is running on the computer and **allow other devices to connec
 - **signed out recently?** signing out turns off remote control but keeps the pairing. sign back in and turn remote control back on. [2]
 - **old connection?** if you haven't used the connection since 8 june 2026, update both apps and pair again. [2]
 - **computer listed, approval missing?** if the desktop chat is waiting for you, scan the qr code again or restart pairing from the computer. [2]
-
-see also: [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
 
 ## questions
 
@@ -109,10 +107,10 @@ no. openai lists mobile remote control and codex cloud for chatgpt plus, pro, bu
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
-- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

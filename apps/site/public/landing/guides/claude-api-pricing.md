@@ -58,6 +58,8 @@ review   $0.08 + $0.04 = $0.12
 
 for a small bug fix, sonnet 5.6 costs half as much at those token counts. [13] save opus for a change that spans several parts of an app. [12] to estimate [the full cost of a coding agent](https://dusk.bot/guides/how-much-does-an-ai-agent-cost), count every call. each test failure you send back adds input tokens. [1]
 
+see also: [claude code token cost](https://dusk.bot/guides/reduce-claude-code-token-usage)
+
 ## how much does the batch api save on 10,000 invoices?
 
 the batch api cuts the cost from **$1 to 50 cents** on haiku 5.5 in our example. [1] each invoice gets its own request. assume 500 input tokens for the instructions and invoice text, then 100 output tokens for the vendor, dates and line items.
@@ -173,6 +175,6 @@ yes. anthropic charges $10 per 1,000 searches on the claude api. a search that r
 - [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

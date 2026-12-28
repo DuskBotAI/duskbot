@@ -1,0 +1,241 @@
+{
+  "path": "/guides/notebooklm-api",
+  "type": "guide",
+  "title": "NotebookLM API access, pricing and a first curl request",
+  "nav": "notebooklm api",
+  "h1": "does notebooklm have an api?",
+  "description": "Choose between Google's personal and business APIs, create a notebook with curl, fix sign-in errors and find the upload limits for REST and MCP.",
+  "keyword": "notebooklm api",
+  "keywords": [
+    "notebooklm api",
+    "gemini notebook api",
+    "notebooklm api pricing",
+    "does notebooklm have an api"
+  ],
+  "answer": "yes, the notebooklm api is in public preview for {{products.notebooklm-api.preview_accounts}}.[^1] google renamed notebooklm to gemini notebook in july 2026.[^12] you can create notebooks and add sources.[^1] the personal api can't ask questions about your sources yet. google has that on its roadmap.[^2] for enterprise notebooks, use the separate gemini notebook for business api.[^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "notebooklm",
+    "gemini",
+    "google",
+    "api",
+    "mcp"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/notebooklm-mcp",
+    "/guides/notebooklm-pricing",
+    "/alternatives/notebooklm"
+  ],
+  "art": {
+    "props": [
+      "s-notebook",
+      "s-key"
+    ],
+    "bubble": "which account?",
+    "label": "NotebookLM"
+  },
+  "og_line": "create a notebook from your terminal.",
+  "sections": [
+    {
+      "h": "how do i create a notebook with curl?",
+      "md": "**sign in at [notebook.google.com](https://notebook.google.com) once before you run curl.** use the same personal google account in your terminal.[^4][^5]\n\nyou'll need the google cloud cli and a google cloud project.[^4] run `gcloud auth list` to see which account you're using. `gcloud config get-value project` shows your current project id.[^4]\n\nreplace `YOUR_PROJECT_ID` below with your project id. these commands turn on the api and request permission to work with notebooks.[^4] the api takes oauth tokens only, not api keys.[^9]\n\nthe login command overwrites any application default credentials already saved on your computer.[^10] its token can reach your google cloud account as well as your notebooks, so keep it out of chats, screenshots and git.\n\n```sh\nexport PROJECT_ID=\"YOUR_PROJECT_ID\"\ngcloud services enable notebook.googleapis.com --project=\"$PROJECT_ID\"\ngcloud auth application-default login --scopes=\"https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook\"\nexport ACCESS_TOKEN=$(gcloud auth application-default print-access-token)\nexport API_ROOT=\"https://notebook.googleapis.com/v1\"\n```\n\nrun google's first request in the same terminal. it creates a notebook called `Autonomous Agent Research`.[^4]\n\n```sh\nNOTEBOOK=$(curl -s -X POST \"${API_ROOT}/notebooks\" -H \"Authorization: Bearer ${ACCESS_TOKEN}\" -H \"x-goog-user-project: ${PROJECT_ID}\" -H \"Content-Type: application/json\" -d '{\"display_name\": \"Autonomous Agent Research\"}')\n```\n\na quiet terminal is normal here. the command saves the reply in `NOTEBOOK`.[^4] run `echo \"$NOTEBOOK\"` to read it. keep the full value of `name` for your next request.[^4]\n\nthe personal api can't delete a notebook yet.[^2] remove your tests in the web app."
+    },
+    {
+      "h": "why does the notebooklm api return 403 or 404?",
+      "md": "**read the message beside the error number before changing your project.**\n\n- **`404 NOT_FOUND` with `Account not found for user.`** google hasn't seen this account sign in to gemini notebook.[^products.notebooklm-api.first_sign_in_error] open the web app with that account, sign in and repeat the create request.[^4]\n- **`403 PERMISSION_DENIED` with `WORKSPACE_ACCOUNT_NOT_SUPPORTED`.** the personal preview rejects google workspace accounts.[^products.notebooklm-api.workspace_error] for a business notebook, ask your administrator for a license and the `roles/discoveryengine.notebookLmUser` role.[^3]\n- **missing notebook permission.** the regular `gcloud auth print-access-token` command leaves out the notebook scope.[^4] repeat the `application-default login` command above and generate a fresh token. keep the `x-goog-user-project` header on every request.[^4]\n\nbusiness setup follows a different path. run `gcloud auth login` with your licensed account.[^3] use your project number and data store location in google's business request url.[^3]"
+    },
+    {
+      "h": "how do i add a source and tell when it's ready?",
+      "md": "**wait for the source to reach `ACTIVE` before you use it.** google processes sources after it accepts the request.[^4]\n\ntype `export NOTEBOOK_NAME=` and paste the notebook's `name` after the equals sign. keep the `notebooks/` prefix.[^4][^5]\n\ngoogle's next example adds its gemini api guide as a web source.[^4]\n\n```sh\nSOURCE=$(curl -s -X POST \"${API_ROOT}/${NOTEBOOK_NAME}/sources\" -H \"Authorization: Bearer ${ACCESS_TOKEN}\" -H \"x-goog-user-project: ${PROJECT_ID}\" -H \"Content-Type: application/json\" -d '{ \"display_name\": \"Gemini API Guide\", \"web_content\": {\"url\": \"https://ai.google.dev/gemini-api/docs\"} }')\n```\n\nrun `echo \"$SOURCE\"` and find the source's `name`. set `SOURCE_NAME` to that full value using `export SOURCE_NAME=`.[^4]\n\n```sh\ncurl -s -X GET \"${API_ROOT}/${SOURCE_NAME}\" -H \"Authorization: Bearer ${ACCESS_TOKEN}\" -H \"x-goog-user-project: ${PROJECT_ID}\"\n```\n\nrepeat the request every two seconds while `state` reads `PROCESSING`.[^4][^5] stop at `ACTIVE` or `FAILED`. if processing fails, read the `error` field before sending the file again.[^4]"
+    },
+    {
+      "h": "what does the notebooklm api cost?",
+      "md": "**google charges nothing for the personal api during the public preview.**[^11] it hasn't said what comes after. the business api needs an active license for the person making the request.[^3] google lists that license at {{products.notebooklm-business.license_price}} a month, with a minimum of 15, after a 30-day trial.[^products.notebooklm-business.license_price]\n\nyou can add 20 web or text sources a minute. other methods allow 60 requests a minute each. go over and you get a `429` error, so wait before you retry.[^11]\n\nfor file uploads, count rest and mcp together. they share a limit of {{products.notebooklm-api.uploads_per_minute}} uploads per minute per person.[^products.notebooklm-api.uploads_per_minute]\n\n- **mcp:** `upload_source` takes files up to {{products.notebooklm-api.mcp_upload_limit}}.[^products.notebooklm-api.mcp_upload_limit]\n- **rest:** use `UploadSource` for larger files, up to {{products.notebooklm-api.rest_upload_limit}}.[^products.notebooklm-api.rest_upload_limit]\n\neach source can contain up to {{products.notebooklm-limits.source_words}} words.[^products.notebooklm-limits.source_words] free accounts hold 100 notebooks,[^11] with {{products.notebooklm-limits.free_sources}} sources in each.[^products.notebooklm-limits.free_sources] compare [notebooklm plans](/guides/notebooklm-pricing) if you're running out of room.\n\nto see your ai usage in the app, open **settings → usage** at the top right.[^products.notebooklm-limits.usage_path]"
+    },
+    {
+      "h": "when should i use the gemini api or mcp instead?",
+      "md": "**if you need one answer from a file, skip the notebook.** the gemini api offers gemini 3.5 flash-lite for jobs such as parsing documents.[^7] give it the document and a narrow request.\n\n```\nfind the submission deadline in this file. return the date, time and time zone. quote the sentence that gives the deadline. flag any missing detail.\n```\n\nif you want to build a reading list from your editor, connect [google's notebooklm mcp server](/guides/notebooklm-mcp) to claude code or cursor.[^5] use the same personal account and cloud project as above.[^5]\n\npoint the client at `https://notebook.googleapis.com/mcp` and use the notebook oauth scope.[^5] send both `Authorization: Bearer $ACCESS_TOKEN` and `x-goog-user-project: $PROJECT_ID`.[^products.notebooklm-api.adc_project_header]\n\nthe distinction matters when you ask your editor to read a notebook. `get_notebook` returns metadata. `get_source` reports source details and processing status. neither tool answers questions about the contents.[^5]"
+    },
+    {
+      "h": "should i use notebooklm-py?",
+      "md": "**the unofficial python library uses your google session cookies with its default web login.**[^6] google can change the internal endpoints without notice and break your script.[^6]\n\nwatch for look-alike packages before you install anything. match the package name `notebooklm-py` to the repository `teng-lin/notebooklm-py`.[^6] it isn't affiliated with google.[^6]\n\n**use a separate google account.** anyone who copies those saved cookies may be able to act as you, so keep them private. its `--master-token` login stores a powerful full-account credential, in the maintainer's own words.[^6]\n\nteng-lin's library can ask questions about sources, generate audio overviews and download the results.[^6] its maintainer recommends it for prototypes, research and personal projects.[^6]\n\nif your python script only needs to create notebooks and add sources, google's quickstart uses `requests` with an oauth token.[^4] you can leave your browser cookies out of it."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i add a google drive link through the notebooklm api?",
+      "a": "google still lists drive urls on the personal api roadmap.[^2] if you have a local copy of the document, you can upload a pdf instead.[^1]"
+    },
+    {
+      "q": "how long does the notebooklm access token last?",
+      "a": "a token from `gcloud auth application-default print-access-token` lasts {{products.notebooklm-api.token_lifetime}}.[^products.notebooklm-api.token_lifetime] run the command again when it expires and update the bearer token your client sends.[^5]"
+    },
+    {
+      "q": "why can't my colleague open a business notebook i shared?",
+      "a": "the recipient needs the cloud notebooklm user role in your google cloud project.[^3] open the notebook, click **share** and look under **people with access**. confirm the email address and the reader or writer role.[^3]"
+    },
+    {
+      "q": "why is a business notebook missing from my api results?",
+      "a": "`notebooks.listRecentlyViewed` returns the last {{products.notebooklm-business.recent_default}} notebooks you viewed by default.[^products.notebooklm-business.recent_default] if you know the notebook id, use `notebooks.get` to retrieve it directly.[^3] you'll find the id after `/notebook/` in the notebook's browser address.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google's gemini notebook api overview",
+      "url": "https://developers.google.com/notebook/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's gemini notebook api roadmap",
+      "url": "https://developers.google.com/notebook/docs/roadmap",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google cloud on managing notebooks with the business api",
+      "url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's gemini notebook api quickstart and curl requests",
+      "url": "https://developers.google.com/notebook/docs/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's notebook mcp tools, authentication and upload limits",
+      "url": "https://developers.google.com/notebook/docs/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "teng-lin's notebooklm-py repository and authentication notes",
+      "url": "https://github.com/teng-lin/notebooklm-py",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's gemini api reference for gemini 3.5 flash-lite",
+      "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on supported notebook sources and import limits",
+      "url": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on notebook api authentication and scopes",
+      "url": "https://developers.google.com/notebook/docs/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google cloud on the application default login command",
+      "url": "https://docs.cloud.google.com/sdk/gcloud/reference/auth/application-default/login",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on notebook api price, rate limits and quotas",
+      "url": "https://developers.google.com/notebook/docs/rate-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's notebook plans and name change",
+      "url": "https://notebook.google/plans",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which notebooklm api should i use?",
+    "intro": "**decide who should own a business notebook before you create it.** the account that creates it keeps ownership. google doesn't allow transfers.[^3]",
+    "cols": [
+      "what you need",
+      "gemini notebook api",
+      "gemini notebook for business api"
+    ],
+    "rows": [
+      {
+        "label": "access",
+        "cells": [
+          "personal google account and oauth",
+          "business license and cloud notebooklm user role"
+        ],
+        "src": [
+          4,
+          3
+        ]
+      },
+      {
+        "label": "create a notebook",
+        "cells": [
+          "send `display_name`",
+          "send `title` with project and location"
+        ],
+        "src": [
+          4,
+          3
+        ]
+      },
+      {
+        "label": "add sources",
+        "cells": [
+          "{{products.notebooklm-api.web_sources}}, {{products.notebooklm-limits.youtube_sources}}, text, markdown or supported files",
+          "business data sources api"
+        ],
+        "src": [
+          4,
+          8,
+          3
+        ]
+      },
+      {
+        "label": "ask questions about sources",
+        "cells": [
+          "no chat endpoint in the preview",
+          "the business notebook management guide lists no chat endpoint"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "find notebooks",
+        "cells": [
+          "list notebooks",
+          "recently viewed or by id"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "make an audio overview",
+        "cells": [
+          "artifact generation on the roadmap",
+          "audio overview api"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "delete a notebook",
+        "cells": [
+          "on the roadmap",
+          "`notebooks.batchDelete`"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

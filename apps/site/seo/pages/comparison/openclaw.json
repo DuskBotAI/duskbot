@@ -15,7 +15,8 @@
     "/guides/is-openclaw-safe",
     "/vs/openclaw-vs-hermes-agent",
     "/agents-when-laptop-closed",
-    "/alternatives/openclaw-hosting"
+    "/alternatives/openclaw-hosting",
+    "/guides/openclaw-sandbox"
   ],
   "competitor": {
     "key": "openclaw",

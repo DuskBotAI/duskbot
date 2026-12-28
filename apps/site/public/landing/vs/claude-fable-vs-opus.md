@@ -86,7 +86,7 @@ one place the old comparison still matters is a recurring job that reads the sam
 
 `claude-fable-5` and `claude-opus-5` still point to the original models. [13] [14] both are legacy, so they won't get updates. anthropic still lists both as active and hasn't set a retirement date for either. [11]
 
-see also: [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
+see also: [gpt-5.6 sol vs fable 5](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 ## which should i use in claude code?
 
@@ -134,10 +134,10 @@ partly. on the api, fable 5.2 can read the conversation you send along. the api 
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 - [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -19,7 +19,8 @@
   "related": [
     "/guides/is-openclaw-safe",
     "/guides/best-model-for-openclaw",
-    "/alternatives/openclaw-hosting"
+    "/alternatives/openclaw-hosting",
+    "/guides/openclaw-docker"
   ],
   "connectors": [],
   "competitor": {

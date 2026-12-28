@@ -40,6 +40,8 @@ with five cache hits, our example fix costs 11¢ off-peak or 22¢ at peak on dee
 | cache reads per million tokens [1] [2] | $0.022 off-peak, $0.044 peak | $0.10 |
 | output per million tokens [1] [2] | $1.98 off-peak, $3.96 peak | $10 |
 
+see also: [qwen vs deepseek](https://dusk.bot/vs/qwen-vs-deepseek)
+
 ## why does the same bug fix cost less on deepseek?
 
 in our example, sonnet charges 25¢ to save the code for reuse. [2] that alone costs more than the whole fix on v4 pro, even at peak rates. [1]
@@ -101,8 +103,6 @@ three full attempts  3 × $0.22 = $0.66
 ```
 
 if you already pay for claude, a fix within your [plan allowance](https://dusk.bot/guides/claude-subscription-vs-api) adds nothing to your bill. claude code and chat share that allowance, so a long coding session can leave you waiting to chat. [4]
-
-see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 ## how do i know if i got the cache discount?
 

@@ -1,0 +1,272 @@
+{
+  "path": "/vs/google-ai-mode-vs-gemini",
+  "type": "comparison",
+  "title": "Is Google AI Mode the same as Gemini? What carries over",
+  "nav": "google ai mode vs gemini",
+  "h1": "is google ai mode the same as gemini?",
+  "description": "Compare AI Overviews, AI Mode and the Gemini app. See where your chats go, how to share files through a notebook and what a Google AI plan changes.",
+  "keyword": "is google ai mode the same as gemini",
+  "keywords": [
+    "google ai mode vs gemini",
+    "ai mode vs gemini",
+    "difference between ai mode and gemini"
+  ],
+  "tags": [
+    "google ai mode",
+    "gemini",
+    "ai overviews",
+    "google search",
+    "comparison"
+  ],
+  "related": [
+    "/vs/google-ai-vs-chatgpt",
+    "/ai-plans/gemini",
+    "/vs/notebooklm-vs-gemini"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "google-ai-mode",
+    "name": "Google AI Mode",
+    "url": "https://google.com/ai"
+  },
+  "art": {
+    "label": "AI Mode / Gemini",
+    "props": [
+      "p-magnifier",
+      "p-bubbles"
+    ],
+    "bubble": "where did my chat go?"
+  },
+  "og_line": "notebook sources sync. chats stay separate.",
+  "answer": "no, google ai mode is a search feature and the gemini app is a separate assistant.[^1][^3] both use the same family of gemini models.[^9][^products.gemini.default_model] ai mode searches several parts of your question at once and links to sources.[^1] gemini can search the web too, but some answers lack source links.[^3][^products.gemini.sources_shown] compare train timetables in ai mode.[^1] add your trip to google calendar in gemini.[^3]",
+  "verdict": {
+    "them_title": "google ai mode",
+    "them": [
+      "you want to compare baggage rules across train operators and read each policy yourself.[^1]",
+      "you want to carry on from an ai overview on your phone without retyping the question.[^2]"
+    ],
+    "dusk_title": "the gemini app",
+    "dusk": [
+      "you want the trip added to your google calendar, not only looked up.[^3]",
+      "you want to set an alarm on your android phone before you forget.[^3]"
+    ]
+  },
+  "compare": {
+    "h": "what's the difference between ai overviews, ai mode and gemini?",
+    "cols": [
+      "ai overviews",
+      "ai mode",
+      "gemini app"
+    ],
+    "rows": [
+      {
+        "label": "where to find it",
+        "cells": [
+          "some google search results",
+          "google.com/ai",
+          "gemini.google.com"
+        ],
+        "src": [
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "label": "best for",
+        "cells": [
+          "a quick summary with links",
+          "comparing several web sources",
+          "drafting text, analyzing files and creating calendar events"
+        ],
+        "src": [
+          2,
+          1,
+          6,
+          3
+        ]
+      },
+      {
+        "label": "history and follow-ups",
+        "cells": [
+          "continue in ai mode on mobile",
+          "search past threads with history and personalization on",
+          "return to recent chats"
+        ],
+        "src": [
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "label": "files",
+        "cells": [
+          "use ai mode for uploads",
+          "pdfs and drive files",
+          "documents and spreadsheets"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "connected apps",
+        "cells": [
+          "continue in ai mode to use connected apps",
+          "gmail for recommendations",
+          "calendar for creating events"
+        ],
+        "src": [
+          2,
+          5,
+          3
+        ]
+      },
+      {
+        "label": "images",
+        "cells": [
+          "can appear for photo searches",
+          "ask about photos or create images[^products.google-ai-mode.image_generation]",
+          "upload photos[^products.gemini.file_uploads] or create images[^products.gemini.image_generation]"
+        ],
+        "src": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "label": "limits",
+        "cells": [
+          "google decides when one appears",
+          "possible daily limits by model",
+          "five-hour and weekly limits"
+        ],
+        "src": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "label": "where it saves with history on",
+        "cells": [
+          "query in search services history",
+          "thread in search services history",
+          "chat in gemini history[^products.gemini-history.auto_delete_default]"
+        ],
+        "src": [
+          7,
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which one should i ask about my train?",
+      "md": "**the last train home might not be the one you booked.**\n\nin **ai mode**, ask for the timetable so you can read the operator's answer yourself.[^1]\n\n`what's the last direct train from boston to new york this friday? link to the operator's timetable and flag any service changes.`\n\nalready looking at an ai overview on your phone? tap **{{products.google-ai-overviews.mobile_followup}}**.[^products.google-ai-overviews.mobile_followup] your follow-up opens ai mode and keeps the original search in mind.[^2]\n\nin **gemini**, type `@` and choose gmail before asking about your booking.[^3]\n\n`which train did i book for friday? find the latest confirmation in gmail. give me the departure station and time, and look for any later changes.`\n\nif gmail is missing on the web, sign in with your personal account and turn on gemini history.[^3] open **{{products.gemini-connectors.web_path}}**. if **customize** is missing, click **more** first.[^3] find google workspace and click **add** if it isn't connected.[^3][^products.gemini-history.workspace_requires_history]"
+    },
+    {
+      "h": "do ai mode chats carry over to gemini?",
+      "md": "**no. even if you choose add to notebook, the conversation stays in ai mode.**[^4]\n\nthe notebook can share sources and instructions across ai mode, gemini and [gemini notebook](/vs/notebooklm-vs-gemini), formerly notebooklm.[^4][^products.gemini-notebook.former_name]\n\nto use a file in both apps, add it as a notebook source.[^4] you can add {{products.google-ai-mode.notebook_file_types}}.[^products.google-ai-mode.notebook_file_types]\n\nhere's how to bring the useful parts of your search with you. on a computer, sign in with a personal google account you manage yourself.[^4]\n\n1. in ai mode, select **{{products.google-ai-mode.notebook_path}}** and name the notebook.[^products.google-ai-mode.notebook_path] enter your first question in **ask anything** to start it.[^4]\n2. open **add sources** and paste the timetable link. add the departure you picked as copied text.[^4]\n3. choose **edit instructions**, enter `show all departures in local station time` and select **save**.[^4]\n\nif gemini knows the timetable but misses your choice, look at the notebook's sources. a departure you mentioned only in the chat won't travel with them.[^4]"
+    },
+    {
+      "h": "why does ai mode know something i told gemini?",
+      "md": "**search can use details from gemini chats if you connect gemini apps.**[^5]\n\nyou need a personal account with gemini history, {{products.google-ai-mode.personalization_settings}} on.[^5][^products.google-ai-mode.personalization_settings] you must be at least 18, and google must support the connection in your region and language. its country list leaves out the eu, the uk and switzerland.[^5]\n\non a computer, open **search services personalization** in your google account. under **additional personal intelligence → connected content apps**, look for **gemini apps**.[^5] the permission also covers other search services, including maps and shopping.[^5]\n\nfor example, an old preference could influence the restaurants you see near your station. to see what ai mode used, select **personalized for you** below the answer.[^8] then choose **{{products.google-ai-mode.unpersonalized_option}}** to get another answer without your personal information.[^products.google-ai-mode.unpersonalized_option]\n\nseeing a **personalizing** step alone doesn't mean google used anything it found.[^8]"
+    },
+    {
+      "h": "does a google ai plan change both?",
+      "md": "**yes. pro and ultra raise your gemini app allowance and give adults more models in ai mode.**[^6][^1]\n\nextra ai mode models start at pro.[^1] to choose a model in ai mode, sign in with {{products.google-ai-mode.model_picker_account}}.[^products.google-ai-mode.model_picker_account] open the menu in **ask anything**.[^1]\n\ngoogle offers gemini hydrogen wherever ai mode is available.[^1] subscribers aged 18 or older on pro or ultra can also choose {{products.google-ai-mode.paid_models}}.[^products.google-ai-mode.paid_models]\n\nin the gemini app, plus gives you twice the standard usage allowance. pro gives you four times the standard allowance.[^6] a long conversation uses more of it because gemini rereads earlier messages.[^6]\n\nyour allowance refreshes every five hours until you hit the weekly limit.[^6] on the web, open **{{products.gemini-limits.web_path}}** to see where you stand.[^6]\n\nif you hit a limit, subscribers can continue with flash-lite.[^6] pro and ultra also let you buy extra credits. compare [google ai plans](/ai-plans/gemini) before paying for more.[^6]"
+    },
+    {
+      "h": "can i keep my chats without using them for ai training?",
+      "md": "**yes. search and gemini have separate training controls.**[^7][^products.gemini.training_on_your_chats]\n\nin **search services history**, clear **allow model training with your search services history**. google is still rolling out that setting.[^7] it covers future activity, with exceptions for feedback and safety.[^7]\n\nin **gemini history**, turn off **chat content**.[^products.gemini.training_on_your_chats] it's on by default if you're over 18, so your chats can train google's models until you do.[^11] once it's off, google won't train generative ai models on future chats unless you send feedback.[^products.gemini.training_on_your_chats] you can leave history on so gmail keeps working.[^products.gemini-history.workspace_requires_history]\n\nbe careful with connected apps in search. google can train on summaries and excerpts it draws from your emails or chats. for a short email, the summary could include the entire message.[^5]\n\ndisconnecting an app leaves earlier searches in your history. delete those separately if you want them out of your account.[^5]"
+    }
+  ],
+  "method": "we read google's search and gemini guides on 29 december 2026. we compared how google describes saved conversations for personal accounts. we counted a chat as carrying over only if you can reopen the conversation itself.",
+  "faq": [
+    {
+      "q": "can i turn off ai overviews and still use google search?",
+      "a": "google doesn't offer an off switch for ai overviews.[^2] after a search, choose the **{{products.google-ai-overviews.links_filter}}** filter to see text links without the overview.[^products.google-ai-overviews.links_filter]"
+    },
+    {
+      "q": "why can i still see an ai mode chat i deleted?",
+      "a": "a thread you delete from the side panel can remain visible in search services history for {{products.google-ai-mode.deletion_delay}}.[^products.google-ai-mode.deletion_delay] to find the activity, follow **{{products.google-ai-mode.history_path}}**.[^products.google-ai-mode.history_path]"
+    },
+    {
+      "q": "can i give ai mode one drive file without connecting drive?",
+      "a": "yes. depending on your settings, human reviewers could see the upload even if drive isn't connected.[^5] if you're comfortable sharing it, open the menu in **ask anything** and upload the file.[^1] google offers drive and calendar connections for search personalization only in {{products.google-ai-mode.drive_calendar_region}}.[^products.google-ai-mode.drive_calendar_region]"
+    },
+    {
+      "q": "what happens if i delete a notebook in ai mode?",
+      "a": "google deletes it, with its sources, from ai mode, gemini and gemini notebook. ai mode threads go back to your **recent** list.[^4] gemini chats you added to the notebook are deleted with it, so move or copy what you need first.[^10]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google search help, ai mode models, files and search history",
+      "url": "https://support.google.com/websearch/answer/16011537?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search help, ai overviews and follow-up questions",
+      "url": "https://support.google.com/websearch/answer/14901683?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google gemini help, connected apps and supported actions",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search help, sharing notebook sources and instructions",
+      "url": "https://support.google.com/websearch/answer/17499802?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search help, connecting gmail, drive and gemini to search",
+      "url": "https://support.google.com/websearch/answer/16859283?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google gemini help, usage limits and plan allowances",
+      "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search help, history and generative ai training controls",
+      "url": "https://support.google.com/websearch/answer/18989250?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search help, memory and personalization in ai mode",
+      "url": "https://support.google.com/websearch/answer/17212611?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google, gemini models and search live in ai mode",
+      "url": "https://search.google/ways-to-search/ai-mode/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini help, what deleting a notebook removes",
+      "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini help, chat training is on by default for people over 18",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

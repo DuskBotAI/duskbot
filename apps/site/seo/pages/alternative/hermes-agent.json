@@ -31,7 +31,9 @@
   "related": [
     "/vs/openclaw-vs-hermes-agent",
     "/alternatives/openclaw",
-    "/agents-when-laptop-closed"
+    "/agents-when-laptop-closed",
+    "/guides/hermes-agent-kanban",
+    "/guides/hermes-agent-plugins"
   ],
   "competitor": {
     "key": "hermes-agent",

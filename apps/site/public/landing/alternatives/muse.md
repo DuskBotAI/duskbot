@@ -39,7 +39,7 @@ openclaw and hermes agent can both join a whatsapp group. [34] [35] rakazo repli
 | Grok Bot [11] [12] | not listed | $30 for premium on the x subscription | xai’s cloud. grok bot picks the model for each task |
 | dusk bot [18] [19] [20] [27] | no | $0 for personal use on your computer. $20 for dusk cloud plus. paid models cost extra | your computer, your server or dusk cloud. pick chatgpt, claude or a local model for each bot |
 
-see also: [muse pricing](https://dusk.bot/ai-plans/muse), [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt), [muse vs claude](https://dusk.bot/vs/muse-vs-claude)
+see also: [muse pricing](https://dusk.bot/ai-plans/muse), [muse vs claude](https://dusk.bot/vs/muse-vs-claude)
 
 ## which muse alternative gives me more than a chat window?
 
@@ -179,10 +179,10 @@ no. meta ai is the chat assistant in meta’s apps. muse is a separate personal 
 ## read next
 
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**muse vs chatgpt** both can message you first.](https://dusk.bot/vs/muse-vs-chatgpt)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

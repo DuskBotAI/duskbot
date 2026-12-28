@@ -35,6 +35,8 @@ openclaw configure --section web
 | the text at a known url [8] | `web_fetch`, no search provider needed | the built-in reader skips javascript and can't sign in for you |
 | read-only research [3] [9] | a separate agent with only `web_search` | a snippet can hide instructions. keep the agent from sending messages or running commands |
 
+see also: [openclaw with gemini](https://dusk.bot/guides/openclaw-gemini)
+
 ## how do i set up duckduckgo or brave search in openclaw?
 
 install the plugin you want on the computer running the openclaw gateway. that's the service that connects your chats to providers. [14] plugins run with the gateway's permissions, so match the full package name to avoid look-alikes. [10]
@@ -58,8 +60,6 @@ openclaw plugins install @openclaw/brave-plugin
 choose **search** in the brave search api dashboard and generate a key. in openclaw, select `brave` under **settings → search** and enter the key. [2] [3]
 
 if you use environment variables, set `BRAVE_API_KEY` where the gateway runs. for a gateway service, you can put it in `~/.openclaw/.env` on that computer. [3]
-
-see also: [openclaw plugins](https://dusk.bot/guides/openclaw-plugins)
 
 ## how can i tell if openclaw is searching the web?
 

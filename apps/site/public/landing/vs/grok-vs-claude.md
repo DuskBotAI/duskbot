@@ -42,7 +42,7 @@ pick claude to revise a report in word or trace a bug across files with claude c
 | large api requests [5] [7] | rates double for the whole request when the prompt reaches 200,000 tokens | same price across the whole 1 million token window |
 | coding hour with 50,000 tokens in and 15,000 out [5] [7] | $0.19 without caching | $0.50 without caching |
 
-see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
+see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
 
 ## what does an hour of coding cost on each api?
 
@@ -80,8 +80,6 @@ on the grok 4.7 api, the size of each prompt matters. a single prompt of 200,000
 the opus 5.6 context window holds twice as many tokens as grok 4.7's. [6] [5] [claude's api rates](https://dusk.bot/guides/claude-api-pricing) stay flat across the whole window. [7]
 
 if your coding tool keeps sending the same files, look at cache reads on your bill. opus charges less than grok to read tokens from the cache. [6] [5] anthropic also charges to write those tokens to the cache in the first place. [7]
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for breaking news?
 

@@ -25,7 +25,7 @@ we make dusk bot for people who want to choose the ai for each role. [8] if you 
 | sintra [3] [10] | $48.50 month to month, $23.60 a month billed quarterly or $15.60 a month billed yearly. these are sale prices. sintra shows $97 as the full monthly rate | 250 credits a month per workspace. sintra estimates about one credit for a simple social post |
 | lindy team [4] | from $49.99 per active user | each active user adds 5,000 credits to the team pool. unused monthly credits expire |
 
-see also: [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business)
 
 ## what can an ai employee do for a small business?
 
@@ -150,11 +150,11 @@ yes. work at or for a business requires a dusk bot work license, even on your ow
 
 ## read next
 
+- [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

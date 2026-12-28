@@ -70,7 +70,7 @@ we make dusk bot, a desktop app for running ai bots. for projects you want to ke
 
 dusk bot has no model of its own. it runs each provider’s official command-line app on the computer where your bots live. [1] [6]
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory)
+see also: [claude code for non-developers](https://dusk.bot/guides/claude-code-for-non-developers)
 
 ## can an ai agent change my files without asking?
 
@@ -148,10 +148,10 @@ an illustration with made-up names and numbers.
 ## read next
 
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
-- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

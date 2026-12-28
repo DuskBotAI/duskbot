@@ -26,7 +26,7 @@ pick claude code if you want claude to watch a github pull request and fix faili
 - your team relies on claude code hooks and permission rules that google's importer skips. [4]
 - you want claude to follow up on review comments after you open a pull request. [6]
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 
 ## what changes if you switch?
 
@@ -42,8 +42,6 @@ see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 | how to keep edits separate [18] [19] | git worktrees on your machine, or remote agents | git worktrees on your machine, or cloud sessions |
 | can it commit changes? [20] [6] | yes, commit your changes from the review view | yes, commits and pull requests, with auto-fix in the cloud |
 | if you run both [2] [6] | give gemini the diff for a second opinion | keep the edits and github replies in claude code |
-
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free)
 
 ## did antigravity replace gemini cli?
 
@@ -138,11 +136,11 @@ yes, if you start a google remote agent or a claude code cloud session. [12] [6]
 
 ## read next
 
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

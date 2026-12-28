@@ -39,7 +39,7 @@ claude --version
 | pin one release [1] [6] | you'll need to install security fixes yourself | set `DISABLE_AUTOUPDATER` to `1` for native or npm |
 | go back one native release [3] [4] | the entry below yours in anthropic's changelog | `claude install <version>` using the previous release number |
 
-see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [crm updates](https://dusk.bot/use-cases/crm-updates)
+see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [install claude code](https://dusk.bot/guides/install-claude-code)
 
 ## how can i tell which copy of claude code i'm using?
 

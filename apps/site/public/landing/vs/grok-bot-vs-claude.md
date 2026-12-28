@@ -61,7 +61,7 @@ to skip drafts when reviewing the fix, install the claude github app on the repo
 
 you can choose the model for the task. a schedule or an api call can also start it while your laptop sleeps. [7] a local session still needs your computer awake, even if you use [remote control](https://dusk.bot/claude-code-from-your-phone) from your phone. [9]
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## should i use grok bot or claude cowork for reports?
 
@@ -146,6 +146,6 @@ try grok build first. it's a separate coding tool included in the same x plan as
 - [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

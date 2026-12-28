@@ -36,7 +36,7 @@ for repetitive jobs you can verify automatically, haiku is the fastest of the th
 | base api price per million output tokens [13] [12] [14] | $10 | $20 | $0.50 |
 | long prompts, per million tokens [2] | same price across the whole 1 million token window | same price across the whole 1 million token window | over 100,000 tokens: $0.50 input and $2.50 output |
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
 
 ## when is opus worth it for coding?
 
@@ -145,10 +145,10 @@ yes, if the warning names opus alone. switching models won't restore a shared se
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

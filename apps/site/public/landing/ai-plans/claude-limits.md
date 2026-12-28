@@ -20,8 +20,6 @@ say you send your first message at 9 am and run out at 1:55 pm. with weekly usag
 
 if you use up your weekly allowance on tuesday and it resets on thursday, starting earlier won't help. you can wait until thursday or use paid credits on an eligible plan. [4]
 
-see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
-
 ## how do claude pro, max and ultra limits compare?
 
 | plan | a month | usage | last read |
@@ -66,6 +64,8 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 **a morning spent in [claude code](https://dusk.bot/ai-plans/claude-code) leaves less for chat and cowork.** claude duet's automatic morning brief and check-ins count toward your weekly limit only. [3]
 
 on max and ultra, fable has its own limit within the weekly allowance. if you reach only the fable limit, switch to another model. on pro, fable uses paid usage credits from the start. [1] [2]
+
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
 
 ## how do i check my usage in claude code?
 

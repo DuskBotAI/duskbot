@@ -28,6 +28,8 @@ agentmelt charges $2,000 to build an agent for one business workflow. [14] ra di
 
 prices as of 28 december 2026, except for manus (12 november 2026).
 
+see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business)
+
 ## how much does it cost to have a custom ai agent built?
 
 **agentmelt charges $2,000 for one workflow, such as turning sales figures into a monthly report.** the price includes up to three integrations and 30 days of fixes. optional maintenance costs $99 to $250 a month. [14]
@@ -97,8 +99,6 @@ grok 4.7, prompts of 200,000 tokens each
 
 when a grok 4.7 prompt reaches 200,000 tokens, the rates double for every token in that request. [17] a month of short requests can pass that total without triggering the higher rate.
 
-see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek)
-
 ## does my ai subscription cover the agent’s usage?
 
 **chatgpt plus costs $20 a month and doesn’t cover openai api calls.** you can let a participating app use your plus allowance. signing in and agreeing to share that allowance are separate steps. [9]
@@ -119,7 +119,7 @@ the x subscription replaced standalone supergrok for new customers on 12 october
 
 before you connect a paid account, look up your local price and your provider’s current terms for automation.
 
-see also: [claude api pricing](https://dusk.bot/guides/claude-api-pricing)
+see also: [claude api pricing](https://dusk.bot/guides/claude-api-pricing), [zapier pricing](https://dusk.bot/ai-plans/zapier)
 
 ## when is it worth paying for hosting?
 
@@ -199,10 +199,10 @@ add the app fee, hosting and ai charges for the month. count each expense once, 
 ## read next
 
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

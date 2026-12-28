@@ -39,8 +39,6 @@ move up to super or ultra if you keep hitting your limit in a normal week. the m
 
 every paid plan includes a single cloud agent. if you need more ram, skip super. it has the same amount as plus. ultra has more.
 
-see also: [n8n pricing](https://dusk.bot/ai-plans/n8n)
-
 ## how much does hostinger charge for hermes agent?
 
 | plan | first 24 months | after that | usage | last read |
@@ -122,9 +120,9 @@ nous lists "4 GB RAM, 25 GB disk" [1] for the hermes agent plus cloud server. us
 
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

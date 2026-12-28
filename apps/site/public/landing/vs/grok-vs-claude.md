@@ -69,6 +69,8 @@ runtime  1 hour × $0.08 per hour = $0.08
 total    $0.50 + $0.08 = $0.58
 ```
 
+see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek)
+
 ## is claude better than grok for coding?
 
 if you already pay for claude, i'd start with claude code. every paid plan includes it, and coding draws on the same allowance as chat. [13] grok build makes sense if your work starts in jira or linear. you can assign tickets to cloud agents and review the pull requests they send back. [3]
@@ -78,8 +80,6 @@ on the grok 4.7 api, the size of each prompt matters. a single prompt of 200,000
 the opus 5.6 context window holds twice as many tokens as grok 4.7's. [6] [5] [claude's api rates](https://dusk.bot/guides/claude-api-pricing) stay flat across the whole window. [7]
 
 if your coding tool keeps sending the same files, look at cache reads on your bill. opus charges less than grok to read tokens from the cache. [6] [5] anthropic also charges to write those tokens to the cache in the first place. [7]
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for breaking news?
 
@@ -146,11 +146,11 @@ no. grok is the chat assistant. grok bot works on a cloud computer that keeps go
 
 ## read next
 
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

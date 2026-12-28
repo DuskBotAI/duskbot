@@ -183,6 +183,14 @@
   "hash": "5260d5ee874e1491",
   "lastmod": "2026-12-28"
  },
+ "/ai-plans/claude-code-vs-cursor": {
+  "hash": "ba31ad19c7bc6dd6",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/claude-code-vs-opencode": {
+  "hash": "9fde2a3a0001bbc9",
+  "lastmod": "2026-12-28"
+ },
  "/ai-plans/claude-limits": {
   "hash": "0fa8475bf9cf1aa4",
   "lastmod": "2026-12-28"
@@ -279,12 +287,20 @@
   "hash": "566cca8ae296909b",
   "lastmod": "2026-12-28"
  },
+ "/ai-plans/zapier": {
+  "hash": "d92fc98b9cc2194f",
+  "lastmod": "2026-12-28"
+ },
  "/ai-teammates": {
   "hash": "7888a6ef04685609",
   "lastmod": "2026-12-28"
  },
  "/alternatives/ai-assistant-you-text": {
   "hash": "366c107ac7a98e37",
+  "lastmod": "2026-12-28"
+ },
+ "/alternatives/chatgpt": {
+  "hash": "92b54dc4b6dac491",
   "lastmod": "2026-12-28"
  },
  "/alternatives/chatgpt-agent": {
@@ -431,6 +447,10 @@
   "hash": "a170090e986888c8",
   "lastmod": "2026-12-28"
  },
+ "/guides/ai-agents-for-business": {
+  "hash": "3e52918bf4718aa7",
+  "lastmod": "2026-12-28"
+ },
  "/guides/apps-that-use-your-ai-subscription": {
   "hash": "f74c995061fa4978",
   "lastmod": "2026-12-28"
@@ -505,6 +525,14 @@
  },
  "/guides/how-much-does-an-ai-agent-cost": {
   "hash": "821b65030881bd3e",
+  "lastmod": "2026-12-28"
+ },
+ "/guides/install-claude-code": {
+  "hash": "f3c127deacb7921a",
+  "lastmod": "2026-12-28"
+ },
+ "/guides/install-codex-cli": {
+  "hash": "ba4dfe5d9420451b",
   "lastmod": "2026-12-28"
  },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
@@ -991,6 +1019,10 @@
   "hash": "f3b8150813261175",
   "lastmod": "2026-12-28"
  },
+ "/vs/claude-chatgpt-gemini-grok": {
+  "hash": "66a1331cfbbd7079",
+  "lastmod": "2026-12-28"
+ },
  "/vs/claude-cowork": {
   "hash": "51c73e53fcd47320",
   "lastmod": "2026-12-28"
@@ -1005,6 +1037,10 @@
  },
  "/vs/claude-vs-chatgpt": {
   "hash": "8340af66ec2fe712",
+  "lastmod": "2026-12-28"
+ },
+ "/vs/claude-vs-claude-code": {
+  "hash": "654e0e7a2255933e",
   "lastmod": "2026-12-28"
  },
  "/vs/claude-vs-copilot": {
@@ -1079,6 +1115,10 @@
   "hash": "08c5c2f0d4b46a13",
   "lastmod": "2026-12-28"
  },
+ "/vs/perplexity-vs-chatgpt": {
+  "hash": "ed7a55bf921b912b",
+  "lastmod": "2026-12-28"
+ },
  "/vs/perplexity-vs-claude": {
   "hash": "fc3a855925dfac4c",
   "lastmod": "2026-12-28"
@@ -1092,11 +1132,11 @@
   "lastmod": "2026-12-28"
  },
  "/guides": {
-  "hash": "58c9952093fb4454",
+  "hash": "f759e6762b9e3424",
   "lastmod": "2026-12-28"
  },
  "/alternatives": {
-  "hash": "014b0d29db697345",
+  "hash": "4c78e7bc73d17f27",
   "lastmod": "2026-12-28"
  },
  "/integrations": {
@@ -1116,7 +1156,7 @@
   "lastmod": "2026-12-28"
  },
  "/ai-plans": {
-  "hash": "b7913843d10a3286",
+  "hash": "721943b47305ffba",
   "lastmod": "2026-12-28"
  },
  "/tools": {

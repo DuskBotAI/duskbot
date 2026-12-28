@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [install claude code](https://dusk.bot/guides/install-claude-code)
 
 ## how long can i use claude code on pro?
 
@@ -37,6 +37,8 @@ see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 open **settings** in claude and select **usage** to see [both reset times](https://dusk.bot/ai-plans/claude-limits). your first message starts the session clock. your weekly allowance resets at a fixed time, even if you start a new session. [5]
 
 for a few evenings a week, try pro. if you keep running out mid-task, max gives you 5 times pro's allowance per session and per week. for long jobs, ultra removes the session limit on verified accounts. the weekly limit still applies. [2] [1]
+
+see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 ## why does claude code show a cost if i pay for pro?
 
@@ -71,7 +73,7 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus), [devin pricing](https://dusk.bot/ai-plans/devin), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [devin pricing](https://dusk.bot/ai-plans/devin), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
 
 ## does it cost extra to run two sessions at once?
 

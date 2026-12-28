@@ -26,7 +26,7 @@ perplexity pro lets you choose claude sonnet for a search. [3] if you hit a limi
 - you want cowork to edit files in a folder on your computer. [11]
 - you want claude code on the same plan you use for writing. [7]
 
-see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
+see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
 
 ## what do you get with perplexity and claude?
 
@@ -128,9 +128,9 @@ perplexity says its agreement bars anthropic from training on that data. [16] pe
 
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs copilot for word and excel** copilot can use claude in word and excel.](https://dusk.bot/vs/claude-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

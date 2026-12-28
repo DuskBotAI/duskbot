@@ -1,2056 +1,2087 @@
 {
- "cohorts": [
-  {
-   "id": "01",
-   "week": "2026w46",
-   "label": "seed: pillars, top alternatives, top integrations, ai sign-in guides",
-   "planned": "2026-11-12",
-   "released": "2026-11-12"
-  },
-  {
-   "id": "02",
-   "week": "2026w48",
-   "label": "wave 1 rest: claude features, more integrations and use cases, first routines (released early by the owner, 12 november 2026)",
-   "planned": "2026-11-12",
-   "released": "2026-11-12"
-  },
-  {
-   "id": "03",
-   "week": "2026w49",
-   "label": "integrations and role pages (released early by the owner, 12 november 2026)",
-   "planned": "2026-11-12",
-   "released": "2026-11-12"
-  },
-  {
-   "id": "04",
-   "week": "2026w50",
-   "label": "the rest of the first 100: guides, comparisons, routines, glossary (released early by the owner, 12 november 2026)",
-   "planned": "2026-11-12",
-   "released": "2026-11-12"
-  },
-  {
-   "id": "05",
-   "week": "2026w46",
-   "label": "app actions, batch 1: 90 actions of 9 apps (released by the owner, 12 november 2026)",
-   "planned": "2026-11-12",
-   "released": "2026-11-12",
-   "lane": "action"
-  },
-  {
-   "id": "06",
-   "week": "2026w47",
-   "label": "search console batch 1: grok bot alternative and pricing, 20 more app integrations, 20 routines, 10 business use cases, 8 glossary terms (planned from search console data, 2026-11-20)",
-   "planned": "2026-11-20",
-   "released": "2026-11-20"
-  },
-  {
-   "id": "07",
-   "lane": "action",
-   "week": "2026w47",
-   "label": "app actions, batch 2: gmail, notion, slack and sheets actions near real queries (gated on cohort 05)",
-   "planned": "2026-11-20",
-   "hold": "held 27 november 2026: 40 action pages of cohort 05 are still discovered but not crawled; no more action pages until they are"
-  },
-  {
-   "id": "08",
-   "week": "2026w53",
-   "label": "comparisons with rakazo, openmausbot, openbot, muse and claude, openclaw model and uninstall guides (28 december 2026)",
-   "planned": "2026-12-28",
-   "released": "2026-12-28"
-  },
-  {
-   "id": "09",
-   "week": "2026w53",
-   "label": "big comparisons, claude code help, ai plan prices and choices (28 december 2026)",
-   "planned": "2026-12-28",
-   "released": "2026-12-28"
+  "cohorts": [
+    {
+      "id": "01",
+      "week": "2026w46",
+      "label": "seed: pillars, top alternatives, top integrations, ai sign-in guides",
+      "planned": "2026-11-12",
+      "released": "2026-11-12"
+    },
+    {
+      "id": "02",
+      "week": "2026w48",
+      "label": "wave 1 rest: claude features, more integrations and use cases, first routines (released early by the owner, 12 november 2026)",
+      "planned": "2026-11-12",
+      "released": "2026-11-12"
+    },
+    {
+      "id": "03",
+      "week": "2026w49",
+      "label": "integrations and role pages (released early by the owner, 12 november 2026)",
+      "planned": "2026-11-12",
+      "released": "2026-11-12"
+    },
+    {
+      "id": "04",
+      "week": "2026w50",
+      "label": "the rest of the first 100: guides, comparisons, routines, glossary (released early by the owner, 12 november 2026)",
+      "planned": "2026-11-12",
+      "released": "2026-11-12"
+    },
+    {
+      "id": "05",
+      "week": "2026w46",
+      "label": "app actions, batch 1: 90 actions of 9 apps (released by the owner, 12 november 2026)",
+      "planned": "2026-11-12",
+      "released": "2026-11-12",
+      "lane": "action"
+    },
+    {
+      "id": "06",
+      "week": "2026w47",
+      "label": "search console batch 1: grok bot alternative and pricing, 20 more app integrations, 20 routines, 10 business use cases, 8 glossary terms (planned from search console data, 2026-11-20)",
+      "planned": "2026-11-20",
+      "released": "2026-11-20"
+    },
+    {
+      "id": "07",
+      "lane": "action",
+      "week": "2026w47",
+      "label": "app actions, batch 2: gmail, notion, slack and sheets actions near real queries (gated on cohort 05)",
+      "planned": "2026-11-20",
+      "hold": "held 27 november 2026: 40 action pages of cohort 05 are still discovered but not crawled; no more action pages until they are"
+    },
+    {
+      "id": "08",
+      "week": "2026w53",
+      "label": "comparisons with rakazo, openmausbot, openbot, muse and claude, openclaw model and uninstall guides (28 december 2026)",
+      "planned": "2026-12-28",
+      "released": "2026-12-28"
+    },
+    {
+      "id": "09",
+      "week": "2026w53",
+      "label": "big comparisons, claude code help, ai plan prices and choices (28 december 2026)",
+      "planned": "2026-12-28",
+      "released": "2026-12-28"
+    },
+    {
+      "id": "auto-2026-12-28",
+      "label": "put out by the seo loop (seo/loop)",
+      "planned": "2026-12-28",
+      "released": "2026-12-28"
+    }
+  ],
+  "pages": {
+    "/agents-when-laptop-closed": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/ai-agent-that-controls-your-computer": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/ai-chief-of-staff": {
+      "cohort": "01",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/ai-executive-assistant",
+      "pruned_at": "2026-12-28"
+    },
+    "/ai-employees": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/ai-executive-assistant": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/ai-group-chat": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/ai-teammates": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/ai-assistant-you-text": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/chatgpt-agent": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/claude-cowork": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/genspark": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/gumloop": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/hermes-agent": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/lindy": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/manus": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/n8n": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/openclaw": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/openclaw-hosting": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/openclaw-no-setup": {
+      "cohort": "01",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/alternatives/openclaw",
+      "pruned_at": "2026-12-28"
+    },
+    "/alternatives/perplexity-comet": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/poke": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/relevance-ai": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/sintra": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/zapier-agents": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/claude-code-from-your-phone": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/ecommerce": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/founders": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/product-managers": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/real-estate-agents": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/recruiters": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/small-business-owners": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/for/students": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/glossary/always-on-ai-agent": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/apps-that-use-your-ai-subscription": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/chatgpt-scheduled-tasks": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-code-for-email": {
+      "cohort": "04",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail",
+      "pruned_at": "2026-12-28"
+    },
+    "/guides/claude-code-for-marketing": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-code-for-non-developers": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-code-routines": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-code-telegram-discord-slack": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-connectors": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-cowork-pricing": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-cowork-windows": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-scheduled-tasks": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-skills": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/claude-subscription-vs-api": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/gemini-scheduled-actions": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/grok-tasks": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/how-much-does-an-ai-agent-cost": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/is-it-safe-to-let-ai-control-your-computer": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/is-openclaw-safe": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/openclaw-clawdbot-moltbot-explained": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/what-is-an-ai-agent": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/guides/what-is-mcp": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/airtable": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/asana": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/canva": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/discord": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/excel": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/excel/add-table": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/excel",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/excel/search-drive-files": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/excel",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/figma": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/github": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/github/add-labels-to-an-issue": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/github/close-an-issue": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/github",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/github/create-an-issue": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/github/create-an-issue-comment": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/github",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/github/get-a-pull-request": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/github",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/github/list-repository-issues": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/github",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/github/search-issues-and-pull-requests": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail/batch-modify-gmail-messages": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail/create-email-draft": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail/delete-thread": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail/fetch-emails": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail/get-gmail-attachment": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/gmail/list-drafts": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/move-to-trash": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/batch-modify-gmail-messages",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/reply-to-email-thread": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/search-people": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/fetch-emails",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/send-draft": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/send-email": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/untrash-message": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/batch-modify-gmail-messages",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/gmail/update-draft": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/gmail/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-calendar": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-calendar/create-a-new-calendar": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-calendar/create-event",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-calendar/create-event": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-calendar/delete-event": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-calendar/create-event",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-calendar/find-event": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-calendar/get-event-instances": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-calendar",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-calendar/list-events-from-all-calendars": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-calendar",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-calendar/patch-event": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-calendar/create-event",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-calendar/query-calendar-availability": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-drive": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-drive/create-a-folder": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-drive",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-drive/create-permission": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-drive",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-drive/export-google-workspace-file": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-drive/find-file",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-drive/find-file": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-drive/move-file": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-drive/upload-file": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-drive",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-sheets/append-values-to-spreadsheet": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/google-sheets/copy-sheet-to-another-spreadsheet": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/create-a-google-sheet": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/export-sheet-as-pdf": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/get-spreadsheet-values": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/search-spreadsheets": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/set-basic-filter": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/set-data-validation-rule": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/sort-range": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/update-spreadsheet-values": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets/append-values-to-spreadsheet",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/google-sheets/upsert-rows": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/google-sheets/append-values-to-spreadsheet",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/hubspot": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/jira": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/linear": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/linkedin": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/notion": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/notion/add-multiple-content-blocks": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/notion/create-comment": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/create-notion-page": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/fetch-comments": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/get-page-markdown": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/notion/insert-row-database": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/move-page": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/query-database-with-filter": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/replace-page-content": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/search-notion-pages-and-databases": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/notion/update-page": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/notion/upsert-database-rows": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/notion",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/obsidian": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/outlook": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/outlook/create-calendar-event": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/create-email-draft": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/outlook/create-to-do-task": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/decline-calendar-event": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/download-outlook-attachment": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/find-meeting-times": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/outlook/list-tasks-from-a-to-do-list": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/move-message-to-folder": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/query-emails": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/reply-to-email": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/search-calendar-events": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/outlook/send-email": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/outlook/create-email-draft",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/salesforce": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/shopify": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack/add-reaction-to-message": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack/create-a-reminder": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack/create-slack-canvas": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack/create-slack-list-item": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack/fetch-conversation-history": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/routines/slack-channel-digest",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/slack/list-unread-channel-messages": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/routines/slack-channel-digest",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/slack/schedule-message": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/slack/search-messages": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/slack",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/slack/send-message": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/slack",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/slack/update-a-slack-message": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/stripe": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/twitter": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/whatsapp": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/youtube": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/personal-ai-agent": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/routines/github-issue-triage": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/routines/meeting-prep-brief": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/routines/slack-channel-digest": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/routines/weekly-calendar-preview": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/routines/weekly-receipts-sweep": {
+      "cohort": "04",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/use-cases/expense-reports",
+      "pruned_at": "2026-12-28"
+    },
+    "/run-claude-code-24-7": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/scheduled-ai-tasks": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/tools/always-on-cost": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/competitor-monitoring": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/daily-briefing": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/email-triage": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/file-organizer": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/invoice-follow-up": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/lead-research": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/market-research": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/newsletter": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/social-media-posting": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-cases/web-scraping": {
+      "cohort": "03",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/use-your-ai-subscription": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/ai-agent-vs-chatbot": {
+      "cohort": "04",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/guides/what-is-an-ai-agent",
+      "pruned_at": "2026-12-28"
+    },
+    "/vs/chatgpt-agent": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/claude-cowork": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/lindy": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/manus": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/openclaw": {
+      "cohort": "02",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/openclaw-vs-hermes-agent": {
+      "cohort": "01",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/vs/poke": {
+      "cohort": "04",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/airtable/create-records": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/airtable",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/asana/create-task-comment": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/integrations/asana/get-a-task": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/asana",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/canva/list-user-designs": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/canva",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/jira/add-comment": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/jira",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/jira/assign-issue": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/jira",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/linear/search-linear-issues": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/linear",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/linear/update-issue": {
+      "cohort": "05",
+      "status": "pruned",
+      "live_at": "2026-11-12",
+      "to": "/integrations/linear",
+      "pruned_at": "2026-12-28"
+    },
+    "/integrations/stripe/retrieve-invoice": {
+      "cohort": "05",
+      "status": "live",
+      "live_at": "2026-11-12"
+    },
+    "/alternatives/grok-bot": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/vs/grok-bot": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/guides/grok-bot-pricing": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/guides/move-from-grok-bot": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/google-docs": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/trello": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/dropbox": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/sentry": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/reddit": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/supabase": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/clickup": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/todoist": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/zoom": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/calendly": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/gitlab": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/intercom": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/zendesk": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/mailchimp": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/microsoft-teams": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/monday": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/typeform": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/google-tasks": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/confluence": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/miro": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/sentry-error-digest": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/sentry",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/stripe-failed-payments-check": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/stripe",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/shopify-low-stock-alert": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/shopify",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/hubspot-stale-deals": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/zendesk-urgent-tickets": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/zendesk",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/intercom-unanswered-conversations": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/intercom",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/trello-overdue-cards": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/trello",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/linear-sprint-recap": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/linear",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/notion-meeting-notes-to-tasks": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/use-cases/meeting-notes",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/google-docs-weekly-report-draft": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/calendly-booking-prep": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/calendly",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/todoist-evening-plan": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/todoist",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/reddit-mentions-watch": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/github-pr-review-reminder": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/typeform-new-responses-summary": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/dropbox-inbox-folder-sort": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/mailchimp-campaign-report": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/routines/competitor-pricing-page-check": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/use-cases/competitor-monitoring",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/friday-wins-summary": {
+      "cohort": "06",
+      "status": "pruned",
+      "live_at": "2026-11-20",
+      "to": "/integrations/todoist",
+      "pruned_at": "2026-12-28"
+    },
+    "/routines/gitlab-merge-request-digest": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/customer-support-inbox": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/meeting-notes": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/crm-updates": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/bug-triage": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/price-monitoring": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/form-filling": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/expense-reports": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/job-applications": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/content-repurposing": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/use-cases/client-onboarding": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/computer-use-agent": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/ai-routine": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/human-in-the-loop": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/prompt-injection": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/agent-memory": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/browser-agent": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/ai-agent-sandbox": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/glossary/background-agent": {
+      "cohort": "06",
+      "status": "live",
+      "live_at": "2026-11-20"
+    },
+    "/integrations/gmail/get-draft": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/gmail/delete-draft": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/gmail/trash-thread": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/gmail/untrash-thread": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/gmail/update-google-contact": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/google-sheets/add-sheet-to-existing-spreadsheet": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/google-sheets/get-spreadsheet-info": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/notion/fetch-all-notion-block-contents": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/notion/create-notion-database": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/notion/fetch-database": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/notion/fetch-database-row": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/notion/retrieve-comment": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/slack/find-channels": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/slack/get-slack-list-item": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/integrations/slack/get-unread-messages-from-user": {
+      "cohort": "07",
+      "status": "queued"
+    },
+    "/guides/best-model-for-openclaw": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/uninstall-openclaw": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/grok-bot-vs-claude": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/grok-bot-vs-muse": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/openbot": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/openmausbot": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/rakazo": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/alternatives/muse": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/alternatives/claude-duet": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/alternatives/openai-dots": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/self-hosted-ai-agent": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/openclaw-vs-claude": {
+      "cohort": "08",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/antigravity-vs-claude-code": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/claude-fable-vs-opus": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/claude-sonnet-vs-opus": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/claude-vs-chatgpt": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/claude-vs-copilot": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/claude-vs-gemini": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/copilot-vs-chatgpt": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/grok-vs-chatgpt": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/grok-vs-claude": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/muse-vs-chatgpt": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/muse-vs-claude": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/opencode-vs-pi": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/perplexity-vs-claude": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/claude-api-pricing": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/claude-code-dangerously-skip-permissions": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/update-claude-code": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/use-claude-code-free": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/is-claude-pro-worth-it": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/is-claude-max-worth-it": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/best-ai-subscription": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/is-supergrok-worth-it": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/api-or-plan": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-pro-vs-chatgpt-plus": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/chatgpt-plus-vs-pro": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/is-chatgpt-plus-worth-it": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-pro-vs-max": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/chatgpt-limits": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/cursor": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/hermes-agent": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/n8n": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/openclaw": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/manus": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/github-copilot": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/antigravity": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/grok": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-team-and-enterprise": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/muse": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/genspark": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/devin": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/gemini": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/deepseek": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-code": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/kimi": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/chatgpt": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/codex": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/grok-limits": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-limits": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/gemini-limits": {
+      "cohort": "09",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-code-vs-cursor": {
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-code-vs-opencode": {
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-28"
+    },
+    "/ai-plans/claude-code-vs-codex": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 70
+    },
+    "/ai-plans/codex-vs-cursor": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/ai-plans/claude-code-vs-github-copilot": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 55
+    },
+    "/ai-plans/claude-code-vs-gemini-cli": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 50
+    },
+    "/ai-plans/codex-vs-opencode": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 45
+    },
+    "/guides/ai-agents-for-business": {
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-28"
+    },
+    "/guides/ai-agents-for-small-business": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-sales-agent": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-for-real-estate-agents": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-agents-for-ecommerce": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/best-ai-for-data-analysis": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-project-manager": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-agent-you-can-text": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/ai-plans/openrouter": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/ai-plans/perplexity": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/ai-plans/zapier": {
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-28"
+    },
+    "/guides/best-ai-assistant": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/best-private-ai": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/best-free-ai-agent": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/open-source-ai-assistant": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-assistant-for-mac": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-assistant-for-windows": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/ai-assistant-for-linux": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/best-computer-use-agent": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/discord-ai-bot": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/alternatives/chatgpt": {
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-28"
+    },
+    "/alternatives/cursor": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/best-ai-app-for-android": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/best-ai-app-for-iphone": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/alternatives/claude": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/guides/telegram-ai-agent": {
+      "status": "draft",
+      "stock": "loop",
+      "score": 60
+    },
+    "/vs/claude-chatgpt-gemini-grok": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/perplexity-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/install-codex-cli": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/guides/install-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-28"
+    },
+    "/vs/claude-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-28"
+    }
   }
- ],
- "pages": {
-  "/agents-when-laptop-closed": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/ai-agent-that-controls-your-computer": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/ai-chief-of-staff": {
-   "cohort": "01",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/ai-executive-assistant",
-   "pruned_at": "2026-12-28"
-  },
-  "/ai-employees": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/ai-executive-assistant": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/ai-group-chat": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/ai-teammates": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/ai-assistant-you-text": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/chatgpt-agent": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/claude-cowork": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/genspark": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/gumloop": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/hermes-agent": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/lindy": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/manus": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/n8n": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/openclaw": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/openclaw-hosting": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/openclaw-no-setup": {
-   "cohort": "01",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/alternatives/openclaw",
-   "pruned_at": "2026-12-28"
-  },
-  "/alternatives/perplexity-comet": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/poke": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/relevance-ai": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/sintra": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/zapier-agents": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/claude-code-from-your-phone": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/ecommerce": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/founders": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/product-managers": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/real-estate-agents": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/recruiters": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/small-business-owners": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/for/students": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/glossary/always-on-ai-agent": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/apps-that-use-your-ai-subscription": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/chatgpt-scheduled-tasks": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-code-for-email": {
-   "cohort": "04",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail",
-   "pruned_at": "2026-12-28"
-  },
-  "/guides/claude-code-for-marketing": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-code-for-non-developers": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-code-routines": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-code-telegram-discord-slack": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-connectors": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-cowork-pricing": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-cowork-windows": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-scheduled-tasks": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-skills": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/claude-subscription-vs-api": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/gemini-scheduled-actions": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/grok-tasks": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/how-much-does-an-ai-agent-cost": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/is-it-safe-to-let-ai-control-your-computer": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/is-openclaw-safe": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/openclaw-clawdbot-moltbot-explained": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/what-is-an-ai-agent": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/guides/what-is-mcp": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/airtable": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/asana": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/canva": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/discord": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/excel": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/excel/add-table": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/excel",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/excel/search-drive-files": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/excel",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/figma": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/github": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/github/add-labels-to-an-issue": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/github/close-an-issue": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/github",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/github/create-an-issue": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/github/create-an-issue-comment": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/github",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/github/get-a-pull-request": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/github",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/github/list-repository-issues": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/github",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/github/search-issues-and-pull-requests": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail/batch-modify-gmail-messages": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail/create-email-draft": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail/delete-thread": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail/fetch-emails": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail/get-gmail-attachment": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/gmail/list-drafts": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/move-to-trash": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/batch-modify-gmail-messages",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/reply-to-email-thread": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/search-people": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/fetch-emails",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/send-draft": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/send-email": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/untrash-message": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/batch-modify-gmail-messages",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/gmail/update-draft": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/gmail/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-calendar": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-calendar/create-a-new-calendar": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-calendar/create-event",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-calendar/create-event": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-calendar/delete-event": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-calendar/create-event",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-calendar/find-event": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-calendar/get-event-instances": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-calendar",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-calendar/list-events-from-all-calendars": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-calendar",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-calendar/patch-event": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-calendar/create-event",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-calendar/query-calendar-availability": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-drive": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-drive/create-a-folder": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-drive",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-drive/create-permission": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-drive",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-drive/export-google-workspace-file": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-drive/find-file",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-drive/find-file": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-drive/move-file": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-drive/upload-file": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-drive",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-sheets/append-values-to-spreadsheet": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/google-sheets/copy-sheet-to-another-spreadsheet": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/create-a-google-sheet": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/export-sheet-as-pdf": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/get-spreadsheet-values": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/search-spreadsheets": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/set-basic-filter": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/set-data-validation-rule": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/sort-range": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/update-spreadsheet-values": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets/append-values-to-spreadsheet",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/google-sheets/upsert-rows": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/google-sheets/append-values-to-spreadsheet",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/hubspot": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/jira": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/linear": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/linkedin": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/notion": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/notion/add-multiple-content-blocks": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/notion/create-comment": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/create-notion-page": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/fetch-comments": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/get-page-markdown": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/notion/insert-row-database": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/move-page": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/query-database-with-filter": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/replace-page-content": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/search-notion-pages-and-databases": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/notion/update-page": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/notion/upsert-database-rows": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/notion",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/obsidian": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/outlook": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/outlook/create-calendar-event": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/create-email-draft": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/outlook/create-to-do-task": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/decline-calendar-event": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/download-outlook-attachment": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/find-meeting-times": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/outlook/list-tasks-from-a-to-do-list": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/move-message-to-folder": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/query-emails": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/reply-to-email": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/search-calendar-events": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/outlook/send-email": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/outlook/create-email-draft",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/salesforce": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/shopify": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack/add-reaction-to-message": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack/create-a-reminder": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack/create-slack-canvas": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack/create-slack-list-item": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack/fetch-conversation-history": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/routines/slack-channel-digest",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/slack/list-unread-channel-messages": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/routines/slack-channel-digest",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/slack/schedule-message": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/slack/search-messages": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/slack",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/slack/send-message": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/slack",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/slack/update-a-slack-message": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/stripe": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/twitter": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/whatsapp": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/youtube": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/personal-ai-agent": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/routines/github-issue-triage": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/routines/meeting-prep-brief": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/routines/slack-channel-digest": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/routines/weekly-calendar-preview": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/routines/weekly-receipts-sweep": {
-   "cohort": "04",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/use-cases/expense-reports",
-   "pruned_at": "2026-12-28"
-  },
-  "/run-claude-code-24-7": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/scheduled-ai-tasks": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/tools/always-on-cost": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/competitor-monitoring": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/daily-briefing": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/email-triage": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/file-organizer": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/invoice-follow-up": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/lead-research": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/market-research": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/newsletter": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/social-media-posting": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-cases/web-scraping": {
-   "cohort": "03",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/use-your-ai-subscription": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/ai-agent-vs-chatbot": {
-   "cohort": "04",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/guides/what-is-an-ai-agent",
-   "pruned_at": "2026-12-28"
-  },
-  "/vs/chatgpt-agent": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/claude-cowork": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/lindy": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/manus": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/openclaw": {
-   "cohort": "02",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/openclaw-vs-hermes-agent": {
-   "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/vs/poke": {
-   "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/airtable/create-records": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/airtable",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/asana/create-task-comment": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/integrations/asana/get-a-task": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/asana",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/canva/list-user-designs": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/canva",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/jira/add-comment": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/jira",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/jira/assign-issue": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/jira",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/linear/search-linear-issues": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/linear",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/linear/update-issue": {
-   "cohort": "05",
-   "status": "pruned",
-   "live_at": "2026-11-12",
-   "to": "/integrations/linear",
-   "pruned_at": "2026-12-28"
-  },
-  "/integrations/stripe/retrieve-invoice": {
-   "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
-  },
-  "/alternatives/grok-bot": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/vs/grok-bot": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/guides/grok-bot-pricing": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/guides/move-from-grok-bot": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/google-docs": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/trello": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/dropbox": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/sentry": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/reddit": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/supabase": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/clickup": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/todoist": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/zoom": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/calendly": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/gitlab": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/intercom": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/zendesk": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/mailchimp": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/microsoft-teams": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/monday": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/typeform": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/google-tasks": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/confluence": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/miro": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/sentry-error-digest": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/sentry",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/stripe-failed-payments-check": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/stripe",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/shopify-low-stock-alert": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/shopify",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/hubspot-stale-deals": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/zendesk-urgent-tickets": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/zendesk",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/intercom-unanswered-conversations": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/intercom",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/trello-overdue-cards": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/trello",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/linear-sprint-recap": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/linear",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/notion-meeting-notes-to-tasks": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/use-cases/meeting-notes",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/google-docs-weekly-report-draft": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/calendly-booking-prep": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/calendly",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/todoist-evening-plan": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/todoist",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/reddit-mentions-watch": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/github-pr-review-reminder": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/typeform-new-responses-summary": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/dropbox-inbox-folder-sort": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/mailchimp-campaign-report": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/routines/competitor-pricing-page-check": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/use-cases/competitor-monitoring",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/friday-wins-summary": {
-   "cohort": "06",
-   "status": "pruned",
-   "live_at": "2026-11-20",
-   "to": "/integrations/todoist",
-   "pruned_at": "2026-12-28"
-  },
-  "/routines/gitlab-merge-request-digest": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/customer-support-inbox": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/meeting-notes": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/crm-updates": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/bug-triage": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/price-monitoring": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/form-filling": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/expense-reports": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/job-applications": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/content-repurposing": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/use-cases/client-onboarding": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/computer-use-agent": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/ai-routine": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/human-in-the-loop": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/prompt-injection": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/agent-memory": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/browser-agent": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/ai-agent-sandbox": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/glossary/background-agent": {
-   "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
-  },
-  "/integrations/gmail/get-draft": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/gmail/delete-draft": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/gmail/trash-thread": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/gmail/untrash-thread": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/gmail/update-google-contact": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/google-sheets/add-sheet-to-existing-spreadsheet": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/google-sheets/get-spreadsheet-info": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/notion/fetch-all-notion-block-contents": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/notion/create-notion-database": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/notion/fetch-database": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/notion/fetch-database-row": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/notion/retrieve-comment": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/slack/find-channels": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/slack/get-slack-list-item": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/integrations/slack/get-unread-messages-from-user": {
-   "cohort": "07",
-   "status": "queued"
-  },
-  "/guides/best-model-for-openclaw": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/guides/uninstall-openclaw": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/grok-bot-vs-claude": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/grok-bot-vs-muse": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/openbot": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/openmausbot": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/rakazo": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/alternatives/muse": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/alternatives/claude-duet": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/alternatives/openai-dots": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/guides/self-hosted-ai-agent": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/openclaw-vs-claude": {
-   "cohort": "08",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/antigravity-vs-claude-code": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/claude-fable-vs-opus": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/claude-sonnet-vs-opus": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/claude-vs-chatgpt": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/claude-vs-copilot": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/claude-vs-gemini": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/copilot-vs-chatgpt": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/grok-vs-chatgpt": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/grok-vs-claude": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/muse-vs-chatgpt": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/muse-vs-claude": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/opencode-vs-pi": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/vs/perplexity-vs-claude": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/guides/claude-api-pricing": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/guides/claude-code-dangerously-skip-permissions": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/guides/update-claude-code": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/guides/use-claude-code-free": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/is-claude-pro-worth-it": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/is-claude-max-worth-it": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/best-ai-subscription": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/is-supergrok-worth-it": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/api-or-plan": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude-pro-vs-chatgpt-plus": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/chatgpt-plus-vs-pro": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/is-chatgpt-plus-worth-it": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude-pro-vs-max": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/chatgpt-limits": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/cursor": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/hermes-agent": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/n8n": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/openclaw": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/manus": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/github-copilot": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/antigravity": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/grok": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude-team-and-enterprise": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/muse": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/genspark": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/devin": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/gemini": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/deepseek": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude-code": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/kimi": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/chatgpt": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/codex": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/grok-limits": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude-limits": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/gemini-limits": {
-   "cohort": "09",
-   "status": "live",
-   "live_at": "2026-12-28"
-  },
-  "/ai-plans/claude-code-vs-cursor": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 90
-  },
-  "/ai-plans/claude-code-vs-opencode": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 80
-  },
-  "/ai-plans/claude-code-vs-codex": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 70
-  },
-  "/ai-plans/codex-vs-cursor": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/ai-plans/claude-code-vs-github-copilot": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 55
-  },
-  "/ai-plans/claude-code-vs-gemini-cli": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 50
-  },
-  "/ai-plans/codex-vs-opencode": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 45
-  },
-  "/guides/ai-agents-for-business": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-agents-for-small-business": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-sales-agent": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-for-real-estate-agents": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-agents-for-ecommerce": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-ai-for-data-analysis": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-project-manager": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-agent-you-can-text": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/ai-plans/openrouter": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/ai-plans/perplexity": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/ai-plans/zapier": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-ai-assistant": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-private-ai": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-free-ai-agent": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/open-source-ai-assistant": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-assistant-for-mac": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-assistant-for-windows": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/ai-assistant-for-linux": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-computer-use-agent": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/discord-ai-bot": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/alternatives/chatgpt": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/alternatives/cursor": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-ai-app-for-android": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/best-ai-app-for-iphone": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/alternatives/claude": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  },
-  "/guides/telegram-ai-agent": {
-   "status": "draft",
-   "stock": "loop",
-   "score": 60
-  }
- }
 }

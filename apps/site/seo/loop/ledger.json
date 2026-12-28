@@ -20,5 +20,75 @@
   "file": "seo/pages/guide/chatgpt-scheduled-tasks.json",
   "after": "5596082591eb81a09e6307a97a091ae266f64ac5",
   "note": "Moved setup and task management up, clarified plan limits and missing alerts, and grouped the prompts so readers can find useful examples faster."
+ },
+ {
+  "id": "2026-12-28-new-alternatives--chatgpt",
+  "path": "/alternatives/chatgpt",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-vs--claude-chatgpt-gemini-grok",
+  "path": "/vs/claude-chatgpt-gemini-grok",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-ai-plans--claude-code-vs-cursor",
+  "path": "/ai-plans/claude-code-vs-cursor",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-vs--perplexity-vs-chatgpt",
+  "path": "/vs/perplexity-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-ai-plans--claude-code-vs-opencode",
+  "path": "/ai-plans/claude-code-vs-opencode",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-guides--install-codex-cli",
+  "path": "/guides/install-codex-cli",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-ai-plans--zapier",
+  "path": "/ai-plans/zapier",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-guides--install-claude-code",
+  "path": "/guides/install-claude-code",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-guides--ai-agents-for-business",
+  "path": "/guides/ai-agents-for-business",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-28-new-vs--claude-vs-claude-code",
+  "path": "/vs/claude-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-28",
+  "live_at": null
  }
 ]

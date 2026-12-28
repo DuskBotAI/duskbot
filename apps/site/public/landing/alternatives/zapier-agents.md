@@ -39,6 +39,8 @@ personal use costs $0. a work license costs $12 a month plus any ai charges. [12
 | n8n Cloud Starter [18] | €20 a month, billed annually | 2,500 workflow runs a month, regardless of how many steps each run takes |
 | Gumloop Pro [19] | $37 a month on the standard plan | 20,000 credits a month. the standard 8% orchestration fee rises to 16% with your own api key |
 
+see also: [zapier pricing](https://dusk.bot/ai-plans/zapier)
+
 ## how many tasks does a migrated zapier agent use?
 
 **a premium ai step with two successful tool calls uses 15 tasks.** make those calls regular zap steps and the whole zap uses 7 tasks. [15] [16]
@@ -108,8 +110,6 @@ leave the files alone. report only in this chat.
 ```
 
 open the bot’s side panel and choose **Run now** beside the routine. compare the filenames with the folder. if a submission arrives after you export, it won’t appear in the report. [9]
-
-see also: [claude duet alternatives](https://dusk.bot/alternatives/claude-duet)
 
 ## which alternative fits a workflow with lots of steps?
 
@@ -189,11 +189,11 @@ for other ways to get replies, compare [assistants you can text](https://dusk.bo
 
 ## read next
 
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
-- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

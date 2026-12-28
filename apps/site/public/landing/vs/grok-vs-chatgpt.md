@@ -26,6 +26,8 @@ for a browser that can fill out forms, chatgpt plus costs $20 a month. [2] [4] g
 - you need a browser that can look up a shipment using the tracking number in your email. [4]
 - you want a daily reminder on the free plan and don't mind a flexible delivery time. [22]
 
+see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+
 ## how do grok and chatgpt compare?
 
 |  | Grok | ChatGPT |
@@ -88,8 +90,6 @@ before paying for [grok bot](https://dusk.bot/guides/grok-bot-pricing), look at 
 ## how we checked
 
 we compared personal plans at us monthly prices using the makers' guides, read 28 december 2026. grok's general help still describes supergrok. [19] for new purchases we used the x subscription pricing guide. [1]
-
-see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## questions
 

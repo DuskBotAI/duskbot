@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 
 import { writeFileAtomic } from "../atomic.ts";
 import type { ModelCatalog } from "../contracts.ts";
+import { parseVersionTriple, versionAtLeast } from "../drivers/acp/version-probe.ts";
 import { CATALOG_DISABLE_ENV } from "./catalog.ts";
 import bundledCatalog from "./dusk-models.json" with { type: "json" };
 
@@ -149,12 +150,14 @@ export function curateModelCatalog(catalog: ModelCatalog, curated: CuratedEngine
     };
   });
   const listed = new Set(options.map((option) => option.id));
+  // A custom-access engine's picker lists only custom rows.
+  const custom = options.length > 0 && options.every((option) => option.custom) ? { custom: true } : {};
   curated.models.forEach((model, index) => {
     if (!additions || !model.add || listed.has(model.id) || refused.includes(model.id)) return;
     const next = curated.models.slice(index + 1).find((later) => listed.has(later.id));
     const firstCustom = options.findIndex((option) => option.custom);
     const at = next ? options.findIndex((option) => option.id === next.id) : firstCustom === -1 ? options.length : firstCustom;
-    options.splice(at, 0, { id: model.id, label: model.label, ...(model.contextWindow ? { contextWindow: model.contextWindow } : {}) });
+    options.splice(at, 0, { id: model.id, label: model.label, ...(model.contextWindow ? { contextWindow: model.contextWindow } : {}), ...custom });
     listed.add(model.id);
   });
   const fallback = curated.default && listed.has(curated.default) ? curated.default : options[0]?.id ?? "";
@@ -251,6 +254,20 @@ export class DuskModelCatalog {
     const out = curateModelCatalog(catalog, doc.engines[key], refused, additions);
     this.curatedMemo.set(catalog, { doc, key, refused: refusedKey, out });
     return out;
+  }
+
+  /** Models offered here that name a newer engine release than the installed one, and the newest release they name. */
+  newerThan(key: string, version: string | null | undefined, offered: ModelCatalog): { labels: string[]; needs: string } | null {
+    const installed = parseVersionTriple(version ?? "");
+    if (!installed) return null;
+    const ids = new Set(offered.options.map((option) => option.id));
+    const ahead = (this.get().engines[key]?.models ?? []).flatMap((model) => {
+      const floor = model.minVersion && ids.has(model.id) ? parseVersionTriple(model.minVersion) : null;
+      return floor && !versionAtLeast(installed, floor) ? [{ label: model.label, floor }] : [];
+    });
+    if (!ahead.length) return null;
+    const newest = ahead.reduce((top, { floor }) => versionAtLeast(floor, top) ? floor : top, ahead[0]!.floor);
+    return { labels: ahead.map(({ label }) => label), needs: newest.join(".") };
   }
 
   /** Skipped while the last fetch is under `maxAgeMs` (DUSK_MODELS_REFRESH_MS) old, unless `force`; one at a time. Never throws. */

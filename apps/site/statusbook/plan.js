@@ -63,7 +63,8 @@ export function planOf(s, d, now, siblings = []) {
 // small share of that, a part, a month or an old notice for a smaller one
 export const SHARE = { service: 0.03, pair: 0.004, part: 0.0045, month: 0.0012, incident: 0.0008 };
 export function scoreOf(kind, demand, x, now) {
-  if (kind === 'service') return demand * SHARE.service * (x.n ? 1 : 0.6);
+  // a little-known service whose company never posted a notice has a page that works, and too little on it to offer to search engines
+  if (kind === 'service') return x.n ? demand * SHARE.service : demand < 40 ? 0 : demand * SHARE.service * 0.6;
   if (kind === 'pair') return demand * SHARE.pair;
   // a part nobody would type has a page for whoever follows a link, and is never offered to search engines
   if (kind === 'part') return x.typed === false ? 0 : demand * SHARE.part * (0.4 + 1.6 * x.share);

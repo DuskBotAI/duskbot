@@ -121,7 +121,7 @@ test('what is kept survives a restart, and broken files do not stop the start', 
 test('pages only for what has something to say', async () => {
   const { f } = await family(good()); const all = [...f.list()], paths = all.map((x) => x.path); assert.equal(new Set(paths).size, paths.length);
   assert.ok(paths.includes('/status/acme') && paths.includes('/status/acme/api') && paths.includes('/status/acme/website')); assert.ok(!paths.some((p) => p.includes('sign')), 'a part no notice names has no page');
-  assert.ok(!paths.some((p) => p.startsWith('/status/calm/'))); assert.ok(all.every((x) => x.score > 0 && x.updatedAt && x.family === 'status'));
+  assert.ok(!paths.some((p) => p.startsWith('/status/calm/'))); assert.ok(all.every((x) => x.score >= 0 && x.updatedAt && x.family === 'status'));
   for (const x of all) { const o = f.render(x.path), page = `${o.title} ${o.description} ${o.body}`; assert.ok(o.title.length > 15 && o.title.length < 90, o.title); assert.ok(o.description.length > 60 && o.description.length <= 165, o.description); assert.doesNotMatch(page, /undefined|NaN|\u2014|<script>|style="| on[a-z]+="/); }
   assert.equal(f.render('/status/acme/nothing'), null); assert.equal(f.render('/status/acme/2020-01'), null); assert.equal(f.render('/status/nobody'), null); assert.ok(!f.owns('/status/nobody') && f.owns('/status/acme/api') && f.owns('/status/all')); await f.stop();
 });

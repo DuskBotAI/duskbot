@@ -336,6 +336,12 @@
   "hash": "a60eac2f5616c934"
  },
  {
+  "id": "ai-plans--is-chatgpt-pro-worth-it",
+  "seo": "/ai-plans/is-chatgpt-pro-worth-it",
+  "alt": "is chatgpt pro worth it: a pink pixel bot between a tile saying ChatGPT and a coin purse, making up its mind, on a hill under a blue pixel sky",
+  "hash": "19210ac4e21f3b64"
+ },
+ {
   "id": "ai-plans--is-claude-max-worth-it",
   "seo": "/ai-plans/is-claude-max-worth-it",
   "alt": "is claude max worth it: a blue pixel bot between a tile saying Claude and a coin purse, making up its mind, on a hill under a blue pixel sky",
@@ -798,6 +804,12 @@
   "hash": "57556b530d7ce620"
  },
  {
+  "id": "guides--chatgpt-archived-chats",
+  "seo": "/guides/chatgpt-archived-chats",
+  "alt": "chatgpt archived chats: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "78d1412e36cd99c0"
+ },
+ {
   "id": "guides--chatgpt-canvas",
   "seo": "/guides/chatgpt-canvas",
   "alt": "chatgpt canvas: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
@@ -828,10 +840,22 @@
   "hash": "b3f1678622517504"
  },
  {
+  "id": "guides--chatgpt-for-brainstorming",
+  "seo": "/guides/chatgpt-for-brainstorming",
+  "alt": "chatgpt for brainstorming: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "2111b47e064c2dc7"
+ },
+ {
   "id": "guides--chatgpt-for-content-creation",
   "seo": "/guides/chatgpt-for-content-creation",
   "alt": "chatgpt for content creation: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
   "hash": "d9832c80f46c3bc3"
+ },
+ {
+  "id": "guides--chatgpt-for-small-business",
+  "seo": "/guides/chatgpt-for-small-business",
+  "alt": "chatgpt for small business: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "6a6f5042ae8a9fe2"
  },
  {
   "id": "guides--chatgpt-free-trial",
@@ -840,10 +864,22 @@
   "hash": "92d2e1bbfdd0f47e"
  },
  {
+  "id": "guides--chatgpt-gift-card",
+  "seo": "/guides/chatgpt-gift-card",
+  "alt": "chatgpt gift cards: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "39a97b94e9192406"
+ },
+ {
   "id": "guides--chatgpt-grammar-check",
   "seo": "/guides/chatgpt-grammar-check",
   "alt": "proofreading with chatgpt: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
   "hash": "f8fed5dc28ab4d9a"
+ },
+ {
+  "id": "guides--chatgpt-image-limit",
+  "seo": "/guides/chatgpt-image-limit",
+  "alt": "chatgpt image limits: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b9ad3816b92f0ddd"
  },
  {
   "id": "guides--chatgpt-not-working",
@@ -880,6 +916,12 @@
   "seo": "/guides/chatgpt-translate",
   "alt": "how do i use chatgpt translate?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
   "hash": "818dacda9b97760c"
+ },
+ {
+  "id": "guides--chatgpt-unusual-activity",
+  "seo": "/guides/chatgpt-unusual-activity",
+  "alt": "chatgpt unusual activity: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "505bea027005e0df"
  },
  {
   "id": "guides--chatgpt-watermark",
@@ -1134,6 +1176,12 @@
   "hash": "f7e2f6a3e1f49941"
  },
  {
+  "id": "guides--export-chatgpt",
+  "seo": "/guides/export-chatgpt",
+  "alt": "export chatgpt: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "88965b574015c05b"
+ },
+ {
   "id": "guides--gemini-scheduled-actions",
   "seo": "/guides/gemini-scheduled-actions",
   "alt": "how do gemini scheduled actions work?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
@@ -1354,6 +1402,12 @@
   "seo": "/guides/telegram-ai-agent",
   "alt": "telegram ai bot: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
   "hash": "527dc7b16bb0c424"
+ },
+ {
+  "id": "guides--things-to-never-tell-chatgpt",
+  "seo": "/guides/things-to-never-tell-chatgpt",
+  "alt": "what should you never tell chatgpt?: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "944f0bd7b867816b"
  },
  {
   "id": "guides--uninstall-claude-code",

@@ -1,0 +1,198 @@
+{
+  "path": "/guides/chatgpt-for-small-business",
+  "type": "guide",
+  "title": "ChatGPT for small business | 5 prompts and plan costs",
+  "nav": "chatgpt for small business",
+  "h1": "how do i use chatgpt for my small business?",
+  "description": "Pick a ChatGPT plan for a team of one to ten. Copy five prompts for quotes, reviews, supplier prices, stock and customer replies, with a first-week plan.",
+  "keyword": "chatgpt for small business",
+  "keywords": [
+    "chatgpt for small business",
+    "how to use chatgpt for small business",
+    "chatgpt business plan for small business",
+    "chatgpt small business ideas"
+  ],
+  "answer": "**if you work alone, start on chatgpt’s free plan and turn your ten most common customer questions into reusable replies.**[^1] for two to ten people, choose business for a shared workspace where openai doesn’t train on your data by default.[^2] match each reply to your current policy before saving it. openai’s small business program offers online training and us workshops.[^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "small-business",
+    "prompts",
+    "customer-support",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/guides/chatgpt-prompts",
+    "/guides/chatgpt-scheduled-tasks",
+    "/guides/is-chatgpt-safe",
+    "/for/small-business-owners"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-parcel"
+    ],
+    "bubble": "does that include delivery?"
+  },
+  "og_line": "five jobs to try before you buy a plan.",
+  "table": {
+    "h": "which chatgpt plan do i need for each job?",
+    "intro": "**you can start all five jobs on the free plan, within its upload limits.**[^1] free allows 3 file uploads per day.[^9] comparing supplier pdfs and uploading a stock sheet can use them all. chatgpt accepts documents and spreadsheets.[^products.chatgpt.file_uploads] the prompts below are ours. replace the brackets with your own details.",
+    "cols": [
+      "job",
+      "plan needed",
+      "what to bring"
+    ],
+    "rows": [
+      {
+        "label": "draft a customer quote",
+        "cells": [
+          "free",
+          "job notes and your current price list"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "answer a review",
+        "cells": [
+          "free",
+          "the review and what you know happened"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "compare supplier offers",
+        "cells": [
+          "free, with limited uploads",
+          "supplier pdfs and the quantity you need"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "find low stock",
+        "cells": [
+          "free, with limited uploads",
+          "a stock spreadsheet with reorder points"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "build a reply bank",
+        "cells": [
+          "free",
+          "ten recurring questions and your policies"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "is chatgpt business worth it for a small team?",
+      "md": "**business is worth it once two or more people share customer work, because you can control who has access.**[^2] even a solo owner can buy one standard business seat.[^plans.chatgpt.business.month] here’s how we’d choose using us prices as of 29 december 2026.\n\n- **one person.** start on free. if file uploads run short, go gives you more for {{plans.chatgpt.go.month}} a month.[^plans.chatgpt.go.month] already paying {{plans.chatgpt.plus.month}} a month for plus? try these jobs there first.[^plans.chatgpt.plus.month]\n- **two to five people.** choose business if you share customer work. a standard seat costs {{plans.chatgpt.business.month}} per month when billed monthly.[^plans.chatgpt.business.month] you get central billing and control over who has access.[^2]\n- **six to ten people.** count who will use chatgpt. if only you prepare quotes, the solo choice still makes sense. if everyone answers customers, share the approved replies with a team in business.[^4]\n\nlook at the billing period when you [compare chatgpt prices](/ai-plans/chatgpt). the standard seat rate on openai’s business site assumes annual billing.[^2]\n\nopenai excludes business inputs and outputs from model training by default.[^5] on personal plans like free, plus and pro, training is on by default.[^products.chatgpt.training_on_your_chats] on the web, open your profile menu → **Settings** → **Data controls** and turn off **Improve the model for everyone**.[^products.chatgpt.training_on_your_chats]\n\nopenai’s us privacy policy says it stores personal data in the us and other countries.[^products.chatgpt.data_stored_in] remove customer names, addresses and payment details before trying these prompts."
+    },
+    {
+      "h": "who can join openai’s small business program, and when does it close?",
+      "md": "**openai invites small business owners to sign up for updates and gives no closing date in its announcement.**[^3]\n\nopenai launched the program on 21 july 2026. it includes online training, practical guides, partner offers and in-person workshops across the us.[^3]\n\nopen [openai’s program announcement](https://openai.com/index/introducing-chatgpt-small-business-program/) and select **Join now** for updates. register for the individual events you want to attend.[^3]\n\nas of 29 december 2026, the announcement doesn’t say how many employees qualify, which subscription you need or which countries can join online.[^3]"
+    },
+    {
+      "h": "how do i draft a quote without promising too much?",
+      "md": "**give chatgpt your rates and make it ask about anything missing.** keep optional work separate so the customer can see what they’re agreeing to.\n\n```\ndraft an itemized customer quote using only the notes and price list below. show quantities, unit prices, line totals and the total. list exclusions and price optional work separately. ask me about missing quantities or rates before calculating. only include a delivery date if i confirmed it.\n\njob notes\n[paste the request]\n\nprice list\n[paste your current rates]\n```\n\n**before sending:** redo the total from your price list. compare the scope with the original request. asking what installation costs doesn’t mean the customer ordered installation."
+    },
+    {
+      "h": "how do i answer reviews and stop typing the same replies?",
+      "md": "**write each public review reply for the person who left it. save standard answers for questions where the policy stays the same.**\n\n**a public review**\n\n```\nwrite a short public reply to this review. acknowledge the customer's concern. use only the facts i can confirm. don't repeat personal details, guess what went wrong or offer compensation. if we need more details, invite them to contact us via [private contact method].\n\nreview\n[paste review]\n\nconfirmed facts\n[paste notes]\n```\n\n**before posting:** read the draft beside the review. if a parcel arrived late, did you also ship it late? remove any explanation you can’t confirm.\n\n**a bank of ten replies**\n\n```\nwrite a reusable reply for each of these ten customer questions. use only our current policies. put the customer reply first. underneath, give staff the policy line behind it and explain when to ask the owner. leave the reply blank if the rules conflict or don't cover the question.\n\nquestions\n[paste ten questions]\n\npolicies\n[paste current policies]\n```\n\n**before sharing:** try an exception, such as an unopened custom order. compare the answer with your returns policy. keep staff notes out of the text customers receive."
+    },
+    {
+      "h": "how do i compare supplier pdfs and find low stock?",
+      "md": "**compare what you’d pay for the whole order, including delivery.** a low unit price can hide a minimum purchase you don’t need.\n\nattach the supplier pdfs and paste this prompt.\n\n```\ncompare these offers for [quantity] of [item] delivered to [area]. show pack size, minimum order, whole packs needed, shipping, total delivered cost, lead time and quote expiry. give the file name and page for each figure. mark missing costs unknown. don't rank offers if missing costs could change the winner.\n```\n\n**before choosing:** open the cited pages and redo the order in whole cases. chatgpt can invent a citation.[^products.chatgpt.known_limit] ask the supplier about any missing freight charge.\n\nour invented example shows why pack size matters.\n\n```text\norder needed       50 jars\ncase size          24 jars\n2 cases            48 jars, 2 short\n3 cases            72 jars, 22 left over\n```\n\n**for a stock review**, attach a spreadsheet with one row per item. use the same unit for counts and reorder points.\n\n```\nfor each item, subtract reserved units from units on hand. list items at or below their reorder point. show the item code, row number, original counts and available units. list duplicate codes and missing values separately. never treat a blank as zero.\n```\n\n**before ordering:** make sure your on-hand count still includes reserved units. otherwise you’ll subtract them twice. count the flagged items on the shelf and look up orders already on their way."
+    },
+    {
+      "h": "what should i keep in human hands?",
+      "md": "**keep final tax filings, contract approvals and pay decisions with a person.** give chatgpt a smaller job you can verify.\n\n- for tax preparation, ask for a list of receipts missing from your records.\n- for a contract, ask for questions to take to the person reviewing it.\n- for payroll, remove employee names before pasting the timesheet. ask it to flag empty timesheet cells. leave pay rates and decisions about raises out of the prompt.\n\nif an answer depends on a rule you didn’t provide, ask where it came from. find that rule yourself before using the answer."
+    },
+    {
+      "h": "what should i try in the first week?",
+      "md": "**pick one job you finished recently so you already know what a good result looks like.**\n\n1. **monday.** find an old request and your finished quote. give chatgpt only the request and the rates you used.\n2. **tuesday.** compare the drafts line by line. add instructions for anything it missed or offered without permission.\n3. **wednesday.** try a harder request. leave out a quantity and see if the revised prompt gets a question back.\n4. **thursday.** use the prompt on a live request. review the result before sending it. ask a coworker to follow the same steps if you have one.\n5. **friday.** count the time you spent preparing, correcting and reviewing the draft. keep the prompt if it saved work overall.\n\nfor a weekly reminder, try [chatgpt scheduled tasks](/guides/chatgpt-scheduled-tasks). on free, a recurring task can run at most once a day in a flexible time window.[^products.chatgpt.scheduled_tasks] on eligible paid plans, tasks can repeat hourly and start at a specific time.[^products.chatgpt.scheduled_tasks]\n\nif you want the job itself to run on a schedule, see [ai agents for small business](/guides/ai-agents-for-small-business). a [routine](/docs/routines) in dusk bot, which we make, needs your computer awake and the app open to run locally.[^6] business use requires a work license.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can my employees see my personal chats if we share a reply bank?",
+      "a": "joining a team in chatgpt business or enterprise doesn’t automatically share personal chats or app connections.[^4] share the page containing the approved replies. review who can edit it before inviting coworkers.[^4]"
+    },
+    {
+      "q": "can i set up a team to manage the weekly stock report?",
+      "a": "yes. in business or enterprise, open **Teams** → **Create team**, enter a name and select **Create team**. use **Invite** to add coworkers from your workspace.[^4] give the recurring task its own instructions and source references. sharing a space alone doesn’t give every task all its contents.[^4]"
+    },
+    {
+      "q": "how do i claim my shop’s listing in chatgpt?",
+      "a": "sign in on the web and open **Business Hub** in the sidebar. search for your shop and match the website, street address and city.[^8] owners and authorized representatives can request a claim. eligibility and verification options depend on the business type and location.[^8] openai reviews the claim and emails its decision.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on chatgpt plans, text chats and file uploads",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt business seats, workspace controls and pricing",
+      "url": "https://chatgpt.com/business",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s announcement of the chatgpt small business program",
+      "url": "https://openai.com/index/introducing-chatgpt-small-business-program/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on teams, shared pages and recurring team tasks",
+      "url": "https://help.openai.com/en/articles/20001541-teams-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on business data and model training",
+      "url": "https://openai.com/enterprise-privacy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how scheduled routines run on your computer",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "desktop app licensing for business use",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "openai help on claiming and verifying a business profile",
+      "url": "https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on file uploads and daily limits for the free plan",
+      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

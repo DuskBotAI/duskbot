@@ -1,0 +1,259 @@
+{
+  "path": "/guides/things-to-never-tell-chatgpt",
+  "type": "guide",
+  "title": "8 things to never tell ChatGPT and what to paste instead",
+  "nav": "what to keep out of chatgpt",
+  "h1": "what should you never tell chatgpt?",
+  "description": "Eight things to keep out of ChatGPT, safer examples to paste instead and what to do if you’ve already shared a password or private file.",
+  "keyword": "things to never tell chatgpt",
+  "keywords": [
+    "things to never tell chatgpt",
+    "what not to tell chatgpt",
+    "what not to share with chatgpt",
+    "never tell chatgpt",
+    "what should you not ask chatgpt",
+    "what happens if you share personal information with chatgpt",
+    "accidentally shared password with chatgpt"
+  ],
+  "answer": "**never give chatgpt passwords, sign-in codes, full card or bank numbers, or government id numbers.** use labels like [friend] for people and leave out medical records, private disputes, client files, work secrets and your exact home routine.[^2] if you pasted a password, change it everywhere you used it before deleting the chat.[^4]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "privacy",
+    "security",
+    "prompts"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/is-chatgpt-safe",
+    "/guides/delete-chatgpt-history",
+    "/guides/chatgpt-prompts",
+    "/guides/chatgpt-archived-chats"
+  ],
+  "art": {
+    "props": [
+      "s-key",
+      "p-shield"
+    ],
+    "bubble": "leave the name out"
+  },
+  "og_line": "paste the problem. keep the password.",
+  "table": {
+    "h": "what can i paste into chatgpt instead?",
+    "intro": "**keep the detail that changes the answer.** these are our invented examples. fill in the real names, dates and numbers yourself once you have the draft.",
+    "cols": [
+      "do not paste",
+      "paste this instead",
+      "why leave it out?"
+    ],
+    "rows": [
+      {
+        "label": "passwords and sign-in codes",
+        "cells": [
+          "the sign-in code arrives after it expires",
+          "a password and a verification code together can let someone into your account."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "full card and bank account numbers",
+        "cells": [
+          "the same order appears twice on my statement, once as pending",
+          "these are private payment details. openai says to keep card numbers, security codes and pins out of chatgpt."
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "social security, passport and other id numbers",
+        "cells": [
+          "the field label and its error message, with [id number] in place of the digits",
+          "someone could use identifying information to impersonate you."
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "other people’s private details",
+        "cells": [
+          "a friend needs to cancel plans for personal reasons",
+          "a name, workplace and unusual event together can give away who you mean."
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "employer secrets and client files on a personal account",
+        "cells": [
+          "a client wants weekly updates about a delayed delivery",
+          "your employer may restrict which tools can handle client data, even if you pay for your account."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "medical records with your name on them",
+        "cells": [
+          "the term “reference range” on its own",
+          "the original report ties your identity to private health information."
+        ],
+        "src": [
+          3,
+          6
+        ]
+      },
+      {
+        "label": "privileged messages or details of a live dispute",
+        "cells": [
+          "a blank timeline with columns for date, event and document",
+          "sharing a lawyer’s advice elsewhere can put confidentiality at risk. ask your lawyer what you can share."
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "your exact home routine",
+        "cells": [
+          "weekday mornings are busy, evenings are flexible",
+          "your address and regular departure times together can reveal when you’re away."
+        ],
+        "src": [
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what if i already pasted something private into chatgpt?",
+      "md": "**if you pasted a password, change it first on the account it opens.**[^4] replace it anywhere else you used it. turn on two-factor authentication where available.[^4]\n\nnext, deal with whatever else you shared.\n\n- **bank or card details.** contact your bank or card issuer using the number on the back of your card or through your online account. report any payments you don’t recognize immediately.[^4]\n- **an id number.** in the us, if you exposed your social security number, visit identitytheft.gov/databreach for steps to protect yourself.[^4]\n- **a work secret or client file.** tell your employer’s security or it team promptly. give them the tool name, time and type of information involved. follow their instructions before deleting anything.[^2]\n- **a conversation with your lawyer or a live dispute.** ask your lawyer what to do before changing or deleting the record.\n\nif you shared a link from a personal account, anyone with that link can view the shared content.[^3] to stop access, open **Settings** → **Data controls** → **Shared links** → **Manage**. find the item and select **Delete shared link**.[^3]\n\nremoving the link leaves the original conversation in your account. it also leaves any copies other people already saved.[^3]"
+    },
+    {
+      "h": "how do i delete the chat, its files and anything chatgpt remembered?",
+      "md": "**a saved memory can survive the chat it came from.**[^12] once you’re ready to delete the conversation, work through these steps.\n\n1. **delete the chat.** on the web, find it in the sidebar and open **•••** → **Delete**. if you want the attached files gone too, make sure **Also delete files uploaded or created in this chat** is ticked when shown. confirm with **Delete chat**.[^10]\n2. **on iphone or android**, select **Home** if you see that tab. open the sidebar and press and hold the chat title. tap **Delete**, then confirm.[^10]\n3. **look for separate files.** the web checkbox moves eligible files to **Trash**. remove any remaining copies from **Library** or **Space**, whichever your account shows.[^11]\n4. **remove the memory.** open **Settings** → **Personalization** → **Memory**. look for **Memory summary**, **Manage** or **Saved memories** and delete the relevant entry. the available controls vary by plan, region, device and workspace.[^12]\n\nremove other chats containing the same detail, including [archived chats](/guides/chatgpt-archived-chats). choosing **Don't mention this again** leaves the original source intact.[^12]\n\ndeleting a chat removes its conversation link automatically.[^3] the chat disappears from your account immediately and you can’t restore it.[^10] openai schedules permanent deletion within 30 days, with exceptions for data already detached from your account and for legal or security reasons.[^11]\n\nif you need to remove several conversations, see [how to delete chatgpt history](/guides/delete-chatgpt-history)."
+    },
+    {
+      "h": "how can i get a clean-up checklist without sharing the secret?",
+      "md": "**tell chatgpt what kind of document you have and what you want to do with it.** leave the original on your device. here’s a prompt for an email thread.\n\n```\ni have a private email thread about a missed deadline. i need to ask for more time without explaining the personal reason. i won’t paste the thread.\n\ngive me a clean-up checklist i can use on my own device. cover the subject line, quoted replies, signatures, links and attachments. suggest a label in brackets for each detail i should leave out.\n\nthen draft a short reply using [person], [task] and [new date]. don’t ask me for the original emails or the private reason.\n```\n\nread the draft and put the real details back in your email app. for more [email prompts](/guides/chatgpt-email), use the same trick with the recipient and the subject.\n\nbefore pasting a cleaned-up paragraph, ask yourself whether a colleague could still name the person. removing their name alone may leave enough clues.[^2]"
+    },
+    {
+      "h": "does turning off training make it safe to paste a password?",
+      "md": "**no. keep passwords and codes out of every chat, whatever your privacy settings.**[^1][^3]\n\non personal free, plus and pro workspaces, openai turns data sharing on by default. its data controls guide doesn’t say what the default is on go.[^9]\n\n- **on the web**, open your profile → **Settings** → **Data controls**. turn off **Improve the model for everyone**.[^9]\n- **on iphone or android**, open **Home** if shown, then the sidebar. tap your profile → **Settings** → **Data controls** and turn off the same switch.[^9]\n\nwhen you’re signed in, the choice carries across web and mobile.[^9] opting out covers new conversations. your existing chats stay in history.[^13][^9]\n\n**using a work account?** openai doesn’t train on chatgpt business, enterprise, edu or healthcare workspace content by default. your organization’s rules for access and how long it keeps data still apply.[^9]\n\nask which workspace your employer approves for the file before uploading it.[^2]"
+    },
+    {
+      "h": "should i use temporary chat or lock the conversation?",
+      "md": "**choose temporary chat to keep a conversation out of history. lock a chat when you want to save it behind a pin.**[^14][^15]\n\n**for a temporary chat**, open a new conversation and select **Temporary** or **Temporary chat**. on mobile, tap the message box if the option is missing.[^14]\n\nchoose **Unpersonalized** before your first message if you see the choice. that turns off existing memories, custom instructions and plugins for this chat. **Personalized** can use all three.[^14]\n\nwhile temporary, neither choice creates memories or trains openai’s models. openai may keep a copy for up to 30 days for safety. saving the chat puts it in regular history under your usual settings.[^14]\n\n**for a locked chat**, open the conversation’s **•••** menu, select **Lock chat** twice and follow the pin prompt. find it again under **Projects** → **Locked chats**.[^15]\n\n**resetting a forgotten pin permanently deletes all locked chats.** openai support can’t recover them.[^15]\n\nlocked chats are available on free, go, plus, pro, business, enterprise and edu. on desktop, use the new mac or windows app. chatgpt for healthcare doesn’t offer locked chats.[^15]\n\nlocking hides the conversation from regular history and search. it leaves retention, training settings and existing shared links unchanged. it doesn’t add end-to-end encryption.[^15]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what should you not ask chatgpt to do with a private document?",
+      "a": "avoid asking it to remove secrets from an original you want to keep private. that means uploading the secret first. ask for a blank template or a list of details to remove, then edit your own copy before sharing anything."
+    },
+    {
+      "q": "can someone with an old chatgpt link see what i type next?",
+      "a": "on a personal account, later messages stay out of the shared copy unless you update the link. a managed workspace link can include later messages. only eligible members of that workspace can open it.[^3]"
+    },
+    {
+      "q": "can openai use a chat for training if i give a thumbs down?",
+      "a": "yes. even after you opt out of training, sending feedback can make the entire conversation available for training. that includes a thumbs up or thumbs down.[^9]"
+    },
+    {
+      "q": "can a temporary chat send information to another company?",
+      "a": "yes. if you use a custom gpt with actions, information sent through an action follows the recipient’s privacy policy. the recipient may keep it longer than 30 days.[^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "us federal trade commission on passwords and verification codes",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rhode island college on removing identifying details and reporting accidental disclosures",
+      "url": "https://our.ric.edu/department-directory/information-technology-services/interim-guidance-use-artificial-intelligence-ai-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on sharing conversations and removing shared links",
+      "url": "https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us federal trade commission on protecting exposed accounts and reporting unauthorized payments",
+      "url": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on keeping cardholder data out of chatgpt",
+      "url": "https://help.openai.com/en/articles/12429613-customer-responsibilities-in-safeguarding-financial-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "north carolina department of information technology on keeping personal details out of ai prompts",
+      "url": "https://it.nc.gov/blog/2026/06/25/tips-safe-and-responsible-use-ai",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "commerce and industry association of new jersey on ai and attorney-client confidentiality",
+      "url": "https://www.cianj.org/2026/05/01/think-before-you-prompt-ai-use-may-waive-your-attorney-client-privilege/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cape may county sheriff’s office on how addresses and schedules reveal daily routines",
+      "url": "https://www.capemaycountynj.gov/1356/Safety-Tips",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt data controls and training defaults",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on deleting and archiving chats on web and mobile",
+      "url": "https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chat and file retention",
+      "url": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on reviewing and deleting chatgpt memories",
+      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on how opting out of training affects new conversations",
+      "url": "https://openai.com/policies/how-your-data-is-used-to-improve-model-performance/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on temporary chat, personalization and third-party actions",
+      "url": "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on locked chats and their limits",
+      "url": "https://help.openai.com/en/articles/20001411-using-locked-chats-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

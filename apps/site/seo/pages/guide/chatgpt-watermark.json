@@ -1,0 +1,166 @@
+{
+  "path": "/guides/chatgpt-watermark",
+  "type": "guide",
+  "title": "ChatGPT watermark guide for text, images and audio",
+  "nav": "chatgpt watermarks",
+  "h1": "does chatgpt have a watermark?",
+  "description": "Find out when ChatGPT watermarks text in the EU, how to verify images and audio, and what to show if someone questions your writing.",
+  "keyword": "chatgpt watermark",
+  "keywords": [
+    "chatgpt watermark",
+    "does chatgpt have a watermark",
+    "chatgpt watermark remover",
+    "chatgpt text watermark",
+    "chatgpt image watermark"
+  ],
+  "answer": "**eligible chatgpt and codex text has carried an invisible watermark in the european union since 2 december 2026.**[^1] chatgpt doesn’t add it outside the eu, and openai’s text detector isn’t public.[^1] anyone can check images and audio at [openai.com/verify](https://openai.com/verify).[^4] chatgpt images carry c2pa data and a synthid watermark.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "watermarks",
+    "writing",
+    "images",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/how-accurate-is-chatgpt",
+    "/guides/is-chatgpt-safe",
+    "/guides/can-chatgpt-edit-photos",
+    "/guides/chatgpt-grammar-check",
+    "/guides/export-chatgpt"
+  ],
+  "art": {
+    "props": [
+      "p-magnifier",
+      "s-notebook"
+    ],
+    "bubble": "who wrote this?"
+  },
+  "og_line": "a watermark can’t tell you who wrote it.",
+  "table": {
+    "h": "which chatgpt watermarks can i check myself?",
+    "intro": "**you can verify images and audio yourself on the web.**[^4] openai lists the file types its public tool accepts. it gives no country, device or plan restrictions for that tool.[^4]",
+    "cols": [
+      "content",
+      "where it applies",
+      "visible?",
+      "who can check it?"
+    ],
+    "rows": [
+      {
+        "label": "text",
+        "cells": [
+          "eligible chatgpt and codex replies in the eu across all plans. api customers can opt in worldwide",
+          "no. textgrain creates a pattern in word choices",
+          "openai and the researchers and institutions it approves"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "image",
+        "cells": [
+          "supported images from chatgpt, codex and the openai api",
+          "no. c2pa data in the file and synthid in the pixels",
+          "anyone at openai.com/verify"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "audio",
+        "cells": [
+          "supported audio from chatgpt and the openai api",
+          "inaudible. synthid sits in the audio itself",
+          "anyone at openai.com/verify"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "does chatgpt watermark text in the us?",
+      "md": "**no. chatgpt adds the text watermark in the eu only.**[^1] the eu rollout covers eligible replies on every chatgpt plan, including free.[^1]\n\ntwo dates matter here. openai announced text watermarking on 5 october 2026 and opened it to api customers that day.[^1] its 2 december update confirmed that eligible chatgpt and codex replies in the eu now carry the mark.[^1]\n\nif you use another app built on the openai api, ask the app’s maker whether it opted in. the api leaves text watermarking off by default worldwide.[^1] customers can turn it on for eligible models through their project or organisation settings.[^2]"
+    },
+    {
+      "h": "are odd spaces in copied text a chatgpt watermark?",
+      "md": "**odd spaces and stray symbols in pasted text are no proof of a watermark.**[^2] openai’s system, called textgrain, adds no hidden characters, invisible spaces or unusual punctuation.[^2]\n\nhere’s our example. a train can `arrive late` or `get in late`. either choice sounds ordinary.\n\nas the model writes, textgrain slightly changes the odds of choosing each possible word or word part.[^2] these pieces are called tokens.[^2] across a passage, the choices form a statistical pattern that openai’s detector can look for.[^2]\n\na third-party ai writing detector typically looks at the finished text and estimates whether ai wrote it.[^2] a score from that kind of detector doesn’t show that it found openai’s watermark.[^2]"
+    },
+    {
+      "h": "how accurate is openai’s text watermark detector?",
+      "md": "**in tests on psychology answers, openai found about 80% of watermarks at 200 tokens and 95% at 400 tokens.**[^1] 200 tokens is roughly 150 words in english.[^2]\n\nopenai set a **1% target false alarm rate** for those tests.[^1] a false alarm means the detector reports a watermark in a passage that has none.[^1]\n\nthe 95% figure answers a narrow question. given passages that already carry a watermark, how often does the detector find it?[^1] it doesn’t mean there’s a 95% chance chatgpt wrote a particular essay that someone flagged.\n\nthe results were much lower for maths answers, where the model has fewer ways to say the same thing.[^1] detection also varies by language.[^2]\n\neven a correct result says nothing about whether the claims are true.[^1] if that’s the concern, [look up the evidence behind the answer](/guides/how-accurate-is-chatgpt)."
+    },
+    {
+      "h": "can a chatgpt watermark remover prove it worked?",
+      "md": "**a site selling text watermark removal can’t show you that it worked through openai’s public tools.**[^2] openai doesn’t offer a public text detector.[^1]\n\nopenai published the textgrain code on 8 december 2026.[^1] access to its detector still requires approval, and the current programme covers qualifying research and academic work.[^2]\n\na count of unusual characters tells you nothing about the statistical pattern in the wording.[^2] we don’t help remove or defeat watermarks."
+    },
+    {
+      "h": "how do i check a chatgpt image watermark?",
+      "md": "**start with the original image file if you have it.**[^2]\n\n1. open [openai.com/verify](https://openai.com/verify) and select **Upload a file**.[^4]\n2. choose one png, jpg, webp or gif file.[^4]\n3. read the result for c2pa data and a synthid watermark.[^4]\n\n**c2pa data** can tell you which tool processed a file and when.[^2] **synthid** is an invisible signal in the image pixels.[^3]\n\n- **openai signal found.** an openai tool likely processed the image.[^2] if someone [edited a photo in chatgpt](/guides/can-chatgpt-edit-photos), the result alone can’t tell you how much of the original changed.[^2]\n- **no signal found.** the image could still have come from openai.[^2] older files and unsupported models are among the reasons a result can come back empty.[^2] ask for the original export and where it came from.\n\nthe same tool accepts audio files, including mp3 and wav.[^4] openai says clips between 10 and 60 seconds generally give the best results.[^2]"
+    },
+    {
+      "h": "what if someone accuses me of using chatgpt?",
+      "md": "**ask for the exact passage and the report behind the accusation.** openai’s detector is open only to approved groups, so the report most likely comes from another company’s tool.[^2] even a genuine watermark can’t identify your account, reveal your prompt or measure how much you wrote.[^1]\n\n1. keep a copy of the work you submitted. open your document’s version history and find the earliest draft of the disputed passage.\n2. put that draft beside the final version. point out a change you made and the source or feedback that led to it.\n3. if you used chatgpt, explain what it did. for a [grammar review](/guides/chatgpt-grammar-check), show your original wording and which suggestions you accepted.\n\nif you need your chat records, open **Settings** → **Data Controls** → **Export** to [download your chatgpt data](/guides/export-chatgpt).[^5] share only the relevant parts.\n\nhere’s a reply you can adapt.\n\n```\ncould you send me the passage you’re concerned about and the full report, including the name of the tool? i’d like to understand what it measured. i can walk you through my drafts, sources and version history and explain how i reached the final wording.\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i upload a pdf to see if chatgpt wrote my essay?",
+      "a": "no. openai’s public verifier looks for c2pa data in supported pdf exports.[^2] that can tell you about the file’s history. it doesn’t run the text watermark detector on the words inside.[^2]"
+    },
+    {
+      "q": "does every image with c2pa data come from ai?",
+      "a": "no. camera makers and news organisations also use c2pa to record where images came from.[^2] look for a signal that the verifier links to openai.[^4]"
+    },
+    {
+      "q": "does openai keep files i upload for verification?",
+      "a": "openai says it processes those uploads only to look for supported signals.[^2] it doesn’t use them to train its models and keeps them only if the law requires it.[^2]"
+    },
+    {
+      "q": "can openai’s verifier detect images made with other ai tools?",
+      "a": "openai designed its verifier to recognise signals from its own tools.[^2] an empty result leaves open the possibility that another ai tool made the image.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on the eu text watermark rollout and detection results",
+      "url": "https://openai.com/index/eu-text-provenance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on textgrain, synthid and content credentials",
+      "url": "https://help.openai.com/en/articles/8912793-provenance-signals-in-content-processed-by-openai-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on image and audio watermarks",
+      "url": "https://openai.com/index/advancing-content-provenance/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s public verifier for images, audio and pdfs",
+      "url": "https://openai.com/verify",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on exporting chatgpt data",
+      "url": "https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

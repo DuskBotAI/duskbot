@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 123,
+ "ready": 131,
  "pages": [
   {
    "order": 1,
@@ -7154,7 +7154,196 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 173,
+   "page": "/guides/chatgpt-watermark",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-watermark.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt watermark",
+   "volume": 2400,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "does chatgpt have a watermark",
+    "chatgpt watermark remover",
+    "chatgpt text watermark",
+    "chatgpt image watermark"
+   ],
+   "must_have": "Fresh news most pages have wrong. Text: invisible statistical watermark on eligible ChatGPT and Codex text in the European Union only, since 2 December 2026; not elsewhere by default; opt-in for the API; the detector is not public. Images: C2PA data plus SynthID, and a public checker at",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 174,
+   "page": "/guides/chatgpt-gift-card",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-gift-card.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt gift card",
+   "volume": 1900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "openai gift card",
+    "can you gift chatgpt plus",
+    "chatgpt plus gift",
+    "where to buy chatgpt gift card"
+   ],
+   "must_have": "Must have: yes they exist; where sold (from the source only), amounts, which countries, what they can and cannot pay for (subscription, credits, API?), whether they expire, how to redeem step by step, what happens when the balance runs out or if the person pays through Apple or Google; gifting",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 175,
+   "page": "/guides/chatgpt-email",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-email.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt email",
+   "volume": 2400,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "chatgpt email writer",
+    "can chatgpt write emails",
+    "can chatgpt send emails",
+    "chatgpt gmail"
+   ],
+   "must_have": "Two needs: write a good email, and let ChatGPT read or send from your inbox. Must have: one main prompt (who, what you want them to do, what they already know, length, tone) and five short ones for the hard emails (say no, chase an unpaid invoice, answer an angry customer, ask for a favour, shorten",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 176,
+   "page": "/guides/how-accurate-is-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/how-accurate-is-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "how accurate is chatgpt",
+   "volume": 2900,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "is chatgpt accurate",
+    "is chatgpt reliable",
+    "can chatgpt be wrong",
+    "chatgpt accuracy rate"
+   ],
+   "must_have": "No single accuracy number exists: say so first, then give the best measured ones with what they tested, when and which version, in a table (BBC and EBU study of news answers; OpenAI's own numbers for the current models if a source gives them; SimpleQA type tests; Vectara's summarising test only for",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 177,
+   "page": "/guides/things-to-never-tell-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/things-to-never-tell-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "things to never tell chatgpt",
+   "volume": 2400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "what not to tell chatgpt",
+    "what not to share with chatgpt",
+    "never tell chatgpt",
+    "what should you not ask chatgpt"
+   ],
+   "must_have": "A list with reasons and, for each, what to paste instead: that swap is what other lists lack. Items: passwords and codes, full card and bank numbers, ID numbers, other people's private details, employer secrets and client files on a personal account, medical records with your name on, anything",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 178,
+   "page": "/guides/chatgpt-for-small-business",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-for-small-business.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt for small business",
+   "volume": 2400,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "how to use chatgpt for small business",
+    "chatgpt business plan for small business",
+    "chatgpt small business ideas"
+   ],
+   "must_have": "For an owner with one to ten people. Must have: what OpenAI's own small business program is, who can join and until when; which plan for one person, two to five, and why (Business keeps your data out of training by default; use price tokens {{plans.chatgpt.business.month}} and so on); five jobs",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 179,
+   "page": "/guides/chatgpt-unusual-activity",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-unusual-activity.json",
+   "cluster": "chatgpt help",
+   "search": "unusual activity detected chatgpt",
+   "volume": 1900,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "our systems have detected unusual activity",
+    "chatgpt unusual activity detected from your device",
+    "chatgpt suspicious activity detected"
+   ],
+   "must_have": "Two different messages people mix up: \"unusual activity detected from your device, try again later\" (a block on the connection or request) and the suspicious activity alert on the account (someone may be in it, features limited). Must have a table to tell them apart, then the order of fixes for",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 180,
+   "page": "/guides/chatgpt-for-brainstorming",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-for-brainstorming.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt for brainstorming",
+   "volume": 1900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt brainstorming prompts",
+    "brainstorm with chatgpt",
+    "how to use chatgpt to brainstorm"
+   ],
+   "must_have": "The known failure: the first ten ideas are the ones everybody gets. Must have: a 20 minute session in five steps with the prompt for each: write your own five first, ask for constraints, go wide with rules that force difference (ban the obvious ones by name, change one constraint at a time, borrow",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 123
+ "written": 131
 }

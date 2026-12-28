@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { LoaderCircle, Minus, Plus } from "@/icons";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem } from "../lib/checkout-problem";
 import type { BillingInterval, BundleId, ChangeOffer, CheckoutSource, LicenseId, PlanCatalog, Selection } from "../data/contracts";
 import { bundleOf, desktopOf, dollars, planSpecLine, licenseMonthly, licenseOf, perMonthOn, yearlyPerk } from "../data/pricing";
 import { useCart } from "../data/quote";
@@ -149,7 +150,7 @@ export function PlanSheet({ start, source, work = false, onClose }: { source: Ch
         if (catalog.checkoutOpen === false) { setError(CHECKOUT_SOON); return; }
         try { sessionStorage.setItem(CHECKOUT_PLAN_KEY, plan); } catch {}
         if (await checkout({ source, kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog, sel.desktop)); onClose(); navigate("/cloud"); }
-        else setError("checkout didn't open. try again.");
+        else setError(checkoutProblem());
       }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
@@ -174,6 +175,7 @@ export function PlanSheet({ start, source, work = false, onClose }: { source: Ch
           {offer !== null && owned && <OfferLine offer={offer} from={planName(catalog, billing?.subscription?.bundle)} to={b?.name ?? "the new plan"} fromInterval={owned.interval} toInterval={interval} />}
           {(error ?? quoteError) && <p role="alert" className="mt-3 text-13 text-bad">{error ?? quoteError}</p>}
           <Button variant="primary" className={cx("mt-4 w-full !h-11", busy && BUSY)} onClick={() => void go()} disabled={busy || (unchanged && !scheduled)} aria-busy={busy}>{busy ? <Working>{owned ? "switching" : "opening checkout"}</Working> : offer !== null ? offerAction(offer, b?.name ?? "it", planName(catalog, billing?.subscription?.bundle)) : unchanged ? (scheduled ? `keep ${b?.name}` : "your plan") : owned ? "review switch" : trialAction(catalog, sel?.desktop) ?? "checkout"}</Button>
+          {!owned && !error && catalog.trialNote && <p className="mt-3 text-13 text-ink-3">{catalog.trialNote}</p>}
           <p className="mt-3 text-center text-12 text-ink-4">set up in about a minute.</p>
         </div>
       }
@@ -292,7 +294,7 @@ export function LicenseSheet({ start, source, onClose, onNothingLeft }: { source
     try {
       if (owned) { if (await apply(sel)) { toast(offer?.timing === "scheduled" ? `changes on ${shortDate(offer.effectiveAt)}` : sel.license === "personal" ? "license removed" : "license updated"); onClose(); } }
       else if (await checkout({ source, kind: "plan", selection: sel, bundle: null })) { toast("license active. thanks for backing dusk bot."); onClose(); }
-      else setError("checkout didn't open. try again.");
+      else setError(checkoutProblem());
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
   const free = catalog.workFreeUntil && catalog.workFreeUntil > Date.now() ? catalog.workFreeUntil : null;

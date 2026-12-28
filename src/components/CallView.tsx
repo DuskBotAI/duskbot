@@ -653,6 +653,10 @@ function Call({ bot }: { bot: Bot }) {
     });
     const offEnd = bridge.onSpeechEnd(({ code, reason, message }) => {
       if (!alive.current || currentCall() !== bot.id) return;
+      if (phoneVoice() && (reason === "microphone-blocked" || reason === "unsupported-locale" || code === 2)) {
+        setNote(t(reason === "microphone-blocked" ? "composer.voice.micBlocked.phone" : reason === "unsupported-locale" ? "composer.dictation.language" : "composer.dictation.unavailable"));
+        return;
+      }
       if (code === 2) {
         setNote(t("call.needsDictation"));
         return;

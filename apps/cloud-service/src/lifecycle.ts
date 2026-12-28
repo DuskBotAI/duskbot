@@ -29,6 +29,7 @@ import { homeVersion, relayExits, takesLinkGrant, type HomeUpdates } from "./hom
 import type { ComputerHealthChecks } from "./computer-health.ts";
 import type { DiskUpkeeps } from "./disk-upkeep.ts";
 import { createEgressGuard } from "./egress.ts";
+import { createPoolGuard, createPoolNames } from "./pools.ts";
 
 /** how long open apps have between the owner's pause notice and the machine stopping (the reconciler's next pass or so) */
 export const OWNER_SLEEP_GRACE_MS = 10_000;
@@ -131,6 +132,14 @@ export function freshManagedState(): HomeLifecycleState {
 export interface LifecycleDeps {
   /** the operator's alert (an email, or an incident): one per incident */
   alert?(entry: AuditEntry): void;
+  /** billing's answer to the provider's abuse lock on a cloud: true when the cloud is blocked for it */
+  abuseLocked?(cloud: StoredCloud, reason: string | null, since: number): boolean;
+  /** the cloud runs on a free trial the trial rules cover, so the mining guard looks after it */
+  freeTrial?(cloud: StoredCloud): boolean;
+  /** the mining pools' names, resolved (the system's DNS by default) */
+  poolNames?: () => Promise<string[]>;
+  /** false turns the mining guard off everywhere */
+  miningGuard?: boolean;
   provider: MachineProvider;
   image: MachineImage;
   backups: BackupStore;
@@ -243,6 +252,12 @@ export function createLifecycle(deps: LifecycleDeps) {
       await deps.home.plan(homeOrigin(c), secret(c), { cancelled: held });
       return true;
     } });
+  const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
+    on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
+    mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
+    alert: (c, since, found, blocked, count) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : found === "rules" ? "mining rules keep failing" : "tried to mine"}`,
+      `cloud ${c.id}: ${found === "rules" ? "its firewall refused the mining rules three times in a row, so mining is not blocked there. Nothing changed for its owner." : found === "miner" ? `${count} mining ${count === 1 ? "program was" : "programs were"} running and got ended.` : found === "flat" ? "a free trial used its whole processor for two hours. No mining was seen, so nothing was changed; look at it in admin." : `${count} connections to mining pools were refused.`}${
+        blocked ? " It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : found === "flat" || found === "rules" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
   /** the home's power memory (its starts, stops, failed starts and activity), checked on every read */
   function memory(c: StoredCloud): PowerMemory {
     const b = state(c), m = b.power ?? freshMemory(now());
@@ -358,6 +373,10 @@ export function createLifecycle(deps: LifecycleDeps) {
   };
   const lockOutage = (c: StoredCloud, open: boolean, since: number, text: string) =>
     deps.alert?.(outageEntry(open, now(), c.id, `provider-lock-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: paused by the provider`, text));
+  function blockedForLock(c: StoredCloud, lock: { reason: string | null; since: number }): boolean {
+    try { return deps.abuseLocked?.(c, lock.reason, lock.since) === true; }
+    catch (error) { console.warn(`managed: cloud ${c.id}: billing did not answer its provider lock (${(error as Error).message}); it is asked again`); return false; }
+  }
   /** the provider paused this machine and we did not ask: the cloud reads as asleep and waits for the operator */
   function lockSeen(c: StoredCloud, lock: MachineLock) {
     const b = state(c), known = b.providerLock?.serverId === c.serverId ? b.providerLock : null;
@@ -368,7 +387,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       const why = lock.reason ?? "no reason given";
       log(c, "provider_locked", "reconciler", lock.reason ?? "cooldown", { until: lock.until });
       console.warn(`managed: cloud ${c.id}: the provider paused its machine and refuses to start it (${why}); it waits for the operator`);
-      lockOutage(c, true, b.providerLock.since, `cloud ${c.id}: the provider paused its machine (${why})${lock.until === null ? "" : ` and refuses to start it until ${when(lock.until)}`}. It is not started again by itself. In admin, block it if it is abuse, or resume it to try once more.`);
+      const blocked = blockedForLock(c, b.providerLock);
+      lockOutage(c, true, b.providerLock.since, blocked ? `cloud ${c.id}: the provider paused its machine (${why}). It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin.` : `cloud ${c.id}: the provider paused its machine (${why})${lock.until === null ? "" : ` and refuses to start it until ${when(lock.until)}`}. It is not started again by itself. In admin, block it if it is abuse, or resume it to try once more.`);
     }
     deps.save(c);
   }
@@ -1078,6 +1098,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const b = state(c);
     if (b.limitStreak || b.setupRetries) { b.limitStreak = 0; b.setupRetries = 0; deps.save(c); }
     if (c.status === "running" || c.status === "sleeping") {
+      pools.look(c, () => c.status === "running" && state(c).wakeStartedAt === null);
       await egress.step(c, c.status === "running" && b.wakeStartedAt === null).catch(error => console.warn(`managed: the egress check of ${c.id} failed: ${(error as Error).message}`));
     }
   }
@@ -1491,6 +1512,8 @@ export function createLifecycle(deps: LifecycleDeps) {
     },
     /** apply a pending plan change now instead of at the next idle sleep */
     resizeNow(c: StoredCloud) { state(c).resizeAskedAt = now(); c.nextAttemptAt = 0; deps.save(c); },
+    /** no mining look starts or stores anything after this */
+    close() { pools.close(); },
     resizing(c: StoredCloud) { return c.desiredSpec.vcpu !== c.spec.vcpu || c.desiredSpec.ramGb !== c.spec.ramGb || c.desiredSpec.diskGb !== c.spec.diskGb || state(c).wakeStartedAt !== null; },
     /** when a failed step runs again; null: the clouds service's own backoff */
     /** a provider limit (429) is no failure: backed off 30 s doubling to 5 minutes (or as long as it asks), never counted */

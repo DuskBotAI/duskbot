@@ -35,6 +35,8 @@ export interface ProviderDetails {
   cancelledAt?: number | null;
   /** the card a payment used, as far as the provider tells it; never the full number */
   card?: ProviderCard | null;
+  /** the name on the payment (dodo's customer.name), used once for the trial rules' keyed hash and never stored */
+  payerName?: string | null;
 }
 /** dodo's card_* fields of a payment; `exp` is the wallet token's expiry for Apple Pay and Google Pay */
 export interface ProviderCard { network: string | null; last4: string | null; type: "credit" | "debit" | "prepaid" | null; country: string | null; exp: string | null }

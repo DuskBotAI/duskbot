@@ -69,6 +69,8 @@ import { BUG_REPORT_PATH, createBugReports } from "./bug-reports/index.ts";
 import { createDesktopLink } from "./email/desktop-link.ts";
 import { memoryBugReportStore, type BugReportStore } from "./bug-reports/store.ts";
 import { createSealer, parseSealKey } from "./clouds/seal.ts";
+import { isReservedAddress } from "./admin/test-accounts.ts";
+import type { MailResolver } from "./billing/trial-risk.ts";
 import { aliasLegacyCookies, aliasLegacyHeaders } from "../../../electron/legacy-names.mjs";
 import { LINK_GRANT_PATH, linkGrantSignerFromEnv, signLinkGrant } from "./link-grant.ts";
 import { screenIceMinterFromEnv } from "./screen-ice.ts";
@@ -101,6 +103,8 @@ export interface DashboardAppOptions {
   linkUpstream?: string | null;
   now?: () => number;
   fetch?: typeof fetch;
+  /** stands in for the DNS the trial rules ask for a domain's mail host */
+  mailResolver?: MailResolver;
   /** errors worth an operator's look: the service's own failures, and the page's (sent to POST /v1/client-error) */
   errors?: { service: ErrorReporter; page: ErrorReporter };
   version?: string;
@@ -374,7 +378,16 @@ export function createDashboardApp(options: DashboardAppOptions) {
   }
   const adminEmails = options.admin?.emails ?? parseAdminEmails(process.env.DUSK_ADMIN_EMAILS);
   const growthEmails = options.admin?.growthEmails ?? parseAdminEmails(process.env.DUSK_GROWTH_ADMIN_EMAILS);
-  const billing = createBilling({ adminEmails: [...adminEmails, ...growthEmails], ...(options.analytics?.db ? { aiStash: mongoAiStashStore(options.analytics.db, now) } : {}), accountExists: id => auth.account(id) !== null,
+  const requestIp = new AsyncLocalStorage<string>();
+  const trialExempt = new Set([...adminEmails, ...growthEmails, process.env.DUSK_REVIEW_EMAIL ?? ""].map(email => email.trim().toLowerCase()).filter(Boolean));
+  const billing = createBilling({ trials: { secret: auth.derivedKey("trial-checks"), address: () => requestIp.getStore() ?? null, ...(options.mailResolver ? { resolver: options.mailResolver } : {}),
+      person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`) }; },
+      // security: the public repository names the e2e runs' address shape, so only domains nobody else can receive mail at are exempt
+      exempt: email => isTestAddress(email) || isReservedAddress(email) || trialExempt.has(email.trim().toLowerCase()),
+      onDecision: ({ action, accountId, cloudId, ...detail }) => { void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor: "system", action, target: cloudId ?? accountId, detail: { ...(cloudId ? { accountId } : {}), ...detail } }).catch(() => {}); },
+      onSurge: count => incidents.report({ source: "server", name: "TrialSurge", key: `trial-surge-${new Date(now()).toISOString().slice(0, 10)}`, route: "/admin",
+        message: `${count} free trials started within an hour. ordinary ones still start; high-risk ones get none. look at the newest in admin > subscribers` }) },
+    adminEmails: [...adminEmails, ...growthEmails], ...(options.analytics?.db ? { aiStash: mongoAiStashStore(options.analytics.db, now) } : {}), accountExists: id => auth.account(id) !== null,
     findAccount: email => { const found = auth.accountByEmail(email); return found ? { id: found.id, email: found.email } : null; },
     mail: (cloud, letter) => {
       if (!courtesy(emailOf(cloud.accountId))) return;
@@ -430,7 +443,11 @@ export function createDashboardApp(options: DashboardAppOptions) {
   auth.extendSession(async accountId => {
     const owner = auth.account(accountId);
     // the app session must survive a billing failure; it then reads as the free plan
-    try { return owner && billing.appRoutes ? await billing.sessionFields(owner) : {}; } catch { console.warn("billing: session fields failed"); return {}; }
+    try {
+      if (!owner || !billing.appRoutes) return {};
+      await billing.service.trialReady(owner).catch(() => {});
+      return await billing.sessionFields(owner);
+    } catch { console.warn("billing: session fields failed"); return {}; }
   });
   const managedRoutes = createManagedRoutes({ clouds: billing.clouds, publicUrl: pagesUrl, now, json, readJson: async req => bodyObject(await readBody(req)),
     owner: req => {
@@ -491,6 +508,11 @@ export function createDashboardApp(options: DashboardAppOptions) {
     if (account) ops.noteMail(account.id, CODE_SUBJECT.test(message.subject));
   };
   auth.onAccountCreated(owner => !isTestAddress(owner.email) && ops.noteSignup(requestIp.getStore() ?? null, owner.id));
+  // the app's install id is sent for usage counts: it counts here only once the privacy page says so
+  if (process.env.DUSK_TRIAL_DEVICE === "1") analytics.onTrack((name, input = {}) => {
+    const install = input.ctx?.install;
+    if (name === "identify" && input.accountId && install && !isTestInstall(install)) billing.service.seenDevice(input.accountId, install);
+  });
   analytics.onTrack((name, input = {}) => {
     if (name === "checkout_paid" && input.accountId && !isTestAccount(auth.account(input.accountId)?.email)) alerts.paid(input.accountId, auth.account(input.accountId)?.email ?? null, Number(input.props?.amountCents) || 0);
   });
@@ -506,7 +528,6 @@ export function createDashboardApp(options: DashboardAppOptions) {
     clouds: { get: id => billing.clouds.get(id), unseal: sealed => cloudSealer.unseal(sealed) },
     // test addresses (@qa.dusk.test) never leave this service, whichever mailer is first
     mail: reportMail ? { on: reportMail.on, to: reportMail.to, mailers: reportMail.mailers.map(mailer => sinkTestMail(mailer, testMail)), email: emailCfg, panelUrl: `${publicUrl}${ADMIN_PATH}/bug-reports` } : undefined });
-  const requestIp = new AsyncLocalStorage<string>();
   const limits = new Map<string, { count: number; until: number }>();
   const watching = new Map<string, number>();
   const lastWatching = new Map<string, boolean>();

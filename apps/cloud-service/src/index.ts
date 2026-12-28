@@ -56,6 +56,11 @@ export interface ManagedCloudDeps {
   labelKey?: Buffer;
   /** the operator's alert, also used when the day's provider starts approach the included count */
   alert?(entry: AuditEntry): void;
+  /** billing's answer to the provider's abuse lock on a cloud: true when the cloud is blocked for it */
+  abuseLocked?(cloud: StoredCloud, reason: string | null, since: number): boolean;
+  freeTrial?(cloud: StoredCloud): boolean;
+  poolNames?: () => Promise<string[]>;
+  miningGuard?: boolean;
   /** the provider's prices and start limits, for the ledger, the policy and the rails (the Pro plan's by default) */
   costProfile?: ProviderCostProfile;
   /** rails over the policy's (the provider's scale by default) */
@@ -222,7 +227,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         usage: async (c, from) => c.serverId ? provider.usage(c.serverId, from).catch(() => null) : null,
         workspaceCost: async () => provider.workspaceCost ? provider.workspaceCost() : null,
         handle,
-        close: () => { sweep.close(); starts.close(); },
+        close: () => { lifecycle.close(); sweep.close(); starts.close(); },
       };
     },
   };
@@ -250,6 +255,8 @@ export interface ManagedCloudEnvOptions {
   mail?(cloud: StoredCloud, letter: CloudLetter): void;
   /** the operator's alert for every deletion action */
   alert?(entry: AuditEntry): void;
+  abuseLocked?: ManagedCloudDeps["abuseLocked"];
+  freeTrial?: ManagedCloudDeps["freeTrial"];
 }
 
 /** DUSK_MANAGED=1 attaches the backend; anything else leaves the account service without one */
@@ -286,7 +293,8 @@ export function managedCloudFromEnv(env: NodeJS.ProcessEnv, options: ManagedClou
     provider,
     backups: createBackupStore({ dir: env.DUSK_MANAGED_BACKUP_DIR || join(options.dataDir, "managed-backups"), now: options.now }),
     audit: createAudit({ dataDir: options.dataDir, now: options.now, alert: options.alert }),
-    alert: options.alert,
+    alert: options.alert, abuseLocked: options.abuseLocked, freeTrial: options.freeTrial,
+    ...(options.loopback ? { poolNames: async () => [] } : {}), miningGuard: env.DUSK_MINING_GUARD !== "off",
     mono: options.now === Date.now ? () => performance.now() : undefined,
     entitlement: cloud => entitlementOf(options.subscriptions(), cloud, options.now()),
     notify: (cloud, kind, at, link) => options.mail?.(cloud, { ...noticeText(kind, { name: cloud.name, at, dashboardUrl: options.publicUrl, link }), notice: { kind, at, link } }) });

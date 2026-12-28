@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Download, LoaderCircle, Monitor } from "@/icons";
 import meadow from "../art/p-meadow.webp";
 import layers from "../art/wide-layers-plain.webp";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem } from "../lib/checkout-problem";
 import type { BillingInterval, PlanCatalog } from "../data/contracts";
 import { bundleOf } from "../data/pricing";
 import { useSession } from "../data/session";
@@ -264,7 +265,7 @@ export function Onboarding() {
     sessionStorage.setItem(CHECKOUT_OPENED, "1");
     const selection = plan === "team" ? teamSelection(catalog, interval) : planSelection(catalog, plan, { interval, work: false });
     const ok = selection ? await checkout({ source: "dash_onboarding", kind: "plan", selection, bundle: null }) : false;
-    if (!ok) { setError("checkout didn't open. try again."); setBusy(null); setOpened(true); return; }
+    if (!ok) { setError(checkoutProblem()); setBusy(null); setOpened(true); return; }
     // the live page is on its way to the payment page; fixtures pay at once
     if (FIXTURE) { toast("paid. your dusk cloud is being set up."); leaving.current = true; navigate("/billing", { replace: true }); }
   };

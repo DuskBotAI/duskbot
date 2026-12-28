@@ -54,6 +54,7 @@ claim a success). Tests and local fixtures keep JSON files in the data folder.
 | `sessions` | web and app sessions (token hashes only) | `id` | `tokenHash` unique, `accountId`, `expiresAt` |
 | `workspaces`, `workspace_accounts` | linked workspaces and their latest report | `id` | `ownerAccountId`, `publicKey` |
 | `billing_*` | customers, checkouts, subscriptions, licenses, invoices, credits, webhook events, feedback, closures, refunds, provider cancels, ledger (immutable money and subscription moments) | `id` (customers: `accountId`) | `accountId`; `providerPaymentId` unique; `(reason, ref)` unique; `providerSubscriptionId` unique when set; ledger `key` unique, `(accountId, at)`, `at` |
+| `billing_trial_checks` | the trial rules' record of an account: keyed hashes of its mailbox, sign-ins, network, mail domain and payer name (never the values), each with its own end (14 to 365 days), its risk and what was decided | `id` | `accountId`, `expiresAt` TTL |
 | `clouds` | dusk cloud records with the managed lifecycle | `id` | `accountId`, `status` |
 | `pages`, `slack_edge_regs`, `slack_edge_events` | published pages, Slack wake edge | `id` / `cloudId` | |
 | `stores` | each module's small fields (queues, counters, provider start ledger, sweep) | module name | |

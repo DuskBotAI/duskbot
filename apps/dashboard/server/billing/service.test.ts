@@ -1515,6 +1515,16 @@ describe("payment problems", () => {
     expect(sub.status).toBe("payment_problem");
   });
 
+  it.each([["month", 2], ["month", 26], ["year", 26]] as const)("a %sly plan without a trial: a renewed as it starts, %s hours past its end, is no new period; on time and early ones are", async (interval, hours) => {
+    for (const early of [0, 30, 60, 120]) {
+      const { sub } = await buy(preset(1, interval)), start = sub.currentPeriodStart!, end = sub.currentPeriodEnd!, renewals = () => (store.state.ledger ?? []).filter(row => row.subscriptionId === sub.id && row.type === "subscription.renewed").length;
+      const say = (next: number) => deliver([signed("subscription.renewed", { subscription_id: sub.providerSubscriptionId, customer: { customer_id: provider.subscriptions.get(sub.providerSubscriptionId!)!.customerId }, metadata: { checkoutId: sub.checkoutId, accountId: sub.accountId }, status: "active", cancel_at_next_billing_date: false, addons: [], product_id: provider.subscriptions.get(sub.providerSubscriptionId!)!.input.cart[0].productId, next_billing_date: new Date(next).toISOString() })]);
+      say(end + hours * 3_600_000); expect(sub).toMatchObject({ status: "active", currentPeriodStart: start, currentPeriodEnd: end + hours * 3_600_000 }); expect(renewals()).toBe(0);
+      time = end + hours * 3_600_000 - early * 60_000; const next = new Date(time); if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1); else next.setUTCMonth(next.getUTCMonth() + 1);
+      say(next.getTime()); say(next.getTime()); expect(sub).toMatchObject({ currentPeriodStart: end + hours * 3_600_000, currentPeriodEnd: next.getTime() }); expect(renewals()).toBe(1);
+      sub.status = "ended"; time += day;
+    }
+  });
   it("a card fixed in time keeps everything: one thank-you, the clock cleared, the cloud kept", async () => {
     const { sub } = await buy(); time += day;
     deliver(provider.fail(sub.providerSubscriptionId!)); const notices = withNotices();

@@ -189,7 +189,8 @@ export interface BillingState {
   providerCancels?: Array<{ id: string; completedAt: number | null; immediately?: true }>;
   /** a second subscription for a plan the account already has (a stale checkout page paid late, say): ended at the
    *  provider at once and every payment on it refunded */
-  duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }> }>;
+  duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }>;
+    /** the paid trial's charge the operator was told of */ feeTold?: string }>;
   cloudActions?: CloudAction[];
   refunds?: Array<{ id: string; paymentId: string; amountCents: number; currency: string }>;
   customers: Array<{ accountId: string; email: string; providerCustomerId: string | null; attribution?: Attribution }>;

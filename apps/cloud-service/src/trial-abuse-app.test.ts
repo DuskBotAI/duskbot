@@ -1092,7 +1092,44 @@ describe("a paid trial for whoever gets no free one", () => {
     await pass(); expect(asked).toEqual([]); f.advance(3 * MINUTE); expect(await pass()).toEqual({ recovered: 0 }); expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) }); expect(asked).toEqual(["subscriptions"]);
     const g = await attacked(), two = await refusedOnce(g); await pageOf(g, two.cookie); const quiet = lists(g, () => []); g.advance(3 * MINUTE);
     for (let n = 0; n < 20; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(MINUTE); } expect(quiet).toHaveLength(2);
-    g.advance(DAY); await g.billing.service.recoverUnapplied({ timer: true }); expect(quiet).toHaveLength(2);
+    // until an hour after it closed, for one paid at the very end (here at 24 and 25 hours), and then never
+    g.advance(DAY); for (let n = 0; n < 5; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(HOUR); } expect(quiet).toHaveLength(4);
+  });
+  it.each(["a second $1", "the full price"])("the timer reads the charge of a second plan before it cancels it, and a webhook that comes after changes nothing (%s)", async what => {
+    const f = await attacked(), one = await refusedOnce(f), fake = f.billing.fake!; fake.closeAnswer = "unavailable";
+    const a = await pageOf(f, one.cookie), fee = what === "a second $1"; f.advance(2 * MINUTE); await seesPeople(f); f.app.auth.accountByEmail("first.last@gmail.com")!.createdAt = f.now(); const b = await pageOf(f, one.cookie);
+    if (!fee) { delete f.state().checkouts.find(row => row.id === b.id)!.trialFee; delete f.state().checkouts.find(row => row.id === b.id)!.trialDays; b.payment.data.total_amount = 2000; fake.payments.set(b.payment.data.payment_id, { amount: 2000, currency: "USD" }); }
+    for (const sent of [b.payment, b.active]) sent.data.customer = a.payment.data.customer; deliver(f, [sentAt(f, "1", a.payment, f.now()), sentAt(f, "2", a.active, f.now())]);
+    let there = false; const asked = lists(f, () => [live(f, b)], () => there ? [{ ...b.payment.data, status: "succeeded" }] : []), told = () => vi.mocked(console.warn).mock.calls.flat().filter(line => /charge of a second paid trial/.test(String(line))).length;
+    f.advance(3 * MINUTE); await f.billing.service.recoverUnapplied({ timer: true }); expect(f.state().duplicates).toEqual([]); expect(fake.cancelNowCalls).toEqual([]);
+    there = true; f.advance(11 * MINUTE); await f.billing.service.recoverUnapplied({ timer: true }); await f.billing.service.drainProviderCancels();
+    const settled = () => { expect(f.state().duplicates).toMatchObject([{ checkoutId: b.id, cancelledAt: expect.any(Number) }]); expect(fake.cancelNowCalls).toEqual([b.active.data.subscription_id]); expect(told()).toBe(fee ? 1 : 0); expect(fake.refundCalls).toEqual(fee ? [] : [{ paymentId: b.payment.data.payment_id, reason: "duplicate_subscription" }]); expect(f.state().subscriptions.filter(row => row.status === "active").map(row => row.checkoutId)).toEqual([a.id]); };
+    settled(); expect(asked).toEqual(["subscriptions", "payments", "subscriptions", "payments"]); expect(fake.subscription).not.toHaveBeenCalled();
+    deliver(f, [sentAt(f, "3", b.payment, f.now()), sentAt(f, "4", b.active, f.now()), sentAt(f, "5", b.payment, f.now())]); await f.billing.service.drainProviderCancels(); settled();
+  });
+  /** one plan running and a second page paid at the provider, neither webhook of which came */
+  async function second() {
+    const f = await attacked(), one = await refusedOnce(f), fake = f.billing.fake!; fake.closeAnswer = "unavailable"; const a = await pageOf(f, one.cookie); f.advance(2 * MINUTE); await seesPeople(f); f.app.auth.accountByEmail("first.last@gmail.com")!.createdAt = f.now(); const b = await pageOf(f, one.cookie);
+    deliver(f, [sentAt(f, "1", a.payment, f.now()), sentAt(f, "2", a.active, f.now())]); const row = f.state().checkouts.find(item => item.id === b.id)!; delete row.trialFee; delete row.trialDays; b.payment.data.total_amount = 2000; fake.payments.set(b.payment.data.payment_id, { amount: 2000, currency: "USD" });
+    const pass = async () => { await f.billing.service.recoverUnapplied({ timer: true }); await f.billing.service.drainProviderCancels(); }, said = () => vi.mocked(console.warn).mock.calls.flat().filter(line => /ALERT duplicate/.test(String(line))).join("\n");
+    return { f, fake, b, pass, said, gone: b.active.data.subscription_id as string, paid: { ...b.payment.data, status: "succeeded" } };
+  }
+  it.each(["the list", "the payment"])("a second plan's charge that can't be read is read again however long it takes, and then refunded (%s fails)", async what => {
+    const { f, fake, b, pass, said, gone, paid } = await second(); let down = true;
+    Object.assign(fake, { list: async (kind: string) => { if (kind === "subscriptions") return [live(f, b)]; if (down && what === "the list") throw new Error("503"); return [paid]; }, payment: async () => { if (down) throw new Error("503"); return paid; } });
+    for (let n = 0; n < 6; n++) { f.advance(13 * HOUR); await pass(); } expect(fake.cancelNowCalls).toEqual([]); expect(f.state().duplicates).toEqual([]); expect(said()).toBe("");
+    down = false; f.advance(11 * MINUTE); await pass(); expect(fake.cancelNowCalls).toEqual([gone]); expect(fake.refundCalls).toHaveLength(1); expect(said()).toContain("its charge is refunded");
+  });
+  it("a second plan whose charge is not there is looked for twelve hours from when it was found, then cancelled, and the alert says it was not refunded", async () => {
+    const { f, fake, b, pass, said, gone } = await second(); lists(f, () => [live(f, b)]); f.advance(20 * HOUR); await pass(); expect(fake.cancelNowCalls).toEqual([]);
+    f.advance(11 * HOUR); await pass(); expect(fake.cancelNowCalls).toEqual([]); f.advance(HOUR + MINUTE); await pass(); expect(fake.cancelNowCalls).toEqual([gone]); expect(fake.refundCalls).toEqual([]); expect(said()).toContain("it is not refunded"); expect(said()).not.toContain("charge is refunded");
+    deliver(f, [sentAt(f, "late", b.payment, f.now())]); await f.billing.service.drainProviderCancels(); expect(fake.refundCalls).toHaveLength(1);
+  });
+  it("a page paid in its last hour is found for two days, and one nobody paid is not asked about for longer than before", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie); let there = false; lists(f, () => there ? [live(f, page)] : []); const pass = () => f.billing.service.recoverUnapplied({ timer: true });
+    f.advance(23 * HOUR); await pass(); there = true; f.advance(24 * HOUR); await pass(); expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) });
+    const g = await attacked(), two = await refusedOnce(g); await pageOf(g, two.cookie); const asked = lists(g, () => []); g.advance(23 * HOUR); for (let n = 0; n < 150; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(10 * MINUTE); }
+    expect(asked).toHaveLength(13);
   });
   it("many lost at once are read a few a pass, and one that can't be applied never keeps the others waiting", async () => {
     const f = await attacked(), pages: Array<Awaited<ReturnType<typeof pageOf>>> = [];
@@ -1136,10 +1173,11 @@ describe.each(["free", "paid"] as const)("the provider's own orders, on a %s tri
   const PRODUCTS = JSON.stringify({ "trial_desktop_shared_s:month": "a", "trial_desktop_shared_s:year": "b", "trial_plan_pro:month": "c", "trial_plan_pro:year": "d" }), email = "first.last@gmail.com";
   const STARTS = ["paid updated active updated", "updated active renewed paid updated", "paid active renewed updated updated"];
   const withLate = STARTS.flatMap(order => [[order, "in its place"], [order, "an hour late"]] as const);
-  async function opened() {
+  async function opened(interval: "month" | "year" = "month") {
     const f = await fixture({ DUSK_DODO_PRODUCTS: PRODUCTS }), cookie = await f.login(email);
-    if (kind === "paid") { underAttack(f); await seesPeople(f); expect((await f.checkout(cookie, "plus")).status).toBe(409); decides(f); }
-    const page = await f.checkout(cookie, "plus"), id = page.body.checkoutId!, fake = f.billing.fake!; fake.card = { network: "visa", last4: "4242", type: "credit", country: "GB" };
+    const open = async () => { const answer = await f.page("/v1/billing/checkout", { kind: "cart", cart: { interval, license: { kind: "none" }, desktop: { kind: "shared_s", region: "us-west-2" } } }, cookie); return { status: answer.status, body: await answer.json() as { checkoutId?: string } }; };
+    if (kind === "paid") { underAttack(f); await seesPeople(f); expect((await open()).status).toBe(409); decides(f); }
+    const page = await open(), id = page.body.checkoutId!, fake = f.billing.fake!; fake.card = { network: "visa", last4: "4242", type: "credit", country: "GB" };
     const [pay, start] = fake.complete(f.state().checkouts.find(row => row.id === id)!.providerSessionId!).map(d => (JSON.parse(d.body.toString("utf8")) as { data: Data }).data) as [Data, Data], begun = f.now(), end = begun + 3 * DAY; let n = 0;
     /** each event a tenth of a second after the last, then the lot again under new ids, as dodo's retries come */
     const send = (order: string, data: Partial<Record<string, Data>> = {}) => { const list = order.split(" ").map((word, k) => ({ type: word === "paid" ? "payment.succeeded" : word === "payment.failed" ? word : `subscription.${word}`, data: data[word] ?? (word.startsWith("pa") ? pay : start), timestamp: new Date(f.now() + k * 100).toISOString(), business_id: "fake" }));
@@ -1159,6 +1197,15 @@ describe.each(["free", "paid"] as const)("the provider's own orders, on a %s tri
     expect(sub).toMatchObject({ status: "active", currentPeriodStart: start, cancelAtPeriodEnd: false }); expect(sub.trialEndsAt! - t.end).toBeLessThanOrEqual(6_000); expect(sub.trialEndsAt! - t.end).toBeGreaterThanOrEqual(0); expect(sub.currentPeriodEnd).toBe(sub.trialEndsAt); expect(sub).not.toHaveProperty("feeWait");
     expect(t.cloud().status).not.toBe("checkout"); expect(t.full()).toEqual([]); expect(t.f.state().invoices).toHaveLength(1); expect(t.f.billing.service.freeTrial(t.cloud())).toBe(true); expect((t.f.state().ledger ?? []).filter(row => row.type === "subscription.renewed")).toEqual([]);
     if (kind === "paid") await vi.waitFor(() => expect(t.mails(/receipt/)).toBe(1)); expect(t.f.billing.fake!.cancelNowCalls).toEqual([]);
+  });
+  it.each([["month", 2], ["month", 26], ["month", 72], ["year", 2], ["year", 26], ["year", 72]] as const)("a %sly plan's renewed at the start, %s hours past the end, is the same end; on time and early ones are renewals", async (interval, hours) => {
+    for (const early of [0, 30, 60, 120]) {
+      const t = await opened(interval), later = { ...t.start, next_billing_date: new Date(t.end + hours * HOUR).toISOString() }, renewals = () => (t.f.state().ledger ?? []).filter(row => row.type === "subscription.renewed").length; t.send("updated active renewed paid updated", { renewed: later });
+      expect(t.sub()).toMatchObject({ status: "active", currentPeriodStart: t.begun, trialEndsAt: t.end + hours * HOUR, currentPeriodEnd: t.end + hours * HOUR }); expect(renewals()).toBe(0);
+      t.f.advance(3 * DAY + hours * HOUR - early * MINUTE); const next = new Date(t.f.now()); if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1); else next.setUTCMonth(next.getUTCMonth() + 1);
+      t.send("renewed paid", { renewed: { ...t.start, next_billing_date: next.toISOString() }, paid: { ...t.pay, payment_id: "pay_full", total_amount: interval === "year" ? 20000 : 2000 } });
+      expect(t.sub()).toMatchObject({ status: "active", currentPeriodStart: t.f.now(), currentPeriodEnd: next.getTime() }); expect(t.f.billing.service.freeTrial(t.cloud())).toBe(false); expect(renewals()).toBe(1); expect(t.full()).toHaveLength(1);
+    }
   });
   it.each(["failed payment.failed updated", "payment.failed failed updated"])("a declined card starts nothing (%s)", async order => {
     const t = await opened(), failed = { ...t.start, status: "failed", next_billing_date: new Date(t.begun).toISOString() }; t.send(order, { failed, updated: failed, "payment.failed": { ...t.pay, payment_id: "pay_declined" } });

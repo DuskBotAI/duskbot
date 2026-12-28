@@ -1,0 +1,293 @@
+{
+  "path": "/guides/ai-agent-orchestration",
+  "type": "guide",
+  "title": "AI agent orchestration in 7 patterns, from tools to teams",
+  "nav": "agent orchestration",
+  "h1": "what is ai agent orchestration?",
+  "description": "Compare 7 patterns by token cost and failure risk. Replay a duplicate-ticket bug to decide when to split the work, what to pass on and when to stop.",
+  "keyword": "ai agent orchestration",
+  "keywords": [
+    "agent orchestration",
+    "ai agent orchestration tools",
+    "multi agent orchestration",
+    "ai agent orchestration frameworks",
+    "ai orchestration"
+  ],
+  "tags": [
+    "ai agents",
+    "agent orchestration",
+    "multi-agent systems",
+    "coding agents"
+  ],
+  "related": [
+    "/guides/ai-agent-architecture",
+    "/guides/claude-code-subagents",
+    "/guides/claude-code-agent-teams",
+    "/guides/ai-agent-swarms",
+    "/glossary/human-in-the-loop"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-signpost",
+      "p-folder"
+    ],
+    "bubble": "who takes it from here?"
+  },
+  "og_line": "split the work when you can name the limit.",
+  "answer": "ai agent orchestration decides which agent works next, what context it gets and who has the last word.[^1][^3] start with a single agent and split only when you can name the limit.[^1] if logs leave no room for the bug report, try filtering them before adding a log reader.[^6]",
+  "table": {
+    "h": "which orchestration pattern fits my job?",
+    "intro": "choose by what the next step needs. a chain needs the previous result. parallel work can start without it.[^1] the rough token costs assume the same job and model, short replies and no retries. how much history you pass along can change the ranking.[^6]",
+    "cols": [
+      "pattern",
+      "use when",
+      "breaks when",
+      "rough token cost"
+    ],
+    "rows": [
+      {
+        "label": "single agent with tools",
+        "cells": [
+          "the same tools and permissions fit throughout",
+          "the agent keeps picking the wrong tool",
+          "baseline, one running history"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "chain",
+        "cells": [
+          "a reviewer needs a finished patch",
+          "a bad first result passes straight through",
+          "medium, each stage reads the last result"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "router",
+        "cells": [
+          "the request tells you which specialist to pick",
+          "a ticket fits several queues",
+          "low for a short choice and a single path"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "parallel",
+        "cells": [
+          "you can inspect logs and code independently",
+          "both workers edit the same file",
+          "higher if every branch rereads the log"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "manager and workers",
+        "cells": [
+          "a lead discovers subtasks as it goes",
+          "workers repeat the same search",
+          "variable, the lead plans and combines reports"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "handoff",
+        "cells": [
+          "a specialist should take over mid-task",
+          "the ticket keeps bouncing back",
+          "grows with the history each recipient reads"
+        ],
+        "src": [
+          3,
+          6
+        ]
+      },
+      {
+        "label": "peer team",
+        "cells": [
+          "reviewers need to challenge each other's theories",
+          "nobody has the final say",
+          "high if everyone rereads the discussion"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i know if i need more than one agent?",
+      "md": "**replay a failed job with less input before you split it.** keep the model, tools and budget the same. decide what counts as a pass before you run either version.[^3][^4]\n\nsay a webhook retry opens a duplicate ticket. ask the agent to fix the importer. use these cases for every attempt.[^8]\n\n- deliver the same event twice. expect a single ticket.\n- deliver distinct events with the same title. expect a ticket for each event.\n\nfirst give the agent the full log. then give it only the relevant events. if the shorter input fixes both cases, filter the log in code. if finding those events takes judgment, try a read-only log reader.[^6]\n\ncompare the passing cases, elapsed time, tokens and files changed. keep the [single-agent setup](/guides/ai-agent-architecture) if it does the job within budget.[^3]\n\npermissions can settle the decision sooner. if the person reading production logs must never edit code, give those jobs separate tools and access.[^1]"
+    },
+    {
+      "h": "how many more tokens does a team use?",
+      "md": "**anthropic saw agents use about 4× as many tokens as chat and multi-agent systems about 15× as many.** chat was the baseline for both figures in anthropic's research data.[^4]\n\nfor your own comparison, count tokens across every model call. langchain gives an example comparing python, javascript and rust for web development. each language has about 2,000 tokens of reference material.[^6]\n\nthe subagent setup uses 5 calls and about 9,000 tokens overall. the single agent with skills uses 3 calls and about 15,000 tokens. it keeps reading the material it already loaded.[^6]"
+    },
+    {
+      "h": "what should an agent pass to the next agent?",
+      "md": "**pass enough evidence to finish the job and a test that can prove the fix wrong.** a worker reports back to its manager. in a handoff, the recipient takes over.[^3][^4]\n\nhere's an example handoff from ticket triage to the developer fixing the importer.\n\n```text\nfrom = triage\nto = importer maintainer\ngoal = prevent duplicate tickets on redelivery\ndone when = same event id twice creates one ticket\n            distinct ids with the same title create separate tickets\nfiles = fixtures/events.jsonl, importer.py, tests/test_importer.py\nruled out = matching titles merges unrelated events\nlimits = local tests only. edit only the python files.\nstop if = missing event id. ask the on-call engineer.\nreturn = patch and results for both cases\n```\n\ngive the maintainer local files and a test runner. keep live ticket access out of its tool list. leave the merge decision to a human reviewer.[^1]"
+    },
+    {
+      "h": "which ai agent orchestration tools should i use?",
+      "md": "**use code for steps you can predict. let an agent choose the next step when the evidence changes the plan.**[^2][^3]\n\nfor work inside a repository, [claude code subagents](/guides/claude-code-subagents) can read long logs in their own context.[^agents.claude-code.subagents] [agent teams](/guides/claude-code-agent-teams) add a shared task list and direct messages. teams are experimental and off by default.[^5]\n\nas of 29 december 2026, anthropic's consumer or commercial terms cover claude code, depending on your account.[^10]\n\ni picked the frameworks below for distinct jobs you might need to coordinate in your own application. the licences apply to the listed code as of 29 december 2026.\n\n| framework | licence | where it helps |\n| --- | --- | --- |\n| openai agents sdk for python | mit[^11] | call a specialist with `Agent.as_tool()` or hand over the conversation.[^3] |\n| langgraph for python | mit[^12] | inspect and change a running workflow's state during review.[^12] |\n| microsoft agent framework | mit[^13] | build a chain or group discussion in python or .net.[^13] |\n| google adk for python | apache-2.0[^14] | split a workflow into parallel branches and join the results.[^14] |\n| temporal python sdk | mit[^15] | keep the steps fixed and set a retry policy for each activity.[^16] |"
+    },
+    {
+      "h": "why do multi-agent systems fail?",
+      "md": "**a bad task description, a missed message or a weak test can each derail a run.** the mast researchers identified 14 failure modes. their full dataset covers 1,642 run histories across 7 frameworks.[^7]\n\ntable 7 has a useful warning for anyone building a loop detector. the researchers' automated reviewer flagged repeated steps in 20% of successful chatdev runs and 20% of failed ones.[^7]\n\nrunning the same test after an edit makes sense. running it again on unchanged code because nobody read the failure deserves a closer look."
+    },
+    {
+      "h": "what should i log for each run?",
+      "md": "**give the whole job a run id and link each step to its parent.** that lets you trace a duplicate ticket back to the handoff or retry that created it.[^1][^17]\n\n- record the acting agent, the tool or destination, and the reason for each handoff.\n- save the input revision, result or error, elapsed time and tokens in and out.[^1]\n- for a write, keep the approval decision, request id and resulting ticket id.[^8]\n\nthe openai agents sdk for python sends traces to openai by default. these can include model and tool inputs and outputs.[^17] use `RunConfig(trace_include_sensitive_data=False)` to omit those contents. keep private data out of custom spans too.[^17]"
+    },
+    {
+      "h": "how do i stop an agent loop?",
+      "md": "**enforce a shared budget in the code that starts each step.** cap elapsed time, tokens, tool calls and retries across the whole run. a handoff spends what's left.[^18]\n\nbefore starting another call, account for work already in progress. when the budget runs out, block new work and request cancellation of active calls.[^18]\n\npause if the same failing call returns with unchanged inputs and no new evidence. save the last good result and ask for [human review](/glossary/human-in-the-loop) with the blocker attached.[^1]\n\nin the openai agents sdk for python, `max_turns` counts model turns. catch `MaxTurnsExceeded` and inspect `exc.run_data.new_items` before deciding what to resume.[^19]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is ai orchestration the same as agent orchestration?",
+      "a": "ai orchestration is broader. it includes connecting models, data pipelines and apis. agent orchestration adds decisions about who acts next and who owns the result.[^20]"
+    },
+    {
+      "q": "do i need an orchestration framework?",
+      "a": "no. ordinary code can route requests, run independent tasks in parallel and validate results between steps.[^3] consider a framework when you need to save progress across interruptions or manage approvals across several branches.[^1]"
+    },
+    {
+      "q": "does a handoff include the whole conversation?",
+      "a": "by default, the openai agents sdk for python passes the conversation history. if your app manages history, use `input_filter` to select what goes through.[^9] for server-managed history, start a separate run with only the handoff packet. leave out the previous response and conversation ids.[^9]"
+    },
+    {
+      "q": "what if a worker times out after it creates a ticket?",
+      "a": "look up the original request before retrying. if the ticket service supports idempotency keys, give each distinct event a unique key. reuse that key on retries so the service can recognise the same request.[^8] if you can't tell what happened, pause for review."
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft on orchestration patterns, cost and failure handling",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on chains, routing and how a lead assigns work",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on agents as tools, handoffs and replaying failures",
+      "url": "https://openai.github.io/openai-agents-python/multi_agent/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on token use relative to chat in its research system",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude code agent teams and coordination costs",
+      "url": "https://code.claude.com/docs/en/agent-teams",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langchain on context and token use in a language comparison",
+      "url": "https://docs.langchain.com/oss/python/langchain/multi-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "why do multi-agent llm systems fail? the mast study, sections 3 and 4 and table 7",
+      "url": "https://arxiv.org/pdf/2503.13657",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aws on request identifiers and safe retries",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on handoff history and input filters",
+      "url": "https://openai.github.io/openai-agents-python/handoffs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the licence terms for claude code",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai agents sdk for python and its licence",
+      "url": "https://github.com/openai/openai-agents-python",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "langgraph for python, human review and licence",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft agent framework workflow patterns and licence",
+      "url": "https://github.com/microsoft/agent-framework",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google agent development kit for python, workflow branches and licence",
+      "url": "https://github.com/google/adk-python",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "temporal python sdk, workflows and licence",
+      "url": "https://github.com/temporalio/sdk-python",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "temporal on retry policies for python activities",
+      "url": "https://docs.temporal.io/develop/python/best-practices/error-handling",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on trace ids, default exports and sensitive data",
+      "url": "https://openai.github.io/openai-agents-python/tracing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on limiting agent steps, retries and spend",
+      "url": "https://learn.microsoft.com/en-us/security/zero-trust/catalog-ai-defense-capabilities/resource-governance-abuse-prevention",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on turn limits and inspecting unfinished runs",
+      "url": "https://openai.github.io/openai-agents-python/running_agents/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ibm on the scope of ai orchestration and agent orchestration",
+      "url": "https://www.ibm.com/think/topics/ai-agent-orchestration",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

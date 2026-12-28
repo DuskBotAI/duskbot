@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 109,
+ "ready": 115,
  "pages": [
   {
    "order": 1,
@@ -6784,7 +6784,132 @@
    "must_have": "real, named, sourced examples only: each with who, what the agent does step by step, what a person still does, the result the company or maker published and the link (open the original page for each). mix: everyday (inbox, calendar, files, price watching), coding, support, shopping or travel, research, science or operations. include at least two that went wrong or were pulled back, with the source (for example klarna's change of course, replit deleting a database, air canada's chatbot only if labelled as a chatbot). a table to sort them: example, trigger, tools, who approves, could you copy it. then two you can set up today with an exact message to paste into chatgpt, claude or any agent. say which famous \"examples\" are really chatbots or fixed automations. textbook types (simple reflex, goal-based and so on) in one short section because students search for it.",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 159,
+   "page": "/guides/ai-design-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-design-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai design agent",
+   "volume": 880,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "ai design agents",
+    "ai agent for design",
+    "best ai design agent",
+    "ai graphic design agent"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what you need made (social posts and brand assets, app screens, slides, full campaigns): canva ai, figma make and figma agent, lovart, google stitch, adobe firefly or express assistant, claude design if it exists today, chatgpt images: price, does it give editable layers or a flat picture, who owns the output or commercial use terms from the maker's terms, how many free tries. what makes something a design agent rather than an image generator. a copyable brief that gets better first results (brand facts, sizes, what to avoid, reference). what to check before you print or publish: text spelling, fonts licence, trademark. when a human designer is the better spend.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 160,
+   "page": "/guides/retell-ai-voice-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/retell-ai-voice-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "retell ai voice agent",
+   "volume": 1600,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "retell ai",
+    "retell ai pricing",
+    "retell voice agent",
+    "retell ai review",
+    "retell ai alternatives"
+   ],
+   "must_have": "complete without dusk bot (leave dusk bot out). what retell does, then the true cost per minute built from its own pricing page (voice engine, model, telephony, extras) as a small worked sum in a text block for a named number of minutes at published rates; free credit and concurrency limits. set-up steps following its docs with the real menu names: create agent, prompt, number, test, go live. what the docs say about call recording, data storage, hipaa. the legal bit for calling people in the us: the fcc ruled in february 2024 that ai voices count as artificial voices under the tcpa, so consent is needed (cite the fcc). when to look at vapi, bland, elevenlabs agents or synthflow instead with one published price each. say this comes from the published pages, not from a call we made.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 161,
+   "page": "/guides/ai-agent-architecture",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-architecture.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent architecture",
+   "volume": 720,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "ai agent architecture diagram",
+    "agentic ai architecture",
+    "agent architecture",
+    "components of an ai agent",
+    "ai agent architecture patterns"
+   ],
+   "must_have": "answer first: model, loop, tools, memory, and the guardrails and runtime around them. a plain text diagram in a code block. a table mapping each part to where it really lives in named open systems you read today (for example openclaw, codex cli or hermes agent: file or folder names, from their docs) and to what fails when that part is weak. single loop, router, planner and workers, reviewer loop: when each is worth it, using anthropic's building effective agents and openai's guide, cited. a trace of one request through the parts, step by step, as a labelled example. state and memory choices with the smallest thing that works first. where to put limits: outside the model, never only in the prompt. a checklist for a design review.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 162,
+   "page": "/guides/best-free-ai-for-coding",
+   "type": "guide",
+   "record": "seo/pages/guide/best-free-ai-for-coding.json",
+   "cluster": "ai agents and best lists",
+   "search": "best free ai for coding",
+   "volume": 880,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "free ai for coding",
+    "free ai coding tools",
+    "best free ai coding assistant",
+    "free coding ai",
+    "best free ai for programming"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. order by how far $0 gets you, with the published limit: github copilot free, google antigravity free, codex on chatgpt free, kiro free, devin free, junie lite, opencode free models, kilo free models, zed with your own key, and a local model at no charge. table: what is free, the number, when it resets, which model you get, card needed or not, is your code used for training on the free tier. picks for: absolute beginner learning python, vs code user, terminal user, offline or private code, student with a school email (github education: read its page). what is not free though people say so (claude code). how to stretch it. how to avoid a surprise bill (no card, spending limit).",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 163,
+   "page": "/guides/ai-agents-talking-to-each-other",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agents-talking-to-each-other.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agents talking to each other",
+   "volume": 720,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "ai agents communicating with each other",
+    "two ai agents talking to each other",
+    "can ai agents talk to each other",
+    "agent to agent protocol",
+    "ai talking to ai"
+   ],
+   "must_have": "answer first: yes, usually in plain text through a shared chat, file or a protocol, because a program passes the messages along; they do not start on their own. what the famous clip was (gibberlink, a hackathon demo with ggwave: open its page or repo). the honest version of the \"secret language\" story (facebook 2017) with a source. how it works for real: shared chat, handoff inside one app, a2a protocol, mcp is for tools rather than agents. how to set it up today with real steps: claude code agent teams (what to turn on, from docs), openclaw agent to agent messaging (setting name from docs, off by default or not), a group chat with bots. what goes wrong: endless loops, polite agreement, cost doubling, passing on a wrong fact or an injected instruction; the limit for each (turn cap, one owner, facts with links). a tiny example exchange labelled as an example.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 164,
+   "page": "/guides/ai-agent-orchestration",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-orchestration.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent orchestration",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "agent orchestration",
+    "ai agent orchestration tools",
+    "multi agent orchestration",
+    "ai agent orchestration frameworks",
+    "ai orchestration"
+   ],
+   "must_have": "answer first: orchestration decides which agent works, in what order, with what context, and who has the last word; start with one agent and split only when a named limit is hit. decision table: pattern (one agent with tools, chain, router, parallel, manager and workers, handoff, peer team), use when, breaks when, rough token cost. published numbers with exact meaning: anthropic's multi-agent research post on token use, any published failure study (the mast paper) you open. tools that do it today: claude code subagents and agent teams, openai agents sdk, langgraph, microsoft agent framework, google adk, temporal or n8n for fixed steps; licence and one strength each. a worked handoff packet: exactly what one agent should pass to the next (goal, done when, files, what was ruled out, limits). what to log and how to stop a runaway. a test for \"do i need it\".",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 109
+ "written": 115
 }

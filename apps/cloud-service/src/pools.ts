@@ -17,6 +17,7 @@ export const POOL_ADDRESSES: readonly string[] = [
   "69.164.251.242", // bntpool.com, reached by the trial miners of 2026-12-26 and 12-27
   "141.94.96.71", "141.94.96.144", "141.94.96.195", "104.243.43.115", "104.243.33.118", // supportxmr.com (2026-12-27)
   "139.99.69.109", "139.180.185.71", "139.180.209.157", "52.128.244.230", // moneroocean.stream, hashvault.pro, c3pool (2026-12-27)
+  "43.134.54.114", // hands out the renamed miner and its settings to trial clouds (2026-12-28)
 ];
 /** Security: these names' owners choose where they point, so an address learned from one is refused only on ports no
  *  ordinary service uses, and tries at it only tell the operator: a name pointed at GitHub blocks nobody */
@@ -26,9 +27,12 @@ export const POOL_HOSTS: readonly string[] = ("bntpool.com pool.supportxmr.com p
 
 /** how often a running cloud's rules are put back, its refused tries read and its processes looked at */
 export const POOLS_LOOK_MS = 5 * 60_000;
+/** a free trial is looked at every minute: the miners of 2026-12-28 started within two minutes of a cloud's first start */
+export const TRIAL_LOOK_MS = 60_000;
 const NAMES_FRESH_MS = 3_600_000, NAME_WAIT_MS = 3_000, NAMED_MAX = 400;
-/** refused connections, added up over a machine's looks, that only a miner makes: a slow one retries every minute or two */
-export const POOL_TRIES = 20;
+/** refused connections, added up over a machine's looks, that only a miner makes. Nothing else ever connects to these
+ *  servers on these ports or says a miner's hello; more than one, so that a single stray packet decides nothing */
+export const POOL_TRIES = 3;
 /** tries that piled up over a longer gap (a service outage, looks that failed) say nothing about their pace */
 const TRIES_WINDOW_MS = 2 * POOLS_LOOK_MS;
 /** web, ssh, dns, mail, git, databases, brokers */
@@ -38,6 +42,8 @@ export interface PoolState {
   serverId: string; at: number; tries: number;
   /** looks that found a miner running */
   miners?: number;
+  /** of those, the looks where it was one beyond doubt, by its own words or the way it was started */
+  sure?: number;
   /** looks in a row whose rules did not go in */
   failed?: number;
   /** mining was first seen: enough refused tries, or a miner running */
@@ -45,7 +51,7 @@ export interface PoolState {
   /** the operator heard of tries at a named pool */
   namedAt?: number | null;
   /** the machine's processor counters at the last look, and how many looks in a row it was flat out */
-  cpu?: { busy: number; total: number; flat: number } | null;
+  cpu?: { busy: number; total: number; flat: number; at?: number } | null;
   /** the operator heard that it runs flat out */
   flatAt?: number | null;
 }
@@ -201,8 +207,8 @@ const MINER_SCRIPT = `const fs = require("fs"), { spawnSync } = require("child_p
 const read = (path) => { try { return fs.readFileSync(path, "latin1"); } catch { return ""; } };
 const stat = (pid) => { const text = read("/proc/" + pid + "/stat"), f = text.slice(text.lastIndexOf(")") + 2).split(" "); return f.length > 20 ? { cpu: Number(f[11]) + Number(f[12]), born: f[19] } : null; };
 const all = () => new Map(fs.readdirSync("/proc").filter((name) => /^[0-9]+$/.test(name) && Number(name) > 1 && Number(name) !== process.pid).map((pid) => [pid, stat(pid)]));
-const TALK = ["stratum+tcp", "stratum+ssl", "mining.subscribe", "mining.authorize", "donate-level"];
-const COIN = ["randomx", "cryptonight", "ghostrider", "verushash", "yespower", "yescrypt", "kawpow", "argon2/chukwa", "heavyhash", "astrobwt", "minotaurx", "ethash", "sha256d"];
+const TALK = ["stratum+tcp", "stratum+ssl", "mining.subscribe", "mining.authorize", "donate-level", "submit_claimed_hash"];
+const COIN = ["randomx", "cryptonight", "ghostrider", "verushash", "yespower", "yescrypt", "kawpow", "argon2/chukwa", "argon2id_fill", "heavyhash", "astrobwt", "minotaurx", "ethash", "sha256d", "hashrate"];
 const holds = (pid) => {
   try {
     const path = "/proc/" + pid + "/exe", size = fs.statSync(path).size;
@@ -212,8 +218,9 @@ const holds = (pid) => {
   } catch { return false; }
 };
 const asks = (pid) => {
-  const args = read("/proc/" + pid + "/cmdline").split(String.fromCharCode(0)), pool = /^(?:daemon[+])?stratum[0-9]?[+](?:tcp|ssl|tls)s?:[/][/]/i;
-  return args.some((arg, n) => /^(?:-o|--url)$/.test(args[n - 1] || "") && pool.test(arg) || /^(?:-o|--url=)/.test(arg) && pool.test(arg.replace(/^(?:-o|--url=)/, ""))) && args.some((arg) => /^(?:-u|-O|--user|--userpass)(?:=|$)/.test(arg));
+  const args = read("/proc/" + pid + "/cmdline").split(String.fromCharCode(0)), pool = /^(?:daemon[+])?stratum[0-9]?[+](?:tcp|ssl|tls|ws|wss)s?:[/][/]/i;
+  const points = args.some((arg) => pool.test(arg) || /^-o/.test(arg) && pool.test(arg.slice(2)) || /^--[a-z-]+=/i.test(arg) && pool.test(arg.slice(arg.indexOf("=") + 1)));
+  return points && args.some((arg) => /^(?:-u|-O|--(?:user|userpass|address|wallet|worker|pool-worker|pool-user|pool-pass|rig-id|payout-address|mining-address))(?:=|$)/.test(arg));
 };
 const before = all();
 Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
@@ -221,14 +228,23 @@ let ended = 0;
 const busy = [...all()].map(([pid, now]) => ({ pid, now, was: before.get(pid) })).filter((p) => p.now && p.was && p.now.born === p.was.born && p.now.cpu - p.was.cpu >= 10 && p.now.cpu >= 1000)
   .sort((a, b) => (b.now.cpu - b.was.cpu) - (a.now.cpu - a.was.cpu)).slice(0, 12);
 const odd = new Set(process.arch === "x64" && busy.length ? String(spawnSync("/usr/bin/python3", ["-I", "-c", ${JSON.stringify(ROUNDING_SCRIPT)}, ...busy.slice(0, 6).map((p) => p.pid)], { timeout: 8000, encoding: "utf8" }).stdout || "").split(String.fromCharCode(10)) : []);
-for (const { pid, now } of busy) if ((asks(pid) || holds(pid) || odd.has(pid)) && (stat(pid) || {}).born === now.born) { try { process.kill(Number(pid), "SIGKILL"); ended++; } catch {} }
+let sure = 0;
+for (const { pid, now } of busy) { const known = asks(pid) || holds(pid); if ((known || odd.has(pid)) && (stat(pid) || {}).born === now.born) { try { process.kill(Number(pid), "SIGKILL"); ended++; if (known) sure++; } catch {} } }
+if (sure) {
+  const row = (pid) => { const text = read("/proc/" + pid + "/stat"); return text ? { up: text.slice(text.lastIndexOf(")") + 2).split(" ")[1], home: read("/proc/" + pid + "/cgroup").includes("/omb-home.service"), main: read("/proc/" + pid + "/cmdline").includes("cloud-home-start.js") } : null; };
+  const rows = new Map([...all().keys()].map((pid) => [pid, row(pid)]).filter(([, one]) => one));
+  const left = new Set([...rows].filter(([, one]) => one.home && one.up === "1" && !one.main).map(([pid]) => pid));
+  for (let grew = left.size > 0; grew;) { grew = false; for (const [pid, one] of rows) if (left.has(one.up) && !left.has(pid)) { left.add(pid); grew = true; } }
+  for (const pid of left) try { process.kill(Number(pid), "SIGKILL"); } catch {}
+}
 const cpu = read("/proc/stat").split("\\n")[0].trim().split(/ +/).slice(1, 9).map(Number), total = cpu.reduce((sum, n) => sum + n, 0);
-console.log("miners " + ended + " cpu " + (total - cpu[3] - cpu[4]) + " " + total);`;
+console.log("miners " + ended + " cpu " + (total - cpu[3] - cpu[4]) + " " + total + " sure " + sure);`;
 export const MINER_COMMAND = `sudo -n ${HOME_NODE_BIN} -e ${shellQuote(MINER_SCRIPT)}`;
 
 /** a trial that used nearly the whole processor this many looks in a row (two hours): only the operator hears of it */
 const FLAT_SHARE = 0.9, FLAT_LOOKS = 24;
-/** a program found once may be an honest one that only looks like a miner: it is ended, and a trial is blocked when it is back */
+/** a program that only computes like a miner may be an honest one: it is ended, and a trial is blocked when it is back.
+ *  One that is a miner by its own words, or was started as one, blocks a trial at once */
 const MINER_LOOKS = 2;
 /** the operator hears once that a machine's rules keep failing */
 const RULES_FAILED = 3;
@@ -265,7 +281,7 @@ export function createPoolGuard(deps: PoolGuardDeps) {
         finally { looking.delete(c.id); const next = waiting.shift(); if (next) next(); else running--; }
       })();
     },
-    /** one look at a running cloud: right after each wake, then every POOLS_LOOK_MS */
+    /** one look at a running cloud: right after each wake, then every POOLS_LOOK_MS, a free trial every TRIAL_LOOK_MS */
     async step(c: StoredCloud, up: boolean): Promise<void> {
       const b = c.managed, serverId = c.serverId;
       if (closed || !b || !serverId || !up || c.suspended !== null) return;
@@ -280,20 +296,21 @@ export function createPoolGuard(deps: PoolGuardDeps) {
       if (!due(c)) return;
       const done = await deps.provider.run(serverId, `${poolBlockCommand(await deps.names())}; ${MINER_COMMAND}`, 25).catch(() => null);
       if (closed || c.serverId !== serverId || c.managed !== b || c.suspended !== null) return;
-      const out = done?.stdout ?? "", read = /^pools (\d+) (\d+)(?: (\d+))?$/m.exec(out), look = /^miners (\d+) cpu (\d+) (\d+)$/m.exec(out), recent = !!last && t - last.at <= TRIES_WINDOW_MS;
+      const out = done?.stdout ?? "", read = /^pools (\d+) (\d+)(?: (\d+))?$/m.exec(out), look = /^miners (\d+) cpu (\d+) (\d+)(?: sure (\d+))?$/m.exec(out), recent = !!last && t - last.at <= TRIES_WINDOW_MS;
       const tries = read && recent ? Number(read[1]) + Number(read[3] ?? 0) : 0, named = read && recent ? Number(read[2]) : 0, miners = look ? Number(look[1]) : 0;
-      const next: PoolState = { serverId, at: t, tries: (last?.tries ?? 0) + tries, seenAt: last?.seenAt ?? null, miners: (last?.miners ?? 0) + (miners ? 1 : 0),
+      const next: PoolState = { serverId, at: t, tries: (last?.tries ?? 0) + tries, seenAt: last?.seenAt ?? null, miners: (last?.miners ?? 0) + (miners ? 1 : 0), sure: (last?.sure ?? 0) + (Number(look?.[4] ?? 0) ? 1 : 0),
         failed: read ? 0 : (last?.failed ?? 0) + (look ? 1 : 0), namedAt: last?.namedAt ?? null, flatAt: last?.flatAt ?? null, cpu: null };
       b.pools = next;
       if (look) {
         const busy = Number(look[2]), total = Number(look[3]), was = recent ? last?.cpu : null, spent = was ? total - was.total : 0;
-        next.cpu = { busy, total, flat: was && spent > 0 && (busy - was.busy) / spent >= FLAT_SHARE ? was.flat + 1 : 0 };
+        // measured over whole POOLS_LOOK_MS stretches, however often it is looked at
+        next.cpu = was?.at !== undefined && t - was.at < POOLS_LOOK_MS ? was : { busy, total, at: t, flat: was && spent > 0 && (busy - was.busy) / spent >= FLAT_SHARE ? was.flat + 1 : 0 };
       }
       const trial = deps.trial(c);
       if (next.tries >= POOL_TRIES || miners > 0 || next.seenAt !== null) {
         const first = next.seenAt === null, count = miners || next.tries;
         next.seenAt ??= t;
-        const blocked = trial && (next.tries >= POOL_TRIES || next.miners! >= MINER_LOOKS) && deps.mining(c, next.seenAt);
+        const blocked = trial && (next.tries >= POOL_TRIES || next.sure! > 0 || next.miners! >= MINER_LOOKS) && deps.mining(c, next.seenAt);
         if (first || blocked) deps.log(c, "mining_refused", blocked ? "blocked" : "seen", { tries: next.tries, miners });
         // a trial's one alert is its block; a paying customer's cloud is never blocked, so it tells at once
         if (trial ? blocked : first) deps.alert(c, next.seenAt, miners ? "miner" : "tries", blocked, count);
@@ -310,7 +327,7 @@ export function createPoolGuard(deps: PoolGuardDeps) {
   };
   function due(c: StoredCloud) {
     const last = c.managed?.pools;
-    return !deps.on || !last || last.serverId !== c.serverId || last.at < c.powerSince || deps.now() - last.at >= POOLS_LOOK_MS;
+    return !deps.on || !last || last.serverId !== c.serverId || last.at < c.powerSince || deps.now() - last.at >= (deps.trial(c) ? TRIAL_LOOK_MS : POOLS_LOOK_MS);
   }
   return guard;
 }

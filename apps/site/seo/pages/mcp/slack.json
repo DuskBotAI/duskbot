@@ -206,7 +206,7 @@
   },
   "first": {
     "ask": "in slack, who posted the newest message containing “welcome” in #general? return only the author, date and link. don’t post or react.",
-    "why": "search slack for `in:#general \"welcome\"` and select **Messages**. compare the link with the newest match by date.[^12]\n\nno results? swap in a public channel and a word you see there."
+    "why": "search slack for `in:#general \"welcome\"` and select **Messages**. compare the link with the newest match by date.[^12]\n\nnothing found? swap in a public channel and a word you see there."
   },
   "sections": [
     {

@@ -48,7 +48,7 @@
       "claude": "fully quit and reopen [claude desktop](/guides/claude-desktop-mcp-servers). open **+** → **Connectors** and look for `azure-devops`.[^1][^17] microsoft lists no remote setup for claude on the web.[^2]",
       "codex": "for work item lookups alone, add `enabled_tools = [\"wit_work_item\"]` under `[mcp_servers.azure-devops]` in `~/.codex/config.toml` before your first request.[^8][^4] restart codex after editing.[^1]",
       "cursor": "grok build asks before running tools by default. expand the arrow beside a work item update to inspect the id and fields.[^9]",
-      "dusk": "the first tool call opens microsoft sign-in on the machine running the server.[^1] if it has no browser, run `az login` there first and append `--authentication azcli` to the command. see the [`fetch failed` fix](#:~:text=the%20local%20server%20connects%20but%20tools%20return%20fetch%20failed).[^13]"
+      "dusk": "the first tool call opens microsoft sign-in on the machine running the server.[^1] if it has no browser, run `az login` there first and append `--authentication azcli` to the command. see the `fetch failed` row below.[^13]"
     }
   },
   "can": {

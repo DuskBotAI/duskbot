@@ -141,7 +141,7 @@
       ]
     },
     {
-      "see": "search returns no results",
+      "see": "the search comes back empty",
       "why": "a broad description can miss the terminology microsoft uses.",
       "fix": "replace `retry delay` with `azure functions queue trigger visibilityTimeout` and search again.",
       "src": [

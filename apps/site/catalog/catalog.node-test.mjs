@@ -8,6 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
+import { quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
 import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
@@ -363,4 +364,15 @@ test('indexnow: a page that has gone holds nobody up, half of them gone stops it
   const dir = folder(t); seedWave(dir, 30, today); const sent = [], ok = engine(sent), without = (gone) => (url, o) => (gone.some((n) => new RegExp(`thing-${n}\\?`).test(url)) ? Promise.resolve(new Response('', { status: 301 })) : ok(url, o)), go = (o) => ping({ dir, siteUrl, state: readState(dir), today, log: quiet, most: 100, per: 10, key: 'k', ...o });
   assert.equal(await go({ fetchImpl: without([1, 14]) }), 28); assert.ok(!sent.some((u) => /thing-(1|14)$/.test(u))); assert.equal(await go({ fetchImpl: ok }), 0, 'not asked for again the next minute'); assert.equal(await go({ fetchImpl: ok, today: addDays(today, 15) }), 2);
   fs.rmSync(path.join(dir, 'release', 'pinged.json')); await assert.rejects(go({ fetchImpl: without([1, 2, 3, 4, 5, 6]) }), /not released on the live site yet/);
+});
+
+test('the written mcp guides are not the family\'s, its own pages and files are', () => {
+  for (const p of ['/mcp', '/mcp/github', '/mcp/github.md', '/mcp/serversx']) assert.ok(!isCatalog(p), p); for (const p of ['/mcp/servers', '/mcp/servers.md', '/mcp/servers/github', '/mcp/servers/topic/ai', '/mcp/servers/x.json']) assert.ok(isCatalog(p), p);
+});
+test('search engines are led to released pages and a few neighbours, and no further from a stock page', () => {
+  const out = new Set(['/status/a', '/models/b']), link = (p, more = '') => `<a class="x" href="${p}"${more}>x</a>`, page = [link('/status/a'), link('/models/b#top'), ...Array.from({ length: 6 }, (_, i) => link(`/status/s${i}`)), link('/status/s0'), link('/mcp/servers?q=a'), link('/status/a.json'), link('/pricing'), link('/mcp/github'), link('https://github.com/x'), link('/status/s9', ' rel="noopener"')].join('\n');
+  const follows = (html) => [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>/g)].filter((m) => !/nofollow/.test(m[0])).map((m) => m[1]);
+  assert.deepEqual(follows(led(page, (p) => out.has(p), 4)), ['/status/a', '/models/b#top', '/status/s0', '/status/s1', '/status/s2', '/status/s3', '/status/s0', '/pricing', '/mcp/github', 'https://github.com/x']);
+  assert.deepEqual(follows(led(page, (p) => out.has(p), 0)), ['/status/a', '/models/b#top', '/pricing', '/mcp/github', 'https://github.com/x']); assert.match(led(page, () => false, 0), /href="\/status\/s9" rel="noopener nofollow"/);
+  assert.equal(led(page, () => false, 0).replace(/ rel="[^"]*"/g, ''), page.replace(/ rel="[^"]*"/g, ''), 'nothing but rel changes');
 });

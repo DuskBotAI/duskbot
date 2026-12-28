@@ -12,9 +12,9 @@ let front = released, all = 0, quiet = 0; const seen = new Set(released), stock 
 for (let s = 1; s <= steps && front.length; s++) {
   const next = [];
   for (const p of front) {
-    const out = await hostOf(p)?.answer(p); if (!out?.body) continue; let mine = 0;
-    for (const [tag, href] of String(out.body).matchAll(/<a\b[^>]*?\shref="(\/[^"#]*)[^"]*"[^>]*>/g)) { const at = href.replace(/&amp;/g, '&'), page = at.split('?')[0]; if (!isCatalog(page)) continue; all++; if (/rel="[^"]*nofollow/.test(tag)) { quiet++; continue; } if (!isOut(page)) mine++; if (!seen.has(at)) { seen.add(at); next.push(at); if (!isOut(page)) stock.add(at); } }
-    if (s === 1) per.push(mine);
+    const out = await hostOf(p)?.answer(p); if (!out?.body) continue; const mine = new Set();
+    for (const [tag, href] of String(out.body).matchAll(/<a\b[^>]*?\shref="(\/[^"#]*)[^"]*"[^>]*>/g)) { const at = href.replace(/&amp;/g, '&'), page = at.split('?')[0]; if (!isCatalog(page)) continue; all++; if (/rel="[^"]*nofollow/.test(tag)) { quiet++; continue; } if (!isOut(page)) mine.add(page); if (!seen.has(at)) { seen.add(at); next.push(at); if (!isOut(page)) stock.add(at); } }
+    if (s === 1) per.push(mine.size);
   }
   console.log(`step ${s}: ${front.length} pages read, ${stock.size} stock pages met so far`); front = next;
 }

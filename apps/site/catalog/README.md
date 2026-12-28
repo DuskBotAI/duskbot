@@ -65,6 +65,19 @@ A family's first wave is always made by hand. A stop writes `release/HOLD` and s
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
 The daily words are in `catalog/report.md` in that private state folder, with a copy of the release file.
 
+## what search engines are led to
+
+Tens of thousands of pages wait in stock with `noindex`. Each one a crawler opens is one it does not spend on a page that matters. So the engine looks at every link to
+a page made from data before a page goes out (`quiet` in `host.js`), whatever the family wrote:
+
+- to a released page: followed;
+- to a stock page: a released page may lead to 4 of them, its closest neighbours. The others say `nofollow`, and a stock page leads to no stock page at all;
+- with a question in it, or to a file: always `nofollow`. The search and "more" on `/mcp/servers` run by script.
+
+How it was checked, 29 december 2026: `DUSK_CATALOG_DIR=<folder> node catalog/crawl.mjs --steps 4` goes the way a crawler goes, from the 2,000 pages of wave 1 through every
+link that does not say `nofollow`. Of 110,000 stock pages it meets 3,445 and then stops. Without the rule it met 29,435 after two steps and went on. `nofollow` is a hint
+to Google, not a lock: look at the crawl numbers in Search Console a week after a family goes up.
+
 ## runbook
 
 Not done yet on the server when this was written. The steps on the server need the owner's yes.

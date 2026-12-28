@@ -439,8 +439,6 @@
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
-    "at": "2026-12-29"
+    "status": "needs_review"
   }
 }

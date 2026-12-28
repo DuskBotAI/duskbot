@@ -25,7 +25,7 @@ export const LANGS = {
   ja: {
     tag: 'ja', locale: 'ja-JP', name: '日本語', comma: '、',
     site: { download: 'ダウンロード', docs: 'ドキュメント', pricing: '料金', "what's new": '更新情報', about: '運営者について', contact: 'お問い合わせ', 'sign in': 'ログイン', product: '製品', learn: '使い方', guides: 'ガイド', legal: '規約とポリシー',
-      'get started': 'はじめに', 'your own server': '自分のサーバーで使う', questions: 'よくある質問', 'ai status': 'AIの稼働状況', facts: '基本情報', brand: 'ブランド', security: 'セキュリティ', alternatives: '代替ツール', integrations: '連携アプリ', 'use cases': '活用例', 'routines to copy': 'ルーティン集', routines: 'ルーティン', glossary: '用語集', 'ai plans': 'AIの料金プラン', 'free tools': '無料ツール', terms: '利用規約', cookies: 'Cookie', privacy: 'プライバシー', refunds: '返金', license: 'ライセンス', 'acceptable use': '利用上のルール', subprocessors: '再委託先' },
+      'get started': 'はじめに', 'your own server': '自分のサーバーで使う', questions: 'よくある質問', 'ai status': 'AIの稼働状況', facts: '基本情報', brand: 'ブランド', security: 'セキュリティ', alternatives: '代替ツール', integrations: '連携アプリ', 'use cases': '活用例', 'routines to copy': 'ルーティン集', routines: 'ルーティン', glossary: '用語集', 'ai plans': 'AIの料金プラン', 'free tools': '無料ツール', 'mcp servers': 'MCPサーバー', terms: '利用規約', cookies: 'Cookie', privacy: 'プライバシー', refunds: '返金', license: 'ライセンス', 'acceptable use': '利用上のルール', subprocessors: '再委託先' },
     skip: '本文へ移動', menu: 'メニュー', main: 'メインナビゲーション', every: 'すべてのページ', tagline: '好きな場所で動く、AIボットのチーム。', fine: 'リンク先のページは英語です。',
     onPage: 'このページの内容', questionsH: 'よくある質問', sources: '出典', read: '確認日', edited: '更新日', sourcesRead: '出典の確認日', by: '執筆', related: '関連ページ', all: '日本語のガイド', table: '表', source: '出典', english: 'このページの英語版',
     cta: 'dusk botは、契約中のAIプランを使ってAIボットに仕事を任せられる、Mac・Windows・Linux向けのデスクトップアプリです。開発元は当サイトです。アプリは日本語で使えますが、ダウンロードページとドキュメントは英語です。', button: 'ダウンロードページへ',

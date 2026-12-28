@@ -846,6 +846,12 @@
   "hash": "9ab3b8da1472d742"
  },
  {
+  "id": "guides--cancel-cursor-subscription",
+  "seo": "/guides/cancel-cursor-subscription",
+  "alt": "how to cancel your cursor subscription: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "67f4e3d066628338"
+ },
+ {
   "id": "guides--cancel-gemini-subscription",
   "seo": "/guides/cancel-gemini-subscription",
   "alt": "cancel gemini subscription: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
@@ -1212,10 +1218,118 @@
   "hash": "3d4497241c71f079"
  },
  {
+  "id": "guides--codex-agents-md",
+  "seo": "/guides/codex-agents-md",
+  "alt": "codex agents.md: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "8cc0312ec3dbaeb2"
+ },
+ {
+  "id": "guides--codex-app-mac-linux",
+  "seo": "/guides/codex-app-mac-linux",
+  "alt": "codex for mac and linux: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "1ad11a55039c3196"
+ },
+ {
+  "id": "guides--codex-app-server",
+  "seo": "/guides/codex-app-server",
+  "alt": "codex app server: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "78931bbae57ea68d"
+ },
+ {
+  "id": "guides--codex-auto-review",
+  "seo": "/guides/codex-auto-review",
+  "alt": "codex auto review: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "1d8d3f8eb4b22c02"
+ },
+ {
+  "id": "guides--codex-chrome-extension",
+  "seo": "/guides/codex-chrome-extension",
+  "alt": "codex chrome extension: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "47d39f2f42faf067"
+ },
+ {
+  "id": "guides--codex-cloud",
+  "seo": "/guides/codex-cloud",
+  "alt": "codex cloud: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
+  "hash": "3fa9fa26c35e8438"
+ },
+ {
+  "id": "guides--codex-config-toml",
+  "seo": "/guides/codex-config-toml",
+  "alt": "codex config.toml: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "160e17bd6508f15e"
+ },
+ {
+  "id": "guides--codex-dangerously-skip-permissions",
+  "seo": "/guides/codex-dangerously-skip-permissions",
+  "alt": "codex permissions: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "6947e613491174bc"
+ },
+ {
+  "id": "guides--codex-hooks",
+  "seo": "/guides/codex-hooks",
+  "alt": "how to set up codex hooks: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
+  "hash": "3805723cccce610f"
+ },
+ {
+  "id": "guides--codex-linux",
+  "seo": "/guides/codex-linux",
+  "alt": "how to install codex on linux: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "934a1c4a68cc68db"
+ },
+ {
+  "id": "guides--codex-mcp",
+  "seo": "/guides/codex-mcp",
+  "alt": "codex mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "d15bde26c772a151"
+ },
+ {
   "id": "guides--codex-mobile",
   "seo": "/guides/codex-mobile",
   "alt": "codex mobile: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
   "hash": "bb3e2c797e7cfd35"
+ },
+ {
+  "id": "guides--codex-plan-mode",
+  "seo": "/guides/codex-plan-mode",
+  "alt": "codex plan mode: three pixel bots in a line, heading for a map, on a hill under a blue pixel sky",
+  "hash": "2f4b1155290a01d4"
+ },
+ {
+  "id": "guides--codex-plugin-for-claude-code",
+  "seo": "/guides/codex-plugin-for-claude-code",
+  "alt": "codex in claude code: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "73e20d84f9395fe3"
+ },
+ {
+  "id": "guides--codex-remote-control",
+  "seo": "/guides/codex-remote-control",
+  "alt": "codex remote control: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "0d3680d8aa48b9e1"
+ },
+ {
+  "id": "guides--codex-resume",
+  "seo": "/guides/codex-resume",
+  "alt": "codex resume: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "a9fbf932d5588f14"
+ },
+ {
+  "id": "guides--codex-skills",
+  "seo": "/guides/codex-skills",
+  "alt": "codex skills: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "428950067a533e79"
+ },
+ {
+  "id": "guides--codex-subagents",
+  "seo": "/guides/codex-subagents",
+  "alt": "how to use codex subagents: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "ba43fe154c9e8b85"
+ },
+ {
+  "id": "guides--codex-usage",
+  "seo": "/guides/codex-usage",
+  "alt": "codex usage: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "828898a76ef2fa2f"
  },
  {
   "id": "guides--codex-usage-reset",
@@ -1224,10 +1338,52 @@
   "hash": "56d13e173ef9897b"
  },
  {
+  "id": "guides--codex-vs-code",
+  "seo": "/guides/codex-vs-code",
+  "alt": "codex in vs code: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "9b805642d9e9d062"
+ },
+ {
+  "id": "guides--codex-windows",
+  "seo": "/guides/codex-windows",
+  "alt": "codex on windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "2c60743ff8aebf99"
+ },
+ {
   "id": "guides--copilot-for-powerpoint",
   "seo": "/guides/copilot-for-powerpoint",
   "alt": "copilot for powerpoint: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
   "hash": "cc94b099ce5c491b"
+ },
+ {
+  "id": "guides--cursor-cloud-agents",
+  "seo": "/guides/cursor-cloud-agents",
+  "alt": "where did cursor background agents go?: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
+  "hash": "c50ee8d249f3f289"
+ },
+ {
+  "id": "guides--cursor-mcp",
+  "seo": "/guides/cursor-mcp",
+  "alt": "cursor mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "9ba18e5e9a43339b"
+ },
+ {
+  "id": "guides--cursor-rules",
+  "seo": "/guides/cursor-rules",
+  "alt": "cursor rules: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "cfbd8ac20e45dffa"
+ },
+ {
+  "id": "guides--cursor-student-discount",
+  "seo": "/guides/cursor-student-discount",
+  "alt": "cursor student discount: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "61adbc5024ed4668"
+ },
+ {
+  "id": "guides--cursor-usage-limits",
+  "seo": "/guides/cursor-usage-limits",
+  "alt": "hit a cursor usage limit mid-task?: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "889ab9f465959a2f"
  },
  {
   "id": "guides--delete-chatgpt-account",
@@ -1492,6 +1648,18 @@
   "seo": "/guides/is-chatgpt-safe",
   "alt": "is chatgpt safe to use?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
   "hash": "0ef1735c441283b6"
+ },
+ {
+  "id": "guides--is-codex-free",
+  "seo": "/guides/is-codex-free",
+  "alt": "codex free trial: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "46a0d06389b4741a"
+ },
+ {
+  "id": "guides--is-cursor-free",
+  "seo": "/guides/is-cursor-free",
+  "alt": "is cursor free?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "2688615db0c2b37e"
  },
  {
   "id": "guides--is-grok-bot-safe",
@@ -3120,6 +3288,12 @@
   "hash": "25ae2162a0296059"
  },
  {
+  "id": "vs--antigravity-vs-codex",
+  "seo": "/vs/antigravity-vs-codex",
+  "alt": "antigravity vs codex: a purple pixel bot beside tiles saying Antigravity and Codex, on a hill under a blue pixel sky",
+  "hash": "0f5c6a6672481985"
+ },
+ {
   "id": "vs--chatgpt-agent",
   "seo": "/vs/chatgpt-agent",
   "alt": "chatgpt work vs dusk bot: an orange pixel bot facing a tile saying ChatGPT Work, with a vs badge between them, on a hill under a blue pixel sky",
@@ -3204,6 +3378,12 @@
   "hash": "71bc94667d9f6ed8"
  },
  {
+  "id": "vs--codex-vs-chatgpt",
+  "seo": "/vs/codex-vs-chatgpt",
+  "alt": "codex vs chatgpt: a purple pixel bot beside tiles saying Codex and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "e3da9c6f6b83963d"
+ },
+ {
   "id": "vs--codex-vs-copilot",
   "seo": "/vs/codex-vs-copilot",
   "alt": "codex vs copilot: a mint pixel bot beside tiles saying Codex and Copilot, on a hill under a blue pixel sky",
@@ -3220,6 +3400,18 @@
   "seo": "/vs/cursor-vs-claude-code-vs-codex",
   "alt": "cursor vs claude code vs codex: a purple pixel bot beside tiles saying Cursor, Claude Code and Codex, on a hill under a blue pixel sky",
   "hash": "035601e554c5f8ea"
+ },
+ {
+  "id": "vs--cursor-vs-grok-build",
+  "seo": "/vs/cursor-vs-grok-build",
+  "alt": "cursor vs grok build: a yellow pixel bot beside tiles saying Cursor and Grok Build, on a hill under a blue pixel sky",
+  "hash": "bd9ec6c74f1d7d0a"
+ },
+ {
+  "id": "vs--cursor-vs-windsurf",
+  "seo": "/vs/cursor-vs-windsurf",
+  "alt": "cursor vs windsurf: an orange pixel bot beside tiles saying Cursor and Windsurf, on a hill under a blue pixel sky",
+  "hash": "480d4d12f5e45f55"
  },
  {
   "id": "vs--deepseek-vs-chatgpt",

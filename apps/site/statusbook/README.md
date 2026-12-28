@@ -36,7 +36,10 @@ parts of a shared feed (`group:Fortnite` for a whole group).
 
 The 150 most looked for feeds every 5 minutes, the next 500 every 30, the rest every 3 hours. Any of them every 5 minutes while it has trouble or an open notice.
 Opening a page whose answer is older than 5 minutes asks again at once (60 such a minute at most) and the page picks the new answer up by itself.
-At most 8 requests at once and one at a time for each host, with `If-None-Match`.
+Most feeds sit with one provider, which also answers the live `/is-claude-down` pages from the same server address, so these hold for everything above, long lists and opened pages too:
+at most **2 requests a second** in total and one at a time for each provider (`statuspage`, `betterstack`, `instatus`, `statusio`, or the company's own host), with `If-None-Match`.
+On a 429, or a 403 from a page that was open to us, the whole provider rests for a minute, twice as long each time up to an hour, and goes on slower after it.
+When there is too much to do, everything slows down alike. `node statusbook/tools/load.mjs <copy of the data> 30` counts it all from the outside.
 The long list only when something moved (10 minutes apart at least) and once a day. Errors double the wait, up to 6 hours; `Retry-After` is kept.
 Statuspage's robots.txt asks crawlers to stay out of `/api/`. We read those addresses because the company's own `/api` page offers them to programs. History pages are only read where robots.txt lets us.
 `DUSK_CATALOG=still` asks nobody.

@@ -16,7 +16,8 @@ export function createFamily({ dataDir, siteData, siteUrl, page, asset, state, l
   owns(path),               // cheap, no disk
   render(path, { state, query, wantsMarkdown }),
                             // null (404), { redirect: '/new' } (301), or
-                            // { title, description, body, canonical?, head?, jsonLd?, styles?, scripts?, kind?, card?, markdown?, status?, updatedAt, cacheSeconds? }
+                            // { title, description, body, canonical?, head?, jsonLd?, styles?, scripts?, kind?, card?, markdown?, status?, updatedAt, cacheSeconds?,
+                            //   connect?: ['https://github.com'] (the only outside addresses this page's script may ask) }
   list(),                   // every address worth making: { path, score, family, updatedAt, group }
   files(path),              // null or { type, body, cacheSeconds? }: its json, svg, rss, ics. never indexable, any site may read them
 }

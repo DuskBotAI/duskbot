@@ -50,7 +50,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     for (const s of bySource.get(id) || []) {
       if (moved || !sum.has(s.id)) try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); }
       if (moved) { near_.dirty = true; heat(id); }
-      if (ok) { const c = (counts[s.id] ||= [0, 0]); c[0]++; if (FINE.has(sum.get(s.id)?.state)) c[1]++; }
+      if (ok) { const c = (counts[s.id] ||= [0, 0, 0]), t = now(); if (t - (c[2] || 0) >= 0.9 * book.usual(id)) { c[0]++; c[2] = t; if (FINE.has(sum.get(s.id)?.state)) c[1]++; } }
     }
   }
   // a strip is of the day it was made; on the next ones it moves along

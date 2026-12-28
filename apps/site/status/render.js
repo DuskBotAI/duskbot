@@ -214,7 +214,7 @@ export function hubBody(art, all, { now, since, sourceFor, checkedAt }) {
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>ai status</p>
 <h1>which ai is down right now?</h1>
 <p class="st-answer" data-slot="answer" aria-live="polite"><b>${esc(yes)}</b> ${esc(rest)}</p>
-<p class="st-now">${SERVICES.length} ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do.</p>
+<p class="st-now">${SERVICES.length} ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do. for everything else, from github to zoom, see <a href="/status/all">every service we read</a>.</p>
 <p class="st-check"><span data-slot="check">${checkedAt ? `${SERVICES.some((s) => all[s.id].stale) ? 'oldest answer' : 'checked'} at ${stamp(checkedAt)}. ` : ''}</span></p>
 </header>
 <div data-slot="scene">${crowd(art, all)}</div>

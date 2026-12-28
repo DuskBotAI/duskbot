@@ -78,7 +78,7 @@ test('the budget: conditional requests, the long list only when something moved,
   t += 5 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 1, 'nothing moved: one small request');
   answers['https://status.acme.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); t += 15 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 3, 'it moved: the list too');
   answers['https://status.acme.test/api/v2/summary.json'] = () => new Response('', { status: 429, headers: { 'retry-after': '900' } }); await f.book.check('acme'); const m = f.book.meta.get('acme'); assert.equal(m.fails, 1); assert.equal(m.retry, 900_000); assert.match(m.error, /429/);
-  assert.deepEqual(BUDGET.every, [5 * MIN, 30 * MIN, 180 * MIN]); assert.ok(BUDGET.atOnce <= 8); await f.stop();
+  assert.deepEqual(BUDGET.every, [5 * MIN, 30 * MIN, 180 * MIN]); assert.ok(BUDGET.atOnce <= 6); await f.stop();
 });
 test('the rhythm: said as it is, faster with trouble, and an answer older than twice its time says nothing', async () => {
   let t = NOW; const answers = good(), { f } = await family(answers, { now: () => t }), see = (p) => text(f.render(p));
@@ -91,10 +91,20 @@ test('opening an old page asks again, once, and not without end', async () => {
   let t = NOW; const { f, ask } = await family(good(), { now: () => t }); f.book.start(); t += 20 * MIN; const n = ask.log.length; const o = f.render('/status/calm'); assert.match(o.body, /data-asked/); assert.match(text(o), /asking again now/); assert.ok(o.cacheSeconds <= 5);
   await new Promise((r) => { setTimeout(r, 700); }); const calm = () => ask.log.slice(n).filter((x) => x.url.includes('calm')).length; assert.equal(calm(), 1); assert.doesNotMatch(f.render('/status/calm').body, /data-asked/); await f.stop();
 });
-test('one request at a time for each host', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')); let open = 0, most = 0, n = 0; const sources = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`s${i}`, { k: 'statusio', h: 'x', x: `${i}` }]));
-  const b = createBook({ dir, sources, log: quiet, budget: { every: [1, 1, 1] }, fetch: async () => { n++; open++; most = Math.max(most, open); await new Promise((r) => { setTimeout(r, 40); }); open--; return new Response('', { status: 500 }); } });
-  b.start(); await new Promise((r) => { setTimeout(r, 1500); }); await b.stop(); assert.ok(n >= 3); assert.equal(most, 1);
+// a poller on many made-up feeds of one provider and one of another, with the starts of its requests written down
+async function polled({ answer, ms = 1200, feeds = 40, before = () => {} }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), hits = []; let open = 0, most = 0;
+  const sources = { ...Object.fromEntries(Array.from({ length: feeds }, (_, i) => [`s${i}`, { k: 'statuspage', h: `status.s${i}.test` }])), other: { k: 'betterstack', h: 'status.other.test' } };
+  const b = createBook({ dir, sources, log: quiet, budget: { gap: 50 }, fetch: async (url) => { const host = new URL(url).hostname, ours = !host.includes('other'); hits.push({ at: performance.now(), host }); if (ours) most = Math.max(most, ++open); await new Promise((r) => { setTimeout(r, 30); }); if (ours) open--; return answer(url); } });
+  before(b); b.start(); await new Promise((r) => { setTimeout(r, ms); }); const slowed = b.slowed(); await b.stop(); return { hits, most, slowed };
+}
+test('never more than the budget a second, long lists included, and one at a time for a provider whatever the company', async () => {
+  assert.equal(BUDGET.gap, 500); const { hits, most } = await polled({ answer: (url) => new Response(url.includes('incidents') ? list([]) : summary()) });
+  assert.ok(hits.length >= 8, `${hits.length}`); assert.equal(most, 1); for (let i = 1; i < hits.length; i++) assert.ok(hits[i].at - hits[i - 1].at >= 45, `${hits[i].at - hits[i - 1].at} ms apart`);
+});
+test('a 429 or a new 403 rests the whole provider and nobody else, and a page that was always closed rests nobody', async () => {
+  for (const status of [429, 403]) { const { hits, slowed } = await polled({ answer: (url) => new Response('', { status: url.includes('other') ? 500 : status }) }); assert.equal(hits.filter((h) => !h.host.includes('other')).length, 1); assert.equal(hits.filter((h) => h.host.includes('other')).length, 1); assert.deepEqual(slowed, ['statuspage']); }
+  const { hits, slowed } = await polled({ answer: () => new Response('', { status: 403 }), before: (b) => { for (const m of b.meta.values()) m.error = 'answered 403'; } }); assert.ok(hits.length > 5); assert.deepEqual(slowed, []);
 });
 test('a notice that leaves the list is closed, a failing feed keeps the last answer, a list that empties is not believed', async () => {
   let t = NOW; const answers = good(summary({ p1: 'major_outage' }, [inc('live', 1, null, { parts: ['p1'] })])), { f } = await family(answers, { now: () => t });

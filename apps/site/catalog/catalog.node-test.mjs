@@ -63,6 +63,11 @@ test('markdown for assistants, json for programs, both never indexed, and css th
   const first = await get('/fake/thing-1'), again = await get('/fake/thing-1', { 'if-none-match': first.headers.get('etag') }); assert.equal(again.status, 304);
 });
 
+test('a page may reach the addresses it names and no others', async (t) => {
+  const { createHost } = await import('./host.js'), host = await createHost({ id: 'fake', dir: folder(t), root: landing, siteUrl, log: quiet }); host.family.start(); const plain = host.family.render;
+  host.family.render = (...a) => ({ ...plain(...a), connect: ['https://github.com', 'https://evil.test; script-src *', 'http://a.test', "'unsafe-inline'"] }); assert.deepEqual((await host.answer('/fake/thing-1')).connect, ['https://github.com']);
+});
+
 test('a tracking tag shares the page, a question gets its own answer that is not kept', async (t) => {
   const { get, catalog } = await site(t, folder(t));
   await get('/fake/thing-1?utm_source=x&ref=y'); assert.equal(catalog.kept.answers, 1);
@@ -150,9 +155,16 @@ test('thin, broken, moved and twin pages never go out, and a page follows the on
   assert.deepEqual(out.paths.map((p) => p.path), ['/x/a', '/x/a/deep', '/x/b']); assert.equal(out.skipped.length, 4);
 });
 
-test('"page not found" keeps a short page out, not a long one that tells of an outage', () => {
-  const made_ = (n) => faults('/x', { status: 200, type: 'text/html', body: `<head><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}/x"></head><main>${'word '.repeat(n)} page not found</main>` }, siteUrl);
-  assert.match(made_(150)[0], /reads as empty/); assert.deepEqual(made_(400), []); assert.match(made_(20)[0], /thin/);
+test('"page not found" keeps a page out when we say it, not when a company does', () => {
+  const made_ = (say, n = 150) => faults('/x', { status: 200, type: 'text/html', body: `<head><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}/x"></head><main>${'word '.repeat(n)} ${say}</main>` }, siteUrl);
+  assert.match(made_('<p>page not found</p>')[0], /reads as empty/); assert.match(made_('ok', 20)[0], /thin/);
+  for (const theirs of ['<blockquote><p>page not found</p></blockquote>', '<a href="/y"><span>page not found</span></a>', '<h1>page not found</h1>', 'posted &quot;page not found&quot; today']) assert.deepEqual(made_(theirs), []);
+});
+
+test('the first wave keeps to its mix, and a page whose parent has no room waits', async () => {
+  const words = 'word '.repeat(150), rows = [['/s/a', 'service', 9], ['/s/b', 'service', 8], ['/s/c', 'service', 1], ['/s/a/x', 'part', 7], ['/s/c/y', 'part', 6], ['/s/b/z', 'part', 2], ['/m', 'other', 99]];
+  const host = { id: 'fake', family: { list: () => rows.map(([p, group, score]) => ({ path: p, group, score })) }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
+  const out = await choose({ hosts: [host], state: { pages: {}, held: [] }, count: 4, quota: { service: 2, part: 2 }, siteUrl, log: quiet }); assert.deepEqual(out.paths.map((x) => x.path).sort(), ['/s/a', '/s/a/x', '/s/b', '/s/b/z']);
 });
 
 // ---- the rules, with made-up answers from google ----

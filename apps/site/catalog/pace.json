@@ -1,5 +1,6 @@
 {
   "_about": "how fast pages made from data are given to google, by the daily job (loop.mjs). plain numbers, change them here. shares are between 0 and 1. owner, 29 december 2026: about 2,000 at once first, then more by themselves after seeing how google takes them.",
+  "first_wave": { "front|service": 1100, "part": 350, "incident|month": 50, "explorer|best|provider|new|model|pair": 500 },
   "families": {
     "status": { "on": true },
     "models": { "on": true },

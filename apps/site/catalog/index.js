@@ -92,6 +92,8 @@ export function createCatalog({ dir, root, siteData = null, siteUrl = 'https://d
     if (e.none) return false;
     const headers = { 'Cache-Control': e.cache, ...e.headers };
     if (e.robots && !res.hasHeader('X-Robots-Tag')) headers['X-Robots-Tag'] = e.robots;
+    // a page may be let through to a few named addresses, on top of what the whole site allows
+    const policy = e.connect?.length && res.getHeader('Content-Security-Policy'); if (policy) headers['Content-Security-Policy'] = String(policy).replace("connect-src 'self'", `connect-src 'self' ${e.connect.join(' ')}`);
     if (e.location) { res.writeHead(e.status, { ...headers, Location: encodeURI(e.location), 'Content-Length': 0 }); res.end(); return true; }
     headers.Vary = e.vary || 'Accept-Encoding'; headers['Content-Type'] = e.type; headers.ETag = e.tag;
     if (e.status === 200 && String(req.headers['if-none-match'] || '').split(',').some((t) => t.trim() === e.tag)) { res.writeHead(304, headers); res.end(); return true; }

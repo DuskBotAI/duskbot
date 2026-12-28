@@ -24,8 +24,7 @@
     "/ai-plans/claude",
     "/ai-plans/claude-limits",
     "/guides/claude-free-trial",
-    "/guides/use-claude-code-free",
-    "/guides/how-to-pronounce-claude"
+    "/guides/use-claude-code-free"
   ],
   "connectors": [],
   "art": {
@@ -153,7 +152,7 @@
     },
     {
       "h": "when is claude pro worth paying for?",
-      "md": "**pay when waiting for a reset regularly gets in the way of finishing a job, or when you need a specific paid feature.**\n\nif you can finish your meeting recap on free, keep it. if you want claude to [run a task on a schedule](/guides/claude-scheduled-tasks), pro includes that.[^commands.claude-free.scheduled_tasks]\n\nif you’re paying for more usage, pro gives you at least 5 times the free allowance per five-hour session.[^commands.claude-free.when_to_upgrade] anthropic doesn’t promise five times as many messages or five times the weekly allowance.[^commands.claude-free.when_to_upgrade]\n\nas of 29 december 2026, eligible paid plans, including pro, get up to twice the usual allowance until 4 pm pt on 3 january 2027.[^14] the offer covers paid plans only.[^14]\n\nanthropic applies the increase automatically to eligible accounts created before 10 am pt on 21 december 2026.[^14] judge pro by the allowance you get after the holiday offer ends.\n\ncompare the [monthly and annual claude prices](/ai-plans/claude) against the time you lose waiting. if you choose pro, keep an eye on usage credits. turning them on lets work continue past your allowance at standard api rates, on top of your subscription.[^commands.claude-free.limit_reached]"
+      "md": "**pay when waiting for a reset regularly gets in the way of finishing a job, or when you need a specific paid feature.**\n\nif you can finish your meeting recap on free, keep it. if you want claude to [run a task on a schedule](/guides/claude-scheduled-tasks), pro includes that.[^commands.claude-free.scheduled_tasks]\n\nif you’re paying for more usage, pro gives you at least 5 times the free allowance per five-hour session.[^commands.claude-free.when_to_upgrade] anthropic doesn’t promise five times as many messages or five times the weekly allowance.[^commands.claude-free.when_to_upgrade]\n\nuntil 4 pm pacific time on 3 january 2027, eligible paid plans, including pro, get twice the usual allowance.[^commands.claude-discount.holiday_double_usage] it applies automatically to accounts created before 10 am pacific time on 21 december 2026.[^commands.claude-discount.holiday_account_cutoff] the free plan isn’t included. judge pro by the allowance you get after the holiday offer ends.\n\ncompare the [monthly and annual claude prices](/ai-plans/claude) against the time you lose waiting. if you choose pro, keep an eye on usage credits. turning them on lets work continue past your allowance at standard api rates, on top of your subscription.[^commands.claude-free.limit_reached]"
     }
   ],
   "faq": [
@@ -253,5 +252,11 @@
     "status": "approved",
     "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (5 rounds); findings applied",
     "at": "2026-12-29"
-  }
+  },
+  "until": [
+    {
+      "day": "2027-01-03",
+      "text": "\n\nuntil 4 pm pacific time on 3 january 2027, eligible paid plans, including pro, get twice the usual allowance.[^commands.claude-discount.holiday_double_usage] it applies automatically to accounts created before 10 am pacific time on 21 december 2026.[^commands.claude-discount.holiday_account_cutoff] the free plan isn’t included. judge pro by the allowance you get after the holiday offer ends."
+    }
+  ]
 }

@@ -145,7 +145,7 @@
     },
     {
       "h": "how do i try claude pro without getting charged?",
-      "md": "**a guest pass normally starts a 7-day trial that turns into a paid subscription.**[^commands.claude-students.guest_pass_trial] you need a valid payment method. cancel before the last day to avoid the renewal charge.[^14]\n\nif you know a current pro or max subscriber who’s been subscribed for at least 31 days, ask if they have a pass.[^commands.claude-students.guest_pass_referrer] the usual limit is one per person and account. even a previous trial or access through team or enterprise can rule you out.[^commands.claude-students.guest_pass_recipient]\n\nthe holiday offer runs until 4 pm pacific time on 3 january 2027. it adds 1 guest pass on max or 2 on ultra if your friend pays on the web and has subscribed for at least 31 days.[^17]\n\nthese extra passes aren’t available if your friend is billed in the eu, uk, switzerland, norway, iceland, liechtenstein, south korea, brazil, israel, india or indonesia.[^17]\n\nmake sure the checkout shows the [pro trial](/guides/claude-free-trial). choosing a plan without a trial can charge you immediately and still use up the pass.[^9]\n\nif you subscribed directly through anthropic, you can cancel in **settings → billing** and keep the trial until it ends.[^14]\n\nskip sites selling student codes or shared logins. anthropic prohibits selling guest passes and referral links or posting them on coupon sites.[^commands.claude-students.unofficial_discount_warning] its support team can’t issue a personal discount code either.[^1]"
+      "md": "**a guest pass normally starts a 7-day trial that turns into a paid subscription.**[^commands.claude-students.guest_pass_trial] you need a valid payment method. cancel before the last day to avoid the renewal charge.[^14]\n\nif you know a current pro or max subscriber who’s been subscribed for at least 31 days, ask if they have a pass.[^commands.claude-students.guest_pass_referrer] the usual limit is one per person and account. even a previous trial or access through team or enterprise can rule you out.[^commands.claude-students.guest_pass_recipient]\n\nuntil 4 pm pacific time on 3 january 2027, a holiday offer adds 1 guest pass on max or 2 on ultra if your friend pays on the web and has subscribed for at least 31 days.[^commands.claude-trial.holiday_extra_passes]\n\nthose extra passes aren’t available if your friend is billed in the eu, uk, switzerland, norway, iceland, liechtenstein, south korea, brazil, israel, india or indonesia.[^commands.claude-trial.holiday_pass_excluded_countries]\n\nmake sure the checkout shows the [pro trial](/guides/claude-free-trial). choosing a plan without a trial can charge you immediately and still use up the pass.[^9]\n\nif you subscribed directly through anthropic, you can cancel in **settings → billing** and keep the trial until it ends.[^14]\n\nskip sites selling student codes or shared logins. anthropic prohibits selling guest passes and referral links or posting them on coupon sites.[^commands.claude-students.unofficial_discount_warning] its support team can’t issue a personal discount code either.[^1]"
     },
     {
       "h": "is annual pro cheaper if i only need it during term?",
@@ -250,11 +250,6 @@
       "label": "anthropic on accounts that don’t qualify for promotions",
       "url": "https://support.claude.com/en/articles/11107691-why-is-a-coupon-or-promotion-not-available-for-my-account",
       "checked": "2026-12-29"
-    },
-    {
-      "label": "anthropic on holiday guest passes and billing-country exclusions",
-      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
-      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
@@ -264,5 +259,11 @@
     "status": "approved",
     "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
     "at": "2026-12-29"
-  }
+  },
+  "until": [
+    {
+      "day": "2027-01-03",
+      "text": "\n\nuntil 4 pm pacific time on 3 january 2027, a holiday offer adds 1 guest pass on max or 2 on ultra if your friend pays on the web and has subscribed for at least 31 days.[^commands.claude-trial.holiday_extra_passes]\n\nthose extra passes aren’t available if your friend is billed in the eu, uk, switzerland, norway, iceland, liechtenstein, south korea, brazil, israel, india or indonesia.[^commands.claude-trial.holiday_pass_excluded_countries]"
+    }
+  ]
 }

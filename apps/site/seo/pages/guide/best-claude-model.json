@@ -23,8 +23,7 @@
     "/vs/claude-sonnet-vs-opus",
     "/vs/claude-fable-vs-opus",
     "/guides/how-many-tokens-claude-pro",
-    "/guides/claude-api-pricing",
-    "/guides/how-to-pronounce-claude"
+    "/guides/claude-api-pricing"
   ],
   "connectors": [],
   "art": {
@@ -131,7 +130,7 @@
     },
     {
       "h": "how much faster will a bigger model use up my plan?",
-      "md": "**anthropic gives no fixed number of sonnet messages you give up for an opus reply.** the model, conversation length, difficulty and features you use all affect how soon you reach your limit.[^commands.claude-models-choice.usage_limits] higher effort also gets you to your limit sooner.[^commands.claude-models-choice.effort_effect]\n\nthe api prices in the table won’t tell you how many [messages you get on pro](/guides/how-many-tokens-claude-pro). open **settings** → **usage** to see how your usage changes as you work.[^1] your chats and claude code sessions draw from the same allowance.[^1]\n\nas of 29 december 2026, eligible pro, max and ultra accounts created before 10 am pt on 21 december get up to twice their usual limits until 4 pm pt on 3 january 2027.[^5]\n\non max and ultra, fable uses up your weekly limit faster than the other three models.[^commands.claude-models-choice.fable_usage_burn] its 50% allowance comes out of your existing week.[^commands.claude-models-choice.fable_max_allowance]\n\nif you’ve already spent more than half your weekly allowance on other models, fable can use only what’s left. when you reach the fable limit, switch models to use any remaining plan allowance or pay with usage credits to continue on fable.[^3]"
+      "md": "**anthropic gives no fixed number of sonnet messages you give up for an opus reply.** the model, conversation length, difficulty and features you use all affect how soon you reach your limit.[^commands.claude-models-choice.usage_limits] higher effort also gets you to your limit sooner.[^commands.claude-models-choice.effort_effect]\n\nthe api prices in the table won’t tell you how many [messages you get on pro](/guides/how-many-tokens-claude-pro). open **settings** → **usage** to see how your usage changes as you work.[^1] your chats and claude code sessions draw from the same allowance.[^1]\n\nuntil 4 pm pacific time on 3 january 2027, eligible pro, max and ultra accounts created before 10 am pacific time on 21 december 2026 get twice their usual limits.[^commands.claude-discount.holiday_double_usage]\n\non max and ultra, fable uses up your weekly limit faster than the other three models.[^commands.claude-models-choice.fable_usage_burn] its 50% allowance comes out of your existing week.[^commands.claude-models-choice.fable_max_allowance]\n\nif you’ve already spent more than half your weekly allowance on other models, fable can use only what’s left. when you reach the fable limit, switch models to use any remaining plan allowance or pay with usage credits to continue on fable.[^3]"
     }
   ],
   "faq": [
@@ -197,5 +196,11 @@
     "status": "approved",
     "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (5 rounds); findings applied",
     "at": "2026-12-29"
-  }
+  },
+  "until": [
+    {
+      "day": "2027-01-03",
+      "text": "\n\nuntil 4 pm pacific time on 3 january 2027, eligible pro, max and ultra accounts created before 10 am pacific time on 21 december 2026 get twice their usual limits.[^commands.claude-discount.holiday_double_usage]"
+    }
+  ]
 }

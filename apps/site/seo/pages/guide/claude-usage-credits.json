@@ -60,7 +60,7 @@
         "src": [
           1,
           3,
-          8
+          7
         ]
       },
       {
@@ -75,7 +75,7 @@
           1,
           3,
           4,
-          8
+          7
         ]
       },
       {
@@ -88,21 +88,20 @@
         ],
         "src": [
           5,
-          13
+          12
         ]
       },
       {
-        "label": "holiday guest pass reward",
+        "label": "guest pass reward",
         "cells": [
-          "eligible max and ultra subscribers get $10 in usage credits when their guest becomes a paying subscriber.[^commands.claude-usage-credits.guest_pass_reward]",
-          "anywhere your usage credits work, on the referrer’s account.[^7]",
-          "one year after receipt for this offer.[^commands.claude-usage-credits.guest_pass_reward] forfeited if you cancel or move to the free plan.[^7]",
-          "not refundable and no cash value, except where the law requires a refund or in cases of fraud.[^8]"
+          "whoever sent the pass, if its offer includes a reward and the guest becomes a paying subscriber.[^6] the guest’s trial renews at the regular price unless they cancel.[^6] extra passes from the december 2026 holiday offer pay eligible max and ultra subscribers $10, which lasts one year.[^commands.claude-usage-credits.guest_pass_reward]",
+          "anywhere your usage credits work, on the sender’s account.[^6]",
+          "90 days after issue unless the offer says otherwise.[^6] forfeited if you cancel or move to the free plan.[^6]",
+          "not refundable and no cash value, except where the law requires a refund or in cases of fraud.[^7]"
         ],
         "src": [
           6,
-          7,
-          8
+          7
         ]
       }
     ]
@@ -110,7 +109,7 @@
   "sections": [
     {
       "h": "how do i turn off claude usage credits?",
-      "md": "**open settings → usage and switch off usage credits.**[^commands.claude-usage-credits.disable_usage_credits] turning off auto-reload alone still lets claude spend the balance you already have.[^commands.claude-usage-credits.spending_stop]\n\nif you’re looking at a limit warning, do this before sending another message. the warning can stay on screen until your first paid request goes through. then it changes to “now using credits”.[^commands.claude-usage-credits.automatic_switch]\n\nlook under **settings** → **usage** for your spending this month and your next reset. buying credits leaves your [usual reset times](/ai-plans/claude-limits) unchanged.[^1][^2]\n\none reason the switch might be on when you don’t remember enabling it is a guest pass reward. accepting one gives anthropic permission to turn on usage credits.[^7]\n\non team and seat-based enterprise, turning off usage credits doesn’t stop charges for services such as code review and claude tag.[^3] to stop those charges, an owner can open **organization settings** → **usage** and set each service’s spend limit to $0 under **services**.[^3]"
+      "md": "**open settings → usage and switch off usage credits.**[^commands.claude-usage-credits.disable_usage_credits] turning off auto-reload alone still lets claude spend the balance you already have.[^commands.claude-usage-credits.spending_stop]\n\nif you’re looking at a limit warning, do this before sending another message. the warning can stay on screen until your first paid request goes through. then it changes to “now using credits”.[^commands.claude-usage-credits.automatic_switch]\n\nlook under **settings** → **usage** for your spending this month and your next reset. buying credits leaves your [usual reset times](/ai-plans/claude-limits) unchanged.[^1][^2]\n\none reason the switch might be on when you don’t remember enabling it is a guest pass reward. accepting one gives anthropic permission to turn on usage credits.[^6]\n\non team and seat-based enterprise, turning off usage credits doesn’t stop charges for services such as code review and claude tag.[^3] to stop those charges, an owner can open **organization settings** → **usage** and set each service’s spend limit to $0 under **services**.[^3]"
     },
     {
       "h": "how do i turn on extra usage without an open-ended bill?",
@@ -118,11 +117,11 @@
     },
     {
       "h": "why is claude spending credits when i still have pro usage left?",
-      "md": "**on pro, fable costs usage credits from the first request.** the same rule applies to standard seats on team and seat-based enterprise.[^commands.claude-usage-credits.fable_requires_credits]\n\nif you still have included usage, choose sonnet in the model picker to keep working on pro without spending credits.[^9][^11]\n\nmax, ultra and premium seats on team and seat-based enterprise include fable for up to 50% of the weekly allowance.[^commands.claude-usage-credits.fable_included_allowance] that share comes out of the same weekly allowance as your other models.[^9]\n\nonce you exhaust the fable share, you can keep using fable on paid credits.[^9] on max and ultra, the switch happens automatically if usage credits are on and you have a balance.[^commands.claude-usage-credits.automatic_switch] to stay within your allowance, switch models to use what’s left or turn off usage credits.[^9][^commands.claude-usage-credits.disable_usage_credits]"
+      "md": "**on pro, fable costs usage credits from the first request.** the same rule applies to standard seats on team and seat-based enterprise.[^commands.claude-usage-credits.fable_requires_credits]\n\nif you still have included usage, choose sonnet in the model picker to keep working on pro without spending credits.[^8][^10]\n\nmax, ultra and premium seats on team and seat-based enterprise include fable for up to 50% of the weekly allowance.[^commands.claude-usage-credits.fable_included_allowance] that share comes out of the same weekly allowance as your other models.[^8]\n\nonce you exhaust the fable share, you can keep using fable on paid credits.[^8] on max and ultra, the switch happens automatically if usage credits are on and you have a balance.[^commands.claude-usage-credits.automatic_switch] to stay within your allowance, switch models to use what’s left or turn off usage credits.[^8][^commands.claude-usage-credits.disable_usage_credits]"
     },
     {
       "h": "how much does one long claude reply cost?",
-      "md": "**in this example, one long fable 5.2 reply on pro costs $0.40 in usage credits before tax.**[^commands.claude-usage-credits.fable_requires_credits][^10] half the cost comes from what claude reads.\n\nsuppose you ask claude to rewrite a report. assume 25,000 input tokens and 5,000 output tokens, with no caching or tool calls. thinking is always on for fable 5.2 and counts toward the 5,000 output tokens.[^14][^15]\n\nas of 29 december 2026, these are the standard [claude api prices](/guides/claude-api-pricing) per million tokens for fable 5.2.[^models.claude-fable-5-2.api_input_per_mtok]\n\n```text\ninput   25,000 ÷ 1,000,000 × {{models.claude-fable-5-2.api_input_per_mtok}} = $0.20\noutput   5,000 ÷ 1,000,000 × {{models.claude-fable-5-2.api_output_per_mtok}} = $0.20\ntotal   $0.20 + $0.20 = $0.40 before tax\n```\n\nwhile the report is in context, claude reads it again as input with each new message in the same chat.[^16] that’s why a short follow-up can still cost money. claude counts project documents it reads as part of the input.[^1] if the next job has nothing to do with the report, start a fresh chat."
+      "md": "**in this example, one long fable 5.2 reply on pro costs $0.40 in usage credits before tax.**[^commands.claude-usage-credits.fable_requires_credits][^9] half the cost comes from what claude reads.\n\nsuppose you ask claude to rewrite a report. assume 25,000 input tokens and 5,000 output tokens, with no caching or tool calls. thinking is always on for fable 5.2 and counts toward the 5,000 output tokens.[^13][^14]\n\nas of 29 december 2026, these are the standard [claude api prices](/guides/claude-api-pricing) per million tokens for fable 5.2.[^models.claude-fable-5-2.api_input_per_mtok]\n\n```text\ninput   25,000 ÷ 1,000,000 × {{models.claude-fable-5-2.api_input_per_mtok}} = $0.20\noutput   5,000 ÷ 1,000,000 × {{models.claude-fable-5-2.api_output_per_mtok}} = $0.20\ntotal   $0.20 + $0.20 = $0.40 before tax\n```\n\nwhile the report is in context, claude reads it again as input with each new message in the same chat.[^15] that’s why a short follow-up can still cost money. claude counts project documents it reads as part of the input.[^1] if the next job has nothing to do with the report, start a fresh chat."
     },
     {
       "h": "does claude code use my usage credits?",
@@ -130,25 +129,21 @@
     },
     {
       "h": "should i buy credits, get a bundle or upgrade to max?",
-      "md": "**buy capped credits for an occasional deadline. upgrade when the extra work your new plan would cover regularly costs more than the price difference.**\n\nfor [pro versus max](/ai-plans/claude-pro-vs-max), here’s the gap with monthly billing as of 29 december 2026.[^plans.claude.max.month]\n\n```text\nmax minus pro\n{{plans.claude.max.month}} - {{plans.claude.pro.month}} = $80 before tax\n```\n\nlook at your usage history in **settings** → **usage**.[^1] compare the credits you consumed each month with that gap. a large purchase can cover several months, so a single receipt can make upgrading look cheaper than it is.\n\nmax includes five times pro’s session and weekly usage.[^11] if you upgrade after hitting a limit, the new allowance applies immediately.[^commands.claude-usage-credits.upgrade_timing]\n\nif your extra spending stays below the gap, look at **buy usage credits** → **select a bundle size**. discounts vary by account and bundle size.[^4] buy only what you expect to use before expiry.\n\nthere’s a catch with large purchases. a bundle that takes you past the monthly discount threshold gets no discount at all. the threshold is $2,000 in bundle value for individuals and $3,000 for team.[^commands.claude-usage-credits.bundle_discount_caps]"
+      "md": "**buy capped credits for an occasional deadline. upgrade when the extra work your new plan would cover regularly costs more than the price difference.**\n\nfor [pro versus max](/ai-plans/claude-pro-vs-max), here’s the gap with monthly billing as of 29 december 2026.[^plans.claude.max.month]\n\n```text\nmax minus pro\n{{plans.claude.max.month}} - {{plans.claude.pro.month}} = $80 before tax\n```\n\nlook at your usage history in **settings** → **usage**.[^1] compare the credits you consumed each month with that gap. a large purchase can cover several months, so a single receipt can make upgrading look cheaper than it is.\n\nmax includes five times pro’s session and weekly usage.[^10] if you upgrade after hitting a limit, the new allowance applies immediately.[^commands.claude-usage-credits.upgrade_timing]\n\nif your extra spending stays below the gap, look at **buy usage credits** → **select a bundle size**. discounts vary by account and bundle size.[^4] buy only what you expect to use before expiry.\n\nthere’s a catch with large purchases. a bundle that takes you past the monthly discount threshold gets no discount at all. the threshold is $2,000 in bundle value for individuals and $3,000 for team.[^commands.claude-usage-credits.bundle_discount_caps]\n\nuntil 4 pm pacific time on 3 january 2027, eligible paid accounts use their included allowance at half the usual rate. credits still cost the usual amount.[^commands.claude-discount.holiday_double_usage]"
     }
   ],
   "faq": [
     {
       "q": "what happens to my usage credits if i cancel claude?",
-      "a": "your purchased balance stays on your account, but you need an active paid plan to spend it.[^commands.claude-usage-credits.cancelled_plan_balance] deleting your account generally forfeits the balance. certain moves to an organization qualify for a refund on unused credits bought directly from anthropic.[^13] you forfeit guest pass rewards if you cancel or move to the free plan.[^7]"
+      "a": "your purchased balance stays on your account, but you need an active paid plan to spend it.[^commands.claude-usage-credits.cancelled_plan_balance] deleting your account generally forfeits the balance. certain moves to an organization qualify for a refund on unused credits bought directly from anthropic.[^12] you forfeit guest pass rewards if you cancel or move to the free plan.[^6]"
     },
     {
       "q": "do claude usage credits expire differently in japan, canada or taiwan?",
-      "a": "yes. in japan, personal usage credits bought on or after 10 september 2026 expire after six months. in canada and taiwan, purchased usage credits don’t expire.[^8] find the dates for your own purchases in **settings** → **usage**.[^1]"
+      "a": "yes. in japan, personal usage credits bought on or after 10 september 2026 expire after six months. in canada and taiwan, purchased usage credits don’t expire.[^7] find the dates for your own purchases in **settings** → **usage**.[^1]"
     },
     {
       "q": "why did i get a second receipt from anthropic?",
-      "a": "on the web, each credit purchase gets its own receipt, including a bundle or an automatic reload. open **settings** → **billing**, find the **invoices** section and select **view** beside the charge to see what you paid for.[^12]"
-    },
-    {
-      "q": "does the holiday promotion double my usage credits?",
-      "a": "no. through 3 january 2027 at 4 pm pacific time, eligible accounts use their included allowance at half the usual rate. credits still cost the usual amount.[^6]\n\neligible referrers earn credits when their guest pays for a plan.[^commands.claude-usage-credits.guest_pass_reward] the guest’s seven-day pro trial renews at the local price unless they cancel.[^6][^7]"
+      "a": "on the web, each credit purchase gets its own receipt, including a bundle or an automatic reload. open **settings** → **billing**, find the **invoices** section and select **view** beside the charge to see what you paid for.[^11]"
     }
   ],
   "sources": [
@@ -175,11 +170,6 @@
     {
       "label": "anthropic on monthly api credits and which claude code runs qualify",
       "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
-      "checked": "2026-12-29"
-    },
-    {
-      "label": "anthropic on the 2026 holiday promotion and guest rewards",
-      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
       "checked": "2026-12-29"
     },
     {
@@ -240,5 +230,11 @@
     "status": "approved",
     "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (2 rounds); findings applied",
     "at": "2026-12-29"
-  }
+  },
+  "until": [
+    {
+      "day": "2027-01-03",
+      "text": "\n\nuntil 4 pm pacific time on 3 january 2027, eligible paid accounts use their included allowance at half the usual rate. credits still cost the usual amount.[^commands.claude-discount.holiday_double_usage]"
+    }
+  ]
 }

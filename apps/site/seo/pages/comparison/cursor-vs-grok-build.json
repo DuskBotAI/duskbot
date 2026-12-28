@@ -1,0 +1,258 @@
+{
+  "path": "/vs/cursor-vs-grok-build",
+  "type": "comparison",
+  "title": "Cursor vs Grok Build and the plan switch you can skip",
+  "nav": "cursor vs grok build",
+  "h1": "is cursor now grok build?",
+  "description": "Find out why Cursor opens as Grok Build, which terminal command to use and what happens to your old subscription if you click Unify.",
+  "keyword": "cursor vs grok build",
+  "keywords": [
+    "is cursor grok build",
+    "cursor grok build rename",
+    "cursor becomes grok build",
+    "what happened to cursor"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/vs/opencode-vs-cursor",
+    "/vs/cursor-vs-claude-code-vs-codex"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor / Grok Build",
+    "props": [
+      "s-signpost",
+      "p-laptop"
+    ],
+    "bubble": "same app, new name"
+  },
+  "og_line": "same editor. the plan switch is optional.",
+  "answer": "cursor and grok build are the same desktop app, renamed on 30 november 2026.[^commands.cursor-vs-grok-build.rename_date] your editor and agent chats still work as before.[^commands.cursor-vs-grok-build.desktop_continuity] the app still reads `.cursor/rules` for project instructions.[^10] **unify** is a separate, permanent plan switch.[^7] skip it if you want to keep your current plan.",
+  "verdict": {
+    "them_title": "already paying for cursor",
+    "them": [
+      "your current plan, price and features continue until you change or cancel.[^6]",
+      "you can keep using the renamed app without combining your accounts.[^7]"
+    ],
+    "dusk_title": "signing up today",
+    "dusk": [
+      "new customers start on the x subscription, which includes grok and grok build.[^7]",
+      "you can add a personal x account for x benefits. that step is optional.[^commands.cursor-vs-grok-build.personal_x_optional]"
+    ]
+  },
+  "compare": {
+    "h": "what changed when cursor became grok build?",
+    "cols": [
+      "then",
+      "now"
+    ],
+    "rows": [
+      {
+        "label": "desktop app",
+        "cells": [
+          "cursor editor and agents window",
+          "grok build desktop, with the same editor and a rebuilt agents window"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "terminal",
+        "cells": [
+          "cursor's `agent` and the original grok build terminal",
+          "one combined terminal that starts with `grok`"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "plans",
+        "cells": [
+          "hobby, start (india only), pro, pro+, ultra and teams",
+          "existing plans continue. new customers start on the x subscription"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "commands in your scripts",
+        "cells": [
+          "scripts that call `agent`",
+          "existing calls to `agent` keep working"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "mentions",
+        "cells": [
+          "`@Cursor` in slack, github, linear and jira",
+          "`@Build` from 7 december 2026"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "project rules",
+        "cells": [
+          "`.mdc` files in `.cursor/rules`",
+          "the same folder and file extension in the agents window"
+        ],
+        "src": [
+          10
+        ]
+      },
+      {
+        "label": "personal settings",
+        "cells": [
+          "the editor and `cursor-agent` read folders such as `~/.cursor/skills/`",
+          "the editor still does. the new terminal reads `~/.grok/` with optional cursor paths"
+        ],
+        "src": [
+          11
+        ]
+      },
+      {
+        "label": "account",
+        "cells": [
+          "your cursor account and any separate grok account",
+          "keep them separate or combine eligible accounts through **unify**"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what happened to cursor?",
+      "md": "**you can pick up a cursor conversation in grok build.**[^commands.cursor-vs-grok-build.desktop_continuity]\n\nspacex bought cursor in august 2026.[^agents.cursor.maker] in november, the desktop app took the name of grok's existing terminal app.[^1]\n\nthe **agents window**, where you manage coding sessions, got a rewrite. it opened in beta on the day of the rename.[^2] the editor and your choice of models from other companies carried over.[^1]\n\nif you left a bug half fixed, start with the conversation where you pasted the error. there's no need to explain the bug all over again."
+    },
+    {
+      "h": "should i click unify on my old cursor plan?",
+      "md": "**once you complete the switch, even support can't undo it.**[^commands.cursor-vs-grok-build.permanent_switch]\n\nleave **unify** alone if all you want is to keep coding. switching is optional for individuals and eligible teams that manage their own subscriptions.[^9]\n\nbefore deciding, open `grok.com/dashboard/usage` and look for **other models**.[^6] on legacy pro, pro+, ultra and teams, that's the included allowance for models from other companies. even **auto** can spend it when it picks one of those models.[^6]\n\non the x subscription's premium plan and above, those models draw on prepaid credit.[^6] claude and gpt start costing you credit with the first request.[^7] if you use either regularly, compare [cursor plan prices and the cost of switching](/ai-plans/cursor) first."
+    },
+    {
+      "h": "who needs to cancel an old subscription?",
+      "md": "**if apple bills you for grok build, apple keeps charging after you switch.**[^8]\n\nafter switching on the web, cancel the old grok build subscription in **settings** on your iphone or ipad. request any refund from apple.[^8]\n\nif you bought grok, grok bot or x premium through google play, check your subscriptions there after switching.[^7] if one is still set to renew, cancel it in google play.[^7]\n\nif you bought grok, grok bot or x premium through the apple app store, grok cancels the subscription and requests a refund for unused time.[^7] apple decides on the refund.[^7]\n\nfor other eligible subscriptions you combine, checkout cancels the old plans and refunds the unused time automatically.[^7] your new billing cycle starts the day you switch.[^7]\n\nthere can still be a final invoice. if you used more than your old plan included and haven't paid for that extra work yet, the switch waits until you pay it.[^6]"
+    },
+    {
+      "h": "which grok build terminal do i have?",
+      "md": "**a version starting with `2.` means you're on the new terminal.**[^commands.cursor-vs-grok-build.unified_version]\n\nthe old grok build terminal and the new one look alike. the new one keeps the original interface and uses cursor's updated software to run the agent.[^commands.cursor-vs-grok-build.terminal_design]\n\nif you already use `grok`, run this to see your version.[^5]\n\n```sh\ngrok --version\n```\n\non a team managed by your organization, an admin has to combine the plans before you update.[^commands.cursor-vs-grok-build.managed_update] otherwise, pick the command for the terminal you already have.\n\n**original grok terminal**[^commands.cursor-vs-grok-build.update_grok]\n\n```sh\ngrok update --channel unified\n```\n\n**cursor's old `agent` terminal**[^commands.cursor-vs-grok-build.update_cursor]\n\n```sh\ncursor-agent update --channel grok\n```\n\nafter updating, run `grok` in your project folder. if your shell can't find the command, open a new terminal.[^4]"
+    },
+    {
+      "h": "where should i replace @cursor with @build?",
+      "md": "**change the mention in your team's instructions. leave working scripts alone.**\n\nsince 7 december, the tag for slack, github, linear and jira is `@Build` in place of `@Cursor`.[^commands.cursor-vs-grok-build.mention_change] existing command-line and api automations can keep calling `agent` as written.[^commands.cursor-vs-grok-build.automation_compatibility]\n\nsay your github issue template asks someone to tag `@Cursor` when a bug is ready to fix. update that line to use `@Build` instead.\n\nsearch for the full mention, including the `@` sign. replacing every occurrence of the word cursor would catch folder names too."
+    },
+    {
+      "h": "why does a cursor rule work in only one place?",
+      "md": "**keep `.cursor/rules` where it is and look at the file extension first.**\n\na plain `.md` file in that folder loads in the terminal. the desktop agents window ignores it.[^commands.cursor-vs-grok-build.markdown_rules]\n\nthe reverse can happen with a nested rule. the agents window reads `.cursor/rules/frontend/components.mdc` as a project rule. the terminal skips `.mdc` files inside subfolders.[^10]\n\non desktop, open **customize → rules** in the sidebar to see each rule's status. choose **new** next to your project to create a rule there.[^10]\n\nin the same project folder, this command lists the rules and other settings the terminal found.[^12]\n\n```sh\ngrok inspect\n```\n\nfor an instruction you want in every session on both, keep the `.mdc` file directly inside `.cursor/rules` and choose **always apply**.[^10] see [how cursor rules work](/guides/cursor-rules) for rules that should apply only to certain files."
+    },
+    {
+      "h": "why does my usage still say cursor?",
+      "md": "**look under cursor for work you did in grok build.**\n\nthe usage breakdown groups desktop activity and work from the new terminal under the **cursor** product line.[^plans.grok.facts.cursor_line] that label alone isn't evidence of a second subscription. use `grok.com/dashboard/billing` to see which plan you're paying for.[^6]\n\nthe old name also survives in some useful addresses. the desktop download is at `cursor.com/downloads` and the grok build marketplace is at `cursor.com/marketplace` today.[^3][^11]\n\nthe community forum still lives at `forum.cursor.com` with your existing posts and history.[^2]"
+    }
+  ],
+  "method": "we compared grok's rename announcement with its desktop, terminal and subscription instructions on 29 december 2026. the table separates the app rename from the later mention change.[^1]",
+  "faq": [
+    {
+      "q": "do i need an x account to keep using cursor?",
+      "a": "no. existing customers can keep their current plan.[^7] if you combine eligible personal grok build and grok accounts, adding a personal x account for x benefits is optional.[^8]"
+    },
+    {
+      "q": "can i still use claude or gpt in grok build?",
+      "a": "on legacy pro, pro+, ultra and teams, yes, through the included **other models** allowance.[^6][^7] legacy hobby and start don't include that allowance.[^6] on the x subscription, only premium and above offer claude and gpt. both use prepaid credit from the first request.[^6][^7]"
+    },
+    {
+      "q": "can i change my old cursor plan without clicking unify?",
+      "a": "yes, existing grok build customers can change tiers without switching to the x subscription. plans billed through the apple app store need to switch first.[^8] existing teams can also add seats or change seat types without switching.[^6]"
+    },
+    {
+      "q": "can i go back to the old grok build terminal?",
+      "a": "yes. on an organization-managed team, ask your admin.[^5] if you updated from the original grok terminal, use `grok update --legacy-stable` to go back.[^5] if you updated from cursor's `agent`, use `cursor-agent update --channel cursor` instead.[^5]\n\nif you used the install script on macos or linux, run `curl -fsSL https://x.ai/cli/install.sh | bash && grok update --legacy-stable` to go back.[^5] if `grok update --legacy-stable` fails with `unexpected argument`, run `grok update --stable` instead.[^5] your settings, sessions and sign-ins stay on disk.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok announcement of the cursor rename",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor community announcement and forum changes",
+      "url": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build desktop overview and downloads",
+      "url": "https://docs.grok.com/build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build terminal installation and sign in",
+      "url": "https://docs.grok.com/build/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build terminal updates and earlier versions",
+      "url": "https://docs.grok.com/build/whats-new",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build legacy plans and billing changes",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription and existing accounts",
+      "url": "https://docs.grok.com/x-subscription/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok account eligibility and apple subscriptions",
+      "url": "https://docs.grok.com/x-subscription/eligibility",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok on keeping a current subscription",
+      "url": "https://docs.grok.com/x-subscription/do-i-have-to-switch",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build project rules on desktop and terminal",
+      "url": "https://docs.grok.com/build/agents-window/rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build customization and home folders",
+      "url": "https://docs.grok.com/build/agents-window/customize-cursor",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build terminal command reference",
+      "url": "https://docs.grok.com/build/cli/reference",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

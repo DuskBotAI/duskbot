@@ -47,9 +47,9 @@
       {
         "label": "macos",
         "cells": [
-          "-",
+          "openai doesn't say",
           "chatgpt for macos from `chatgpt.com/download/`",
-          "-",
+          "openai doesn't say",
           "local projects, computer use and control from your phone"
         ],
         "src": [
@@ -109,7 +109,7 @@
       {
         "label": "windows",
         "cells": [
-          "-",
+          "openai doesn't say",
           "chatgpt from the microsoft store",
           "enterprise options under **deploy the windows app**",
           "computer use and file previews. full access can cause data loss beyond your project. keep the default powershell sandbox or switch the agent to **wsl** in **settings** and restart for [wsl2](/guides/codex-windows)"

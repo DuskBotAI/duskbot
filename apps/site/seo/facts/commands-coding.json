@@ -4869,6 +4869,20 @@
      "label": "openai projects and chats",
      "checked": "2026-12-29",
      "quote": "ChatGPT conversation history remains separate from Codex history."
+    },
+    "folder_sync": {
+     "value": "syncing a conversation does not copy the local folder to another computer",
+     "source": "https://learn.chatgpt.com/docs/projects",
+     "label": "openai projects and chats",
+     "checked": "2026-12-29",
+     "quote": "Syncing a conversation doesn't upload the entire local folder or make it available to another computer."
+    },
+    "shared_accounts": {
+     "value": "chatgpt and codex share usage on pro, qualifying plus accounts and eligible self-serve business standard and premium seats",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help on codex plans",
+     "checked": "2026-12-29",
+     "quote": "ChatGPT and Codex share one included allowance on Pro, on Standard and Premium seats in eligible self-serve Business workspaces, and on Plus accounts with shared usage."
     }
    }
   },
@@ -5353,6 +5367,13 @@
      "label": "codex configuration basics",
      "checked": "2026-12-29",
      "quote": "Codex stores user-level configuration at `~/.codex/config.toml`."
+    },
+    "root_keys": {
+     "value": "top-level settings must come before toml tables",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-sample",
+     "label": "codex sample configuration",
+     "checked": "2026-12-29",
+     "quote": "Root keys must appear before tables in TOML."
     }
    }
   },
@@ -5547,6 +5568,966 @@
      "label": "openai wsl project storage",
      "checked": "2026-12-29",
      "quote": "Keep your repositories under your Linux home directory (like `~/code/my-app`) for faster I/O and fewer symlink and permission issues:"
+    }
+   }
+  },
+  "codex-linux": {
+   "name": "codex: linux",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/sandboxing",
+   "facts": {
+    "ssh_callback": {
+     "value": "forward the browser sign-in callback through ssh on port 1455",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex authentication",
+     "checked": "2026-12-29",
+     "quote": "ssh -L 1455:localhost:1455 user@remote",
+     "command": "ssh -L 1455:localhost:1455 user@remote",
+     "os": "linux"
+    },
+    "apt_bubblewrap": {
+     "value": "install bubblewrap with apt on ubuntu or debian",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "sudo apt install bubblewrap",
+     "command": "sudo apt install bubblewrap",
+     "os": "linux"
+    },
+    "bundled_helper": {
+     "value": "the bundled helper requires unprivileged user namespace creation",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "Codex falls back to a bundled helper, but that helper\nrequires support for unprivileged user namespace creation."
+    },
+    "ubuntu_profile": {
+     "value": "ubuntu 24.04 can need an extra apparmor profile after installing bubblewrap",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "On Ubuntu 24.04, Codex may still warn that it can't create the needed user\nnamespace after `bubblewrap` is installed. Copy and load the extra profile:"
+    },
+    "profile_reload": {
+     "value": "the apparmor profile loads without a reboot",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "`apparmor_parser -r` loads the profile into the kernel without a reboot."
+    },
+    "container_sandbox": {
+     "value": "keep the linux sandbox enabled when the development container lets bwrap create it",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "Keep Codex's Linux sandbox enabled if the Dev Container profile grants the capabilities needed for `bwrap` to create the inner sandbox."
+    },
+    "bwrap_search": {
+     "value": "codex uses the first bwrap executable on the search path",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "Codex uses the first `bwrap` executable it finds on `PATH`."
+    },
+    "device_settings": {
+     "value": "personal security settings or workspace admin permissions control device code login",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex authentication",
+     "checked": "2026-12-29",
+     "quote": "Enable device code login in your ChatGPT security settings (personal account) or ChatGPT workspace permissions (workspace admin)."
+    },
+    "linux_sandbox": {
+     "value": "linux uses bwrap and seccomp by default",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "**Linux** uses `bwrap` plus `seccomp` by default."
+    },
+    "shared_login": {
+     "value": "the cli and editor extension share cached login details",
+     "source": "https://learn.chatgpt.com/docs/auth",
+     "label": "codex authentication",
+     "checked": "2026-12-29",
+     "quote": "The CLI and extension share the same cached login details."
+    },
+    "dnf_bubblewrap": {
+     "value": "install bubblewrap with dnf on fedora",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "sudo dnf install bubblewrap",
+     "command": "sudo dnf install bubblewrap",
+     "os": "linux"
+    },
+    "workspace_session": {
+     "value": "workspace edits with approval for actions beyond the sandbox",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "codex --sandbox workspace-write --ask-for-approval on-request",
+     "command": "codex --sandbox workspace-write --ask-for-approval on-request",
+     "os": "any"
+    },
+    "container_requirements": {
+     "value": "host or container restrictions can block namespaces, setuid bwrap or seccomp",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "the sandbox may not work if the host or container configuration blocks the namespace, setuid `bwrap`, or `seccomp` operations that Codex needs."
+    }
+   }
+  },
+  "codex-remote-control": {
+   "name": "codex: remote control",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/remote-connections",
+   "facts": {
+    "pair_expiry": {
+     "value": "the json pairing response includes the code and its expiry time",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex commands",
+     "checked": "2026-12-29",
+     "quote": "Add `--json` to any remote-control\ncommand for machine-readable output. For `pair`, the JSON response includes\n`pairingCode`, `manualPairingCode`, `environmentId`, and `expiresAt`."
+    },
+    "stop": {
+     "value": "stops the local app server daemon",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex commands",
+     "checked": "2026-12-29",
+     "quote": "`codex remote-control start` to start the local app-server daemon with remote\ncontrol enabled, and `codex remote-control stop` to stop it.",
+     "command": "codex remote-control stop",
+     "os": "any"
+    },
+    "phone_route": {
+     "value": "your phone still connects through the desktop host for remote development work",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "openai remote connections",
+     "checked": "2026-12-29",
+     "quote": "your phone still connects to the same host, and ChatGPT works\nin the remote environment with its dependencies, security policies, and compute\nresources."
+    },
+    "ssh_aliases": {
+     "value": "codex reads named hosts from ~/.ssh/config and ignores pattern-only entries",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "openai remote connections",
+     "checked": "2026-12-29",
+     "quote": "Codex reads concrete host aliases from `~/.ssh/config`, resolves them with\n   OpenSSH, and ignores pattern-only hosts."
+    },
+    "bare": {
+     "value": "starts remote control in the background when eligible and falls back to the foreground",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex commands",
+     "checked": "2026-12-29",
+     "quote": "Run `codex remote-control` to start remote control through the managed background\nserver when eligible, with a foreground fallback.",
+     "command": "codex remote-control",
+     "os": "any"
+    },
+    "websocket_default": {
+     "value": "non-local websocket listeners allow unauthenticated connections by default during rollout",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "openai codex app server",
+     "checked": "2026-12-29",
+     "quote": "Non-loopback WebSocket listeners currently allow unauthenticated\nconnections by default during rollout"
+    },
+    "pair": {
+     "value": "prints a short-lived manual pairing code after the daemon starts",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex commands",
+     "checked": "2026-12-29",
+     "quote": "After the daemon is running, use `codex remote-control pair` to create and\nprint a short-lived manual pairing code.",
+     "command": "codex remote-control pair",
+     "os": "any"
+    },
+    "login_shell": {
+     "value": "the remote login shell must be able to find codex on its search path",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "openai remote connections",
+     "checked": "2026-12-29",
+     "quote": "using the remote\n   user's login shell. Make sure the `codex` command is available on the\n   remote host's `PATH` in that shell."
+    },
+    "start": {
+     "value": "starts the local app server in the background with remote control enabled",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex commands",
+     "checked": "2026-12-29",
+     "quote": "`codex remote-control start` to start the local app-server daemon with remote\ncontrol enabled",
+     "command": "codex remote-control start",
+     "os": "any"
+    },
+    "sign_out": {
+     "value": "signing out turns off remote control and keeps existing device pairings",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "openai remote connections",
+     "checked": "2026-12-29",
+     "quote": "Signing out of ChatGPT turns off **Remote Control**, but it doesn't remove your\nexisting device pairings."
+    },
+    "ssh_edits": {
+     "value": "remote project chats run commands and edit files on the ssh host",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "openai remote connections",
+     "checked": "2026-12-29",
+     "quote": "Remote project chats run commands,\nread files, and write changes on the remote host."
+    }
+   }
+  },
+  "codex-app-server": {
+   "name": "codex: app server",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/app-server",
+   "facts": {
+    "ssh_start": {
+     "value": "the desktop app starts the remote codex app server through ssh",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "remote connections",
+     "checked": "2026-12-29",
+     "quote": "The app starts the remote Codex app server through SSH"
+    }
+   }
+  },
+  "codex-auto-review": {
+   "name": "codex: auto review",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+   "facts": {
+    "desktop_default": {
+     "value": "desktop defaults to automatic review unless a previous choice or workspace approval policy applies",
+     "source": "https://learn.chatgpt.com/docs/permission-modes",
+     "label": "codex permission modes",
+     "checked": "2026-12-29",
+     "quote": "In the ChatGPT desktop app, Codex defaults to **Approve for me** if you haven't\nchosen an approval setting and no workspace approval policy applies to you."
+    },
+    "repository_switch": {
+     "value": "the repository switch is automatic review under review code",
+     "source": "https://learn.chatgpt.com/docs/third-party/github",
+     "label": "codex github reviews",
+     "checked": "2026-12-29",
+     "quote": "Choose your repository, then turn on **Automatic review** under **Review code**."
+    },
+    "allowed_actions": {
+     "value": "most actions that already have permission run without a separate review",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex auto review",
+     "checked": "2026-12-29",
+     "quote": "Most actions that already have permission run without a separate\nreview."
+    },
+    "retry_policy": {
+     "value": "the reviewer can still deny an authorized retry when policy requires it",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex auto review",
+     "checked": "2026-12-29",
+     "quote": "The reviewer considers your approval and can still deny\nthe retry if policy requires it."
+    },
+    "rules_location": {
+     "value": "put the code review rules section in the agents.md file closest to the relevant code",
+     "source": "https://learn.chatgpt.com/docs/third-party/github",
+     "label": "codex github reviews",
+     "checked": "2026-12-29",
+     "quote": "Add a `## Code Review Rules` section to the file closest to\nthe code the rules govern."
+    },
+    "github_priorities": {
+     "value": "github reviews flag only p0 and p1 issues",
+     "source": "https://learn.chatgpt.com/docs/third-party/github",
+     "label": "codex github reviews",
+     "checked": "2026-12-29",
+     "quote": "Codex flags only P0 and P1 issues so review comments stay focused on\nhigh-priority risks."
+    },
+    "review_comment": {
+     "value": "request a review in a github pull request comment",
+     "source": "https://learn.chatgpt.com/docs/third-party/github",
+     "label": "codex github reviews",
+     "checked": "2026-12-29",
+     "quote": "In a pull request comment, mention `@codex review`.",
+     "command": "@codex review",
+     "os": "any"
+    },
+    "eligible_usage": {
+     "value": "eligible automatic permission reviews do not count toward codex usage limits on chatgpt plans",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex auto review",
+     "checked": "2026-12-29",
+     "quote": "ChatGPT plans exclude eligible Auto-review checks from Codex usage limits."
+    },
+    "reviewer_values": {
+     "value": "setting approvals_reviewer to user lets you review requests yourself",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "To review requests yourself, select **Ask for approval** beneath the composer\nor set the reviewer in `config.toml`.\n\n```toml\napprovals_reviewer = \"user\"\n```"
+    },
+    "timeout": {
+     "value": "a review timeout stops the action without establishing that it was unsafe",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex auto review",
+     "checked": "2026-12-29",
+     "quote": "If the review times out, the action doesn't run. A timeout alone\ndoesn't mean the action was unsafe."
+    },
+    "repository_permission": {
+     "value": "automatic reviews need a connected github repository and push or admin permission",
+     "source": "https://learn.chatgpt.com/docs/third-party/github",
+     "label": "codex github reviews",
+     "checked": "2026-12-29",
+     "quote": "To configure automatic reviews, you need a connected GitHub repository and\nGitHub push or admin permission for its settings."
+    },
+    "personal_switch": {
+     "value": "automatic review under personal preferences covers your own pull requests",
+     "source": "https://learn.chatgpt.com/docs/third-party/github",
+     "label": "codex github reviews",
+     "checked": "2026-12-29",
+     "quote": "To enable automatic reviews for your pull requests, turn on **Automatic review**\nunder **Personal preferences**"
+    }
+   }
+  },
+  "antigravity-vs-codex": {
+   "name": "codex: antigravity vs codex",
+   "maker": "OpenAI",
+   "url": "https://antigravity.google/docs/plans/",
+   "facts": {
+    "cli_usage": {
+     "value": "show antigravity model usage from the terminal",
+     "source": "https://antigravity.google/docs/plans/",
+     "label": "google antigravity usage",
+     "checked": "2026-12-29",
+     "quote": "run `agy usage` (`--json`) from your shell",
+     "command": "agy usage",
+     "os": "any"
+    },
+    "remote_default": {
+     "value": "antigravity remote agents run commands without approval by default",
+     "source": "https://antigravity.google/docs/remote-agents/",
+     "label": "google remote agent permissions",
+     "checked": "2026-12-29",
+     "quote": "the default permission preset for Remote Agents is **Always proceed (Turbo)**, which runs commands inside the isolated cloud environment without asking for approval."
+    },
+    "codex_browser_mention": {
+     "value": "select the built-in browser in the chatgpt desktop app",
+     "source": "https://learn.chatgpt.com/docs/browser",
+     "label": "openai desktop browser",
+     "checked": "2026-12-29",
+     "quote": "Use `@Browser` for the built-in browser.",
+     "command": "@Browser",
+     "os": "any"
+    },
+    "personal_remote": {
+     "value": "remote control and remote agents on every personal plan",
+     "source": "https://antigravity.google/docs/plans/",
+     "label": "google antigravity plans",
+     "checked": "2026-12-29",
+     "quote": "**Remote Control** and **Remote Agents** work on every personal plan"
+    },
+    "auto_outside_reads": {
+     "value": "antigravity cli auto mode permits file reads outside the workspace without prompting",
+     "source": "https://antigravity.google/docs/cli/modes/",
+     "label": "google antigravity terminal modes",
+     "checked": "2026-12-29",
+     "quote": "Reading files outside your workspace is allowed without prompting."
+    },
+    "mobile_systems": {
+     "value": "android 14 or later, ios 26 or later, or ipados 26 or later",
+     "source": "https://antigravity.google/docs/faq/",
+     "label": "google antigravity mobile eligibility",
+     "checked": "2026-12-29",
+     "quote": "runs on **Android 14+** (phones, foldables, and tablets via Google Play) and **iOS 26 / iPadOS 26+** (iPhone, iPhone Duo, and iPad via the Apple App Store)"
+    },
+    "local_key_models": {
+     "value": "an active personal gemini api key excludes claude from local conversations",
+     "source": "https://antigravity.google/docs/models/",
+     "label": "google antigravity api key limits",
+     "checked": "2026-12-29",
+     "quote": "third-party partner models (Claude, OpenAI) are unavailable locally while a key is active"
+    },
+    "chrome_session": {
+     "value": "antigravity terminal browser tasks share chrome cookies and sign-ins",
+     "source": "https://antigravity.google/docs/browser/",
+     "label": "google antigravity browser profiles",
+     "checked": "2026-12-29",
+     "quote": "it connects to the Google Chrome that’s already running on your computer through remote debugging and shares the same cookies and sign-ins as your normal Chrome browsing."
+    },
+    "codex_cloud_repos": {
+     "value": "codex cloud can check out accessible github and gitlab repositories",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "openai codex cloud repositories",
+     "checked": "2026-12-29",
+     "quote": "You can also ask Codex to check out any repository available to Codex through your connected GitHub or GitLab account."
+    },
+    "codex_browser_clients": {
+     "value": "the built-in browser is unavailable in the codex terminal and editor extension",
+     "source": "https://learn.chatgpt.com/docs/browser",
+     "label": "openai browser availability",
+     "checked": "2026-12-29",
+     "quote": "Browser isn't available in Codex CLI or the Codex IDE extension."
+    },
+    "remote_rules": {
+     "value": "antigravity remote agents load agents.md from attached repositories automatically",
+     "source": "https://antigravity.google/docs/remote-agents/",
+     "label": "google remote agent rules",
+     "checked": "2026-12-29",
+     "quote": "`AGENTS.md` and `GEMINI.md` files in attached repositories and in your persistent `~/.gemini` directory load automatically into every remote conversation."
+    },
+    "claude_pro_eligibility": {
+     "value": "claude requires a non-trial google ai pro subscription",
+     "source": "https://antigravity.google/docs/models/",
+     "label": "google antigravity model eligibility",
+     "checked": "2026-12-29",
+     "quote": "Available on Google AI Pro for non-trial subscriptions only."
+    }
+   }
+  },
+  "cursor-vs-grok-build": {
+   "name": "cursor (grok build): vs grok build",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/news/cursor-is-now-grok-build",
+   "facts": {
+    "terminal_design": {
+     "value": "the original grok terminal interface with cursor's updated agent software",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "grok announcement of the cursor rename",
+     "checked": "2026-12-29",
+     "quote": "The new Grok Build TUI keeps the original Grok Build TUI interface that developers love, and runs a new, improved version of Cursor’s agent harness underneath."
+    },
+    "update_cursor": {
+     "value": "cursor-agent update --channel grok",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "grok build terminal updates",
+     "checked": "2026-12-29",
+     "quote": "| The legacy `agent` CLI | `cursor-agent update --channel grok` |",
+     "command": "cursor-agent update --channel grok",
+     "os": "any"
+    },
+    "desktop_continuity": {
+     "value": "the editor, agent sessions and third-party models work as before",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "grok announcement of the cursor rename",
+     "checked": "2026-12-29",
+     "quote": "The core app experience is unchanged: the IDE, your agent sessions, and third-party models all work as they did before."
+    },
+    "markdown_rules": {
+     "value": "plain markdown files in .cursor/rules load in the terminal and are ignored in the agents window",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build project rules",
+     "checked": "2026-12-29",
+     "quote": "So a `.md` file you put in `.cursor/rules` is ignored in the Agents Window and loaded in the Terminal UI."
+    },
+    "managed_update": {
+     "value": "an admin must combine plans before an organization-managed team updates",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "grok build terminal updates",
+     "checked": "2026-12-29",
+     "quote": "for organization-managed teams, an admin has to [unify your plans](/x-subscription/unify-accounts#team-plans) first."
+    },
+    "mention_change": {
+     "value": "the new mention took effect on 7 december",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "grok announcement of the cursor rename",
+     "checked": "2026-12-29",
+     "quote": "If you currently tag @Cursor in Slack, GitHub, Linear, Jira, or other apps, switch to @Build starting December 7."
+    },
+    "rename_date": {
+     "value": "30 november 2026",
+     "source": "https://grok.com/news/cursor-is-now-grok-build",
+     "label": "grok announcement of the cursor rename",
+     "checked": "2026-12-29",
+     "quote": "Grok BuildNews30 Nov 2026 · 3 min\nCursor is now Grok Build"
+    },
+    "personal_x_optional": {
+     "value": "adding a personal x account for x benefits is optional",
+     "source": "https://docs.grok.com/x-subscription/eligibility",
+     "label": "grok account eligibility",
+     "checked": "2026-12-29",
+     "quote": "You can combine eligible personal Grok Build and Grok accounts under The X Subscription, then (optionally) add a personal X account for X benefits."
+    },
+    "permanent_switch": {
+     "value": "support cannot undo a completed switch",
+     "source": "https://docs.grok.com/x-subscription/do-i-have-to-switch",
+     "label": "grok on keeping a current subscription",
+     "checked": "2026-12-29",
+     "quote": "A completed switch is permanent and cannot be undone by Support."
+    },
+    "unified_version": {
+     "value": "a version starting with 2. identifies the new terminal",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "grok build terminal updates",
+     "checked": "2026-12-29",
+     "quote": "If the version starts with `2.`, you're on the new CLI."
+    },
+    "update_grok": {
+     "value": "grok update --channel unified",
+     "source": "https://docs.grok.com/build/whats-new",
+     "label": "grok build terminal updates",
+     "checked": "2026-12-29",
+     "quote": "| The legacy Grok CLI | `grok update --channel unified` |",
+     "command": "grok update --channel unified",
+     "os": "any"
+    },
+    "automation_compatibility": {
+     "value": "existing command-line and api automations can keep calling agent",
+     "source": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623",
+     "label": "cursor community announcement",
+     "checked": "2026-12-29",
+     "quote": "Command-line and API automations that call `agent` will keep working as written."
+    }
+   }
+  },
+  "cursor-rules": {
+   "name": "cursor (grok build): rules",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/build/agents-window/rules",
+   "facts": {
+    "inspect_rules": {
+     "value": "list the rules files grok found with their paths and approximate token counts",
+     "source": "https://docs.grok.com/build/features/project-rules",
+     "label": "grok build terminal rule verification",
+     "checked": "2026-12-29",
+     "quote": "grok inspect\n```\n\nThis lists each rules file Grok found, with its path and approximate token count.",
+     "command": "grok inspect",
+     "os": "any"
+    },
+    "project_files": {
+     "value": "project rules live in .cursor/rules as .mdc files",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build project rules",
+     "checked": "2026-12-29",
+     "quote": "Project rules live in `.cursor/rules` as `.mdc` files and are version-controlled."
+    },
+    "chat_only": {
+     "value": "tab completion and bugbot reviews ignore agent rules",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/rules",
+     "label": "grok build rule scope",
+     "checked": "2026-12-29",
+     "quote": "Rules only apply to Agent (Chat). They do not apply to Tab completion or [Bugbot](/build/agents-window/bugbot#rules) PR reviews."
+    },
+    "legacy_file": {
+     "value": "the root .cursorrules file is a legacy format due for deprecation",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/rules",
+     "label": "grok build rule migration",
+     "checked": "2026-12-29",
+     "quote": "The `.cursorrules` file in your project root is legacy and will be deprecated."
+    },
+    "pattern_match": {
+     "value": "a file rule attaches when a matching file is in context",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build rule activation",
+     "checked": "2026-12-29",
+     "quote": "Auto-attached when a matching file is in context."
+    },
+    "create_rule": {
+     "value": "create and save a project rule from agent chat",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build rule creation",
+     "checked": "2026-12-29",
+     "quote": "Type `/create-rule` in Agent and describe what you want. Agent generates the rule file with proper frontmatter and saves it to `.cursor/rules`.",
+     "command": "/create-rule",
+     "os": "any"
+    },
+    "file_reference": {
+     "value": "agent reads referenced files when it needs their contents",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build file references in rules",
+     "checked": "2026-12-29",
+     "quote": "A file mention like `@migration-template.sql` tells Agent where to look, and Agent reads the file with its tools when it needs the content."
+    },
+    "terminal_loading": {
+     "value": "the terminal loads always-on rules in full and keeps pointers to conditional rules",
+     "source": "https://docs.grok.com/build/features/project-rules",
+     "label": "grok build terminal rule loading",
+     "checked": "2026-12-29",
+     "quote": "Grok also loads `.mdc` rules sitting directly in `.cursor/rules/`: one with `alwaysApply: true` in full, and one with `globs` or a `description` as a pointer to the file."
+    },
+    "nested_agents": {
+     "value": "more specific instructions take precedence in nested agents.md files",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build nested agent instructions",
+     "checked": "2026-12-29",
+     "quote": "Instructions from nested `AGENTS.md` files are combined with parent directories, with more specific instructions taking precedence."
+    },
+    "skill_resources": {
+     "value": "skills can include scripts, templates and references",
+     "source": "https://docs.grok.com/build/agents-window/skills",
+     "label": "grok build agent skills",
+     "checked": "2026-12-29",
+     "quote": "Skills can include scripts, templates, and references that agents may act on using their tools."
+    },
+    "precedence": {
+     "value": "team rules take priority over project rules, followed by user rules",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/rules",
+     "label": "grok build rule precedence",
+     "checked": "2026-12-29",
+     "quote": "When rules conflict, precedence is: Team Rules > Project Rules > User Rules."
+    },
+    "plain_markdown": {
+     "value": "the agents window ignores plain .md files in .cursor/rules while the terminal reads them",
+     "source": "https://docs.grok.com/build/agents-window/rules",
+     "label": "grok build rule file formats",
+     "checked": "2026-12-29",
+     "quote": "So a `.md` file you put in `.cursor/rules` is ignored in the Agents Window and loaded in the Terminal UI."
+    }
+   }
+  },
+  "cursor-mcp": {
+   "name": "cursor (grok build): mcp",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+   "facts": {
+    "doctor": {
+     "value": "diagnose mcp configuration and connection problems",
+     "source": "https://docs.grok.com/build/features/mcp-servers",
+     "label": "grok build mcp servers in the terminal",
+     "checked": "2026-12-29",
+     "quote": "`grok mcp doctor [name]` diagnoses configuration and connectivity.",
+     "command": "grok mcp doctor",
+     "os": "any"
+    },
+    "tool_toggle": {
+     "value": "click a tool name at the top of chat to turn it on or off",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+     "label": "grok build mcp setup and troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "Toggle tools on or off by clicking the tool name in the tools list at the top of the chat panel."
+    },
+    "precedence": {
+     "value": "the project entry wins when both files use the same server name",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+     "label": "grok build mcp setup and troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "Both files are merged. If the same server name appears in both, the project-level config takes priority."
+    },
+    "auto_review": {
+     "value": "auto-review is the default from grok build 3.6 onward",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+     "label": "grok build mcp setup and troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "In Grok Build 3.6 and above, the default **Auto-review** mode in **Grok Build Settings > Agents > Execution and Approvals** lets allowlisted MCP tools run immediately"
+    },
+    "terminal_menu": {
+     "value": "open the mcp server controls in the terminal",
+     "source": "https://docs.grok.com/build/features/mcp-servers",
+     "label": "grok build mcp servers in the terminal",
+     "checked": "2026-12-29",
+     "quote": "`/mcps` opens the MCP tab of the extensions modal: toggle a server with `Space`, refresh after config edits with `r`, authenticate OAuth servers with `i`, and add or remove with `a` and `x`.",
+     "command": "/mcps",
+     "os": "any"
+    },
+    "terminal_priority": {
+     "value": "terminal settings in config.toml take priority over .cursor/mcp.json",
+     "source": "https://docs.grok.com/build/features/mcp-servers",
+     "label": "grok build mcp servers in the terminal",
+     "checked": "2026-12-29",
+     "quote": "Grok also loads MCP configurations from `~/.claude.json`, `.cursor/mcp.json`, and project `.mcp.json` files, merged below `config.toml` in priority."
+    },
+    "one_click": {
+     "value": "choose add to grok build and sign in if asked",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+     "label": "grok build mcp setup and troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "3. Browse available servers or search for the one you want\n4. Click **Add to Grok Build** next to the server\n5. Follow the authentication prompts if required"
+    },
+    "global_file": {
+     "value": "personal servers for all projects go in ~/.cursor/mcp.json",
+     "source": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+     "label": "grok build mcp setup and troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "**Global** (personal, all projects): `~/.cursor/mcp.json` in your home directory"
+    },
+    "logs": {
+     "value": "select mcp logs in the output panel",
+     "source": "https://docs.grok.com/build/agents-window/mcp",
+     "label": "grok build mcp settings in the agents window",
+     "checked": "2026-12-29",
+     "quote": "1. Open the Output panel in Grok Build (`Cmd+Shift+U` / `Ctrl+Shift+U`)\n2. Select \"MCP Logs\" from the dropdown"
+    },
+    "project_file": {
+     "value": "project servers go in .cursor/mcp.json",
+     "source": "https://docs.grok.com/build/agents-window/mcp",
+     "label": "grok build mcp settings in the agents window",
+     "checked": "2026-12-29",
+     "quote": "Create .cursor/mcp.json in your project for project-specific tools."
+    },
+    "server_access": {
+     "value": "mcp servers can run code and access external services on your behalf",
+     "source": "https://docs.grok.com/build/agents-window/mcp",
+     "label": "grok build mcp settings in the agents window",
+     "checked": "2026-12-29",
+     "quote": "Remember that MCP servers can access external services and execute code on your behalf."
+    },
+    "env_file": {
+     "value": "only local stdio servers can load an environment file",
+     "source": "https://docs.grok.com/build/agents-window/mcp",
+     "label": "grok build mcp settings in the agents window",
+     "checked": "2026-12-29",
+     "quote": "The `envFile` option is only available for STDIO servers. Remote servers (HTTP/SSE) do not support `envFile`."
+    }
+   }
+  },
+  "cursor-cloud-agents": {
+   "name": "cursor (grok build): cloud agents",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/build/agents-window/cloud-agent",
+   "facts": {
+    "move_to_cloud": {
+     "value": "move to cloud transfers conversation history and context without uncommitted edits",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents",
+     "label": "grok build cloud agent plans and handoff",
+     "checked": "2026-12-29",
+     "quote": "It transfers your conversation history and context, but not dirty files or uncommitted edits."
+    },
+    "review_handoff": {
+     "value": "the agent pushes its branch and opens a pull request for human review before merging",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent/security",
+     "label": "grok build cloud agent security",
+     "checked": "2026-12-29",
+     "quote": "The agent pushes its branch and opens a pull request for a human to review before anything merges."
+    },
+    "rename": {
+     "value": "background agents are now called cloud agents",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent",
+     "label": "grok build cloud agent reference",
+     "checked": "2026-12-29",
+     "quote": "Cloud Agents were formerly called Background Agents."
+    },
+    "internet_default": {
+     "value": "internet access is on by default",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent/security",
+     "label": "grok build cloud agent security",
+     "checked": "2026-12-29",
+     "quote": "Internet access is on by default but can be restricted to allowlisted domains, down to allowlist-only, and locked org-wide."
+    },
+    "secret_timing": {
+     "value": "running agents do not pick up newly added secrets",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent",
+     "label": "grok build cloud agent reference",
+     "checked": "2026-12-29",
+     "quote": "Secrets are injected when an agent starts. Agents already running won't pick up new secrets, so start a new agent after adding them"
+    },
+    "build_fallback": {
+     "value": "agents keep using the last successful build when a new build fails",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent/setup",
+     "label": "grok build cloud environment setup",
+     "checked": "2026-12-29",
+     "quote": "If a Build fails or an agent can't start cleanly, agents keep starting from the last successful Build until a new one succeeds."
+    },
+    "close_laptop": {
+     "value": "you can close your laptop while a cloud agent works",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/background-agents",
+     "label": "grok build background agents",
+     "checked": "2026-12-29",
+     "quote": "Because it runs remotely, you can close your laptop and check the result later."
+    },
+    "open_window": {
+     "value": "open the agents window from the editor",
+     "source": "https://docs.grok.com/build/agents-window/agent/agents-window",
+     "label": "grok build agents window",
+     "checked": "2026-12-29",
+     "quote": "In the editor, press `Cmd+Shift+P` / `Ctrl+Shift+P` and run **Open Agents Window**.",
+     "command": "Open Agents Window",
+     "os": "any"
+    },
+    "cloud_menu": {
+     "value": "select cloud in the dropdown under the agent input",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent",
+     "label": "grok build cloud agent reference",
+     "checked": "2026-12-29",
+     "quote": "**Grok Build Desktop**: Select **Cloud** in the dropdown under the agent input"
+    },
+    "eligible_plans": {
+     "value": "the x subscription includes cloud agents on premium and above, teams and enterprise",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents",
+     "label": "grok build cloud agent plans and handoff",
+     "checked": "2026-12-29",
+     "quote": "Cloud Agents are available on eligible paid plans. On [The X Subscription](/x-subscription/overview), that means Premium and above, Teams, and Enterprise"
+    },
+    "auto_commands": {
+     "value": "cloud agents run terminal commands without waiting for approval at each step",
+     "source": "https://docs.grok.com/build/agents-window/cloud-agent/security",
+     "label": "grok build cloud agent security",
+     "checked": "2026-12-29",
+     "quote": "Cloud Agents auto-run terminal commands so they can iterate on tests without stopping for approval on every step."
+    },
+    "model_billing": {
+     "value": "cloud agents draw from the same plan usage as the editor at the selected model's rate",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents",
+     "label": "grok build cloud agent plans and handoff",
+     "checked": "2026-12-29",
+     "quote": "Cloud Agents use the same plan usage as Agent in the editor and the CLI, at the selected model's rate."
+    }
+   }
+  },
+  "cursor-free": {
+   "name": "cursor (grok build): free",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+   "facts": {
+    "free_features": {
+     "value": "limited use of agent, chat and tab completions with grok and composer",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+     "label": "grok build pricing and free plan features",
+     "checked": "2026-12-29",
+     "quote": "Free gives you access to Grok Build's core features with limited usage. You can use Agent, Chat, and Tab completions with first-party models (Grok and Composer), along with standard X."
+    },
+    "editor_balance": {
+     "value": "editor settings show the same remaining usage as the dashboard",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage limits and reset dates",
+     "checked": "2026-12-29",
+     "quote": "Your editor settings show the same remaining usage."
+    },
+    "privacy_training": {
+     "value": "privacy mode prevents grok build and other model providers from training on your code",
+     "source": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+     "label": "grok build privacy mode and data handling",
+     "checked": "2026-12-29",
+     "quote": "Privacy Mode ensures your code is never used for training by Grok Build or other AI model providers."
+    },
+    "limit_notice": {
+     "value": "a notification appears in the editor when you reach the usage limit",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage limits and reset dates",
+     "checked": "2026-12-29",
+     "quote": "You'll see a notification in the editor."
+    },
+    "reset_date": {
+     "value": "the next reset date appears under usage in the grok dashboard",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage limits and reset dates",
+     "checked": "2026-12-29",
+     "quote": "The next reset date is shown under **Usage** at [grok.com/dashboard/usage](https://grok.com/dashboard/usage)."
+    },
+    "model_usage": {
+     "value": "model choice affects how quickly you use your allowance",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage limits and reset dates",
+     "checked": "2026-12-29",
+     "quote": "On either kind of plan, your model selection affects how quickly your included usage is consumed."
+    },
+    "key_scope": {
+     "value": "personal api keys work only with chat models and tab keeps using built-in models",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+     "label": "grok build personal api keys and billing",
+     "checked": "2026-12-29",
+     "quote": "Custom API keys only work with chat models. Tab completion continues using Grok Build's built-in models."
+    },
+    "tab_controls": {
+     "value": "the tab status indicator sits in the bottom-right corner of the editor",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+     "label": "grok build tab completion and controls",
+     "checked": "2026-12-29",
+     "quote": "Click the **Tab** status indicator in the bottom-right corner of Grok Build."
+    },
+    "key_billing": {
+     "value": "your provider bills you directly for requests made with your api key",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+     "label": "grok build personal api keys and billing",
+     "checked": "2026-12-29",
+     "quote": "Your provider (OpenAI, Anthropic, Google, and others) bills you directly for the model cost of those requests."
+    },
+    "free_models": {
+     "value": "grok 4.7, grok 4.6, grok 4.5 and composer 2.5",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/available-models",
+     "label": "grok build available models by plan",
+     "checked": "2026-12-29",
+     "quote": "Free and Plus include only Grok Build's first-party models (Grok 4.7, Grok 4.6, Grok 4.5, and Composer 2.5)."
+    },
+    "hobby_features": {
+     "value": "legacy hobby works the same way as free for grok build",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+     "label": "grok build pricing and free plan features",
+     "checked": "2026-12-29",
+     "quote": "The legacy Hobby plan works the same way for Grok Build."
+    },
+    "privacy_controls": {
+     "value": "turn on privacy mode under general in grok build settings",
+     "source": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+     "label": "grok build privacy mode and data handling",
+     "checked": "2026-12-29",
+     "quote": "1. Open Grok Build Settings with `Cmd+Shift+J` / `Ctrl+Shift+J`\n2. Click **General** in the sidebar\n3. Toggle **Privacy Mode** on"
+    }
+   }
+  },
+  "cursor-student-discount": {
+   "name": "cursor (grok build): student discount",
+   "maker": "SpaceXSI",
+   "url": "https://forum.cursor.com/t/new-campus-community-launches/164026",
+   "facts": {
+    "codex_university": {
+     "value": "a degree-granting university in the united states or canada",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "This offer is available to current students enrolled at\n degree-granting universities in the United States or Canada"
+    },
+    "event_promotions": {
+     "value": "promotions at on-campus and online events",
+     "source": "https://cursor.com/students",
+     "label": "cursor students",
+     "checked": "2026-12-29",
+     "quote": "To upgrade your access, look out for promotions at our on-campus and online events starting this fall."
+    },
+    "copilot_student": {
+     "value": "students verified through github education get access to copilot's features at no charge",
+     "source": "https://docs.github.com/copilot/how-tos/manage-your-account/free-access-with-copilot-student",
+     "label": "github copilot student",
+     "checked": "2026-12-29",
+     "quote": "Verified students on GitHub Education get **free access to Copilot's features**."
+    },
+    "codex_residence": {
+     "value": "you must live in the us or canada when you claim the offer",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "residing in the United States or Canada when claiming the offer."
+    },
+    "codex_balance": {
+     "value": "2,500 credits",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "You can view your credit balance on the usage page. Once the offer is applied, you should see 2,500 credits"
+    },
+    "redeemed_rate": {
+     "value": "your current rate lasts until your plan expires",
+     "source": "https://forum.cursor.com/t/new-campus-community-launches/164026",
+     "label": "cursor campus announcement",
+     "checked": "2026-12-29",
+     "quote": "If you've already redeemed your student discount, you'll be grandfathered in at your current rate until your plan expires."
+    },
+    "fraud": {
+     "value": "the old program had become a target for fraud",
+     "source": "https://forum.cursor.com/t/new-campus-community-launches/164026",
+     "label": "cursor campus announcement",
+     "checked": "2026-12-29",
+     "quote": "The program had become a target for fraud and prevented Cursor from meeting the real needs of students globally."
+    },
+    "codex_grant": {
+     "value": "$100 in chatgpt credits",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "claim $100 in ChatGPT credits to use in Codex."
+    },
+    "copilot_activation": {
+     "value": "github education approval and copilot activation are separate steps",
+     "source": "https://docs.github.com/copilot/how-tos/manage-your-account/free-access-with-copilot-student",
+     "label": "github copilot student",
+     "checked": "2026-12-29",
+     "quote": "Approval and Copilot activation are separate steps. The student benefit can take several days to finish applying after verification."
+    },
+    "signups_closed": {
+     "value": "new sign-ups for the old student discount have ended",
+     "source": "https://forum.cursor.com/t/new-campus-community-launches/164026",
+     "label": "cursor campus announcement",
+     "checked": "2026-12-29",
+     "quote": "As part of this initiative, we are discontinuing new user sign ups for our legacy student discount offering."
+    },
+    "codex_expiry": {
+     "value": "12 months after the grant date",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "Use the credits before they expire 12 months after the grant date."
+    },
+    "academic_credits": {
+     "value": "master's students, phd candidates, academic researchers and educators can request credits for their work",
+     "source": "https://forum.cursor.com/t/new-campus-community-launches/164026",
+     "label": "cursor campus announcement",
+     "checked": "2026-12-29",
+     "quote": "Master's students, PhD candidates, academic researchers, and educators can [fill out this form](https://anysphere.typeform.com/to/bgTJGDeA) to request credits to support their work."
     }
    }
   }

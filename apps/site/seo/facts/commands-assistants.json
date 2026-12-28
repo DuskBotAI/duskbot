@@ -111,6 +111,22 @@
      "label": "openclaw: updating",
      "checked": "2026-12-29",
      "quote": "Node too old, Git or npm missing, or less than about 1.5 GB free on the installation filesystem"
+    },
+    "key_storage": {
+     "value": "onboarding saves api keys in plain text in auth profiles by default, with reference storage available",
+     "source": "https://docs.openclaw.ai/start/wizard-cli-reference.md",
+     "label": "openclaw: onboarding credential storage",
+     "checked": "2026-12-29",
+     "command": "--secret-input-mode ref",
+     "risk": "the default auth profile contains the api key in plain text",
+     "quote": "Default onboarding behavior persists API keys as plaintext values in auth profiles.\n- `--secret-input-mode ref` enables reference mode instead of plaintext key storage."
+    },
+    "global_env": {
+     "value": "openclaw reads provider api keys from its global environment file, normally `~/.openclaw/.env`",
+     "source": "https://docs.openclaw.ai/help/environment.md",
+     "label": "openclaw: environment variables",
+     "checked": "2026-12-29",
+     "quote": "**Global `.env`** at `$OPENCLAW_STATE_DIR/.env`, normally `~/.openclaw/.env`. Recommended for provider API keys."
     }
    }
   },
@@ -543,6 +559,30 @@
      "checked": "2026-12-29",
      "command": "sudo loginctl enable-linger \"$(whoami)\"",
      "quote": "On a headless Pi, enable lingering once so the service survives logout: `sudo loginctl enable-linger \"$(whoami)\"`."
+    },
+    "timezone": {
+     "value": "set the pi's time zone for scheduled jobs and reminders",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi time zone",
+     "checked": "2026-12-29",
+     "command": "sudo timedatectl set-timezone America/Chicago",
+     "quote": "# Set your timezone (important for cron and reminders).\n    # Replace America/Chicago with your own IANA zone (`timedatectl list-timezones`).\n    sudo timedatectl set-timezone America/Chicago"
+    },
+    "throttling": {
+     "value": "the pi's cpu throttling check should return 0x0",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi cpu throttling",
+     "checked": "2026-12-29",
+     "command": "vcgencmd get_throttled",
+     "quote": "Check for CPU throttling with `vcgencmd get_throttled` (should return `0x0`)."
+    },
+    "start_timeout": {
+     "value": "allow 90 seconds for startup if the gateway times out",
+     "source": "https://docs.openclaw.ai/install/raspberry-pi.md",
+     "label": "openclaw: raspberry pi gateway startup timeout",
+     "checked": "2026-12-29",
+     "command": "systemctl --user edit openclaw-gateway.service",
+     "quote": "If the Gateway times out while starting, raise the limit in a systemd drop-in:\n\n```bash\nsystemctl --user edit openclaw-gateway.service\n```\n\n```ini\n[Service]\nTimeoutStartSec=90\n```"
     }
    }
   },
@@ -789,6 +829,15 @@
      "checked": "2026-12-29",
      "risk": "the old image alone cannot restore state after migration",
      "quote": "A newer Gateway migrates state when it starts, usually without saving a copy. To go back, you need the matching backup as well as the old image."
+    },
+    "load_env": {
+     "value": "load existing compose environment values into the shell before rerunning setup",
+     "source": "https://docs.openclaw.ai/install/docker/networking-and-storage.md",
+     "label": "openclaw: keeping docker environment values",
+     "checked": "2026-12-29",
+     "command": "set -a\n. ./.env\nset +a",
+     "risk": "setup rewrites .env from the shell and the defaults",
+     "quote": "set -a\n. ./.env\nset +a"
     }
    }
   },
@@ -993,6 +1042,13 @@
      "label": "openclaw: the main session and home",
      "checked": "2026-12-29",
      "quote": "By default, all your direct messages go to **one conversation**: the main session.\nIt does not matter whether you write from Telegram, WhatsApp, iMessage, Slack, or the\nweb app."
+    },
+    "default_agent": {
+     "value": "the default agent is named `main`",
+     "source": "https://docs.openclaw.ai/concepts/multi-agent.md",
+     "label": "openclaw: default agent",
+     "checked": "2026-12-29",
+     "quote": "If you configure nothing, OpenClaw runs one agent named `main`, with the main session key `agent:main:main`."
     }
    }
   },
@@ -2881,6 +2937,13 @@
      "checked": "2026-12-29",
      "command": "openclaw doctor --lint --all",
      "quote": "Low space on the state disk. Below 500 MiB is a warning, below 100 MiB an error."
+    },
+    "disable_exec": {
+     "value": "tools.deny can turn off exec globally or for an individual agent",
+     "source": "https://docs.openclaw.ai/tools/exec.md",
+     "label": "openclaw: disabling exec",
+     "checked": "2026-12-29",
+     "quote": "To turn exec off, use `tools.deny: [\"exec\"]`, globally or per agent."
     }
    }
   },
@@ -3239,6 +3302,152 @@
      "label": "openclaw: docker sandbox defaults",
      "checked": "2026-12-29",
      "quote": "By default, containers have no network, a read-only root, no Linux capabilities, and\n`no-new-privileges`."
+    },
+    "status_execution": {
+     "value": "the execution field in chat shows host or sandbox",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: chat commands",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "quote": "`/status` shows the provider's usage or quota when usage tracking is enabled. It also shows `Execution` (host or sandbox)\n  and `Runtime` (OpenClaw, Codex, a CLI backend, or an ACP backend)."
+    },
+    "non_main_messages": {
+     "value": "non-main covers external direct messages even when they share the main conversation",
+     "source": "https://docs.openclaw.ai/tools/multi-agent-sandbox-tools.md",
+     "label": "openclaw: sandbox settings per agent",
+     "checked": "2026-12-29",
+     "quote": "`agents.defaults.sandbox.mode: \"non-main\"` refers to the main session, not to an agent named `main`. External DMs, groups, and channels are still sandboxed, even when a DM shares the main conversation."
+    },
+    "scope_default": {
+     "value": "the default scope gives each agent a container shared by its sessions",
+     "source": "https://docs.openclaw.ai/tools/multi-agent-sandbox-tools.md",
+     "label": "openclaw: sandbox settings per agent",
+     "checked": "2026-12-29",
+     "quote": "Default `scope` is `\"agent\"` (one container per agent id)."
+    },
+    "default_image": {
+     "value": "the default image is openclaw-sandbox:trixie-slim and needs a local build",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: sandbox images and setup",
+     "checked": "2026-12-29",
+     "risk": "a text reply can still arrive when commands and file tools fail",
+     "quote": "The default image is `openclaw-sandbox:trixie-slim`, based on Debian 13. You must build it.\nUntil then, commands and file tools fail with build instructions. A reply that needs no tool can\nstill arrive, so test a new setup with a command."
+    },
+    "global_npm_build": {
+     "value": "build the default sandbox image before enabling sandboxing on a global npm install",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: sandbox images and setup",
+     "checked": "2026-12-29",
+     "command": "bash \"$(npm root -g)/openclaw/scripts/sandbox-image-build.sh\"",
+     "quote": "bash \"$(npm root -g)/openclaw/scripts/sandbox-image-build.sh\""
+    },
+    "explain_session": {
+     "value": "show the sandbox settings, mounts and tool rules for the main session of the main agent",
+     "source": "https://docs.openclaw.ai/cli/sandbox.md",
+     "label": "openclaw: sandbox commands",
+     "checked": "2026-12-29",
+     "command": "openclaw sandbox explain --session agent:main:main",
+     "quote": "Shows the sandbox mode, scope, workspace access, mounts, tool policy, and elevated-tool settings that apply, with\nthe config keys to change."
+    },
+    "list": {
+     "value": "list sandboxes, their status and whether their settings match",
+     "source": "https://docs.openclaw.ai/cli/sandbox.md",
+     "label": "openclaw: sandbox commands",
+     "checked": "2026-12-29",
+     "command": "openclaw sandbox list",
+     "quote": "Shows each sandbox with its status, backend, config match, age, idle time, and session or agent. If Docker is not\navailable, status is unknown (`running` and `imageMatch` are `null` in JSON)."
+    },
+    "workspace_none": {
+     "value": "by default the sandbox has a writable folder separate from the agent workspace",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/workspace-access.md",
+     "label": "openclaw: workspace access",
+     "checked": "2026-12-29",
+     "quote": "`none` (default) | The sandbox has its own writable workspace under `~/.openclaw/sandboxes`. It cannot see the agent workspace."
+    },
+    "role_required": {
+     "value": "a required sandbox covers new sessions the person creates even when the agent mode is off",
+     "source": "https://docs.openclaw.ai/gateway/operator-scopes.md",
+     "label": "openclaw: operator roles",
+     "checked": "2026-12-29",
+     "quote": "`sandbox: \"required\"` puts exec and file tools in a sandbox for every new session the person creates, even when the agent's sandbox mode is `\"off\"`."
+    },
+    "recreate_session": {
+     "value": "remove the sandbox with the matching key and rebuild it on next use",
+     "source": "https://docs.openclaw.ai/cli/sandbox.md",
+     "label": "openclaw: sandbox commands",
+     "checked": "2026-12-29",
+     "command": "openclaw sandbox recreate --session \"agent:main:main\"",
+     "risk": "container-only files and remote-only changes on ssh or openshell remote are lost",
+     "quote": "Remove sandboxes so that they are built again with your current config the next time the agent runs."
+    },
+    "npm_doctor_build": {
+     "value": "on npm installs, doctor can build the default image after you enable sandboxing",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: sandbox images and setup",
+     "checked": "2026-12-29",
+     "command": "openclaw doctor --fix",
+     "risk": "applies recommended repairs without asking",
+     "quote": "From an npm install, set `agents.defaults.sandbox.mode` to `non-main` or `all`, then run:\n\n    ```bash\n    openclaw doctor --fix\n    ```"
+    },
+    "default_no_node": {
+     "value": "the default sandbox image has no node",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: node in sandbox images",
+     "checked": "2026-12-29",
+     "quote": "The default image does **not** include Node. If a skill needs it, use the common image or\n    your own image, or install it with [`setupCommand`](/gateway/sandboxing/setup-command)."
+    },
+    "common_build": {
+     "value": "build the common sandbox image from a source checkout",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: building the common sandbox image",
+     "checked": "2026-12-29",
+     "command": "scripts/sandbox-common-setup.sh",
+     "quote": "From a source checkout:\n\n    ```bash\n    scripts/sandbox-common-setup.sh\n    ```"
+    },
+    "common_image": {
+     "value": "set the docker image to openclaw-sandbox-common:trixie-slim to use the common image",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: selecting the common sandbox image",
+     "checked": "2026-12-29",
+     "quote": "Set `agents.defaults.sandbox.docker.image` to `openclaw-sandbox-common:trixie-slim`."
+    },
+    "bridge_network": {
+     "value": "bridge allows outbound network access and host networking is blocked",
+     "source": "https://docs.openclaw.ai/gateway/config-agents/sandbox.md",
+     "label": "openclaw: outbound sandbox network access",
+     "checked": "2026-12-29",
+     "risk": "sandboxed tools can make outbound connections",
+     "quote": "The default network is `none`. Set `docker.network` to `\"bridge\"` or a custom bridge network for outbound access. This also controls network access for Codex turns in the sandbox.\n\n- `\"host\"` is blocked."
+    },
+    "claude_code_host": {
+     "value": "local claude code runs on the host outside openclaw's tool sandbox",
+     "source": "https://docs.openclaw.ai/gateway/sandbox-vs-tool-policy-vs-elevated.md",
+     "label": "openclaw: sandbox and local claude code",
+     "checked": "2026-12-29",
+     "quote": "When you use [Claude Code locally](/gateway/cli-backends), it runs on the host.\nThe sandbox limits OpenClaw's file and command tools."
+    },
+    "acp_boundary": {
+     "value": "openclaw sandbox policy does not cover acp agent execution",
+     "source": "https://docs.openclaw.ai/tools/multi-agent-sandbox-tools.md",
+     "label": "openclaw: acp sandbox limits",
+     "checked": "2026-12-29",
+     "quote": "OpenClaw sandbox policy does not wrap ACP harness execution"
+    },
+    "native_session_access": {
+     "value": "an admin can grant a native agent full access without the optional sandbox until a reset or runtime change",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
+     "label": "openclaw: native agent session permissions",
+     "checked": "2026-12-29",
+     "risk": "the native agent gets full access without the optional sandbox in that chat",
+     "quote": "OpenClaw can offer **Continue for this session**. If an\nadministrator accepts, that agent uses its own permissions in this chat, with Full access and\nwithout the optional sandbox. A reset or a runtime change ends this."
+    },
+    "native_runtime_consent": {
+     "value": "openclaw remembers native runtime consent for the selected agent",
+     "source": "https://docs.openclaw.ai/tools/acp-agents-setup.md",
+     "label": "openclaw: native runtime permissions",
+     "checked": "2026-12-29",
+     "risk": "every new chat using that runtime for that agent starts with full access and optional sandboxing off",
+     "quote": "Accepting remembers consent for the selected OpenClaw agent. New chats using that runtime then start with **Full access** and optional sandboxing off."
     }
    }
   },
@@ -3413,6 +3622,13 @@
      "checked": "2026-12-29",
      "risk": "the package can install and then fail to run",
      "quote": "The Termux package does not work reliably right now. A fix is in progress and\nwill ship soon. Until then, the steps below may fail or install a package that\ndoes not run. No stable Termux release has been published yet, so the steps\nuse the `canary` channel"
+    },
+    "metrics_consent": {
+     "value": "the terminal defaults to no thanks when asked to share usage metrics with nous",
+     "source": "https://hermesagent.com/docs/developer-guide/relay-shared-metrics.md",
+     "label": "hermes setup consent for usage metrics",
+     "checked": "2026-12-29",
+     "quote": "\"No thanks\" is the default in the terminal, so pressing Enter never opts\nanyone in."
     }
    }
   },
@@ -3514,6 +3730,41 @@
      "checked": "2026-12-29",
      "risk": "deleting shared data affects both apps",
      "quote": "Separate applications still share Hermes agents, configuration, and sessions\nunder the same Hermes home."
+    },
+    "data_preview": {
+     "value": "combine --data and --dry-run to preview data removal",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: uninstall options",
+     "checked": "2026-12-29",
+     "command": "hermes uninstall --data --dry-run",
+     "quote": "hermes uninstall [--full] [--gui] [--data] [--dry-run] [--yes]"
+    },
+    "manual_launcher": {
+     "value": "remove the source install's launcher manually",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: manual uninstall",
+     "checked": "2026-12-29",
+     "command": "rm -f ~/.local/bin/hermes",
+     "risk": "deletes the hermes launcher",
+     "quote": "rm -f ~/.local/bin/hermes\nrm -rf /path/to/hermes-agent"
+    },
+    "disable_linux": {
+     "value": "disable the linux gateway user service after stopping it",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: disable the linux gateway service",
+     "checked": "2026-12-29",
+     "command": "systemctl --user disable hermes-gateway",
+     "risk": "disables automatic startup of the gateway user service",
+     "quote": "hermes gateway stop\n# Linux: systemctl --user disable hermes-gateway"
+    },
+    "disable_macos": {
+     "value": "remove the macos gateway service after stopping it",
+     "source": "https://hermesagent.com/docs/getting-started/updating.md",
+     "label": "hermes: remove the macos gateway service",
+     "checked": "2026-12-29",
+     "command": "launchctl remove ai.hermes.gateway",
+     "risk": "removes the gateway service from launchd",
+     "quote": "# macOS: launchctl remove ai.hermes.gateway"
     }
    }
   },
@@ -3699,6 +3950,53 @@
      "checked": "2026-12-29",
      "command": "hermes webapp register --public-url https://hermes.example.com",
      "quote": "Register `<public_url>/auth/callback` for a reverse proxy or tunnel. Sets `webapp.enabled: true` and `webapp.public_url`."
+    },
+    "desktop_sleep": {
+     "value": "desktop keeps the computer awake while working by default but closing the lid can still put it to sleep",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes desktop sleep settings",
+     "checked": "2026-12-29",
+     "risk": "a sleeping laptop can miss the scheduled start of a job",
+     "quote": "**While working** is the default on a computer where nobody has picked a mode."
+    },
+    "cloud_after_cancel": {
+     "value": "cancelling a mobile subscription leaves cloud hosting active",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes cloud billing after mobile cancellation",
+     "checked": "2026-12-29",
+     "risk": "hosting can spend account credits after the paid period ends",
+     "quote": "cancelling does not stop or delete an existing Cloud agent, and ongoing hosting draws from account credits once the paid period ends."
+    },
+    "docker_network": {
+     "value": "the docker terminal backend has network access by default",
+     "source": "https://hermesagent.com/docs/user-guide/configuration.md",
+     "label": "hermes: docker network settings",
+     "checked": "2026-12-29",
+     "command": "terminal.docker_network: false",
+     "risk": "turning off networking replaces an existing networked container and ends its background processes",
+     "quote": "docker_network: true             # false = air-gap the container (--network=none)"
+    },
+    "cloud_sizes": {
+     "value": "cloud ram and disk limits are 4 gb and 25 gb on plus, 4 gb and 100 gb on super, 8 gb and 100 gb on ultra",
+     "source": "https://hermesagent.com/",
+     "label": "hermes: cloud machine sizes by plan",
+     "checked": "2026-12-29",
+     "quote": "4 GB RAM, 25 GB disk | 4 GB RAM, 100 GB disk | 8 GB RAM, 100 GB disk"
+    },
+    "cloud_credits": {
+     "value": "pay-as-you-go credits cover models, api calls and extra cloud machines",
+     "source": "https://hermesagent.com/",
+     "label": "hermes: pay-as-you-go billing",
+     "checked": "2026-12-29",
+     "risk": "extra cloud machines draw from your credit balance",
+     "quote": "Pay as you go doesn’t need a subscription: add credits by card, and models, API calls and extra cloud machines draw from your balance."
+    },
+    "cloud_idle": {
+     "value": "hermes cloud scales to zero when idle and charges for active time",
+     "source": "https://portal.nousresearch.com/cloud",
+     "label": "hermes: idle cloud billing",
+     "checked": "2026-12-29",
+     "quote": "Your agent lives in the cloud 24/7 and scales to zero when idle. You only pay while it works."
     }
    }
   },
@@ -4156,6 +4454,13 @@
      "command": "plugins.isolation: host",
      "risk": "a separate process alone does not restrict file or network access",
      "quote": "Setting `plugins.isolation: host` moves them into a **plugin host**: one separate Python process per\nagent, started on demand, that imports the agent's user-installed plugins and talks to Hermes over a\nprivate pipe."
+    },
+    "catalog_caution": {
+     "value": "a catalog install at the exact reviewed commit skips the caution prompt",
+     "source": "https://hermesagent.com/docs/user-guide/features/plugin-catalog.md",
+     "label": "hermes: plugin catalog security scan",
+     "checked": "2026-12-29",
+     "quote": "catalog install checked out at exactly the pinned SHA does not stop to ask\n  about `caution` again"
     }
    }
   },
@@ -4204,6 +4509,115 @@
      "label": "hermes: kanban worktree retention",
      "checked": "2026-12-29",
      "quote": "a git worktree under `.worktrees/<id>/` for coding tasks. Use `worktree:<path>` to pin the exact target path. Worker-side `git worktree add` creates it, using `--branch` when provided. **Preserved on completion.**"
+    },
+    "board_show": {
+     "value": "shows the active board's name, database path and task counts",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-29",
+     "command": "hermes kanban boards show",
+     "quote": "`boards show` / `boards current` | Print the currently-active board's name, DB path, and task counts."
+    },
+    "worker_scope": {
+     "value": "a dispatched worker's kanban tools see only its assigned board",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "quote": "Workers spawned for a task see **only** their board's tasks"
+    },
+    "parent_wait": {
+     "value": "a child waits in todo until its last open parent finishes",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "command": "--parent <id>",
+     "quote": "Children of still-open parents sit in `todo` until `recompute_ready` promotes them when the last parent finishes."
+    },
+    "parent_results": {
+     "value": "each child gets the latest completed summary and metadata from each parent",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "quote": "Downstream children read the most recent completed run's summary + metadata for each parent."
+    },
+    "gateway_dispatch": {
+     "value": "the gateway picks up ready work every 60 seconds by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "risk": "ready tasks can start on any board without a new prompt",
+     "quote": "if the gateway is up, ready tasks get picked\nup on the next tick (60s by default)."
+    },
+    "context": {
+     "value": "prints the task, parent results and comments a worker would see",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: cli commands",
+     "checked": "2026-12-29",
+     "command": "hermes kanban context <id>",
+     "quote": "`context <id>` | Print the full context a worker would see (title + body + parent results + comments)."
+    },
+    "unknown_assignee": {
+     "value": "an unknown assignee leaves the card in ready with a skipped_nonspawnable event",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban-worker-lanes.md",
+     "label": "hermes: kanban worker lanes",
+     "checked": "2026-12-29",
+     "quote": "Tasks whose assignee doesn't resolve are left on `ready` with a `skipped_nonspawnable` event so a board operator can fix them"
+    },
+    "dispatch_profiles": {
+     "value": "an empty or null dispatch_profiles setting allows no claims",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "risk": "ready cards stay idle on this installation",
+     "quote": "an empty list, `null` or a bare `dispatch_profiles:` claims nothing, and a config read that fails logs a warning and claims nothing"
+    },
+    "chat_wake": {
+     "value": "automatic chat subscriptions use notify+wake by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "risk": "a task update can start another agent turn without a new message from you",
+     "quote": "A chat-originated auto-subscribe is created in `notify+wake` mode: on a terminal event the destination agent both receives the passive message **and** takes a real turn, so it can read the board context and reply in its own voice."
+    },
+    "scratch_cleanup": {
+     "value": "hermes deletes the scratch workspace when the task completes",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban",
+     "checked": "2026-12-29",
+     "risk": "files left only in the scratch workspace can be lost",
+     "quote": "`~/.hermes/kanban/workspaces/<id>/` (or `~/.hermes/kanban/boards/<slug>/workspaces/<id>/` on non-default boards). **Deleted when the task completes**"
+    },
+    "board_remove": {
+     "value": "removing a board archives it by default, while --delete removes it permanently",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: removing a kanban board",
+     "checked": "2026-12-29",
+     "command": "hermes kanban boards rm <slug>",
+     "risk": "adding --delete removes the board directory with no recovery",
+     "quote": "`boards rm <slug>` | Archive (default) or hard-delete a board. `--delete` skips the archive step."
+    },
+    "stranded_ready": {
+     "value": "diagnostics warns about unclaimed ready cards after 30 minutes by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban-worker-lanes.md",
+     "label": "hermes: stranded task detection",
+     "checked": "2026-12-29",
+     "command": "hermes kanban diagnostics",
+     "quote": "a ready task whose assignee never produces a claim within `kanban.stranded_threshold_seconds` (default 30 min) shows up in `hermes kanban diagnostics` as a `stranded_in_ready` warning."
+    },
+    "dispatch_guard": {
+     "value": "a dispatch dry run lists each held card and the reason it cannot start",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban respawn guard",
+     "checked": "2026-12-29",
+     "command": "hermes kanban dispatch --dry-run",
+     "quote": "the output lists `Guarded (<reason>): <task id>` per held card"
+    },
+    "failure_limit": {
+     "value": "by default, 2 consecutive spawn failures block a card until someone unblocks it",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban-tutorial.md",
+     "label": "hermes: kanban failure limit and recovery",
+     "checked": "2026-12-29",
+     "quote": "the task goes to `blocked` with outcome `gave_up`. If you omit the flag, Hermes uses `kanban.failure_limit` (default: 2). No more retries until a human unblocks it."
     }
    }
   },
@@ -4302,6 +4716,27 @@
      "checked": "2026-12-29",
      "risk": "messages from people who never tagged the bot can enter the conversation",
      "quote": "| `DISCORD_HISTORY_BACKFILL` | No | `true` | When `true`, prepend recent channel scrollback (since the bot's last response) to the user message when the bot is mentioned."
+    },
+    "public_bot": {
+     "value": "discord's installation tab requires public bot on for its invite link",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord invite links",
+     "checked": "2026-12-29",
+     "quote": "The Discord-provided link requires Public Bot to be enabled."
+    },
+    "group_sessions_per_user": {
+     "value": "each user in a shared channel gets a separate session by default",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord session model",
+     "checked": "2026-12-29",
+     "quote": "each user in a shared channel gets their own session inside that channel"
+    },
+    "slash_access": {
+     "value": "every allowed user can run every slash command by default",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
+     "label": "hermes: discord slash command access",
+     "checked": "2026-12-29",
+     "quote": "By default, every allowed user can run every slash command."
     }
    }
   },
@@ -4406,6 +4841,170 @@
      "command": "hermes model",
      "risk": "refreshing a shared login can invalidate the other app's copy",
      "quote": "When you choose Anthropic OAuth through `hermes model`, Hermes prefers Claude Code's own credential store over copying the token into `~/.hermes/.env`."
+    },
+    "fallback_check": {
+     "value": "verify each backup's setup and credentials without a model request",
+     "source": "https://hermesagent.com/docs/user-guide/features/fallback-providers.md",
+     "label": "hermes: checking backup models",
+     "checked": "2026-12-29",
+     "command": "hermes fallback check",
+     "quote": "hermes fallback check            # static: resolve each entry and its credentials, no inference"
+    },
+    "auxiliary_auto": {
+     "value": "on auto, side jobs try the main model first",
+     "source": "https://hermesagent.com/docs/user-guide/configuration.md",
+     "label": "hermes: auxiliary model defaults",
+     "checked": "2026-12-29",
+     "risk": "side jobs can use the main model at its full rate",
+     "quote": "By default (`auxiliary.*.provider: \"auto\"`), Hermes routes every auxiliary task to your **main chat model**"
+    },
+    "summary_window": {
+     "value": "the summary model needs at least as much context as the main model",
+     "source": "https://hermesagent.com/docs/user-guide/configuration.md",
+     "label": "hermes: summary model context requirements",
+     "checked": "2026-12-29",
+     "risk": "a context error can leave middle turns out of the live chat without a summary",
+     "quote": "The summary model **must** have a context window at least as large as your main agent model's."
+    },
+    "title_upgrade": {
+     "value": "turn off title upgrades to keep the opening line without an automatic model call",
+     "source": "https://hermesagent.com/docs/user-guide/configuration.md",
+     "label": "hermes: automatic session titles",
+     "checked": "2026-12-29",
+     "command": "auxiliary.title_generation.model_upgrade_enabled: false",
+     "quote": "To keep the instant derived title (the first line of your opening message) but never\nspend a model call upgrading it, set `auxiliary.title_generation.model_upgrade_enabled: false`."
+    },
+    "summary_limit": {
+     "value": "the summary budget tops out at five percent of the context window or 12,000 tokens, whichever is smaller",
+     "source": "https://hermesagent.com/docs/developer-guide/context-compression-and-caching.md",
+     "label": "hermes: maximum summary length",
+     "checked": "2026-12-29",
+     "quote": "Maximum: `min(context_length × 0.05, 12,000)` tokens"
+    },
+    "usage_file": {
+     "value": "the one-shot usage report includes side jobs in the combined cost estimate",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: usage reports including side jobs",
+     "checked": "2026-12-29",
+     "command": "hermes -z \"summarize this repo\" --usage-file ~/.hermes/cache/scratch/usage.json",
+     "risk": "the run can use tools and send repository contents to configured providers",
+     "quote": "`total_including_auxiliary` (`estimated_cost_usd`, `total_tokens`, `api_calls`) is the grand total to bill on."
+    },
+    "dashboard_estimate": {
+     "value": "dashboard token estimates leave out side jobs, retries, fallbacks and cache writes",
+     "source": "https://hermesagent.com/docs/user-guide/configuration.md",
+     "label": "hermes: dashboard usage estimates",
+     "checked": "2026-12-29",
+     "risk": "the estimate can be lower than the provider bill",
+     "quote": "they exclude auxiliary calls, retries, fallbacks, and cache writes"
+    },
+    "model_reset": {
+     "value": "return the current terminal chat to the saved model without losing its history",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: restoring the default model",
+     "checked": "2026-12-29",
+     "command": "/model reset",
+     "risk": "a model change makes the next request read the history at full input rates",
+     "quote": "`/model reset` (no flags) drops this session's pick and goes back to `config.yaml`'s model without losing the conversation."
+    },
+    "local_recommendation": {
+     "value": "hermes normally recommends a model that fits gpu or unified memory at a predicted 20 tokens per second or more",
+     "source": "https://hermesagent.com/docs/user-guide/local-models.md",
+     "label": "hermes: local model recommendations",
+     "checked": "2026-12-29",
+     "quote": "Hermes recommends the highest-quality model that runs entirely in GPU or\nunified memory at a predicted 20 tokens per second or more."
+    },
+    "fallback_cache": {
+     "value": "the backup reads the conversation again at full input rates",
+     "source": "https://hermesagent.com/docs/user-guide/features/fallback-providers.md",
+     "label": "hermes: prompt caching after a fallback",
+     "checked": "2026-12-29",
+     "risk": "the backup provider receives the conversation history and tool calls",
+     "quote": "the next request re-reads the entire history at full input-token price"
+    },
+    "portal_privacy": {
+     "value": "privacy mode in portal account settings opts out of inference storage and training",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "nous portal privacy mode",
+     "checked": "2026-12-29",
+     "quote": "Enable **Privacy Mode** in Portal Account Settings to opt out of inference payload storage and training."
+    },
+    "ollama_context": {
+     "value": "match the hermes context length to ollama's running num_ctx because /api/show reports the model's maximum",
+     "source": "https://hermesagent.com/docs/reference/faq.md",
+     "label": "hermes: matching ollama context length",
+     "checked": "2026-12-29",
+     "quote": "Ollama's `/api/show` reports the model's *maximum* context, not the effective `num_ctx` you configured."
+    },
+    "sol_api_input": {
+     "value": "gpt-6.2 sol has a 1,050,000-token direct api window with a 922,000-token input cap",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: gpt-6.2 direct api limits",
+     "checked": "2026-12-29",
+     "quote": "The direct API has a 1,050,000-token window, a 922,000-token input cap, and 128,000 maximum\noutput tokens."
+    },
+    "sol_codex_window": {
+     "value": "codex uses the account catalog’s context window for sol and defaults to 500,000 tokens offline",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: sol context with codex sign-in",
+     "checked": "2026-12-29",
+     "quote": "Codex uses its account catalog's window instead, with offline defaults of\n272,000 for Astra and 500,000 for Sol from OpenAI's Codex catalog."
+    },
+    "ollama_endpoint": {
+     "value": "choose custom endpoint in hermes setup, use http://localhost:11434/v1 and leave the api key blank",
+     "source": "https://hermesagent.com/docs/guides/local-ollama-setup.md",
+     "label": "hermes: connect to local ollama",
+     "checked": "2026-12-29",
+     "command": "hermes setup",
+     "quote": "When prompted for a provider, select **Custom Endpoint** and enter:\n\n- **Base URL:** `http://localhost:11434/v1`\n- **API Key:** Leave empty or type `no-key` (Ollama doesn't need one)\n- **Model:** `gemma4:31b` (or whichever model you pulled)"
+    },
+    "ollama_systemd": {
+     "value": "set ollama’s context to 64,000 tokens in the systemd service override, reload systemd and restart ollama",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: ollama context under systemd",
+     "checked": "2026-12-29",
+     "command": "sudo systemctl edit ollama.service",
+     "quote": "# Option 2: For systemd-managed Ollama\nsudo systemctl edit ollama.service\n# Add: Environment=\"OLLAMA_CONTEXT_LENGTH=64000\"\n# Then: sudo systemctl daemon-reload && sudo systemctl restart ollama"
+    },
+    "fallback_turn": {
+     "value": "fallback applies to one turn and hermes normally retries the main model on the next message",
+     "source": "https://hermesagent.com/docs/user-guide/features/fallback-providers.md",
+     "label": "hermes: fallback duration and retries",
+     "checked": "2026-12-29",
+     "risk": "returning to the main model after its cache expires costs another full-price read of the conversation",
+     "quote": "If the primary fails mid-turn, fallback activates for that turn only. On the next message, Hermes tries the primary again."
+    },
+    "pinned_fallback": {
+     "value": "a scheduled job pinned to a provider, model or endpoint skips the global backup providers",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: provider recovery for scheduled jobs",
+     "checked": "2026-12-29",
+     "risk": "a pinned job can fail even when a backup provider is available",
+     "quote": "A job with its own `provider`, `model` or `base_url` (set with `--provider` / `--model`, `--pin`, the dashboard, or `jobs.json`) never falls back to the global chain."
+    },
+    "unpin_job": {
+     "value": "release a scheduled job's model pin so it can use configured backups",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: removing a scheduled model pin",
+     "checked": "2026-12-29",
+     "command": "hermes cron edit <job_id> --unpin",
+     "risk": "the job can send its context to a different provider and incur charges there",
+     "quote": "unpin the job (`hermes cron edit <job_id> --unpin`) and set the model through `cron.model` instead."
+    },
+    "nous_usage_window": {
+     "value": "exhausting the nous plan allowance and credits normally ends the turn without a provider switch",
+     "source": "https://hermesagent.com/docs/user-guide/features/fallback-providers.md",
+     "label": "hermes: nous usage limits and fallback",
+     "checked": "2026-12-29",
+     "quote": "`fallback.on_usage_window` | `false` (off) | A Nous usage-window plan limit (HTTP 402 `usage_window_and_credits_exhausted`) normally ends the turn, because picking another model is your call."
+    },
+    "ollama_pull": {
+     "value": "download gemma4:31b with ollama before configuring hermes",
+     "source": "https://hermesagent.com/docs/guides/local-ollama-setup.md",
+     "label": "hermes: local ollama setup",
+     "checked": "2026-12-29",
+     "command": "ollama pull gemma4:31b",
+     "quote": "Pull your chosen model:\n\n```bash\nollama pull gemma4:31b\n```"
     }
    }
   },
@@ -4545,6 +5144,84 @@
      "checked": "2026-12-29",
      "command": "hermes cron status",
      "quote": "`hermes cron status` reports whether the scheduler is alive (gateway process, ticker heartbeat, last successful tick) and the soonest scheduled run across your active jobs"
+    },
+    "cron_workdir": {
+     "value": "a cron job uses the gateway's starting folder unless you set its working directory",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: scheduled project work",
+     "checked": "2026-12-29",
+     "command": "--workdir",
+     "quote": "the terminal / file / code-exec tools run from whatever working directory the gateway started in. Pass `--workdir` (CLI) or `workdir=` (tool call) to change that"
+    },
+    "delivery_failed": {
+     "value": "hermes records a delivery failure separately from a failed run",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: failed deliveries",
+     "checked": "2026-12-29",
+     "command": "hermes cron list",
+     "quote": "`hermes cron list` shows it in yellow as\n`delivery_failed: <reason>`, `hermes cron doctor` reports it as a delivery\nissue"
+    },
+    "missed_runs": {
+     "value": "by default the local scheduler catches up once after missing recurring runs",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: missed recurring jobs",
+     "checked": "2026-12-29",
+     "quote": "a long outage collapses into a single run rather\nthan one run per missed slot."
+    },
+    "skill_approval": {
+     "value": "skill changes through skill_manage take effect without review by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/skills.md",
+     "label": "hermes skill write approvals",
+     "checked": "2026-12-29",
+     "command": "/skills approval on",
+     "risk": "background reviews can change a skill that future jobs use",
+     "quote": "write_approval: false     # false = write freely (default) | true = require approval"
+    },
+    "cron_delivery": {
+     "value": "the scheduler delivers the final answer to the configured target automatically",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes automatic delivery of scheduled results",
+     "checked": "2026-12-29",
+     "risk": "a scheduled report can reach a shared chat without a send_message prompt",
+     "quote": "The agent's final response is automatically delivered to the configured `deliver:` target"
+    },
+    "home_channel": {
+     "value": "set the current messaging chat as the home channel",
+     "source": "https://hermesagent.com/docs/user-guide/messaging.md",
+     "label": "hermes: home channel",
+     "checked": "2026-12-29",
+     "command": "/sethome",
+     "quote": "| `/sethome` | Set this chat as the home channel |"
+    },
+    "catch_up_off": {
+     "value": "skip missed runs past the grace period for an individual recurring job",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: skipping missed briefs",
+     "checked": "2026-12-29",
+     "command": "hermes cron create \"0 7 * * 1-5\" \"Morning brief\" --catch-up off",
+     "quote": "hermes cron create \"0 7 * * 1-5\" \"Morning brief\" --catch-up off   # a stale brief is useless: skip"
+    },
+    "desktop_awake": {
+     "value": "hermes desktop keeps the computer awake while working by default",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes: desktop sleep settings",
+     "checked": "2026-12-29",
+     "risk": "the computer can sleep before a scheduled job starts",
+     "quote": "**Always** holds it whenever Hermes is open. **While working** is the default on a computer where nobody has picked a mode."
+    },
+    "routine_delivery": {
+     "value": "the redesigned routines view saves results in runs without sending them by default",
+     "source": "https://hermesagent.com/docs/user-guide/bot-mode.md",
+     "label": "hermes: routine delivery defaults",
+     "checked": "2026-12-29",
+     "quote": "runs default to save-only (kept in **Runs**)."
+    },
+    "missed_recurring": {
+     "value": "a local recurring job catches up once by default after a gateway outage",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: missed scheduled runs",
+     "checked": "2026-12-29",
+     "quote": "If the gateway was down (or restarting) when a recurring job's scheduled time\npassed, the job **catches up once** when the scheduler is back"
     }
    }
   },
@@ -4789,6 +5466,22 @@
      "checked": "2026-12-29",
      "risk": "older matching backups are deleted automatically",
      "quote": "After a full backup, delete older `hermes-backup-*.zip` files in the output directory beyond the newest N (default 3; `0` keeps everything). Custom-named zips are never touched."
+    },
+    "opencode_skill": {
+     "value": "the optional opencode skill hands coding work to the opencode command line",
+     "source": "https://hermesagent.com/docs/reference/optional-skills-catalog.md",
+     "label": "hermes: optional opencode skill",
+     "checked": "2026-12-29",
+     "quote": "Delegate coding to OpenCode CLI (features, PR review)."
+    },
+    "checkpoints": {
+     "value": "hermes v2 file checkpoints are off by default",
+     "source": "https://hermesagent.com/docs/user-guide/checkpoints-and-rollback.md",
+     "label": "hermes: enabling file checkpoints",
+     "checked": "2026-12-29",
+     "command": "hermes chat --checkpoints",
+     "risk": "turning on checkpoints later cannot recover earlier changes",
+     "quote": "Checkpoints are **opt-in** as of v2"
     }
    }
   },
@@ -4886,6 +5579,51 @@
      "checked": "2026-12-29",
      "risk": "a teammate can approve a command someone else requested",
      "quote": "By default any member admitted to the chat can answer a pending approval, whoever's message raised it."
+    },
+    "send_ask": {
+     "value": "a rule can make the send_message tool ask before sending",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes message approval rule",
+     "checked": "2026-12-29",
+     "command": "send_message: ask",
+     "quote": "send_message: ask                         # confirm before messages leave your account"
+    },
+    "unattended_ask": {
+     "value": "unattended jobs block tool calls that require approval",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes tool approvals during unattended work",
+     "checked": "2026-12-29",
+     "quote": "cron jobs, `-q` runs and other contexts with nobody to answer block the call (`cron_mode: approve` does not cover it)"
+    },
+    "checkpoints": {
+     "value": "file checkpoints are off by default as of v2",
+     "source": "https://hermesagent.com/docs/user-guide/checkpoints-and-rollback.md",
+     "label": "hermes file recovery defaults",
+     "checked": "2026-12-29",
+     "risk": "enabling checkpoints later cannot recover past edits",
+     "quote": "Checkpoints are **opt-in** as of v2"
+    },
+    "gateway_access": {
+     "value": "by default only allowlisted users and users approved through dm pairing can reach the agent",
+     "source": "https://hermesagent.com/docs/user-guide/messaging.md",
+     "label": "hermes: messaging access and pairing",
+     "checked": "2026-12-29",
+     "quote": "By default, the gateway denies all users who are not in an allowlist or paired via DM."
+    },
+    "container_bypass": {
+     "value": "docker and other isolated container backends skip dangerous command checks",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: container command approvals",
+     "checked": "2026-12-29",
+     "risk": "destructive commands can run inside the container without a prompt",
+     "quote": "When running in `docker`, `modal`, `daytona`, or `vercel_sandbox` backends (or a container plugin backend such as `singularity` or `sprites`), dangerous command checks are **skipped** because the container itself is the security boundary."
+    },
+    "cron_mode": {
+     "value": "scheduled jobs block dangerous commands that need human approval by default",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: scheduled command approvals",
+     "checked": "2026-12-29",
+     "quote": "| `cron_mode` | `deny` | How [cron jobs](https://hermesagent.com/docs/user-guide/features/cron) behave headlessly when they trigger a dangerous-command prompt. `deny` blocks the command (the agent must find another path)"
     }
    }
   },
@@ -5434,6 +6172,65 @@
      "label": "grok bot: outgoing message drafts",
      "checked": "2026-12-29",
      "quote": "Bots draft outgoing messages for your review by default."
+    },
+    "app_catalog": {
+     "value": "the full app catalog is at cursor.com/marketplace",
+     "source": "https://docs.grok.com/grok-bot/overview.md",
+     "label": "grok bot: app catalog",
+     "checked": "2026-12-29",
+     "quote": "[Browse all apps](https://cursor.com/marketplace)"
+    },
+    "disable_drafts": {
+     "value": "disable drafts for bot skips the draft step for that bot, subject to auto-review",
+     "source": "https://docs.grok.com/grok-bot/chat-and-collaboration.md",
+     "label": "grok bot: disabling message drafts",
+     "checked": "2026-12-29",
+     "risk": "outgoing messages can go out without a draft for you to review",
+     "quote": "open that menu on one of its drafts and choose **Disable drafts for Bot**. The\nBot then sends directly, subject to your\n[Auto Review](/grok-bot/approvals-security-and-privacy#configure-auto-review)\nsettings."
+    },
+    "app_removal": {
+     "value": "removing an app signs you out and removes everything it added. team-required apps cannot be removed",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: removing an app",
+     "checked": "2026-12-29",
+     "risk": "everything the app added goes with it",
+     "quote": "When a Bot removes an app for you, everything the app added goes with it and\nyou are signed out, so reinstalling it means signing in again. Apps your team\nrequires can't be removed."
+    },
+    "attach_app": {
+     "value": "type @ in chat to attach an app to the task",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: connect an app",
+     "checked": "2026-12-29",
+     "quote": "In chat, type `@` to attach the app to the task."
+    },
+    "gmail_signature": {
+     "value": "a draft saved in gmail keeps your gmail signature",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: gmail drafts",
+     "checked": "2026-12-29",
+     "quote": "a draft the Bot saves in Gmail keeps that signature"
+    },
+    "gmail_mailbox": {
+     "value": "gmail connects one mailbox at a time",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: gmail connections",
+     "checked": "2026-12-29",
+     "quote": "Gmail connects one mailbox at a time"
+    },
+    "permanent_address": {
+     "value": "you can't rename or delete a claimed mail.grokbot.com address",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: permanent email address",
+     "checked": "2026-12-29",
+     "risk": "claiming an address is permanent",
+     "quote": "You get one address, and you can't rename or\n  delete it."
+    },
+    "incoming_mail": {
+     "value": "anyone can send mail to your mail.grokbot.com address",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: incoming email",
+     "checked": "2026-12-29",
+     "quote": "Anyone can send mail to the address."
     }
    }
   },
@@ -5620,6 +6417,82 @@
      "label": "grok bot: contacting support",
      "checked": "2026-12-29",
      "quote": "For help from the support team, use the\n[Contact support form](https://grok.com/help?contact=1) from your Grok Bot\naccount."
+    },
+    "mobile_policy_error": {
+     "value": "an enterprise policy block can show as a failed reply in a mobile group chat",
+     "source": "https://docs.grok.com/grok-bot/inference-hooks.md",
+     "label": "grok bot: enterprise policy blocks",
+     "checked": "2026-12-29",
+     "quote": "In group chats and\n  conversations that aren't the member's own, it shows \"Bot failed to respond\"\n  with \"Blocked by your organization's policy. Send a different message, or\n  contact your admin if this keeps happening,\""
+    },
+    "signin_wait": {
+     "value": "for a new sign-in error, wait 30 to 60 minutes before trying again",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "If the error started recently, wait 30 to 60 minutes and retry."
+    },
+    "computer_hosts": {
+     "value": "the cloud computer needs both *.cursorvm.com and *.*.cursorvm.com on a company gateway",
+     "source": "https://docs.grok.com/grok-bot/proxies.md",
+     "label": "grok bot: company network checks",
+     "checked": "2026-12-29",
+     "quote": "| `*.cursorvm.com` | The hosted computer and its control plane |\n| `*.*.cursorvm.com` | The same, one level deeper. Required. |"
+    },
+    "computer_lookup": {
+     "value": "a working lookup returns addresses for the test computer hostname",
+     "source": "https://docs.grok.com/grok-bot/proxies.md",
+     "label": "grok bot: company network checks",
+     "checked": "2026-12-29",
+     "command": "nslookup test.us9.cursorvm.com",
+     "quote": "nslookup test.us9.cursorvm.com\n```\n\nYou should get addresses back."
+    },
+    "update_kinds": {
+     "value": "a software update keeps installed apps while a full computer update removes them",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: troubleshooting",
+     "checked": "2026-12-29",
+     "risk": "a full computer update removes installed apps and packages",
+     "quote": "A software update keeps everything, including installed apps. A full computer\nupdate keeps your Bots, files, and logins but removes installed apps and\npackages, and you may be able to schedule it for later."
+    },
+    "recovery_losses": {
+     "value": "recovery tries to save work before rebuilding the computer from saved data",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: computer updates and recovery",
+     "checked": "2026-12-29",
+     "risk": "recovery interrupts work and removes installed apps and packages. unsaved changes can be lost",
+     "quote": "| **Recover** | Saves what it can, then builds a new computer on the latest version from your saved data. Running work is interrupted. | Bots, files, and logins that were saved | Installed apps and packages, and very recent changes if the computer could not be reached to save them |"
+    },
+    "retry_limit": {
+     "value": "retry a failed recovery or reset once before contacting support",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: troubleshooting",
+     "checked": "2026-12-29",
+     "risk": "repeated resets can interrupt a restore",
+     "quote": "If **Recover** or **Reset** fails, use **Retry Recovery** or\n**Retry Reset** once, then stop and\n[contact support](#before-contacting-support)."
+    },
+    "browser_route": {
+     "value": "desktop routing applies to new browser connections while the desktop app is open",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: troubleshooting",
+     "checked": "2026-12-29",
+     "risk": "sites see your desktop's ip address",
+     "quote": "The Bot's browser uses your\n  desktop's connection, so the site sees your network and IP address. It\n  applies to new connections and works while the Grok Bot desktop app is open."
+    },
+    "request_id": {
+     "value": "right-click the message to copy its request id when available",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "right-click the message and choose **Copy request ID**"
+    },
+    "desktop_route": {
+     "value": "routing browser traffic through the desktop requires the desktop app to stay open",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: desktop traffic routing",
+     "checked": "2026-12-29",
+     "risk": "a website that needs the desktop connection can become unreachable during a cloud routine",
+     "quote": "**Route traffic through this computer.** The Bot's browser uses your\n  desktop's connection, so the site sees your network and IP address. It\n  applies to new connections and works while the Grok Bot desktop app is open."
     }
    }
   },
@@ -5681,6 +6554,43 @@
      "checked": "2026-12-29",
      "risk": "export can send member messages and bot replies to company systems",
      "quote": "On Enterprise plans, **OpenTelemetry Export** can also send what members and\nBots said. It is off by default, and a team on **Privacy Mode (Legacy)** can't\nturn it on. To turn it on, opt in for the team, then turn on **Conversation\ncontent** on the destination."
+    },
+    "team_default": {
+     "value": "grok build enables privacy mode by default for team members, including enterprise",
+     "source": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy.md",
+     "label": "grok build: privacy mode default for teams",
+     "checked": "2026-12-29",
+     "quote": "For teams, Privacy Mode is enabled by default for all team members."
+    },
+    "team_mode": {
+     "value": "the team controls privacy mode and members cannot change it",
+     "source": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+     "label": "grok bot: data and privacy",
+     "checked": "2026-12-29",
+     "quote": "For a member,\nthe team's setting applies, and the member can't change it."
+    },
+    "synced_files": {
+     "value": "reopening the cloud computer can restore synced files",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: computer and apps",
+     "checked": "2026-12-29",
+     "risk": "removing a file from the computer may leave a synced copy",
+     "quote": "Grok Bot keeps a durable copy of\nsynced computer data, and reopening the computer restores from that copy, so\nsynced files usually come back."
+    },
+    "deleted_profile": {
+     "value": "deleting a bot erases its chats, memory, routines, attachments, shared facts and published template",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok bot: create and manage bots",
+     "checked": "2026-12-29",
+     "risk": "you cannot undo deletion",
+     "quote": "This\nerases its profile, conversations, memory, routines, and attachments, including\nthe shared facts it saved for your other Bots. It also deletes any template\nyou shared from the Bot, so that template's link stops working. It can't be\nundone."
+    },
+    "reset_memory": {
+     "value": "a conversation reset keeps memory, files, routines and settings",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok bot: create and manage bots",
+     "checked": "2026-12-29",
+     "quote": "The conversation history starts over, and the\nBot's memory, files, routines, and settings are kept."
     }
    }
   },
@@ -5749,6 +6659,36 @@
      "label": "grok bot: hardware security keys",
      "checked": "2026-12-29",
      "quote": "The setting is on by\ndefault on macOS and Windows and is not yet supported on Linux; every use asks\nyou to approve it first."
+    },
+    "separate_account": {
+     "value": "use a separate user account for work that needs its own computer and logins",
+     "source": "https://docs.grok.com/grok-bot/teams-and-enterprises.md",
+     "label": "grok bot: teams and enterprises",
+     "checked": "2026-12-29",
+     "quote": "When a workload needs its own computer and\ncredential set, give it its own user account."
+    },
+    "vault_version": {
+     "value": "vault needs grok bot 0.75.2 or later",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: vault and secure sign-in",
+     "checked": "2026-12-29",
+     "quote": "Vault needs Grok Bot 0.75.2 or later."
+    },
+    "card_visibility": {
+     "value": "in grok bot app chats a bot can see a saved card's number and security code",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: vault and secure sign-in",
+     "checked": "2026-12-29",
+     "risk": "a saved card can fill at checkout without a separate approval each time",
+     "quote": "In chats in the Grok Bot app, a Bot can also see a saved card's number and\nsecurity code."
+    },
+    "vault_scope": {
+     "value": "every personal bot can use every item saved in your vault",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: vault and secure sign-in",
+     "checked": "2026-12-29",
+     "risk": "you cannot reserve a saved login for a particular personal bot",
+     "quote": "Vault covers your whole account: everything you save is available to every Bot\non your account, and you can't limit an item to one Bot."
     }
    }
   },
@@ -5861,6 +6801,44 @@
      "label": "grok bot: paying without saving a card",
      "checked": "2026-12-29",
      "quote": "A card you don't save there gets no order card; the Bot asks you\nto approve the exact total in the chat instead."
+    },
+    "personal_rules": {
+     "value": "add personal rules under settings > general > auto-review",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok bot: personal approval rules",
+     "checked": "2026-12-29",
+     "quote": "Members add their own rules under **Settings > General > Auto-review**."
+    },
+    "draft_default": {
+     "value": "bots draft outgoing messages for review by default",
+     "source": "https://docs.grok.com/grok-bot/chat-and-collaboration.md",
+     "label": "grok bot: review a draft",
+     "checked": "2026-12-29",
+     "risk": "if you turn drafts off, the bot can send directly subject to auto review",
+     "quote": "Bots draft outgoing messages for your review by default."
+    },
+    "rules_off": {
+     "value": "turning off auto review hides custom rules and stops applying them",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: configure auto review",
+     "checked": "2026-12-29",
+     "risk": "actions can run without the review you set up",
+     "quote": "With Auto Review off,\nthe Bot runs actions without checking them first, and your Custom Rules are\nhidden and not used but kept"
+    },
+    "rule_priority": {
+     "value": "ask first wins when an allow automatically rule also matches",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: approvals, security, and privacy",
+     "checked": "2026-12-29",
+     "quote": "If both kinds of rule match, **Ask first** wins."
+    },
+    "group_review": {
+     "value": "team bots run without auto-review in slack channels and group chats unless an admin enforces it",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok bot: team approvals",
+     "checked": "2026-12-29",
+     "risk": "risky actions can run without auto-review in shared conversations",
+     "quote": "In Slack channels and group chats, nobody can answer an approval, so a Team Bot\nruns without Auto-review there unless you turn on **Enforce Auto-review**."
     }
    }
   },
@@ -6020,6 +6998,15 @@
      "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
      "label": "grok docs: approvals",
      "checked": "2026-12-28"
+    },
+    "stop_now": {
+     "value": "send a direct stop now message to end work in progress",
+     "source": "https://docs.grok.com/grok-bot/chat-and-collaboration.md",
+     "label": "grok bot: redirect work in progress",
+     "checked": "2026-12-29",
+     "command": "Stop now",
+     "risk": "stopping leaves completed actions in place",
+     "quote": "Send a direct “Stop now” message when work should end immediately. This does not\nundo actions the Bot already completed."
     }
    }
   },
@@ -6093,6 +7080,13 @@
      "label": "grok bot: website monitoring limits",
      "checked": "2026-12-29",
      "quote": "It checks a web page no more often than every 15 minutes, and\nyou can watch up to 5 web pages across all your routines."
+    },
+    "skill_by_name": {
+     "value": "ask for a saved skill by name in chat",
+     "source": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+     "label": "grok bot: save a skill",
+     "checked": "2026-12-29",
+     "quote": "To use a skill, ask the Bot for it by name"
     }
    }
   },
@@ -6426,6 +7420,22 @@
      "checked": "2026-12-29",
      "risk": "command automations can keep running after the conversation is gone",
      "quote": "Deleting a conversation does not remove its automations"
+    },
+    "recurring_late_start": {
+     "value": "recurring announcements normally have a three-hour late-start limit, with an exception for restart catch-up",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs.md",
+     "label": "openclaw: late recurring announcements",
+     "checked": "2026-12-29",
+     "risk": "a late job can run without sending its report to chat",
+     "quote": "Recurring announcements normally use a three-hour late-start limit, counted from the scheduled time or retry deadline. **Run now** counts from your request. Restart catch-up can still deliver recurring reports missed more than three hours ago."
+    },
+    "linked_chat_removed": {
+     "value": "an agent job linked to a removed or archived conversation is disabled at its next run",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/delivery.md",
+     "label": "openclaw: jobs linked to deleted chats",
+     "checked": "2026-12-29",
+     "risk": "command jobs keep running after chat deletion",
+     "quote": "The linked conversation is removed or archived              | The job is disabled at its next run, and the agent gets one notice"
     }
    }
   },
@@ -6815,6 +7825,13 @@
      "label": "discord: privileged intents",
      "checked": "2026-12-29",
      "quote": "If your app has fewer than 10,000 users, you may access Privileged Intents by enabling them in the Developer Portal. However, once your app reaches 10,000 users, your app requires review for continued access."
+    },
+    "verification_threshold": {
+     "value": "apps in 100 or more servers require verification and verified apps need privileged intent approval",
+     "source": "https://docs.discord.com/developers/events/gateway",
+     "label": "discord: gateway intents and app verification",
+     "checked": "2026-12-29",
+     "quote": "For verified apps (required for apps in 100+ guilds), the intent must also be approved after the verification process to use the intent."
     }
    }
   },
@@ -6867,6 +7884,91 @@
      "checked": "2026-12-29",
      "command": "GET /api/v1/key",
      "quote": "`effective_budget` is the budget that blocks requests first"
+    },
+    "key_endpoint": {
+     "value": "a get request to the key endpoint returns spending, the key limit and enforced budgets for the current key",
+     "source": "https://openrouter.ai/docs/api/reference/limits",
+     "label": "openrouter: checking key limits",
+     "checked": "2026-12-29",
+     "command": "GET https://openrouter.ai/api/v1/key",
+     "quote": "To check the spend, per-key limit, and enforced budgets for the current API key, make a GET request to `https://openrouter.ai/api/v1/key`."
+    },
+    "training_toggle": {
+     "value": "openrouter skips providers that log prompts or have unconfirmed policies unless model training is switched on",
+     "source": "https://openrouter.ai/docs/faq",
+     "label": "openrouter: model training and provider routing",
+     "checked": "2026-12-29",
+     "risk": "enabling model training can allow providers to train on your messages",
+     "quote": "Providers that do log, or where we have been unable to confirm their policy, will not be routed to unless the model training toggle is switched on in the [privacy settings](https://openrouter.ai/settings/privacy) tab."
+    }
+   }
+  },
+  "opencode-cli": {
+   "name": "OpenCode CLI",
+   "maker": "Anomaly",
+   "url": "https://opencode.ai/docs/cli",
+   "facts": {
+    "run": {
+     "value": "send a prompt from a script and print the answer in the terminal",
+     "source": "https://opencode.ai/docs/cli",
+     "label": "opencode: running from scripts",
+     "checked": "2026-12-29",
+     "command": "opencode run \"Explain this repository\"",
+     "risk": "shell commands can run without a prompt under the default build permissions",
+     "quote": "Use `opencode run` to submit a prompt without opening the interactive interface. It is designed for scripts, CI jobs, and\nother workflows that need model output directly in the terminal.\n\n```bash\nopencode run \"Explain this repository\""
+    },
+    "child_permissions": {
+     "value": "a subagent uses its own permissions when it starts a task",
+     "source": "https://opencode.ai/docs/agents",
+     "label": "opencode: subagent permissions",
+     "checked": "2026-12-29",
+     "risk": "a child can have more access than the agent that started it",
+     "quote": "the child uses its own configured permissions."
+    },
+    "outside_prompt": {
+     "value": "an external_directory ask rule prompts for access beyond the project",
+     "source": "https://opencode.ai/docs/permissions",
+     "label": "opencode: outside folders",
+     "checked": "2026-12-29",
+     "risk": "directory detection for shell commands can miss paths",
+     "quote": "To be asked before any access outside the project:\n\n```jsonc\n{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"permissions\": [\n    { \"action\": \"external_directory\", \"resource\": \"*\", \"effect\": \"ask\" },\n  ],\n}"
+    },
+    "ollama_discovery": {
+     "value": "local ollama completion models appear without an account connection",
+     "source": "https://opencode.ai/docs/providers",
+     "label": "opencode: local ollama discovery",
+     "checked": "2026-12-29",
+     "command": "/models",
+     "quote": "OpenCode probes `http://127.0.0.1:11434`, discovers completion models, and adds them to\n`/models` without an account connection."
+    },
+    "rule_order": {
+     "value": "the last matching permission rule wins, so broad rules go before specific exceptions",
+     "source": "https://opencode.ai/docs/permissions",
+     "label": "opencode: permission rule order",
+     "checked": "2026-12-29",
+     "risk": "a broad ask rule placed last can override an earlier deny",
+     "quote": "The last matching rule wins, so the specific exceptions follow the broad rule."
+    }
+   }
+  },
+  "opencode-console": {
+   "name": "OpenCode Console",
+   "maker": "Anomaly",
+   "url": "https://opencode.ai/docs/zen",
+   "facts": {
+    "google_retention": {
+     "value": "google keeps api requests for up to 55 days for abuse monitoring",
+     "source": "https://opencode.ai/docs/zen",
+     "label": "opencode console: google request retention",
+     "checked": "2026-12-29",
+     "quote": "Google APIs: Requests are retained for up to 55 days for abuse monitoring"
+    },
+    "free_model_data": {
+     "value": "tidepool alpha free and iceman free retain data for model improvement during their free periods",
+     "source": "https://opencode.ai/docs/zen",
+     "label": "opencode console: free model data use",
+     "checked": "2026-12-29",
+     "quote": "Tidepool Alpha Free: During its free period, collected data is retained and used to improve the model.\n- Iceman Free: During its free period, collected data is retained and used to improve the model."
     }
    }
   }

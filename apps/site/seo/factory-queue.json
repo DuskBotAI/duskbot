@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 129,
+ "ready": 141,
  "pages": [
   {
    "order": 1,
@@ -2460,7 +2460,7 @@
    "search": "hermes agent discord",
    "volume": 210,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes discord bot",
     "hermes discord setup"
@@ -2470,48 +2470,7 @@
     "commands.hermes-discord"
    ],
    "written": true,
-   "draft": {
-    "title": "How to set up Hermes Agent on Discord",
-    "nav": "hermes on discord",
-    "h1": "how to connect hermes agent to discord",
-    "description": "Find the two Discord settings Hermes needs, choose who can use the bot and decide if it should wait for a mention in a busy channel.",
-    "og_line": "keep mentions on in a busy server.",
-    "tags": [
-     "hermes",
-     "discord",
-     "permissions"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "p-bubbles",
-      "s-key"
-     ],
-     "bubble": "was that for me?"
-    },
-    "questions": [
-     "where do i create the discord bot?",
-     "do i need both message content and server members intents?",
-     "why does discord reject the connection without message content intent?",
-     "how do i pick discord in the hermes gateway setup?",
-     "how do i limit access with discord_allowed_users?",
-     "should i require a mention in a busy server?"
-    ],
-    "table": "Compare Message Content Intent, Server Members Intent, the allowed user list and mentions by setting, where to set it, what it controls and what happens when it’s off or empty. Mark unknown defaults.",
-    "risk": "Turning off required mentions lets messages reach Hermes without tagging it. Limit allowed users first and keep mentions on in busy channels.",
-    "related": [
-     "/guides/openclaw-telegram",
-     "/guides/openclaw-slack",
-     "/guides/claude-code-channels"
-    ],
-    "sources": [
-     {
-      "label": "hermes: discord",
-      "url": "https://hermesagent.com/docs/user-guide/messaging/discord.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 105,
@@ -2566,7 +2525,7 @@
    "search": "hermes vs opencode",
    "volume": 170,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "opencode vs hermes agent"
    ],
@@ -2576,129 +2535,8 @@
     "commands.hermes-models",
     "agents.opencode"
    ],
-   "written": false,
-   "draft": {
-    "title": "Hermes Agent vs OpenCode for scheduled and hands-on work",
-    "nav": "hermes vs opencode",
-    "h1": "hermes agent vs opencode",
-    "description": "Compare a scheduled Hermes brief with an OpenCode session you start in a project. See how model choice and command approvals differ.",
-    "og_line": "hermes can start the morning brief on schedule.",
-    "tags": [
-     "hermes",
-     "opencode",
-     "coding"
-    ],
-    "art": {
-     "label": "OpenCode",
-     "props": [
-      "s-clock",
-      "p-laptop"
-     ],
-     "bubble": "who starts the work?"
-    },
-    "questions": [
-     "can the job start on a schedule or do i start it?",
-     "can both open source tools use the model i want?",
-     "when can i use a local model without an api key?",
-     "what happens when the main hermes model fails?",
-     "how does opencode split work across a repository?",
-     "can opencode edit files outside my project without asking?"
-    ],
-    "table": "Compare a Hermes daily brief and an OpenCode coding task by who starts it, schedule support, model provider, parallel work and file permissions. Mark OpenCode scheduling as unknown.",
-    "risk": "",
-    "related": [
-     "/vs/opencode-vs-pi",
-     "/vs/opencode-vs-cursor",
-     "/vs/openclaw-vs-opencode"
-    ],
-    "sources": [
-     {
-      "label": "hermes: kanban",
-      "url": "https://hermesagent.com/docs/user-guide/features/kanban.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: configuring models",
-      "url": "https://hermesagent.com/docs/user-guide/configuring-models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: cli commands",
-      "url": "https://hermesagent.com/docs/reference/cli-commands.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: providers",
-      "url": "https://hermesagent.com/docs/integrations/providers.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: local models",
-      "url": "https://hermesagent.com/docs/user-guide/local-models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode repository: readme",
-      "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/README.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: intro",
-      "url": "https://opencode.ai/docs",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: web",
-      "url": "https://opencode.ai/docs/cli/web",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: providers",
-      "url": "https://opencode.ai/docs/providers",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: models",
-      "url": "https://opencode.ai/docs/console/models",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode repository: licence",
-      "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: instructions",
-      "url": "https://opencode.ai/docs/instructions",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: mcp servers",
-      "url": "https://opencode.ai/docs/mcp-servers",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: agents",
-      "url": "https://opencode.ai/docs/agents",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: config",
-      "url": "https://opencode.ai/docs/config",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: permissions",
-      "url": "https://opencode.ai/docs/permissions",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "opencode docs: cli commands",
-      "url": "https://opencode.ai/docs/cli/commands",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 108,
@@ -2855,7 +2693,7 @@
    "search": "grok bot prompts",
    "volume": 90,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "grok bot use cases 90/9",
     "grok bot chief of staff 110/0"
@@ -2865,60 +2703,8 @@
     "commands.grok-bot-prompts",
     "commands.grok-bot-safety-approvals"
    ],
-   "written": false,
-   "draft": {
-    "title": "Five Grok Bot prompts with clear stopping points",
-    "nav": "grok bot prompts",
-    "h1": "grok bot prompts for everyday work",
-    "description": "Turn five vague requests into instructions for Grok Bot. See which apps to connect and where to stop before sending mail or booking a flight.",
-    "og_line": "draft the reply. leave send to me.",
-    "tags": [
-     "grok-bot",
-     "prompts",
-     "automation"
-    ],
-    "art": {
-     "label": "Grok Bot",
-     "props": [
-      "s-mailbox",
-      "p-briefcase"
-     ],
-     "bubble": "draft it, then stop"
-    },
-    "questions": [
-     "how do i turn a vague request into a job with a stopping point?",
-     "how do i ask for just the overnight changes in my morning brief?",
-     "can grok bot sort unread mail and leave replies in drafts?",
-     "how do i track launches and price changes at three competitors each week?",
-     "how do i get flight and hotel options without booking anything?",
-     "what should i ask for in a one-page meeting brief?",
-     "when should i add an ask first rule?"
-    ],
-    "table": "Compare five jobs by vague request, rewritten prompt, apps or sources needed, expected output and explicit stop rule.",
-    "risk": "",
-    "related": [
-     "/guides/grok-bot-marketplace",
-     "/vs/grok-vs-chatgpt",
-     "/vs/grok-vs-claude"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: use cases",
-      "url": "https://docs.grok.com/grok-bot/use-cases.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: approvals",
-      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: auto-review",
-      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 112,
@@ -2940,7 +2726,7 @@
     "commands.hermes-permissions",
     "commands.hermes-models"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Grok Bot vs Hermes Agent for overnight work",
     "nav": "grok bot vs hermes",
@@ -3277,7 +3063,7 @@
     "models.deepseek-flash",
     "models.kimi-k3.1-pro"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to pick the best model for Hermes Agent",
     "nav": "hermes models",
@@ -3521,7 +3307,7 @@
    "search": "openclaw review",
    "volume": 320,
    "difficulty": 7,
-   "ready": false,
+   "ready": true,
    "also": [
     "is openclaw worth it",
     "openclaw honest review"
@@ -3533,144 +3319,7 @@
     "agents.openclaw"
    ],
    "written": true,
-   "draft": {
-    "title": "OpenClaw review for anyone weighing self-hosting",
-    "nav": "openclaw review",
-    "h1": "is openclaw worth running yourself?",
-    "description": "Weigh five reasons to run OpenClaw against five to skip it. See what you’ll need to keep running and which commands can run without asking.",
-    "og_line": "the app has no paid tier. you bring the model.",
-    "tags": [
-     "openclaw",
-     "self-hosting",
-     "costs"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-server",
-      "p-receipt"
-     ],
-     "bubble": "who keeps it running?"
-    },
-    "questions": [
-     "what can openclaw do from a chat on my phone?",
-     "what has to stay running for scheduled jobs?",
-     "what will i pay for and look after each month?",
-     "which commands can run without asking, and how far can tools reach?",
-     "what are five signs openclaw fits the way i work?",
-     "what are five signs i should skip it?"
-    ],
-    "table": "Pair five signs of a good fit with five reasons to pass in columns for decision, what OpenClaw offers, when that helps and when it gets in the way.",
-    "risk": "For a trusted owner, commands run without a prompt by default. The sandbox is off by default, so tools can reach beyond the workspace.",
-    "related": [
-     "/guides/openclaw-architecture",
-     "/guides/openclaw-mac-mini",
-     "/vs/openclaw-vs-manus",
-     "/vs/openclaw-vs-n8n"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: gateway architecture",
-      "url": "https://docs.openclaw.ai/concepts/architecture.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: agent workspace",
-      "url": "https://docs.openclaw.ai/concepts/agent-workspace.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: multi-agent routing",
-      "url": "https://docs.openclaw.ai/concepts/multi-agent.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: sandboxing",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: sandbox modes",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw repository: readme",
-      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: platforms",
-      "url": "https://docs.openclaw.ai/platforms",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: model providers",
-      "url": "https://docs.openclaw.ai/concepts/model-providers",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: oauth",
-      "url": "https://docs.openclaw.ai/concepts/oauth",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw repository: licence",
-      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: agent workspace",
-      "url": "https://docs.openclaw.ai/concepts/agent-workspace",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: mcp",
-      "url": "https://docs.openclaw.ai/cli/mcp",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: sub-agents",
-      "url": "https://docs.openclaw.ai/tools/subagents",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: automations",
-      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: security audit",
-      "url": "https://docs.openclaw.ai/gateway/security/running-the-audit",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: sandboxing",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: exec approvals",
-      "url": "https://docs.openclaw.ai/tools/exec-approvals",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: github identity",
-      "url": "https://docs.openclaw.ai/gateway/config-tools/github-identity.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: windows",
-      "url": "https://docs.openclaw.ai/platforms/windows",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw docs: install",
-      "url": "https://docs.openclaw.ai/install",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 123,
@@ -3869,7 +3518,7 @@
     "commands.grok-bot-privacy",
     "commands.grok-bot-safety-approvals"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Is Grok Bot safe if your bots share a computer?",
     "nav": "grok bot safety",
@@ -4040,7 +3689,7 @@
    "search": "openclaw sandbox",
    "volume": 210,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw sandbox mode",
     "is openclaw sandboxed"
@@ -4050,60 +3699,8 @@
     "commands.openclaw-sandbox",
     "commands.openclaw-docker"
    ],
-   "written": false,
-   "draft": {
-    "title": "How to turn on the OpenClaw sandbox and pick a mode",
-    "nav": "sandbox modes",
-    "h1": "is openclaw sandboxed by default?",
-    "description": "The sandbox is off by default, even with a Docker install. Compare the three modes, copy a setting and see what still runs on the host.",
-    "og_line": "docker alone leaves the sandbox off.",
-    "tags": [
-     "openclaw",
-     "sandbox",
-     "docker"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "p-shield",
-      "s-server"
-     ],
-     "bubble": "what stays outside?"
-    },
-    "questions": [
-     "is the sandbox on if i installed openclaw with docker?",
-     "which sessions do off, non-main and all cover?",
-     "what setting can i copy to sandbox all sessions?",
-     "do i need docker or can i choose a different backend?",
-     "what still runs on the host with sandboxing on?",
-     "can an admin turn the sandbox off for a single chat?"
-    ],
-    "table": "Compare off, non-main and all by setting value, main session coverage, other session coverage and where the gateway runs.",
-    "risk": "Installing OpenClaw with Docker leaves agent sandboxing off. Even with all sessions sandboxed, the gateway runs on the host.",
-    "related": [
-     "/guides/openclaw-architecture",
-     "/vs/openclaw-vs-nemoclaw",
-     "/vs/openclaw-vs-nanoclaw",
-     "/guides/claude-code-sandbox"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: sandboxing",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: sandbox modes",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: docker",
-      "url": "https://docs.openclaw.ai/install/docker.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 134,
@@ -4114,7 +3711,7 @@
    "search": "hermes agent kanban",
    "volume": 210,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes kanban"
    ],
@@ -4122,49 +3719,8 @@
    "facts": [
     "commands.hermes-kanban"
    ],
-   "written": false,
-   "draft": {
-    "title": "How to start a Hermes Agent Kanban board with three cards",
-    "nav": "hermes kanban",
-    "h1": "how do i use kanban in hermes agent?",
-    "description": "Create a shared board, sketch three cards for a writing job and see where Hermes stores the tasks your agents work from.",
-    "og_line": "one board your agents can work from.",
-    "tags": [
-     "hermes",
-     "kanban",
-     "tasks"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-notebook",
-      "p-folder"
-     ],
-     "bubble": "what’s the next card?"
-    },
-    "questions": [
-     "how does a hermes agent use the kanban board?",
-     "where does hermes store my tasks, and who shares them?",
-     "when do i use hermes kanban or /kanban?",
-     "how do i create a board and switch back to it?",
-     "what would the first three cards for a writing project look like?",
-     "which tools do agents use to work on the cards?"
-    ],
-    "table": "Compare three example cards for outlining, drafting and reviewing by card title, starting material, task and what counts as done.",
-    "risk": "All your Hermes agents share the board. Keep private details off cards that other agents should never see.",
-    "related": [
-     "/guides/openclaw-mission-control",
-     "/guides/claude-code-agent-teams",
-     "/guides/claude-code-subagents"
-    ],
-    "sources": [
-     {
-      "label": "hermes: kanban",
-      "url": "https://hermesagent.com/docs/user-guide/features/kanban.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 135,
@@ -4198,7 +3754,7 @@
    "search": "hermes agent review",
    "volume": 210,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "is hermes agent good",
     "hermes agent worth it"
@@ -4209,95 +3765,8 @@
     "commands.hermes-vps",
     "commands.hermes-models"
    ],
-   "written": false,
-   "draft": {
-    "title": "Hermes Agent review for anyone thinking of hosting it",
-    "nav": "hermes agent review",
-    "h1": "is hermes agent worth hosting yourself?",
-    "description": "See how Hermes splits work between models, which commands need your approval and when Hermes Cloud makes more sense than running a server.",
-    "og_line": "smart mode gives a second model a say.",
-    "tags": [
-     "hermes",
-     "self-hosting",
-     "permissions"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-server",
-      "p-shield"
-     ],
-     "bubble": "did it ask first?"
-    },
-    "questions": [
-     "what is hermes agent good at?",
-     "how does hermes split work between models?",
-     "can i use a local model without an api key?",
-     "what can hermes do without asking me?",
-     "how do i make it ask before every dangerous command?",
-     "what does it take to keep hermes running after i log out?",
-     "who should choose hermes cloud?"
-    ],
-    "table": "Compare smart, manual and off by mode, who reviews risky commands and when Hermes asks you to approve one.",
-    "risk": "Tools default to allow. Smart mode lets a second model judge risky commands. Choose manual to get a prompt for every dangerous command.",
-    "related": [
-     "/guides/openclaw-architecture",
-     "/guides/openclaw-mac-mini",
-     "/vs/openclaw-vs-manus"
-    ],
-    "sources": [
-     {
-      "label": "hermes: security",
-      "url": "https://hermesagent.com/docs/user-guide/security.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: gateway docs",
-      "url": "https://hermesagent.com/docs/user-guide/messaging.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: gateway docs",
-      "url": "https://hermesagent.com/docs/guides/team-telegram-assistant.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: docker",
-      "url": "https://hermesagent.com/docs/user-guide/docker.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: webapp authentication",
-      "url": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: mobile",
-      "url": "https://hermesagent.com/docs/user-guide/mobile.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: configuring models",
-      "url": "https://hermesagent.com/docs/user-guide/configuring-models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: cli commands",
-      "url": "https://hermesagent.com/docs/reference/cli-commands.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: providers",
-      "url": "https://hermesagent.com/docs/integrations/providers.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: local models",
-      "url": "https://hermesagent.com/docs/user-guide/local-models.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 137,
@@ -4308,7 +3777,7 @@
    "search": "openclaw raspberry pi",
    "volume": 210,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw on raspberry pi"
    ],
@@ -4317,59 +3786,8 @@
     "commands.openclaw-raspberry-pi",
     "commands.openclaw-system-requirements"
    ],
-   "written": false,
-   "draft": {
-    "title": "How to run OpenClaw on a Raspberry Pi",
-    "nav": "raspberry pi",
-    "h1": "how to run openclaw on a raspberry pi",
-    "description": "Choose a Pi for OpenClaw and size the RAM and swap file. Compare a 16 GB card with a USB SSD for a setup that runs the model in the cloud.",
-    "og_line": "the pi runs openclaw. the cloud runs the model.",
-    "tags": [
-     "openclaw",
-     "raspberry-pi",
-     "hardware"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-computer",
-      "s-cloud"
-     ],
-     "bubble": "is 1 gb enough?"
-    },
-    "questions": [
-     "which raspberry pi should i buy for openclaw?",
-     "what runs on the pi and what runs in the cloud?",
-     "can i get by with 1 gb of ram?",
-     "which version of raspberry pi os do i need?",
-     "should i use a 16 gb card or a usb ssd to avoid card wear?",
-     "when should i add a 2 gb swap file?"
-    ],
-    "table": "Compare the Pi Zero 2 W, the minimum setup and the Pi 5 options by board, RAM, storage, swap needs and suitability for OpenClaw.",
-    "risk": "A 2 GB swap file needs space beyond OpenClaw’s 500 MB minimum. Make sure it fits before allocating it.",
-    "related": [
-     "/guides/openclaw-mac-mini",
-     "/guides/openclaw-architecture",
-     "/guides/restart-openclaw"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: raspberry pi",
-      "url": "https://docs.openclaw.ai/install/raspberry-pi.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: system requirements",
-      "url": "https://docs.openclaw.ai/install.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: hosting faq",
-      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 138,
@@ -4380,7 +3798,7 @@
    "search": "openclaw openrouter",
    "volume": 210,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "openrouter openclaw",
     "openclaw openrouter setup"
@@ -4391,53 +3809,7 @@
     "commands.openclaw-change-model"
    ],
    "written": true,
-   "draft": {
-    "title": "How to set up OpenRouter in OpenClaw with a spending cap",
-    "nav": "openrouter setup",
-    "h1": "how to use openrouter with openclaw",
-    "description": "Cap spending on your key first. Then connect OpenRouter, pick a model in OpenClaw and see why a 403 can mean you’ve hit your limit.",
-    "og_line": "cap the key before the first request.",
-    "tags": [
-     "openclaw",
-     "openrouter",
-     "spending-limits"
-    ],
-    "art": {
-     "label": "OpenRouter",
-     "props": [
-      "s-key",
-      "s-coins"
-     ],
-     "bubble": "how much can it spend?"
-    },
-    "questions": [
-     "how do i cap spending on my openrouter key before setup?",
-     "should i sign in with oauth or use an api key?",
-     "where do i put the key for openclaw?",
-     "why did setup pick openrouter/auto?",
-     "how do i choose a specific model for one chat or by default?",
-     "does a 403 mean i've used up my budget?"
-    ],
-    "table": "Compare the setup default, a chat override and a fixed default by choice, model id format, where to set it and which chats it affects.",
-    "risk": "Set a spending cap on the OpenRouter key before connecting it. Requests can fail with a 403 when the budget runs out.",
-    "related": [
-     "/guides/claude-code-openrouter",
-     "/guides/openclaw-gateway-token",
-     "/guides/openclaw-architecture"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: openrouter",
-      "url": "https://docs.openclaw.ai/providers/openrouter.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: models",
-      "url": "https://docs.openclaw.ai/concepts/models.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 139,
@@ -4448,7 +3820,7 @@
    "search": "uninstall hermes agent",
    "volume": 210,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes uninstall",
     "remove hermes agent"
@@ -4458,51 +3830,7 @@
     "commands.hermes-uninstall"
    ],
    "written": true,
-   "draft": {
-    "title": "How to uninstall Hermes Agent and choose what to keep",
-    "nav": "uninstall hermes",
-    "h1": "how to uninstall hermes agent",
-    "description": "Preview what Hermes will remove, decide what to back up before a full uninstall and find the right way to remove a packaged desktop app.",
-    "og_line": "see what goes before you remove it.",
-    "tags": [
-     "hermes",
-     "uninstall",
-     "backups"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "p-folder",
-      "s-parcel"
-     ],
-     "bubble": "keep my settings?"
-    },
-    "questions": [
-     "did i install hermes from source or as a desktop package?",
-     "how do i preview the uninstall without removing anything?",
-     "what data and settings can i keep by default?",
-     "what should i back up before i remove hermes and its data?",
-     "how do i remove the desktop app and check what's left?"
-    ],
-    "table": "Compare a dry run, default removal, full removal and desktop package removal by install type, removal method, what goes and what to check afterward.",
-    "risk": "Full removal deletes user data. Preview the removal and back up the data and settings you want to keep first.",
-    "related": [
-     "/guides/uninstall-claude-code",
-     "/guides/restart-openclaw"
-    ],
-    "sources": [
-     {
-      "label": "hermes: cli commands",
-      "url": "https://hermesagent.com/docs/reference/cli-commands.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: updating and uninstalling",
-      "url": "https://hermesagent.com/docs/getting-started/updating.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 140,
@@ -4672,7 +4000,7 @@
    "search": "hermes agent plugins",
    "volume": 260,
    "difficulty": 17,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes plugins",
     "install hermes plugin"
@@ -4682,47 +4010,7 @@
     "commands.hermes-plugins"
    ],
    "written": true,
-   "draft": {
-    "title": "How to install and enable Hermes Agent plugins",
-    "nav": "hermes plugins",
-    "h1": "how to install hermes agent plugins",
-    "description": "Find plugins in Hermes, pin an install to an exact commit and decide when to enable it. See how to switch a plugin off before removing it.",
-    "og_line": "installed plugins start out switched off.",
-    "tags": [
-     "hermes",
-     "plugins",
-     "permissions"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-plug",
-      "s-button"
-     ],
-     "bubble": "why is it off?"
-    },
-    "questions": [
-     "where do i find the plugins hermes knows about?",
-     "why is my new plugin switched off?",
-     "how do i install from a repository and pin an exact commit?",
-     "what changes when i enable a plugin?",
-     "how do i turn a plugin off again?",
-     "how do i remove a plugin once it's switched off?"
-    ],
-    "table": "Compare installing, pinning, enabling and disabling by goal, command or menu choice, selected version and whether the plugin can run.",
-    "risk": "Enabling a plugin puts it on the allowlist. Verify the repository and pin the commit you reviewed before you switch it on.",
-    "related": [
-     "/guides/openclaw-plugins",
-     "/guides/claude-code-plugins"
-    ],
-    "sources": [
-     {
-      "label": "hermes: plugins",
-      "url": "https://hermesagent.com/docs/user-guide/features/plugins.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 148,
@@ -4733,7 +4021,7 @@
    "search": "grok bot connectors",
    "volume": 110,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "grok bot mcp 70/9",
     "grok bot slack 90/1",
@@ -4747,79 +4035,7 @@
     "commands.grok-bot-discord"
    ],
    "written": true,
-   "draft": {
-    "title": "Grok Bot connectors for Slack, Drive and custom MCP servers",
-    "nav": "grok bot connectors",
-    "h1": "which apps can i connect to grok bot?",
-    "description": "Find out which apps Grok Bot lists and where Discord stands. Compare local and remote MCP setup and see if the bot computer stores your tokens.",
-    "og_line": "connector tokens stay off the bot computer.",
-    "tags": [
-     "grok-bot",
-     "connectors",
-     "mcp"
-    ],
-    "art": {
-     "label": "Grok Bot",
-     "props": [
-      "s-plug",
-      "s-key"
-     ],
-     "bubble": "who holds the token?"
-    },
-    "questions": [
-     "which apps can an admin let grok bot reach?",
-     "can i use grok bot in discord?",
-     "who installs the slack app and how do i link my account?",
-     "how do i add my own remote mcp server?",
-     "which bots can use a local stdio server?",
-     "does grok bot support mcp prompts or sampling?",
-     "who handles the token and whose terms cover the data i send?"
-    ],
-    "table": "Compare app connectors, Slack chat, Discord and custom MCP servers by connection, support status, setup owner, sign-in method and limits.",
-    "risk": "A local stdio server runs on the cloud computer for all your bots. Review its tools and the receiving service’s terms before sending data.",
-    "related": [
-     "/guides/grok-bot-marketplace",
-     "/guides/openclaw-mcp",
-     "/guides/openclaw-slack"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: overview",
-      "url": "https://docs.grok.com/grok-bot/overview.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: data and privacy",
-      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: security overview",
-      "url": "https://docs.grok.com/grok-bot/security.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: mcp",
-      "url": "https://docs.grok.com/grok-bot/mcp.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: slack",
-      "url": "https://docs.grok.com/grok-bot/slack.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: team bots",
-      "url": "https://docs.grok.com/grok-bot/team-bots.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: faq",
-      "url": "https://docs.grok.com/grok-bot/faq.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 149,
@@ -4841,7 +4057,7 @@
     "commands.grok-bot-not-working",
     "commands.grok-bot-status-page"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Grok Bot not working? Fix login loops and missing replies",
     "nav": "grok bot fixes",
@@ -4971,5 +4187,5 @@
    "written": true
   }
  ],
- "written": 135
+ "written": 145
 }

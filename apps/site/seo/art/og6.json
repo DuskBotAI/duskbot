@@ -762,6 +762,12 @@
   "hash": "57aa9ca2e0243cc6"
  },
  {
+  "id": "guides--best-terminal-for-claude-code",
+  "seo": "/guides/best-terminal-for-claude-code",
+  "alt": "best terminal for claude code: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "a5281c109cf887d6"
+ },
+ {
   "id": "guides--chatgpt-scheduled-tasks",
   "seo": "/guides/chatgpt-scheduled-tasks",
   "alt": "chatgpt scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
@@ -790,6 +796,12 @@
   "seo": "/guides/claude-code-cheat-sheet",
   "alt": "claude code cheat sheet: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
   "hash": "307c1a7f6a2a91ed"
+ },
+ {
+  "id": "guides--claude-code-compact",
+  "seo": "/guides/claude-code-compact",
+  "alt": "claude code /compact: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "e4bbe34572b0c428"
  },
  {
   "id": "guides--claude-code-dangerously-skip-permissions",
@@ -852,6 +864,12 @@
   "hash": "52deff7fc62bf163"
  },
  {
+  "id": "guides--claude-code-openrouter",
+  "seo": "/guides/claude-code-openrouter",
+  "alt": "claude code with openrouter: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "089b85be58c142bc"
+ },
+ {
   "id": "guides--claude-code-plugins",
   "seo": "/guides/claude-code-plugins",
   "alt": "claude code plugins: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
@@ -870,10 +888,22 @@
   "hash": "a6249ebeccc1fa1f"
  },
  {
+  "id": "guides--claude-code-rules",
+  "seo": "/guides/claude-code-rules",
+  "alt": "claude code rules: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "fc436e71d600d187"
+ },
+ {
   "id": "guides--claude-code-sandbox",
   "seo": "/guides/claude-code-sandbox",
   "alt": "claude code sandbox: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
   "hash": "d2ea7b0348b79b67"
+ },
+ {
+  "id": "guides--claude-code-settings",
+  "seo": "/guides/claude-code-settings",
+  "alt": "claude code settings: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "941ded4e66793578"
  },
  {
   "id": "guides--claude-code-subagents",
@@ -954,6 +984,18 @@
   "hash": "3d4497241c71f079"
  },
  {
+  "id": "guides--codex-mobile",
+  "seo": "/guides/codex-mobile",
+  "alt": "codex mobile: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "bb3e2c797e7cfd35"
+ },
+ {
+  "id": "guides--codex-usage-reset",
+  "seo": "/guides/codex-usage-reset",
+  "alt": "when does codex usage reset?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "56d13e173ef9897b"
+ },
+ {
   "id": "guides--discord-ai-bot",
   "seo": "/guides/discord-ai-bot",
   "alt": "discord ai bot: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
@@ -964,6 +1006,12 @@
   "seo": "/guides/gemini-scheduled-actions",
   "alt": "how do gemini scheduled actions work?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
   "hash": "27fbb807e8c33351"
+ },
+ {
+  "id": "guides--grok-bot-marketplace",
+  "seo": "/guides/grok-bot-marketplace",
+  "alt": "where is the grok bot marketplace?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "9152082b0e03ac97"
  },
  {
   "id": "guides--grok-bot-pricing",
@@ -990,10 +1038,22 @@
   "hash": "e97600c402b3928f"
  },
  {
+  "id": "guides--install-claude-code-ubuntu",
+  "seo": "/guides/install-claude-code-ubuntu",
+  "alt": "claude code on ubuntu: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "a32b048025e524fe"
+ },
+ {
   "id": "guides--install-claude-code-windows",
   "seo": "/guides/install-claude-code-windows",
   "alt": "claude code on windows: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
   "hash": "717631a8a555a9d7"
+ },
+ {
+  "id": "guides--install-codex-cli",
+  "seo": "/guides/install-codex-cli",
+  "alt": "install codex cli: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "ae6316b52084f70d"
  },
  {
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
@@ -1024,6 +1084,12 @@
   "seo": "/guides/open-source-ai-assistant",
   "alt": "open source ai assistant: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
   "hash": "04cfa996a195f622"
+ },
+ {
+  "id": "guides--openclaw-architecture",
+  "seo": "/guides/openclaw-architecture",
+  "alt": "openclaw architecture: three pixel bots in a line, heading for a desk phone, on a hill under a blue pixel sky",
+  "hash": "84b349ffcc9b5c5d"
  },
  {
   "id": "guides--openclaw-browser-relay",
@@ -1060,6 +1126,12 @@
   "seo": "/guides/openclaw-mac-mini",
   "alt": "openclaw on a mac mini: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
   "hash": "a07df81304fc962f"
+ },
+ {
+  "id": "guides--openclaw-mcp",
+  "seo": "/guides/openclaw-mcp",
+  "alt": "openclaw mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "9e02ef2c1911788a"
  },
  {
   "id": "guides--openclaw-mission-control",

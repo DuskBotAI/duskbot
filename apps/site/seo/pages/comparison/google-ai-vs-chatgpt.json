@@ -157,6 +157,10 @@
     {
       "h": "can i take my research from ai mode into gemini?",
       "md": "yes. with a personal google account, you can share notebook sources and instructions across ai mode and gemini. the chats stay separate.[^products.google-ai-mode.projects_or_workspaces]\n\nif a decision only appears in the conversation, copy it into the notebook as a text source. that gives gemini the decision as well as the pages behind it.[^products.google-ai-mode.projects_or_workspaces]\n\nin a chatgpt project, you can save a reply as a project source. later chats in that project can use the reply alongside your files.[^products.chatgpt.projects_or_workspaces]"
+    },
+    {
+      "h": "do google ai mode and chatgpt train on what i ask?",
+      "md": "google can use your saved search history to train its ai models. to opt out and keep your history, open your **search services history** settings and untick **allow model training with your search services history**. google's help page doesn't say whether the box starts ticked. the setting is still rolling out, so you may not see it yet.[^products.google-ai-mode.training_on_your_chats]\n\nopting out covers future searches. history saved while the box was ticked can still be used unless you delete it. google says it doesn't train on this history from school accounts.[^products.google-ai-mode.training_on_your_chats]\n\nchatgpt has sharing on by default for personal free, plus and pro accounts. it's off by default for business, enterprise and edu. temporary chats aren't used. turn off **improve the model for everyone** under data controls. your chat history stays.[^products.chatgpt.training_on_your_chats]\n\nkeep names, client details and anything secret out of both."
     }
   ],
   "method": "we read google's and openai's guides on 28 december 2026. we compared when each tool searches, how you can trace a claim and what carries over to your next chat. these sources don't tell us which tool gets more answers right.",

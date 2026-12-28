@@ -11,15 +11,15 @@ export class CodexDown extends Error {}
 // codex's shell can read the whole disk whatever its sandbox mode, so everything that touches this machine is switched
 // off: it gets the desk in the prompt, the web through openai's own search, and answers in words (codex-cli 0.177.3, 0.166.0)
 const OFF = ['shell_tool', 'unified_exec', 'hooks', 'plugins', 'remote_plugin', 'apps', 'multi_agent', 'browser_use', 'browser_use_external', 'computer_use', 'image_generation', 'view_image'];
-export const codexArgs = ({ model, effort, answer }) => ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check', '-s', 'read-only', ...OFF.flatMap((f) => ['--disable', f]),
-  '-c', 'web_search="live"', '-c', `model_reasoning_effort="${effort}"`, '-c', 'approval_policy="never"', '-c', 'project_doc_max_bytes=0', '-m', model, '-o', answer, '-'];
+export const codexArgs = ({ model, effort, answer, search = true }) => ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check', '-s', 'read-only', ...OFF.flatMap((f) => ['--disable', f]),
+  '-c', `web_search="${search ? 'live' : 'disabled'}"`, '-c', `model_reasoning_effort="${effort}"`, '-c', 'approval_policy="never"', '-c', 'project_doc_max_bytes=0', '-m', model, '-o', answer, '-'];
 
-export function runCodex({ bin, model, effort, cwd, prompt, state, minutes = 40, env = process.env }) {
+export function runCodex({ bin, model, effort, cwd, prompt, state, search = true, minutes = 40, env = process.env }) {
   state.spend('codex');
   const answer = path.join(cwd, 'answer.txt');
   fs.rmSync(answer, { force: true });
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, codexArgs({ model, effort, answer }), { cwd, env: { ...cleanEnv(env), ...(env.CODEX_HOME ? { CODEX_HOME: env.CODEX_HOME } : {}) }, stdio: ['pipe', 'ignore', 'pipe'] });
+    const child = spawn(bin, codexArgs({ model, effort, answer, search }), { cwd, env: { ...cleanEnv(env), ...(env.CODEX_HOME ? { CODEX_HOME: env.CODEX_HOME } : {}) }, stdio: ['pipe', 'ignore', 'pipe'] });
     let err = '';
     const timer = setTimeout(() => { child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 5000).unref(); }, minutes * 60_000);
     child.stderr.on('data', (d) => { err = (err + d).slice(-20_000); });

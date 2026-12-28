@@ -66,7 +66,7 @@ export async function research({ nimble, query, folder, site, log }) {
 export const mainSearch = (action, before) => (action.kind === 'answer' ? action.questions?.[0] : null) || [...(action.queries || [])].sort((a, b) => (b.volume || b.impressions || 0) - (a.volume || a.impressions || 0))[0]?.q || before?.keyword;
 
 // check(record) puts the record in the tree, runs seo/check.mjs and says what is wrong; claude(opts) runs one model call
-export async function writeAndReview({ action, before, livePages, folder, write, claude, check, nimble, lessons, today, site = 'dusk.bot', log }) {
+export async function writeAndReview({ action, before, livePages, folder, write, claude, check, nimble, lessons, today, site = 'dusk.bot', log, named = () => ({}), shown = (r) => r }) {
   const { kind } = action, type = action.type || before.type;
   fs.rmSync(folder, { recursive: true, force: true });
   const desk = path.join(folder, 'write'), page = path.join(desk, 'page.json');
@@ -78,6 +78,7 @@ export async function writeAndReview({ action, before, livePages, folder, write,
   fs.copyFileSync(path.join(seoDir, 'WRITING.md'), path.join(desk, 'WRITING.md'));
   fs.copyFileSync(path.join(seoDir, 'pages', `${EXAMPLE[type]}.json`), path.join(desk, 'example.json'));
   copyFacts(desk, before?.app?.toolkit || before?.action?.toolkit, before);
+  if (before) fs.writeFileSync(path.join(desk, 'facts', 'named.json'), json(named(clean)));
   const voice = path.join(seoDir, 'briefs', 'site-voice.md');
   if (fs.existsSync(voice)) fs.copyFileSync(voice, path.join(desk, 'site-voice.md'));
   fs.writeFileSync(path.join(desk, 'lessons.md'), lessons || 'no lessons yet\n');
@@ -104,11 +105,12 @@ export async function writeAndReview({ action, before, livePages, folder, write,
 
   const bench = path.join(folder, 'review'), mustFetch = newSources(before, record);
   fs.mkdirSync(bench, { recursive: true });
-  fs.writeFileSync(path.join(bench, 'after.json'), json(record));
-  if (before) fs.writeFileSync(path.join(bench, 'before.json'), json(clean));
+  fs.writeFileSync(path.join(bench, 'after.json'), json(shown(record)));
+  if (before) fs.writeFileSync(path.join(bench, 'before.json'), json(shown(clean)));
   fs.writeFileSync(path.join(bench, 'task.json'), json({ job: kind, main_search: search, searches: task.searches.map((q) => q.q), questions: task.questions, today, must_fetch: mustFetch }));
   fs.copyFileSync(path.join(seoDir, 'WRITING.md'), path.join(bench, 'WRITING.md'));
   copyFacts(bench, record.app?.toolkit || record.action?.toolkit, record);
+  fs.writeFileSync(path.join(bench, 'facts', 'named.json'), json(named(record)));
   const { data: review } = await claude({ cwd: bench, tools: ['Read', 'Grep', 'Glob', 'WebFetch'], schema: REVIEW, prompt: `${brief('review')}\nThe job was "${kind}"${kind === 'retitle' ? ': only title and description changed, so judge those two against the page' : ''}.` });
   fs.writeFileSync(path.join(folder, 'review.json'), json(review));
   const verdict = verdictOf(review, { kind, mustFetch });

@@ -1,0 +1,373 @@
+{
+  "path": "/guides/openclaw-architecture",
+  "type": "guide",
+  "title": "OpenClaw architecture from Telegram to the model and back",
+  "nav": "openclaw architecture",
+  "h1": "openclaw architecture explained through one telegram message",
+  "description": "Follow a Telegram message through the OpenClaw gateway, agent, tools and model. See where OpenClaw saves each part and how to find a missing reply.",
+  "keyword": "openclaw architecture",
+  "keywords": [
+    "how does openclaw work",
+    "openclaw gateway",
+    "openclaw nodes"
+  ],
+  "tags": [
+    "openclaw",
+    "architecture",
+    "telegram",
+    "gateway",
+    "ai agents"
+  ],
+  "related": [
+    "/guides/openclaw-telegram",
+    "/guides/restart-openclaw",
+    "/guides/best-model-for-openclaw",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-phone",
+      "s-server"
+    ],
+    "bubble": "where's the reply?"
+  },
+  "og_line": "follow a telegram message there and back.",
+  "answer": "openclaw is an ai assistant built around a gateway, a program you keep running on your computer or server.[^1] the gateway routes your telegram message to an agent that calls a model, then delivers the answer to the same chat.[^2][^3] if the model needs information from a file, the agent can read it with a tool. the model gets the relevant text and writes the reply.[^9]",
+  "table": {
+    "h": "how does openclaw work when i send a telegram message?",
+    "intro": "openclaw can use the same conversation history across chat apps and still send the reply back to telegram.[^2]\n\nsay you ask your telegram bot, “which gate should the movers use?” the answer is in a note you saved last week.",
+    "cols": [
+      "part of openclaw",
+      "what happens to your message",
+      "what can go wrong"
+    ],
+    "rows": [
+      {
+        "label": "telegram channel",
+        "cells": [
+          "asks telegram for new messages and picks up the question",
+          "repeated `409` errors on `getUpdates` mean another program is polling with the same bot token"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "gateway",
+        "cells": [
+          "saves the incoming message in `~/.openclaw/state/openclaw.sqlite` by default, then confirms receipt to telegram",
+          "if the gateway stops, its channels stop processing messages. queued updates survive a restart"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "sender access",
+        "cells": [
+          "looks for a pairing approval in the gateway database",
+          "with pairing on, a stranger gets a code. the question goes no further without approval"
+        ],
+        "src": [
+          7,
+          19
+        ]
+      },
+      {
+        "label": "routing",
+        "cells": [
+          "picks the agent and its conversation. an ordinary direct message goes to the `agent:main:main` session by default",
+          "a rule naming an unknown agent fails with `AGENT_SELECTION_REQUIRED`"
+        ],
+        "src": [
+          2,
+          20
+        ]
+      },
+      {
+        "label": "session queue",
+        "cells": [
+          "allows one active turn per conversation",
+          "your question may wait behind earlier work, even while telegram shows a typing indicator"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "agent runtime",
+        "cells": [
+          "sends the question, recent history, instructions and available tools to the model",
+          "if the runtime fails to start, the model never gets the question"
+        ],
+        "src": [
+          9,
+          30
+        ]
+      },
+      {
+        "label": "model",
+        "cells": [
+          "asks the agent to search for the moving instructions",
+          "if the provider goes down, openclaw can try a backup model. the turn fails if none can answer"
+        ],
+        "src": [
+          3,
+          11
+        ]
+      },
+      {
+        "label": "memory tools",
+        "cells": [
+          "`memory_search` finds last week's note in the workspace's `memory/` folder. `memory_get` reads the relevant lines",
+          "if the lookup fails, the agent can still reply without finding the directions"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "model and transcript",
+        "cells": [
+          "the agent sends the lines back to the model, which identifies the side gate on mill lane. openclaw saves the exchange in the agent's `openclaw-agent.sqlite` database by default",
+          "a full disk can prevent openclaw from saving the answer"
+        ],
+        "src": [
+          22,
+          10
+        ]
+      },
+      {
+        "label": "telegram delivery",
+        "cells": [
+          "the gateway sends the directions back to your original telegram chat",
+          "if telegram limits sends, the answer can sit in the delivery queue even after the model finishes"
+        ],
+        "src": [
+          4,
+          15
+        ]
+      },
+      {
+        "label": "optional node",
+        "cells": [
+          "a paired device can supply a photo or location. the agent can read the note without one",
+          "a disconnected phone can't take a photo for openclaw. text chat still works"
+        ],
+        "src": [
+          16,
+          17
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how can i tell where a telegram reply got stuck?",
+      "md": "start in the openclaw web app. by default, **home** shows your direct messages to the selected agent.[^18]\n\n- **you see the answer.** reopen the telegram chat in case you missed the notification.[^14] on a delivery receipt, `sourceReplyDelivered: true` confirms the reply reached the chat.[^3]\n- **you see only your question.** look for tool results before you try again. the work may have finished before the reply failed.[^10] resending the same text starts a new request.[^14]\n- **you see neither.** start with [telegram access and pairing](/guides/openclaw-telegram), then look at which agent owns the chat.[^20] under telegram's direct message allowlist policy, an empty `allowFrom` blocks everyone.[^19]\n\nto reach the gateway directly, send this command by itself in telegram from an authorized account. from the docs, read 28 december 2026.[^4][^27]\n\n```text\n/status\n```\n\nopenclaw answers without calling the agent. a status reply confirms the telegram connection works even if the model is down.[^27]"
+    },
+    {
+      "h": "what does the openclaw gateway do?",
+      "md": "on a typical openclaw install, {{commands.openclaw-architecture.gateway}}.[^commands.openclaw-architecture.gateway] you can close the web app and still get replies in telegram.[^1]\n\nthe web app and command line are clients. outside a container, {{commands.openclaw-architecture.transport}}.[^commands.openclaw-architecture.transport] that address accepts direct connections only from the same computer. in a container, the gateway can also listen on the network by default.[^23]\n\ntelegram needs no public gateway address. by default, openclaw uses long polling. the gateway connects out to telegram and waits for new messages.[^5]\n\n[restarting the gateway](/guides/restart-openclaw) interrupts active work. when openclaw starts again, the agent tries to continue. an action can happen twice if the gateway stopped before recording that it finished.[^6][^5]"
+    },
+    {
+      "h": "where does openclaw store chats and memory?",
+      "md": "by default, openclaw saves both in the `~/.openclaw` folder on the gateway computer.[^22]\n\n- **gateway.** `openclaw.json` holds the settings.[^22] the shared `state/openclaw.sqlite` database holds pairing approvals and queued telegram messages.[^5][^7]\n- **chat history.** each agent's `agents/<agentId>/agent/openclaw-agent.sqlite` database holds its transcripts and memory search index. never delete that database to fix search. rebuilding the index can't recover lost chats.[^commands.openclaw-memory.default_engine]\n- **workspace.** the default agent reads instructions from `AGENTS.md` in the `~/.openclaw/workspace` folder.[^commands.openclaw-architecture.workspace] openclaw keeps notes as {{commands.openclaw-memory.storage}}.[^commands.openclaw-memory.storage] use `MEMORY.md` for lasting decisions in the main private session. daily notes go in dated `memory/YYYY-MM-DD.md` files.[^commands.openclaw-architecture.workspace]\n\nopenclaw can include a few relevant lines in the prompt without sending the entire file.[^9][^12] if the default service for searching by meaning goes offline, keyword search still works.[^29]"
+    },
+    {
+      "h": "who gets my message if i have several agents?",
+      "md": "the most specific matching rule, called a binding, picks the agent. a rule for your chat beats one for the telegram account.[^20] if no rule matches, the configured system agent takes the message. \n\nwith several agents and no fallback owner, nobody gets it at first. telegram messages are kept for a while and can still be delivered after you add a rule.[^commands.openclaw-architecture.agents]\n\nspelling matters. a binding that names an unknown agent stops with an error. a webhook mapping that names one falls back to your default agent instead, with that agent's tools.[^31]\n\ndirect messages to the same agent share history by default, even across chat apps. to separate conversations by sender and channel, set `session.dmScope` to the `per-channel-peer` option.[^21]\n\nopenclaw gives each agent its own files and transcripts. agents can still read each other's sessions by default.[^commands.openclaw-architecture.agents] for people who need privacy from each other, use separate gateways under different operating system accounts or on separate machines.[^28]"
+    },
+    {
+      "h": "can openclaw read files outside the workspace?",
+      "md": "yes. the workspace tells openclaw where to start. without a sandbox, tools can follow an absolute path to other files the account can access.[^commands.openclaw-architecture.workspace]\n\nby default, openclaw can run shell commands on the gateway computer without asking. those commands can change or delete files. deny the `exec` tool if the agent has no reason to run commands.[^24]\n\nfor [tighter limits on file access](/guides/is-openclaw-safe), you can give openclaw's docker sandbox read-only access to your workspace. the container has no network access by default.[^25]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need an openclaw node to use telegram?",
+      "a": "no. telegram messages go straight to the gateway. openclaw nodes are paired devices that offer tools to the gateway.[^16] on ios and android, camera and screen capture need permission and the node app must be in the foreground.[^17]"
+    },
+    {
+      "q": "does a local openclaw gateway keep telegram messages on my computer?",
+      "a": "no. telegram handles the messages. a [hosted model](/guides/best-model-for-openclaw) also receives your prompt, which can include excerpts from notes.[^22][^9] even with a local model, memory search can use a separate online service. set `memory.search.provider` to `none` for keyword search alone.[^29]"
+    },
+    {
+      "q": "does openclaw send my chats with usage reports?",
+      "a": "no. by default, openclaw's update service gets version and system details, an installation count and whether updates worked. each update check is stored with an approximate location, down to the city. feature statistics are optional. none of these include chats or prompts. setting `update.checkOnStart` to `false` stops the gateway's automatic reports and automatic updates.[^26]"
+    },
+    {
+      "q": "does deleting a telegram message erase openclaw's copy?",
+      "a": "no. the original text stays in openclaw's transcript. by default, openclaw archives ordinary sessions after 30 days of inactivity. you can still search and restore an archived conversation.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "what openclaw runs on your computer",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw routes messages and replies",
+      "url": "https://docs.openclaw.ai/channels/channel-routing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw agent loop and delivery receipts",
+      "url": "https://docs.openclaw.ai/concepts/agent-loop.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram message handling and polling conflicts",
+      "url": "https://docs.openclaw.ai/channels/telegram/messaging.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram long polling and saved updates",
+      "url": "https://docs.openclaw.ai/channels/telegram/transports.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openclaw keeps through a restart",
+      "url": "https://docs.openclaw.ai/gateway/restart-recovery.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sender approval and device pairing",
+      "url": "https://docs.openclaw.ai/channels/pairing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the openclaw queue handles a busy conversation",
+      "url": "https://docs.openclaw.ai/concepts/queue.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openclaw sends to the model",
+      "url": "https://docs.openclaw.ai/concepts/context.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw storage errors and missing replies",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/agent-replies-and-control-ui.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw handles model failures",
+      "url": "https://docs.openclaw.ai/concepts/model-failover.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory files and lookup tools",
+      "url": "https://docs.openclaw.ai/concepts/memory.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw retrieves a saved note",
+      "url": "https://docs.openclaw.ai/concepts/memory-architecture.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "finding a missing answer in openclaw",
+      "url": "https://docs.openclaw.ai/concepts/messages.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram retries and delivery after a restart",
+      "url": "https://docs.openclaw.ai/concepts/retry.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openclaw nodes do",
+      "url": "https://docs.openclaw.ai/nodes.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "node permissions and foreground requirements",
+      "url": "https://docs.openclaw.ai/nodes/troubleshooting.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where the main session appears in the web app",
+      "url": "https://docs.openclaw.ai/concepts/main-session.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram direct message access",
+      "url": "https://docs.openclaw.ai/channels/telegram/access-control.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw routing rules and agent names",
+      "url": "https://docs.openclaw.ai/concepts/agent-bindings.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw sessions, privacy and retention",
+      "url": "https://docs.openclaw.ai/concepts/session.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw files and data sent to providers",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gateway connections and default network settings",
+      "url": "https://docs.openclaw.ai/gateway.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw shell commands and approval defaults",
+      "url": "https://docs.openclaw.ai/tools/exec.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "docker sandbox defaults",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/docker-backend.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw usage reports and update settings",
+      "url": "https://docs.openclaw.ai/gateway/telemetry.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway health and chat status",
+      "url": "https://docs.openclaw.ai/gateway/health.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "who can safely share an openclaw gateway",
+      "url": "https://docs.openclaw.ai/gateway/security/trust-model.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw chooses a memory search provider",
+      "url": "https://docs.openclaw.ai/concepts/memory-search.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram errors when the agent fails to start",
+      "url": "https://docs.openclaw.ai/channels/troubleshooting-teams-slack-telegram.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: hook settings and agent ids",
+      "url": "https://docs.openclaw.ai/gateway/config-hooks.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

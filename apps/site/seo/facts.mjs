@@ -11,7 +11,10 @@ import { PLANS, entry as planEntry, show as planShow } from './plans/data.mjs';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'facts');
 const FILES = { products: ['products'], models: ['models'], agents: ['agents'], commands: ['commands-coding', 'commands-assistants'] };
-const books = Object.fromEntries(Object.entries(FILES).map(([ns, files]) => [ns, Object.assign({}, ...files.map((f) => JSON.parse(fs.readFileSync(path.join(dir, `${f}.json`), 'utf8')).items))]));
+const read = () => Object.fromEntries(Object.entries(FILES).map(([ns, files]) => [ns, Object.assign({}, ...files.map((f) => JSON.parse(fs.readFileSync(path.join(dir, `${f}.json`), 'utf8')).items))]));
+let books = read();
+// after a run changed the files under seo/facts
+export const reloadFacts = () => { books = read(); };
 export const UNSAID = 'the maker does not say';
 
 // one fact by its name: { value, source, label, checked }. an item's own name may hold dots (gpt-6.3-astra), a field's may not

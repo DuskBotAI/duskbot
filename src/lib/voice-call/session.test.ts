@@ -76,11 +76,12 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
       return listener;
     },
   };
-  const actions: CallActions & { sent: Array<[string, string]>; decided: Array<[string, boolean]>; answered: Array<[string, string]> } = {
-    sent: [], decided: [], answered: [],
+  const actions: CallActions & { sent: Array<[string, string]>; decided: Array<[string, boolean]>; answered: Array<[string, string]>; finished: Array<[string, number]> } = {
+    sent: [], decided: [], answered: [], finished: [],
     send(text, callId) { this.sent.push([text, callId]); },
     decide(requestId, allow) { this.decided.push([requestId, allow]); },
     answer(messageId, text) { this.answered.push([messageId, text]); },
+    ended(callId, seconds) { this.finished.push([callId, seconds]); },
   };
   const session = new VoiceCallSession({ id: "bot-1", threadId: "thread-1" }, actions, { voice: "af_heart", speed: 1, io, language: opts.language, serverHears: opts.serverHears, accountVoice: opts.accountVoice, accountService: opts.accountService, vocabulary: opts.vocabulary });
   const frames = async (amplitude: number, count: number) => {
@@ -115,7 +116,17 @@ describe("VoiceCallSession", () => {
     expect(session.timings).toHaveLength(1);
     expect(session.timings[0]!.endpoint).toBeGreaterThanOrEqual(540);
     session.close();
+    session.close();
     expect(callReplyOwner("thread-1")).toBeNull();
+    expect(actions.finished).toEqual([[session.callId, 3]]);
+  });
+
+  it("does not report a call on which nothing was said", async () => {
+    const { session, actions, frames } = harness();
+    await session.start();
+    await frames(QUIET, 40);
+    session.close();
+    expect(actions.finished).toEqual([]);
   });
 
   it("sends nothing for a click or for words it could not make out", async () => {
@@ -387,7 +398,7 @@ describe("VoiceCallSession", () => {
   it("hands the call back to Take turns where the built-in voice cannot run", async () => {
     const { session, requests } = harness();
     requests.length = 0;
-    const blocked = new VoiceCallSession({ id: "b", threadId: "t" }, { send() {}, decide() {}, answer() {} }, {
+    const blocked = new VoiceCallSession({ id: "b", threadId: "t" }, { send() {}, decide() {}, answer() {}, ended() {} }, {
       voice: "af_heart", speed: 1,
       io: { fetch: (async () => Response.json({ available: false, model: { phase: "missing" } })) as unknown as typeof fetch, openMic: async () => ({ setMuted() {}, close() {} }), systemVoice: () => null, systemListener: () => null, now: () => 0, pollMs: 400, chime: async () => {} },
     });

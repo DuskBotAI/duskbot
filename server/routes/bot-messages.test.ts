@@ -161,7 +161,7 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
   };
   const row = (id: string, thread = threadId): Message => store.messagesFor(thread).find((message) => message.id === id)!;
   const sent = (thread = threadId): Message[] => store.messagesFor(thread).filter((message) => message.role === "user");
-  return { store, bot, threadId, state, post, edit, cancelQueued, show, row, sent, patches: vi.spyOn(store, "patchMessage") };
+  return { base, store, bot, threadId, state, post, edit, cancelQueued, show, row, sent, patches: vi.spyOn(store, "patchMessage") };
 }
 
 describe("truncating from a message", () => {
@@ -659,6 +659,47 @@ describe("POST /api/bots/:id/messages spoken on a voice call", () => {
     await post({ threadId, sendId: SEND, text: "typed" });
     expect(state.accepted.at(-1)?.via).toBeUndefined();
     expect(state.accepted.at(-1)?.app?.context ?? "").not.toContain("Voice call");
+  });
+});
+
+describe("POST /api/bots/:id/voice-call/end", () => {
+  async function ending(over: Parameters<typeof fixture>[0] = {}) {
+    const recordCall = vi.fn();
+    const f = await fixture({ recordCall, ...over });
+    const end = async (body: Record<string, unknown> = {}) => (await fetch(`${f.base}/api/bots/${f.bot.id}/voice-call/end`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ threadId: f.threadId, callId: "vc-abcdef123", seconds: 42, client: "web", ...body }),
+    })).status;
+    const say = (callId: string) => f.store.appendMessage(f.threadId, { role: "user", kind: "text", text: "hi", via: "call", callId });
+    return { ...f, recordCall, end, say };
+  }
+
+  it("records a call something was said on, once", async () => {
+    const { store, bot, threadId, recordCall, end, say } = await ending();
+    say("vc-abcdef123");
+    expect(await end()).toBe(200);
+    expect(recordCall).toHaveBeenCalledOnce();
+    const { record } = recordCall.mock.calls[0]![0];
+    expect(recordCall.mock.calls[0]![0]).toMatchObject({ threadId, botName: "Scout" });
+    expect(record).toMatchObject({ kind: "voice", callId: "vc-abcdef123", botId: bot.id, client: "web", seconds: 42, endReason: "hung-up" });
+    expect(record.endedAt - record.startedAt).toBe(42_000);
+    store.appendMessage(threadId, { role: "bot", kind: "call", text: "Call with Scout", call: record });
+    expect(await end()).toBe(200);
+    expect(recordCall).toHaveBeenCalledOnce();
+  });
+
+  it("records nothing for a call with no line in this chat, a malformed body or someone else's chat", async () => {
+    const { recordCall, end, say } = await ending();
+    say("vc-another99");
+    expect(await end()).toBe(200);
+    expect(await end({ threadId: undefined })).toBe(400);
+    expect(await end({ seconds: -1 })).toBe(400);
+    expect(await end({ callId: "x" })).toBe(400);
+    expect(recordCall).not.toHaveBeenCalled();
+    const theirs = await ending({ cloudThreadRefusal: () => "not yours" });
+    theirs.say("vc-abcdef123");
+    expect(await theirs.end()).toBe(403);
+    expect(theirs.recordCall).not.toHaveBeenCalled();
   });
 });
 

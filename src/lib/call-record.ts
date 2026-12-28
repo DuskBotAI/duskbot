@@ -42,6 +42,35 @@ export function callConversation(transcript: readonly Message[], callId: string)
   return entries;
 }
 
+/** What a finished call's card stands in for: each line said, plain reply and settled step before the card, by message
+ * id, with the id of the card's row. Whatever comes after the card (a reply still on its way at hang-up) is not in it. */
+export function foldedCallLines(transcript: readonly Message[]): ReadonlyMap<string, string> {
+  const callOf = new Map<string, string>();
+  const waiting = new Map<string, string[]>();
+  const folded = new Map<string, string>();
+  for (const message of transcript) {
+    if (message.kind === "call" && message.call) {
+      for (const id of waiting.get(message.call.callId) ?? []) folded.set(id, message.id);
+      waiting.delete(message.call.callId);
+      continue;
+    }
+    const said = message.role === "user" && message.kind === "text" && message.callId;
+    if (said) callOf.set(message.id, message.callId!);
+    const callId = said || (message.requestMessageId && settledOnCall(message) ? callOf.get(message.requestMessageId) : undefined);
+    if (callId) waiting.set(callId, [...(waiting.get(callId) ?? []), message.id]);
+  }
+  return folded;
+}
+
+function settledOnCall(message: Message): boolean {
+  if (message.role === "bot" && message.kind === "text") {
+    return !message.attachments?.length && !message.document && !message.artifact && !message.publishedPage;
+  }
+  const line = callRecordLine(message);
+  if (line?.kind === "step") return line.tool.ok !== undefined;
+  return line?.kind === "approval" && Boolean(line.card.answered || line.card.expired);
+}
+
 function callRequests(transcript: readonly Message[], callId: string): Set<string> {
   const requests = new Set<string>();
   for (const message of transcript) {

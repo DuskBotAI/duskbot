@@ -1,4 +1,4 @@
-import { useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AudioLines, Check, Minus, X } from "../icons";
 
@@ -84,13 +84,14 @@ function blocksOf(entries: readonly CallConversationEntry[]): Block[] {
   return blocks;
 }
 
-export function CallSheet({ message, transcript, botName, threadId, busy, partial, onClose }: {
+export function CallSheet({ message, transcript, botName, threadId, busy, partial, jumpToId, onClose }: {
   message: Message;
   transcript: readonly Message[];
   botName: string;
   threadId?: string;
   busy: boolean;
   partial: boolean;
+  jumpToId?: string;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
@@ -98,6 +99,9 @@ export function CallSheet({ message, transcript, botName, threadId, busy, partia
   const call = message.call;
   const callId = call?.callId;
   const blocks = useMemo(() => (callId === undefined ? [] : blocksOf(callConversation(transcript, callId))), [transcript, callId]);
+  useEffect(() => {
+    if (jumpToId) dialog.current?.querySelector(`[data-call-line="${CSS.escape(jumpToId)}"]`)?.scrollIntoView({ block: "center" });
+  }, [jumpToId]);
   if (!call) return null;
   const title = call.title?.trim() || t("chat.callRecord.title", { name: botName });
   const when = new Date(call.startedAt || call.endedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -121,7 +125,7 @@ export function CallSheet({ message, transcript, botName, threadId, busy, partia
           <div className="min-w-0 pl-2.5 pt-1.5">
             <div className="flex items-center gap-1.5 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary">
               <AudioLines size={13} aria-hidden="true" />
-              <span>{t("chat.callSheet.kicker")}</span>
+              <span>{t(call.kind === "voice" ? "chat.callSheet.voiceKicker" : "chat.callSheet.kicker")}</span>
             </div>
             <h2 id="call-sheet-title" className="mt-0.5 truncate text-[15px] font-medium leading-[22px] tracking-[-0.006em]">{title}</h2>
             <p className="mt-0 text-[13px] leading-[18px] tabular-nums text-ink-secondary">{`${formatCallDuration(call.seconds)} · ${when}`}</p>
@@ -164,7 +168,7 @@ function SheetBlock({ block, busy, threadId }: { block: Block; busy: boolean; th
   }
   if (block.kind === "said") {
     return (
-      <div className="flex justify-end">
+      <div className="flex justify-end" data-call-line={block.id}>
         <div className="w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl bg-bubble-user px-3.5 py-2 text-[14px] leading-relaxed text-ink">
           {block.message.text}
         </div>
@@ -174,7 +178,7 @@ function SheetBlock({ block, busy, threadId }: { block: Block; busy: boolean; th
   const text = botTextForDisplay(block.message.text);
   if (!text.trim()) return null;
   return (
-    <div className="flex justify-start">
+    <div className="flex justify-start" data-call-line={block.id}>
       <div className="w-fit min-w-0 max-w-[85%] rounded-2xl bg-ink/[0.0275] px-3.5 py-2 text-[14px] leading-relaxed text-ink">
         <ChatMarkdown text={text} message={threadId ? { threadId, messageId: block.message.id } : undefined} />
       </div>

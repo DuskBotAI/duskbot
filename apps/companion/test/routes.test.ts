@@ -61,6 +61,7 @@ describe("what the app may do", () => {
     ["DELETE", "/api/team-memory/entry_1"],
     ["POST", "/api/bots/bot_123/active-branch"],
     ["POST", "/api/bots/bot_123/compact"],
+    ["POST", "/api/bots/bot_123/voice-call/end"],
     ["POST", "/api/bots/bot_123/setup-request"],
     ["DELETE", "/api/bots/bot_123/setup-request"],
     ["POST", "/api/bots/bot_123/tasks"],

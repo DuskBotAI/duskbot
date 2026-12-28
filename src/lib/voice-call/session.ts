@@ -55,6 +55,8 @@ export interface CallActions {
   send(text: string, callId: string): void;
   decide(requestId: string, allow: boolean): void;
   answer(messageId: string, text: string): void;
+  /** The call is over; only for one on which something was sent. */
+  ended(callId: string, seconds: number): void;
 }
 
 /** The computer's own recognizer, used until the built-in one is on this computer. */
@@ -100,6 +102,7 @@ const defaultIo = (): CallIo => ({
 
 export class VoiceCallSession {
   readonly callId: string;
+  private sent = false;
   private snapshot: CallSnapshot = { phase: "connecting", muted: false, heard: "", caption: "", error: null, startedAt: null, lastTurn: null };
   private readonly watchers = new Set<() => void>();
   private readonly io: CallIo;
@@ -604,6 +607,7 @@ export class VoiceCallSession {
       this.actions.answer(asked.messageId, said);
     } else {
       this.actions.send(said, this.callId);
+      this.sent = true;
     }
     this.set({ heard: "" });
     const sentAt = this.io.now();
@@ -704,5 +708,6 @@ export class VoiceCallSession {
     this.mic?.close();
     this.player.close();
     this.watchers.clear();
+    if (this.sent) this.actions.ended(this.callId, Math.max(0, Math.round((Date.now() - (this.snapshot.startedAt ?? Date.now())) / 1000)));
   }
 }

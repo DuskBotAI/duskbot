@@ -34,7 +34,8 @@ export const LISTS = [
   { id: 'being-switched-off', h: 'models being switched off', title: 'AI models being shut down: dates and replacements', q: 'openai deprecated models', rule: 'models with a last day on their maker\'s own api, from 60 days ago on, soonest first', pick: (m, c) => m.gone && t(m.gone.day) > c.now - 60 * DAY, sort: 'gone', n: 60 },
 ];
 
-export function compute(store, { searches = {}, now }) {
+export function compute(store, { searches = {}, now, hasPage = () => true }) {
+  const writtenFor = (x, y) => { const p = WRITTEN[both(x.slug, y.slug)]; return p && hasPage(p) ? p : null; };
   const by = new Map(store.models.map((m) => [m.slug, m])), chat = store.models.filter((m) => m.kind === 'chat');
   const at = (slug) => by.get(slug) || by.get(store.alias[slug]) || null;
   const c = {
@@ -71,7 +72,7 @@ export function compute(store, { searches = {}, now }) {
   const pairs = new Map(), take = (a, b, why) => {
     if (a === b || a.kind !== b.kind) return;
     const [x, y] = order(a, b), path = `/models/${x.slug}-vs-${y.slug}`;
-    if (pairs.has(path) || WRITTEN[both(x.slug, y.slug)] || (c.off(x) && c.off(y))) return;
+    if (pairs.has(path) || writtenFor(x, y) || (c.off(x) && c.off(y))) return;
     const v = said(x, y), score = v !== null ? +(v * 0.06 + 0.5).toFixed(1) : +(Math.sqrt(name(x) * name(y)) * 0.0004).toFixed(1); if (score < 0.1) return;
     pairs.set(path, { a: x, b: y, path, why, asked: v, score });
   };
@@ -93,7 +94,7 @@ export function compute(store, { searches = {}, now }) {
 
   // ---- visits a month to expect: 0.4% of searches for the bare name (news and the maker win those), 6% of searches for its
   // price, limits or a pair by name, 1.5% of list searches. where nothing was measured the price searches are taken as 6% of the name's
-  const modelScore = (m) => { const n = name(m), p = ['pricing', 'context window'].map((w) => asked(`${q(m)} ${w}`)).filter((x) => x !== null).reduce((a, b) => a + b, 0) || n * 0.06; return +(n * 0.004 + p * 0.06).toFixed(1); };
+  const modelScore = (m) => { const n = name(m), p = ['pricing', 'context window'].map((w) => asked(`${q(m)} ${w}`)).filter((x) => x !== null).reduce((a, b) => a + b, 0) || n * 0.06; return Math.max(0.01, +(n * 0.004 + p * 0.06).toFixed(2)); };
   const MAKER_Q = { openai: ['openai models', 'openai api pricing', 'openai models list', 'openai api cost', 'gpt api pricing', 'chatgpt api pricing'], anthropic: ['claude models', 'anthropic models', 'claude models list'], google: ['gemini models', 'gemini api pricing', 'gemini api cost'], xai: ['grok models', 'grok api pricing', 'xai api pricing'], deepseek: ['deepseek models', 'deepseek api pricing'], mistral: ['mistral models', 'mistral pricing', 'mistral api pricing'], alibaba: ['qwen models', 'qwen api pricing'], moonshotai: ['kimi models', 'kimi api pricing'], zai: ['glm models', 'glm pricing', 'glm api pricing'], minimax: ['minimax models', 'minimax pricing', 'minimax api pricing'], cohere: ['cohere pricing'], perplexity: ['perplexity api pricing'], meta: ['llama models', 'llama api pricing', 'muse api pricing'], 'amazon-bedrock': ['amazon bedrock pricing'], azure: ['azure openai pricing'], 'google-vertex': ['vertex ai pricing'], groq: ['groq pricing'], cerebras: ['cerebras pricing'], togetherai: ['together ai pricing'], deepinfra: ['deepinfra pricing'], openrouter: ['openrouter models'], nebius: ['nebius pricing'], baseten: ['baseten pricing'], venice: ['venice ai pricing'], 'cloudflare-workers-ai': ['cloudflare workers ai pricing'], siliconflow: ['siliconflow pricing'], 'novita-ai': ['novita ai pricing'], sambanova: ['sambanova pricing'], databricks: ['databricks llm pricing'] };
   const sum = (list) => list.map((s) => asked(s) || 0).reduce((a, b) => a + b, 0);
   const providerScore = (p) => +(MAKER_Q[p.id] ? sum(MAKER_Q[p.id]) * 0.015 + 1 : Math.min(3, p.rows.length / 40)).toFixed(1);
@@ -109,7 +110,7 @@ export function compute(store, { searches = {}, now }) {
     for (const p of providers.values()) if (p.known) yield row(`/models/provider/${p.id}`, providerScore(p), 'provider');
     for (const m of store.models) if (m.offers.some((o) => o.first) || known(m).length >= 2) yield row(`/models/${m.slug}`, modelScore(m), 'model', m.changed || (m.released > store.began ? m.released : store.began) || day);
     for (const p of pairs.values()) yield row(p.path, p.score, 'pair', [p.a.changed, p.b.changed, store.began].filter(Boolean).sort().at(-1) || day);
-    for (const m of store.models) for (const o of m.offers) if (offerOf(m.slug, o.p) && !o.mode) yield row(`/models/${m.slug}/${o.p}`, +(modelScore(m) * (['amazon-bedrock', 'azure', 'google-vertex', 'openrouter', 'groq', 'cerebras'].includes(o.p) ? 0.03 : 0.008)).toFixed(2), 'seller', m.changed || store.began || day);
+    for (const m of store.models) for (const o of m.offers) if (offerOf(m.slug, o.p) && !o.mode) yield row(`/models/${m.slug}/${o.p}`, Math.max(0.01, +(modelScore(m) * (['amazon-bedrock', 'azure', 'google-vertex', 'openrouter', 'groq', 'cerebras'].includes(o.p) ? 0.03 : 0.008)).toFixed(3)), 'seller', m.changed || store.began || day);
   }
-  return { store, by, at, chat, ...c, blend: bl, successor, sold, known, others, lists, cheaper, near, lineOf, before, after, pairs, pairsOf, providers, offerOf, months, modelScore, name, asked, q, order, list, written: (a, b) => WRITTEN[both(a.slug, b.slug)] || null };
+  return { store, by, at, chat, ...c, blend: bl, successor, sold, known, others, lists, cheaper, near, lineOf, before, after, pairs, pairsOf, providers, offerOf, months, modelScore, name, asked, q, order, list, written: writtenFor };
 }

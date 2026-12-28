@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 128,
+ "ready": 106,
  "pages": [
   {
    "order": 1,
@@ -6709,7 +6709,7 @@
    "search": "blender mcp",
    "volume": 8100,
    "difficulty": 45,
-   "ready": true,
+   "ready": false,
    "also": [
     "blender mcp server 880/14"
    ],
@@ -6717,7 +6717,6 @@
    "facts": [
     "mcp.blender"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6729,7 +6728,7 @@
    "search": "chrome devtools mcp",
    "volume": 4400,
    "difficulty": 27,
-   "ready": true,
+   "ready": false,
    "also": [
     "chrome devtools mcp server"
    ],
@@ -6737,7 +6736,6 @@
    "facts": [
     "mcp.chrome-devtools"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6749,7 +6747,7 @@
    "search": "github mcp",
    "volume": 6600,
    "difficulty": 32,
-   "ready": true,
+   "ready": false,
    "also": [
     "github mcp server 4400/40"
    ],
@@ -6757,7 +6755,6 @@
    "facts": [
     "mcp.github"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6769,7 +6766,7 @@
    "search": "notion mcp",
    "volume": 3600,
    "difficulty": 30,
-   "ready": true,
+   "ready": false,
    "also": [
     "notion mcp server 720/28"
    ],
@@ -6777,7 +6774,6 @@
    "facts": [
     "mcp.notion"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6809,7 +6805,7 @@
    "search": "okta mcp",
    "volume": 390,
    "difficulty": 6,
-   "ready": true,
+   "ready": false,
    "also": [
     "okta mcp server 320/6"
    ],
@@ -6817,7 +6813,6 @@
    "facts": [
     "mcp.okta"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6829,7 +6824,7 @@
    "search": "salesforce dx mcp server",
    "volume": 390,
    "difficulty": 7,
-   "ready": true,
+   "ready": false,
    "also": [
     "salesforce dx mcp"
    ],
@@ -6837,7 +6832,6 @@
    "facts": [
     "mcp.salesforce-dx"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6849,7 +6843,7 @@
    "search": "slack mcp",
    "volume": 4400,
    "difficulty": 34,
-   "ready": true,
+   "ready": false,
    "also": [
     "slack mcp server 1600/29"
    ],
@@ -6857,7 +6851,6 @@
    "facts": [
     "mcp.slack"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6869,7 +6862,7 @@
    "search": "jira mcp",
    "volume": 3600,
    "difficulty": 31,
-   "ready": true,
+   "ready": false,
    "also": [
     "jira mcp server 1600/26",
     "atlassian mcp server 1600/49"
@@ -6878,7 +6871,6 @@
    "facts": [
     "mcp.jira"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6890,7 +6882,7 @@
    "search": "unity mcp",
    "volume": 2900,
    "difficulty": 29,
-   "ready": true,
+   "ready": false,
    "also": [
     "unity mcp server 390/22"
    ],
@@ -6898,7 +6890,6 @@
    "facts": [
     "mcp.unity"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6910,7 +6901,7 @@
    "search": "obsidian mcp",
    "volume": 2900,
    "difficulty": 16,
-   "ready": true,
+   "ready": false,
    "also": [
     "obsidian mcp server 590/21"
    ],
@@ -6918,7 +6909,6 @@
    "facts": [
     "mcp.obsidian"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6930,7 +6920,7 @@
    "search": "terraform mcp server",
    "volume": 390,
    "difficulty": 14,
-   "ready": true,
+   "ready": false,
    "also": [
     "terraform mcp 390/14"
    ],
@@ -6938,7 +6928,6 @@
    "facts": [
     "mcp.terraform"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6950,7 +6939,7 @@
    "search": "godot mcp",
    "volume": 2400,
    "difficulty": 14,
-   "ready": true,
+   "ready": false,
    "also": [
     "godot mcp server 390/3"
    ],
@@ -6958,7 +6947,6 @@
    "facts": [
     "mcp.godot"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6970,7 +6958,7 @@
    "search": "context7 mcp",
    "volume": 2400,
    "difficulty": 26,
-   "ready": true,
+   "ready": false,
    "also": [
     "context7 mcp server 720/38"
    ],
@@ -6978,7 +6966,6 @@
    "facts": [
     "mcp.context7"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6990,7 +6977,7 @@
    "search": "sharepoint mcp",
    "volume": 720,
    "difficulty": 8,
-   "ready": true,
+   "ready": false,
    "also": [
     "sharepoint mcp server 320/8"
    ],
@@ -6998,7 +6985,6 @@
    "facts": [
     "mcp.sharepoint"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7010,7 +6996,7 @@
    "search": "microsoft learn mcp server",
    "volume": 480,
    "difficulty": 15,
-   "ready": true,
+   "ready": false,
    "also": [
     "microsoft learn mcp 320/29"
    ],
@@ -7018,7 +7004,6 @@
    "facts": [
     "mcp.microsoft-learn"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7030,7 +7015,7 @@
    "search": "supabase mcp",
    "volume": 2900,
    "difficulty": 27,
-   "ready": true,
+   "ready": false,
    "also": [
     "supabase mcp server 390/15"
    ],
@@ -7038,7 +7023,6 @@
    "facts": [
     "mcp.supabase"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7050,7 +7034,7 @@
    "search": "salesforce mcp",
    "volume": 2400,
    "difficulty": 18,
-   "ready": true,
+   "ready": false,
    "also": [
     "salesforce mcp server 720/11"
    ],
@@ -7058,7 +7042,6 @@
    "facts": [
     "mcp.salesforce"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7070,7 +7053,7 @@
    "search": "zapier mcp",
    "volume": 2400,
    "difficulty": 7,
-   "ready": true,
+   "ready": false,
    "also": [
     "zapier mcp server 320/8"
    ],
@@ -7078,7 +7061,6 @@
    "facts": [
     "mcp.zapier"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7090,7 +7072,7 @@
    "search": "linkedin mcp",
    "volume": 1900,
    "difficulty": 8,
-   "ready": true,
+   "ready": false,
    "also": [
     "linkedin mcp server 590/8"
    ],
@@ -7098,7 +7080,6 @@
    "facts": [
     "mcp.linkedin"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7110,7 +7091,7 @@
    "search": "grafana mcp",
    "volume": 1900,
    "difficulty": 15,
-   "ready": true,
+   "ready": false,
    "also": [
     "grafana mcp server 590/7"
    ],
@@ -7118,7 +7099,6 @@
    "facts": [
     "mcp.grafana"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7130,7 +7110,7 @@
    "search": "splunk mcp",
    "volume": 880,
    "difficulty": 9,
-   "ready": true,
+   "ready": false,
    "also": [
     "splunk mcp server 720/7"
    ],
@@ -7138,7 +7118,6 @@
    "facts": [
     "mcp.splunk"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7150,7 +7129,7 @@
    "search": "filesystem mcp server",
    "volume": 880,
    "difficulty": 14,
-   "ready": true,
+   "ready": false,
    "also": [
     "filesystem mcp 590/16"
    ],
@@ -7158,7 +7137,6 @@
    "facts": [
     "mcp.filesystem"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   }
  ],

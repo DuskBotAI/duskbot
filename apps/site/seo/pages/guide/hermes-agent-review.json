@@ -19,7 +19,8 @@
     "/ai-plans/hermes-agent",
     "/guides/hermes-agent-vps",
     "/guides/best-model-for-hermes-agent",
-    "/vs/openclaw-vs-hermes-agent"
+    "/vs/openclaw-vs-hermes-agent",
+    "/vs/hermes-agent-vs-opencode"
   ],
   "connectors": [],
   "art": {

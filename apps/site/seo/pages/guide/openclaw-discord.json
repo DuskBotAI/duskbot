@@ -20,7 +20,8 @@
     "/guides/openclaw-telegram",
     "/guides/openclaw-slack",
     "/guides/openclaw-plugins",
-    "/guides/openclaw-gateway-token"
+    "/guides/openclaw-gateway-token",
+    "/guides/openclaw-whatsapp"
   ],
   "connectors": [],
   "art": {

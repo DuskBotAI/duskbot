@@ -18,7 +18,9 @@
   "related": [
     "/guides/hermes-agent-mobile",
     "/guides/openclaw-plugins",
-    "/guides/claude-code-plugins"
+    "/guides/claude-code-plugins",
+    "/guides/hermes-agent-review",
+    "/guides/uninstall-hermes-agent"
   ],
   "connectors": [],
   "art": {

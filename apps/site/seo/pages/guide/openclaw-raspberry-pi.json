@@ -18,7 +18,9 @@
   "related": [
     "/guides/openclaw-architecture",
     "/guides/openclaw-mac-mini",
-    "/guides/restart-openclaw"
+    "/guides/restart-openclaw",
+    "/guides/openclaw-system-requirements",
+    "/guides/openclaw-home-assistant"
   ],
   "connectors": [],
   "art": {

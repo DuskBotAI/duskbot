@@ -18,9 +18,10 @@
   ],
   "related": [
     "/ai-plans/hermes-agent",
-    "/guides/claude-api-pricing",
+    "/guides/hermes-agent-use-cases",
     "/vs/deepseek-vs-claude",
-    "/vs/kimi-vs-claude"
+    "/vs/kimi-vs-claude",
+    "/vs/hermes-agent-vs-claude-code"
   ],
   "connectors": [],
   "art": {

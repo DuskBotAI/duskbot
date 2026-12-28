@@ -20,7 +20,8 @@
     "/guides/openclaw-architecture",
     "/guides/best-model-for-openclaw",
     "/guides/is-openclaw-safe",
-    "/guides/claude-code-ollama"
+    "/guides/claude-code-ollama",
+    "/guides/openclaw-review"
   ],
   "connectors": [],
   "art": {

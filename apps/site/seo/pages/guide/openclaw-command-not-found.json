@@ -18,7 +18,10 @@
   ],
   "related": [
     "/guides/openclaw-tutorial",
-    "/guides/restart-openclaw"
+    "/guides/restart-openclaw",
+    "/guides/openclaw-gui-501-gateway-error",
+    "/guides/openclaw-discord",
+    "/guides/openclaw-memory"
   ],
   "connectors": [],
   "art": {

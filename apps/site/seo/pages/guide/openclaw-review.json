@@ -19,7 +19,8 @@
     "/guides/openclaw-architecture",
     "/guides/openclaw-mac-mini",
     "/vs/openclaw-vs-manus",
-    "/vs/openclaw-vs-n8n"
+    "/vs/openclaw-vs-n8n",
+    "/guides/openclaw-system-requirements"
   ],
   "connectors": [],
   "art": {

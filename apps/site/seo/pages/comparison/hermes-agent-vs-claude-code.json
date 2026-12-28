@@ -19,7 +19,9 @@
   "related": [
     "/ai-plans/claude-code",
     "/guides/claude-code-routines",
-    "/ai-plans/hermes-agent"
+    "/ai-plans/hermes-agent",
+    "/guides/hermes-agent-use-cases",
+    "/vs/grok-bot-vs-chatgpt"
   ],
   "connectors": [],
   "competitor": {

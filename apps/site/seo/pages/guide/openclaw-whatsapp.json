@@ -19,7 +19,9 @@
   "related": [
     "/guides/openclaw-plugins",
     "/guides/is-openclaw-safe",
-    "/guides/openclaw-telegram"
+    "/guides/openclaw-telegram",
+    "/guides/openclaw-imessage",
+    "/guides/openclaw-codex"
   ],
   "connectors": [],
   "art": {

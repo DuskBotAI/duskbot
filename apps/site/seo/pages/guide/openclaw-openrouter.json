@@ -19,7 +19,8 @@
     "/guides/openclaw-change-model",
     "/guides/claude-code-openrouter",
     "/guides/openclaw-gateway-token",
-    "/guides/openclaw-architecture"
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-system-requirements"
   ],
   "connectors": [],
   "art": {

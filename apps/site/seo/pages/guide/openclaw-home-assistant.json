@@ -17,7 +17,9 @@
   "related": [
     "/guides/openclaw-mcp",
     "/guides/openclaw-hooks",
-    "/guides/openclaw-architecture"
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-imessage",
+    "/guides/openclaw-heartbeat"
   ],
   "connectors": [],
   "art": {

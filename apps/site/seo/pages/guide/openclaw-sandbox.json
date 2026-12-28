@@ -19,7 +19,8 @@
     "/guides/openclaw-architecture",
     "/guides/openclaw-docker",
     "/guides/is-openclaw-safe",
-    "/guides/openclaw-mcp"
+    "/guides/openclaw-mcp",
+    "/guides/openclaw-gemini"
   ],
   "connectors": [],
   "art": {

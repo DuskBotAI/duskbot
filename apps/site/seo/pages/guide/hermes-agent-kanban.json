@@ -18,7 +18,9 @@
   "related": [
     "/guides/hermes-agent-dashboard",
     "/guides/hermes-agent-use-cases",
-    "/guides/best-model-for-hermes-agent"
+    "/guides/best-model-for-hermes-agent",
+    "/guides/uninstall-hermes-agent",
+    "/vs/hermes-agent-vs-opencode"
   ],
   "connectors": [],
   "art": {

@@ -19,7 +19,9 @@
   "related": [
     "/guides/best-model-for-openclaw",
     "/guides/openclaw-commands",
-    "/guides/openclaw-openrouter"
+    "/guides/openclaw-openrouter",
+    "/guides/openclaw-gemini",
+    "/guides/openclaw-home-assistant"
   ],
   "connectors": [],
   "art": {

@@ -20,7 +20,9 @@
   "related": [
     "/guides/codex-usage-reset",
     "/ai-plans/codex",
-    "/guides/is-openclaw-safe"
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-heartbeat",
+    "/guides/openclaw-ios"
   ],
   "connectors": [],
   "art": {

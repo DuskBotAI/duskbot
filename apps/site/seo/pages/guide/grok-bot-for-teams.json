@@ -20,7 +20,8 @@
     "/guides/grok-bot-marketplace",
     "/guides/grok-bot-pricing",
     "/guides/is-grok-bot-safe",
-    "/guides/grok-bot-connectors"
+    "/guides/grok-bot-connectors",
+    "/vs/grok-bot-vs-chatgpt"
   ],
   "connectors": [],
   "art": {

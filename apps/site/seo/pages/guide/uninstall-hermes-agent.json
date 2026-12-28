@@ -18,7 +18,9 @@
   "related": [
     "/alternatives/hermes-agent",
     "/guides/hermes-agent-vps",
-    "/guides/uninstall-claude-code"
+    "/guides/uninstall-claude-code",
+    "/vs/hermes-agent-vs-opencode",
+    "/vs/grok-bot-vs-hermes-agent"
   ],
   "connectors": [],
   "art": {

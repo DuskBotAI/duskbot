@@ -17,7 +17,9 @@
   ],
   "related": [
     "/use-cases/email-triage",
-    "/guides/grok-bot-pricing"
+    "/guides/grok-bot-pricing",
+    "/guides/grok-bot-not-working",
+    "/guides/grok-bot-prompts"
   ],
   "connectors": [],
   "art": {

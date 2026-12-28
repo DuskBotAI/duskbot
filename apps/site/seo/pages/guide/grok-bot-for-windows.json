@@ -18,7 +18,10 @@
   ],
   "related": [
     "/guides/grok-bot-pricing",
-    "/guides/grok-tasks"
+    "/guides/grok-tasks",
+    "/guides/grok-bot-review",
+    "/vs/grok-bot-vs-chatgpt",
+    "/guides/grok-bot-prompts"
   ],
   "connectors": [],
   "art": {

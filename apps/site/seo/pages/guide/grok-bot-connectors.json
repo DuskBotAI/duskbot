@@ -21,7 +21,8 @@
     "/guides/grok-bot-for-teams",
     "/guides/grok-bot-marketplace",
     "/guides/what-is-mcp",
-    "/guides/grok-tasks"
+    "/guides/grok-tasks",
+    "/vs/grok-bot-vs-grok"
   ],
   "connectors": [],
   "art": {

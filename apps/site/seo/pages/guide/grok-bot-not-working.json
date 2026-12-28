@@ -19,7 +19,9 @@
   "related": [
     "/guides/grok-bot-pricing",
     "/guides/grok-tasks",
-    "/guides/grok-bot-connectors"
+    "/guides/grok-bot-connectors",
+    "/guides/grok-bot-for-windows",
+    "/guides/grok-bot-prompts"
   ],
   "connectors": [],
   "art": {

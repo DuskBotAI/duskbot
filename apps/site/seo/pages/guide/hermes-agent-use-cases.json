@@ -19,7 +19,8 @@
     "/guides/hermes-agent-kanban",
     "/guides/best-model-for-hermes-agent",
     "/ai-plans/hermes-agent",
-    "/guides/hermes-agent-discord"
+    "/guides/hermes-agent-discord",
+    "/vs/hermes-agent-vs-claude-code"
   ],
   "connectors": [],
   "art": {

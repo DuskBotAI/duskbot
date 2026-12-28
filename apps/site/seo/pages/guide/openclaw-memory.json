@@ -20,7 +20,8 @@
     "/guides/openclaw-qmd",
     "/guides/openclaw-obsidian",
     "/guides/claude-code-memory",
-    "/guides/restart-openclaw"
+    "/guides/restart-openclaw",
+    "/guides/openclaw-heartbeat"
   ],
   "connectors": [],
   "art": {

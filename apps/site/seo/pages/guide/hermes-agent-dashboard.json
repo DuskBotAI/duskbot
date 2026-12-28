@@ -20,7 +20,8 @@
     "/guides/hermes-agent-vps",
     "/guides/hermes-agent-mobile",
     "/guides/best-model-for-hermes-agent",
-    "/guides/hermes-agent-plugins"
+    "/guides/hermes-agent-plugins",
+    "/guides/uninstall-hermes-agent"
   ],
   "connectors": [],
   "art": {

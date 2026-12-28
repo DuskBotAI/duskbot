@@ -19,7 +19,9 @@
   "related": [
     "/guides/best-model-for-hermes-agent",
     "/guides/hermes-agent-vps",
-    "/guides/openclaw-discord"
+    "/guides/openclaw-discord",
+    "/vs/hermes-agent-vs-claude-code",
+    "/guides/hermes-agent-review"
   ],
   "connectors": [],
   "art": {

@@ -20,7 +20,8 @@
     "/guides/openclaw-architecture",
     "/guides/openclaw-gateway-token",
     "/guides/openclaw-sandbox",
-    "/guides/is-openclaw-safe"
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-home-assistant"
   ],
   "connectors": [],
   "art": {

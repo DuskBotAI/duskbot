@@ -12,6 +12,7 @@ import { buildSeo, seoFooter } from './seo/build-seo.mjs';
 import { writeSitemaps, robotsTxt, llmsTxt } from './seo/sitemaps.mjs';
 import { pageMarkdown } from './seo/page-markdown.mjs';
 import { buildStatus, statusRedirects } from './status/pages.mjs';
+import { buildShell } from './catalog/shell.mjs';
 import { LANGS, alternates, buildLanguages, languageLinks, loadPages } from './seo/languages/build.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -492,6 +493,8 @@ const seo = buildSeo({ site, markdown, layout, macros, text, write, esc, icon, b
 // the "is it down" pages, which server.js fills in live (status/)
 const statusCards = (at) => { const c = OG6.find((x) => x.status === at); if (!c || !has(`art/og6/${c.id}.jpg`)) throw new Error(`${at}: no share card (python3 art-src/og6/render.py)`); return { ogImage: `/art/og6/${c.id}.jpg`, ogAlt: c.alt }; };
 if (!WAITLIST_HOME) buildStatus({ site, layout, write, SITE_URL, cards: statusCards, sameAs: SAME_AS });
+// the empty page the server puts the pages made from data into (catalog/)
+buildShell({ site, layout, SITE_URL, cards: { home: ogCard('home'), status: (({ ogImage, ogAlt }) => ({ wide: ogImage, alt: ogAlt }))(statusCards('/status')) } });
 
 // the pages in other languages, after the english ones they point at
 buildLanguages({ pages: FOREIGN, site, layout, write, SITE_URL, markdown, esc, text, bot, card: ogCard('home'), builtPaths: new Set(built.map((b) => b.address)), sameAs: SAME_AS });

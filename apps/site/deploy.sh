@@ -59,6 +59,14 @@ for row in "${SITES[@]}"; do
   mkdir -p "$dir/status" "$dir/seo"
   cp "$HERE"/status/{index,poller,reader,parse,compute,catalog,render}.js "$dir/status/"
   cp "$HERE/seo/page-markdown.mjs" "$dir/seo/"
+  # the pages made from data (catalog/README.md): the engine's server half, and each family without its tests and build scripts
+  mkdir -p "$dir/catalog"
+  cp "$HERE"/catalog/{index,config,worker,host,page,state}.js "$dir/catalog/"
+  for family in statusbook models mcp; do
+    [ -f "$HERE/$family/index.js" ] || continue
+    cp -R "$HERE/$family" "$dir/$family"
+    find "$dir/$family" \( -name '*test*' -o -name '*.md' -o -name '*.map' \) -prune -exec rm -rf {} +
+  done
   cp -R "$HERE/public/landing" "$dir/public/landing"
   cp "$INSTALLER" "$dir/public/landing/install.sh"
   cp "$HERE/install-mac.sh" "$dir/public/landing/install-mac.sh"
@@ -79,8 +87,11 @@ for row in "${SITES[@]}"; do
       printf '</urlset>\n'; } > "$pub/sitemap.xml"
     vars="DUSK_HOME_ONLY=1"
   fi
+  # one data folder for both, outside the app folder so a deploy keeps it. only dusk.bot fills it; the preview reads along
+  # and asks nobody. DUSK_CATALOG=0 in the app's env turns these pages off
+  [ "$waitlist" = 1 ] || vars="DUSK_CATALOG_DIR=${DUSK_CATALOG_DIR:-/var/lib/dusk-catalog}"
   # the preview is a staging copy: search engines only see dusk.bot
-  [ "$which" = preview ] && vars="DUSK_NO_INDEX=1"
+  [ "$which" = preview ] && vars="$vars DUSK_NO_INDEX=1 DUSK_CATALOG=still"
   envargs=()
   if [ "$useenv" = 1 ]; then
     env="$LANDING_ENV"

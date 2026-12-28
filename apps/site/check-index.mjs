@@ -88,7 +88,7 @@ export async function checkSite(base, { concurrency = 8, sitemapDir = null } = {
 async function serveBuild() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dusk-check-index-'));
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const env = { ...process.env, PORT: String(port), DUSK_WAITLIST_FILE: path.join(tmp, 'waitlist.jsonl'), DUSK_STATUS: 'still' };
+  const env = { ...process.env, PORT: String(port), DUSK_WAITLIST_FILE: path.join(tmp, 'waitlist.jsonl'), DUSK_STATUS: 'still', DUSK_CATALOG: '0' };
   for (const k of ['DUSK_HOME_ONLY', 'DUSK_NO_INDEX', 'MONGODB_URI', 'BREVO_API_KEY']) delete env[k];
   const child = spawn(process.execPath, [path.join(here, 'server.js'), 'landing'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';

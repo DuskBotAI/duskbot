@@ -2187,6 +2187,27 @@
      "label": "google search help on requesting an answer without personal information",
      "checked": "2026-12-29",
      "quote": "To get a response without using your personal info: Below the summary, select Try without personalization."
+    },
+    "notebook_file_types": {
+     "value": "pdfs, documents, spreadsheets, images and text files",
+     "source": "https://support.google.com/websearch/answer/17499802?hl=en",
+     "label": "google search help on files you can add as notebook sources",
+     "checked": "2026-12-29",
+     "quote": "Files from your device: PDFs, documents, spreadsheets, images, text files, files, and .md files."
+    },
+    "personalization_settings": {
+     "value": "search services history and search services personalization",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help on settings required for ai mode personalization",
+     "checked": "2026-12-29",
+     "quote": "AI Mode personalization is available if you're 18 or older and have Search Services History and Search Services Personalization enabled."
+    },
+    "model_picker_account": {
+     "value": "a personal google account you manage yourself",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help on account requirements for choosing an ai mode model",
+     "checked": "2026-12-29",
+     "quote": "You must be signed in to a personal Google Account that you manage on your own."
     }
    }
   },
@@ -3223,6 +3244,20 @@
      "label": "google help on youtube videos as notebook sources",
      "checked": "2026-12-29",
      "quote": "Only public YouTube videos with captions, either user-uploaded or auto-generated, are supported."
+    },
+    "ultra_20tb_sources": {
+     "value": "500",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "google's non-note source limit on ultra with 20 tb",
+     "checked": "2026-12-29",
+     "quote": "All sources except notes | 50/notebook | 100/notebook | 300/notebook | 500/notebook | 600/notebook"
+    },
+    "ultra_30tb_sources": {
+     "value": "600",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "google's non-note source limit on ultra with 30 tb",
+     "checked": "2026-12-29",
+     "quote": "All sources except notes | 50/notebook | 100/notebook | 300/notebook | 500/notebook | 600/notebook"
     }
    }
   },
@@ -5162,6 +5197,27 @@
      "label": "github copilot business and enterprise usage beyond pooled credits",
      "checked": "2026-12-29",
      "quote": "These licenses contribute credits to a shared pool, and usage beyond the pool is charged at $0.01 USD per AI credit."
+    },
+    "enterprise_platform": {
+     "value": "github enterprise cloud",
+     "source": "https://docs.github.com/en/copilot/get-started/plans",
+     "label": "github platform for copilot enterprise",
+     "checked": "2026-12-29",
+     "quote": "Designed for enterprises using GitHub Enterprise Cloud."
+    },
+    "excluded_platform": {
+     "value": "github enterprise server",
+     "source": "https://docs.github.com/en/copilot/get-started/plans",
+     "label": "github platform where copilot is unavailable",
+     "checked": "2026-12-29",
+     "quote": "Copilot is not currently available for GitHub Enterprise Server."
+    },
+    "access_exclusion": {
+     "value": "no business or enterprise seats in the same enterprise",
+     "source": "https://docs.github.com/en/copilot/get-started/plans",
+     "label": "github copilot access billing restriction",
+     "checked": "2026-12-29",
+     "quote": "Copilot access cannot coexist with Copilot Business or Copilot Enterprise seats in the same enterprise."
     }
    }
   },
@@ -5225,6 +5281,433 @@
      "label": "copilot code and cowork shared allowance on personal premium and pro plans",
      "checked": "2026-12-29",
      "quote": "Copilot Code has a weekly AI limit that's included with your Microsoft 365 Premium or Microsoft 365 Pro subscription and shared with Cowork."
+    },
+    "launch_countries": {
+     "value": "the us and canada",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+     "label": "copilot code personal preview launch countries",
+     "checked": "2026-12-29",
+     "quote": "At launch, Copilot Code is available only in the United States and Canada."
+    },
+    "preview_platforms": {
+     "value": "windows and macos",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+     "label": "copilot code personal preview desktop rollout",
+     "checked": "2026-12-29",
+     "quote": "Over the coming weeks, it will roll out to more Copilot app users on Windows and macOS."
+    }
+   }
+  },
+  "open-notebook": {
+   "name": "Open Notebook",
+   "maker": "lfnovo",
+   "url": "https://www.open-notebook.ai/",
+   "facts": {
+    "max_speakers": {
+     "value": "4",
+     "source": "https://github.com/lfnovo/open-notebook",
+     "label": "open notebook's maximum podcast speaker count",
+     "checked": "2026-12-29",
+     "quote": "Podcast Speakers | 1-4 speakers with custom profiles"
+    },
+    "default_assignments": {
+     "value": "default model assignments",
+     "source": "https://github.com/lfnovo/open-notebook",
+     "label": "open notebook's menu for assigning default models",
+     "checked": "2026-12-29",
+     "quote": "Under Default Model Assignments, click Auto-assign Defaults (or pick the models yourself)."
+    }
+   }
+  },
+  "perplexity-projects": {
+   "name": "Perplexity Projects",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects",
+   "facts": {
+    "file_limit": {
+     "value": "10,000",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects",
+     "label": "perplexity's file count per project",
+     "checked": "2026-12-29",
+     "quote": "Every Project holds up to 10,000 files and 5 GB of total storage, with each file up to 100 MB."
+    },
+    "storage_limit": {
+     "value": "5 gb",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects",
+     "label": "perplexity's total storage per project",
+     "checked": "2026-12-29",
+     "quote": "Every Project holds up to 10,000 files and 5 GB of total storage, with each file up to 100 MB."
+    },
+    "file_size_limit": {
+     "value": "100 mb",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects",
+     "label": "perplexity's maximum size for a project file",
+     "checked": "2026-12-29",
+     "quote": "Every Project holds up to 10,000 files and 5 GB of total storage, with each file up to 100 MB."
+    }
+   }
+  },
+  "chatgpt-projects": {
+   "name": "ChatGPT Projects",
+   "maker": "OpenAI",
+   "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+   "facts": {
+    "free_limits": {
+     "value": "5 files and 5 collaborators",
+     "source": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+     "label": "openai's shared project limits on the free plan",
+     "checked": "2026-12-29",
+     "quote": "Free users: up to 5 files and 5 collaborators"
+    }
+   }
+  },
+  "recall": {
+   "name": "Recall",
+   "maker": "Recall",
+   "url": "https://www.recall.it/pricing",
+   "facts": {
+    "free_monthly_summaries": {
+     "value": "10",
+     "source": "https://www.recall.it/pricing",
+     "label": "recall's monthly summary allowance on free",
+     "checked": "2026-12-29",
+     "quote": "Includes 10 AI summaries per month"
+    },
+    "markdown_import_limit": {
+     "value": "10,000",
+     "source": "https://www.recall.it/pricing",
+     "label": "recall plus bulk markdown import limit",
+     "checked": "2026-12-29",
+     "quote": "Bulk import up to 1,000 bookmarks or 10,000 Markdown notes"
+    }
+   }
+  },
+  "notion": {
+   "name": "Notion",
+   "maker": "Notion",
+   "url": "https://www.notion.com/pricing",
+   "facts": {
+    "free_upload_size": {
+     "value": "5 mb",
+     "source": "https://www.notion.com/pricing",
+     "label": "notion's individual attachment limit on free",
+     "checked": "2026-12-29",
+     "quote": "On the Free plan, you can upload images, videos and file attachments up to 5 MB each."
+    },
+    "free_storage": {
+     "value": "512 mb",
+     "source": "https://www.notion.com/pricing",
+     "label": "notion's total workspace storage on free",
+     "checked": "2026-12-29",
+     "quote": "Total file storage space used by your workspace including blocks, files, images and videos. File storage 512 MB"
+    }
+   }
+  },
+  "gemini-notebooks": {
+   "name": "Notebooks in Gemini Apps",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+   "facts": {
+    "all_path": {
+     "value": "open sidebar → notebooks → all notebooks",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help on finding notebooks in the gemini web app",
+     "checked": "2026-12-29",
+     "quote": "At the top, click Open sidebar under \"Notebooks,\" All notebooks."
+    },
+    "add_chat_path": {
+     "value": "more → add to notebook",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help on adding an existing gemini chat to a notebook",
+     "checked": "2026-12-29",
+     "quote": "Next to the chat, click More Add to notebook. 5. Select the notebook you want to add the chat to."
+    },
+    "history_off_memory": {
+     "value": "no access to past notebook chats with history off",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help on notebook memory when gemini history is off",
+     "checked": "2026-12-29",
+     "quote": "Gemini cannot access or use past chats in a notebook when it responds, even if chats were saved while History was on."
+    }
+   }
+  },
+  "gemini-attachments": {
+   "name": "Gemini file attachments",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/14903178?hl=en",
+   "facts": {
+    "notebook_path": {
+     "value": "more uploads → notebooks",
+     "source": "https://support.google.com/gemini/answer/14903178?hl=en",
+     "label": "google help on choosing a notebook from the add files menu",
+     "checked": "2026-12-29",
+     "quote": "To add a notebook: click More Uploads Notebooks."
+    },
+    "files_per_prompt": {
+     "value": "10",
+     "source": "https://support.google.com/gemini/answer/14903178?hl=en",
+     "label": "google help on the maximum number of attachments per gemini prompt",
+     "checked": "2026-12-29",
+     "quote": "Up to 10 files (subject to availability) can be attached in the same prompt."
+    },
+    "non_video_size": {
+     "value": "100 mb",
+     "source": "https://support.google.com/gemini/answer/14903178?hl=en",
+     "label": "google help on the size limit for non-video attachments in gemini",
+     "checked": "2026-12-29",
+     "quote": "Each video can be up to 2 GB. All other supported file types can be up to 100 MB."
+    }
+   }
+  },
+  "notebooklm-privacy": {
+   "name": "Gemini Notebook privacy",
+   "maker": "Google",
+   "url": "https://support.google.com/gemininotebook/answer/17004255?hl=en",
+   "facts": {
+    "feedback_retention": {
+     "value": "up to 3 years",
+     "source": "https://support.google.com/gemininotebook/answer/17004255?hl=en",
+     "label": "google's retention period for reviewed notebook feedback and associated content",
+     "checked": "2026-12-29",
+     "quote": "Reviewed feedback, included content, and related data are retained for up to 3 years, disconnected from your Google Account."
+    }
+   }
+  },
+  "perplexity-images": {
+   "name": "Perplexity image generation",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+   "facts": {
+    "model_path": {
+     "value": "settings → preferences → image generation model",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on choosing an image model",
+     "checked": "2026-12-29",
+     "quote": "Click the \"Settings\" icon in the user, select \"Preferences\", and then choose an \"Image generation model\" of your choice."
+    },
+    "editing_model": {
+     "value": "gpt image 2.6 sunburst",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on the model for detailed image generation and editing",
+     "checked": "2026-12-29",
+     "quote": "GPT Image 2.6 Sunburst: Detailed image generation and editing from OpenAI."
+    },
+    "nano_banana_pro_plans": {
+     "value": "max and enterprise max",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on plans with nano banana pro",
+     "checked": "2026-12-29",
+     "quote": "Max and Enterprise Max users get access to Nano Banana Pro"
+    },
+    "reset": {
+     "value": "on a rolling basis",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on when image generation limits reset",
+     "checked": "2026-12-29",
+     "quote": "Image generation limits reset on a rolling basis rather than on a fixed calendar date."
+    },
+    "revision_cost": {
+     "value": "a new generation",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on how edits and retries count toward image limits",
+     "checked": "2026-12-29",
+     "quote": "Regenerating or editing an image counts as a new generation, and failed attempts may also count if the request was processed."
+    },
+    "commercial_plans": {
+     "value": "enterprise pro and enterprise max",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+     "label": "perplexity help on plans that allow commercial use of generated images",
+     "checked": "2026-12-29",
+     "quote": "Users on Enterprise Pro and Enterprise Max plans can use images generated with Perplexity for commercial purposes."
+    },
+    "poster_styles": {
+     "value": "one illustration style",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11393701-image-generation-perplexify-me",
+     "label": "perplexity help on the style available in perplexify me",
+     "checked": "2026-12-29",
+     "quote": "there's only one illustration style available on the Perplexify Me page."
+    }
+   }
+  },
+  "claude-plans": {
+   "name": "Claude individual plans",
+   "maker": "Anthropic",
+   "url": "https://claude.com/pricing",
+   "facts": {
+    "pro_usage": {
+     "value": "more usage every 5 hours and every week",
+     "source": "https://claude.com/pricing",
+     "label": "anthropic on claude pro usage compared with the free plan",
+     "checked": "2026-12-29",
+     "quote": "More usage than Free, every 5 hours and every week"
+    }
+   }
+  },
+  "perplexity-create": {
+   "name": "Perplexity Create files and apps",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "facts": {
+    "limit_window": {
+     "value": "30 days",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on the pro file and app creation allowance",
+     "checked": "2026-12-29",
+     "quote": "A limited number of Create files and apps queries every 30 days"
+    }
+   }
+  },
+  "chatgpt-search": {
+   "name": "ChatGPT Search",
+   "maker": "OpenAI",
+   "url": "https://help.openai.com/en/articles/9237897-chatgpt-search",
+   "facts": {
+    "web_menu": {
+     "value": "+ → web search",
+     "source": "https://help.openai.com/en/articles/9237897-chatgpt-search",
+     "label": "openai help on starting a web search in chatgpt",
+     "checked": "2026-12-29",
+     "quote": "On chatgpt.com, you can also select Web search before you send a message. 1. Open a new or existing chat. 2. Select + in the message box. 3. Select Web search."
+    },
+    "sources_menu": {
+     "value": "more options (•••) → view sources",
+     "source": "https://help.openai.com/en/articles/9237897-chatgpt-search",
+     "label": "openai help on opening cited sources and related links",
+     "checked": "2026-12-29",
+     "quote": "On the web, open the more options menu (•••) for a response and select View sources to see the cited sources and other relevant links."
+    }
+   }
+  },
+  "claude-search": {
+   "name": "Claude web search",
+   "maker": "Anthropic",
+   "url": "https://support.claude.com/en/articles/10684626-enabling-and-using-web-search",
+   "facts": {
+    "new_interface_toggle": {
+     "value": "no web search toggle",
+     "source": "https://support.claude.com/en/articles/10684626-enabling-and-using-web-search",
+     "label": "anthropic help on automatic search in the new claude interface",
+     "checked": "2026-12-29",
+     "quote": "If you have the new Claude experience, there's no web search toggle. Claude searches the web when it helps."
+    }
+   }
+  },
+  "perplexity-billing": {
+   "name": "Perplexity subscription billing",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "facts": {
+    "web_path": {
+     "value": "perplexity.ai/settings/account → subscription → manage plan (or manage subscription)",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on managing a subscription from the web",
+     "checked": "2026-12-29",
+     "quote": "Go to perplexity.ai/settings/account. 2 Scroll to the Subscription section. 3 Click Manage Plan (or Manage Subscription)."
+    },
+    "app_store_result": {
+     "value": "a separate subscription and another charge",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on duplicate subscriptions when updating payment",
+     "checked": "2026-12-29",
+     "quote": "Do not update your Perplexity payment information through the Google Play Store or Apple App Store. Doing so creates a new, separate subscription and you will be charged."
+    }
+   }
+  },
+  "notebooklm-export": {
+   "name": "Gemini Notebook exports",
+   "maker": "Google",
+   "url": "https://support.google.com/gemininotebook/answer/16206563?hl=en",
+   "facts": {
+    "report_menu": {
+     "value": "export to docs",
+     "source": "https://support.google.com/gemininotebook/answer/16206563?hl=en",
+     "label": "google's menu for exporting a notebook report",
+     "checked": "2026-12-29",
+     "quote": "Open the three dots menu next to your generated report to select \"Export to Docs.\""
+    },
+    "table_menu": {
+     "value": "export to sheets",
+     "source": "https://support.google.com/gemininotebook/answer/16206563?hl=en",
+     "label": "google's menu for exporting a notebook data table",
+     "checked": "2026-12-29",
+     "quote": "Open the three dots menu next to your generated Data Table to select \"Export to Sheets.\""
+    }
+   }
+  },
+  "notebooklm-youtube": {
+   "name": "Gemini Notebook YouTube imports",
+   "maker": "Google",
+   "url": "https://notebook.google",
+   "facts": {
+    "add_sources": {
+     "value": "add sources",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on the desktop button for adding notebook sources",
+     "checked": "2026-12-29",
+     "quote": "On the left, select Add sources."
+    },
+    "import_content": {
+     "value": "only the text transcript",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on what a youtube link imports",
+     "checked": "2026-12-29",
+     "quote": "Only the text transcript of the video is imported as a source."
+    },
+    "new_upload_window": {
+     "value": "72 hours",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on importing recently uploaded youtube videos",
+     "checked": "2026-12-29",
+     "quote": "Videos uploaded less than 72 hours prior may not be available to import."
+    },
+    "removal_window": {
+     "value": "30 days",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on automatic removal of private or deleted youtube sources",
+     "checked": "2026-12-29",
+     "quote": "If a video is deleted or made private, sources are auto-deleted from your notebook within 30 days."
+    },
+    "summary_location": {
+     "value": "source guide",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on finding a summary of an entire source",
+     "checked": "2026-12-29",
+     "quote": "Find an auto-generated summary of the entire source in the Source Guide."
+    }
+   }
+  },
+  "youtube-captions": {
+   "name": "YouTube automatic captions",
+   "maker": "Google",
+   "url": "https://support.google.com/youtube/answer/6373554?hl=en",
+   "facts": {
+    "review_path": {
+     "value": "subtitles → choose the video",
+     "source": "https://support.google.com/youtube/answer/6373554?hl=en",
+     "label": "youtube help on reviewing automatic captions in youtube studio",
+     "checked": "2026-12-29",
+     "quote": "From the left menu, select Subtitles. 3. Click the video you want to add captions or subtitles to. 4. Under \"Subtitles\", click More next to the subtitles you want to edit."
+    },
+    "automatic_language": {
+     "value": "the default language",
+     "source": "https://support.google.com/youtube/answer/6373554?hl=en",
+     "label": "youtube help on automatic captions for videos with multiple audio tracks",
+     "checked": "2026-12-29",
+     "quote": "If there are multiple language audio tracks on a video, the automatic captions will be in the default language."
+    }
+   }
+  },
+  "notebooklm-web-importer": {
+   "name": "NotebookLM Web Importer",
+   "maker": "Less But Better, LLC",
+   "url": "https://notebooklm-web-importer.com/youtube-to-notebooklm",
+   "facts": {
+    "playlist_plan": {
+     "value": "premium",
+     "source": "https://notebooklm-web-importer.com/youtube-to-notebooklm",
+     "label": "notebooklm web importer's plan for bulk youtube playlist imports",
+     "checked": "2026-12-29",
+     "quote": "Bulk YouTube playlist import is part of Premium."
     }
    }
   }

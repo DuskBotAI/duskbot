@@ -1,0 +1,174 @@
+{
+  "path": "/guides/how-to-use-grok",
+  "type": "guide",
+  "title": "How to use Grok in your first 10 minutes",
+  "nav": "how to use grok",
+  "h1": "how do i use grok for the first time?",
+  "description": "Find posts on X, check a claim, read a PDF and make an image with four prompts you can copy. Learn when to switch modes and where to turn off training.",
+  "keyword": "how to use grok",
+  "keywords": [
+    "how to use grok",
+    "how to use grok ai",
+    "grok tutorial",
+    "grok on x",
+    "grok for beginners"
+  ],
+  "answer": "open [grok.com](https://grok.com/) or the grok app, type your question in chat and send it.[^1] on x, select the grok icon in the navigation bar.[^2] try “i want to take my bike on a train. ask me one question at a time until you know which rules apply.”",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "x",
+    "search",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/grok-login",
+    "/guides/is-grok-free",
+    "/guides/grok-video-generator"
+  ],
+  "art": {
+    "props": [
+      "p-magnifier",
+      "p-bubbles"
+    ],
+    "bubble": "show me the source",
+    "label": "Grok"
+  },
+  "og_line": "four prompts for your first ten minutes.",
+  "sections": [
+    {
+      "h": "which privacy settings should i change first?",
+      "md": "**grok and x have separate training controls.**[^5][^2]\n\n- **in grok**, open **profile → settings → data controls**.[^3] turn off **improve the model** to keep your conversations out of training.[^5]\n- **memory.** if grok remembers the wrong kind of bike, select that detail in your memory summary. you can correct it or remove it.[^4]\n- **on x**, open settings, then **privacy & safety → data sharing and personalization → grok & third-party collaborators**.[^2] under **data sharing**, untick the option for training and fine-tuning.[^2] under **grok personalization**, untick **allow x to personalize your experience with grok** to stop x using your data to tailor replies.[^products.grok-on-x.personalization_option]\n\none catch on x. even after you opt out, giving a reply a thumbs up or down can make that conversation available for training.[^2] skip the rating if you want to keep it out."
+    },
+    {
+      "h": "when should i switch between fast and expert?",
+      "md": "**try fast for a draft and expert for a question with several conditions.**\n\non grok.com, grok 4.7 powers expert mode. paying subscribers also get that model in fast mode.[^4]\n\n- **fast:** try “shorten this email asking the train company about bike reservations. keep the date and route.”\n- **expert:** try “compare the bike rules for each leg of this trip. which connection could leave me stranded with my bike?”\n\nopen the model menu in the message box. on a mac, `cmd+/` opens the picker.[^4] with your cursor in the message box, press `shift+tab` to cycle through modes.[^products.grok-chat.cycle_shortcut]\n\nif the answer lacks a source, ask for the link before switching modes."
+    },
+    {
+      "h": "how do i find out what people on x are saying?",
+      "md": "**ask for a direct link to each original post.** grok on x decides whether to search public posts and the live web when you ask a question.[^2]\n\nsuppose you're planning to take a bike from london to paris. start with what riders experienced.\n\n```\nsearch public x posts about taking a bike on eurostar between london and paris. find recent accounts from people who made the trip themselves. give the travel date if they mention it, the type of bike and a link to each original post. leave out reposts and secondhand advice.\n```\n\nopen the posts. look for when each person travelled. someone posting today could be describing a trip last summer.\n\nif grok gives you a general impression, reply “keep only the accounts you can link to. put the rider's exact words beside each link.”"
+    },
+    {
+      "h": "how do i check a claim grok found?",
+      "md": "**find the rule that covers your particular bike.** grok can sound confident while getting a fact wrong or leaving context out of a summary.[^2]\n\ntry this in the same conversation.\n\n```\ncan i take a full-size bike that doesn't fold on a eurostar train from london to paris without reserving a bike space? search eurostar's own site. link the relevant page and quote the sentence about reservations. flag anything the page leaves unanswered.\n```\n\nopen the link and search for `bike` or `bicycle`. read the heading above the quoted sentence. does it cover your route and direction of travel?\n\nnow cover the lines about folding bikes. does the answer still have a source?\n\nif the rule only mentions a fee, ask “where does it say whether i need a reservation?” leave that question open until you find the wording."
+    },
+    {
+      "h": "how do i get grok to read a pdf?",
+      "md": "**ask for the page you'll want to pull up at the station.**\n\nuse a public luggage policy for practice. check that the file contains no personal or confidential information before you upload it.[^2]\n\nif you're signed out, grok asks you to [sign in](/guides/grok-login) before you pick a file.[^products.grok-uploads.sign_in_prompt] choose **+** beside the message box.[^products.grok-uploads.attach_button] select the pdf and wait for grok to confirm the upload.[^3]\n\n```\nread this pdf and find every rule about taking a bicycle. give me the page number and exact sentence for each rule. separate folding bikes from full-size bikes. if the document says nothing about reservations, say so.\n```\n\nfor pdfs over {{products.grok-uploads.large_pdf_threshold}}, grok concentrates on text and key visuals.[^products.grok-uploads.large_pdf_threshold] if it skips a diagram, give it the actual page number and ask about that diagram alone.[^3]\n\ngetting an upload error? most documents can be up to 150 mb each, though limits vary by platform and plan. try a smaller file or save the relevant pages as a separate pdf.[^3]"
+    },
+    {
+      "h": "how do i make an image in grok?",
+      "md": "**describe the picture in a regular chat.** you can do this on the web or in the grok app even if you can't find the separate imagine tab.[^3]\n\nyou can make a limited number of images for free.[^products.grok-plans.free_image_generation] plus includes image generation too.[^7] video starts with the x subscription's {{products.grok-plans.video_start_plan}} plan.[^7]\n\n```\nmake a square railway poster. a red touring bike leans against a wooden bench on an empty platform. a train disappears into the morning mist. use dark green ink on cream paper, with a rough screen print texture. leave the top third empty for a title. no lettering.\n```\n\nyou can ask for an edit in the same chat.[^3] try “keep the bike and the bench exactly where they are. change the morning mist to evening rain.”\n\ngrok adds a watermark to generated images and videos. there's no setting to turn it off.[^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to pay to start using grok?",
+      "a": "no. you can start without paying, with a limited number of chat requests.[^1][^6] see [what the free plan includes](/guides/is-grok-free) before choosing a subscription."
+    },
+    {
+      "q": "can i use grok without signing in with x?",
+      "a": "yes. grok also accepts apple and google sign-ins.[^3] you can sign in with a one-time code sent to your email.[^4]"
+    },
+    {
+      "q": "why doesn't voice mode remember what i typed?",
+      "a": "start voice mode {{products.grok-voice.context_start}} to include the earlier messages.[^products.grok-voice.context_start] tap the waveform in the chat bar to start and the x button to finish.[^3] on paid plans, even silence counts against your weekly allowance while the call stays open.[^products.grok-voice.silent_usage]"
+    },
+    {
+      "q": "can i ask grok a question without saving it in my history?",
+      "a": "yes. on grok.com or in the grok mobile app, turn on **private chat**. the conversation stays out of your history and model training.[^products.grok.private_chat_history][^5] spacexsi normally deletes it within 30 days, with exceptions for legal, compliance or safety reasons.[^products.grok-privacy.private_chat_deletion] grok inside x follows x's privacy policy.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "spacexsi overview of grok on the web and mobile",
+      "url": "https://docs.grok.com/grok/overview.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x help on grok search, privacy settings and answer accuracy",
+      "url": "https://help.x.com/en/using-x/about-grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on sign-in, file uploads, images and voice mode",
+      "url": "https://docs.grok.com/grok/faq.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok release notes on models, keyboard shortcuts and memory",
+      "url": "https://grok.com/product/grok/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok safety and conversation training controls",
+      "url": "https://grok.com/safety",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok features and plans under the x subscription",
+      "url": "https://grok.com/product/grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok pricing comparison for image and video generation",
+      "url": "https://grok.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi privacy policy and its exclusion of grok on x",
+      "url": "https://spacexsi.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "should i use grok.com, the app or x?",
+    "intro": "sign in with the same account to pick up a conversation on your phone after starting it on the web.[^1][^3]",
+    "cols": [
+      "what you have",
+      "where to start",
+      "first action"
+    ],
+    "rows": [
+      {
+        "label": "a public pdf on your laptop",
+        "cells": [
+          "grok.com",
+          "drag it into chat"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "a question to ask aloud",
+        "cells": [
+          "grok for ios or android",
+          "tap the waveform"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "a discussion on x",
+        "cells": [
+          "x app or x.com",
+          "select grok in the navigation bar"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  }
+}

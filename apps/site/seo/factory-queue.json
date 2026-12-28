@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 129,
+ "ready": 134,
  "pages": [
   {
    "order": 1,
@@ -7364,7 +7364,167 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 179,
+   "page": "/alternatives/grok",
+   "type": "alternative",
+   "record": "seo/pages/alternative/grok.json",
+   "cluster": "grok help",
+   "search": "apps like grok",
+   "volume": 880,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok alternatives",
+    "grok alternative",
+    "ai like grok"
+   ],
+   "must_have": "By the reason you want to leave: live news with links, no x account, images or video without paying, privacy, writing, cost. 7 or 8 options, each with what it costs, why, and where it falls short. Decline adult or unfiltered requests by simply not covering them. How this differs from /alternatives/grok-bot (that is the agent): link it once. dusk bot may be the last row, marked \"we make it\", with i",
+   "facts": [
+    "plans.chatgpt",
+    "plans.claude",
+    "plans.gemini",
+    "plans.grok",
+    "plans.perplexity",
+    "products.chatgpt",
+    "products.claude",
+    "products.claude-projects",
+    "products.duckai-history",
+    "products.gemini-video",
+    "products.google-photos",
+    "products.grok",
+    "products.grok-deletion",
+    "products.grok-on-x",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.lumo-privacy",
+    "products.mistral-vibe",
+    "products.perplexity",
+    "products.perplexity-privacy"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 180,
+   "page": "/vs/grok-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/grok-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "grok vs gemini",
+   "volume": 1000,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "gemini vs grok",
+    "is grok better than gemini"
+   ],
+   "must_have": "Pick by where your information lives: public posts on x vs your gmail, drive and phone. Table with price per tier (use plans facts), free plan, video on which plan, connected apps, phone assistant, files, data default, coding. Same job run through both in words, not a test. One clear pick per kind of reader.",
+   "facts": [
+    "plans.gemini",
+    "plans.grok",
+    "products.file",
+    "products.gemini",
+    "products.gemini-connectors",
+    "products.gemini-history",
+    "products.gemini-usage",
+    "products.gemini-video",
+    "products.grok",
+    "products.grok-billing",
+    "products.grok-build",
+    "products.grok-connectors",
+    "products.grok-privacy",
+    "products.grok-uploads",
+    "products.grok-usage",
+    "products.grok-video",
+    "products.notebooklm",
+    "products.web"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 181,
+   "page": "/guides/how-to-use-grok",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-use-grok.json",
+   "cluster": "grok help",
+   "search": "how to use grok",
+   "volume": 720,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "how to use grok ai",
+    "grok tutorial",
+    "grok on x",
+    "grok for beginners"
+   ],
+   "must_have": "First 10 minutes with grok for someone who opened it once. Which door (grok.com, app, inside x). Modes and when to change them. Four jobs it is good at, each with a copyable prompt: what people on x say about something with links, check a claim, read a file, make an image. Settings to change first (training, memory, x data). How to check an answer. What it is bad at. Public replies when you tag @g",
+   "facts": [
+    "products.grok",
+    "products.grok-chat",
+    "products.grok-on-x",
+    "products.grok-plans",
+    "products.grok-privacy",
+    "products.grok-uploads",
+    "products.grok-voice"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 182,
+   "page": "/guides/turn-off-gemini-in-google-docs",
+   "type": "guide",
+   "record": "seo/pages/guide/turn-off-gemini-in-google-docs.json",
+   "cluster": "google and gemini help",
+   "search": "turn off gemini in google docs",
+   "volume": 720,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "remove gemini from google docs",
+    "hide gemini bar google docs",
+    "turn off ai in google docs"
+   ],
+   "must_have": "Three levels: hide the bottom bar, turn off workspace smart features, admin off. Exact menu path for each, what stays, what else breaks (table). Does it stick for every doc and every browser. Phone app. School or work account where the switch is missing. Extensions that hide it: they can read your docs, so weigh it. How to know it worked.",
+   "facts": [
+    "products.gemini-docs",
+    "products.gemini-workspace-admin",
+    "products.gmail-smart-features",
+    "products.google-workspace-smart-features"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 183,
+   "page": "/vs/github-copilot-vs-microsoft-copilot",
+   "type": "comparison",
+   "record": "seo/pages/comparison/github-copilot-vs-microsoft-copilot.json",
+   "cluster": "copilot help",
+   "search": "github copilot vs microsoft copilot",
+   "volume": 720,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "microsoft copilot vs github copilot",
+    "is github copilot the same as microsoft copilot"
+   ],
+   "must_have": "Same word, separate products, accounts and bills. Table: what for, where it runs, account, price (plans.copilot.* facts are GITHUB copilot), what a work license covers, data. The confusing middle: copilot code in microsoft 365, copilot studio, github models. \"I pay for one, do I get the other?\" answered straight. If you are the admin with a request for \"copilot\": three questions to ask.",
+   "facts": [
+    "plans.copilot",
+    "products.copilot",
+    "products.copilot-app",
+    "products.copilot-code",
+    "products.copilot-licenses",
+    "products.copilot-personal",
+    "products.github-copilot"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 129
+ "written": 134
 }

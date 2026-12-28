@@ -10,7 +10,7 @@ import { anyapiClient } from '../anyapi.mjs';
 import { fromCrumbs, names, nimbleClient } from '../nimble.mjs';
 import { claudeArgs, cleanEnv } from '../claude.mjs';
 import { addDays, NeedsPerson, PACE } from '../config.mjs';
-import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand } from '../measure.mjs';
+import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand, withPages } from '../measure.mjs';
 import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, trackRecord } from '../plan.mjs';
 import { weigh } from '../families.mjs';
 import { findOpenings } from '../openings.mjs';
@@ -111,6 +111,10 @@ test('the tracked list grows from search console and drops what nobody searches'
   const pages = { '/a': { queries: [{ q: 'new ai bot', impressions: 20 }, { q: 'how can i keep my ai agents working after i close it?', impressions: 1 }, { q: 'rare', impressions: 2 }] } };
   const t = growTracked({ keywords: [{ q: 'seed' }, { q: 'gone', auto: true }], questions: [] }, pages);
   assert.deepEqual(t.keywords.map((k) => k.q), ['seed', 'new ai bot']); assert.equal(t.questions.length, 1);
+});
+test('a tracked search without a page takes the one named for it by hand, and keeps the one it has', () => {
+  const t = withPages({ keywords: [{ q: 'Claude pricing' }, { q: 'b', page: '/mine' }, { q: 'c' }], questions: [] }, { keywords: [{ q: 'claude pricing', page: '/ai-plans/claude' }, { q: 'b', page: '/other' }] });
+  assert.deepEqual(t.keywords.map((k) => k.page), ['/ai-plans/claude', '/mine', undefined]);
 });
 test('an address google shows in full is read, one it cut short is not guessed', () => {
   assert.equal(fromCrumbs('https://grok.com › pricing'), 'https://grok.com/pricing'); assert.equal(fromCrumbs('https://a.ai › blog › grok-bot-pricing-and-...'), ''); assert.equal(fromCrumbs('70+ comments  ·  3 months ago'), '');

@@ -1,10 +1,10 @@
 {
  "/": {
-  "hash": "b0c40a0860de9203",
+  "hash": "83ee0b842fcbd318",
   "lastmod": "2026-12-28"
  },
  "/download": {
-  "hash": "1548fd03e37e0ac7",
+  "hash": "bcb34b5041aac407",
   "lastmod": "2026-12-28"
  },
  "/pricing": {
@@ -12,7 +12,7 @@
   "lastmod": "2026-12-28"
  },
  "/about": {
-  "hash": "80ccd07d7e646e23",
+  "hash": "672711d1156f84f2",
   "lastmod": "2026-12-28"
  },
  "/contact": {
@@ -68,7 +68,7 @@
   "lastmod": "2026-12-28"
  },
  "/docs/getting-started": {
-  "hash": "36321dab32871899",
+  "hash": "06a3efa4354b9a08",
   "lastmod": "2026-12-28"
  },
  "/docs/dusk-cloud": {
@@ -76,20 +76,20 @@
   "lastmod": "2026-11-27"
  },
  "/docs/phone": {
-  "hash": "cf2c683ec5406f1e",
+  "hash": "a77456478f01bb3a",
   "lastmod": "2026-12-28"
  },
  "/docs/your-own-server": {
-  "hash": "e660dadca6a2e1f8",
-  "lastmod": "2026-12-23"
+  "hash": "d69145a5bfd8898e",
+  "lastmod": "2026-12-28"
  },
  "/docs/tips": {
   "hash": "6e2258e773711fe3",
   "lastmod": "2026-11-13"
  },
  "/docs/bots": {
-  "hash": "2ea235ec7a3261fd",
-  "lastmod": "2026-11-12"
+  "hash": "92ee56ddf1970bef",
+  "lastmod": "2026-12-28"
  },
  "/docs/routines": {
   "hash": "d604a747e0c70917",
@@ -112,8 +112,8 @@
   "lastmod": "2026-11-12"
  },
  "/docs/account-and-billing": {
-  "hash": "a892d18e65a3575f",
-  "lastmod": "2026-11-14"
+  "hash": "25ba670ee3eb2445",
+  "lastmod": "2026-12-28"
  },
  "/docs/privacy-and-data": {
   "hash": "3e82be7ff975a41e",

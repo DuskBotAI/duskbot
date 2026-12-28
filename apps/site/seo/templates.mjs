@@ -110,7 +110,7 @@ export function templates(ctx) {
   const hero = (r) => `<figure class="seo-hero"><img src="/art/seo/${sceneId(r.path)}.webp" srcset="/art/seo/${sceneId(r.path)}-660.webp 660w, /art/seo/${sceneId(r.path)}.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="${esc(r.alt)}" width="1320" height="528" loading="lazy" decoding="async">${ownScene(r.path) || composed(r) ? '' : '<i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i>'}<i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>`;
   const section = (h, body, cls = '') => `<section class="seo-sec${cls ? ' ' + cls : ''}" aria-labelledby="${slug(h)}"><h2 id="${slug(h)}">${esc(h)}</h2>\n${body}\n</section>`;
   const list = (items) => `<ul>${items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
-  const sections = (r) => (r.sections || []).map((s) => section(s.h, md(s.md))).join('\n');
+  const sections = (r) => (r.sections || []).map((s) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${md(s.md)}`)).join('\n');
   // the table scrolls sideways inside its box on a narrow screen, so the box is a named, focusable region
   const table = (head, rows, label = 'table') => stacked(`<div class="table" role="region" aria-label="${esc(label)}" tabindex="0"><table><thead><tr>${head.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`);
   // a row's sources back every cell in it, so they sit on the row's name

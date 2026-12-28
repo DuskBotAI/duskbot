@@ -7,7 +7,7 @@ order: 4
 art: s-server
 ---
 
-if you would rather not use [dusk cloud](/docs/dusk-cloud) and you're comfortable with a server, your bots can live on one you rent. it's free; you pay only for the server, and the updates, backups and bill are yours.
+if you would rather not use [dusk cloud](/docs/dusk-cloud) and you're comfortable with a server, your bots can live on one you rent. it's free; you pay only for the server, and the updates, backups and bill are yours. still choosing? see [self-hosted ai agents compared](/guides/self-hosted-ai-agent).
 
 ## what you need
 

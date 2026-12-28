@@ -2,6 +2,7 @@
 // of a record may name one of these under "show"; its own words follow it. templates.mjs hands over its small helpers
 import { PLANS, DUSK, JOBS, allPlans, count, entry, isLong, jobCost, jobMoney, model, models, money, plan, planName, planRead, planSource, relative, toolOf, usageOf, yearly } from './data.mjs';
 import { entries } from './read.mjs';
+import { AGENTS } from './agents.mjs';
 
 const NONE = 'not published';
 // the sums behind the small tools. public/landing/plans.js does the same ones in the page; seo/test/plans.test.mjs holds the
@@ -43,8 +44,8 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     read: ['last read', (p) => short(planRead(p))],
   };
   // the sources behind a plan, by their number on the page
-  const refs = (r, p) => srcRefs([...new Set(Object.values(p).filter((e) => e && typeof e === 'object' && e.source).map((e) => r.srcIds.indexOf(e.source) + 1))].sort((a, b) => a - b));
-  const oneRef = (r, id) => srcRefs([r.srcIds.indexOf(id) + 1]);
+  const refs = (r, p) => !r.srcIds ? '' : srcRefs([...new Set(Object.values(p).filter((e) => e && typeof e === 'object' && e.source).map((e) => r.srcIds.indexOf(e.source) + 1))].sort((a, b) => a - b));
+  const oneRef = (r, id) => !r.srcIds ? '' : srcRefs([r.srcIds.indexOf(id) + 1]);
   const label = (r, h) => esc(h || r.h1);
 
   const BLOCKS = {
@@ -96,6 +97,13 @@ export function planBlocks({ esc, table, srcRefs, day }) {
       return tool('team', r, h, s.note, `${field('standard', 'standard seats', a, 10000, 1)}${field('premium', 'premium seats', b, 10000, 1)}${ent ? field('use', 'usage per person a month on enterprise, in dollars', use, 100000, 10) : ''}`,
         ['how you pay', 'a month', 'a year'], [row('monthly', `${kind}, billed monthly`, m, refs(r, std)), row('yearly', `${kind}, billed yearly`, y, ''), ...(ent ? [row('enterprise', 'enterprise seats and usage', e, refs(r, ent))] : [])],
         `shown for ${a} standard and ${b} premium seats.`, attrs);
+    },
+    // coding agents side by side, from seo/facts/agents.json, with the maker's pages it was read from under it
+    agents: (r, s, h) => {
+      const list = s.rows[0].of.map((id) => AGENTS[id]), field = (row) => row.fact.replace(/^agents\./, ''), seen = new Set();
+      const from = list.map((a) => { const links = s.rows.map((row) => a.facts[field(row)]).filter((f) => f.source && !seen.has(f.source) && seen.add(f.source)).map((f) => `<a href="${esc(f.source)}" rel="nofollow noopener">${esc(f.label.toLowerCase().replace(/^.*?: /, ''))}</a>`); return links.length ? `<li>${esc(a.name.toLowerCase())}: ${links.join(', ')}</li>` : ''; }).filter(Boolean);
+      const oldest = list.flatMap((a) => s.rows.map((row) => a.facts[field(row)].checked)).filter(Boolean).sort()[0];
+      return `${table(['', ...list.map((a) => esc(a.name.toLowerCase()))], s.rows.map((row) => [esc(row.label), ...list.map((a) => esc(a.facts[field(row)].value ?? 'the maker does not say'))]), label(r, h))}<details class="plan-how"><summary>where this was read</summary><ul><li>on the makers' own pages, last read ${short(oldest)}</li>${from.join('')}</ul></details>`;
     },
     worth: (r, s, h) => {
       const list = s.plans.map(plan), hour = s.hour, mins = s.mins;

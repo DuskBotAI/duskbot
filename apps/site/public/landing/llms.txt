@@ -396,13 +396,23 @@ Every page is also served as markdown at its address with .md on the end.
 
 ## in other languages
 
+- [8 ChatGPT-Alternativen, die du kostenlos nutzen kannst](https://dusk.bot/de/chatgpt-alternative): Vergleiche acht ChatGPT-Alternativen nach Funktionen, Preisen und Datenschutz. Finde eine KI ohne Anmeldung, aus Europa oder für deinen eigenen Rechner.
+- [ChatGPT Go oder Plus? Wann sich der Aufpreis lohnt](https://dusk.bot/de/chatgpt-go-oder-plus): Vergleiche die Kosten von ChatGPT Go und Plus in Deutschland, die Modelle und die Limits. Wann Free reicht und wie du von Plus zu Go wechselst.
 - [ChatGPT-Kosten in Deutschland: Go, Plus und Pro im Vergleich](https://dusk.bot/de/chatgpt-kosten): ChatGPT Plus kostet in Deutschland 23 € im Monat, Go 8 € und Pro ab 103 €. Alle Tarife in einer Tabelle und Tipps, welches Abo zu dir passt.
+- [ChatGPT kostenlos nutzen: Ohne Anmeldung und mit Konto](https://dusk.bot/de/chatgpt-kostenlos): So nutzt du ChatGPT kostenlos und ohne Kreditkarte. Was ohne Anmeldung geht, welche Limits für Bilder und Dateien gelten und wann du weiterchatten kannst.
+- [ChatGPT kündigen und Konto löschen: Web, iPhone, Android](https://dusk.bot/de/chatgpt-kuendigen): So kündigst du ChatGPT Plus im Web, bei Apple oder Google Play und löschst bei Bedarf dein Konto. Mit Kündigungsformular ohne Anmeldung, Fristen und Erstattung.
+- [Claude Code installieren unter Windows, macOS und Linux](https://dusk.bot/de/claude-code-installieren): So installierst du Claude Code unter Windows, macOS und Linux. Mit Befehlen für PowerShell, CMD und WSL, Anleitung zur Anmeldung und Hilfe bei Startfehlern.
 - [Was kostet Claude Code in Deutschland? Abo und API im Vergleich](https://dusk.bot/de/claude-code-kosten): Was Claude Code in Deutschland inklusive Mehrwertsteuer kostet, warum /usage einen Betrag anzeigt und wie du Zusatzkosten vermeidest.
 - [Claude-Kosten in Deutschland: Pro, Max, Ultra und Team](https://dusk.bot/de/claude-kosten): Claude Pro kostet 20 $ im Monat ohne Steuern, in Deutschland laut gradually.ai 21,42 € mit Mehrwertsteuer. Alle Tarife im Überblick.
 - [Claude-Limit erreicht? Wann du weiterschreiben kannst](https://dusk.bot/de/claude-limit): Wo du in Claude die Restzeit siehst, wann das Fünf-Stunden-Limit und das Wochenlimit zurückgesetzt werden und wann ein neuer Chat hilft.
 - [Claude oder ChatGPT? Gratisversionen und Preise im Vergleich](https://dusk.bot/de/claude-oder-chatgpt): Claude für die Hausarbeit, ChatGPT fürs Referat zu zweit? So unterscheiden sich die Gratisversionen, die Preise in Deutschland und der Datenschutz.
+- [Was kostet Gemini? Google AI Plus, Pro und Ultra](https://dusk.bot/de/gemini-kosten): Vergleiche Preise, Nutzungslimits und Speicherplatz von Google AI Plus, Pro und Ultra. So kündigst du dein Gemini-Abo und vermeidest Probleme mit Gmail.
 - [Was kostet Grok? Alle Tarife von Free bis Ultra](https://dusk.bot/de/grok-kosten): Grok Plus kostet 8 $ im Monat, Premium mit Grok Bot 30 $. Mit dem Jahresabo sparst du bei Premium 60 $. Alle Preise in US-Dollar vor Steuern.
+- [Studentenrabatt für Claude und ChatGPT in Deutschland](https://dusk.bot/de/ki-studentenrabatt): Was für Claude und ChatGPT in Deutschland gilt, wie du Googles Studentenangebote prüfst und wie du GitHub Copilot kostenlos freischaltest.
+- [Was kostet Microsoft Copilot in Deutschland?](https://dusk.bot/de/microsoft-copilot-kosten): Wann der kostenlose Chat reicht, wer Copilot in Word und Excel nutzen darf und was Microsoft 365 für Privatpersonen und Unternehmen kostet.
 - [OpenClaw-Alternativen: Sechs KI-Agenten im Vergleich](https://dusk.bot/de/openclaw-alternative): Welche OpenClaw-Alternative passt zu deinem Messenger? Sechs KI-Agenten mit Tipps zum Umzug deiner Routinen und zu den Senderechten.
+- [OpenClaw installieren: Mac, Windows, Linux und Docker](https://dusk.bot/de/openclaw-installieren): So installierst du OpenClaw auf dem Mac, unter Windows, Linux oder mit Docker. Mit Befehlen für den ersten Chat, die Sicherheitsprüfung und die Deinstallation.
+- [Perplexity Pro in Deutschland: Kosten und Kündigung](https://dusk.bot/de/perplexity-kosten): Was Perplexity Pro und Max im Web und im deutschen App Store kosten, wie viele Suchen kostenlos sind und wie du dein Abo kündigst.
 - [Gemini・Claude・ChatGPTの学割は日本で使える？](https://dusk.bot/ja/ai-gakuwari): Geminiの学割を個人のGoogleアカウントで確認する手順を解説。Claudeの大学契約やChatGPTの米国限定特典、GitHub Copilotの無料利用など、5サービスの条件を比べます。
 - [ChatGPT GoとPlusの違い｜料金と機能で選ぶ](https://dusk.bot/ja/chatgpt-go-plus): ChatGPT GoとPlusの日本での料金、広告、推論モデル、画像生成、Codex、Workを一覧で比較。無料版で十分な人の目安や、PlusからGoに変更する際の注意点も解説します。
 - [ChatGPTの解約方法とアカウント削除の違い](https://dusk.bot/ja/chatgpt-kaiyaku): ChatGPT Plusの解約手順をWeb、iPhone、Androidの購入先別に解説します。次回請求を止める期限、解約ボタンが見つからないときの対処法、返金の条件、退会時の注意点も紹介します。
@@ -417,10 +427,20 @@ Every page is also served as markdown at its address with .md on the end.
 - [GitHub Copilotの料金と無料版の上限、Proの選び方](https://dusk.bot/ja/github-copilot-ryokin): GitHub Copilotの無料版とPro・Pro+・Maxの月額、AIクレジット数を比較。Proの円換算例、追加課金を防ぐ設定、学生・教員の無料特典、法人向けの料金も紹介します。
 - [Google AI Proの料金とPlusとの違い、解約方法](https://dusk.bot/ja/google-ai-pro-ryokin): Geminiの無料版とGoogle AI Plus、Pro、Ultraを日本の料金、使用量上限、保存容量で比較。Google Oneの2TBを契約中の人が確認したい特典と、解約後にGmailが止まる条件も解説します。
 - [OpenClawとは？できること、料金とインストール方法](https://dusk.bot/ja/openclaw-toha): OpenClawで自分のPCに作業を任せる方法を紹介します。AIの利用料、Mac・Windows・Linuxへのインストール手順、LINEへの対応状況、権限の設定と削除方法まで解説します。
+- [Como cancelar a assinatura do ChatGPT e pedir reembolso](https://dusk.bot/pt-br/cancelar-chatgpt): Cancele o ChatGPT pelo site, no iPhone ou no Android. Veja como evitar a próxima cobrança e quando você pode receber reembolso integral ou proporcional no Brasil.
+- [ChatGPT Go ou Plus? Preços e limites no Brasil](https://dusk.bot/pt-br/chatgpt-go-ou-plus): Compare os preços do ChatGPT Go e do Plus em reais, veja o que muda nos modelos, nos anúncios e no Codex e saiba quando ficar no grátis.
+- [Como usar o ChatGPT grátis sem cartão no Brasil](https://dusk.bot/pt-br/chatgpt-gratis): Use o ChatGPT grátis sem cartão pelo site ou celular. Veja quantos arquivos pode enviar, quando os limites voltam e se vale pagar pelo Go ou Plus.
 - [Planos e preços do ChatGPT no Brasil](https://dusk.bot/pt-br/chatgpt-preco): O ChatGPT Plus custa R$ 99,90 por mês no Brasil. Compare os planos, veja o que muda do Free para o Go e quando vale a pena pagar pelo Pro.
 - [Claude Code: preço por plano em reais e dólares](https://dusk.bot/pt-br/claude-code-preco): Compare os preços do Pro, Max e Ultra em reais e dólares. Veja como usar o Claude Code pela assinatura e evitar cobranças extras da API.
+- [Claude grátis tem limite de mensagens? Entenda as 5 horas](https://dusk.bot/pt-br/claude-gratis): Veja o que o Claude gratuito inclui, como consultar a cota de 5 horas, o que fazer ao atingir o limite e quando vale pagar pelo Pro no Brasil.
 - [Claude ou ChatGPT: qual escolher e quanto custam no Brasil](https://dusk.bot/pt-br/claude-ou-chatgpt): Compare o Claude e o ChatGPT para estudar, escrever e criar imagens. Veja preços em reais, limites dos planos grátis e como controlar o uso das suas conversas.
 - [Planos e preços do Claude em reais e dólares](https://dusk.bot/pt-br/claude-preco): Compare os preços do Claude Pro, Max e Ultra em reais e dólares. Veja quando compensa pagar o Pro por ano e em que casos há IOF na fatura.
+- [Preço do Codex da OpenAI em reais e limites por plano](https://dusk.bot/pt-br/codex-preco): Compare os preços do ChatGPT Free, Go, Plus e Pro em reais, veja quantas mensagens o Codex permite em 5 horas e aprenda a instalar a ferramenta.
+- [Quanto custa o Gemini? Google AI Plus, Pro e Ultra](https://dusk.bot/pt-br/gemini-preco): Compare os preços do Google AI Plus, Pro e Ultra em reais, veja os limites do Gemini e saiba o que acontece com o Gmail quando você cancela.
+- [Gemini para estudantes e mais 4 IAs para estudar grátis](https://dusk.bot/pt-br/ia-para-estudantes): Google AI Plus grátis para universitários no Brasil: regras, resgate até 31/12/2026 e como evitar a cobrança. E o que ChatGPT, Claude e Perplexity dão de graça.
+- [Como instalar o Claude Code no Windows, Mac e Linux](https://dusk.bot/pt-br/instalar-claude-code): Baixe o Claude Code para usar sem terminal ou copie o comando para Windows, Mac, Linux e WSL. Veja como fazer login e corrigir cinco erros de instalação.
+- [OpenClaw: o que é e como instalar no Windows, Mac e Linux](https://dusk.bot/pt-br/openclaw-como-instalar): Instale o OpenClaw no Windows, Mac ou Linux, escolha a IA e teste o chat. Veja quando usar Docker e como conectar o WhatsApp com segurança.
+- [Quanto custa o Perplexity Pro no Brasil?](https://dusk.bot/pt-br/perplexity-preco): Compare os preços do Perplexity Pro no site e na App Store brasileira. Veja os limites do plano grátis, os créditos do Max e o desconto para estudantes.
 
 ## legal and security
 

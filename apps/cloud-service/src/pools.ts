@@ -115,8 +115,8 @@ export const POOL_LIFT_COMMAND = `export PATH="$PATH:/usr/sbin:/sbin"; if sudo -
  *  modes all the time, and hiding that costs a miner nearly all of its speed (github.com/tevador/randomx-sniffer). Other
  *  software stays on one, or on two or three for interval arithmetic. Reads the mode of each process's busiest threads up
  *  to 40 times and prints the processes that use all four. Only a thread that is computing is ever stopped, for well under
- *  a millisecond: one waiting in a call would see it interrupted. A thread that does not stop in time is let go by ending
- *  here, which frees every thread this holds. */
+ *  a millisecond: one waiting in a call would see it interrupted. A traced thread also stops at every signal it gets, so
+ *  those are handed on at once. Each thread has its own child of this script, whose end frees it whatever happened. */
 const ROUNDING_SCRIPT = `import ctypes, os, sys, time
 libc = ctypes.CDLL(None, use_errno=True)
 libc.ptrace.argtypes = [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]
@@ -129,39 +129,52 @@ def state(pid, tid):
         return f[0], int(f[11]) + int(f[12])
     except (OSError, IndexError, ValueError):
         return "X", 0
-def stop(tid):
-    if libc.ptrace(INTERRUPT, tid, None, None) != 0:
+def stopped(tid):
+    got, status = os.waitpid(tid, WALL | os.WNOHANG)
+    if not got:
         return None
-    for _ in range(100):
-        got, status = os.waitpid(tid, WALL | os.WNOHANG)
-        if got:
-            return status if os.WIFSTOPPED(status) else None
-        time.sleep(0.0002)
-    os._exit(3)
-def go(how, tid, status):
-    libc.ptrace(how, tid, None, ctypes.c_void_p(0 if status >> 16 else os.WSTOPSIG(status)))
-def modes(pid, tid):
-    seen, regs, until = [], ctypes.create_string_buffer(512), min(end, time.monotonic() + 0.6)
+    if not os.WIFSTOPPED(status):
+        os._exit(0)
+    event, signal = status >> 16, os.WSTOPSIG(status)
+    if event and signal != 5:
+        libc.ptrace(DETACH, tid, None, None)
+        os._exit(0)
+    return 0 if event else signal
+def watch(pid, tid):
+    seen, regs, asked, ready = [], ctypes.create_string_buffer(512), False, 0
     if libc.ptrace(SEIZE, tid, None, None) != 0:
-        return seen
-    try:
-        while len(seen) < 40 and time.monotonic() < until:
-            time.sleep(0.004)
-            if state(pid, tid)[0] != "R":
-                continue
-            status = stop(tid)
-            if status is None:
-                return seen
-            if libc.ptrace(GETFPREGS, tid, None, regs) == 0:
-                seen.append(int.from_bytes(regs.raw[24:28], "little") >> 13 & 3)
-            go(CONT, tid, status)
-        if state(pid, tid)[0] == "R":
-            status = stop(tid)
-            if status is not None:
-                go(DETACH, tid, status)
-    except OSError:
-        pass
-    return seen
+        os._exit(0)
+    until = time.monotonic() + 0.5
+    while True:
+        now = time.monotonic()
+        over = len(seen) >= 40 or now >= until
+        signal = stopped(tid)
+        if signal is not None:
+            if signal == 0:
+                asked = False
+                if libc.ptrace(GETFPREGS, tid, None, regs) == 0:
+                    seen.append(int.from_bytes(regs.raw[24:28], "little") >> 13 & 3)
+            libc.ptrace(DETACH if over else CONT, tid, None, ctypes.c_void_p(signal))
+            if over:
+                break
+            ready = now + 0.004
+        elif not asked and (over or now >= ready):
+            if state(pid, tid)[0] == "R":
+                asked = libc.ptrace(INTERRUPT, tid, None, None) == 0
+            elif over and state(pid, tid)[0] != "t":
+                break
+        if now >= until + 0.1:
+            break
+        time.sleep(0.0003)
+    os._exit(9 if len(seen) >= 12 and len(set(seen)) == 4 and sum(mode != 0 for mode in seen) * 3 >= len(seen) else 0)
+def odd(pid, tid):
+    child = os.fork()
+    if child == 0:
+        try:
+            watch(pid, tid)
+        finally:
+            os._exit(0)
+    return os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]) == 9
 def threads(pid):
     try:
         return {tid: state(pid, tid)[1] for tid in os.listdir("/proc/%s/task" % pid)}
@@ -176,8 +189,7 @@ for pid, was in first.items():
             os._exit(0)
         if now[tid] - was.get(tid, now[tid]) < 3:
             break
-        seen = modes(pid, int(tid))
-        if len(seen) >= 12 and len(set(seen)) == 4 and sum(mode != 0 for mode in seen) * 3 >= len(seen):
+        if odd(pid, int(tid)):
             print(pid, flush=True)
             break
 `;
@@ -239,11 +251,12 @@ export interface PoolGuardDeps {
 }
 export function createPoolGuard(deps: PoolGuardDeps) {
   const looking = new Set<string>(), waiting: Array<() => void> = [];
-  let running = 0;
+  let running = 0, closed = false;
   const guard = {
+    close() { closed = true; },
     /** a look on its own time, so no pass over the clouds ever waits for one */
     look(c: StoredCloud, up: () => boolean): void {
-      if (looking.has(c.id) || !up() || !due(c)) return;
+      if (closed || looking.has(c.id) || !up() || !due(c)) return;
       looking.add(c.id);
       void (async () => {
         if (running >= LOOKS_AT_ONCE) await new Promise<void>(resolve => waiting.push(resolve)); else running++;
@@ -255,7 +268,7 @@ export function createPoolGuard(deps: PoolGuardDeps) {
     /** one look at a running cloud: right after each wake, then every POOLS_LOOK_MS */
     async step(c: StoredCloud, up: boolean): Promise<void> {
       const b = c.managed, serverId = c.serverId;
-      if (!b || !serverId || !up || c.suspended !== null) return;
+      if (closed || !b || !serverId || !up || c.suspended !== null) return;
       const last = b.pools?.serverId === serverId ? b.pools : null, t = deps.now();
       if (!deps.on) {
         if (!b.pools || last && t - last.at < 60_000) return;
@@ -266,11 +279,11 @@ export function createPoolGuard(deps: PoolGuardDeps) {
       }
       if (!due(c)) return;
       const done = await deps.provider.run(serverId, `${poolBlockCommand(await deps.names())}; ${MINER_COMMAND}`, 25).catch(() => null);
-      if (c.serverId !== serverId || c.managed !== b || c.suspended !== null) return;
+      if (closed || c.serverId !== serverId || c.managed !== b || c.suspended !== null) return;
       const out = done?.stdout ?? "", read = /^pools (\d+) (\d+)(?: (\d+))?$/m.exec(out), look = /^miners (\d+) cpu (\d+) (\d+)$/m.exec(out), recent = !!last && t - last.at <= TRIES_WINDOW_MS;
       const tries = read && recent ? Number(read[1]) + Number(read[3] ?? 0) : 0, named = read && recent ? Number(read[2]) : 0, miners = look ? Number(look[1]) : 0;
       const next: PoolState = { serverId, at: t, tries: (last?.tries ?? 0) + tries, seenAt: last?.seenAt ?? null, miners: (last?.miners ?? 0) + (miners ? 1 : 0),
-        failed: read ? 0 : (last?.failed ?? 0) + (done ? 1 : 0), namedAt: last?.namedAt ?? null, flatAt: last?.flatAt ?? null, cpu: null };
+        failed: read ? 0 : (last?.failed ?? 0) + (look ? 1 : 0), namedAt: last?.namedAt ?? null, flatAt: last?.flatAt ?? null, cpu: null };
       b.pools = next;
       if (look) {
         const busy = Number(look[2]), total = Number(look[3]), was = recent ? last?.cpu : null, spent = was ? total - was.total : 0;
@@ -281,7 +294,9 @@ export function createPoolGuard(deps: PoolGuardDeps) {
         const first = next.seenAt === null, count = miners || next.tries;
         next.seenAt ??= t;
         const blocked = trial && (next.tries >= POOL_TRIES || next.miners! >= MINER_LOOKS) && deps.mining(c, next.seenAt);
-        if (first) { deps.log(c, "mining_refused", blocked ? "blocked" : "seen", { tries: next.tries, miners }); deps.alert(c, next.seenAt, miners ? "miner" : "tries", blocked, count); }
+        if (first || blocked) deps.log(c, "mining_refused", blocked ? "blocked" : "seen", { tries: next.tries, miners });
+        // a trial's one alert is its block; a paying customer's cloud is never blocked, so it tells at once
+        if (trial ? blocked : first) deps.alert(c, next.seenAt, miners ? "miner" : "tries", blocked, count);
       } else if (named >= POOL_TRIES && next.namedAt === null) {
         next.namedAt = t;
         deps.log(c, "mining_refused", "seen", { tries: named }); deps.alert(c, t, "named", false, named);

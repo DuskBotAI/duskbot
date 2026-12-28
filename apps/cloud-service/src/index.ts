@@ -227,7 +227,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         usage: async (c, from) => c.serverId ? provider.usage(c.serverId, from).catch(() => null) : null,
         workspaceCost: async () => provider.workspaceCost ? provider.workspaceCost() : null,
         handle,
-        close: () => { sweep.close(); starts.close(); },
+        close: () => { lifecycle.close(); sweep.close(); starts.close(); },
       };
     },
   };

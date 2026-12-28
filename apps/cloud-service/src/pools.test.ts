@@ -62,10 +62,10 @@ it("a paying customer's cloud that mines is never blocked: the miner is ended, t
 
 it("one program that looks like a miner is ended and costs a trial nothing more; found again, the trial is blocked", async () => {
   const f = guard(); f.say("pools 0 0 0\nminers 1 cpu 1 2"); await f.step();
-  expect(f.alert).toHaveBeenCalledWith(f.c, expect.any(Number), "miner", false, 1);
+  expect(f.alert).not.toHaveBeenCalled();
   f.say("pools 0 0 0\nminers 0 cpu 2 4"); f.advance(); await f.step(); expect(f.mining).not.toHaveBeenCalled();
   f.say("pools 0 0 0\nminers 1 cpu 3 6"); f.advance(); await f.step();
-  expect(f.mining).toHaveBeenCalledTimes(1); expect(f.alert).toHaveBeenCalledTimes(1);
+  expect(f.mining).toHaveBeenCalledTimes(1); expect(f.alert.mock.calls).toEqual([[f.c, expect.any(Number), "miner", true, 1]]);
 });
 
 it("rules that keep failing are told to the operator once, and a machine that does not answer is not a failure", async () => {

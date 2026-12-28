@@ -1512,6 +1512,8 @@ export function createLifecycle(deps: LifecycleDeps) {
     },
     /** apply a pending plan change now instead of at the next idle sleep */
     resizeNow(c: StoredCloud) { state(c).resizeAskedAt = now(); c.nextAttemptAt = 0; deps.save(c); },
+    /** no mining look starts or stores anything after this */
+    close() { pools.close(); },
     resizing(c: StoredCloud) { return c.desiredSpec.vcpu !== c.spec.vcpu || c.desiredSpec.ramGb !== c.spec.ramGb || c.desiredSpec.diskGb !== c.spec.diskGb || state(c).wakeStartedAt !== null; },
     /** when a failed step runs again; null: the clouds service's own backoff */
     /** a provider limit (429) is no failure: backed off 30 s doubling to 5 minutes (or as long as it asks), never counted */

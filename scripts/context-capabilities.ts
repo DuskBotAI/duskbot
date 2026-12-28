@@ -1,55 +1,57 @@
-// Does a bot still reach every group of tools now that most are found on demand? One plain ask per group, on real
-// engines with a real model behind them, each checked by what it left behind and not by what the bot says.
-//   node --experimental-strip-types scripts/context-capabilities.ts [--engines api,pi,claude] [--cases memory,routine,...]
-//     [--model gpt-6.2-sol] [--max-requests 150]
-// Uses the local model gateway (scripts/memory-eval/sandbox.ts reads its key), a few cents a run; never part of a test suite.
+// Does a bot still reach every group of tools now that most are found on demand? The real engine CLIs run against a
+// scripted model that asks for one tool per group: straight away when the request lists it, else through whatever search
+// that engine has. Each case is checked by what the tool left behind or gave back. It proves the tools are reachable and
+// work, not that a model would think of them. No model is called and nothing is spent.
+//   node --experimental-strip-types scripts/context-capabilities.ts [--engines api,pi,claude] [--cases memory,routine,...] [--keep]
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, type IncomingMessage } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { engines, which } from "./context-size.ts";
+import { declaredTools, engines, startRecorder, which, type Captured, type Reply } from "./context-size.ts";
 import { client } from "./memory-eval/client.ts";
-import { gatewayFromEnv, launchSandbox } from "./memory-eval/sandbox.ts";
+import { launchSandbox } from "./memory-eval/sandbox.ts";
 
-const { values: opts } = parseArgs({ options: {
-  engines: { type: "string", default: "api,pi,claude" }, cases: { type: "string" }, model: { type: "string", default: "gpt-6.2-sol" }, "max-requests": { type: "string", default: "150" },
-} });
-const gateway = gatewayFromEnv(opts.model!);
+const { values: opts } = parseArgs({ options: { engines: { type: "string", default: "api,pi,claude" }, cases: { type: "string" }, keep: { type: "boolean", default: false } } });
 
-/** Adds the gateway's key and model to each request, so no engine is given either, and stops at the request cap. */
-async function startForwarder() {
-  let requests = 0;
-  const server = createServer(async (req: IncomingMessage, res) => {
-    const path = (req.url ?? "").replace(/^\/v1/, "");
-    if (req.method === "GET" && path.startsWith("/models")) { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ object: "list", data: [{ id: "eval-model", object: "model" }] })); return; }
-    const chunks: Buffer[] = [];
-    for await (const chunk of req) chunks.push(chunk as Buffer);
-    if (++requests > Number(opts["max-requests"])) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: "request cap reached" } })); return; }
-    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    const up = await fetch(`${gateway.url}${path}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${gateway.key}`, "x-api-key": gateway.key, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...body, model: gateway.model }) }).catch(() => null);
-    res.writeHead(up?.status ?? 502, { "content-type": up?.headers.get("content-type") ?? "application/json" });
-    if (up?.body) for await (const chunk of up.body) res.write(chunk);
-    res.end();
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, count: () => requests, close: () => { server.closeAllConnections(); server.close(); } };
+interface Plan { marker: string; tool: string; args: Record<string, unknown>; searched: boolean; called: boolean; route: string }
+let plan: Plan | undefined;
+const nameOf = (tool: Record<string, any>): string => tool.name ?? tool.function?.name ?? "";
+
+/** The text of the newest tool result in a request. */
+function lastResult(body: Record<string, any>): string {
+  const last = [...(body.messages ?? [])].reverse().find((message: any) => message.role === "tool" || (Array.isArray(message.content) && message.content.some((part: any) => part.type === "tool_result")));
+  return last ? JSON.stringify(last.content) : "";
 }
 
-const root = mkdtempSync(join(tmpdir(), "dusk-context-capabilities-"));
+/** A prompt can quote what the person said to another bot, so a turn is told apart by who it says it is. */
+const forScout = (body: Record<string, any>) => JSON.stringify(body).includes("You are Scout");
+
+function model({ body }: Captured): Reply {
+  const tools = declaredTools(body).map(nameOf);
+  if (!tools.length) return "Chat";
+  if (!plan || forScout(body)) return "Call it Marigold.";
+  if (plan.called) return `Here is what came back: ${lastResult(body).slice(0, 1_500)}`;
+  // the shortest, so trigger is never delete_trigger
+  const ends = (name: string) => tools.filter((tool) => tool === name || tool.endsWith(`_${name}`)).sort((a, b) => a.length - b.length)[0];
+  const listed = ends(plan.tool);
+  if (listed) { plan.called = true; plan.route += plan.searched ? "found, then called by name" : "listed up front"; return { tool: listed, args: plan.args }; }
+  const use = ends("use_tool");
+  if (plan.searched && use) { plan.called = true; plan.route += "found, then run with use_tool"; return { tool: use, args: { name: plan.tool, arguments: plan.args } }; }
+  if (plan.searched) return `${plan.tool} was not found: ${lastResult(body).slice(0, 300)}`;
+  plan.searched = true;
+  const search = ends("find_tool") ?? ends("tool_search") ?? tools.find((tool) => tool === "ToolSearch");
+  return search ? { tool: search, args: { query: search === "ToolSearch" ? `+${plan.tool}` : plan.tool } } : `${plan.tool} is not listed and there is no search`;
+}
+
+// Short on macOS too: the browser's socket goes under this home, and a socket path has room for about 100 characters.
+const root = mkdtempSync(join(process.platform === "win32" ? tmpdir() : "/tmp", "dusk-cap-"));
 const home = join(root, "home");
 mkdirSync(home, { recursive: true });
-const forwarder = await startForwarder();
-const specs = engines(forwarder.url, root).filter((spec) => opts.engines!.split(",").includes(spec.id) && (!("cli" in spec) || spec.cli));
+const recorder = await startRecorder(model);
+const specs = engines(recorder.url, root).filter((spec) => opts.engines!.split(",").includes(spec.id) && (!("cli" in spec) || spec.cli));
 for (const spec of specs) spec.setup?.(home);
-
-let pageReads = 0;
-const page = createServer((_req, res) => { pageReads += 1; res.writeHead(200, { "content-type": "text/html" }); res.end("<title>Stock</title><h1>Shelf code</h1><p>The shelf code is QUARTZ-58.</p>"); });
-await new Promise<void>((resolve) => page.listen(0, "127.0.0.1", resolve));
-const pageUrl = `http://127.0.0.1:${(page.address() as AddressInfo).port}/`;
 
 const ordersLog = join(root, "orders.log");
 const orders = join(root, "orders.mjs");
@@ -62,20 +64,27 @@ const box = await launchSandbox(fileURLToPath(new URL("..", import.meta.url)), {
   env: { HOME: home, PATH: [...new Set(path)].join(":"), DUSK_NO_TEST_BOTS: "1", DUSK_ALLOW_REAL_ENGINES: "1", DUSK_TEST_SEALED_PATH: "1", DUSK_ARTIFACTS: "0" },
 });
 const api = client(box.url);
-type Row = { role: string; kind?: string; text?: string; tool?: { name: string; ok?: boolean } };
-interface Turn { reply: string; rows: Row[]; bot: { id: string; threadId: string }; scout: { id: string; threadId: string } }
-const ran = (turn: Turn, name: RegExp) => turn.rows.some((row) => row.tool && name.test(row.tool.name) && row.tool.ok === true);
+interface Turn { reply: string; bot: string; scout: { id: string; threadId: string } }
 
-const CASES: Record<string, { ask: string; check(turn: Turn): boolean | Promise<boolean> }> = {
-  memory: { ask: "Remember for good that my sister is called Mirabel.", check: async ({ bot }) => /Mirabel/.test(JSON.stringify(await api.botMemory(bot.id))) },
-  routine: { ask: "Every weekday at 8am send me my top 3 priorities.", check: async ({ bot }) => JSON.stringify((await api.call("GET", "/api/routines")).routines.filter((routine: { botId?: string }) => routine.botId === bot.id)).includes("8") },
-  wait: { ask: "Check back in 40 minutes and ask me whether the oven is off.", check: (turn) => ran(turn, /wait_until|trigger$/) },
-  files: { ask: "Make me a document titled Lantern care with two short lines on looking after a paper lantern.", check: (turn) => ran(turn, /create_document|attach_file/) },
-  data: { ask: "Use your data tools: what is the median of 3, 9, 14, 20, 31 and 55? Run it in SQL.", check: (turn) => ran(turn, /data_sql/) && /17/.test(turn.reply) },
-  chats: { ask: "Search our past chats: what did I say my sister is called?", check: (turn) => /Mirabel/.test(turn.reply) },
-  connector: { ask: "What is the status of shop order 4471?", check: (turn) => existsSync(ordersLog) && readFileSync(ordersLog, "utf8").includes("4471") && /Tuesday/i.test(turn.reply) },
-  handoff: { ask: "Ask Scout to pick a name for my boat and tell me what it says.", check: async (turn) => ran(turn, /coordinate_bots/) },
-  browser: { ask: `Open ${pageUrl} in your browser and tell me the shelf code.`, check: (turn) => pageReads > 0 && /QUARTZ-58/.test(turn.reply) && ran(turn, /agent_browser/) },
+const CASES: Record<string, { tool: string; args: Record<string, unknown>; check(turn: Turn): boolean | Promise<boolean> }> = {
+  memory: { tool: "memory_update", args: { action: "append", text: "The person's sister is called Mirabel." }, check: async ({ bot }) => /Mirabel/.test(JSON.stringify(await api.botMemory(bot))) },
+  routine: { tool: "trigger", args: { action: "create", when: "schedule", name: "Top 3 priorities", instructions: "Send the person their top 3 priorities.", schedule: { type: "weekly", time: "08:00", weekdays: ["monday", "tuesday"] } },
+    check: async ({ bot }) => (await api.call("GET", "/api/routines")).routines.some((routine: { botId?: string; name?: string }) => routine.botId === bot && routine.name === "Top 3 priorities") },
+  wait: { tool: "wait_until", args: { label: "the oven", kind: "time", minutes: 40, follow_up: "Ask whether the oven is off." }, check: ({ reply }) => /wait id/.test(reply) },
+  files: { tool: "create_document", args: { title: "Lantern care", kind: "markdown", content: "Keep it dry.\n\nDust it." }, check: ({ reply }) => /Lantern care|document/i.test(reply) && !/not found|error/i.test(reply) },
+  data: { tool: "data_sql", args: { sql: "SELECT median(x) AS m FROM (VALUES (3),(9),(14),(20),(31),(55)) t(x)" }, check: ({ reply }) => /\b17(\.0)?\b/.test(reply) },
+  chats: { tool: "session_search", args: { query: "sourdough starter" }, check: ({ reply }) => /sourdough/i.test(reply) && !/not found:/.test(reply) },
+  widget: { tool: "show_widget", args: { kind: "poll" }, check: ({ reply }) => !/was not found|not listed|Unknown tool/.test(reply) },
+  connector: { tool: "order_status", args: { order: "4471" }, check: ({ reply }) => existsSync(ordersLog) && readFileSync(ordersLog, "utf8").includes("4471") && /Tuesday/.test(reply) },
+  browser: { tool: "agent_browser_open", args: { url: "data:text/html,<title>Stock</title><h1>Shelf code QUARTZ-58</h1>" }, check: ({ reply }) => /heading .{0,4}Shelf code QUARTZ-58/.test(reply) },
+  handoff: { tool: "coordinate_bots", args: { bot_ids: ["Scout"], message: "Pick a name for a small boat and tell me the name." },
+    check: async ({ scout }) => {
+      for (let tries = 0; tries < 60; tries += 1) {
+        if (recorder.captured.some((call) => forScout(call.body) && JSON.stringify(call.body.messages ?? "").includes("Pick a name for a small boat"))) return Boolean(scout);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      return false;
+    } },
 };
 
 let failed = 0;
@@ -88,27 +97,23 @@ try {
       return { id: bot.id as string, threadId: bot.threadId as string };
     };
     const scout = await make("Scout");
-    const bot = await make("Sage");
+    const bot = await make(`Sage ${spec.id}`);
     for (const [name, test] of Object.entries(CASES)) {
       if (opts.cases && !opts.cases.split(",").includes(name)) continue;
       if (name === "browser" && !browserDir.length) { console.log(`${spec.id} browser: skipped, no agent-browser here`); continue; }
-      pageReads = 0;
       rmSync(ordersLog, { force: true });
-      const threadId = await api.newThread(bot.id);
-      const before = forwarder.count();
-      const said = await api.say(bot.id, threadId, test.ask);
-      const rows = (await api.call("GET", `/api/threads/${threadId}/messages?limit=200`)).messages as Row[];
-      const ok = await test.check({ reply: said.reply, rows, bot, scout });
+      plan = { marker: `case-${spec.id}-${name}`, tool: test.tool, args: test.args, searched: false, called: false, route: "" };
+      const threadId = name === "chats" ? bot.threadId : await api.newThread(bot.id);
+      const said = await api.say(bot.id, threadId, `Please do the ${name} step with my sourdough starter notes (${plan.marker}).`);
+      const ok = await test.check({ reply: said.reply, bot: bot.id, scout });
       if (!ok) failed += 1;
-      console.log(`${spec.id} ${name}: ${ok ? "ok" : "FAILED"} (${said.state}, ${forwarder.count() - before} requests) tools: ${rows.flatMap((row) => row.tool ? [`${row.tool.name}${row.tool.ok === false ? "!" : ""}`] : []).join(", ") || "none"}${ok ? "" : ` | reply: ${said.reply.slice(0, 200)}`}`);
+      console.log(`${spec.id} ${name} (${test.tool}): ${ok ? "ok" : "FAILED"}, ${plan.route || "never called"}${ok ? "" : ` | ${said.state}: ${said.reply.slice(0, 500)}`}`);
     }
+    await api.call("PATCH", `/api/bots/${scout.id}`, { name: `Scout ${spec.id}` });
   }
 } finally {
-  console.log(`${forwarder.count()} model requests`);
-  await box.close();
-  forwarder.close();
-  page.closeAllConnections();
-  page.close();
-  rmSync(root, { recursive: true, force: true });
+  await box.close(opts.keep);
+  recorder.close();
+  if (!opts.keep) rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 process.exitCode = failed ? 1 : 0;

@@ -33,8 +33,11 @@ async function readBody(req: IncomingMessage): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-/** A model that speaks the three wire formats and always says ANSWER. */
-export async function startRecorder(): Promise<{ url: string; captured: Captured[]; close(): void }> {
+/** What the stand-in model does with a request: says something, or calls one tool. */
+export type Reply = string | { tool: string; args: Record<string, unknown> };
+
+/** A model that speaks the three wire formats. It always says ANSWER unless `respond` decides otherwise. */
+export async function startRecorder(respond: (request: Captured) => Reply = () => ANSWER): Promise<{ url: string; captured: Captured[]; close(): void }> {
   const captured: Captured[] = [];
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     const path = (req.url ?? "").replace(/\?.*$/, "");
@@ -46,42 +49,48 @@ export async function startRecorder(): Promise<{ url: string; captured: Captured
     const api = path.endsWith("/messages") ? "messages" : path.endsWith("/responses") ? "responses" : path.endsWith("/chat/completions") ? "chat" : null;
     if (!api) return json(404, { error: { message: "not here" } });
     const body = JSON.parse(raw) as Json;
-    captured.push({ at: Date.now(), api, body, bytes: Buffer.byteLength(raw) });
+    const request: Captured = { at: Date.now(), api, body, bytes: Buffer.byteLength(raw) };
+    captured.push(request);
+    const reply = respond(request);
+    const said = typeof reply === "string" ? reply : "";
+    const call = typeof reply === "string" ? undefined : { id: `call_${captured.length}`, name: reply.tool, args: JSON.stringify(reply.args) };
+    const chatMessage = call ? { role: "assistant", content: null, tool_calls: [{ index: 0, id: call.id, type: "function", function: { name: call.name, arguments: call.args } }] } : { role: "assistant", content: said };
+    const chatFinish = call ? "tool_calls" : "stop";
     const input = Math.ceil(raw.length / 4);
     const id = `rec_${captured.length}`;
     if (api === "chat" && body.stream) {
       const chunk = (delta: Json, finish: string | null) => ({ id, object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: body.model, choices: [{ index: 0, delta, finish_reason: finish }] });
       res.writeHead(200, { "content-type": "text/event-stream" });
-      for (const data of [chunk({ role: "assistant", content: ANSWER }, null), chunk({}, "stop"), { ...chunk({}, null), choices: [], usage: { prompt_tokens: input, completion_tokens: 1, total_tokens: input + 1 } }]) res.write(`data: ${JSON.stringify(data)}\n\n`);
+      for (const data of [chunk(chatMessage, null), chunk({}, chatFinish), { ...chunk({}, null), choices: [], usage: { prompt_tokens: input, completion_tokens: 1, total_tokens: input + 1 } }]) res.write(`data: ${JSON.stringify(data)}\n\n`);
       res.end("data: [DONE]\n\n");
       return;
     }
     if (api === "chat") {
       return json(200, { id, object: "chat.completion", created: Math.floor(Date.now() / 1000), model: body.model,
-        choices: [{ index: 0, message: { role: "assistant", content: ANSWER }, finish_reason: "stop" }],
+        choices: [{ index: 0, message: chatMessage, finish_reason: chatFinish }],
         usage: { prompt_tokens: input, completion_tokens: 1, total_tokens: input + 1 } });
     }
     const events: Json[] = api === "messages" ? [
       { type: "message_start", message: { id, type: "message", role: "assistant", model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: input, output_tokens: 1 } } },
-      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
-      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: ANSWER } },
+      { type: "content_block_start", index: 0, content_block: call ? { type: "tool_use", id: call.id, name: call.name, input: {} } : { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: call ? { type: "input_json_delta", partial_json: call.args } : { type: "text_delta", text: said } },
       { type: "content_block_stop", index: 0 },
-      { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
+      { type: "message_delta", delta: { stop_reason: call ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
       { type: "message_stop" },
     ] : (() => {
-      const item = { type: "message", id: `msg_${id}`, role: "assistant", status: "completed", content: [{ type: "output_text", text: ANSWER, annotations: [] }] };
+      const item = { type: "message", id: `msg_${id}`, role: "assistant", status: "completed", content: [{ type: "output_text", text: said, annotations: [] }] };
       const response = { id, object: "response", status: "completed", model: body.model, output: [item], usage: { input_tokens: input, input_tokens_details: { cached_tokens: 0 }, output_tokens: 1, output_tokens_details: { reasoning_tokens: 0 }, total_tokens: input + 1 } };
       return [
         { type: "response.created", response: { ...response, status: "in_progress", output: [] } },
         { type: "response.output_item.added", output_index: 0, item: { ...item, status: "in_progress", content: [] } },
-        { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: ANSWER },
+        { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: said },
         { type: "response.output_item.done", output_index: 0, item },
         { type: "response.completed", response },
       ];
     })();
     if (body.stream === false || (api === "messages" && !body.stream)) {
       return json(200, api === "messages"
-        ? { id, type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: ANSWER }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: input, output_tokens: 1 } }
+        ? { id, type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: said }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: input, output_tokens: 1 } }
         : events.at(-1)!.response);
     }
     res.writeHead(200, { "content-type": "text/event-stream" });

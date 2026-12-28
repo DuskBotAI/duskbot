@@ -82,7 +82,7 @@ interface PiExtensionApi {
   getAllTools?(): Array<{ name: string }>;
 }
 
-/** Pi's own loader (1.0+): it finds a `deferred` tool and declares it under its own name from the next request on. */
+/** Pi's own loader (0.99+): it finds a `deferred` tool and declares it under its own name from the next request on. */
 const PI_TOOL_SEARCH = "tool_search";
 /** dusk bot's servers a chat turn rarely needs; the agents server marks its own rarely used tools itself. */
 const DEFERRED_SERVERS: ReadonlySet<string> = new Set(["data", "device", "email", "phone"]);

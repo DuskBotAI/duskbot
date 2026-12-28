@@ -1,0 +1,198 @@
+{
+  "path": "/guides/claude-memory",
+  "type": "guide",
+  "title": "Claude memory settings | What’s saved and how to delete it",
+  "nav": "claude memory",
+  "h1": "how do i see, edit or delete claude memory?",
+  "description": "Find Claude’s saved topics, edit or delete a memory and import memories from ChatGPT. See why deleting a chat can leave a detail behind.",
+  "keyword": "claude memory",
+  "keywords": [
+    "claude memory",
+    "does claude have memory",
+    "claude memory settings",
+    "how to delete claude memory",
+    "claude import memory from chatgpt"
+  ],
+  "tags": [
+    "claude",
+    "memory",
+    "privacy",
+    "projects"
+  ],
+  "related": [
+    "/guides/claude-code-memory",
+    "/guides/claude-prompts",
+    "/guides/claude-skills",
+    "/vs/claude-vs-chatgpt"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-notebook",
+      "p-folder"
+    ],
+    "bubble": "what did you keep?"
+  },
+  "og_line": "a deleted chat can leave a memory behind.",
+  "answer": "yes, **claude memory is on by default** for free, pro, max and ultra as of 29 december 2026.[^commands.claude-app-memory.memory_default] go to **settings** → **your claude**, select **open** beside **claude’s memory** and look under **topics** for saved chat memories.[^commands.claude-app-memory.view_memory] deleting a chat leaves its saved topics intact.[^commands.claude-app-memory.delete_chat_effect] select a topic to edit or delete it.[^commands.claude-app-memory.edit_delete_topic]",
+  "table": {
+    "h": "should i use chat search, memory, project instructions or preferences?",
+    "intro": "use chat search when you need the exact words you agreed on.[^commands.claude-app-memory.chat_search_purpose] use memory for background you’d otherwise have to explain again.[^commands.claude-app-memory.automatic_memory] here’s how to choose if you edit a weekly newsletter.",
+    "cols": [
+      "feature",
+      "what you want",
+      "where it applies"
+    ],
+    "rows": [
+      {
+        "label": "chat search",
+        "cells": [
+          "find last week’s approved subject line and follow the citation back to the draft.[^commands.claude-app-memory.chat_search_purpose]",
+          "pro, max, ultra, team and enterprise. searches inside a project stay within it.[^commands.claude-app-memory.chat_search_availability]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "memory",
+        "cells": [
+          "remember that your readers are school librarians and you publish on thursdays.[^commands.claude-app-memory.remembered_context]",
+          "claude can carry these details into future chats, including on free.[^commands.claude-app-memory.memory_default]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "project instructions",
+        "cells": [
+          "use sentence case for headlines and write from an editor’s perspective.[^commands.claude-app-memory.project_instructions_purpose]",
+          "replies in the newsletter project"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "profile preferences",
+        "cells": [
+          "keep answers short and put the recommendation first.[^commands.claude-app-memory.profile_preferences_purpose]",
+          "personal response preferences and custom styles remain available even in incognito.[^commands.claude-app-memory.profile_preferences_purpose]"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i edit or delete one claude memory?",
+      "md": "**leave memory on while you remove individual entries.** deleting the conversation that created an entry won’t remove it from the topics list.[^commands.claude-app-memory.delete_chat_effect]\n\n1. open **settings** → **your claude**. beside **claude’s memory**, select **open** → **topics**. the older settings layout puts the list under **settings** → **memory**.[^commands.claude-app-memory.view_memory]\n2. select a topic to read the whole entry. use the edit icon to correct an old deadline, or choose **delete** to remove the entire topic.[^commands.claude-app-memory.edit_delete_topic]\n3. if you want the text gone from your history too, delete the chats where it appears. even a full memory reset leaves those messages in place.[^commands.claude-app-memory.delete_memory_effect]\n\nsome of claude duet’s working notes are missing from **topics** and any copy you make from that list. anthropic doesn’t say whether the memory `.zip` export includes them.[^5] a full account export includes them on pro, max and ultra.[^9]\n\ndeleting claude duet data turns off **always allow** for every saved login and disconnects 1password, link and shop pay.[^10] duet’s scheduled tasks stop, but scheduled tasks in projects keep running. some artifacts and files may remain.[^10]\n\nto remove those working notes, delete your claude duet data.[^commands.claude-app-memory.view_memory]\n\nif the old deadline comes up again, look for a citation in claude’s reply. it can lead you to a past chat and the option to delete that conversation.[^1]\n\nthese settings cover the claude app on the web, desktop and the latest mobile app. [claude code memory](/guides/claude-code-memory) works separately.[^commands.claude-app-memory.memory_default]"
+    },
+    {
+      "h": "what does claude remember without asking?",
+      "md": "claude can save individual topics as you talk, without waiting for the conversation to end.[^commands.claude-app-memory.automatic_memory] those topics can include your job, ongoing work, people you mention, places and how you like to work.[^commands.claude-app-memory.remembered_context]\n\nfor a detail you want to carry forward, ask directly.[^commands.claude-app-memory.automatic_memory]\n\n```\nremember this for future chats. i edit a weekly newsletter for school librarians. our publication day has moved from tuesday to thursday. replace the old day in your memory.\n```\n\n**some subjects start off excluded.** these include health, race, ethnicity, religion, politics and gender identity.[^commands.claude-app-memory.sensitive_topics] to include them going forward, turn on **settings** → **your claude** → **include sensitive topics in memory**. claude won’t go back through earlier chats to add them.[^commands.claude-app-memory.sensitive_topics]\n\nclaude says it never saves government id numbers, criminal history, financial account numbers or immigration status to memory, even if you ask.[^commands.claude-app-memory.never_saved] that restriction concerns memory. the words you typed can still be in the conversation."
+    },
+    {
+      "h": "how do i turn off claude memory or reset it?",
+      "md": "**pause to keep your entries or reset to erase them permanently.**[^1] export a copy first if you might need it. the export option disappears once memory is off.[^commands.claude-app-memory.export_memory]\n\nopen **settings** → **your claude** and switch off **generate memory from chats**. claude gives you a choice.[^commands.claude-app-memory.account_memory_toggle]\n\n- **pause memory** keeps the entries. claude stops using them and saving new ones. chats during the pause stay out of memory after you resume.[^commands.claude-app-memory.pause_memory]\n- **reset memory** permanently erases all saved memories, including those in projects. there’s no undo. select **reset memory** and confirm **reset memory**.[^commands.claude-app-memory.reset_memory]\n\nbefore you unpause, know that resuming turns sensitive topics on too.[^commands.claude-app-memory.pause_memory] switch off **include sensitive topics in memory** and choose **pause sensitive topics** to keep existing entries or **reset sensitive topics** to erase them.[^commands.claude-app-memory.sensitive_topics]\n\npast chat search has its own switch. turn off **search and reference chats** under **settings** → **your claude**, or **settings** → **capabilities** on mobile, if you want to stop those lookups too.[^commands.claude-app-memory.chat_search_availability]"
+    },
+    {
+      "h": "can claude use project memories outside the project?",
+      "md": "**yes. a detail saved in a project can come up in an ordinary chat.**[^1] a project can also draw on ordinary chat memories, though it can’t use another project’s memories.[^commands.claude-app-memory.project_memory_scope]\n\nbefore starting confidential client work, open the project’s page → **memory** and turn off **use account memory** to keep the two sets of memories separate.[^commands.claude-app-memory.isolate_project_memory]\n\nput the client’s style guide in project knowledge and its standing editorial rules in project instructions.[^2] keep a change for a single edition in [that edition’s prompt](/guides/claude-prompts)."
+    },
+    {
+      "h": "how do i keep one chat out of memory?",
+      "md": "**turn off memory for that chat if you want to reopen it later.**[^commands.claude-app-memory.single_chat_memory] use incognito if you also want it out of your chat history.[^commands.claude-app-memory.incognito_mode]\n\n**keep the chat.** before sending your first message, open **+** → **memory** and switch it off.[^commands.claude-app-memory.single_chat_memory] on mobile, look under **more** if necessary. the switch locks once you send a message.[^1]\n\nthis also works inside projects. claude won’t use or add memories in that conversation.[^1] a later chat on pro, max, ultra, team or enterprise can still find it through search (inside a project, only from that project).[^commands.claude-app-memory.chat_search_availability]\n\n**leave it out of history.** you can’t reopen an incognito chat once you close it.[^3] anthropic retains it for 30 days by default, potentially longer under enterprise retention settings. team and enterprise owners can access it through organisation exports.[^commands.claude-app-memory.incognito_retention]\n\nstart a new chat outside a project and select the ghost icon at the top right.[^commands.claude-app-memory.incognito_mode] incognito skips existing memories and saves no new ones.[^3]"
+    },
+    {
+      "h": "does turning off memory stop claude from training on my chats?",
+      "md": "**no. model training has a separate setting.** as of 29 december 2026, model improvement is opt-out on free, pro, max and ultra. it’s on unless you turn it off.[^6]\n\non a personal account, open **settings** → **privacy** and turn off **model improvement** to opt out of routine model improvement.[^commands.claude-app-memory.model_training_setting]\n\nwhen it’s on, anthropic can use the whole conversation, including material you paste into it. incognito chats stay out of model improvement even with the setting on.[^4]\n\neven with model improvement off, anthropic can use chats flagged for safety review to train models that detect policy violations. separate training opt-ins still apply.[^4]\n\nbefore rating a reply, know that anthropic can keep the associated conversation for up to five years and use feedback for training.[^4]\n\n[team and enterprise](/ai-plans/claude-team-and-enterprise) come under anthropic’s commercial terms.[^7] those terms prohibit anthropic from training models on customer content.[^8] anthropic doesn’t train its models on your chats by default on those plans.[^6]"
+    },
+    {
+      "h": "how do i import memory from chatgpt or export it from claude?",
+      "md": "**ask chatgpt or another assistant for a copy of what it remembers, then paste the details you want into claude’s import box.**[^commands.claude-app-memory.prepare_memory_import]\n\nas of 29 december 2026, imports work on the web and desktop for free, pro, max, ultra, team and enterprise. enterprise accounts using legacy memory are excluded.[^commands.claude-app-memory.memory_import_availability]\n\n1. in claude, open **settings** → **your claude** → **import**.[^commands.claude-app-memory.open_memory_import]\n2. claude’s **import** screen shows anthropic’s recommended prompt.[^commands.claude-app-memory.open_memory_import] send that prompt or this shorter alternative to the assistant you’re leaving.\n\n```\nlist the memories you have saved about me and the context you have learned from our chats. include my current work, recurring projects, tools and preferences for replies. leave out sensitive personal details and confidential client information. put each item on its own line in one code block. flag anything you’re unsure about.\n```\n\n3. read the result before sharing it with claude. remove old instructions, private details and guesses you don’t want carried over.\n4. paste the edited text and choose **add to memory**. review the individual entries under **topics**.[^commands.claude-app-memory.submit_memory_import]\n\nimports are experimental. claude can miss entries, especially personal details unrelated to work.[^commands.claude-app-memory.submit_memory_import] add anything important that’s missing through **tell claude what to change** in the memory panel.[^5]\n\n**to take your memory out of claude**, keep memory on. on the web or desktop, open **settings** → **your claude** and select **export** beside **export memory**. you’ll get a `.zip` containing markdown files.[^commands.claude-app-memory.export_memory]\n\nif export is missing, data exports may be blocked. team and enterprise members need **allow members to export their own data** enabled. owners don’t see this option.[^commands.claude-app-memory.export_memory]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why do i see a memory summary instead of topics?",
+      "a": "look for **generate memory from chat history** or **settings** → **capabilities** → **memory**. those identify the legacy version. it refreshes its summary within 24 hours and removes deleted conversations from that summary.[^1] the newer version keeps individual entries after a chat is deleted.[^commands.claude-app-memory.delete_chat_effect]"
+    },
+    {
+      "q": "is claude memory on by default at work?",
+      "a": "on team and enterprise, owners control availability in **organization settings** → **capabilities**. most organisations created on or after 31 october 2026, pacific time, start with memory on unless you previously opted out.[^commands.claude-app-memory.organization_memory_default]\n\nfor older organisations, anthropic plans to enable it on 19 january 2027 for members who haven’t chosen a setting. an owner can keep it off for everyone by switching it off in **organization settings** → **capabilities** before then.[^1]\n\nmemory doesn’t start on for hipaa-enabled organisations, organisations on claude’s government platforms or claude for teachers organisations. the change may also depend on your organisation’s custom data retention settings.[^commands.claude-app-memory.organization_memory_default]"
+    },
+    {
+      "q": "does claude cowork use my chat memory?",
+      "a": "yes, when [claude cowork](/vs/claude-chat-vs-cowork) runs in the cloud. details from those tasks can also carry back into chat. cowork sessions running locally on your computer don’t use chat memory.[^1]"
+    },
+    {
+      "q": "can i recover a detail claude removed from memory automatically?",
+      "a": "on pro, max and ultra, claude periodically reviews saved entries and can move outdated details under **history**. look there first. for lines claude removed during a review, contact support within 14 days to request a restore. anthropic keeps those lines for up to 30 days and doesn’t guarantee recovery.[^1]\n\npausing or resetting memory stops the background review. anthropic usually deletes the lines it kept within a week, so ask for help before you pause or reset.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on chat search, saved topics and memory controls",
+      "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on project knowledge and instructions",
+      "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on incognito chats and retention",
+      "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on consumer chat data, feedback and model training",
+      "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on importing and exporting claude memory",
+      "url": "https://support.claude.com/en/articles/12123587-import-and-export-your-memory-from-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s plan comparison and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on commercial terms for team and enterprise accounts",
+      "url": "https://support.claude.com/en/articles/9267385-does-anthropic-act-as-a-data-processor-or-controller",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s commercial terms of service",
+      "url": "https://www.anthropic.com/legal/commercial-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude duet working notes in account exports",
+      "url": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on deleting claude duet data and scheduled tasks",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

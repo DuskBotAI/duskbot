@@ -1,0 +1,220 @@
+{
+  "path": "/guides/claude-for-outlook",
+  "type": "guide",
+  "title": "Claude for Outlook setup, permissions and five prompts",
+  "nav": "claude for outlook",
+  "h1": "how do i use claude for outlook without letting it send mail?",
+  "description": "Compare the Outlook add-in and Microsoft 365 connector, choose what Claude can do without asking and copy five prompts to sort mail and draft replies.",
+  "keyword": "claude for outlook",
+  "keywords": [
+    "claude for outlook",
+    "claude outlook add-in",
+    "claude outlook integration",
+    "connect claude to outlook"
+  ],
+  "tags": [
+    "claude",
+    "outlook",
+    "microsoft-365",
+    "email-triage",
+    "prompts"
+  ],
+  "related": [
+    "/integrations/outlook",
+    "/guides/claude-for-word",
+    "/guides/claude-for-excel",
+    "/use-cases/email-triage"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-mailbox",
+      "s-button"
+    ],
+    "bubble": "draft replies only"
+  },
+  "og_line": "claude drafts the reply. you click send.",
+  "answer": "**use the claude for outlook add-in to sort unread mail and draft replies.**[^commands.claude-outlook.inbox_triage] it leaves replies and meeting invites in outlook until you click **send**.[^commands.claude-outlook.addin_sending] the microsoft 365 connector can send without asking with **automatically approve**, **always allow** or, on personal accounts in chat, **skip all approvals**.[^2] an admin’s **always allow** can cover some scheduled tasks.[^3] disable sending and forwarding.[^2]",
+  "table": {
+    "h": "do i need the outlook add-in or the microsoft 365 connector?",
+    "intro": "as of 29 december 2026, the add-in can sort unread mail and draft replies without the connector.[^1] choose the connector if you need to search a shared work inbox.[^2]",
+    "cols": [
+      "what matters",
+      "claude for outlook add-in",
+      "microsoft 365 connector"
+    ],
+    "rows": [
+      {
+        "label": "where you type",
+        "cells": [
+          "in the claude pane beside your email in outlook",
+          "in claude chat, cowork, the claude mobile apps or inside the outlook add-in.[^2][^1]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "what it reads",
+        "cells": [
+          "the open email, threads, unread mail, attachments and calendar availability.[^commands.claude-outlook.inbox_triage]",
+          "outlook mail, calendar and onedrive. work or school adds sharepoint and teams.[^commands.claude-outlook.connector_workspace]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "can it send?",
+        "cells": [
+          "no. its own drafts wait for you in outlook.[^commands.claude-outlook.addin_sending]",
+          "yes, with write tools. personal accounts have them on by default. work or school connections are read-only without them.[^commands.claude-outlook.connector_sending]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude plan",
+        "cells": [
+          "all paid plans.[^commands.claude-outlook.addin_plans] free lets you install the add-in but you can’t finish signing in.[^1] organisations can also use the add-in without claude accounts through amazon bedrock, google cloud vertex ai or microsoft foundry.[^1] those platforms don’t support the microsoft 365 connector hosted by anthropic.[^1]",
+          "free, pro, max and ultra for either account type. team and enterprise for work or school only.[^commands.claude-outlook.connector_plans]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "microsoft account",
+        "cells": [
+          "every mailbox must be on exchange online through microsoft 365.[^1] anthropic doesn’t say whether personal outlook.com, hotmail or live accounts qualify for the add-in.[^1]",
+          "one work, school or personal microsoft account at a time.[^commands.claude-outlook.connector_plans] for outlook.com, hotmail or live, choose **personal account**.[^commands.claude-outlook.personal_connector_setup]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "shared inboxes",
+        "cells": [
+          "your own mailbox only. shared and delegated mailboxes are unsupported.[^commands.claude-outlook.addin_mailbox_scope]",
+          "work or school can search shared mailboxes you have access to.[^commands.claude-outlook.connector_mailbox_scope] personal accounts can’t.[^2]"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which versions of outlook work with claude?",
+      "md": "**use outlook on the web, new or classic outlook on windows, or outlook on mac.** the desktop apps need a microsoft 365 subscription. every version needs exchange online.[^commands.claude-outlook.addin_supported_clients]\n\n- mac needs macos 13.3 or later. on an older mac, use outlook on the web in a current browser.[^commands.claude-outlook.macos_minimum]\n- the add-in excludes ios, android, on-premises exchange and perpetual or volume-licensed outlook 2016 and 2019. anthropic hasn’t tested those editions of 2021 or 2024, including office ltsc.[^commands.claude-outlook.unsupported_outlook_versions]\n- adding gmail, yahoo, icloud, imap or pop mail to outlook won’t make those accounts compatible.[^commands.claude-outlook.unsupported_mail_accounts]\n\nclaude requires you to be at least 18 and in a supported location.[^4]"
+    },
+    {
+      "h": "where does my email go, and can it train claude?",
+      "md": "**when you connect directly to anthropic, the add-in sends the mail claude reads as part of your prompt.** your microsoft access token stays in the browser.[^1]\n\noutlook chat history stays on your device. anthropic normally deletes its copies of add-in inputs and outputs within 30 days, with exceptions. clearing local history doesn’t erase those copies.[^1]\n\nanthropic’s outlook guide doesn’t say whether it uses mail the add-in reads to train models.[^1]\n\nfor commercial customers, including enterprise and api customers, anthropic stores data in the us. by default, it may route traffic to the us, europe, asia and australia for processing. anthropic covers consumer plans separately.[^5]\n\nthe connector keeps retrieved results that form part of a saved chat.[^6] anthropic lists model training as opt-out on free, pro, max and ultra, and off by default on team and enterprise.[^7]\n\non consumer plans, anthropic excludes raw connector content from training data. email text you paste directly into a chat can be included.[^8]"
+    },
+    {
+      "h": "how do i install claude for outlook?",
+      "md": "**install it from microsoft appsource using the account that owns your outlook mailbox.**[^commands.claude-outlook.addin_installation]\n\n1. find **claude for outlook** in appsource and select **get it now**.[^commands.claude-outlook.addin_installation]\n2. open outlook and select an email from someone you trust. find **claude** using the instructions below and sign in with your claude account.[^commands.claude-outlook.addin_installation]\n3. select **connect mailbox** to enable search, inbox sorting and calendar lookups. if microsoft requires approval, choose **copy link for your admin**.[^1]\n\nwhere the button lives depends on your version.\n\n- **web or new windows**. open **apps** on the message or **more apps** on the ribbon, then **claude**.[^commands.claude-outlook.web_and_new_windows_menu]\n- **classic windows**. set **view → reading pane** to **right** or **bottom**. look under **home** or **all apps**.[^commands.claude-outlook.classic_windows_menu]\n- **mac**. set **view → reading pane** to **right** or **below**. look on the toolbar or under **…**.[^commands.claude-outlook.mac_menu]\n\nan admin can deploy the add-in through **microsoft 365 admin center → settings → integrated apps**. a global administrator or cloud application administrator grants microsoft graph access separately, once for the organisation.[^commands.claude-outlook.addin_admin_consent]\n\nwhile you wait, **continue without mailbox access** lets you work on the open email, unless your organisation requires a sensitivity label check. whole threads and inbox searches stay unavailable.[^1]"
+    },
+    {
+      "h": "what can claude do in outlook without asking?",
+      "md": "**claude can read more than 25 emails without asking.** the limit is 25 listings per step, and one request can take several steps.[^commands.claude-outlook.automatic_mailbox_reads]\n\nit can open messages it finds. selected emails and the open conversation don’t count towards the 25.[^commands.claude-outlook.automatic_mailbox_reads]\n\na stranger can hide instructions in a signature, attachment or message body. this is [prompt injection](/glossary/prompt-injection). claude could follow them and prepare a reply you never requested.[^commands.claude-outlook.prompt_injection_risk]\n\nthe add-in can move mail to deleted items unless your admin disables deletion.[^1] before asking it to sort mail, set these controls.\n\n1. beside **+** in the message box, open the permission menu and choose **ask before edits**.[^commands.claude-outlook.edit_approval_setting]\n2. leave **settings → always allow mailbox search** off. claude then asks before keyword or date searches and larger listings in a single step.[^commands.claude-outlook.mailbox_search_approval] when it’s on, claude also reads the subject, sender, date and preview of up to five emails involving or mentioning the sender. for sent mail, it uses the first other recipient.[^1]\n3. under **+ → connectors**, switch off connectors you don’t need. signing out leaves saved approvals and permission choices on the device, even for another account.[^1]\n\nif you use the microsoft 365 connector inside the add-in, sending mail through it requires approval every time.[^commands.claude-outlook.connector_inside_addin] connector searches have their own permissions.[^1] see [how claude connectors work](/guides/claude-connectors) if you use several apps together.\n\nread the draft and recipient list before clicking **send**. the add-in won’t interrupt you to catch a mistake.[^commands.claude-outlook.prompt_injection_risk]"
+    },
+    {
+      "h": "how do i connect claude to outlook.com or a shared mailbox?",
+      "md": "**use the microsoft 365 connector and turn off the tools that can send mail.** claude normally asks before sending in chat and cowork.[^commands.claude-outlook.connector_send_approval] **automatically approve** or a saved **always allow** can change that, as can **skip all approvals** for personal accounts in chat.[^2]\n\nsome scheduled tasks and claude code routines can send without asking if an admin chooses **always allow**.[^2]\n\nturning off sending doesn’t disable the connector’s separate tools for deleting messages and drafts.[^1] on personal accounts, claude can move mail to **deleted items**.[^2]\n\n- **personal outlook.com, hotmail, live or msn**. in claude on the web, open **connectors → microsoft 365 → connect → personal account** and sign in. no admin setup is needed.[^commands.claude-outlook.personal_connector_setup]\n- **work or school**. a microsoft entra global administrator must approve access once. team and enterprise also need a claude organisation owner to enable the connector. then choose **connectors → microsoft 365 → add → work or school account** and sign in.[^commands.claude-outlook.connector_admin_consent]\n\nopen **connectors → microsoft 365 → tool permissions**.[^2] turn off sending, forwarding and sending saved drafts. on work or school accounts, also turn off **set automatic replies**. leave drafting enabled if you want replies saved in outlook.[^2][^3]\n\nmicrosoft 365 automatically emails attendees when the connector creates or updates an event. turn off the calendar tools that create, change, delete or respond to events.[^3]\n\nfor read-only access, disable every write tool, including any added later.[^3] ask for reply text in chat and paste it into outlook yourself.\n\nthe connector limits writes, sends and recipients per user.[^3] emails it sends carry a header marking them as agent-initiated.[^2]"
+    },
+    {
+      "h": "what are five useful prompts for claude in outlook?",
+      "md": "**start with a list of what needs your attention before letting claude move anything.** the add-in can group unread messages and suggest replies for your review.[^commands.claude-outlook.inbox_triage]\n\nfor [morning inbox triage](/use-cases/email-triage), try this first.\n\n```\ngroup my unread mail into decisions i need to make, replies you could draft and things that can wait. give a reason for each. leave every message where it is.\n```\n\nfind mail you can safely file away.\n\n```\nlist calendar responses i could archive. exclude any with a question, a personal note or a proposed time change. show me the list before moving anything.\n```\n\nuntangle a long thread.\n\n```\nseparate proposed dates from confirmed dates in this thread. cite the email where each decision was made. tell me who still owes an answer.\n```\n\ncompare an attachment with the request.\n\n```\ncompare the quantities in the attached spreadsheet with the order in this email. list any differences and tell me which rows you couldn’t read.\n```\n\nprepare a reply without making a commitment.\n\n```\ndraft a reply to the sender alone. ask for the missing delivery date and a breakdown of the revised fee. don’t agree to either change. leave the reply unsent.\n```"
+    },
+    {
+      "h": "why isn’t claude working in outlook?",
+      "md": "**if claude can read the open email but can’t search your inbox, start with microsoft graph approval.** if attachments and draft edits fail too, look at the browser next.[^1]\n\n- **get it now keeps looping.** sign into appsource with the same microsoft account you use in outlook. if it still loops, ask your admin to allow store installs or deploy the add-in.[^commands.claude-outlook.addin_installation]\n- **the button is missing.** select a message first, then restart desktop outlook.[^commands.claude-outlook.addin_installation]\n- **the pane keeps showing a sign-in code.** you can’t complete sign-in on claude’s free plan.[^1] if you belong to a paid work organisation, choose **try a different account** in the browser.[^1]\n- **search, attachments and draft edits fail together.** update chrome or edge if it’s version 137 or earlier. on windows, update the edge webview2 runtime too. restart and look for a content blocker if the problem persists.[^commands.claude-outlook.browser_compatibility_fix]\n- **claude stops when you switch emails.** pin the pane at the top before starting. pane pinning isn’t available on outlook.com.[^1] pinning the ribbon button does something different. stay on the original email when the request concerns that message alone.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can claude write outlook replies in my style?",
+      "a": "yes. **settings → writing style → learn my writing style** lets claude read recent sent mail once to build a writing guide. you can edit the guide or describe your preferred tone in chat. signing out deletes the local guide and outlook chat history.[^1]"
+    },
+    {
+      "q": "can claude read pdf attachments in outlook?",
+      "a": "the add-in reads word and excel attachments ending in `.docx` and `.xlsx` directly. for a pdf, save it and upload it through the sidebar.[^1] the microsoft 365 connector can’t draft, send or forward emails with attachments.[^commands.claude-outlook.connector_sending]"
+    },
+    {
+      "q": "why can’t the microsoft 365 connector find an email i archived?",
+      "a": "the microsoft 365 connector searches the archive folder in your primary mailbox. it misses the separate online archive, where a company retention policy may have moved older messages.[^commands.claude-outlook.connector_mailbox_scope] move the message back into a folder in your primary mailbox, or open it in outlook and paste its text into the chat.[^2]"
+    },
+    {
+      "q": "can i recover an email claude deleted?",
+      "a": "if it’s still in **deleted items**, select it in new outlook and choose **home → move → inbox**.[^9] if it’s missing, click **recover** next to **recover items deleted from this folder**. if the message is available, tick its box and choose **home → restore**.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on the outlook add-in, installation, permissions and data retention",
+      "url": "https://claude.com/docs/office-agents/outlook",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on connecting personal, work and school microsoft accounts to claude",
+      "url": "https://support.claude.com/en/articles/15183774-connect-to-microsoft-365",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on microsoft 365 admin consent, shared mailboxes and write permissions",
+      "url": "https://support.claude.com/en/articles/12542951-set-up-the-microsoft-365-connector",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude’s age and location requirements",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on commercial customer data storage and processing locations",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on data retained by the microsoft 365 connector",
+      "url": "https://support.claude.com/en/articles/12684923-microsoft-365-connector-security-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s comparison of model training defaults by claude plan",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on consumer model training and content retrieved through connectors",
+      "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on recovering deleted outlook messages",
+      "url": "https://support.microsoft.com/en-us/outlook/mail/recover-and-restore-deleted-items-in-outlook",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

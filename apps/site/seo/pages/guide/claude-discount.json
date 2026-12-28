@@ -1,0 +1,319 @@
+{
+  "path": "/guides/claude-discount",
+  "type": "guide",
+  "title": "Claude discount guide | How to save on Pro",
+  "nav": "claude discounts",
+  "h1": "is there a claude discount or promo code?",
+  "description": "Anthropic lists no public Claude promo code. See how much annual Pro saves, who qualifies for special offers and why your coupon might fail.",
+  "keyword": "claude discount",
+  "keywords": [
+    "claude discount",
+    "claude promo code",
+    "claude pro discount",
+    "claude coupon",
+    "claude pro annual discount"
+  ],
+  "tags": [
+    "claude",
+    "pricing",
+    "discounts",
+    "subscriptions"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/guides/claude-student-discount",
+    "/guides/claude-free-trial",
+    "/guides/claude-for-nonprofits"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-receipt",
+      "s-coins"
+    ],
+    "bubble": "got a code?"
+  },
+  "og_line": "annual pro pays off in month eleven.",
+  "answer": "**as of 29 december 2026, anthropic lists no public claude promo code.**[^1] paying for a year of pro up front saves $40 before tax over 12 monthly payments at us web prices.[^commands.claude-discount.pro_annual_savings] anthropic generally reserves coupons for first-time paid subscribers, and support can’t issue one on request.[^commands.claude-discount.public_promo_code][^1]",
+  "table": {
+    "h": "which claude discounts can i get?",
+    "intro": "annual pro is available even if you already subscribe.[^commands.claude-discount.pro_annual_switch] before paying for a year, see whether your work or school qualifies you for a better offer. prices below are before tax.[^2]",
+    "cols": [
+      "offer",
+      "who qualifies",
+      "what you save or get",
+      "the catch"
+    ],
+    "rows": [
+      {
+        "label": "annual pro",
+        "cells": [
+          "individual subscribers",
+          "{{plans.claude.pro.year}} for the year instead of {{plans.claude.pro.month}} each month.[^plans.claude.pro.year]",
+          "you save $40 over 12 months and pay the full year up front.[^commands.claude-discount.pro_annual_savings]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "guest pass",
+        "cells": [
+          "normally, people who have never had a paid plan or trial, including through work.[^commands.claude-discount.guest_pass_eligibility]",
+          "usually 7 days of pro at no charge.[^commands.claude-discount.guest_pass_trial]",
+          "renews automatically at the regular price unless you cancel in time.[^commands.claude-discount.guest_pass_renewal]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "gift subscription",
+        "cells": [
+          "anyone with an unredeemed gift",
+          "the gifted subscription or its value in account credit",
+          "new gift purchases are paused. existing gifts expire 365 days after purchase."
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "holiday double usage",
+        "cells": [
+          "eligible pro, max, ultra, team and seat-based enterprise accounts.[^commands.claude-discount.holiday_double_usage]",
+          "twice the included usage until 3 january 2027 at 4 pm pacific time.[^commands.claude-discount.holiday_double_usage]",
+          "same bill. your account or organization must predate 10 am pacific time on 21 december 2026.[^commands.claude-discount.holiday_account_cutoff]"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "teachers",
+        "cells": [
+          "verified us k-12 educators.[^commands.claude-discount.teacher_discount]",
+          "pro features at no charge through 30 july 2028.[^commands.claude-discount.teacher_discount]",
+          "verify with your school email or join through your district.[^commands.claude-discount.teacher_verification]"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "universities",
+        "cells": [
+          "students, faculty and staff at participating institutions.[^commands.claude-discount.university_discount]",
+          "discounted campus access. anthropic publishes no percentage.",
+          "the university arranges the education plan.[^commands.claude-discount.university_discount]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "open source",
+        "cells": [
+          "maintainers, library authors and other eligible contributors",
+          "6 months of ultra at no charge if approved.[^commands.claude-discount.open_source_offer]",
+          "your previous paid plan resumes at its old rate unless you cancel. otherwise you return to the free plan.[^commands.claude-discount.open_source_expiry]"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "annual team",
+        "cells": [
+          "teams buying at least {{plans.claude.team.min_seats}} seats.[^plans.claude.team.min_seats]",
+          "{{plans.claude.team.year_month}} per standard seat per month instead of {{plans.claude.team.month}}.[^plans.claude.team.year_month]",
+          "the organization pays for the year up front.[^commands.claude-discount.annual_plan_availability]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "nonprofits",
+        "cells": [
+          "registered charities, k-12 schools and certain healthcare providers.[^commands.claude-discount.nonprofit_eligibility]",
+          "against monthly team standard pricing, nonprofit standard saves 68% per seat and nonprofit access saves 88%.[^plans.claude.team.month][^9]",
+          "team covers 2 to 150 seats. the access rate is for nonprofits in low- and middle-income countries.[^commands.claude-discount.nonprofit_team_seats]"
+        ],
+        "src": [
+          2,
+          9
+        ]
+      },
+      {
+        "label": "claude startups",
+        "cells": [
+          "existing program members",
+          "a year of team for up to 5 premium seats if new to team, plus a one-time $1,000 claude api credit.[^commands.claude-discount.startup_benefits]",
+          "applications closed on 13 october 2026 when the cohort filled.[^commands.claude-discount.startup_applications]"
+        ],
+        "src": [
+          10
+        ]
+      },
+      {
+        "label": "usage bundles",
+        "cells": [
+          "pro, max, ultra and team customers buying extra usage. turn on usage credits first.[^11]",
+          "discounts vary by account and bundle size. they stop when monthly spending on bundles exceeds $2,000 for individuals or $3,000 for team.[^11]",
+          "the discount covers prepaid usage credits. bundles expire and purchases are non-refundable."
+        ],
+        "src": [
+          11
+        ]
+      },
+      {
+        "label": "volume discounts",
+        "cells": [
+          "organizations buying enterprise or api access",
+          "anthropic negotiates rates based on volume or committed spending",
+          "you need a sales quote. anthropic publishes no standard discount."
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why does claude say the promotion isn’t available for my account?",
+      "md": "**anthropic says that error means you have a paid subscription now or had one in the past.**[^commands.claude-discount.promotion_account_error]\n\nyou can be on the free plan today and still count as a former subscriber. cancelling a paid plan won’t make you a first-time customer again.[^commands.claude-discount.promotion_account_error]\n\nthere are two other things to look at before you spend more time on a code.\n\n- **who bills you?** apple and google play subscribers generally can’t redeem promotions.[^commands.claude-discount.app_store_promotions]\n- **what does the offer cover?** some promotions include existing subscribers who upgrade. the offer must also be available in your region.[^12]\n\nanthropic says it occasionally announces offers through its official accounts and newsletter. it has no standing discount you can ask support to apply to an individual plan.[^1]"
+    },
+    {
+      "h": "how much does claude pro cost if i pay annually?",
+      "md": "**annual pro saves about 16.7% if you keep it for the full year.** ten monthly payments cost the same as a year up front at us web prices.[^plans.claude.pro.month]\n\nuse the annual total for the comparison. the monthly equivalent on the pricing card is rounded.[^2]\n\n```text\n12 monthly payments = 12 × {{plans.claude.pro.month}} = $240\nannual savings = $240 − {{plans.claude.pro.year}} = $40 before tax\n```\n\nif you need pro for fewer than ten months, monthly billing costs less. the annual saving starts in month eleven.[^plans.claude.pro.year]\n\n**buying pro for the first time?** open **settings → billing → upgrade plan → get pro plan** on the web. choose annual billing and review the amount due. the subscription renews automatically.[^13]\n\nalready paying monthly? the change takes effect immediately. anthropic credits the unused part of your month against the first annual invoice.[^commands.claude-discount.pro_annual_unused_credit]\n\n1. open **settings → billing** and select **adjust plan** beside pro.[^commands.claude-discount.pro_annual_switch]\n2. choose **get pro annual plan**. review the total before selecting **confirm subscription**.[^commands.claude-discount.pro_annual_switch]\n3. look for a separate credit on the invoice. your next renewal falls one year after the switch.[^14]"
+    },
+    {
+      "h": "is claude cheaper on the web or in the app store?",
+      "md": "**annual pro costs $14.99 less on the web than in apple’s us app store as of 29 december 2026.** apple’s monthly pro listing matches the us web price of {{plans.claude.pro.month}}.[^15][^plans.claude.pro.month]\n\ncompare the final amounts for the same billing period in your country. local prices vary, and some regions include tax in the displayed price.[^1] look at the amount in the android checkout.\n\nif you bought through the app, apple or google handles your payment and receipts.[^commands.claude-discount.app_store_billing] to move to web billing, [cancel the store subscription](/guides/cancel-claude-subscription) and wait until the paid period ends before subscribing directly.[^commands.claude-discount.app_store_to_web]\n\ndon’t switch for a first-time coupon. your previous subscription still counts.[^commands.claude-discount.promotion_account_error]"
+    },
+    {
+      "h": "can i use a gift code or a guest pass instead?",
+      "md": "**a gift pays for access someone already bought.** a guest pass normally starts a trial that turns into a paid subscription.[^5][^commands.claude-discount.guest_pass_renewal]\n\n**if you have a gift**, open the original email in a browser and select **redeem your gift**. sign in to the account you want to use before confirming.[^5]\n\nan existing web pro subscriber who receives a pro gift normally gets credit toward future invoices. on annual billing, that can mean waiting until your next renewal. other purchases can use the credit first.[^5]\n\nif apple or google still bills you, your subscription must end before you can redeem the gift. compare that date with the gift’s expiry date now.[^5]\n\n**if you want a guest pass**, ask someone you know who has subscribed to pro or max for at least 31 days. individual offers can differ.[^commands.claude-discount.guest_pass_referrer] the usual limit is one pass per person and account.[^commands.claude-discount.guest_pass_eligibility]\n\nclaude requires you to be at least 18 and in a supported location.[^16] read the [claude trial terms and cancellation guide](/guides/claude-free-trial) before redeeming. to avoid the regular charge, cancel before the last day of the offer.[^12]"
+    },
+    {
+      "h": "do i qualify for the holiday double usage offer?",
+      "md": "**the date you created your account matters more than the date you started paying.** an eligible account created before 10 am pacific time on 21 december 2026 can qualify even if you subscribe later.[^commands.claude-discount.holiday_account_cutoff]\n\nfor team and eligible seat-based enterprise plans, the organization’s creation date counts. apple and google play subscriptions qualify too. anthropic may close the offer to new subscribers early.[^6]\n\nusage counts half as much against your included limits until 4 pm pacific time on 3 january 2027. api calls and credits cost the same as usual.[^commands.claude-discount.holiday_double_usage]\n\non pro, fable still runs on usage credits, so the double usage offer doesn’t cover it.[^6]\n\nthe separate one-time limit reset expired on 24 december. if your usage bar was already full, the remaining holiday offer won’t clear it.[^6]"
+    },
+    {
+      "h": "where should i look before paying for claude pro?",
+      "md": "**start with any access your school or employer already pays for.** a university can arrange discounted access across campus. see the [claude student discount guide](/guides/claude-student-discount) for individual options.[^commands.claude-discount.university_discount]\n\nfor a [nonprofit team](/guides/claude-for-nonprofits), verify through goodstack first. once approved, you get a setup email with the lower rate already applied.[^commands.claude-discount.nonprofit_verification]\n\nskip coupon sites, shared logins and resold accounts. keep your sign-in link private. anthropic expressly forbids selling guest passes or posting referral links on coupon and deal sites.[^commands.claude-discount.coupon_site_restrictions]\n\nif an offer asks you to sign in to somebody else’s account, walk away."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i combine two claude promo codes?",
+      "a": "anthropic’s default rule is one redemption per person and account. you can combine offers only when the sign-up terms allow it.[^12]"
+    },
+    {
+      "q": "is there an annual discount for claude max or ultra?",
+      "a": "no. as of 29 december 2026, anthropic bills max and ultra monthly.[^commands.claude-discount.max_ultra_billing] pro and team have discounted annual options. enterprise requires annual billing.[^commands.claude-discount.annual_plan_availability]"
+    },
+    {
+      "q": "will i get a refund if i cancel annual pro early?",
+      "a": "anthropic generally treats payments as non-refundable, subject to its terms and local requirements. in the eea and uk, you can request a refund in the app during the 14-day withdrawal period.[^2] cancelling keeps your access until the paid period ends. cancel at least 24 hours before renewal to avoid the next charge.[^2]"
+    },
+    {
+      "q": "does the open source offer require a popular github project?",
+      "a": "no. one way to qualify is to have at least 100 pull requests merged into other people’s repositories in the past 12 months. anthropic also invites applications from maintainers of important projects that fall outside its listed thresholds.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on pro pricing, occasional promotions and support coupons",
+      "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on plan prices, annual billing, education and refunds",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic guest pass terms",
+      "url": "https://www.anthropic.com/legal/guest-pass-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on paused gift purchases and gift expiry",
+      "url": "https://support.claude.com/en/articles/12938627-how-to-gift-a-claude-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on redeeming gifts and applying subscription credit",
+      "url": "https://support.claude.com/en/articles/12938695-how-to-redeem-a-claude-gift-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the holiday 2026 usage promotion",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude for teachers eligibility and dates",
+      "url": "https://support.claude.com/en/articles/15926041-claude-for-teachers-your-data-and-our-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the open source program and contributor requirements",
+      "url": "https://claude.com/contact-sales/claude-for-oss",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on nonprofit standard and access rates",
+      "url": "https://claude.com/solutions/nonprofits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude startups benefits and closed applications",
+      "url": "https://claude.com/changelog/claude-startups-expanded",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on usage bundle discounts and restrictions",
+      "url": "https://support.claude.com/en/articles/14246112-buy-usage-bundles",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic subscription offer terms, eligibility and renewal",
+      "url": "https://www.anthropic.com/legal/promotion-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on selecting annual billing when buying pro",
+      "url": "https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on switching pro to annual billing",
+      "url": "https://support.claude.com/en/articles/10185996-how-to-change-your-pro-plan-from-monthly-to-annual-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple’s us app store listing for claude and in-app subscription prices",
+      "url": "https://apps.apple.com/us/app/claude-by-anthropic/id6473753684",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on minimum age and supported locations",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (2 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

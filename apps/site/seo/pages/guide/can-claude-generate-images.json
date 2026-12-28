@@ -1,0 +1,260 @@
+{
+  "path": "/guides/can-claude-generate-images",
+  "type": "guide",
+  "title": "Can Claude generate images? Photos, SVGs and PNGs",
+  "nav": "claude image generation",
+  "h1": "can claude generate images?",
+  "description": "Find out why Claude gave you code, how to save an SVG or design as a PNG, and what to ask for when you need a photo or illustration.",
+  "keyword": "can claude generate images",
+  "keywords": [
+    "can claude generate images",
+    "claude image generation",
+    "does claude make images",
+    "can claude make pictures"
+  ],
+  "tags": [
+    "claude",
+    "image-generation",
+    "artifacts",
+    "design",
+    "prompts"
+  ],
+  "related": [
+    "/guides/claude-artifacts",
+    "/guides/claude-design-skill",
+    "/guides/claude-connectors",
+    "/vs/claude-vs-chatgpt",
+    "/guides/claude-motion"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-palette",
+      "p-magnifier"
+    ],
+    "bubble": "where’s my picture?"
+  },
+  "og_line": "from svg code to a png you can use.",
+  "answer": "**claude can’t generate photos or illustrations on its own.**[^commands.claude-images.photo_and_illustration_generation] on the web and desktop, it can draw diagrams, plot charts and build interactive visuals in chat.[^commands.claude-images.supported_visual_outputs] ask for an svg artifact for an icon, or use claude design for a page layout.[^commands.claude-images.svg_artifact][^commands.claude-images.design_outputs] for a photo, ask claude to write a prompt for an image generator.",
+  "table": {
+    "h": "what kinds of pictures can claude make?",
+    "intro": "claude can build a pottery class poster around a photo you already have.[^4] keep the date in an editable text layer so you can reuse the poster next month.[^4]",
+    "cols": [
+      "what you want",
+      "can claude make it?",
+      "what to ask for or use"
+    ],
+    "rows": [
+      {
+        "label": "a photo of hands shaping clay",
+        "cells": [
+          "no, on its own.[^commands.claude-images.photo_and_illustration_generation]",
+          "an image generator that takes a text prompt"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a watercolour of the studio",
+        "cells": [
+          "no, on its own.[^commands.claude-images.photo_and_illustration_generation]",
+          "an illustration generator, with a description of the scene and painting style"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a bowl icon",
+        "cells": [
+          "yes, as an svg artifact.[^commands.claude-images.svg_artifact]",
+          "a curved outline with a flat base and a transparent background"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "a booking flowchart",
+        "cells": [
+          "yes.[^commands.claude-images.diagram_prompt]",
+          "a diagram with a branch that sends people to the waiting list when a class fills up"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "a chart of bookings by date",
+        "cells": [
+          "yes, including a png file.[^commands.claude-images.png_chart_creation]",
+          "a bar for each class date, excluding cancelled bookings"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "a chart you can explore",
+        "cells": [
+          "yes.[^commands.claude-images.interactive_chart_prompt]",
+          "an interactive chart from your csv with a filter for each instructor"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "a poster or clickable booking demo",
+        "cells": [
+          "yes, in claude design.[^commands.claude-images.design_outputs]",
+          "a one-page poster with the class details, or a prototype that takes you from choosing a date to confirming a place"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why did claude give me code instead of a picture?",
+      "md": "**the code may already contain your drawing.** claude builds its visuals with html and svg, the same formats a browser can display.[^commands.claude-images.visual_rendering]\n\nif you asked for an icon and got a block of code, try this follow-up.\n\n```\nturn the drawing above into a standalone svg artifact and show me the preview. keep the background transparent. leave a little space around the edges so the outline doesn’t touch the frame.\n```\n\nyou can ask for a wider rim or a thinner outline in the same chat.[^1]\n\nif you already have a complete svg, copy everything from the opening `<svg` tag through the final `</svg>` tag. paste it into a plain text file, save it as `bowl.svg` and open it in a browser.[^5] leave out the backticks around the code."
+    },
+    {
+      "h": "how do i get claude to show a chart or diagram in chat?",
+      "md": "**ask for the diagram by name and tell claude what you want to see change.** claude chooses when to draw a visual automatically, so a question about a process can still get a text answer.[^commands.claude-images.automatic_visual_selection]\n\n```\ndraw the booking process as a flowchart. start when someone picks a date. show what happens if there’s a place left, if the class is full, and if someone cancels. put the decision on each branch.\n```\n\nas of 29 december 2026, custom visuals are in beta for everyone using chat or cowork on the web and desktop.[^commands.claude-images.custom_visual_availability] there’s nothing to switch on.[^commands.claude-images.automatic_visual_selection]\n\nif a complicated diagram comes out poorly, anthropic recommends opus for visualisation tasks.[^2]\n\nto keep a diagram you’ll revise later, choose **save as artifact**. claude doesn’t save an inline visual as a separate file automatically.[^commands.claude-images.visual_persistence] the [guide to claude artifacts](/guides/claude-artifacts) covers working on it after the first draft."
+    },
+    {
+      "h": "how do i save a claude image as a png?",
+      "md": "**for a finished claude design, open it and choose share → export → png.**[^commands.claude-images.design_png_export] to start a new layout, select **output** → **design** in the message box.[^commands.claude-images.design_creation_path]\n\n**for an svg**, use inkscape to turn the drawing into a png.\n\n1. for the bowl artifact, ask claude for the complete svg code and save it as `bowl.svg` as above.[^5] for an inline visual, choose **download**. the listed formats are `.svg` and `.html`. use the svg file for these steps.[^commands.claude-images.visual_download_formats]\n2. open the svg in inkscape. choose **file** → **export** and select **png**. older versions call it **file** → **export png image**.[^16][^7] the shortcut is `ctrl` + `shift` + `e` on windows and linux, or `cmd` + `shift` + `e` on a mac.[^6]\n3. choose **page** to keep the space around the icon, or **drawing** for a tight crop.[^7] newer versions may label the export areas differently. use the preview to see how much space surrounds the icon.[^16]\n4. set the image width in pixels, give the png a filename and click **export**.[^7]\n\nkeep the original svg. if you need a larger picture later, export it again at the new size.\n\n**for a chart**, you can skip the conversion. with file creation on, ask claude for a downloadable png.[^commands.claude-images.png_chart_creation]\n\n```\nmake a bar chart from the booking totals above. label each bar with its value. give me the finished chart as a downloadable png with a white background.\n```\n\nif you’re pasting into slides, **copy as image** takes a still snapshot.[^commands.claude-images.visual_static_copy]"
+    },
+    {
+      "h": "what should i ask claude if i need a photo or illustration?",
+      "md": "**ask claude to write the prompt for an image generator.** tell it where the picture will go, who will see it and which parts of the layout need to stay empty.\n\n```\nwrite one prompt i can paste into an image generator.\n\ni need a portrait photo for a poster advertising a beginner pottery class. show a pair of hands shaping a bowl on a wheel. keep the hands and bowl in the lower half. leave a quiet stretch of pale studio wall above them for a headline i’ll add later.\n\ndescribe the camera angle, lighting, colours, textures and aspect ratio. keep the scene believable for a working studio. exclude lettering, logos and watermarks. return only the finished prompt.\n```\n\npaste the result into your image generator. for an illustration, replace the photography instructions with the medium you want, such as watercolour on rough paper.\n\nadd the headline and date in claude design afterwards. that way, changing saturday to sunday takes a text edit.[^4]"
+    },
+    {
+      "h": "can i generate a photo without leaving claude?",
+      "md": "**yes. higgsfield makes a [custom connector](/guides/claude-connectors) that lets you request images inside a claude conversation.** higgsfield generates the picture.[^8]\n\nyour prompt and any reference pictures go to another company. higgsfield processes personal data in the us and may send it to other countries. its privacy policy doesn’t say where it stores your prompts or pictures.[^17]\n\nunder its standard terms, higgsfield may use your inputs and results to train its models. you can stop future training on your content by deleting that content or your account. separate enterprise agreements have different terms.[^9]\n\nhiggsfield requires you to be at least 18, or older if your local age of majority is higher. it excludes us-embargoed countries.[^9] claude also requires you to be at least 18, or older where the local minimum is higher, and in a supported region.[^11]\n\nas of 29 december 2026, higgsfield offers a trial to eligible accounts and requires a paid higgsfield plan afterwards. ask for the credit cost before generating.[^8]\n\non claude’s free plan, you can add one custom connector. on team and enterprise, someone with the appropriate organisation permissions has to add it first.[^10]\n\nanthropic hasn’t verified custom connectors like this one.[^10] review the permissions before granting access. a custom connector can change or delete data if its tools and permissions allow it.[^10]\n\nwatch for look-alike servers. use the exact address from higgsfield’s setup guide.\n\n1. on a personal account, open the **connectors** page at `claude.ai/customize/connectors` and choose **+ add** → **add custom connector**.[^10] higgsfield’s guide says **settings** → **plugins**, so the label may differ.[^8] on team and enterprise, an owner chooses **organization settings** → **connectors** → **add** → **custom** → **web**.[^10]\n2. enter `https://mcp.higgsfield.ai/mcp` as the server address.[^8] if claude shows **continue**, select it and confirm the name is **higgsfield**.[^10][^8]\n3. on a personal account, choose **add** → **connect**.[^8] on team and enterprise, the owner clicks **add**, then each member chooses **connect** next to **higgsfield** on the **connectors** page.[^10] sign in with your higgsfield account. you don’t need an api key.[^8]\n4. in the chat where you want to make the picture, click **+** at the bottom left → **connectors** and turn **higgsfield** on.[^10]"
+    },
+    {
+      "h": "can claude read a photo or screenshot i upload?",
+      "md": "**yes. claude can examine an uploaded picture and answer questions about it.**[^commands.claude-images.image_understanding] for a screenshot of a poster, ask which words are hard to read and where the eye goes first.\n\ncrop out private messages and account details before uploading. anthropic transfers personal data to its servers in the us or to other countries outside the eea and the uk.[^12] model training is opt-out on free, pro, max and ultra. team and enterprise have no training by default.[^13]\n\non a personal account, go to **settings** → **privacy** → **help improve our ai models** to turn training off.[^14] anthropic makes exceptions for safety reviews and material you choose to report.[^12]\n\nclick **+** at the bottom left of the chat box, choose **add files or photos**, select your picture and click **open**.[^commands.claude-images.image_upload_path]\n\n- **formats** include jpeg, png, gif and webp.[^commands.claude-images.supported_image_uploads]\n- **dimensions** can reach 8,000 × 8,000 pixels.[^commands.claude-images.chat_image_dimensions] anthropic recommends at least 1,000 × 1,000 for analysis.[^commands.claude-images.recommended_image_resolution]\n- **ordinary chat uploads** allow 20 files per chat and 500 mb per file. enterprise upload checks can lower that to 30 mb or less.[^commands.claude-images.chat_upload_limits]\n- **file creation** limits uploads and downloads to 30 mb per file when claude works on files in its computing environment.[^3]\n\nif the detail you care about is a tiny label, crop a second copy around that label. send the whole picture alongside it so claude can see where it belongs."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why can’t i see claude’s diagram on my phone?",
+      "a": "custom chat visuals don’t render in the ios or android apps. open the conversation on the web or desktop.[^commands.claude-images.custom_visual_mobile_limit] claude design works differently. you can request a design on your phone, then open it in **artifacts** to view or edit it.[^commands.claude-images.design_mobile_access]"
+    },
+    {
+      "q": "do i need claude pro to make a design?",
+      "a": "no. as of 29 december 2026, claude design is on by default on free, pro, max, ultra, team and enterprise.[^commands.claude-images.design_plan_availability] it draws from your [regular claude usage allowance](/ai-plans/claude-limits), including the usage you spend in claude code.[^commands.claude-images.design_usage_limits] design systems aren’t part of the free plan, though you can still download any you own.[^4]"
+    },
+    {
+      "q": "can claude see pictures inside a pdf or word document?",
+      "a": "claude reads pictures in pdfs of up to 100 pages. for pdfs of 101 to 1,000 pages, it reads the text only.[^commands.claude-images.embedded_image_reading] if the picture is inside a word document, upload it separately. claude extracts text from non-pdf documents and skips the embedded pictures.[^15]"
+    },
+    {
+      "q": "will someone else see the interactive chart if i share the chat?",
+      "a": "a recipient needs to sign in and open the shared chat on the web or desktop. visuals from cowork sessions won’t appear through a share link.[^2] if the recipient needs the numbers without the controls, send a static copy of the chart.[^commands.claude-images.visual_static_copy]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on what images claude can produce",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on custom visuals in chat and cowork",
+      "url": "https://support.claude.com/en/articles/13979539-custom-visuals-in-chat-and-cowork",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on file creation, svg artifacts and png charts",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on creating, editing and exporting claude designs",
+      "url": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mdn on saving svg code and viewing it in a browser",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorials/SVG_from_scratch/Getting_started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tutorial tactic on inkscape export shortcuts for mac, windows and linux",
+      "url": "https://tutorialtactic.com/blog/inkscape-shortcuts/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "inkscape beginners’ guide to exporting a png",
+      "url": "https://inkscape-manuals.readthedocs.io/en/latest/export-png.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "higgsfield on generating images inside claude and trial eligibility",
+      "url": "https://higgsfield.ai/claude-ai-image-generator",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "higgsfield terms on age, regional restrictions and model training",
+      "url": "https://higgsfield.ai/terms-of-use-agreement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on custom connector access and permissions",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic consumer terms on age and supported regions",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy policy on data transfers and training exceptions",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s comparison of model training defaults by plan",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing model improvement settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on image uploads and pictures embedded in documents",
+      "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "inkscape release notes on the redesigned export menu, formats and preview",
+      "url": "https://wiki.inkscape.org/wiki/Release_notes/1.2",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "higgsfield privacy policy on us processing, international transfers and data retention",
+      "url": "https://higgsfield.ai/privacy-policy",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "path": "/guides/claude-for-legal-work",
+  "type": "guide",
+  "title": "Claude for legal work | Client privacy and contract review",
+  "nav": "claude for legal work",
+  "h1": "can lawyers use claude for legal work?",
+  "description": "Compare Claude’s privacy and retention rules by plan, set up legal plugins and Word redlining, and copy four contract review prompts.",
+  "keyword": "claude for legal work",
+  "keywords": [
+    "claude for legal work",
+    "claude for lawyers",
+    "claude legal plugin",
+    "can lawyers use claude",
+    "claude for contract review"
+  ],
+  "tags": [
+    "claude",
+    "legal",
+    "privacy",
+    "contract-review",
+    "prompts"
+  ],
+  "related": [
+    "/guides/claude-for-word",
+    "/ai-plans/claude-team-and-enterprise",
+    "/guides/claude-connectors",
+    "/guides/claude-memory"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-books",
+      "p-shield"
+    ],
+    "bubble": "show me the clause"
+  },
+  "og_line": "ask for the clause and the page.",
+  "answer": "**claude can review contracts against your playbook and suggest redlines in word.**[^1] ask your bar and your firm before sharing client files. anthropic excludes team and enterprise content from training by default.[^commands.claude-legal.commercial_training] the word add-in ignores your firm’s custom retention settings.[^commands.claude-legal.word_retention_override] open every case claude cites.",
+  "table": {
+    "h": "does claude keep client files or train on them?",
+    "intro": "as of 29 december 2026, anthropic believes lawyers can configure its commercial products to preserve privilege and confidentiality.[^commands.claude-legal.privilege_and_confidentiality] its june 2026 guidance gives no guarantee for your matter and offers no legal advice.[^2]\n\nanthropic says warner, morgan, tate and assini recognized ai-assisted litigation prep by self-represented litigants and lawyers as protected work product. it doesn’t identify the account types. none were appellate decisions.[^2]\n\nin morgan, the court approved language allowing uploads only if the provider’s contract barred it from training on, retaining or disclosing confidential data beyond what the service required.[^2]\n\nthese are the rules for ordinary chats. word has separate rules below.",
+    "cols": [
+      "plan",
+      "privilege and confidentiality",
+      "model training",
+      "chat retention"
+    ],
+    "rows": [
+      {
+        "label": "consumer (free, pro, max, ultra)",
+        "cells": [
+          "anthropic says the court in united states v. heppner denied privilege for a defendant’s chats. it points to the consumer privacy terms and the lack of direction from his lawyers.[^2]",
+          "opt-out.[^3] anthropic can use chats you allow for improvement. flagged chats can still help train safety models.[^commands.claude-legal.consumer_training]",
+          "anthropic’s retention article names free, pro and max. it doesn’t mention ultra.[^4] no fixed expiry stated. normally deleted from servers within 30 days after you delete a chat. with training enabled, de-identified training data can stay up to 5 years.[^4]"
+        ],
+        "src": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "label": "team",
+        "cells": [
+          "commercial terms include confidentiality commitments. anthropic’s view on privilege depends on configuration and practice.[^commands.claude-legal.privilege_and_confidentiality]",
+          "customer content excluded by default.[^commands.claude-legal.commercial_training]",
+          "saved until you delete the conversation. anthropic normally removes the server copy within 30 days of deletion.[^5][^6]"
+        ],
+        "src": [
+          2,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "enterprise",
+        "cells": [
+          "the same commercial confidentiality commitments apply.[^commands.claude-legal.privilege_and_confidentiality] your firm can also control retention.[^commands.claude-legal.enterprise_retention]",
+          "customer content excluded by default.[^commands.claude-legal.commercial_training]",
+          "kept indefinitely by default. owners can set a retention period of at least 30 days. chats inside projects follow the project’s period.[^7]"
+        ],
+        "src": [
+          2,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where does my client’s data go?",
+      "md": "**anthropic says it stores commercial customer data in the us.** unless your firm arranges otherwise, processing can also take place in europe, asia and australia.[^9] safety review, support and incident response can also happen in other countries where anthropic or its affiliates operate.[^9]\n\nits consumer privacy policy describes transfers to the us and other countries outside the uk and european economic area.[^8]\n\nanthropic links to separate routing options for enterprise customers on usage-based billing.[^9] if your matter has a location restriction, ask your firm to confirm the storage and processing arrangements in its current agreement.\n\non its most capable models, anthropic keeps prompts and replies for 30 days where safety monitoring requires it.[^commands.claude-legal.safety_monitoring_retention] human reviewers can access that material only after an automated flag.[^commands.claude-legal.human_safety_review]\n\nthere are longer exceptions. anthropic can retain inputs and outputs flagged for a usage policy violation for up to 2 years. legal requirements can also extend retention.[^4][^6]"
+    },
+    {
+      "h": "what settings should i change before uploading a file?",
+      "md": "**start in the account your firm has cleared for the matter.** until you have that clearance, try the examples in anthropic’s legal artifact gallery without adding client data.[^17]\n\n1. on a personal account, select your name → **settings** → **privacy**. turn off **help improve our ai models**.[^10] avoid the thumbs buttons on sensitive chats. submitting feedback can keep the whole conversation for up to 5 years.[^commands.claude-legal.consumer_feedback_retention]\n2. on enterprise, ask your owner to inspect **organization settings** → **data and privacy**. shortening a period schedules older material for permanent deletion when saved. review the project period separately. a chat inside a project can otherwise stay indefinitely.[^7]\n3. check unified claude’s mode. **auto** can be the default on pro, max, ultra and team. enterprise defaults to **manual** except in chrome’s cowork side panel.[^11]\n4. **auto** can run connector tools marked **needs approval** without asking unless a safety check flags the action.[^11] choose **manual** at the bottom of the message box and review any **always allow** permissions that still apply.[^11] on mobile, tap **+** → **permission** → **manually approve**. look under **more** if **permission** is missing.[^11]\n5. for tools that send email or change records, open the connector → **permissions** → **tool permissions**. choose **always ask** where available. anthropic is rolling this option out, and your organization’s settings take priority.[^12] choosing **always allow** for the tool or its group overrides **always ask**. claude may get the same information through another tool without asking.[^12]\n\nif you’re comparing [team and enterprise](/ai-plans/claude-team-and-enterprise), ask who will manage retention and who can authorize connections to matter folders."
+    },
+    {
+      "h": "which claude legal plugin do i need?",
+      "md": "**for contract review or an initial pass over a non-disclosure agreement, look for legal in claude’s plugin directory.**[^13] anthropic also offers 12 practice-area plugins in cowork.[^commands.claude-legal.legal_plugins] these include tools for commercial and litigation work.[^15]\n\ncowork requires pro, max, ultra, team or enterprise.[^12] enterprise admins enable the legal plugins and connectors in workspace settings.[^commands.claude-legal.legal_connector_activation]\n\ninspect the services bundled with a plugin before installing it. the **legal** marketplace plugin is for in-house teams and includes 7 connectors for atlassian, box, docusign, egnyte, gmail, google calendar and slack.[^13] cowork reaches external services through anthropic’s cloud.[^14]\n\nmore than 20 legal [connectors](/guides/claude-connectors) cover research, document management, contracts and discovery.[^commands.claude-legal.legal_connectors]\n\n- imanage can retrieve document versions. ironclad can retrieve renewal dates and clauses. each requires your own subscription, account and api key.[^15]\n- courtlistener offers public federal opinions and dockets.[^15]\n- anthropic lists cocounsel legal as a third-party plugin built and maintained by thomson reuters.[^15] your cocounsel queries go to thomson reuters’ service.[^21] the plugin requires a separate subscription with its connector enabled.[^15]\n\nopen **customize** → **plugins** → **discover**, select the plugin and choose **add**.[^14] the practice-area setup interview asks about your firm’s playbook, escalation chain, risk thresholds and house style.[^commands.claude-legal.plugin_setup]"
+    },
+    {
+      "h": "can claude redline a contract in word?",
+      "md": "**yes. anthropic lists pro, max, team and enterprise for word redlining.**[^commands.claude-legal.word_redlining_plans] the word guide lists the same four plans.[^16] neither names ultra, though anthropic’s pricing table includes claude for microsoft 365 on ultra and excludes the free plan.[^3]\n\nfirst, confirm that your firm permits the add-in. a direct connection sends anthropic your conversation, the document content claude reads and any attachments.[^commands.claude-legal.word_data_transmission] the add-in ignores custom retention settings.[^commands.claude-legal.word_retention_override] anthropic normally deletes backend inputs and outputs within 30 days, with exceptions and a further cache lasting several hours.[^commands.claude-legal.word_backend_retention]\n\non enterprise, ask your admin to block restricted microsoft purview labels before opening client documents. this can prevent claude from reading protected files or uploading them as attachments.[^commands.claude-legal.word_sensitivity_labels]\n\nuse trusted documents only. hidden instructions in a counterparty’s comments or markup can expose data or trigger unwanted edits.[^commands.claude-legal.word_prompt_injection]\n\n1. to install it yourself, find **claude for microsoft 365** in microsoft appsource and select **get it now**. open word, activate the add-in and sign in with your claude account.[^16] if your admin deployed it, activate [claude for word](/guides/claude-for-word) under **home** → **add-ins** on windows or **tools** → **add-ins** on mac and sign in.[^16]\n2. ask claude for a list of the other side’s changes.[^commands.claude-legal.counterparty_redline_review] this keeps your review of their revisions separate from claude’s suggested edits.\n3. turn on tracked changes mode.[^commands.claude-legal.word_tracked_changes]\n4. select the passage you want to change and ask claude to make your edits.[^16]\n5. review each insertion and deletion in word’s review pane and accept or reject it yourself.[^commands.claude-legal.word_tracked_changes]\n\nhave a lawyer review the final document before it goes out.[^16]"
+    },
+    {
+      "h": "what should i ask claude to do in a contract review?",
+      "md": "**give claude a narrow question and require the wording behind every answer.** use a copy with visible page numbers. if the pagination differs between drafts, keep both versions available.\n\n**find the liability caps.** word can link its answers to relevant sections.[^commands.claude-legal.liability_cap_review]\n\n```text\nlist each party’s liability cap separately. find every exception and any definition the cap depends on. quote each supporting clause verbatim with its section and printed page. mark anything you cannot locate as unverified. do not infer a missing cap.\n```\n\n**compare the contract with your playbook.** the playbook review tool can put each clause beside your firm’s position.[^commands.claude-legal.playbook_review]\n\n```text\ncompare the agreement with the attached playbook. for each difference, quote the contract clause and the matching playbook rule. give the file, section and page for each quote. distinguish an approved fallback from a deviation. list missing clauses separately. never guess a page.\n```\n\n**review the other side’s markup.** in word, open the returned copy with tracked changes. claude can summarize the revisions in that document and group them by severity.[^commands.claude-legal.counterparty_redline_review] to compare two separate drafts, attach both to the same chat.[^20] keep the comparison separate from any editing request.\n\n```text\nuse the tracked changes in the open document or compare the two attached drafts. group revisions by severity using our playbook. quote the old and new clause side by side. give each quote’s file, section and page. label insertions and deletions. flag unreadable text and unverified pages. do not edit or accept changes.\n```\n\n**build a renewal register.** tabular review links each agreement’s answers to the underlying passages.[^commands.claude-legal.multi_contract_review]\n\n```text\nmake one row per agreement. extract the renewal date, notice period, notice method and termination terms. for every entry, quote the exact clause with its file name, section and page. flag conflicting amendments. leave dates unverified if the triggering event is missing.\n```\n\nbefore putting a date in the calendar, read the quoted clause and any amendment it points to. a notice period alone won't tell you the deadline if the agreement starts on an event you haven’t confirmed."
+    },
+    {
+      "h": "can i trust claude’s case citations?",
+      "md": "**open every case in a primary source.** claude can produce convincing invented quotations.[^commands.claude-legal.citation_accuracy] generative ai can invent entire cases.[^18]\n\nmatch the case name, court and date. go to the cited page or paragraph and compare the quotation word for word. read enough of the opinion to confirm the point comes from the court’s reasoning. a passage can quote an argument the court went on to reject.[^18]\n\nif you cannot find the opinion or the passage, leave the citation out until you can verify it. asking claude to confirm its own answer gives you another generated answer.[^18]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does an incognito chat keep client information out of claude’s servers?",
+      "a": "no. anthropic excludes incognito chats from model improvement.[^commands.claude-legal.consumer_incognito] it normally retains them for 30 days, and enterprise retention rules can extend that period. team and enterprise owners can access them through organizational exports.[^19]"
+    },
+    {
+      "q": "does clearing claude’s history in word delete the uploaded files?",
+      "a": "no. clearing history in the add-in’s **settings** removes the browser copy. it leaves messages and attachments held by anthropic in place. reinstalling the add-in also leaves the local history intact.[^commands.claude-legal.word_local_history]"
+    },
+    {
+      "q": "can my firm audit claude’s work in word?",
+      "a": "word sessions appear in the enterprise compliance api if your organization has enabled it. they do not appear in enterprise audit logs.[^commands.claude-legal.word_enterprise_auditing]"
+    },
+    {
+      "q": "can i use claude to review an old word document?",
+      "a": "save a legacy `.doc` file as `.docx` first. the add-in supports word on the web. windows requires microsoft 365 version 2205 build 15202.10000 or later. mac requires word 16.61 build 22040100 or later and macos 13.3 or later. word on ipad and android and perpetual or volume-license editions of word 2016 and 2019 are unsupported.[^commands.claude-legal.word_supported_versions]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on contract review and tools for legal teams",
+      "url": "https://claude.com/solutions/legal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s position on privilege, confidentiality and configuration",
+      "url": "https://support.claude.com/en/articles/15707726-using-claude-for-legal-work-privilege-confidentiality-and-how-to-think-about-configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s plan comparison and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on consumer chat deletion and training data retention",
+      "url": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on conversation retention for team organizations",
+      "url": "https://support.claude.com/en/articles/18342806-set-up-and-manage-the-new-unified-claude-experience-for-your-team-organization",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on commercial data deletion and retention exceptions",
+      "url": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on enterprise retention settings for chats and projects",
+      "url": "https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on commercial data storage and processing locations",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on switching off model improvement",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on manual and automatic permissions in unified claude",
+      "url": "https://claude.com/docs/cowork/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on cowork plans and connector approval settings",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude marketplace listing for the legal plugin",
+      "url": "https://claude.com/marketplace/plugins/legal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on plugin availability, installation and connections",
+      "url": "https://support.claude.com/en/articles/13837440-use-plugins-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s legal plugin repository and connector subscription requirements",
+      "url": "https://github.com/anthropics/claude-for-legal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s word add-in guide, data handling and supported versions",
+      "url": "https://claude.com/docs/office-agents/word",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s gallery of legal artifacts with example data",
+      "url": "https://claude.com/changelog/artifacts-for-legal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us bankruptcy court for new mexico on invented cases, verifying quotations and pinpoint citations",
+      "url": "https://www.nmb.uscourts.gov/sites/default/files/NM%20Bankruptcy%20Court%20AI%20Guidance.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on incognito chat retention and organization exports",
+      "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on attaching multiple documents to a claude chat",
+      "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "thomson reuters on how the cocounsel legal connector receives requests from claude",
+      "url": "https://www.thomsonreuters.com/en-us/help/cocounsel/legal/integrations/connectors/cocounsel-legal-mcp-connector",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

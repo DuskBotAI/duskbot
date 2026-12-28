@@ -14,7 +14,7 @@ import { daysBetween, omit } from './config.mjs';
 import { tokens } from './plan.mjs';
 import { BudgetSpent } from './state.mjs';
 
-const BOOKS = { agents: 'agents', products: 'products', models: 'models', 'commands-coding': 'commands', 'commands-assistants': 'commands' };
+const BOOKS = { agents: 'agents', products: 'products', models: 'models', 'commands-coding': 'commands', 'commands-assistants': 'commands', 'commands-claude': 'commands' };
 export const FACT_FILES = [...Object.keys(BOOKS), 'lists'];
 const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const bare = (u) => String(u).replace(/^https?:\/\/(?:www\.)?|#.*$|\/+$/g, '');

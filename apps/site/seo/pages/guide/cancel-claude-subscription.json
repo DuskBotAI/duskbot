@@ -1,0 +1,231 @@
+{
+  "path": "/guides/cancel-claude-subscription",
+  "type": "guide",
+  "title": "How to cancel your Claude subscription and keep your chats",
+  "nav": "cancel claude",
+  "h1": "how do i cancel my claude subscription and keep my chats?",
+  "description": "Find the steps for web, iPhone, Android, Team and gifts. Export your chats, stop extra charges and see how to request a Claude refund.",
+  "keyword": "cancel claude subscription",
+  "keywords": [
+    "cancel claude subscription",
+    "how to cancel claude pro",
+    "claude refund",
+    "cancel claude max",
+    "claude cancel on iphone"
+  ],
+  "tags": [
+    "claude",
+    "subscriptions",
+    "billing",
+    "refunds"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/guides/claude-free-plan",
+    "/guides/claude-free-trial",
+    "/alternatives/claude"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-button",
+      "p-receipt"
+    ],
+    "bubble": "keep the chats"
+  },
+  "og_line": "stop the renewal. keep your chats.",
+  "answer": "for web or desktop purchases, cancel your claude subscription under **settings** → **billing** → **cancel**.[^commands.claude-cancel.web_desktop_cancellation] if apple or google play billed you, cancel in that store.[^2] do it at least **24 hours before renewal**.[^commands.claude-cancel.cancellation_deadline] paid access lasts through the current billing period.[^commands.claude-cancel.paid_access_end] your chats, projects and files stay on your account.[^1]",
+  "table": {
+    "h": "where do i cancel my claude subscription?",
+    "intro": "follow the receipt, even if you use claude on a different device now. pro, max and ultra subscriptions go through the service you originally paid.[^commands.claude-cancel.cancellation_platform]",
+    "cols": [
+      "where you paid",
+      "where to start",
+      "how to stop renewal"
+    ],
+    "rows": [
+      {
+        "label": "web or desktop",
+        "cells": [
+          "click your name or initials at the bottom left of claude.[^commands.claude-cancel.web_desktop_cancellation]",
+          "open settings → billing → cancel.[^commands.claude-cancel.web_desktop_cancellation]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "iphone or ipad",
+        "cells": [
+          "open claude’s side menu. tap the gear or your initials at the bottom.[^commands.claude-cancel.iphone_cancellation]",
+          "tap billing → manage subscription and follow apple’s cancellation prompts.[^commands.claude-cancel.iphone_cancellation]"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "android",
+        "cells": [
+          "open claude’s side menu. tap the gear, your initials or your photo.[^commands.claude-cancel.android_cancellation]",
+          "tap billing → manage subscriptions. finish cancelling in google play.[^commands.claude-cancel.android_cancellation]"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "team",
+        "cells": [
+          "an owner or primary owner must do it. after cancellation, removing members requires support.[^5]",
+          "cancel under organization settings → billing. the team keeps access through this billing cycle.[^commands.claude-cancel.team_cancellation]"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "gift",
+        "cells": [
+          "if a higher-tier gift replaced your paid plan, your old plan usually restarts when the gift ends.[^6]",
+          "in a browser, open settings → billing and cancel at least 24 hours before the gift ends. you keep the remaining gift time.[^6] if you resubscribe before the cancelled gift ends, your previous paid plan won’t restart.[^commands.claude-cancel.gift_cancellation]"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i save my claude chats before i cancel?",
+      "md": "**request an export first if you want a copy on your computer.** you can cancel while you wait for the email because paid access lasts until the billing period ends.[^commands.claude-cancel.paid_access_end] exports are available on claude’s free plan too.[^commands.claude-cancel.chat_export]\n\n1. on the web or desktop, open **settings** → **privacy** → **export data**. the mobile apps can’t start an export.[^commands.claude-cancel.chat_export]\n2. stay signed in and download the files as soon as the email arrives. the link expires after 24 hours and may work only once.[^commands.claude-cancel.export_download_deadline]\n3. if you get a tiny file called `manifest.json`, open it and download each link inside. unpack each zip into a separate folder so matching filenames don’t overwrite each other.[^7]\n4. save your original uploads and download any [claude artifacts](/guides/claude-artifacts) you need. the export leaves out uploaded files and gives you links to artifacts instead of copies.[^commands.claude-cancel.export_exclusions]\n\non pro, max and ultra, the export includes your claude duet chats, working notes and scheduled tasks. it leaves out duet files and your saved personal finance dashboard.[^7]\n\non team, ask an owner to enable individual exports if the button is missing. primary owners export the whole organization from **organization settings** → **data and privacy**.[^7]"
+    },
+    {
+      "h": "how do i stop the next claude charge today?",
+      "md": "**cancel now, even if renewal is less than 24 hours away.** inside that window, the next payment could still go through.[^commands.claude-cancel.cancellation_deadline]\n\n1. find your latest receipt and match it to the table above. if you paid on the web, search your inbox for `Your receipt from Anthropic`.[^commands.claude-cancel.charge_receipt_lookup]\n2. auto-reload can buy more credits while your paid plan is still active. switch it off under **settings** → **usage** → **usage credits** on the web, the only place it’s available.[^13] if you enabled usage credits, turn them off too.[^commands.claude-cancel.disable_extra_usage]\n3. follow your cancellation route in the table. save the confirmation and the date your paid access ends.\n\nalready removed the app? you can finish without reinstalling it.\n\n- **iphone:** open your phone’s **settings** → **your name** → **subscriptions** → **claude** → **cancel subscription**.[^3]\n- **android:** sign in to the google account with your claude subscription.[^4] open **subscriptions** in google play, select **claude** and tap **cancel subscription**. uninstalling the app leaves the subscription running.[^4]\n\nif you linked a bank in personal finance, unlink it before the paid period ends. the bank stays connected even after you lose access to that feature.[^2]"
+    },
+    {
+      "h": "why is the cancel button missing, or why was i charged again?",
+      "md": "**start with the account on the receipt and the description of the charge.** a renewal and an automatic credit purchase have separate receipts.[^8]\n\n**claude says you’re on the free plan.** try the other email addresses you might have used to subscribe. a failed payment can also move you to the free plan. look under **settings** → **billing** for the latest payment status.[^commands.claude-cancel.missing_paid_plan]\n\n**apple shows no cancel button.** scroll to the bottom of the subscription. apple says a missing cancel button or a red expiry message means you’ve already cancelled.[^3]\n\n**a payment appeared after you cancelled.** on the web, open **settings** → **billing** → **invoices** → **view** beside that payment.[^commands.claude-cancel.charge_receipt_lookup] compare the billing period with your cancellation date. look for a usage credit purchase or auto-reload before assuming the plan renewed.[^8]\n\n**google play shows a pending payment.** google can place a card hold up to 48 hours before renewal, or up to 5 days ahead in india and brazil. see whether the payment has settled before treating it as another renewal.[^4]"
+    },
+    {
+      "h": "can i get a claude refund after cancelling?",
+      "md": "**cancelling stops renewal, but a refund isn’t automatic.** anthropic generally keeps payments already made, with exceptions under its consumer terms, local law or for fraud.[^commands.claude-cancel.general_refund_policy]\n\nin the **european economic area and the uk**, you may qualify for a refund within **14 days of purchase**. anthropic deducts an amount based on how much you used.[^commands.claude-cancel.eea_uk_refund] look in **settings** first. you may see a refund option there.[^14]\n\n**if anthropic billed you**\n\n1. sign in, click your name at the bottom left and choose **help** → **get help**. open the messenger on the right.[^commands.claude-cancel.refund_support_entry]\n2. choose **send us a message** → **accept** → **claude refund request**. pick a reason and follow the prompts to see whether you qualify.[^commands.claude-cancel.refund_eligibility_steps]\n3. if you qualify, finish in the same support chat to cancel your plan and get your refund.[^commands.claude-cancel.refund_eligibility_steps]\n\n**if apple billed you**, only apple can approve the refund. sign in at `reportaproblem.apple.com` with the purchasing account. choose **i’d like to** → **request a refund**, pick a reason, tap **next**, select claude and submit.[^commands.claude-cancel.apple_refund_request] cancel separately because the refund request leaves renewal on.[^commands.claude-cancel.apple_refund_cancellation]\n\n**if google play billed you**, contact claude support with the payment details for an active subscription.[^commands.claude-cancel.android_active_refund] for an inactive one, send your google play email or the order number beginning with `GPA.` on your receipt.[^commands.claude-cancel.android_inactive_refund]"
+    },
+    {
+      "h": "what happens to my chats, projects and claude code?",
+      "md": "**your chats, projects and files stay on your account.** when your pro, max or ultra billing period ends, your account moves to [claude’s free plan](/guides/claude-free-plan).[^1]\n\nas of 29 december 2026, the free plan lets you create up to 5 projects. anthropic doesn’t say whether you can still edit projects above that limit after you downgrade.[^9]\n\nanthropic’s plan comparison shows that the free plan doesn’t include claude code.[^1] access through an individual subscription requires an active pro, max or ultra plan, so expect it to end with the paid period.[^10][^commands.claude-cancel.paid_access_end]\n\nif your terminal uses `ANTHROPIC_API_KEY`, it can still run up separate api charges. review your console billing settings if you enabled auto-reload there.[^10]\n\nuse any remaining limit resets before your plan ends. anthropic can’t guarantee you’ll get them back if you resubscribe.[^2]\n\nwhen your paid plan ends, you lose access to claude duet and its scheduled tasks pause. anthropic keeps your duet data. if you don’t want it kept, delete it before your plan ends.[^2]\n\n**leave your account open if you want your chats.** deleting it permanently takes away access to your conversations, projects and other saved data. you can’t recover the account.[^commands.claude-cancel.account_deletion_consequences]\n\nif you do want to delete it, finish downloading your export first. cancel the subscription and wait until the paid period or gift ends before deleting the account.[^commands.claude-cancel.deletion_waiting_period]"
+    },
+    {
+      "h": "what happens to my unused claude credits?",
+      "md": "**the answer depends on whether you bought the credits or received them with your plan.**\n\n- **purchased usage credits** stay on your account without a refund. you need an active paid plan to spend them. deleting your account normally forfeits the balance.[^commands.claude-cancel.purchased_credits_after_cancellation]\n- **monthly api credits** included with max, ultra and team stop coming when you cancel or get a plan refund. you can spend the current credits until the billing cycle ends. they can’t be refunded.[^commands.claude-cancel.monthly_api_credits]\n\nas of 29 december 2026, [usage credits](/guides/claude-usage-credits) bought before 7 december 2026 don’t expire. later purchases generally expire after 12 months, including purchases on 7 december. dates vary by country, so look under **settings** → **usage** for yours.[^commands.claude-cancel.usage_credit_expiration]"
+    },
+    {
+      "h": "can i downgrade from claude max to pro instead?",
+      "md": "**yes. if you still need claude code, pro includes it and costs less than max.**[^1]\n\non the web, open **settings** → **billing** → **manage subscription** and choose the lower plan. the change takes effect at the end of your billing period.[^1]\n\nif apple bills you, open **settings** → **your name** → **subscriptions** → **claude** → **see all plans** to see the alternatives apple offers.[^11]\n\ncompare [claude pro and max](/ai-plans/claude-pro-vs-max) before switching. moving to pro stops new monthly api credits, though you can spend existing ones until they expire.[^12]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i cancel claude if i can’t log in?",
+      "a": "contact anthropic support from another email address and copy the email tied to your paid account. ask support to cancel the subscription and say whether you’re requesting a refund too.[^commands.claude-cancel.refund_support_entry]"
+    },
+    {
+      "q": "can i import my exported chats into another claude account?",
+      "a": "anthropic doesn’t offer imports or chat transfers between personal accounts. keep the downloaded files as a copy you can read outside claude.[^7] if you join a team or enterprise organization with the same email address, you can move much of your work into its workspace without an export.[^7]"
+    },
+    {
+      "q": "will a claude gift change my renewal date?",
+      "a": "a gift for the same tier as your active web plan usually adds account credit and leaves your renewal date alone. a higher-tier gift can temporarily replace your plan. if your old annual plan restarts afterward, you can be billed for a full year.[^6]"
+    },
+    {
+      "q": "can i get a claude refund while my bank disputes the payment?",
+      "a": "anthropic support can’t process a refund while the bank dispute is pending.[^commands.claude-cancel.general_refund_policy] you can wait for your bank to resolve it or withdraw the dispute so support can process a refund if you qualify.[^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude plan comparison and “managing your plan” faq on downgrades, cancellation and saved data",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on cancelling claude pro, max or ultra",
+      "url": "https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on cancelling an app store subscription",
+      "url": "https://support.apple.com/en-us/118428",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google play on cancelling subscriptions and pending payment holds",
+      "url": "https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid&hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on cancelling a team subscription",
+      "url": "https://support.claude.com/en/articles/9267323-cancel-your-organization-s-team-plan-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on gift subscriptions and when a previous plan restarts",
+      "url": "https://support.claude.com/en/articles/12938695-how-to-redeem-a-claude-gift-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on exporting chats, files and artifacts",
+      "url": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on reading subscription invoices and usage credit receipts",
+      "url": "https://support.claude.com/en/articles/16607638-understanding-your-pro-max-or-ultra-plan-invoices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on creating projects and the free plan limit",
+      "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude code subscriptions and separate api charges",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on switching to a different subscription plan",
+      "url": "https://support.apple.com/en-us/118448",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on monthly api credits after a downgrade",
+      "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on managing usage credits and web-only auto-reload",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on refund options in settings and pending bank disputes",
+      "url": "https://support.claude.com/en/articles/12386328-request-a-refund-for-a-paid-claude-plan",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (5 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

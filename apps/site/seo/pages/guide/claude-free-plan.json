@@ -1,0 +1,256 @@
+{
+  "path": "/guides/claude-free-plan",
+  "type": "guide",
+  "title": "Claude free plan limits and when to pay for Pro",
+  "nav": "claude free plan",
+  "h1": "what do you get on the claude free plan?",
+  "description": "Compare Claude Free and Pro, find out when your usage resets, learn five ways to make it last and see how to opt out of model training.",
+  "keyword": "claude free plan",
+  "keywords": [
+    "claude free plan",
+    "is claude free",
+    "claude free limits",
+    "claude free vs pro",
+    "is claude ai free"
+  ],
+  "tags": [
+    "claude",
+    "free-plan",
+    "limits",
+    "pricing",
+    "privacy"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-limits",
+    "/guides/claude-free-trial",
+    "/guides/use-claude-code-free"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-coins",
+      "p-mug"
+    ],
+    "bubble": "do i need pro?"
+  },
+  "og_line": "the clock starts with your first message.",
+  "answer": "yes, claude has a free plan and you don’t need a credit card.[^commands.claude-free.credit_card] you can chat, search the web, create files and run code.[^commands.claude-free.free_capabilities] there’s no fixed message count.[^commands.claude-free.message_count] your session allowance refills five hours after your first message.[^commands.claude-free.session_reset] anthropic’s pricing table lists a weekly limit on free but gives no number.[^commands.claude-free.free_usage_limits] pay if limits regularly interrupt your work.",
+  "table": {
+    "h": "what does claude pro add to the free plan?",
+    "intro": "as of 29 december 2026, pro gives you more usage, more models and tools for working inside other apps.[^commands.claude-free.when_to_upgrade] both plans include memory, app connections and [artifacts](/guides/claude-artifacts).[^commands.claude-free.free_capabilities]",
+    "cols": [
+      "feature",
+      "free",
+      "pro"
+    ],
+    "rows": [
+      {
+        "label": "models",
+        "cells": [
+          "sonnet 5.6 by default[^commands.claude-free.default_model], plus haiku[^commands.claude-free.model_access]",
+          "adds opus. fable costs extra in usage credits[^commands.claude-free.model_access]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "claude code",
+        "cells": [
+          "no. you can still run code in a regular chat[^commands.claude-free.claude_code]",
+          "included[^commands.claude-free.claude_code]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "projects",
+        "cells": [
+          "up to 5[^commands.claude-free.project_count]",
+          "included. anthropic’s comparison gives no maximum[^commands.claude-free.project_count]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "claude in chrome",
+        "cells": [
+          "no[^commands.claude-free.chrome_extension]",
+          "included[^commands.claude-free.chrome_extension]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "office apps",
+        "cells": [
+          "claude’s own docs, sheets, slides and whiteboards. no microsoft 365 or google workspace add-ins[^commands.claude-free.office_integrations]",
+          "adds claude for microsoft 365, outlook and google workspace (beta)[^commands.claude-free.office_integrations]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "research",
+        "cells": [
+          "ordinary web search only[^commands.claude-free.research]",
+          "web search and research[^commands.claude-free.research]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "scheduled tasks",
+        "cells": [
+          "no[^commands.claude-free.scheduled_tasks]",
+          "hand off work and schedule tasks[^commands.claude-free.scheduled_tasks]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "usage",
+        "cells": [
+          "5-hour limit. see the note on weekly limits below[^commands.claude-free.free_usage_limits]",
+          "at least 5 times the free allowance per session, plus a weekly limit[^commands.claude-free.when_to_upgrade]"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i need to sign up for claude free?",
+      "md": "you need to be at least 18.[^commands.claude-free.eligibility] you must be in a location where anthropic offers claude.[^2][^4]\n\nyou’ll also need a mobile number from a supported location.[^3] it must be able to receive a verification text.[^3]\n\nuse a number you plan to keep. anthropic says you can’t change it after verification. landlines and numbers from internet calling apps won’t work.[^3]\n\nopen `claude.ai` in your browser to get started. you can also use the desktop app on mac or windows, or the mobile app on ios or android.[^4]\n\nif you’re looking for a way to try the paid features, the [claude free trial guide](/guides/claude-free-trial) covers that separately."
+    },
+    {
+      "h": "how many messages can i send on claude free?",
+      "md": "**anthropic doesn’t give you a fixed number of messages per day.** how far your allowance goes depends on the model, the work you ask for and the conversation so far.[^commands.claude-free.message_count]\n\nthe length of your message and the size of any attachments both count.[^5] web searches, file creation and higher effort settings also use up your allowance faster.[^5]\n\ndemand can change how many messages you get.[^4] and your phone, browser and desktop app all draw from the same allowance.[^commands.claude-free.shared_usage]\n\nanthropic’s pricing table lists a weekly limit on free. it doesn’t put a number on it.[^commands.claude-free.free_usage_limits] its faq and usage guide describe weekly limits only for paid plans.[^1][^6]"
+    },
+    {
+      "h": "when does the claude free limit reset?",
+      "md": "**count five hours from the first message of your session.** if you start at noon, your session refills at 5 pm, even if you use it up well before then.[^commands.claude-free.session_reset]\n\nif you see a weekly limit warning, the next five-hour reset won’t clear it. weekly limits have their own reset time.[^6]\n\nlook under **settings** → **usage** for reset information.[^commands.claude-free.limit_reached] anthropic only describes the progress bars for paid accounts, so you may not see them on free.[^5]\n\nwhat you do next depends on the warning.\n\n- **usage limit reached.** wait for the relevant reset or upgrade. free doesn’t offer extra usage credits.[^commands.claude-free.limit_reached]\n- **conversation too long.** start a new chat as in tip 2 below. this makes room for the next question without resetting your account allowance.[^commands.claude-free.tip_start_fresh]\n\nsee [claude usage limits](/ai-plans/claude-limits) for how the different allowances work together."
+    },
+    {
+      "h": "does claude save my free chats and train on them?",
+      "md": "**regular chats stay in your history until you delete them.**[^7] anthropic lists model training as **opt-out** on both free and pro.[^commands.claude-free.training_choice] that means anthropic can use your chats for training unless you switch it off.[^1] your personal data can travel to servers in the us or other countries.[^8]\n\nif you start or resume a regular chat while **help improve our ai models** is on, anthropic may keep a de-identified copy for up to 5 years to train its models.[^11]\n\nbefore you paste private notes, select your name → **settings** → **privacy**. turn off **help improve our ai models**.[^9]\n\nthat keeps new and previously saved chats out of future training runs. it can’t undo training that’s already started or finished.[^9] anthropic may still use flagged conversations to train its safety systems.[^commands.claude-free.safety_review_exception]\n\nfor a conversation you don’t want in your history, open a new chat outside a project and select the ghost icon at the top right.[^10] anthropic excludes incognito chats from model improvement even when the setting is on.[^commands.claude-free.incognito_training] it still keeps them for 30 days by default.[^10]\n\n**be careful with the feedback buttons.** a thumbs up or down lets anthropic keep the whole conversation for up to 5 years. it may use that feedback for training after removing the link to your user id.[^commands.claude-free.feedback_retention]\n\ndeleting a regular chat removes it from your history immediately. anthropic normally clears it from its storage within 30 days.[^11] it can keep chats flagged for possible policy violations for up to 2 years. disputes and legal requirements can also affect retention.[^11]"
+    },
+    {
+      "h": "how can i make my free allowance last longer?",
+      "md": "**start by cutting the follow-up messages you could have avoided.** then look at what claude has to read and which tools it needs.\n\n1. **put related requests together.** ask for the meeting summary, action items and follow-up email in one message. give the audience and format upfront.[^commands.claude-free.tip_batch_requests]\n2. **start a fresh chat if you’re nearing your usage limit in a long conversation.**[^commands.claude-free.tip_start_fresh] claude only summarises earlier messages automatically when code execution is on. those summaries use more of your allowance.[^6] carry the relevant decisions into a fresh chat.\n3. **keep repeat documents in a project.** you can have up to 5 projects on free.[^commands.claude-free.project_count] if you edit a newsletter every week, put the style guide there. reused portions count less while cached. after a long break, they can count in full again.[^commands.claude-free.tip_reuse_project_files]\n4. **lower the effort for routine work if you see the option.**[^commands.claude-free.tip_lower_effort] on web and desktop, select the model name beside the send button → **effort** → **low** for a spelling pass or a formatting job.[^12] on mobile, tap the model name in the message box → **effort** → **low**.[^12]\n5. **turn off tools the job doesn’t need.** disable unused app connections. if the answer is in your notes, ask claude to skip the web search.[^commands.claude-free.tip_disable_tools]\n\nhere’s a prompt you can reuse after a meeting.\n\n```\nuse only the notes below. skip web search.\n\ndraft a follow-up email for everyone who attended. open with what we agreed. list each action with its owner and deadline. flag missing details instead of guessing. end with the questions we still need to settle.\n\nleave the draft here for me to review. don’t send it.\n\n[paste meeting notes]\n```"
+    },
+    {
+      "h": "when is claude pro worth paying for?",
+      "md": "**pay when waiting for a reset regularly gets in the way of finishing a job, or when you need a specific paid feature.**\n\nif you can finish your meeting recap on free, keep it. if you want claude to [run a task on a schedule](/guides/claude-scheduled-tasks), pro includes that.[^commands.claude-free.scheduled_tasks]\n\nif you’re paying for more usage, pro gives you at least 5 times the free allowance per five-hour session.[^commands.claude-free.when_to_upgrade] anthropic doesn’t promise five times as many messages or five times the weekly allowance.[^commands.claude-free.when_to_upgrade]\n\nas of 29 december 2026, eligible paid plans, including pro, get up to twice the usual allowance until 4 pm pt on 3 january 2027.[^14] free accounts get no increase.[^14]\n\nanthropic applies the increase automatically to eligible accounts created before 10 am pt on 21 december 2026.[^14] judge pro by the allowance you get after the holiday offer ends.\n\ncompare the [monthly and annual claude prices](/ai-plans/claude) against the time you lose waiting. if you choose pro, keep an eye on usage credits. turning them on lets work continue past your allowance at standard api rates, on top of your subscription.[^commands.claude-free.limit_reached]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "will i lose my chats if i cancel claude pro?",
+      "a": "no. your account returns to free when the billing period ends. your chats, projects and files stay with the account, though you lose access to paid features.[^commands.claude-free.downgrade_data]"
+    },
+    {
+      "q": "does claude free come with api credits?",
+      "a": "no. neither free nor pro includes a monthly allowance of api credits.[^1] the code you can run inside a free chat is a separate feature.[^commands.claude-free.free_capabilities]"
+    },
+    {
+      "q": "can i download my chat history on claude free?",
+      "a": "yes. on the web or desktop app, open **settings** → **privacy** → **export data**. the emailed link expires 24 hours after creation and may work only once.[^13]\n\nkeep your original uploads separately. the export skips those files and deleted or legacy artifacts. other artifacts appear only as links.[^13]"
+    },
+    {
+      "q": "can i keep a chat in my history without adding it to claude’s memory?",
+      "a": "yes. before sending the first message, open the **+** menu and turn off **memory**. claude keeps the conversation in your history without reading or updating memory for that chat.[^10] the model training setting is separate.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s comparison of claude plans, features and usage",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s list of supported locations",
+      "url": "https://support.claude.com/en/articles/8461763-where-can-i-access-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on phone verification for new accounts",
+      "url": "https://support.claude.com/en/articles/8287232-verify-your-phone-number",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on getting started with claude and free usage",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on what uses your allowance and how to monitor it",
+      "url": "https://support.claude.com/en/articles/9797557-usage-limit-best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on session resets, weekly limits and chat length",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on saved conversations and deleting chats",
+      "url": "https://privacy.claude.com/en/articles/7996878-can-you-delete-data-sent-via-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing the model improvement setting",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on incognito chats, retention and memory controls",
+      "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on consumer data retention and deletion exceptions",
+      "url": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on choosing a lower effort level",
+      "url": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on exporting chats from a free account",
+      "url": "https://privacy.claude.com/en/articles/9450526-export-your-claude-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on sonnet 5.6 and the holiday usage increase for eligible paid plans",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (5 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

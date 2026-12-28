@@ -21,7 +21,9 @@
   "related": [
     "/ai-plans/claude",
     "/guides/claude-subscription-vs-api",
-    "/guides/how-much-does-an-ai-agent-cost"
+    "/guides/how-much-does-an-ai-agent-cost",
+    "/guides/claude-api-key",
+    "/guides/how-many-tokens-claude-pro"
   ],
   "connectors": [],
   "art": {

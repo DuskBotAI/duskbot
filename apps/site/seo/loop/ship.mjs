@@ -26,7 +26,7 @@ export class Undo {
 // ── merging main ──
 const BUILT = [/^apps\/site\/public\/landing\//, /^apps\/site\/art-src\/og6\/rendered\.json$/, /^apps\/site\/seo\/art\/(?:og6|rendered)\.json$/];
 const LEDGERS = [/^apps\/site\/seo\/(?:release|lastmod|planned|indexnow-sent)\.json$/, /^apps\/site\/seo\/loop\/ledger\.json$/];
-const FACTS = /^apps\/site\/seo\/facts\/(?:agents|products|models|commands-coding|commands-assistants|lists|plans)\.json$/;
+const FACTS = /^apps\/site\/seo\/facts\/(?:agents|products|models|commands-coding|commands-assistants|commands-claude|lists|plans)\.json$/;
 const RECORD = /^apps\/site\/seo\/pages\/[a-z-]+\/[a-z0-9-]+\.json$/;
 
 // one json file changed on both sides: each entry follows the side that changed it, and main wins when both did

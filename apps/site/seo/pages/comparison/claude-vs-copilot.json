@@ -21,7 +21,9 @@
   "related": [
     "/ai-plans/claude",
     "/guides/claude-connectors",
-    "/ai-plans/claude-code-vs-github-copilot"
+    "/ai-plans/claude-code-vs-github-copilot",
+    "/guides/claude-for-excel",
+    "/guides/claude-for-word"
   ],
   "connectors": [],
   "competitor": {

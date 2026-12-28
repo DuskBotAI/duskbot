@@ -1,0 +1,165 @@
+{
+  "path": "/guides/claude-motion",
+  "type": "guide",
+  "title": "Claude Motion guide and animation options for Pro",
+  "nav": "claude motion",
+  "h1": "how do i make a video with claude motion?",
+  "description": "Find out why Claude Motion is missing on Pro, copy a scene-by-scene prompt and see which video exports keep your voiceover.",
+  "keyword": "claude motion",
+  "keywords": [
+    "claude motion",
+    "claude motion graphics",
+    "claude video generator",
+    "can claude make videos",
+    "claude animation"
+  ],
+  "tags": [
+    "claude",
+    "artifacts",
+    "video",
+    "animation",
+    "prompts"
+  ],
+  "related": [
+    "/guides/claude-artifacts",
+    "/guides/claude-slides",
+    "/guides/can-claude-generate-images",
+    "/ai-plans/claude-team-and-enterprise"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-palette",
+      "p-megaphone"
+    ],
+    "bubble": "hold the last frame"
+  },
+  "og_line": "on pro, ask for an interactive animation.",
+  "answer": "**claude motion is out of beta on team and enterprise.**[^commands.claude-motion.available_plans] free, pro, max and ultra don’t include it.[^commands.claude-motion.excluded_plans] choose **output** → **motion** in chat to make motion graphics.[^commands.claude-motion.start_from_chat] it can’t generate realistic footage or people.[^commands.claude-motion.realistic_footage] on pro, ask for an interactive animation instead.[^commands.claude-motion.pro_animation_alternative]",
+  "table": {
+    "h": "why can i see artifacts but not claude motion?",
+    "intro": "every plan below includes artifacts. which templates you can use depends on your plan and, at work, your organization’s settings.[^1] if you have both a personal and a work account, look at which one you’re using.",
+    "cols": [
+      "plan",
+      "motion access",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "free",
+        "cells": [
+          "no motion template.[^commands.claude-motion.excluded_plans]",
+          "if a sequence of stills will do, try [claude slides](/guides/claude-slides)."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "pro, max or ultra",
+        "cells": [
+          "none of the three includes motion.[^commands.claude-motion.excluded_plans]",
+          "ask for an interactive animation in chat. it’s in beta on these plans.[^commands.claude-motion.pro_animation_alternative]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "team",
+        "cells": [
+          "on by default.[^commands.claude-motion.organization_access]",
+          "ask an owner to look under **organization settings** → **artifacts**.[^commands.claude-motion.organization_access]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "enterprise",
+        "cells": [
+          "available now. on by default for most organizations from 6 january 2027.[^commands.claude-motion.organization_access]",
+          "ask an owner whether your group has access. owners can limit motion through custom roles.[^commands.claude-motion.organization_access]"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i make an animation on claude pro?",
+      "md": "**ask for an [interactive animation](/guides/claude-artifacts) (beta) in chat.**[^commands.claude-motion.pro_animation_alternative] you can find the animation again in **your library** on the web or desktop.[^1]\n\nif you can’t create or edit an artifact in chat, open **settings** → **capabilities** and turn on **create and edit files**.[^1]\n\nbefore attaching work files, bear in mind that anthropic lists model training as opt-out on pro, max and ultra. on team and enterprise, it’s off by default.[^3]\n\nsay you want to show conference guests how to get from the entrance to the badge desk. attach a map with the route marked and try this.\n\n```\nmake an interactive animation from this venue map. when i press play, trace the marked route from the entrance to the badge desk. keep the room names still. pause at each turn and add a replay button.\n```\n\nif you want a link that updates as you work, [claude code](/guides/claude-code-for-non-developers) can publish the result of a session as a live interactive artifact at a private address.[^commands.claude-motion.claude_code_alternative] pro includes claude code, and it draws on the same usage allowance as chat.[^commands.claude-motion.claude_code_access]\n\nfor a video about your data, pro also includes the **data** template. it can turn data from a connected app or data platform into a short narrated video.[^1]\n\nneed an mp4 to hand to the venue? the artifacts guide doesn’t list an mp4 export for these three options.[^1] on team or enterprise, use the **motion** template to export an mp4.[^commands.claude-motion.available_plans][^commands.claude-motion.export_formats]"
+    },
+    {
+      "h": "how do i make my first claude motion video?",
+      "md": "**start with a chart, a picture or a few lines of text.**[^commands.claude-motion.animation_method] claude writes code to animate them, so you can change an individual detail later.[^commands.claude-motion.editing]\n\n1. ask for an animation in any chat, or choose **output** → **motion** in the message box.[^commands.claude-motion.start_from_chat] you can also open **artifacts** and pick a motion template.[^commands.claude-motion.start_from_artifacts]\n2. attach the material you want on screen. tell claude who will watch, where it will play and how long you have.[^commands.claude-motion.prompt_template]\n3. replace the words in brackets and send the prompt.\n\n```\nmake a [length] animation for [audience] to watch on [screen or place].\nuse [attached material] to explain [one thing they need to know].\n\nopen on [first scene]. draw attention to [starting point].\nthen show [what moves or changes]. keep [reference point] visible.\nfinish on [last scene]. hold the words “[final line]” long enough to read aloud.\n\nmake the sequence clear with the sound off. ask me about any missing details before you start.\n```\n\n4. play it through without sound. if you’re animating a venue map for conference guests, can you still see the entrance when the route reaches the badge desk? if the view moves too far, ask for a specific edit.[^commands.claude-motion.editing]\n\n```\nkeep the whole map in view during the route scene. slow the dot down at the last turn. leave the opening and closing scenes alone.\n```\n\nif you can open an artifact but can’t create or edit one in chat, ask an owner to look under **organization settings** → **capabilities** for **create and edit files**. the older name is **cloud code execution and file creation**.[^1]"
+    },
+    {
+      "h": "how long can the video be, and can i add my own clips?",
+      "md": "**the whole animation can run for up to five minutes.** you can import up to 12 videos and use up to 60 seconds from each.[^commands.claude-motion.duration_and_clip_limits] the five-minute limit still applies when you combine clips.\n\nonly add footage you have the rights to use. anyone who can open the animation can see the footage you select.[^commands.claude-motion.video_rights]\n\neditors can add video on the web, in claude desktop and on ios.[^commands.claude-motion.video_import_platforms] browser support determines which mp4, mov and webm files you can use.[^commands.claude-motion.video_import_formats]\n\n1. under the animation, choose **add video or photo** → **video**.[^commands.claude-motion.add_video]\n2. select the section you want, then click **add**.[^commands.claude-motion.add_video] claude uploads a smaller copy of that selection.[^2]\n3. listen to the new scene. it keeps the original sound.[^commands.claude-motion.clip_trimming] the editor flags music in the clip so you can mute it. keep the music only if you have the rights.[^commands.claude-motion.video_rights]\n\n**trimming on the timeline only hides the unused footage.**[^commands.claude-motion.clip_trimming] if you included a private conversation, select the scene and choose **remove video**. add a clean selection instead.[^2]"
+    },
+    {
+      "h": "how do i export an mp4, gif or mov?",
+      "md": "**open share → export and choose the whole animation or a single scene.**[^commands.claude-motion.export_formats]\n\n- **mp4** is the video option for a walkthrough with sound.[^commands.claude-motion.export_formats]\n- **gif** gives you the animation without sound. use it for a moving chart in a presentation.[^2]\n- **mov** is also available when the animation has a clear background.[^commands.claude-motion.export_formats]\n\nfor the conference example, export the route scene on its own if the venue already has an opening slide."
+    },
+    {
+      "h": "why did my ai voiceover disappear?",
+      "md": "**videos shared through send to leave out the ai voiceover.** motion warns you before you send or export a video that will lose its narration.[^commands.claude-motion.send_to_voiceover]\n\nwhen you download a video, the rule depends on the region.[^commands.claude-motion.ai_voiceover_regions]\n\n- in the eu and eea, video exports leave out the ai narration.[^commands.claude-motion.ai_voiceover_regions]\n- in south korea, the narration stays and the video displays an “ai-generated voice” label.[^commands.claude-motion.ai_voiceover_regions]\n- elsewhere, video exports include the ai narration.[^commands.claude-motion.ai_voiceover_regions]\n\nyou need edit access to record your own voiceover.[^2] recording is unavailable in the claude mobile app and on some work accounts.[^2] see the screen recording question below for the full list.\n\nto narrate it yourself, click **record voiceover** beside the play button. talk as the animation plays, then click **stop recording**.[^2] exports include your recorded voice.[^commands.claude-motion.personal_voiceover]"
+    },
+    {
+      "h": "what should i check before sharing the animation?",
+      "md": "**review the saved recordings as well as the final cut.** get permission from everyone you record. hiding your camera image leaves your face in the saved video, where anyone with access to the animation can see it.[^commands.claude-motion.recording_consent]\n\nif viewers could mistake an ai narrator for someone on your team, say who made the voice in the closing frame. claude attaches signed content credentials to supported files.[^commands.claude-motion.content_credentials] anthropic’s marking guide doesn’t say which motion export formats carry them.[^4]\n\nconverting the file or saving it again after an edit, such as adding music, can strip that metadata.[^4]\n\nanimations start private. when you’re ready to give someone access, open the animation and click **share**.[^commands.claude-motion.sharing_default]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "will claude motion turn on for every enterprise account in january?",
+      "a": "no. the 6 january 2027 change preserves an owner’s earlier choice, including **keep disabled**.[^2] motion stays off by default for organizations with a hipaa-ready configuration, organization-wide zero data retention or customer-managed encryption keys.[^commands.claude-motion.enterprise_default_exceptions]"
+    },
+    {
+      "q": "can i upload my own music to claude motion?",
+      "a": "no. motion generates music and sound effects from code. it offers no licensed tracks and doesn’t accept audio file uploads.[^commands.claude-motion.music_and_sound] a video you add keeps its original sound.[^commands.claude-motion.clip_trimming] make sure you have the rights to both the clip and its music.[^commands.claude-motion.video_rights]\n\nask claude to leave out the music, then add a track you have rights to in a video editor after export.[^2]"
+    },
+    {
+      "q": "can i record a screen walkthrough longer than a minute?",
+      "a": "yes. you need edit access. a recording made inside motion can fill the time left in the animation, up to five minutes.[^2] anyone who can open the animation can see the recording, so get permission from everyone you record.[^commands.claude-motion.recording_consent]\n\nuse chrome, edge, firefox or safari. claude desktop can record your camera and microphone, but screen recording needs a browser.[^2] recording is unavailable in the claude mobile app, on claude for government and in organizations with a hipaa-ready configuration, customer-managed encryption keys, zero data retention or k-12 terms.[^2]"
+    },
+    {
+      "q": "does claude motion count against my usage limit?",
+      "a": "on team, motion counts toward your seat’s usage limits.[^commands.claude-motion.usage_limits][^3] a long or complicated animation can use more of your [claude allowance](/ai-plans/claude-limits) than a typical chat message.[^commands.claude-motion.usage_limits] if you reach your limit, you can keep working with paid usage credits when they’re enabled.[^3]\n\non enterprise, anthropic bills every animation at api rates on top of the seat fee.[^3]\n\nanthropic doesn’t give a fixed number of videos per plan.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on artifact templates, interactive animations and claude code",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on creating, recording and exporting claude motion videos",
+      "url": "https://support.claude.com/en/articles/17454997-get-started-with-claude-motion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s plan comparison and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on content credentials and their limits",
+      "url": "https://support.claude.com/en/articles/16266773-how-claude-marks-ai-generated-content",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

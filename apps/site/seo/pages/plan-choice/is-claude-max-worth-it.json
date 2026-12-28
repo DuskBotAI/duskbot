@@ -23,7 +23,8 @@
     "/ai-plans/claude-pro-vs-max",
     "/ai-plans/claude-code",
     "/ai-plans/claude-limits",
-    "/ai-plans/claude"
+    "/ai-plans/claude",
+    "/guides/cancel-claude-subscription"
   ],
   "art": {
     "label": "Claude",

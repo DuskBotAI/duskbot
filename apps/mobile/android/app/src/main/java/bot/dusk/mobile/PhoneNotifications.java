@@ -140,10 +140,6 @@ public final class PhoneNotifications {
         Person bot = new Person.Builder().setName(botName).setKey("bot:" + botId).setIcon(avatar).setImportant(true).setBot(true).build();
         Person you = new Person.Builder().setName(context.getString(R.string.notification_you)).build();
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(you);
-        if (isRoom) {
-            style.setGroupConversation(true);
-            style.setConversationTitle(botName);
-        }
         for (int at = Math.max(0, earlier.size() - (KEEP_LINES - 1)); at < earlier.size(); at++) {
             NotificationCompat.MessagingStyle.Message line = earlier.get(at);
             style.addMessage(line.getText(), line.getTimestamp(), bot);
@@ -336,8 +332,10 @@ public final class PhoneNotifications {
 
     private static PendingIntent actionIntent(Context context, String threadId, String tap, String actionId, boolean mutable) {
         Intent launch = tapLaunch(context, tap).putExtra(ACTION_EXTRA, actionId).putExtra(ACTION_KEY_EXTRA, actionKey(context));
-        // Android 12+ requires FLAG_MUTABLE for RemoteInput; explicit component (MainActivity) satisfies Android 14+ rules.
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT | (mutable && Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : PendingIntent.FLAG_IMMUTABLE);
+        // Android adds the typed reply only to a mutable intent, which before Android 12 is one with neither flag.
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (!mutable) flags |= PendingIntent.FLAG_IMMUTABLE;
+        else if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
         return PendingIntent.getActivity(context, (threadId + ":" + actionId).hashCode(), launch, flags);
     }
 

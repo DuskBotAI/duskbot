@@ -28,15 +28,15 @@ export function createClientActivity(options: ClientActivityOptions) {
     alive = { value: found.some(rows => rows.length > 0), until: at + ALIVE_FRESH_MS };
     return alive.value;
   }
-  function keep(accountId: string, seen: boolean | null, app: boolean | null) {
-    kept.delete(accountId); kept.set(accountId, { seen, app, until: now() + FRESH_MS });
+  function keep(accountId: string, seen: boolean | null, app: boolean | null, at = now()) {
+    kept.delete(accountId); kept.set(accountId, { seen, app, until: at + FRESH_MS });
     for (const key of kept.keys()) { if (kept.size <= KEPT) break; kept.delete(key); }
   }
   async function read(accountId: string) {
-    const [rows, works] = await Promise.all([options.events({ accountId, limit: SCAN }), working()]);
+    const at = now(), [rows, works] = await Promise.all([options.events({ accountId, limit: SCAN }), working()]);
     const before = kept.get(accountId), silent = works && rows.length < SCAN ? false : null;
     const app = before?.app || rows.some(row => APP_EVENTS.has(row.name)) || silent;
-    keep(accountId, before?.seen || rows.some(row => PERSON_EVENTS.has(row.name)) || silent, app);
+    keep(accountId, before?.seen || rows.some(row => PERSON_EVENTS.has(row.name)) || silent, app, at);
   }
   return {
     peek(accountId: string): ClientFacts {

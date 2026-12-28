@@ -692,7 +692,7 @@ describe("a running trial that works for nobody", () => {
   it("goes through the managed backend: the home's own work is noted at each power read, and a pause stops the machine at the next step", async () => {
     const f = await fixture(), t = await miner(f), managed = f.billing.clouds.managed!;
     await f.run(t.cloud, () => !!t.cloud.managed!.homeWork, 5);
-    expect(t.cloud.managed!.homeWork).toMatchObject({ workAt: expect.any(Number) }); expect(managed.trialUse!(t.cloud, busy(f, t.cloud))).toBe(false);
+    expect(t.cloud.managed!.homeWork).toMatchObject({ workAt: expect.any(Number) }); expect(managed.trialUse!(t.cloud, busy(f, t.cloud))).toBe(false); await new Promise(resolve => setTimeout(resolve, 5));
     const look = async () => { f.advance(MINUTE); await seesPeople(f); t.cloud.managed!.homeWork = idleHome(f); const answer = managed.trialUse!(t.cloud, busy(f, t.cloud)); await new Promise(resolve => setTimeout(resolve, 5)); return answer; };
     f.advance(12 * MINUTE); const answers = [await look(), await look(), await look()];
     expect(answers).toEqual([false, false, true]); expect(t.cloud.nextAttemptAt).toBe(0);

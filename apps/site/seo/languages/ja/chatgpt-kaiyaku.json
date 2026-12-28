@@ -1,0 +1,90 @@
+{
+ "path": "/ja/chatgpt-kaiyaku",
+ "title": "ChatGPTの解約方法とアカウント削除の違い",
+ "nav": "ChatGPTの解約方法",
+ "h1": "ChatGPTの解約方法とアカウント削除の違い",
+ "description": "ChatGPT Plusの解約手順をWeb、iPhone、Androidの購入先別に解説します。次回請求を止める期限、解約ボタンが見つからないときの対処法、返金の条件、退会時の注意点も紹介します。",
+ "keywords": [
+  "ChatGPT 解約",
+  "ChatGPT アカウント削除",
+  "ChatGPT 解約方法",
+  "ChatGPT 退会",
+  "ChatGPT Plus 解約",
+  "ChatGPT 解約できない",
+  "ChatGPT 返金"
+ ],
+ "answer": "ChatGPT Plusなどの有料プランは、次回請求日の24時間以上前に購入先で解約してください。[^cancel-ja]Webで契約した場合はChatGPTの「設定」から「請求」を、AppleやGoogle Playで契約した場合は各ストアの「サブスクリプション」を開きます。[^cancel-ja]アプリを削除しても請求は止まりません。[^cancel-ja]",
+ "sections": [
+  {
+   "h": "Web版でChatGPT Plusを解約する",
+   "md": "**Webで契約した場合は、普段スマホで使っていてもWebで解約します。**[^cancel-ja]\n\n1. 購入時のアカウントでWeb版のChatGPTにサインインします。\n2. アカウントメニューを開き、「設定」を選びます。\n3. 「請求」を開きます。\n4. 「プランをキャンセルする」の欄で「キャンセル」を選びます。[^cancel-ja]\n\n手続きが済んだら、請求画面に戻り、自動更新が止まっていることを確認してください。[^cancel-ja]\n\nセルフサービスのChatGPT Businessは、ワークスペースの所有者が「ワークスペースの設定」→「請求」→「プラン」から解約します。[^cancel-ja]"
+  },
+  {
+   "h": "iPhoneでApple経由の契約を解約する",
+   "md": "**App Storeで購入した場合は、iPhone本体の「設定」を開きます。**[^cancel-ja]\n\n1. 「設定」で自分の名前をタップします。\n2. 「サブスクリプション」を開きます。\n3. 一覧から「ChatGPT」を選びます。\n4. 「サブスクリプションをキャンセルする」をタップし、確認画面で解約を確定します。[^cancel-ja]\n\niPadでも手順は同じです。[^cancel-ja]キャンセルボタンがなく、有効期限が表示されている場合は、すでに解約済みの可能性があります。[^cancel-ja]"
+  },
+  {
+   "h": "AndroidでGoogle Playの定期購入を解約する",
+   "md": "**購入に使ったGoogleアカウントで操作してください。**[^cancel-ja]\n\n1. Google Playストアアプリを開きます。\n2. 「サブスクリプション」を開き、「ChatGPT」を選びます。\n3. 「サブスクリプションをキャンセルする」をタップします。\n4. 画面の案内に従って解約を確定します。[^cancel-ja]\n\nパソコンからでも解約できます。Google PlayのWebサイトで、購入に使ったGoogleアカウントでサインインして「サブスクリプション」を開き、「ChatGPT」の横にある「管理」→「サブスクリプションをキャンセルする」と進みます。理由を求められたら選択し、「続行」を押してください。[^cancel-ja]"
+  },
+  {
+   "h": "解約できない、ボタンが見つからないとき",
+   "md": "**まず購入時の領収書で、どこから請求されているかを確認します。**[^cancel-ja]\n\n- **ChatGPTに有料プランが表示されない**：購入時に使ったChatGPTアカウントでサインインし直します。[^cancel-ja]\n- **Web版に「請求」がない**：AppleやGoogle Play経由の契約なら、購入したストアで解約します。Webで購入したことが確かなら、別のブラウザで同じアカウントにサインインして「設定」を開き直してください。[^cancel-ja]\n- **ストアの一覧にChatGPTがない**：Appleでは購入時のAppleアカウントを確認します。Googleアカウントが複数ある場合は、端末に登録したアカウントを順に切り替えて確認してください。[^cancel-ja]\n\nWebで購入した契約は、AppleやGoogle Playの一覧には表示されません。[^cancel-ja]"
+  },
+  {
+   "h": "解約後に残るものとアカウント削除の違い",
+   "md": "**月々の支払いを止めたいだけなら、アカウントは残せます。**[^cancel-ja]\n\n通常の解約では、現在の請求期間が終わるまで有料機能を使えます。[^cancel-en]保存したチャットの削除も、プランの解約とは別の操作です。[^delete-en]\n\n[ChatGPT無料版の制限](/ja/chatgpt-muryo)の範囲で足りるなら、Plusを更新する必要はありません。料金を抑えて有料プランを続けたい場合は、[ChatGPT GoとPlusの違い](/ja/chatgpt-go-plus)も参考になります。\n\n一方、アカウントを削除すると、そのアカウントではChatGPTもOpenAIのAPIも使えなくなり、元に戻せません。データは原則30日以内に削除されますが、法令上の理由で一部がそれより長く保存される場合があります。[^delete-en]\n\nChatGPTから直接請求されている契約は、アカウントの削除と同時に解約されます。Apple経由の契約は残ります。AppleやGoogle Playで契約している場合は、退会前にストアで契約状況を確認し、解約を済ませてください。[^cancel-ja]\n\n退会する場合、Web版の英語表示では「Settings」→「Account」と進み、「Delete account」の横の「Delete」を選びます。メールアドレスまたは電話番号と`DELETE`を入力し、「Permanently delete my account」で確定します。[^delete-en]\n\nChatGPT Business、Enterprise、Eduなどの組織のワークスペースでは、自分でアカウントを削除できません。組織の管理者に相談してください。また、同じメールアドレスで広告マネージャーを使っている場合は、削除後に広告アカウントを管理できなくなるおそれがあります。削除しても広告の配信や請求が止まらない場合があるため、先にキャンペーンを停止し、ほかの管理者がアクセスできるようにしておいてください。[^delete-en]"
+  },
+  {
+   "h": "返金の条件と購入先ごとの申請方法",
+   "md": "**解約しても、支払い済みの料金は自動で返金されません。**[^cancel-ja]\n\nOpenAIの利用料は原則として返金対象外です。ただし、個人向けプランを購入後に使っておらず、請求から7日以内に連絡すれば、現在の請求期間分について返金が認められる場合があります。過去の返金回数などにも条件があります。[^refund-en]\n\n7日を過ぎても残りの日数分が自動で戻る制度はありません。解約忘れだけでは原則として返金の対象になりませんが、OpenAI側の請求ミスが確認された場合などは例外があります。[^refund-en]\n\n| 購入先 | 返金の申請先 | 承認後の処理期間 |\n|---|---|---|\n| Web | OpenAI | 5～7営業日 |\n| Google Play | OpenAI | 10営業日以内 |\n| App Store | Apple | Appleに確認 |\n\nWebとGoogle Playの場合は、請求対象のアカウントでOpenAIのヘルプセンターにサインインし、チャットから返金理由を伝えます。Apple経由の場合はAppleに直接申請してください。[^refund-en]\n\n表の期間はOpenAI側の処理にかかる日数です。口座への反映にはさらに時間がかかる場合があります。返金が認められると、返金された料金で使えていた有料機能は、適用される法令の範囲内で通常は使えなくなります。[^refund-en]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "ChatGPTを解約したのに請求されたのはなぜですか？",
+   "a": "次回請求日まで24時間を切ってから解約した場合、すでに請求処理が済んでいた可能性があります。解約の確認内容と請求日を照らし合わせ、別のアカウントやストアにも契約が残っていないか確認してください。[^cancel-ja]"
+  },
+  {
+   "q": "登録したメールアドレスが使えなくても解約できますか？",
+   "a": "Web契約ならOpenAIサポートに相談できます。登録メールアドレスに加え、カード番号の下4桁、有効期限、請求先住所、直近の請求日のうち2つを伝えます。カード番号の全桁は送らないでください。ストアのアカウントに入れない場合は、AppleまたはGoogleに復旧を依頼します。[^cancel-ja]"
+  },
+  {
+   "q": "パソコンとスマホの両方で解約する必要がありますか？",
+   "a": "同じChatGPTアカウントで1件の契約を使っているなら、購入先で一度解約すれば十分です。端末ごとに契約する必要もありません。[^cancel-en]"
+  },
+  {
+   "q": "退会後に同じメールアドレスで再登録できますか？",
+   "a": "以前のアカウントが完全に削除されていれば、削除から30日後に同じメールアドレスで新規登録できます。以前のアカウントや削除したチャットは復元できません。[^delete-en]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "cancel-ja": {
+   "label": "OpenAIヘルプセンター：ChatGPTサブスクリプションのキャンセル",
+   "url": "https://help.openai.com/ja-jp/articles/7232927-canceling-your-chatgpt-subscription",
+   "checked": "2026-12-29"
+  },
+  "cancel-en": {
+   "label": "OpenAIヘルプセンター：ChatGPTの解約手順と解約後の利用期間（英語）",
+   "url": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+   "checked": "2026-12-29"
+  },
+  "delete-en": {
+   "label": "OpenAIヘルプセンター：ChatGPTアカウントの削除方法とデータの扱い（英語）",
+   "url": "https://help.openai.com/en/articles/6378407-how-to-delete-your-account",
+   "checked": "2026-12-29"
+  },
+  "refund-en": {
+   "label": "OpenAIヘルプセンター：ChatGPTの返金条件と申請方法（英語）",
+   "url": "https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

@@ -96,377 +96,564 @@
   "path": "/guides/best-ai-assistant",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-agent-teams",
   "path": "/guides/claude-code-agent-teams",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-router",
   "path": "/guides/claude-code-router",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--codex-usage-reset",
   "path": "/guides/codex-usage-reset",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--grok-bot-marketplace",
   "path": "/guides/grok-bot-marketplace",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--claude-chat-vs-cowork",
   "path": "/vs/claude-chat-vs-cowork",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--chatgpt-work-vs-chat",
   "path": "/vs/chatgpt-work-vs-chat",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-ai-plans--codex-vs-cursor",
   "path": "/ai-plans/codex-vs-cursor",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--uninstall-claude-code",
   "path": "/guides/uninstall-claude-code",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--oh-my-claude-code",
   "path": "/guides/oh-my-claude-code",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-channels",
   "path": "/guides/claude-code-channels",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-ai-plans--claude-code-vs-codex",
   "path": "/ai-plans/claude-code-vs-codex",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-ai-plans--claude-code-vs-github-copilot",
   "path": "/ai-plans/claude-code-vs-github-copilot",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--codex-mobile",
   "path": "/guides/codex-mobile",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-alternatives--claude-code",
   "path": "/alternatives/claude-code",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--deepseek-vs-chatgpt",
   "path": "/vs/deepseek-vs-chatgpt",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-alternatives--claude",
   "path": "/alternatives/claude",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-ultracode",
   "path": "/guides/claude-code-ultracode",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--claude-opus-5-vs-opus-4-8",
   "path": "/vs/claude-opus-5-vs-opus-4-8",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--deepseek-vs-claude",
   "path": "/vs/deepseek-vs-claude",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-memory",
   "path": "/guides/claude-code-memory",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--kiro-vs-claude-code",
   "path": "/vs/kiro-vs-claude-code",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--install-claude-code-windows",
   "path": "/guides/install-claude-code-windows",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-ultraplan",
   "path": "/guides/claude-code-ultraplan",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-sandbox",
   "path": "/guides/claude-code-sandbox",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-harness",
   "path": "/guides/claude-code-harness",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-ollama",
   "path": "/guides/claude-code-ollama",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-goal",
   "path": "/guides/claude-code-goal",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--google-ai-vs-chatgpt",
   "path": "/vs/google-ai-vs-chatgpt",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--kimi-vs-claude",
   "path": "/vs/kimi-vs-claude",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--manus-vs-claude",
   "path": "/vs/manus-vs-claude",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--claude-code-plugins",
   "path": "/guides/claude-code-plugins",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-browser-relay",
   "path": "/guides/openclaw-browser-relay",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-mac-mini",
   "path": "/guides/openclaw-mac-mini",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--restart-openclaw",
   "path": "/guides/restart-openclaw",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-mission-control",
   "path": "/guides/openclaw-mission-control",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-telegram",
   "path": "/guides/openclaw-telegram",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-nemoclaw",
   "path": "/vs/openclaw-vs-nemoclaw",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-plugins",
   "path": "/guides/openclaw-plugins",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-architecture",
   "path": "/guides/openclaw-architecture",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-mcp",
   "path": "/guides/openclaw-mcp",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-slack",
   "path": "/guides/openclaw-slack",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-gateway-token",
   "path": "/guides/openclaw-gateway-token",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-qmd",
   "path": "/guides/openclaw-qmd",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-opencode",
   "path": "/vs/openclaw-vs-opencode",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-n8n",
   "path": "/vs/openclaw-vs-n8n",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-nanoclaw",
   "path": "/vs/openclaw-vs-nanoclaw",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-obsidian",
   "path": "/guides/openclaw-obsidian",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-web-search",
   "path": "/guides/openclaw-web-search",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-gmail",
   "path": "/guides/openclaw-gmail",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-guides--openclaw-hooks",
   "path": "/guides/openclaw-hooks",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-manus",
   "path": "/vs/openclaw-vs-manus",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-gemini-spark",
   "path": "/vs/openclaw-vs-gemini-spark",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
  },
  {
   "id": "2026-12-29-new-vs--openclaw-vs-perplexity-computer",
   "path": "/vs/openclaw-vs-perplexity-computer",
   "kind": "new",
   "at": "2026-12-29",
-  "live_at": null
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-improve-vs--claude-vs-chatgpt",
+  "path": "/vs/claude-vs-chatgpt",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "60e6f88908d08a4ad7b4f2a9aa3f18c186bbee07",
+  "file": "seo/pages/comparison/claude-vs-chatgpt.json",
+  "after": "6317c3499b067ae27d41bb46e9767cbb96d5b435",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-guides--grok-bot-pricing",
+  "path": "/guides/grok-bot-pricing",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "dedd7f490cc91ead841ece8a94f9c17e6d1666d7",
+  "file": "seo/pages/guide/grok-bot-pricing.json",
+  "after": "d1ce26c97fa01c41ed4785fab10c9af143cd2dcd",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-claude-code-from-your-phone",
+  "path": "/claude-code-from-your-phone",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "8c53ac0dd7b2ecdebfa76aa5c39a6f0a0c935a1c",
+  "file": "seo/pages/pillar/claude-code-from-your-phone.json",
+  "after": "e3abdd7de5f0567a309318b2b6dccda72bc3c181",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--chatgpt-plus-vs-pro",
+  "path": "/ai-plans/chatgpt-plus-vs-pro",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "3b791f367562aa2b359246db7ab89b2586c7d9f2",
+  "file": "seo/pages/plan-choice/chatgpt-plus-vs-pro.json",
+  "after": "b9e39027970e16c47e8ed67871ce99a2f99ddabf",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-pro-vs-max",
+  "path": "/ai-plans/claude-pro-vs-max",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "6e091a383f207a8b1daa6e99e85c9bc402e3d46e",
+  "file": "seo/pages/plan-choice/claude-pro-vs-max.json",
+  "after": "21ccd8abd818e07d3c195e4e3d95cd79af8a19a9",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--is-chatgpt-plus-worth-it",
+  "path": "/ai-plans/is-chatgpt-plus-worth-it",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "73d231b8eb65d6c2163113a53e87f19cdc2d4963",
+  "file": "seo/pages/plan-choice/is-chatgpt-plus-worth-it.json",
+  "after": "a31e50b6f64e461ea14de84826093d46117178fd",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--is-claude-pro-worth-it",
+  "path": "/ai-plans/is-claude-pro-worth-it",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "fa7a1f14f5c66c8b968617044877e5512b3c72f4",
+  "file": "seo/pages/plan-choice/is-claude-pro-worth-it.json",
+  "after": "e2d54fd8461f0848aad09d5cee84e12ad8a194be",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-limits",
+  "path": "/ai-plans/claude-limits",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "b15975151d50f3077e6f56dda1cfbbc787a7b990",
+  "file": "seo/pages/plan-limits/claude-limits.json",
+  "after": "0c0b86edab1b8f32e30692a63721acc29c0ecb54",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--chatgpt",
+  "path": "/ai-plans/chatgpt",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "d8d889a3aa0f80ff2099bfcc2d8e8b0231b5f6fa",
+  "file": "seo/pages/plan-price/chatgpt.json",
+  "after": "e8a9a84341660e58faa4fd5455af1cf24ee472e6",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-code",
+  "path": "/ai-plans/claude-code",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "f1376c954a345296a6c9688d92d1be22bf9ba6bc",
+  "file": "seo/pages/plan-price/claude-code.json",
+  "after": "24ffb9bb5d183bc9846076b68e178ac681f922b5",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-team-and-enterprise",
+  "path": "/ai-plans/claude-team-and-enterprise",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "1f28ea47503f6ffb02e3c32565af1ddd81c0bdc5",
+  "file": "seo/pages/plan-price/claude-team-and-enterprise.json",
+  "after": "b48bf9895ec7d3be286e4c277e2165a15149f390",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude",
+  "path": "/ai-plans/claude",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "2bce55db232473bbabb31725a129ade9e2f1847a",
+  "file": "seo/pages/plan-price/claude.json",
+  "after": "7264d71c9aa79c81b604fc5f78ef6a82dcae2804",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--codex",
+  "path": "/ai-plans/codex",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "43928ae3894a5502c2eda0aed0c69de491ed8852",
+  "file": "seo/pages/plan-price/codex.json",
+  "after": "c50fbf2ed6eddcf4f804d73d439090f7bd91cbb7",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--cursor",
+  "path": "/ai-plans/cursor",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "90bc225633aaa9f9d2e44a1d42e4c0f32dce473b",
+  "file": "seo/pages/plan-price/cursor.json",
+  "after": "806003f0088d8959258987de5a85d01fdefc23f5",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-code-vs-codex",
+  "path": "/ai-plans/claude-code-vs-codex",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "c250af548f66420049609b40283e888ba5c215ce",
+  "file": "seo/pages/plan-tools/claude-code-vs-codex.json",
+  "after": "171efec996b0b2305847d77cc0d070ac65d210a5",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-code-vs-cursor",
+  "path": "/ai-plans/claude-code-vs-cursor",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "aaa7e4f6d1436ba9c6f39fa8cc8cec3591753299",
+  "file": "seo/pages/plan-tools/claude-code-vs-cursor.json",
+  "after": "6ca2ed28bec7e5ab648d1450d1432b72f0da45e5",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
+ },
+ {
+  "id": "2026-12-29-improve-ai-plans--claude-code-vs-opencode",
+  "path": "/ai-plans/claude-code-vs-opencode",
+  "kind": "improve",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29",
+  "before": "d69426e39325fc941aa3927de174608a404015d4",
+  "file": "seo/pages/plan-tools/claude-code-vs-opencode.json",
+  "after": "9f61cbee54ec5e5cbdf1bb8ab48902e2e56f3590",
+  "note": "By hand: clearer title, full tables and, on some pages, a small calculator."
  }
 ]

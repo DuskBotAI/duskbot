@@ -1,10 +1,10 @@
 {
   "path": "/vs/claude-vs-chatgpt",
   "type": "comparison",
-  "title": "Claude vs ChatGPT for writing, research and everyday work",
+  "title": "Claude vs ChatGPT: which should you use, task by task",
   "nav": "claude vs chatgpt",
-  "h1": "claude vs chatgpt for writing, research and everyday work",
-  "description": "Choose Claude or ChatGPT by the work you do. Compare writing tools, free project limits, images, video, voice and what happens to your chats by default.",
+  "h1": "claude vs chatgpt: which should you use?",
+  "description": "Pick Claude or ChatGPT by the work you do. Compare writing, coding, free limits, images, voice, prices and what happens to your chats by default.",
   "keyword": "claude vs chatgpt",
   "keywords": [
     "chatgpt vs claude",
@@ -38,7 +38,7 @@
     "bubble": "what are you making?"
   },
   "og_line": "five projects or five files per project.",
-  "answer": "pick claude over chatgpt if you write reports from a stack of documents. pick chatgpt if you need original illustrations or want to share a whole project with a coauthor.[^products.chatgpt.image_generation][^products.chatgpt.projects_or_workspaces] claude's free plan gives you up to five projects.[^products.claude.projects_or_workspaces] chatgpt's free plan lets you create as many projects as you like, but each holds only five files.[^products.chatgpt.projects_or_workspaces]",
+  "answer": "pick claude if you write reports from a stack of documents. pick chatgpt if you need original illustrations or want to share a whole project with a coauthor.[^products.chatgpt.image_generation][^products.chatgpt.projects_or_workspaces] both have a free plan, and claude pro and chatgpt plus each cost {{plans.claude.pro.month}} a month.[^plans.claude.pro.month][^plans.chatgpt.plus.month] claude free holds up to five projects.[^products.claude.projects_or_workspaces] chatgpt free sets no project cap, but each holds only five files.[^products.chatgpt.projects_or_workspaces]",
   "verdict": {
     "them_title": "claude",
     "them": [
@@ -363,7 +363,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

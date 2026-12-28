@@ -1,5 +1,5 @@
 ---
-title: "ChatGPT pricing for Free, Go, Plus, Pro and Business"
+title: "ChatGPT pricing (December 2026): Go $8, Plus $20, Pro $100+"
 description: "ChatGPT Go costs $8 a month in the US, Plus $20 and Pro $100 to $500. See when to upgrade and what two people pay for ChatGPT Business."
 url: https://dusk.bot/ai-plans/chatgpt
 ---
@@ -57,10 +57,25 @@ premium removes the shorter usage limit. if only one person keeps hitting it, yo
 
 ```
 two seats, billed monthly
-standard + standard   $25 +  $25 = $50
-standard + premium    $25 + $125 = $150
-premium + premium    $125 + $125 = $250
+two standard  $25 +  $25 = $50
+one of each   $25 + $125 = $150
+two premium  $125 + $125 = $250
 ```
+
+## chatgpt business cost calculator: monthly or yearly?
+
+| how you pay | a month | a year |
+| --- | --- | --- |
+| business, billed monthly [3] [10] | $200 | $2,400 |
+| business, billed yearly | $160 | $1,920 |
+
+shown for 3 standard and 1 premium seats.
+
+**paying yearly costs less once you keep a seat for 10 months.** that holds for both seat types. [3]
+
+if you’ll keep the seats all year, annual billing saves $60 per standard seat and $300 per premium seat. [3] the monthly figure in the yearly row spreads that bill over 12 months. both rows assume your seat counts stay the same.
+
+openai’s codex pricing page lists yearly billing for two or more people. check at checkout if you want one seat. [5]
 
 ## does chatgpt pro include api credits?
 

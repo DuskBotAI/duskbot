@@ -1,5 +1,5 @@
 ---
-title: "Codex pricing by ChatGPT plan and the cost of API access"
+title: "Codex pricing (December 2026): plans, credits and API cost"
 description: "ChatGPT Plus includes the Codex CLI for $20 a month. Find out when Codex uses credits and what five nightly runs cost with an API key."
 url: https://dusk.bot/ai-plans/codex
 ---
@@ -47,6 +47,22 @@ before upgrading for more messages, type `/model` in the codex cli and try luna.
 
 see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
 
+## codex cost calculator: api vs chatgpt plus and pro
+
+| model | one hour by api | your month by api | next to a plan |
+| --- | --- | --- | --- |
+| gpt-6.3 astra [5] | $4.62 | $92.48 | more than plus, less than pro 100 |
+| gpt-6.2 sol [5] | $1.16 | $23.12 | more than plus, less than pro 100 |
+| gpt-6 luna [5] | $0.07 | $1.43 | less than plus |
+
+shown for 20 hours a month.
+
+**one large request can cost more than several small ones with the same total input.**
+
+the example counts tokens by the hour. openai applies higher rates when a single request exceeds 272,000 input tokens, including cached ones. [5]
+
+we chose the starting figures and left out cache writes and tool fees. plus or pro only beats a higher api bill if the work fits your limits. [4] [3]
+
 ## how much does codex cost with an api key?
 
 | model | one chat question, by api | one morning briefing, by api | one hour of a coding agent, by api | briefings for $20 | coding hours for $20 |
@@ -70,10 +86,10 @@ suppose you use plus at your desk and an api key on a build server. for one week
 
 ```
 monthly total before tool fees
-plus alone                       $20
-plus and five runs on luna       $20.36
-plus and five runs on sol        $25.78
-plus and five runs on astra      $43.12
+plus alone                   $20
+plus and five runs on luna   $20.36
+plus and five runs on sol    $25.78
+plus and five runs on astra  $43.12
 ```
 
 at api rates, $20 buys 17 full hours like that on sol. openai doesn't promise a set number of hours on plus. [1]
@@ -146,7 +162,7 @@ no. openai support can't reset codex or chatgpt usage limits. [3] if you don't w
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

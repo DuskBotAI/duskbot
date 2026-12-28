@@ -8,7 +8,7 @@ url: https://dusk.bot/docs/phone
 
 text your bots, answer their questions and get told when they're done, from anywhere.
 
-your bots keep running where they live. your phone is a window onto them: send messages, watch replies arrive, stop a bot, and tap **allow** on an approval without walking back to your desk.
+your bots keep running where they live. your phone is a window onto them: send messages, watch replies arrive, stop a bot, and tap **allow** on an approval without walking back to your desk. for claude code by itself, see [claude code remote control](https://dusk.bot/claude-code-from-your-phone).
 
 ## get the app
 

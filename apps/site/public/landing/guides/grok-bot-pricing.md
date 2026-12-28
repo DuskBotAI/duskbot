@@ -31,18 +31,37 @@ us list prices before tax as of 28 december 2026. x rounds up the monthly figure
 **pay monthly if you need grok bot for fewer than ten months.** on premium, super and ultra, ten monthly payments equal the annual price. paying yearly saves you money from month eleven. [1]
 
 ```
-10 months of premium = 10 × $30 = $300
-12 months of premium = 12 × $30 = $360
-annual premium       = $300
-full-year saving     = $360 − $300 = $60
+10 months premium = 10 × $30 = $300
+12 months premium = 12 × $30 = $360
+annual premium    = $300
+full-year saving  = $360 − $300 = $60
 ```
+
+## which grok bot plan lasts me the week?
+
+| plan | a month | a week at your pace | what happens |
+| --- | --- | --- | --- |
+| premium | $30 | 175% of its week | runs out on day 4 |
+| super | $100 | 47% of its week | lasts the week |
+| ultra | $200 | 14% of its week | lasts the week |
+
+cheapest plan that lasts the week: super, $100 a month.
+
+**if premium runs out on day four, super would last the week at that pace.** the sums use the weekly multiples in x's own price table. [1]
+
+if you've already run out, enter 100 and the day it happened. grok chat and grok build draw on the same allowance, so count a normal week of all three. [3] a legacy cursor or supergrok plan has its own limits and isn't in the table.
+
+if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
+
+see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
 
 ## should i upgrade to super or buy extra credit?
 
 **stick with premium if going over your weekly limit costs you less than $70 a month.** on monthly billing, you'd pay more for super even if it covered every job. [1]
 
 ```
-$100 for super − $30 for premium = $70 a month
+$100 super − $30 premium
+= $70 a month
 ```
 
 look at the credit you used last month. leave out anything you spent on third-party models you chose in grok build. those cost extra on both plans. [3] [7]
@@ -58,8 +77,6 @@ grok build pro, pro+, ultra and self-serve teams already include grok bot. [2] t
 **yes, if you have a legacy grok build account.** you can link an individual supergrok, supergrok plus, supergrok heavy or x premium+ plan. supergrok lite and grok enterprise can't link. [2]
 
 make sure you've signed in to the right account before choosing **link grok account**. the link is permanent. if you pay for both plans, both bills continue. grok bot uses only the larger weekly allowance. [2]
-
-see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
 
 ## is grok bot free?
 
@@ -78,8 +95,11 @@ in september 2026, one cursor ultra subscriber reported using 65% of the week's 
 **you can estimate it from one run.** open **settings** → **usage & billing** → **usage limits**. note the percentage before and after running the job by itself. the **test** button does real work and uses your allowance. [5] [8]
 
 ```
-usage after − usage before = share per run
-share per run × runs per week = weekly estimate
+usage after − usage before
+= share per run
+
+share per run × runs per week
+= weekly estimate
 ```
 
 avoid measuring the first run after a reset. the meter shows at least 1% after any activity, however small. [3]

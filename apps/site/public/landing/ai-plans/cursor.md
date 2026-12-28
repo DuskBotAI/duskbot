@@ -1,5 +1,5 @@
 ---
-title: "Cursor pricing and limits after the move to Grok Build"
+title: "Cursor pricing (December 2026): Grok Build plans and limits"
 description: "Cursor is now Grok Build. Plus costs $8 a month and Premium costs $30. Claude costs extra on Premium. See what you give up if you leave Cursor Pro."
 url: https://dusk.bot/ai-plans/cursor
 ---
@@ -27,6 +27,27 @@ these are list prices, as a visitor in the united states sees them. tax can come
 **choose plus if you code with grok or composer and keep running out on the free plan.** pick premium for cloud agents or access to claude in the editor. [4] [3]
 
 premium gives you 4 times the weekly allowance of plus. [2] grok chat and grok build share that allowance. a long debugging session in chat on monday leaves less for edits on tuesday. [3]
+
+## which grok plan do i need for cursor?
+
+| plan | a month | a week at your pace | what happens |
+| --- | --- | --- | --- |
+| plus [2] [4] | $8 | 233% of its week | runs out on day 3 |
+| premium [2] [4] | $30 | 58% of its week | lasts the week |
+| super [2] [4] | $100 | 16% of its week | lasts the week |
+| ultra [2] [4] | $200 | 5% of its week | lasts the week |
+
+cheapest plan that lasts the week: premium, $30 a month.
+
+**if plus runs out on day three, premium would last the week at that pace.** [2]
+
+use the whole weekly pool. grok chat, grok build and grok bot share it. if you’ve run out, enter 100% and the day it happened. a week of coding can use a different amount than a week of chat. [3]
+
+the estimate covers grok and composer only. claude and gpt need premium or higher, and cost extra credit from the first request. [2]
+
+if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
+
+see also: [devin pricing](https://dusk.bot/ai-plans/devin)
 
 ## how much does claude add to my cursor bill?
 
@@ -60,8 +81,6 @@ we assume 3 million input tokens per hour, 92% from cache, and 40,000 output tok
 you pay the full price of the new plan at checkout. any refund for unused time arrives separately.
 
 on-demand usage you haven't been billed for yet goes on one final invoice, which you must pay before the switch goes through. if apple bills you for grok build, cancel that subscription in your iphone or ipad settings to avoid paying twice. [2]
-
-see also: [devin pricing](https://dusk.bot/ai-plans/devin)
 
 ## why does cursor ask for credits when i have usage left?
 

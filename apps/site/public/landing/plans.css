@@ -21,3 +21,11 @@
 /* five columns fit the article's width without scrolling on a desktop */
 @media (min-width: 761px) { .p-seo-plan .table .stack td { min-width: 84px; } .p-seo-plan .table th, .p-seo-plan .table td { padding-inline: 12px; } .p-seo-plan .table th[scope="row"], .p-seo-plan .table thead th:first-child { width: 112px; min-width: 104px; } .p-seo-plan .table thead th { white-space: normal; vertical-align: bottom; } }
 .p-seo-plan .plan-out table td { min-width: 84px; font-variant-numeric: tabular-nums; }
+/* the small tools: one form over one table, there before any script runs and gone where none will */
+.plan-calc select { height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--wash); font: 500 16px var(--sans); color: var(--ink); width: 100%; min-width: 0; }
+.plan-calc select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.plan-calc label { align-content: end; min-width: 0; }
+.plan-calc input { width: 100%; min-width: 0; }
+.plan-calc .calc-grid { margin-bottom: 4px; }
+.plan-line { min-height: 1.5em; color: var(--ink); font-weight: 500; }
+@media (scripting: none) { .plan-calc { display: none; } }

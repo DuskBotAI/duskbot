@@ -59,6 +59,20 @@
       "md": "**claude pro raises your session and weekly limits.** you also get access to opus.[^claude-pricing]\n\n- **coding.** free can run code you paste into a chat. pro adds claude code, which works on your project in a terminal or supported editor.[^claude-pricing][^claude-code-plan]\n- **reports.** free can search the web and create files. pro adds research and lets you schedule a report to run every week.[^claude-pricing]\n- **projects and apps.** pro lets you keep more projects. it also adds claude in chrome, microsoft 365 and google workspace (beta).[^claude-pricing]"
     },
     {
+      "h": "how much time does claude pro need to save?",
+      "show": {
+        "t": "worth",
+        "plans": [
+          "claude.pro",
+          "claude.max"
+        ],
+        "hour": 40,
+        "mins": 15,
+        "note": "take your hourly rate from an invoice and time one task on free and pro. nothing leaves your browser."
+      },
+      "md": "**a two-hour wait for a reset doesn’t always cost you two hours.**\n\nif you spent that time on another job, count only the minutes you lost getting back into the first one. compare pro and max separately with free.\n\nwe average 52 weeks over 12 months and subtract the monthly fee from the value of the time you save.[^claude-pricing]"
+    },
+    {
       "h": "is claude pro worth it for writing or long documents?",
       "md": "**try pro if free keeps making you wait halfway through revisions.** a long document alone is a poor reason to upgrade. anthropic lists the same maximum chat length for free and pro. how much fits depends on the model.[^claude-pricing]\n\n- **conversation too long?** start a new chat with your latest draft and the edits you still want.\n- **waiting for a reset?** a new chat won't help. you've hit a usage limit that applies across chats.[^claude-limits]"
     },
@@ -115,7 +129,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

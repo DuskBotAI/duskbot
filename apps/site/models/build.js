@@ -1,7 +1,7 @@
 // models.dev's list (mit licence) turned into what the pages need: one entry per real model with every seller's price for it.
 // pure apart from the clock it is given. all prices are us dollars for a million tokens
-import { MAKERS, KNOWN, ROUTERS, TWIN, isPlan, makerName } from './makers.js';
-import { family, match, norm, cleanName, slugOf, isFirstParty, nameFor, MOVING } from './identity.js';
+import { MAKERS, KNOWN, ROUTERS, TWIN, CALLED, isPlan } from './makers.js';
+import { family, match, norm, cleanName, slugOf, isFirstParty, nameFor, MOVING, soldAs } from './identity.js';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? +v.toFixed(6) : null);
 const mid = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
@@ -48,8 +48,7 @@ export function build(api, { retired = {}, today }) {
     const free = /:free$|-free$/i.test(m.id) || (m.cost && m.cost.input === 0 && m.cost.output === 0 && m.modalities.output?.includes('text'));
     // a seller's uncensored or fine-tuned copy keeps the canonical link but is another thing to buy
     if (/uncensored|abliterat|cybersecurity|novelist|roleplay|distill/i.test(m.id) && !/uncensored|abliterat|distill/i.test(hit.id)) { dropped.loose++; continue; }
-    const speed = /(?:^|[-:/])(highspeed|ultraspeed|fast|ultrafast|turbo-fast|priority|flashx)$/i.test(m.id) && !new RegExp(`${/fast|flashx/i.exec(m.id)?.[0] || '~'}$`, 'i').test(h.to) ? 'fast' : null;
-    models.get(h.to).push({ pid, m, canon: hit.id, mode: hit.mode || h.mode || speed, version: h.version, free });
+    models.get(h.to).push({ pid, m, canon: hit.id, mode: soldAs(m.id, h.to) || hit.mode || h.mode, version: h.version, free });
   }
 
   const out = [];
@@ -61,7 +60,7 @@ export function build(api, { retired = {}, today }) {
     const stated = own.filter((r) => !r.mode && !r.free).sort((a, b) => (b.m.last_updated || '').localeCompare(a.m.last_updated || '') || norm(a.m.id).length - norm(b.m.id).length)[0] || own[0];
     const name = nameOf(id), src = stated ? [stated] : rows;
     const kinds = (side) => { const c = new Map(); for (const r of src) for (const k of r.m.modalities[side] || []) c.set(k, (c.get(k) || 0) + 1); return KINDS.filter((k) => (c.get(k) || 0) * 2 >= src.length); };
-    const input = kinds('input'), output = kinds('output'), type = pick((r) => r.m.type), kind = KIND[type] || (/embed/.test(id) ? 'embedding' : /rerank/.test(id) ? 'rerank' : /realtime|-live/.test(id) ? 'live' : /transcri|whisper/.test(id) ? 'transcription' : /-ocr|ocr-/.test(id) ? 'ocr' : !output.includes('text') && output.length ? output[0] : 'chat'), oneWay = kind === 'embedding' || kind === 'rerank';
+    const input = kinds('input'), output = kinds('output'), type = pick((r) => r.m.type), kind = KIND[type] || (/guard|content-safety|moderation/.test(id) ? 'safety' : /-mt\d?(-|$)|translat/.test(id) ? 'translation' : /embed/.test(id) ? 'embedding' : /rerank/.test(id) ? 'rerank' : /realtime|-live/.test(id) ? 'live' : /transcri|whisper/.test(id) ? 'transcription' : /-ocr|ocr-/.test(id) ? 'ocr' : !output.includes('text') && output.length ? output[0] : 'chat'), oneWay = kind === 'embedding' || kind === 'rerank';
     const offers = [];
     for (const r of rows) {
       const c = r.m.cost, price = c ? { in: num(c.input), out: num(c.output) } : { in: null, out: null };
@@ -78,8 +77,10 @@ export function build(api, { retired = {}, today }) {
     const kept = offers.filter((o) => { const b = blend(o); if (o.mode === 'free' || o.first || b === null || !usual) return true; const ok = b < usual * 20 && b > usual / 20; if (!ok) dropped.odd.push(`${o.p}:${o.id} ${o.in}/${o.out} (usual ${usual})`); return ok; });
     // one row per seller and way of selling: the newest version, then the lower price
     const seen = new Map();
-    for (const o of kept.sort((a, b) => Number(a.twin) - Number(b.twin) || (b.v || '').localeCompare(a.v || '') || (blend(a) ?? 1e9) - (blend(b) ?? 1e9))) { const k = `${o.p}|${o.mode || ''}`; if (!seen.has(k)) seen.set(k, o); }
+    for (const o of kept.sort((a, b) => Number(a.twin) - Number(b.twin) || Number(a.status === 'deprecated') - Number(b.status === 'deprecated') || (b.v || '').localeCompare(a.v || '') || Number(norm(b.id) === norm(id)) - Number(norm(a.id) === norm(id)) || (blend(a) ?? 1e9) - (blend(b) ?? 1e9))) { const k = `${o.p}|${o.mode || ''}`; if (!seen.has(k)) seen.set(k, o); }
     const list = [...seen.values()].map(({ twin, ...o }) => o);
+    // a seller that only sells it by region or in a sealed machine: that is its plain price
+    for (const p of new Set(list.map((o) => o.p))) { const mine = list.filter((o) => o.p === p); if (mine.some((o) => !o.mode)) continue; const o = mine.find((x) => x.mode === 'in any region') || mine.find((x) => /region|sealed/.test(x.mode)); if (o) { o.only = o.mode; o.mode = null; } }
     const plain = list.filter((o) => !o.mode && o.in > 0 && (o.out > 0 || oneWay || !output.includes('text')));
     const mine = plain.find((o) => o.first), known = plain.filter((o) => KNOWN.has(o.p)).sort((a, b) => blend(a) - blend(b));
     // without a price of the maker's own (open weights), the middle of what known sellers ask
@@ -110,7 +111,7 @@ export function build(api, { retired = {}, today }) {
   for (const [a, s] of claims) if (s && !/^(auto|latest|default|chat|free)$/.test(a)) alias[a] = s;
   for (const m of good) delete m.ids;
   const providers = {};
-  for (const [pid, p] of Object.entries(api)) { if (TWIN[pid]) continue; const n = good.filter((m) => m.offers.some((o) => o.p === pid)).length; providers[pid] = { name: String(p.name || pid).slice(0, 60), doc: /^https:\/\//.test(p.doc || '') ? p.doc : null, api: p.api || null, compat: /openai/.test(p.npm || ''), n, known: KNOWN.has(pid), router: ROUTERS.has(pid), plan: isPlan(pid), listed: Object.keys(p.models || {}).length }; }
+  for (const [pid, p] of Object.entries(api)) { if (TWIN[pid]) continue; const n = good.filter((m) => m.offers.some((o) => o.p === pid)).length; providers[pid] = { name: CALLED[pid] || String(p.name || pid).slice(0, 60), doc: /^https:\/\//.test(p.doc || '') ? p.doc : null, api: p.api || null, compat: /openai/.test(p.npm || ''), n, known: KNOWN.has(pid), router: ROUTERS.has(pid), plan: isPlan(pid), listed: Object.keys(p.models || {}).length }; }
   return { v: 1, day: today, models: good, alias, providers, counts: { listings: listings.length, ids: new Set(listings.map((l) => l.m.id)).size, sellers: Object.keys(api).length, models: good.length, thin: out.length - good.length, ...dropped, odd: dropped.odd.length }, odd: dropped.odd };
 }
 

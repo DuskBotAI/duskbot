@@ -2,7 +2,7 @@
 // loose, dated snapshots, "latest" names, and the same weights under a seller's own spelling. pure
 import { MAKERS } from './makers.js';
 
-export const slugify = (s) => String(s).toLowerCase().replace(/[()[\]]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const slugify = (s) => String(s).toLowerCase().replace(/\+/g, ' plus ').replace(/[()[\]]/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const bare = (id) => String(id).toLowerCase().replace(/^~/, '').split('/').at(-1).replace(/[:@].*$/, '');
 export const norm = (id) => slugify(bare(id));
 
@@ -19,7 +19,7 @@ export const SAME = {
   'xai/grok-4-fast-non-reasoning': 'xai/grok-4-fast-reasoning', 'openai/gpt-5-chat-latest': 'openai/gpt-5', 'openai/gpt-5.1-chat-latest': 'openai/gpt-5.1',
 };
 // names that say nothing without their maker's id
-const NAMES = { 'openai/gpt-5.6-cyber': 'GPT-5.6 Cyber', 'xai/grok-4-fast-reasoning': 'Grok 4 Fast', 'google/gemini-2.5-flash-image': 'Nano Banana (Gemini 2.5 Flash Image)', 'google/gemini-3-pro-image': 'Nano Banana Pro (Gemini 3 Pro Image)', 'google/gemini-3.1-flash-image': 'Nano Banana 2 (Gemini 3.1 Flash Image)', 'google/gemini-3.1-flash-lite-image': 'Nano Banana 2 Lite', 'cognitivecomputations/dolphin-mistral-24b-venice-edition': 'Venice Uncensored' };
+const NAMES = { 'anthropic/claude-opus-4-20250514': 'Claude Opus 4', 'anthropic/claude-opus-4-0': 'Claude Opus 4', 'anthropic/claude-sonnet-4-0': 'Claude Sonnet 4', 'openai/gpt-5.6-cyber': 'GPT-5.6 Cyber', 'xai/grok-4-fast-reasoning': 'Grok 4 Fast', 'google/gemini-2.5-flash-image': 'Nano Banana (Gemini 2.5 Flash Image)', 'google/gemini-3-pro-image': 'Nano Banana Pro (Gemini 3 Pro Image)', 'google/gemini-3.1-flash-image': 'Nano Banana 2 (Gemini 3.1 Flash Image)', 'google/gemini-3.1-flash-lite-image': 'Nano Banana 2 Lite', 'cognitivecomputations/dolphin-mistral-24b-venice-edition': 'Venice Uncensored' };
 export const nameFor = (id) => NAMES[id] || null;
 // ids that point somewhere else every few months and never name one model
 export const MOVING = new Set(['deepseek/deepseek-chat', 'deepseek/deepseek-reasoner', 'mistral/magistral-medium-latest', 'mistral/devstral-medium-latest', 'abacusai/route-llm']);
@@ -65,7 +65,15 @@ export function match(listing, provider, index) {
   return null;
 }
 
+// how a listing is sold, read from the end of its id. anything but null is a row of its own and never the plain price
+const SOLD = [[/[-:]flex-spot$/, 'spare capacity, slow, can stop'], [/[-:]spot$/, 'spare capacity, can stop'], [/[-:]flex$/, 'slower, when there is room'], [/[-:]batch$/, 'in batches, answers later'], [/[-:](us|eu|global|apac|asia)$/, 'in one region'], [/^(us|eu|apac|jp|au|global)\./, 'in one region'], [/[-:](tee|private|confidential)$/, 'in a sealed machine'], [/[-:](ultrafast|fast|fastest|highspeed|ultraspeed|turbo-fast|priority|nitro|express|lightning-fast)$/, 'fast'], [/[-:](floor|low-cost|cheap|economy|eco|discount)$/, 'cheapest route'], [/[-:](extended|long|1m|thinking|online|web|search)$/, 'other settings']];
+export function soldAs(id, canon) {
+  const at = String(id).toLowerCase(), own = norm(canon);
+  for (const [re, name] of SOLD) { const m = re.exec(at); if (m && !own.endsWith(m[0].replace(/^[-:]/, '').replace(/\.$/, ''))) return !/region/.test(name) ? name : m[1] === 'global' ? 'in any region' : `in one region (${m[1]})`; }
+  return null;
+}
+
 // what to call it: the maker's own name for it, without the date and the word latest
-export const cleanName = (name) => String(name).replace(/^[^:]{2,24}:\s+/, '').replace(/^[\w-]+\//, '').replace(/^qwen (?=\d)/i, 'Qwen').replace(/^doubao[- ](?=seed)/i, '').replace(/^NVIDIA (?=Nemotron)/i, '').replace(/\s*\((?:latest|free|beta|preview|reasoning|non-reasoning|\d{4}-\d{2}-\d{2}|\d{4}|[a-z]{3}[- ][\d-]+)\)\s*/gi, ' ').replace(/\s+(?:latest|instruct|it)\s*$/i, '').replace(/\s+/g, ' ').trim();
+export const cleanName = (name) => String(name).replace(/^[^:]{2,24}:\s+/, '').replace(/^[\w-]+\//, '').replace(/^qwen (?=\d)/i, 'Qwen').replace(/^doubao[- ](?=seed)/i, '').replace(/^NVIDIA (?=Nemotron)/i, '').replace(/^(Meta-)?Llama-(?=[\d.]+-)/i, 'Llama ').replace(/^(Llama [\d.]+)-(\d+[BM])(-Vision)?-Instruct.*$/i, (_, a, b, v) => `${a} ${b}${v ? ' Vision' : ''}`).replace(/\s*\((?:latest|free|beta|preview|reasoning|non-reasoning|\d{4}-\d{2}-\d{2}|\d{4}|[a-z]{3}[- ][\d-]+)\)\s*/gi, ' ').replace(/[\s-]+(?:latest|instruct|it)\s*$/i, '').replace(/\s+/g, ' ').trim();
 export const slugOf = (name) => slugify(cleanName(name).replace(/\s*\(gem[^)]*\)/i, '')).replace(/-(instruct|it|latest)$/, '');
 export const isFirstParty = (provider, maker) => MAKERS[maker]?.[1] === provider;

@@ -4,11 +4,11 @@ export const MAKERS = {
   openai: ['OpenAI', 'openai', 'https://developers.openai.com/api/docs/pricing'],
   anthropic: ['Anthropic', 'anthropic', 'https://platform.claude.com/docs/en/about-claude/pricing'],
   google: ['Google', 'google', 'https://ai.google.dev/gemini-api/docs/pricing'],
-  xai: ['SpaceXSI (xAI)', 'xai', 'https://docs.x.ai/docs/models'],
+  xai: ['xAI', 'xai', 'https://docs.x.ai/docs/models'],
   meta: ['Meta', 'meta', 'https://dev.meta.ai/docs/pricing-rate-limits'],
   mistral: ['Mistral', 'mistral', 'https://mistral.ai/pricing'],
   deepseek: ['DeepSeek', 'deepseek', 'https://api-docs.deepseek.com/quick_start/pricing'],
-  alibaba: ['Alibaba (Qwen)', 'alibaba', 'https://www.alibabacloud.com/help/en/model-studio/model-pricing'],
+  alibaba: ['Alibaba', 'alibaba', 'https://www.alibabacloud.com/help/en/model-studio/model-pricing'],
   zhipuai: ['Z.ai', 'zai', 'https://docs.z.ai/guides/overview/pricing'],
   moonshotai: ['Moonshot AI', 'moonshotai', 'https://platform.kimi.ai/docs/pricing/chat'],
   minimax: ['MiniMax', 'minimax', 'https://platform.minimax.io/docs/pricing/overview'],
@@ -39,6 +39,8 @@ export const KNOWN = new Set(['amazon-bedrock', 'azure', 'google-vertex', 'googl
   ...Object.values(MAKERS).map((m) => m[1]).filter(Boolean)]);
 // resellers that pass other companies' endpoints on. their price is real but it is a second bill for the same model
 export const ROUTERS = new Set(['openrouter', 'vercel', 'requesty', 'poe', 'helicone', 'nano-gpt', 'aihubmix', 'kilo', 'zenmux', 'opencode', 'huggingface', 'llmgateway', 'fastrouter', 'aimlapi', 'edenai', 'cortecs', '302ai', 'cloudflare-ai-gateway']);
+// the seller names people use, where the list has a shorter or odd one
+export const CALLED = { 'google-vertex': 'Google Vertex AI', azure: 'Microsoft Azure', oci: 'Oracle Cloud', wandb: 'Weights & Biases', prime: 'Prime Intellect', abacus: 'Abacus.AI', xai: 'SpaceXSI (xAI)', 'stepfun-ai': 'StepFun', minimax: 'MiniMax' };
 // a monthly plan, not a price per token: never in a price table
 export const isPlan = (id) => /(-plan(-|$)|coding-plan|step-plan|github-copilot|gitlab|ollama-cloud|opencode-go|lmstudio|cline-pass|plan-(cn|sgp|ams|intl))/.test(id);
 // the same company's second door (mainland prices, a eu copy): folded into its first

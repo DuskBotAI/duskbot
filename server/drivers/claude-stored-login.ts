@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
+import { claudeFree } from "../claude-in-use.ts";
 import { killCliTree } from "../procs.ts";
 import { enterRenewal, type RenewalClock, type RenewalHold, type RenewalSource } from "./login-renewal.ts";
 
@@ -108,9 +109,12 @@ export function claudeRenewalSource(env: NodeJS.ProcessEnv): RenewalSource | nul
   };
 }
 
-/** Taken before a Claude process starts: only one of them renews a due login at a time, on the whole install. */
-export function enterClaudeRenewal(env: NodeJS.ProcessEnv, clock?: RenewalClock): Promise<RenewalHold> {
-  return enterRenewal(claudeRenewalSource(env), clock);
+/** Taken before a Claude process starts: only one of them renews a due login at a time, on the whole install, and none starts
+ * while a copy of Claude is being replaced. */
+export async function enterClaudeRenewal(env: NodeJS.ProcessEnv, clock?: RenewalClock): Promise<RenewalHold> {
+  const hold = await enterRenewal(claudeRenewalSource(env), clock);
+  await claudeFree();
+  return hold;
 }
 
 const AUTH_FAILURE_DEDUPE_MS = 5_000;

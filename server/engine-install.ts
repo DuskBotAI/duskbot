@@ -1,18 +1,21 @@
 // No sudo, no shell, no terminal: the package name comes from the driver's own install descriptor, never a request, and
 // npm runs with a fixed argument list as this process's user into an app-owned prefix.
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join, relative, resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";
-import { CLAUDE_CODE_PACKAGE } from "./claude-install.ts";
+import { quietClaude } from "./claude-in-use.ts";
+import { CLAUDE_CODE_PACKAGE, KEPT_COPY } from "./claude-install.ts";
 import type { EngineInstall, StandaloneRelease } from "./contracts.ts";
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "./config.ts";
+import { claudeStartFailure } from "./drivers/claude-cli-models.ts";
 import { npmEnginesPrefix } from "./engine-roots.ts";
 import { registerStandaloneBinDirs, standaloneAssetFor, standaloneRunEnv } from "./engine-standalone.ts";
 import { STANDALONE_RELEASES } from "./standalone-releases.ts";
 import { scriptInstallerOf } from "./engine-script-install.ts";
 import { augmentedPath, findCliCandidates, registerPathDir, resetPathCache } from "./env-path.ts";
 import { execCli, killCliTree, spawnCli } from "./procs.ts";
+import { fixtureServer, inTemporaryFolder } from "./real-engines.ts";
 import { emptyPrefix, parseDryRun, treeBytes, unpackedTotal, watchFolder, type ProgressSink } from "./install-progress.ts";
 
 const MAX_OUTPUT = 64 * 1024;
@@ -136,19 +139,28 @@ export async function npmLatest(pkg: string, base?: NodeJS.ProcessEnv): Promise<
   return asked?.code === 0 ? /^\d+\.\d+\.\d+$/m.exec(stripVTControlCharacters(asked.output))?.[0] ?? null : null;
 }
 
-const STAGE = ".dusk-stage-";
-const replacing = new Map<string, Promise<void>>();
+/** npm works in the first; the second holds what was in use until its successor has proved itself in its place. */
+const STAGE = ".dusk-stage-", BEFORE = KEPT_COPY, RECORD = "parts.json";
+const replacing = new Map<string, Promise<void>>(), recovering = new Map<string, Promise<boolean>>();
+/** The names of the folders above that a swap of this process works with right now. */
+const working = new Set<string>();
+
+interface SwapFiles { rename(from: string, to: string): void; remove(path: string): void }
+const diskFiles: SwapFiles = { rename: renameSync, remove: (path) => rmSync(path, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }) };
 
 interface ReplaceOptions extends Pick<InstallOptions, "env" | "path" | "timeoutMs" | "onProgress" | "npm" | "version"> {
-  /** The command the package provides; it has to answer `--version`. */
+  /** The command the package provides. */
   cli: string;
   /** Says no to a proven copy before it goes in; the folder then stays as it was. */
   accept?: (version: string) => boolean;
+  /** Tests only: a disk that refuses. */
+  files?: SwapFiles;
 }
 
 /** Puts the newest `pkg` in the npm folder `prefix`, whatever npm's own default folder is. npm works in a folder beside the
- * one in use, and only a copy that answers `--version` there is moved in; when it does not answer in its place either, the
- * one before comes back. Windows refuses to move a folder whose program is running, and then nothing has changed. */
+ * one in use, and only a copy that proves it starts there is moved in. The one before is kept whole until its successor has
+ * proved itself in its place too, and comes back when it does not, also after the server stopped half way. Windows refuses to
+ * move a folder whose program is running, and then nothing has changed. */
 export function replaceNpmPackage(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
   const key = `${prefix} ${pkg}`;
   const run = replacing.get(key) ?? replaceOnce(prefix, pkg, options).finally(() => replacing.delete(key));
@@ -156,78 +168,203 @@ export function replaceNpmPackage(prefix: string, pkg: string, options: ReplaceO
   return run;
 }
 
-const binDirOf = (prefix: string) => process.platform === "win32" ? prefix : join(prefix, "bin");
-const shimsOf = (cli: string) => process.platform === "win32" ? [cli, `${cli}.cmd`, `${cli}.ps1`] : [cli];
+const windows = process.platform === "win32";
+const binDirOf = (prefix: string) => windows ? prefix : join(prefix, "bin");
+const shimsOf = (cli: string) => windows ? [cli, `${cli}.cmd`, `${cli}.ps1`] : [cli];
+const programOf = (prefix: string, cli: string) => join(binDirOf(prefix), windows ? `${cli}.cmd` : cli);
+
+/** A part of an install: the package's folder or one of its commands, `at` relative to the prefix. */
+interface Part { name: string; at: string; had: boolean }
 
 async function replaceOnce(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
-  const modules = npmModulesDir(prefix), home = join(modules, pkg), bin = binDirOf(prefix);
-  mkdirSync(dirname(home), { recursive: true });
-  mkdirSync(bin, { recursive: true });
-  recoverStages(modules, pkg);
-  const stage = mkdtempSync(join(modules, `${STAGE}${process.pid}-`)), kept = join(stage, "before");
+  const files = options.files ?? diskFiles, modules = npmModulesDir(prefix);
+  mkdirSync(dirname(join(modules, pkg)), { recursive: true });
+  mkdirSync(binDirOf(prefix), { recursive: true });
+  const env = npmInstallEnv(options.env, options.path);
+  await recovering.get(`${prefix} ${pkg}`);
+  await recoverOnce(prefix, pkg, options.cli, env, files);
+  const stage = workFolder(modules, STAGE);
   try {
-    const env = npmInstallEnv(options.env, options.path), args = npmInstallArgs(stage, pkg, options.version);
-    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS, fresh = join(binDirOf(stage), shimsOf(options.cli).at(process.platform === "win32" ? 1 : 0)!);
+    const args = npmInstallArgs(stage, pkg, options.version), timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS, fresh = programOf(stage, options.cli);
     await measuredInstall(pkg, args, env, stage, timeoutMs, options);
     if (!existsSync(fresh)) throw new Error(`${pkg} installed, but it did not provide a \`${options.cli}\` command. Check the package name in this engine's install descriptor.`);
     // npm exits 0 even after dropping an optional dependency it failed to download; a second run fetches it.
-    let proof = await proveCli(fresh, env);
+    let proof = await provePackage(pkg, fresh, env);
     if ("failure" in proof) {
       await runInstall(pkg, args, env, stage, timeoutMs, options.npm);
-      proof = await proveCli(fresh, env);
+      proof = await provePackage(pkg, fresh, env);
     }
     if ("failure" in proof) throw new Error(doesNotStart(pkg, options.cli, proof.failure));
     if (options.accept && !options.accept(proof.version)) return;
-
-    const undo: Array<() => void> = [];
-    try {
-      mkdirSync(kept);
-      const move = async (from: string, to: string, aside: string) => {
-        if (present(to)) {
-          await renameWhenFree(to, aside);
-          undo.unshift(() => { rmSync(to, { recursive: true, force: true }); renameSync(aside, to); });
-        } else undo.unshift(() => rmSync(to, { recursive: true, force: true }));
-        renameSync(from, to);
-      };
-      await move(join(npmModulesDir(stage), pkg), home, join(kept, "package"));
-      for (const shim of shimsOf(options.cli)) if (present(join(binDirOf(stage), shim))) await move(join(binDirOf(stage), shim), join(bin, shim), join(kept, `bin-${shim}`));
-      proof = await proveCli(join(bin, shimsOf(options.cli).at(process.platform === "win32" ? 1 : 0)!), env);
-      if ("failure" in proof) throw new Error(doesNotStart(pkg, options.cli, proof.failure));
-    } catch (error) {
-      for (const step of undo) step();
-      throw error;
-    }
+    const release = await quietClaude(programOf(prefix, options.cli));
+    try { await swapIn(prefix, stage, pkg, options.cli, env, files); } finally { release(); }
   } finally {
-    rmSync(stage, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    discard(stage, files);
+    working.delete(basename(stage));
     resetPathCache();
   }
 }
 
-const present = (path: string): boolean => { try { lstatSync(path); return true; } catch { return false; } };
-
-/** A server that stopped between the two moves left the copy before in its stage: it goes back, then the stage goes. */
-function recoverStages(modules: string, pkg: string): void {
-  for (const name of readdirSync(modules)) {
-    const pid = Number(new RegExp(`^\\${STAGE}(\\d+)-`).exec(name)?.[1]);
-    if (!pid || (pid !== process.pid && processAlive(pid) && Date.now() - statSync(join(modules, name)).mtimeMs < 60 * 60_000)) continue;
-    const kept = join(modules, name, "before", "package");
-    if (!present(join(modules, pkg)) && present(kept)) renameSync(kept, join(modules, pkg));
-    rmSync(join(modules, name), { recursive: true, force: true });
+async function swapIn(prefix: string, stage: string, pkg: string, cli: string, env: NodeJS.ProcessEnv, files: SwapFiles): Promise<void> {
+  const modules = npmModulesDir(prefix), before = workFolder(modules, BEFORE);
+  const parts: Part[] = [["package", join(modules, pkg)], ...shimsOf(cli).map((shim) => [`bin-${shim}`, join(binDirOf(prefix), shim)])]
+    .map(([name, path]) => ({ name: name!, at: relative(prefix, path!), had: present(path!) }))
+    .filter(({ at }) => present(join(stage, at)));
+  try {
+    writeFileSync(join(before, RECORD), JSON.stringify(parts));
+    for (const { name, at, had } of parts) {
+      if (had) await renameWhenFree(join(prefix, at), join(before, name), files);
+      await renameWhenFree(join(stage, at), join(prefix, at), files);
+    }
+    const proof = await provePackage(pkg, programOf(prefix, cli), env);
+    if ("failure" in proof) throw new Error(doesNotStart(pkg, cli, proof.failure));
+    discard(before, files);
+  } catch (error) {
+    await putBack(prefix, pkg, before, files);
+    throw error;
+  } finally {
+    working.delete(basename(before));
   }
 }
+
+/** The parts `before` holds go back to their places; what stands there is moved, never deleted, first. A part that cannot go
+ * back yet stays in `before`, and the commands start the kept copy from there until it can. */
+async function putBack(prefix: string, pkg: string, before: string, files: SwapFiles): Promise<void> {
+  const parts = partsOf(before);
+  if (!parts) return discard(before, files);
+  let whole = true;
+  for (const { name, at, had } of parts) {
+    const place = join(prefix, at), kept = join(before, name);
+    if (had && !present(kept)) continue;
+    try {
+      if (present(place)) await renameWhenFree(place, join(before, `rejected-${Date.now()}-${name}`), files);
+      if (had) await renameWhenFree(kept, place, files);
+    } catch {
+      whole = false;
+      if (name === "package" && had) break;
+    }
+  }
+  if (whole) return discard(before, files);
+  const folder = present(join(before, "package")) ? `${basename(before)}/package` : null;
+  for (const { name, at } of parts) if (name !== "package") commandFor(folder, pkg, join(before, name), join(prefix, at));
+}
+
+/** Writes a command again from its kept copy, for a package in `folder` when it is not in its own: npm's commands name their
+ * package's folder, in a link or in a script. */
+function commandFor(folder: string | null, pkg: string, kept: string, place: string): void {
+  try {
+    const source = present(kept) ? kept : folder && place;
+    if (!source) return;
+    const text = (said: string) => folder ? said.replaceAll(pkg, folder).replaceAll(pkg.replaceAll("/", "\\"), folder.replaceAll("/", "\\")) : said;
+    const link = lstatSync(source).isSymbolicLink(), own = text(link ? readlinkSync(source) : readFileSync(source, "utf8"));
+    rmSync(place, { force: true });
+    if (link) symlinkSync(own, place); else writeFileSync(place, own, { mode: 0o755 });
+  } catch {}
+}
+
+/** Finishes what a stopped server, or a disk that refused, left in this npm folder: a copy in place that starts stays, else the
+ * one before comes back. True when it put one back. */
+async function recoverOnce(prefix: string, pkg: string, cli: string, env: NodeJS.ProcessEnv, files: SwapFiles = diskFiles): Promise<boolean> {
+  let restored = false;
+  for (const folder of leftovers(npmModulesDir(prefix))) {
+    if (basename(folder).startsWith(BEFORE) && partsOf(folder)) {
+      const program = programOf(prefix, cli);
+      if (startsFrom(folder, program) || "failure" in await provePackage(pkg, program, env)) {
+        await putBack(prefix, pkg, folder, files);
+        restored = true;
+        continue;
+      }
+    }
+    discard(folder, files);
+  }
+  if (restored) resetPathCache();
+  return restored;
+}
+
+function startsFrom(before: string, program: string): boolean {
+  try { return (lstatSync(program).isSymbolicLink() ? readlinkSync(program) : readFileSync(program, "utf8")).includes(basename(before)); } catch { return false; }
+}
+
+/** Looks beside every place `cli` could be for a swap that did not finish, and finishes it. */
+export async function recoverClaude(cli: string, env?: NodeJS.ProcessEnv): Promise<boolean> {
+  const dirs = /[/\\]/.test(cli) ? [dirname(cli)] : augmentedPath().split(delimiter);
+  try { if (/[/\\]/.test(cli)) dirs.push(dirname(resolve(dirname(cli), readlinkSync(cli)))); } catch {}
+  let restored = false;
+  for (const prefix of new Set(dirs.filter((dir) => windows || basename(dir) === "bin").map((dir) => windows ? dir : dirname(dir)))) {
+    const key = `${prefix} ${CLAUDE_CODE_PACKAGE}`;
+    if (replacing.has(key) || !leftovers(npmModulesDir(prefix)).length || (fixtureServer() && !inTemporaryFolder(prefix))) continue;
+    const run = recovering.get(key) ?? recoverOnce(prefix, CLAUDE_CODE_PACKAGE, "claude", npmInstallEnv(env)).catch(() => false).finally(() => recovering.delete(key));
+    recovering.set(key, run);
+    if (await run) restored = true;
+  }
+  return restored;
+}
+
+const looked = new Set<string>();
+/** `read` with that done first: once after a start, as another copy further down PATH can hide that one is missing, and
+ * whenever nothing answers. */
+export async function readRecovered<T extends object>(cli: string, read: () => Promise<T>): Promise<T> {
+  const place = `${cli}\n${augmentedPath()}`;
+  if (!looked.has(place)) {
+    looked.add(place);
+    await recoverClaude(cli);
+  }
+  const first = await read();
+  return "version" in first || !(await recoverClaude(cli)) ? first : read();
+}
+
+function workFolder(modules: string, kind: string): string {
+  const folder = mkdtempSync(join(modules, `${kind}${process.pid}-`));
+  working.add(basename(folder));
+  return folder;
+}
+
+/** Ours, and no swap's that runs now, in this process or another: a swap takes seconds, npm's part minutes. */
+function leftovers(modules: string): string[] {
+  let names: string[];
+  try { names = readdirSync(modules); } catch { return []; }
+  return names.filter((name) => {
+    const folder = join(modules, name), kind = [STAGE, BEFORE].find((prefix) => name.startsWith(prefix));
+    if (!kind || working.has(name)) return false;
+    const pid = Number(name.slice(kind.length).split("-")[0]);
+    try { return pid === process.pid || !processAlive(pid) || Date.now() - statSync(folder).mtimeMs > (kind === BEFORE ? 3 : 60) * 60_000; } catch { return false; }
+  }).map((name) => join(modules, name));
+}
+
+function partsOf(before: string): Part[] | null {
+  try { return JSON.parse(readFileSync(join(before, RECORD), "utf8")) as Part[]; } catch { return null; }
+}
+
+/** What cannot be deleted now is deleted at a later update; without its record it is no backup any more. */
+function discard(folder: string, files: SwapFiles): void {
+  try {
+    files.remove(join(folder, RECORD));
+    files.remove(folder);
+  } catch {}
+}
+
+const present = (path: string): boolean => { try { lstatSync(path); return true; } catch { return false; } };
 
 function processAlive(pid: number): boolean {
   try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === "EPERM"; }
 }
 
-/** Windows keeps a folder in place for a moment after the program in it ended. */
-async function renameWhenFree(from: string, to: string): Promise<void> {
+/** Windows keeps a folder in place for a moment after the program in it ended, or while a scanner reads it. */
+async function renameWhenFree(from: string, to: string, files: SwapFiles): Promise<void> {
   for (let tries = 0; ; tries += 1) {
-    try { return renameSync(from, to); } catch (error) {
-      if (process.platform !== "win32" || tries >= 9) throw error;
+    try { return files.rename(from, to); } catch (error) {
+      if (!windows || tries >= 14) throw error;
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
+}
+
+/** `--version` alone also answers from a Claude that cannot start a session, so that one is asked a question as well. */
+async function provePackage(pkg: string, cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string }> {
+  const proof = await proveCli(cli, env);
+  if ("failure" in proof || pkg !== CLAUDE_CODE_PACKAGE) return proof;
+  const failure = await claudeStartFailure(cli, env, proof.version);
+  return failure === null ? proof : { failure };
 }
 
 const doesNotStart = (pkg: string, cli: string, failure: string) =>

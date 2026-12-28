@@ -16,6 +16,8 @@ export function temporaryRoots(env: NodeJS.ProcessEnv = process.env): string[] {
   return [...new Set([...named, "/tmp", "/var/tmp", "/var/folders"].map(realPathOf))];
 }
 
+export const inTemporaryFolder = (path: string): boolean => within(realPathOf(path), temporaryRoots());
+
 /** the real engine a command would launch, or null: an engine's executable outside `fixtures`, or a script of an
  * engine's package (the Agent SDK's bundled CLI included) outside them */
 export function realEngine(command: unknown, args: readonly unknown[], fixtures: readonly string[], path = process.env.PATH ?? ""): string | null {

@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { writeFileAtomic } from "../atomic.ts";
+import { claudeFree, trackClaude } from "../claude-in-use.ts";
 import { claudeCopy } from "../claude-install.ts";
 import { DATA_DIR } from "../config.ts";
 import type { ModelCatalog } from "../contracts.ts";
@@ -15,10 +16,15 @@ import { modelContextWindow } from "../model-context-window.ts";
 import { prettyModelLabel } from "../model-catalog/dusk-models.ts";
 import { killCliTree, resolveCli, spawnCli } from "../procs.ts";
 import { fixtureFolders, fixtureServer, realEngine } from "../real-engines.ts";
+import { versionAtLeast } from "./acp/version-probe.ts";
+import { parseClaudeCliVersion, type ClaudeCliVersion } from "./claude-cli-version.ts";
 
 const LIST_TIMEOUT_MS = 15_000;
 const LEAVE_MS = 10_000;
+const START_TIMEOUT_MS = 60_000;
 export const ASK_AGAIN_MS = 24 * 60 * 60_000;
+/** One that could not say may only have been busy. */
+export const ASK_FAILED_AGAIN_MS = 60 * 60_000;
 const MAX_OUTPUT = 4 * 1024 * 1024;
 const OFFICIAL_ID = /^claude-[a-z]+(?:-\d{1,2}){1,2}$/;
 
@@ -86,6 +92,17 @@ function signedOutEnvironment(env: NodeJS.ProcessEnv, home: string): NodeJS.Proc
   return { ...own, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: join(home, ".claude"), DISABLE_AUTOUPDATER: "1" };
 }
 
+/** `started`: the CLI ran and answered something, or only refused the question, so nothing is wrong with the copy. */
+export class ClaudeListError extends Error {
+  readonly started: boolean;
+  constructor(message: string, started: boolean) {
+    super(message);
+    this.started = started;
+  }
+}
+/** A CLI that does not know a flag, or this question: said on stderr before it leaves. */
+const REFUSED_QUESTION = /unknown (?:option|argument|command|request|control)|unrecognized|unsupported|not supported/i;
+
 /** Rejects when the CLI cannot say: it is missing, slow, or older than 2.1 and refuses a flag. */
 export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, timeoutMs = LIST_TIMEOUT_MS): Promise<string[]> {
   if (fixtureServer()) {
@@ -96,13 +113,13 @@ export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, t
   const removeHome = () => { try { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {} };
   let child: ReturnType<typeof spawnCli>;
   try {
-    child = spawnCli(cli, LIST_ARGS, { cwd: home, env: signedOutEnvironment(env, home), stdio: ["pipe", "pipe", "pipe"] });
+    child = trackClaude(cli, spawnCli(cli, LIST_ARGS, { cwd: home, env: signedOutEnvironment(env, home), stdio: ["pipe", "pipe", "pipe"] }));
   } catch (error) {
     removeHome();
     throw error;
   }
   return new Promise<string[]>((resolve, reject) => {
-    let output = "", settled = false, left = false;
+    let output = "", complaint = "", settled = false, left = false;
     const finish = (result: string[] | Error) => {
       if (settled) return;
       settled = true;
@@ -118,25 +135,37 @@ export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, t
     child.stdout.on("data", (chunk: string) => {
       if (settled) return;
       output += chunk;
-      if (output.length > MAX_OUTPUT) return finish(new Error("Claude Code's model list was too large"));
+      if (output.length > MAX_OUTPUT) return finish(new ClaudeListError("Claude Code's model list was too large", true));
       let newline: number;
       while (!settled && (newline = output.indexOf("\n")) >= 0) {
         const line = output.slice(0, newline);
         output = output.slice(newline + 1);
         let message: { type?: unknown; response?: { subtype?: unknown; response?: unknown } };
         try { message = JSON.parse(line); } catch { continue; }
-        if (message?.type === "result") return finish(new Error("Claude Code took the request for a message"));
+        if (message?.type === "result") return finish(new ClaudeListError("Claude Code took the request for a message", true));
         if (message?.type !== "control_response") continue;
         const ids = message.response?.subtype === "success" ? claudeModelsFrom(message.response.response) : [];
-        finish(ids.length ? ids : new Error("Claude Code listed no models"));
+        finish(ids.length ? ids : new ClaudeListError("Claude Code listed no models", true));
       }
     });
-    child.stderr.resume();
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => { complaint = (complaint + chunk).slice(-2_000); });
     child.stdin.on("error", () => {});
     child.on("error", (error) => { left = true; removeHome(); finish(error); });
-    child.on("close", (code) => { left = true; removeHome(); finish(new Error(`Claude Code exited ${code} before listing its models`)); });
+    child.on("close", (code) => { left = true; removeHome(); finish(new ClaudeListError(`Claude Code exited ${code} before listing its models`, REFUSED_QUESTION.test(complaint))); });
     child.stdin.write(`${JSON.stringify({ type: "control_request", request_id: "models", request: { subtype: "initialize" } })}\n`);
   });
+}
+
+/** The first release this question was seen answered by (signed out, without a network). */
+const ANSWERS_FROM: ClaudeCliVersion = [2, 1, 314];
+
+/** Why this Claude cannot start a session, or null when it can. */
+export async function claudeStartFailure(cli: string, env: NodeJS.ProcessEnv, version: string): Promise<string | null> {
+  const release = parseClaudeCliVersion(version);
+  if (!release || !versionAtLeast(release, ANSWERS_FROM)) return null;
+  return readClaudeCliModels(cli, env, START_TIMEOUT_MS).then(() => null, (error: unknown) =>
+    error instanceof ClaudeListError && error.started ? null : error instanceof Error ? error.message : String(error));
 }
 
 interface Asked { copy: string; version: string | null; at: number; ids: string[]; failure?: string }
@@ -171,13 +200,13 @@ function keepAsked(row: Asked, rows: readonly Asked[]): void {
 }
 
 /** What this copy of Claude Code offers. Every account that runs it shares one answer, kept for a day or until the copy (or
- * the version it answers, `changed`) changes; a copy that could not say is not asked again before then either. */
+ * the version it answers, `changed`) changes; a copy that could not say is asked again after an hour. */
 export async function claudeCliModels(cli: string, env: NodeJS.ProcessEnv, version: string | null = null, options: { now?: number; changed?: boolean } = {}): Promise<{ ids: string[]; failure?: string }> {
   const copy = programStamp(cli), rows = readAsked(), now = options.now ?? Date.now();
   const known = rows.find((row) => row.copy === copy), same = known && (known.version === version || (!options.changed && (version === null || known.version === null)));
   if (same && version !== null && known.version === null) keepAsked({ ...known, version }, rows);
-  if (same && now - known.at >= 0 && now - known.at < ASK_AGAIN_MS) return known;
-  const running = asking.get(copy) ?? readClaudeCliModels(cli, env)
+  if (same && now - known.at >= 0 && now - known.at < (known.failure ? ASK_FAILED_AGAIN_MS : ASK_AGAIN_MS)) return known;
+  const running = asking.get(copy) ?? claudeFree().then(() => readClaudeCliModels(cli, env))
     .then((ids): Asked => ({ copy, version, at: now, ids }), (error: unknown): Asked => ({ copy, version, at: now, ids: known?.ids ?? [], failure: error instanceof Error ? error.message : String(error) }))
     .then((row) => {
       keepAsked(row, readAsked());

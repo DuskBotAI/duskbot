@@ -108,23 +108,29 @@ describe("engine sign-in routes", () => {
   });
 });
 
-describe.skipIf(process.platform === "win32")("updating Claude", () => {
+describe("updating Claude", () => {
   /** One Claude started by its name's link and by its full path, a second copy, and an updater that waits for `go`. */
   async function two(more: Partial<InstanceRouteDeps> = {}) {
     const dir = mkdtempSync(join(tmpdir(), "dusk-claude-route-")), log = join(dir, "updates");
     dirs.push(dir);
+    const windows = process.platform === "win32";
     const program = (name: string) => {
-      writeFileSync(join(dir, name), `#!/bin/sh
-case "$1" in
---version) echo "$(cat ${dir}/${name}.version) (Claude Code)" ;;
-update) echo x >> ${log}; while [ ! -e ${dir}/go ]; do sleep 0.02; done; echo 2.1.358 > ${dir}/${name}.version ;;
-esac
+      const script = join(dir, `${name}.js`), file = (end: string) => JSON.stringify(join(dir, end));
+      writeFileSync(script, `#!${process.execPath}
+const { appendFileSync, existsSync, readFileSync, writeFileSync } = require("node:fs");
+if (process.argv[2] === "--version") console.log(readFileSync(${file(`${name}.version`)}, "utf8") + " (Claude Code)");
+if (process.argv[2] === "update") {
+  appendFileSync(${file("updates")}, "x\\n");
+  const wait = setInterval(() => { if (existsSync(${file("go")})) { clearInterval(wait); writeFileSync(${file(`${name}.version`)}, "2.1.358"); } }, 20);
+}
 `, { mode: 0o755 });
-      writeFileSync(join(dir, `${name}.version`), "2.1.314\n");
-      return join(dir, name);
+      writeFileSync(join(dir, `${name}.version`), "2.1.314");
+      if (!windows) return script;
+      writeFileSync(join(dir, `${name}.cmd`), `@echo off\r\n"${process.execPath}" "%~dp0\\${name}.js" %*\r\n`);
+      return join(dir, `${name}.cmd`);
     };
-    const one = program("one"), other = program("other"), link = join(dir, "link");
-    symlinkSync(one, link);
+    const one = program("one"), other = program("other"), link = windows ? join(dir, "ONE.CMD") : join(dir, "link");
+    if (!windows) symlinkSync(one, link);
     const cli: Record<string, string> = { claude: one, work: link, apart: other }, stopped: string[] = [], refreshed: string[] = [];
     const registry = {
       entries: () => Object.keys(cli).map((instanceId) => ({ instanceId })),

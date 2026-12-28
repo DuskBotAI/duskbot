@@ -9,7 +9,7 @@ import { join, dirname, isAbsolute, normalize } from "node:path";
 
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "../config.ts";
 import { writeFileAtomicIfChanged } from "../atomic.ts";
-import { augmentedPath } from "../env-path.ts";
+import { augmentedPath } from "../env-path.ts"; import { trackClaude } from "../claude-in-use.ts"; import { readRecovered } from "../engine-install.ts";
 import { brokerSocketPath, cliVersionReader, describeSpawnFailure, execCli, killCliTree, lentBotFolders, readOnlyBotFolders, spawnCli } from "../procs.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { claudeAuthStatus, type ClaudeAuthStatus } from "./claude-auth-status.ts";
@@ -1309,7 +1309,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       let child: ReturnType<typeof spawnCli>;
       const renewal = await enterClaudeRenewal(env);
       try {
-        child = spawnCli(config.cli, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"], box: { ...(broker ? { rw: [broker.socketPath] } : {}), ...(hookTokenPath ? { ro: [dirname(hookTokenPath)] } : {}) } }, "bot");
+        child = trackClaude(config.cli, spawnCli(config.cli, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"], box: { ...(broker ? { rw: [broker.socketPath] } : {}), ...(hookTokenPath ? { ro: [dirname(hookTokenPath)] } : {}) } }, "bot"));
       } catch (error) {
         renewal.release();
         cleanupUnownedLaunch();
@@ -1911,7 +1911,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
 
     const snapshot = async (): Promise<ProviderSnapshot> => {
       const env = environment();
-      const probe = await readCliVersion(env);
+      const probe = await readRecovered(config.cli, () => readCliVersion(env));
       if (!("version" in probe)) return { state: "unavailable", reason: probe.reason };
       const { version } = probe;
       cliVersion = parseClaudeCliVersion(version);

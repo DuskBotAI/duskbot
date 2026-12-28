@@ -13,6 +13,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { trackClaude } from "../claude-in-use.ts";
 
 import type { CacheWarmPingResult } from "../contracts.ts";
 import { spawnCli } from "../procs.ts";
@@ -175,7 +176,7 @@ export function runForkedPrompt<T>(opts: {
   return enterClaudeRenewal(env).then((renewal) => new Promise<T>((resolve) => {
     let child: ReturnType<typeof spawnCli>;
     try {
-      child = spawnCli(opts.cli, args, { cwd: contract.cwd, env, stdio: ["pipe", "pipe", "pipe"], engineHome: true, botWork: true });
+      child = trackClaude(opts.cli, spawnCli(opts.cli, args, { cwd: contract.cwd, env, stdio: ["pipe", "pipe", "pipe"], engineHome: true, botWork: true }));
       renewal.track(child);
     } catch (error) {
       renewal.release();

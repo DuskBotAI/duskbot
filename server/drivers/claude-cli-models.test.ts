@@ -7,7 +7,7 @@ import type { ProviderInstance } from "../contracts.ts";
 import { ProviderRegistry } from "../harness/registry.ts";
 import { DuskModelCatalog } from "../model-catalog/dusk-models.ts";
 import { startupModelCachePath } from "../startup-model-catalog.ts";
-import { ASK_AGAIN_MS, claudeCliModels, claudeFallbackModel, claudeModelsFrom, readClaudeCliModels, withClaudeModels, withoutModelWarnings } from "./claude-cli-models.ts";
+import { ASK_AGAIN_MS, ASK_FAILED_AGAIN_MS, claudeCliModels, claudeFallbackModel, claudeModelsFrom, readClaudeCliModels, withClaudeModels, withoutModelWarnings } from "./claude-cli-models.ts";
 import { ClaudeDriver, STATIC_CLAUDE_MODELS } from "./claude.ts";
 
 const dirs: string[] = [];
@@ -134,6 +134,15 @@ it("says only which release a model needs, with the command that updates this co
     await registry.disposeAll();
     rmSync(startupModelCachePath("claude")!, { force: true });
   }
+});
+
+it("asks a copy that could not say again after an hour, not a day", async () => {
+  const fake = fakeClaude({ version: "2.1.358", models: null }), env = { ...process.env, HOME: fake.home, USERPROFILE: fake.home }, at = Date.now();
+  const ask = async (now: number) => (await claudeCliModels(fake.cli, env, "2.1.358", { now })).ids;
+  expect(await ask(at)).toEqual([]);
+  fake.set({ version: "2.1.358", models: ["claude-opus-6-1"] });
+  expect(await ask(at + ASK_FAILED_AGAIN_MS - 1)).toEqual([]);
+  expect(await ask(at + ASK_FAILED_AGAIN_MS)).toEqual(["claude-opus-6-1"]);
 });
 
 describe("asking a copy for its models", () => {

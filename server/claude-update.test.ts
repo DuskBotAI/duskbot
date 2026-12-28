@@ -35,6 +35,8 @@ function computer(version: string | null, onUpdate: (state: { version: string | 
     install: () => native,
     reinstall: (_env, accept) => put("app")(accept),
     updateNpm: (prefix, _env, accept) => put(prefix)(accept),
+    startFailure: async () => null,
+    recover: async () => false,
     log: (line) => { logged.push(line); },
     ...over,
   });
@@ -122,7 +124,8 @@ describe("updateClaudeCli", () => {
     expect(pc.ran).toEqual(["--version", "--version"]);
   });
 
-  it.skipIf(process.platform === "win32")("puts a native install's link back when the version it moved to does not start", async () => {
+  it.skipIf(process.platform === "win32")("puts a native install's link back when the version it moved to does not start, whether --version says so or not", async () => {
+   for (const says of [null, "2.1.358"]) {
     const root = mkdtempSync(join(tmpdir(), "dusk-claude-native-"));
     try {
       writeFileSync(join(root, "2.1.314"), ""); writeFileSync(join(root, "2.1.358"), "");
@@ -130,13 +133,14 @@ describe("updateClaudeCli", () => {
       symlinkSync(join(root, "2.1.314"), path);
       const pc = computer("2.1.314", () => { rmSync(path); symlinkSync(join(root, "2.1.358"), path); return { stdout: "Successfully updated to version 2.1.358\n" }; });
       const execute: typeof pc.execute = (cli, args, options, callback) => {
-        if (args[0] === "--version") pc.state.version = readlinkSync(path).endsWith("358") ? null : "2.1.314";
+        if (args[0] === "--version") pc.state.version = readlinkSync(path).endsWith("358") ? says : "2.1.314";
         pc.execute(cli, args, options, callback);
       };
-      const error = await failure(updateClaudeCli(path, {}, execute, pc.tools({ install: () => ({ ...native, path }) })));
+      const error = await failure(updateClaudeCli(path, {}, execute, pc.tools({ install: () => ({ ...native, path }), startFailure: async () => "Cannot find module" })));
       expect(error.message).toContain("still version 2.1.314");
       expect(readlinkSync(path)).toBe(join(root, "2.1.314"));
     } finally { rmSync(root, { recursive: true, force: true }); }
+   }
   });
 });
 

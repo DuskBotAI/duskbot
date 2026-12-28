@@ -1,11 +1,12 @@
 import type { ExecFileOptions } from "node:child_process";
-import { readlinkSync, rmSync, symlinkSync } from "node:fs";
+import { readlinkSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { CLAUDE_CODE_PACKAGE, claudeInstall, claudeUpdateCommand, type ClaudeInstall } from "./claude-install.ts";
 import { parseClaudeCliVersion } from "./drivers/claude-cli-version.ts";
+import { claudeStartFailure } from "./drivers/claude-cli-models.ts";
 import { versionAtLeast } from "./drivers/acp/version-probe.ts";
-import { enginesBinDir, enginesPrefix, npmLatest, registerEnginesBinDir, replaceNpmPackage } from "./engine-install.ts";
+import { enginesBinDir, enginesPrefix, npmLatest, recoverClaude, registerEnginesBinDir, replaceNpmPackage } from "./engine-install.ts";
 import { augmentedPath, findCliCandidates, resetPathCache } from "./env-path.ts";
 import type { ProgressSink } from "./install-progress.ts";
 import { execCli } from "./procs.ts";
@@ -37,6 +38,10 @@ export interface ClaudeUpdateTools {
   reinstall: (env: NodeJS.ProcessEnv, accept: Accept) => Promise<void>;
   updateNpm: (prefix: string, env: NodeJS.ProcessEnv, accept: Accept) => Promise<void>;
   install: (cli: string) => ClaudeInstall;
+  /** Why a Claude that answers `--version` still cannot start, null when it can. */
+  startFailure: (cli: string, env: NodeJS.ProcessEnv, version: string) => Promise<string | null>;
+  /** Finishes a swap that was stopped half way, so there is a copy to update. */
+  recover: (cli: string, env: NodeJS.ProcessEnv) => Promise<unknown>;
   log: (line: string) => void;
 }
 
@@ -49,6 +54,8 @@ const defaultTools = (onProgress?: ProgressSink): ClaudeUpdateTools => ({
   },
   updateNpm: (prefix, env, accept) => replaceNpmPackage(prefix, CLAUDE_CODE_PACKAGE, { cli: "claude", env, accept, onProgress }),
   install: (cli) => claudeInstall(cli),
+  startFailure: claudeStartFailure,
+  recover: recoverClaude,
   log: (line) => console.warn(line),
 });
 
@@ -97,6 +104,7 @@ export async function updateClaudeCli(
     const ran = await run(execute, cli, ["--version"], { env: { ...env, PATH: path }, timeout: 10_000, killSignal: "SIGKILL", maxBuffer: 64 * 1024 });
     return ran.error ? null : ran.stdout.trim().split("\n")[0] || null;
   };
+  await tools.recover(cli, env);
   const install = tools.install(cli), before = await readVersion(), causes: string[] = [];
   let command = claudeUpdateCommand(cli, install), after = before, current = false, notAllowed = false;
 
@@ -117,6 +125,7 @@ export async function updateClaudeCli(
     } catch (error) {
       causes.push(`${what}: ${text(error)}`);
       if (NOT_ALLOWED.test(text(error))) notAllowed = true;
+      await reached();
       return false;
     }
   };
@@ -137,7 +146,17 @@ export async function updateClaudeCli(
     const said = `${ran.stdout}\n${ran.stderr}`, wanted = OFFERED.exec(ran.stdout)?.[1];
     current = !ran.error && CURRENT.test(ran.stdout);
     if (ran.error) causes.push(`claude update: ${text(ran.error)}\n${said}`);
-    if (await reached() && !ran.error) return { version: after! };
+    let works = await reached();
+    // a wrapper may need more of its person than this question gives it, so only an install that is a link is asked
+    if (link && after !== null && after !== before) {
+      const failure = await tools.startFailure(cli, { ...env, PATH: augmentedPath() }, after);
+      if (failure) {
+        causes.push(failure);
+        works = false;
+        after = null;
+      }
+    }
+    if (works && !ran.error) return { version: after! };
     if (after === null && before !== null && link) {
       link.restore();
       causes.push("the updated copy did not start, so the one before is back");
@@ -180,7 +199,7 @@ function linkOf(path: string | null): { restore(): void } | null {
   if (!path) return null;
   try {
     const target = readlinkSync(path);
-    return { restore() { try { rmSync(path, { force: true }); symlinkSync(target, path); } catch {} } };
+    return { restore() { const next = `${path}.dusk-${process.pid}`; try { rmSync(next, { force: true }); symlinkSync(target, next); renameSync(next, path); } catch {} } };
   } catch {
     return null;
   }

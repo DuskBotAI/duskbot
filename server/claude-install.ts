@@ -8,6 +8,9 @@ import { findCliCandidates } from "./env-path.ts";
 /** Claude Code's npm package: the one ClaudeDriver's install descriptor names. */
 export const CLAUDE_CODE_PACKAGE = "@anthropic-ai/claude-code";
 
+/** Folders in which an update keeps what was in use until its successor has proved itself. */
+export const KEPT_COPY = ".dusk-before-";
+
 export interface ClaudeInstall {
   /** The program a turn starts; null for a wrapper command or a name found nowhere. */
   path: string | null;
@@ -35,8 +38,9 @@ function npmPrefixOf(path: string, platform: NodeJS.Platform): string | null {
   }
   let real: string;
   try { real = realpathSync(path); } catch { return null; }
-  const at = real.indexOf(join(sep, "lib", "node_modules", CLAUDE_CODE_PACKAGE, sep));
-  return at > 0 ? real.slice(0, at) : null;
+  const modules = join(sep, "lib", "node_modules", sep), at = real.indexOf(modules), inside = real.slice(at + modules.length);
+  // the second is where an update keeps the copy before, which may have to run from there for a while
+  return at > 0 && (inside.startsWith(join(CLAUDE_CODE_PACKAGE, sep)) || inside.startsWith(KEPT_COPY)) ? real.slice(0, at) : null;
 }
 
 export function claudeInstall(cli: string, platform: NodeJS.Platform = process.platform): ClaudeInstall {
@@ -45,14 +49,20 @@ export function claudeInstall(cli: string, platform: NodeJS.Platform = process.p
   const npmPrefix = npmPrefixOf(path, platform);
   const modules = npmPrefix && (platform === "win32" ? join(npmPrefix, "node_modules") : join(npmPrefix, "lib", "node_modules"));
   const writable = npmPrefix !== null && modules !== null
-    && [modules, join(modules, dirname(CLAUDE_CODE_PACKAGE)), join(modules, CLAUDE_CODE_PACKAGE), dirname(path)].every(mayWrite);
+    && [modules, join(modules, dirname(CLAUDE_CODE_PACKAGE)), join(modules, CLAUDE_CODE_PACKAGE), dirname(path)].every((dir) => mayWrite(dir) || !existsSync(dir));
   return { path, npmPrefix, writable, others };
 }
 
-/** One name for one copy: `claude`, its full path and a link to it are the same. A wrapper stands for itself. */
-export function claudeCopy(cli: string): string {
+/** One name for one copy: `claude`, its full path and a link to it are the same, and on Windows so are the three commands npm
+ * writes for it, in any case. A wrapper stands for itself. */
+export function claudeCopy(cli: string, platform: NodeJS.Platform = process.platform): string {
   const path = findCliCandidates(cli)[0];
-  try { return path ? realpathSync(path) : cli; } catch { return cli; }
+  if (!path) return cli;
+  if (platform === "win32") {
+    const prefix = npmPrefixOf(path, platform);
+    if (prefix) return join(prefix, "node_modules", CLAUDE_CODE_PACKAGE).toLowerCase();
+  }
+  try { return platform === "win32" ? realpathSync.native(path).toLowerCase() : realpathSync(path); } catch { return cli; }
 }
 
 const shellWord = (word: string) => /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`;

@@ -2,7 +2,9 @@ package bot.dusk.mobile;
 
 import android.app.NotificationManager;
 import android.content.Intent;
+import android.os.Bundle;
 import android.service.notification.StatusBarNotification;
+import androidx.core.app.RemoteInput;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -54,13 +56,25 @@ public class NotificationsPlugin extends Plugin {
     private void take(Intent intent) {
         if (intent == null || !PhoneNotifications.TAP_ACTION.equals(intent.getAction())) return;
         String tap = intent.getStringExtra(PhoneNotifications.TAP_EXTRA);
-        // consumed once, so a recreated activity does not open the chat again
+        String actionId = intent.getStringExtra(PhoneNotifications.ACTION_EXTRA);
+        Bundle remote = RemoteInput.getResultsFromIntent(intent);
+        CharSequence reply = remote != null ? remote.getCharSequence(PhoneNotifications.REPLY_INPUT_KEY) : null;
+        // consumed once, so a recreated activity does not replay the tap or button action
         intent.removeExtra(PhoneNotifications.TAP_EXTRA);
+        intent.removeExtra(PhoneNotifications.ACTION_EXTRA);
         if (tap == null) return;
+        String effectiveAction = actionId == null || actionId.isEmpty() ? "tap" : actionId;
         JSObject action = new JSObject();
         try {
-            action.put("actionId", "tap");
-            action.put("data", new JSObject().put("dusk", new JSObject(tap)));
+            JSObject dusk = new JSObject(tap);
+            action.put("actionId", effectiveAction);
+            action.put("data", new JSObject().put("dusk", dusk));
+            if (reply != null && reply.length() > 0) action.put("inputValue", reply.toString());
+            if (!"tap".equals(effectiveAction)) {
+                String threadId = dusk.optString("threadId", "");
+                NotificationManager manager = getContext().getSystemService(NotificationManager.class);
+                if (manager != null && !threadId.isEmpty()) manager.cancel(threadId, PhoneNotifications.MESSAGE_ID);
+            }
         } catch (JSONException ignored) {
             return;
         }

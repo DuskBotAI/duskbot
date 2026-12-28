@@ -57,7 +57,7 @@
         "label": "let visitors email you",
         "cells": [
           "plain html",
-          "a `mailto:` link opens a draft in the visitor’s email app. they still have to send it"
+          "a `mailto:` link opens a new outgoing message in the visitor’s email app"
         ],
         "src": [
           5
@@ -87,7 +87,7 @@
         "label": "collect suggestions in a dashboard",
         "cells": [
           "wordpress.com",
-          "add a `Form` block and read submissions in `Forms`. you can also set up email notifications"
+          "add a `Form` block and read submissions in `Jetpack` → `Forms`. you can also set up email notifications"
         ],
         "src": [
           7
@@ -127,7 +127,7 @@
     },
     {
       "h": "how do i preview the site and change one thing at a time?",
-      "md": "**click the link to `site/index.html` in claude’s reply.** in a local desktop session, it opens in the `Browser` pane.[^commands.claude-code-websites.desktop_preview] you can also right-click the file on your computer and choose `Open With` > your browser.[^4]\n\nnarrow the window until it looks like a phone screen. follow the link to the about page and back. click the email address and read the recipient in the draft.[^5]\n\nif the photo crops the lettering, paste this at the claude code prompt.\n\n```text\non narrow screens, show the entire shop sign in the first photo.\nkeep the desktop layout, caption and colors unchanged.\nshow me the revised page and tell me which file changed.\n```\n\nopen `Changes` in desktop to review the edits file by file.[^1] approve the result before asking for another change.\n\nif the design still looks generic, attach a screenshot you like with the `+` button. name the detail to borrow, such as the space between a photograph and its caption.[^1][^13] the [frontend design skill guide](/guides/claude-code-frontend-design-skill) covers another way to give claude design direction."
+      "md": "**click the link to `site/index.html` in claude’s reply.** in a local desktop session, it opens in the `Browser` pane.[^commands.claude-code-websites.desktop_preview] you can also right-click the file on your computer and choose `Open With` > your browser.[^4]\n\nnarrow the window until it looks like a phone screen. follow the link to the about page and back. click the email address and read the recipient in the new message.[^5]\n\nif the photo crops the lettering, paste this at the claude code prompt.\n\n```text\non narrow screens, show the entire shop sign in the first photo.\nkeep the desktop layout, caption and colors unchanged.\nshow me the revised page and tell me which file changed.\n```\n\nopen `Changes` in desktop to review the edits file by file.[^1] approve the result before asking for another change.\n\nif the design still looks generic, attach a screenshot you like with the `+` button. name the detail to borrow, such as the space between a photograph and its caption.[^1][^13] the [frontend design skill guide](/guides/claude-code-frontend-design-skill) covers another way to give claude design direction."
     },
     {
       "h": "what should i fix before the website goes live?",
@@ -135,7 +135,7 @@
     },
     {
       "h": "how do i publish the website and get a public link?",
-      "md": "**use cloudflare pages to upload a folder or github pages to publish from a repository.** both routes below make the site public.[^2][^17] you can’t take back copies other people have saved.[^16]\n\nopen `site/` first. you should see `index.html` alongside the about page, styles and photo. leave the original `copy.txt` outside the upload.\n\n**cloudflare pages**\n\ncloudflare recommends workers static assets for new static sites. its pages dashboard also offers a folder upload.[^2] choosing `Direct Upload` means you’ll need a new project if you want automatic git deployments later.[^commands.claude-code-websites.direct_upload_git]\n\n1. sign in to cloudflare and open `Workers & Pages` > `Create application` > `Get started` > `Drag and drop your files`.[^2]\n2. name the project and drop the `site` folder into the upload area. the dashboard accepts up to 1,000 files, each up to 25 mib.[^2]\n3. select `Deploy site`. if the upload screen asks for the finished folder again, add it and choose `Save and Deploy`. open the resulting `pages.dev` address.[^2]\n\n**github pages**\n\ngithub free requires a public repository.[^commands.claude-code-websites.github_free] even a private repository on an eligible plan can publish a public site.[^17] github rules out using pages as free hosting for an online business or store.[^18]\n\n1. choose `New repository`, name it `signs`, choose the visibility, turn on `Add README` and click `Create repository`.[^17]\n2. choose `Add file` > `Upload files`. drag in the **contents** of `site/`. add a message and save the files to your chosen branch.[^19]\n3. open `Settings` > `Pages` > `Build and deployment` > `Source` > `Deploy from a branch`. choose that branch and `/(root)`, then `Save`.[^3]\n4. return to `Settings` > `Pages` and click `Visit site`. changes can take up to 10 minutes to appear.[^commands.claude-code-websites.github_delay]"
+      "md": "**use cloudflare pages to upload a folder or github pages to publish from a repository.** both routes below make the site public.[^2][^17] you can’t take back copies other people have saved.[^16]\n\nopen `site/` first. you should see `index.html` alongside the about page, styles and photo. leave the original `copy.txt` outside the upload.\n\n**cloudflare pages**\n\ncloudflare recommends workers static assets for new static sites. its pages dashboard also offers a folder upload.[^2] choosing `Direct Upload` means you’ll need a new project if you want automatic git deployments later.[^commands.claude-code-websites.direct_upload_git]\n\n1. sign in to cloudflare and open `Workers & Pages` > `Create application` > `Get started` > `Drag and drop your files`.[^2]\n2. name the project and drop the `site` folder into the upload area. the dashboard accepts up to 1,000 files, each up to 25 mib.[^2]\n3. select `Deploy site`. if the upload screen asks for the finished folder again, add it and choose `Save and Deploy`. open the resulting `pages.dev` address.[^2]\n\n**github pages**\n\ngithub free requires a public repository.[^commands.claude-code-websites.github_free] even a private repository on github pro, team, enterprise cloud or enterprise server can publish a public site.[^17] github rules out using pages as free hosting for an online business or store.[^18]\n\ngithub actions builds and deploys the site. standard runners are free for public repositories. for private and internal repositories, github charges for actions usage once you use up your plan’s included compute.[^17]\n\n1. choose `New repository`, name it `signs`, choose the visibility, turn on `Add README` and click `Create repository`.[^17]\n2. from the default branch, choose `Add file` > `Upload files`. drag in the **contents** of `site/`. add a commit message, choose to create a new branch and click `Propose changes`.[^19]\n3. open a pull request to merge the new branch into the default branch. click `Merge pull request`, then `Confirm merge`.[^19][^25]\n4. open `Settings` > `Pages` > `Build and deployment` > `Source` > `Deploy from a branch`. choose the default branch and `/(root)`, then `Save`.[^3]\n5. return to `Settings` > `Pages` and click `Visit site`. changes can take up to 10 minutes to appear.[^commands.claude-code-websites.github_delay]"
     },
     {
       "h": "who controls the hosting and the domain name?",
@@ -157,7 +157,7 @@
     },
     {
       "q": "how do i update the website after publishing?",
-      "a": "open the original project folder in claude code and ask for the change. preview the revised files locally.[^1]\n\non cloudflare pages, choose `Create a new deployment` and pick preview or production. production changes the public site.[^2] on github pages, saving changes to the publishing branch and folder triggers another deployment.[^3]"
+      "a": "open the original project folder in claude code and ask for the change. preview the revised files locally.[^1]\n\non cloudflare pages, choose `Create a new deployment` and pick preview or production. production changes the public site.[^2]\n\non github pages, if you uploaded the files to a new branch, open a pull request and merge it into the publishing branch.[^19][^25] github pages publishes changes in the selected folder when you push to the publishing branch.[^3]"
     }
   ],
   "sources": [
@@ -279,6 +279,11 @@
     {
       "label": "running the next.js build script with npm",
       "url": "https://nextjs.org/docs/app/getting-started/deploying",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "merging a pull request into a branch on github",
+      "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request",
       "checked": "2026-12-29"
     }
   ],

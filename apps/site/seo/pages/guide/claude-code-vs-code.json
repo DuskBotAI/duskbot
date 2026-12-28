@@ -1,0 +1,258 @@
+{
+  "path": "/guides/claude-code-vs-code",
+  "type": "guide",
+  "title": "Claude Code VS Code extension setup and common fixes",
+  "nav": "claude code in vs code",
+  "h1": "how do i install and use claude code in vs code?",
+  "description": "Install Anthropic’s Claude Code extension, open the sidebar without the icon, review a diff and resume the same chat in the VS Code terminal.",
+  "keyword": "claude code vs code extension",
+  "keywords": [
+    "claude code in vs code",
+    "claude code vscode extension",
+    "claude code vs code extension not working",
+    "install claude code in vs code"
+  ],
+  "tags": [
+    "claude code",
+    "vs code",
+    "terminal"
+  ],
+  "related": [
+    "/guides/install-claude-code",
+    "/guides/claude-code-exited-with-code-1",
+    "/guides/claude-code-gui",
+    "/guides/claude-code-settings"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-computer",
+      "p-magnifier"
+    ],
+    "bubble": "show me the diff"
+  },
+  "og_line": "one chat, from the sidebar to the terminal.",
+  "answer": "in vs code, open **extensions**, search for `@id:anthropic.claude-code` and install **claude code for vs code** by anthropic.[^1][^6] click **claude code** in the status bar and sign in through your browser.[^2][^3] the chat panel works without the standalone cli. install the cli if you want to run `claude` in a terminal.[^commands.claude-code-vs-code.terminal_command]",
+  "table": {
+    "h": "should i use the claude code extension or the terminal?",
+    "intro": "start with the chat panel if you want to approve individual changes. if you already use the command-line interface (cli), you can keep working there and see its diffs in the editor.[^3][^4]\n\nthe terminal column assumes you installed both and opened the cli in vs code’s integrated terminal. they share your saved login and conversation history.[^2][^4]",
+    "cols": [
+      "what you want to do",
+      "extension chat panel",
+      "cli in the integrated terminal"
+    ],
+    "rows": [
+      {
+        "label": "start a conversation",
+        "cells": [
+          "click the claude icon. the extension includes its own copy of claude code",
+          "install the standalone cli and run `claude`. it connects to the extension automatically"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "ask about selected lines",
+        "cells": [
+          "see the line count in the prompt box and remove the selection with the × button",
+          "the transcript shows which file and how many lines you sent"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "keep ignored text out of a prompt",
+        "cells": [
+          "the panel omits selections in git-ignored files with both ignore settings on",
+          "the cli can receive those selections. add a `Read` deny rule for sensitive files"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "review a proposed edit",
+        "cells": [
+          "in manual mode, accept or reject individual changes in the editor",
+          "the connected cli also opens diffs in the editor"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "review work after an edit",
+        "cells": [
+          "`Claude Code: Review Session Changes` opens a read-only tab from v2.1.334",
+          "that command is unavailable in terminal mode. use `/diff` to see working tree changes"
+        ],
+        "src": [
+          4,
+          10
+        ]
+      },
+      {
+        "label": "run a shell command yourself inside the chat",
+        "cells": [
+          "ask claude to run it or attach output from a terminal",
+          "with sandboxing on, commands you type in shell mode run outside the sandbox in most sessions. the automatic reply costs a prompt. only the cli has the `!` shortcut"
+        ],
+        "src": [
+          4,
+          10
+        ]
+      },
+      {
+        "label": "read editor errors and warnings",
+        "cells": [
+          "claude can read them from v2.1.285",
+          "the connected cli can read them from the problems panel too"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "choose the starting permission mode",
+        "cells": [
+          "set `claudeCode.initialPermissionMode` in vs code’s **user** settings. in a wsl, ssh or dev container window, use **remote** settings. from v2.1.225, vs code ignores workspace values",
+          "set `permissions.defaultMode` in `~/.claude/settings.json` or the project’s settings. choose manual to review edits. skipping permissions lets claude edit files and run commands without asking. only skip them in a sandbox with no internet access. the cli ignores `auto` and `bypassPermissions` in `.claude/settings.json` and `.claude/settings.local.json`"
+        ],
+        "src": [
+          4,
+          9
+        ]
+      },
+      {
+        "label": "continue an earlier conversation",
+        "cells": [
+          "pick the conversation in **session history**",
+          "run `claude --resume` in the folder where you started it"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install the right claude code extension?",
+      "md": "**look for anthropic as the publisher and `anthropic.claude-code` as the extension id.** similar names can appear in search. the full id picks out the official listing.[^commands.claude-code-vs-code.extension_id][^6]\n\nyou need vs code {{commands.claude-code-vs-code.minimum_editor}} on macos, windows or linux. open a project folder you trust.[^commands.claude-code-vs-code.minimum_editor][^1]\n\n1. press [[Cmd+Shift+X]] on mac or [[Ctrl+Shift+X]] on windows and linux to open **extensions**.[^5]\n2. paste `@id:anthropic.claude-code` into the search box.[^6]\n3. select **claude code for vs code** by anthropic and click **install**.[^1]\n\nif your shell already recognizes `code`, you can install or update the same extension from a terminal.[^7][^1]\n\n```sh\ncode --install-extension anthropic.claude-code\n```\n\nif you work in cursor, follow the [claude code setup for cursor](/guides/claude-code-in-cursor)."
+    },
+    {
+      "h": "how do i open claude code if the icon is missing?",
+      "md": "**click claude code in the status bar, even with no file open.** the orange icon at the top right of the editor appears when you open a file.[^3]\n\nto put the chat beside your code, open the command palette with [[Cmd+Shift+P]] on mac or [[Ctrl+Shift+P]] on windows and linux. run `Claude Code: Open in Side Bar`. for an editor tab, run `Claude Code: Open in New Tab`. claude remembers your choice.[^4]\n\nwhen the sign-in screen opens, choose how you want to pay.[^2]\n\n- **claude.ai subscription.** choose this for pro, max, ultra, team or enterprise. finish signing in through your browser.[^2]\n- **anthropic console.** you pay for api usage. the standard console sign-in creates an api key in your organization. choose **anthropic console (no api key)** if you see it and want to avoid creating one.[^2]\n\nif your browser stays closed, open the address in the chat panel yourself. paste the authorization code back into vs code and click **continue**.[^2]\n\nto confirm which account you’re using, type `/` in the prompt box and choose **status**.[^2]"
+    },
+    {
+      "h": "how do i ask claude about a few lines of code?",
+      "md": "**select the lines in the editor and look for the line count in the prompt box.** claude receives your selection and the open file’s path by default. it can still search the rest of the project.[^2][^3]\n\nto put an explicit reference like `@search.ts#12-24` in the prompt, keep the editor focused. press [[Option+K]] on mac or [[Alt+K]] on windows and linux.[^3]\n\nsuppose the search box sends a request when someone enters only spaces. choose **plan** at the bottom of the prompt box to review an approach before any edits.[^3] then type this in the chat panel.\n\n```text\nwhy does this search send a request for three spaces? trace the selected code and point out where to stop it.\n```\n\nfor a second file, type `@` followed by part of its name. you can also right-click it in the explorer and choose `Claude Code: Add to Chat`.[^3]\n\nto drop one selection, click the × beside the line count. to stop attaching selections automatically, turn off `claudeCode.attachSelection` from v2.1.300. the separate `claudeCode.attachOpenFile` setting controls the file path from v2.1.271.[^4]"
+    },
+    {
+      "h": "how do i review a diff before claude changes my files?",
+      "md": "**choose manual at the bottom of the prompt box before asking for an edit.** from v2.1.283, auto is the built-in default. claude can edit files without asking in that mode.[^commands.claude-code-vs-code.auto_default][^9]\n\nfor new conversations, the extension uses `claudeCode.initialPermissionMode` first. next comes the last mode you picked in the prompt box, if it was **manual**, **accept edits** or **auto**.[^9] otherwise, the extension looks for `permissions.defaultMode` in managed settings or `~/.claude/settings.json` before using the built-in default.[^9]\n\nin manual mode, claude asks before file edits and most shell commands.[^3] for the search example, type this in the chat panel.\n\n```text\nskip the request when the search contains only whitespace. leave the text in the search box alone.\n```\n\n**keep the proposed diff open and unsaved.** saving it can approve the edit by accident. closing it can reject the edit or lose your adjustments.[^commands.claude-code-vs-code.diff_save]\n\n1. read the proposed changes in the editor. if claude also rewrites the input, choose **reject this change** under that part.[^3]\n2. choose **accept this change** under the part you want. these buttons work in diffs with up to 100 changes.[^3]\n3. click **yes** in the chat panel to apply your choices, or **no** to reject the edit.[^3]\n\nafterward, open the command palette and run `Claude Code: Review Session Changes` on v2.1.334 or later. it can miss files that only shell commands changed.[^commands.claude-code-vs-code.session_review]\n\nfor those files, use the **current** working tree view in the cli. type this at the claude code prompt in your terminal.[^10]\n\n```text\n/diff\n```"
+    },
+    {
+      "h": "how do i move the same conversation to the terminal?",
+      "md": "**close the chat in the editor and resume it from the same project folder.** keeping one conversation open in two places can mix up its messages.[^5][^commands.claude-code-vs-code.resume_chat]\n\nif you haven’t already, [install the standalone claude code cli](/guides/install-claude-code). in vs code, choose **terminal > new terminal**.[^8] from the project folder, run this in the shell and select the conversation.[^commands.claude-code-vs-code.resume_chat]\n\n```sh\nclaude --resume\n```\n\nfor a fresh conversation, run this in the integrated terminal. the cli connects to the extension automatically.[^4]\n\n```sh\nclaude\n```\n\n**coming back to the panel?** exit the cli session first. open the same folder in vs code, click **session history** at the top of the chat and choose the conversation. if the button is missing, click the claude icon in the activity bar.[^3][^5]\n\nif you use a separate terminal app, start claude in the folder open in vs code. then type this at the claude code prompt and select vs code.[^commands.claude-code-vs-code.external_ide]\n\n```text\n/ide\n```\n\nif you see `No available IDEs detected`, confirm the extension is installed and both windows point to the same folder.[^4]"
+    },
+    {
+      "h": "why isn’t the claude code extension working?",
+      "md": "**update the extension in the extensions view, then run `Developer: Reload Window` from the command palette.** if the problem remains, use the symptom to narrow it down.[^5]\n\n- **no icon or commands.** look for restricted mode. the extension stays off there. only if you trust the folder, run `Workspaces: Manage Workspace Trust` from the command palette.[^5]\n- **empty chat panel.** update to at least v2.1.309 and reload. if it stays blank, run `Claude Code: Show Logs`. remove private information before sharing a log.[^5]\n- **`Not logged in · Please run /login`.** finish signing in on the screen that opens. reload the window if no screen appears.[^5]\n- **the icon opens a terminal.** turn off `claudeCode.useTerminal` in vs code settings to get the chat panel back.[^4]\n- **the panel works but the shell can’t find `claude`.** the extension doesn’t add it to your `PATH`. after a standalone install, quit and reopen vs code so its terminal picks up the new path.[^4][^11]\n- **`Claude Code process exited with code 1`.** click **show logs** beside the error in vs code to find the cause. for a more specific error, run `claude` in a terminal in the same project.[^12] follow the [exit code 1 fixes](/guides/claude-code-exited-with-code-1) for that message."
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i make manual mode the default in vs code?",
+      "a": "open settings with [[Cmd+,]] on mac or [[Ctrl+,]] on windows and linux. search for `claudeCode.initialPermissionMode` and set it to `manual` under **user**.[^4][^9]\n\nfrom v2.1.225, vs code ignores workspace values for this setting. in a wsl, ssh or dev container window, use remote settings. the [claude code settings guide](/guides/claude-code-settings) covers the files the extension shares with the cli.[^4]"
+    },
+    {
+      "q": "can claude read my terminal output without me pasting it?",
+      "a": "yes, from extension v2.1.339, the chat panel can look up recent commands and output in open terminals with shell integration.[^5] it can’t on amazon bedrock, with telemetry off or with a process wrapper set.[^5] manual mode asks first by default.[^3]\n\nterminal output can contain secrets that the extension misses. file read rules don’t filter that text. to require approval, type `/` in the prompt box, choose **permissions** and add an `ask` rule for `mcp__claude-vscode__getTerminalCommands`.[^3]"
+    },
+    {
+      "q": "where did my previous claude code conversations go?",
+      "a": "open the folder where you started the chat. turn off the session filters and expand **archived sessions**. by default, claude code archives eligible conversations after 14 days without activity and deletes sessions after 30 days, including archived ones.[^3]\n\nif you see `This session is still open somewhere else`, close the other conversation first. if nothing else is open, wait about 10 minutes for the old process to end.[^5]"
+    },
+    {
+      "q": "can i open claude code in a separate window?",
+      "a": "yes. run `Claude Code: Open in New Window` from the command palette to start a separate conversation in vs code.[^4] to work outside the editor, see [claude code for desktop](/guides/claude-code-gui)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s claude code extension on the visual studio marketplace",
+      "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing claude code in vs code and signing in",
+      "url": "https://code.claude.com/docs/en/vs-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "selecting code, reviewing edits and managing conversations",
+      "url": "https://code.claude.com/docs/en/vs-code-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vs code extension settings, shortcuts and cli connections",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixing missing icons, blank panels and sign-in errors",
+      "url": "https://code.claude.com/docs/en/vs-code-troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft’s guide to finding an extension by its exact id",
+      "url": "https://code.visualstudio.com/docs/configure/extensions/extension-marketplace",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing vs code extensions from the command line",
+      "url": "https://code.visualstudio.com/docs/configure/command-line",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opening the integrated terminal in vs code",
+      "url": "https://code.visualstudio.com/docs/terminal/basics",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how claude code chooses its starting permission mode",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code shell mode and reviewing changes with /diff",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixing the claude command when the shell cannot find it",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "finding the cause when the claude code process exits",
+      "url": "https://code.claude.com/docs/en/errors#claude-code-process-exited-with-code-n",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

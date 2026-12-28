@@ -142,7 +142,7 @@
     },
     {
       "h": "which project instructions should i save?",
-      "md": "**keep the exact test command and decisions claude can’t infer from the code in `CLAUDE.md`.** anthropic suggests staying under 200 lines.[^1][^4]\n\nif you have no project instructions yet, type this in claude code to get a starting file.[^commands.claude-code-best-practices.init]\n\n```text\n/init\n```\n\ncut the folder tour and anything obvious from the source. for the example project, these lines earn their place in `CLAUDE.md`.\n\n```markdown\n- run one test file with pnpm vitest run path/to/file.test.ts\n- customers still import last year’s exports. keep the old column order.\n```\n\nopen a fresh session with remote control off. type the following command, then look under **memory files** for `CLAUDE.md`.[^1]\n\n```text\n/context all\n```\n\nif the file loads but claude keeps missing a rule, try an audit. it flags outdated or conflicting instructions and waits for your approval before changing anything.[^commands.claude-code-best-practices.prompt_audit][^1]\n\n```text\n/doctor prompt-audit\n```\n\nthe [claude code memory guide](/guides/claude-code-memory) covers where to put instructions that apply to one folder."
+      "md": "**keep the exact test command and decisions claude can’t infer from the code in `CLAUDE.md`.** anthropic suggests staying under 200 lines.[^1][^4]\n\nif you have no project instructions yet, type this in claude code to get a starting file.[^commands.claude-code-best-practices.init]\n\n```text\n/init\n```\n\ncut the folder tour and anything obvious from the source. for the example project, these lines earn their place in `CLAUDE.md`.\n\n```markdown\n- run one test file with pnpm vitest run path/to/file.test.ts\n- customers still import last year’s exports. keep the old column order.\n```\n\nopen a fresh session with remote control off. type the following command, then look under **memory files** for `CLAUDE.md`.[^1]\n\n```text\n/context all\n```\n\nif the file loads but claude keeps missing a rule, try an audit. it flags outdated or conflicting instructions and waits for your approval before changing anything.[^commands.claude-code-best-practices.prompt_audit][^1]\n\nthe command requires claude code v2.1.283 or later. it’s unavailable if `skillOverrides` or `disableBundledSkills` turns off the bundled `/claude-api` skill that runs the audit.[^6]\n\n```text\n/doctor prompt-audit\n```\n\nthe [claude code memory guide](/guides/claude-code-memory) covers where to put instructions that apply to one folder."
     },
     {
       "h": "should i correct claude, rewind or clear the chat?",
@@ -164,7 +164,7 @@
     },
     {
       "q": "why does claude code edit files without asking?",
-      "a": "from v2.1.283, interactive terminal and vs code sessions start in auto mode by default. earlier versions used that default on pro, max, ultra and team. a classifier reviews most actions and can let edits through without asking you.[^3]\n\npress [[Shift+Tab]] until you reach **manual** to approve edits yourself. for an action auto mode stopped, open `/permissions` and look under **recently blocked**.[^1]"
+      "a": "from v2.1.283, interactive terminal and vs code sessions start in auto mode by default. from v2.1.228, or v2.1.233 on native windows, some pro, max, ultra and team sessions already did. a classifier reviews most actions and can let edits through without asking you.[^3]\n\npress [[Shift+Tab]] until you reach **manual** to approve edits yourself. for an action auto mode stopped, open `/permissions` and look under **recently blocked**.[^1]"
     },
     {
       "q": "can i make claude code run tests before it stops?",
@@ -199,6 +199,11 @@
     {
       "label": "anthropic on outdated instructions and protecting tests",
       "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code version and settings required for a prompt audit",
+      "url": "https://code.claude.com/docs/en/memory#audit-your-instruction-files",
       "checked": "2026-12-29"
     }
   ],

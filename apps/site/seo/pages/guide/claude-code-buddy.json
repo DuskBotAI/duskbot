@@ -1,0 +1,206 @@
+{
+  "path": "/guides/claude-code-buddy",
+  "type": "guide",
+  "title": "Claude Code buddy guide for terminal, desktop and web",
+  "nav": "claude code /buddy",
+  "h1": "how do i get a claude code buddy?",
+  "description": "Hatch a Claude Code pet with /buddy from December 15 through January 3 UTC. Find out why the command is missing and what Anthropic receives.",
+  "keyword": "claude code buddy",
+  "keywords": [
+    "claude code /buddy",
+    "claude buddy",
+    "claude code pet",
+    "claude code buddy not working"
+  ],
+  "tags": [
+    "claude code",
+    "slash commands",
+    "terminal"
+  ],
+  "related": [
+    "/guides/claude-code-tui",
+    "/guides/claude-code-themes",
+    "/guides/update-claude-code",
+    "/guides/claude-code-gui"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-laptop",
+      "p-bubbles"
+    ],
+    "bubble": "click to pet"
+  },
+  "og_line": "one buddy per account. pick it in each app.",
+  "answer": "claude code buddy is a virtual pet you can hatch from 15 december through 3 january utc.[^commands.claude-code-buddy.window] on pro, max or ultra, type `/buddy` in the message box and press [[Enter]] twice.[^commands.claude-code-buddy.plans][^commands.claude-code-buddy.hatch] after 3 january, your buddy leaves the message box.[^1] the command first appeared in v2.1.89 on 1 april 2026.[^4]",
+  "table": {
+    "h": "why is /buddy missing in claude code?",
+    "intro": "start with the date and your [claude plan](/ai-plans/claude). if the picker opens in your browser on the same account, go straight to the terminal rows.[^1][^2]\n\nif you can already see a pet beside the message box, it’s hatched. a quiet buddy has different causes.[^1]",
+    "cols": [
+      "where to look",
+      "what you find",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "calendar",
+        "cells": [
+          "the hatching window runs from 15 december through 3 january utc",
+          "leave your settings alone. after 3 january, the pet leaves the message box"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "account",
+        "cells": [
+          "your plan is outside the eligible list",
+          "use an account with pro, max or ultra"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "terminal version",
+        "cells": [
+          "you have v2.1.89 from the april release or another version below v2.1.347",
+          "update to v2.1.347 or later from the latest release channel"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "terminal display",
+        "cells": [
+          "the `Current renderer` line in `/tui` shows you’re using the classic renderer",
+          "switch to fullscreen inside claude code using the steps below"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "terminal sign-in",
+        "cells": [
+          "you use an api key or a cloud provider such as amazon bedrock",
+          "use claude code with an eligible subscription. the command won’t appear with that connection"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "terminal server address",
+        "cells": [
+          "`ANTHROPIC_BASE_URL` points to a server outside anthropic",
+          "keep the address if your work requires it. open the picker on the web instead"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "terminal accessibility",
+        "cells": [
+          "screen reader mode is on",
+          "keep your accessibility settings. the terminal doesn’t offer `/buddy` in this mode"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "terminal privacy settings",
+        "cells": [
+          "`DISABLE_TELEMETRY` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` stops claude code fetching feature flags",
+          "keep the setting if you need it. `/buddy` won’t appear in the terminal while feature-flag fetching is off"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i hatch and pet my buddy?",
+      "md": "**open the buddy picker wherever you want the pet to sit.** you can use the terminal, the [desktop app](/guides/claude-code-gui) or your browser.[^1]\n\n- **desktop.** open claude → `Code` tab → message box.\n- **web.** open `claude.ai/code` → message box.\n- **terminal.** go to the prompt inside a fullscreen claude code conversation.[^1]\n\nbefore you hatch one, consider the folder you have open. claude code sends anthropic its name when your buddy hatches. in the terminal, it also sends recent commit titles.[^1]\n\ntype this in the claude code message box.\n\n```text\n/buddy\n```\n\n1. press [[Enter]] to open the picker. claude code highlights your unhatched buddy for you.[^commands.claude-code-buddy.hatch]\n2. press [[Enter]] again to hatch it. on desktop and web, you can click the highlighted buddy instead.[^1]\n3. click the pet beside the message box to pet it.[^1]\n\nif you move from your laptop to another computer, open the picker there too. you’ll get the same pet.[^commands.claude-code-buddy.account]"
+    },
+    {
+      "h": "how do i turn on fullscreen for /buddy?",
+      "md": "**use claude code v2.1.347 or later from the latest release channel.** if you have an older version, [update claude code](/guides/update-claude-code) first.[^commands.claude-code-buddy.terminal_version]\n\nat the claude code prompt, ask which display mode you’re using.[^2]\n\n```text\n/tui\n```\n\nlook for the `Current renderer` line. if fullscreen is active, you already have the display mode buddy needs. if you’re using the classic renderer, you can switch in the same conversation.[^1][^3]\n\none exception matters here. don’t enable fullscreen in iterm2’s `tmux -CC` integration mode. double-clicking there can corrupt the terminal state. open a separate terminal tab or use [regular tmux](/guides/claude-code-tmux) without `-CC`.[^3]\n\nat the claude code prompt, run this to switch.[^commands.claude-code-buddy.fullscreen]\n\n```text\n/tui fullscreen\n```\n\nclaude code saves the setting and reopens your conversation. the message box should stay at the bottom while claude works. open `/buddy` there.[^3]\n\nif you get `Cannot switch renderers in this session`, read the reasons underneath. claude code can’t carry a session restriction into the restart. it leaves the conversation and saved setting alone.[^3] the [claude code display guide](/guides/claude-code-tui) covers switching modes."
+    },
+    {
+      "h": "what does claude code send to anthropic for my buddy?",
+      "md": "**claude code sends anthropic a short excerpt of your conversation to decide whether your buddy should speak.** it starts sending session information for this feature when you hatch or pick a buddy.[^commands.claude-code-buddy.excerpt][^1]\n\n- **when you hatch it**, anthropic receives the folder name. terminal users also send recent commit titles.[^1]\n- **when deciding what to say**, claude code sends parts of your last three messages, claude’s replies and recent tool output.[^commands.claude-code-buddy.excerpt]\n\nsuppose your folder has a client’s name and the last commit title describes an unannounced product. both can go to anthropic when you hatch a terminal buddy. if those details need to stay private, leave the buddy unselected.[^1]\n\nsilence doesn’t tell you whether claude code sent an excerpt. deciding to say nothing uses the same information.[^1]"
+    },
+    {
+      "h": "why is my buddy there but quiet?",
+      "md": "**a buddy skips some turns and sometimes takes a break.** even when it’s sitting beside the message box, the kind of session you open can rule out comments.[^1]\n\n- **desktop and web.** your buddy stays quiet in shared sessions and sessions inside `Projects`. open an unshared session outside `Projects` if you want comments.[^1]\n- **terminal.** your buddy stays quiet in a cloud session that belongs to someone else. use your own session for comments.[^1]\n\nin an eligible session, you can still go several turns without hearing from your pet. click it if you want to pet it, or open `/buddy` to see its name.[^1]"
+    },
+    {
+      "h": "how do i turn my buddy off and bring it back?",
+      "md": "**choose `no buddy` in the picker wherever you want to hide your pet.** you can keep it on your laptop and hide it on your work computer.[^commands.claude-code-buddy.hide]\n\nopen the message box in the app where the pet appears. type the command and press [[Enter]].\n\n```text\n/buddy\n```\n\n- **hide it.** use the arrow keys to highlight `no buddy` and press [[Enter]], or click that option.[^1]\n- **bring it back.** open the same picker and select your buddy again.[^1]\n\nif you hatched it in both the terminal and the browser, repeat the change in both places to hide it everywhere.[^commands.claude-code-buddy.hide]"
+    },
+    {
+      "h": "can i keep my buddy after 3 january?",
+      "md": "**the pet leaves the message box after 3 january utc.** anthropic’s buddy guide lists no option to extend that date in the buddy picker.[^1][^2]\n\nthe april release explains why older guides mention v2.1.89. that was the version that introduced `/buddy` for 1 april 2026. the december terminal requirement is v2.1.347 or later.[^4][^commands.claude-code-buddy.terminal_version]\n\nskip third-party buddy tools that ask to patch claude code. a patch changes the program you run. anthropic’s instructions for hatching and hiding a buddy use the built-in picker.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does my claude code buddy use up my plan limits?",
+      "a": "no. anthropic excludes your buddy’s comments from your [claude usage limits](/ai-plans/claude-limits).[^commands.claude-code-buddy.usage] that applies to what the pet says, even when it comments on your work."
+    },
+    {
+      "q": "can i reroll my buddy or hatch a different one?",
+      "a": "no. your account gets one buddy. opening the picker in another browser, the desktop app or the terminal gives you the same one.[^commands.claude-code-buddy.account] choosing `no buddy` hides it. selecting it again brings it back.[^1]"
+    },
+    {
+      "q": "how rare is my claude code buddy?",
+      "a": "anthropic’s buddy guide lists neither species nor the odds of hatching each one.[^1] the lists and percentages on fan sites are their own estimates. to find your pet’s name, open `/buddy` in the claude code message box.[^1]"
+    },
+    {
+      "q": "can i switch back to the classic terminal after hiding my buddy?",
+      "a": "yes. at the claude code prompt, run the following command. it switches back to the classic display, so you’ll need fullscreen again if you want the terminal pet.[^1][^3]\n\n```text\n/tui default\n```\n\nif claude code asks why you switched, press [[Esc]] to skip the feedback prompt.[^3] for a change of colors, see [claude code themes](/guides/claude-code-themes)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code buddy requirements, controls and session data",
+      "url": "https://code.claude.com/docs/en/buddy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and buddy availability",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "switching claude code to fullscreen and fixing display problems",
+      "url": "https://code.claude.com/docs/en/fullscreen",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code v2.1.89 and the first april buddy release",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

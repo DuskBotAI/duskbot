@@ -4673,12 +4673,12 @@
   "claude-code-vs-code": {
    "name": "claude code: vs code",
    "maker": "Anthropic",
-   "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
+   "url": "https://code.claude.com/docs/en/vs-code",
    "facts": {
     "extension_id": {
      "value": "anthropic.claude-code",
-     "source": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
-     "label": "anthropic’s vs code marketplace listing",
+     "source": "https://code.claude.com/docs/en/vs-code",
+     "label": "anthropic’s vs code extension install link",
      "checked": "2026-12-29"
     },
     "minimum_editor": {
@@ -4696,7 +4696,7 @@
      "os": "any"
     },
     "auto_default": {
-     "value": "auto is the starting mode for interactive terminal and vs code sessions from v2.1.283 unless another setting takes precedence",
+     "value": "from v2.1.283, auto is the built-in default for interactive terminal and vs code sessions",
      "source": "https://code.claude.com/docs/en/permission-modes",
      "label": "claude code starting permission modes",
      "checked": "2026-12-29",
@@ -4732,6 +4732,2582 @@
      "checked": "2026-12-29",
      "command": "/ide",
      "os": "any"
+    }
+   }
+  },
+  "claude-code-templates": {
+   "name": "claude code: templates",
+   "maker": "Anthropic",
+   "url": "https://docs.aitmpl.com/",
+   "facts": {
+    "config_merge": {
+     "value": "the installer writes component files and merges existing configuration",
+     "source": "https://docs.aitmpl.com/",
+     "label": "claude code templates installer",
+     "checked": "2026-12-29",
+     "risk": "installation can change existing project settings"
+    },
+    "catalog_picker": {
+     "value": "browse and install components interactively with npx",
+     "source": "https://github.com/davila7/claude-code-templates",
+     "label": "claude code templates quickstart",
+     "checked": "2026-12-29",
+     "command": "npx claude-code-templates@latest",
+     "os": "any",
+     "risk": "the third-party installer can write files into your project"
+    },
+    "install_skill": {
+     "value": "install the frontend design skill from the catalog",
+     "source": "https://github.com/davila7/claude-code-templates",
+     "label": "claude code templates single component install",
+     "checked": "2026-12-29",
+     "command": "npx claude-code-templates@latest --skill creative-design/frontend-design",
+     "os": "any",
+     "risk": "review the skill instructions and scripts before installing"
+    },
+    "skill_body": {
+     "value": "claude loads a skill’s instructions when it uses the skill",
+     "source": "https://code.claude.com/docs/en/skills",
+     "label": "when claude code loads skills",
+     "checked": "2026-12-29"
+    },
+    "read_limits": {
+     "value": "some shell commands can still read files covered by a read deny rule",
+     "source": "https://code.claude.com/docs/en/settings-example",
+     "label": "claude code permission rule limits",
+     "checked": "2026-12-29"
+    },
+    "manual_invocation": {
+     "value": "you can stop claude from starting a skill on its own",
+     "source": "https://code.claude.com/docs/en/claude-directory",
+     "label": "claude code skill invocation settings",
+     "checked": "2026-12-29"
+    },
+    "skill_arguments": {
+     "value": "a skill can use the full argument string you type after its name",
+     "source": "https://code.claude.com/docs/en/skills",
+     "label": "claude code skill arguments",
+     "checked": "2026-12-29"
+    },
+    "plugin_review": {
+     "value": "the plugin details pane lists components before installation",
+     "source": "https://code.claude.com/docs/en/plugins/security",
+     "label": "reviewing a claude code plugin",
+     "checked": "2026-12-29",
+     "command": "/plugin",
+     "os": "any"
+    },
+    "list_skills": {
+     "value": "list custom skills in a local terminal session without bundled skills",
+     "source": "https://code.claude.com/docs/en/skills",
+     "label": "finding loaded claude code skills",
+     "checked": "2026-12-29",
+     "command": "/skills",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-lsp": {
+   "name": "claude code: lsp",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/changelog",
+   "facts": {
+    "introduced": {
+     "value": "claude code added the lsp tool in v2.0.74",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
+     "checked": "2026-12-29"
+    },
+    "setup": {
+     "value": "install the language server on your machine and its plugin in claude code",
+     "source": "https://code.claude.com/docs/en/plugins/code-intelligence",
+     "label": "code intelligence plugins",
+     "checked": "2026-12-29"
+    },
+    "cloud": {
+     "value": "cloud sessions leave the lsp tool inactive",
+     "source": "https://code.claude.com/docs/en/tools-reference",
+     "label": "claude code tool reference",
+     "checked": "2026-12-29"
+    },
+    "typescript_server": {
+     "value": "install the typescript language server and typescript globally with npm",
+     "source": "https://code.claude.com/docs/en/plugins/code-intelligence",
+     "label": "code intelligence plugins",
+     "checked": "2026-12-29",
+     "command": "npm install -g typescript-language-server typescript",
+     "os": "any",
+     "risk": "installs both packages globally"
+    },
+    "typescript_plugin": {
+     "value": "install the official typescript and javascript plugin at the claude code prompt",
+     "source": "https://code.claude.com/docs/en/plugins/code-intelligence",
+     "label": "code intelligence plugins",
+     "checked": "2026-12-29",
+     "command": "/plugin install typescript-lsp@claude-plugins-official",
+     "os": "any",
+     "risk": "installs for your account without confirmation from v2.1.339"
+    },
+    "install_scope": {
+     "value": "from v2.1.339, typing the plugin name and marketplace installs it for your account without confirmation",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code plugin install changes",
+     "checked": "2026-12-29"
+    },
+    "first_edit": {
+     "value": "the language server starts on claude’s first edit to a matching file",
+     "source": "https://code.claude.com/docs/en/plugins/code-intelligence",
+     "label": "confirming a language server starts",
+     "checked": "2026-12-29"
+    },
+    "retry": {
+     "value": "claude code retries a missing server on the next matching edit",
+     "source": "https://code.claude.com/docs/en/plugins/code-intelligence",
+     "label": "fixing a missing language server",
+     "checked": "2026-12-29"
+    },
+    "indexing": {
+     "value": "rust-analyzer and pyright index the whole project",
+     "source": "https://code.claude.com/docs/en/plugins/troubleshooting",
+     "label": "language server memory use",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-fork": {
+   "name": "claude code: fork",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/changelog",
+   "facts": {
+    "fork_change": {
+     "value": "v2.1.212 changed /fork to copy the conversation into a separate background session",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
+     "checked": "2026-12-29",
+     "command": "/fork",
+     "os": "any"
+    },
+    "fork_prompt": {
+     "value": "without a prompt, the background copy waits for its first instruction in agent view",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "copy a session in agent view",
+     "checked": "2026-12-29",
+     "command": "/fork",
+     "os": "any",
+     "risk": "the copy inherits the current permission mode and permission grants added during the session"
+    },
+    "branch": {
+     "value": "/branch switches you into a copy of the conversation and preserves the original",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "branch a claude code session",
+     "checked": "2026-12-29",
+     "command": "/branch",
+     "os": "any",
+     "risk": "the branch keeps the same working folder and session permission grants"
+    },
+    "subtask": {
+     "value": "/subtask starts a forked subagent whose final answer returns to the current conversation",
+     "source": "https://code.claude.com/docs/en/sub-agents",
+     "label": "fork the current conversation",
+     "checked": "2026-12-29",
+     "command": "/subtask <task>",
+     "os": "any"
+    },
+    "fork_session": {
+     "value": "--fork-session gives a resumed conversation a new session id",
+     "source": "https://code.claude.com/docs/en/cli-reference",
+     "label": "claude code cli reference",
+     "checked": "2026-12-29",
+     "command": "claude --resume abc123 --fork-session",
+     "os": "any"
+    },
+    "worktree_instruction": {
+     "value": "from v2.1.221, claude code normally tells a background fork to create its own worktree before editing",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code fork command",
+     "checked": "2026-12-29",
+     "command": "/fork",
+     "risk": "a copy that edits in place can change the files open in the original session"
+    },
+    "launch_directory": {
+     "value": "a copy made with --fork-session starts in the directory where you launch claude",
+     "source": "https://code.claude.com/docs/en/worktrees",
+     "label": "resuming a worktree session",
+     "checked": "2026-12-29",
+     "command": "claude --continue --fork-session",
+     "os": "any"
+    },
+    "agent_view_off": {
+     "value": "with agent view off, /fork starts a forked subagent and /subtask is unavailable",
+     "source": "https://code.claude.com/docs/en/sub-agents",
+     "label": "forked subagents with agent view off",
+     "checked": "2026-12-29",
+     "command": "/fork"
+    },
+    "branch_alias": {
+     "value": "v2.1.77 renamed the original /fork command to /branch and kept /fork as an alias",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-student-discount": {
+   "name": "claude code: student discount",
+   "maker": "Anthropic",
+   "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+   "facts": {
+    "student_rate": {
+     "value": "anthropic offers no standard student rate on individual pro plans",
+     "source": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+     "label": "claude pro discounts",
+     "checked": "2026-12-29"
+    },
+    "campus_access": {
+     "value": "your university decides which claude services your education account can use",
+     "source": "https://support.claude.com/en/articles/11732894-who-owns-and-manages-the-data-of-my-claude-for-education-account",
+     "label": "claude for education account controls",
+     "checked": "2026-12-29"
+    },
+    "campus_deadline": {
+     "value": "the fall 2026 campus application window closed on september 12",
+     "source": "https://claude.com/programs/campus",
+     "label": "claude campus program",
+     "checked": "2026-12-29"
+    },
+    "copilot_activation": {
+     "value": "github education approval and copilot activation are separate steps",
+     "source": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+     "label": "activating copilot student",
+     "checked": "2026-12-29"
+    },
+    "copilot_student": {
+     "value": "copilot student limits chat and agent use and picks the model automatically",
+     "source": "https://education.github.com/pack",
+     "label": "github student developer pack",
+     "checked": "2026-12-29"
+    },
+    "lab_invites": {
+     "value": "a verified principal investigator can invite graduate students to the research group’s plan",
+     "source": "https://support.claude.com/en/articles/16634237-claude-team-plan-for-scientists",
+     "label": "claude team plan for scientists",
+     "checked": "2026-12-29"
+    },
+    "billing_status": {
+     "value": "shows which login or api key the session uses",
+     "source": "https://code.claude.com/docs/en/authentication",
+     "label": "claude code authentication",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "os": "any"
+    },
+    "key_setting": {
+     "value": "controls whether interactive sessions use the api key in the environment",
+     "source": "https://code.claude.com/docs/en/authentication",
+     "label": "claude code api key precedence",
+     "checked": "2026-12-29",
+     "command": "/config",
+     "os": "any",
+     "risk": "approving the key can cause separate api charges"
+    }
+   }
+  },
+  "claude-code-change-model": {
+   "name": "claude code: change model",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "session_only": {
+     "value": "press s in the model picker to switch for one session",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/model",
+     "os": "any"
+    },
+    "save_default": {
+     "value": "the model command saves your choice for new sessions",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "setting your model",
+     "checked": "2026-12-29",
+     "command": "/model opus",
+     "os": "any",
+     "risk": "changes the saved default for future sessions"
+    },
+    "one_launch": {
+     "value": "the model flag applies to the session you launch with it",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "setting a model at startup",
+     "checked": "2026-12-29",
+     "command": "claude --model opus",
+     "os": "any"
+    },
+    "shell_override": {
+     "value": "a model set in the shell overrides the saved choice at the next launch",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "default models for new sessions",
+     "checked": "2026-12-29"
+    },
+    "plan_default": {
+     "value": "pro, max, ultra, team and the anthropic api default to opus 5.6",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "default model by account type",
+     "checked": "2026-12-29"
+    },
+    "switch_cache": {
+     "value": "the next request after a model switch rereads the entire chat without cache hits",
+     "source": "https://code.claude.com/docs/en/prompt-caching",
+     "label": "switching models and prompt caching",
+     "checked": "2026-12-29",
+     "risk": "the next reply can take longer and cost more"
+    },
+    "effort_keys": {
+     "value": "the left and right arrow keys adjust effort on supported models",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "model picker effort controls",
+     "checked": "2026-12-29",
+     "command": "/model",
+     "os": "any"
+    },
+    "fable_share": {
+     "value": "50%",
+     "source": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+     "label": "fable share of the weekly allowance on eligible plans",
+     "checked": "2026-12-29"
+    },
+    "family_limit": {
+     "value": "an opus or sonnet limit applies to that model family alone",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "model-specific usage limits",
+     "checked": "2026-12-29",
+     "command": "/model",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-tasks": {
+   "name": "claude code: tasks",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/interactive-mode",
+   "facts": {
+    "task_list": {
+     "value": "shows or hides up to five items in claude’s task list",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code task list",
+     "checked": "2026-12-29"
+    },
+    "background_view": {
+     "value": "lists background work in the current session, including finished subagents",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/tasks",
+     "os": "any"
+    },
+    "background_command": {
+     "value": "moves a running bash command into the background with one press, or two in tmux",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "background bash commands",
+     "checked": "2026-12-29"
+    },
+    "default_models": {
+     "value": "the default models for task tracking are claude 3.x, opus 4.0 through 4.7, sonnet 4.0 through 4.6 and haiku 4.5",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.268",
+     "checked": "2026-12-29"
+    },
+    "enable_tracking": {
+     "value": "turns on the task-tracking tools for every model",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "task tool availability",
+     "checked": "2026-12-29",
+     "command": "CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude"
+    },
+    "shared_list": {
+     "value": "sessions can share a task list by using the same named directory",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "sharing a task list",
+     "checked": "2026-12-29",
+     "command": "CLAUDE_CODE_TASK_LIST_ID=csv-export claude"
+    },
+    "stop_by_id": {
+     "value": "stops one running background task by its id",
+     "source": "https://code.claude.com/docs/en/tools-reference",
+     "label": "claude code task stop tool",
+     "checked": "2026-12-29"
+    },
+    "output_file": {
+     "value": "claude can read a background command’s output from a file",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "background command output",
+     "checked": "2026-12-29"
+    },
+    "finished_agents": {
+     "value": "you can reopen a finished subagent and send it a message after a restart",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.319",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-ssh": {
+   "name": "claude code: ssh",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/desktop-ssh",
+   "facts": {
+    "desktop_host": {
+     "value": "desktop runs claude code on the remote machine and keeps the interface on your computer",
+     "source": "https://code.claude.com/docs/en/desktop-ssh",
+     "label": "ssh sessions in claude desktop",
+     "checked": "2026-12-29"
+    },
+    "tmux_disconnect": {
+     "value": "tmux keeps a remote terminal session running through a connection drop",
+     "source": "https://github.com/tmux/tmux/wiki/Getting-Started",
+     "label": "getting started with tmux",
+     "checked": "2026-12-29",
+     "command": "tmux new -s shop"
+    },
+    "login_code": {
+     "value": "claude auth login accepts a pasted browser code over ssh from v2.1.126",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
+     "checked": "2026-12-29",
+     "command": "claude auth login",
+     "os": "any"
+    },
+    "desktop_space": {
+     "value": "about 1 gb free in your home directory on a file system that allows programs to run",
+     "source": "https://code.claude.com/docs/en/desktop-ssh",
+     "label": "desktop ssh host requirements",
+     "checked": "2026-12-29"
+    },
+    "short_task": {
+     "value": "for tasks up to six hours, wait two minutes after claude starts replying before disconnecting desktop",
+     "source": "https://code.claude.com/docs/en/desktop-ssh",
+     "label": "keeping desktop ssh tasks running",
+     "checked": "2026-12-29"
+    },
+    "tmux_keys": {
+     "value": "after changing tmux extended keys, detach, attach again and restart claude code",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code tmux configuration",
+     "checked": "2026-12-29",
+     "command": "tmux source-file ~/.tmux.conf"
+    },
+    "git_credentials": {
+     "value": "desktop turns off ssh agent forwarding, so git needs a credential on the remote machine",
+     "source": "https://code.claude.com/docs/en/desktop-ssh",
+     "label": "git credentials in desktop ssh sessions",
+     "checked": "2026-12-29"
+    },
+    "mac_fallback": {
+     "value": "a locked mac keychain can leave a claude login in the plaintext credentials file",
+     "source": "https://code.claude.com/docs/en/troubleshoot-install",
+     "label": "mac keychain login recovery",
+     "checked": "2026-12-29",
+     "command": "claude doctor",
+     "risk": "a console login that creates an api key fails until the keychain accepts writes"
+    },
+    "port_forward": {
+     "value": "forward the remote dev server port through a separate ssh connection on your computer",
+     "source": "https://code.claude.com/docs/en/desktop-ssh-troubleshooting",
+     "label": "opening a remote dev server",
+     "checked": "2026-12-29",
+     "command": "ssh -N -L 3000:localhost:3000 devbox",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-fast-mode": {
+   "name": "claude code: fast mode",
+   "maker": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+   "facts": {
+    "speed": {
+     "value": "up to 2.5 times as many output tokens per second from the same model",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+     "label": "anthropic fast mode",
+     "checked": "2026-12-29"
+    },
+    "credits": {
+     "value": "fast mode spends usage credits even when a subscription has included usage left",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "claude code fast mode requirements",
+     "checked": "2026-12-29",
+     "risk": "charges start before you exhaust your plan allowance"
+    },
+    "toggle": {
+     "value": "open the fast mode menu, press space to switch and enter to confirm",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "claude code fast mode controls",
+     "checked": "2026-12-29",
+     "command": "/fast",
+     "os": "any",
+     "risk": "turning it on costs more per token and can charge for earlier messages again"
+    },
+    "opus_55_price": {
+     "value": "$8 per million input tokens and $40 per million output tokens",
+     "source": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+     "label": "anthropic fast mode pricing",
+     "checked": "2026-12-29"
+    },
+    "cache_write": {
+     "value": "the first switch to fast mode bills the conversation so far as a fast cache write",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "claude code fast mode costs",
+     "checked": "2026-12-29"
+    },
+    "opus_56": {
+     "value": "selecting opus 5.6 on the anthropic api can leave fast mode on at standard speed",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "opus 5.6 and fast mode",
+     "checked": "2026-12-29",
+     "command": "/model claude-opus-5-5",
+     "os": "any",
+     "risk": "switching to opus 5.5 with fast mode on can resume fast billing"
+    },
+    "cooldown": {
+     "value": "a gray fast mode symbol means standard speed and pricing until the cooldown ends",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "claude code fast mode rate limits",
+     "checked": "2026-12-29"
+    },
+    "off": {
+     "value": "from v2.1.354, turning fast mode off affects the running turn and its subagents from their next model request",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "changing speed during a turn",
+     "checked": "2026-12-29",
+     "command": "/fast off",
+     "os": "any"
+    },
+    "per_session": {
+     "value": "require a fresh choice of fast mode at the start of each session",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "fast mode per-session opt-in",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-tui": {
+   "name": "claude code: tui",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/fullscreen",
+   "facts": {
+    "active_renderer": {
+     "value": "prints the active terminal renderer",
+     "source": "https://code.claude.com/docs/en/fullscreen",
+     "label": "fullscreen rendering",
+     "checked": "2026-12-29",
+     "command": "/tui",
+     "os": "any"
+    },
+    "fullscreen": {
+     "value": "switches to fullscreen and saves the preference",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "terminal configuration",
+     "checked": "2026-12-29",
+     "command": "/tui fullscreen",
+     "os": "any"
+    },
+    "classic": {
+     "value": "switches back to the classic terminal renderer",
+     "source": "https://code.claude.com/docs/en/fullscreen",
+     "label": "fullscreen rendering",
+     "checked": "2026-12-29",
+     "command": "/tui default",
+     "os": "any"
+    },
+    "tui_added": {
+     "value": "claude code added the command and setting in v2.1.110",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
+     "checked": "2026-12-29",
+     "command": "/tui",
+     "os": "any"
+    },
+    "classic_alias": {
+     "value": "the classic alias works from v2.1.327",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/tui classic",
+     "os": "any"
+    },
+    "editor": {
+     "value": "the v key in transcript mode opens the conversation in a temporary file",
+     "source": "https://code.claude.com/docs/en/fullscreen",
+     "label": "fullscreen transcript controls",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "export_file": {
+     "value": "exports the current conversation as plain text and refuses existing filenames from v2.1.327",
+     "source": "https://code.claude.com/docs/en/sessions",
+     "label": "exporting a conversation",
+     "checked": "2026-12-29",
+     "command": "/export login-debug.txt",
+     "os": "any",
+     "risk": "older versions could overwrite an existing file without asking"
+    },
+    "native_selection": {
+     "value": "disabling mouse tracking restores terminal selection and keeps keyboard scrolling",
+     "source": "https://code.claude.com/docs/en/fullscreen",
+     "label": "native text selection",
+     "checked": "2026-12-29",
+     "command": "CLAUDE_CODE_NO_FLICKER=1 CLAUDE_CODE_DISABLE_MOUSE=1 claude"
+    },
+    "force_classic": {
+     "value": "disabling the alternate screen overrides the fullscreen variable and saved renderer",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "claude code environment variables",
+     "checked": "2026-12-29",
+     "command": "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1 claude"
+    }
+   }
+  },
+  "claude-code-to-figma": {
+   "name": "claude code: to figma",
+   "maker": "Anthropic",
+   "url": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+   "facts": {
+    "install_plugin": {
+     "value": "installs figma’s plugin with its mcp server settings and skills",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+     "label": "figma plugin for claude code",
+     "checked": "2026-12-29",
+     "command": "claude plugin install figma@claude-plugins-official",
+     "os": "any"
+    },
+    "add_remote": {
+     "value": "adds figma’s remote mcp server to the current project",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+     "label": "figma remote server setup",
+     "checked": "2026-12-29",
+     "command": "claude mcp add --transport http figma https://mcp.figma.com/mcp",
+     "os": "any"
+    },
+    "add_desktop": {
+     "value": "connects claude code to the server in the figma desktop app",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/local-server-installation/",
+     "label": "figma desktop server setup",
+     "checked": "2026-12-29",
+     "command": "claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp"
+    },
+    "first_capture": {
+     "value": "figma captures the first screen automatically when the browser window opens",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/code-to-canvas/",
+     "label": "figma code to canvas",
+     "checked": "2026-12-29",
+     "risk": "the first screen can include private data visible in the app"
+    },
+    "frame_link": {
+     "value": "a selection link identifies the figma frame or layer by its node id",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+     "label": "figma frame links",
+     "checked": "2026-12-29"
+    },
+    "capture_limit": {
+     "value": "generate_figma_design does not count toward figma’s standard mcp call limits",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/",
+     "label": "figma live capture tool",
+     "checked": "2026-12-29"
+    },
+    "full_seat": {
+     "value": "a full seat is required to edit figma design files outside your drafts",
+     "source": "https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server",
+     "label": "figma design editing requirements",
+     "checked": "2026-12-29"
+    },
+    "starter_reads": {
+     "value": "up to 20 read calls a month",
+     "source": "https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs",
+     "label": "figma starter mcp allowance",
+     "checked": "2026-12-29"
+    },
+    "full_reads": {
+     "value": "5,000 calls a day on professional or education, 7,500 on organization and 10,000 on enterprise",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/",
+     "label": "figma full seat mcp limits",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-in-cursor": {
+   "name": "claude code: in cursor",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/vs-code",
+   "facts": {
+    "cursor_extension": {
+     "value": "anthropic’s claude code extension works in cursor and includes a chat panel",
+     "source": "https://code.claude.com/docs/en/vs-code",
+     "label": "claude code in cursor",
+     "checked": "2026-12-29"
+    },
+    "standalone_cli": {
+     "value": "the terminal command requires a separate claude code cli installation",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "running the claude code cli",
+     "checked": "2026-12-29",
+     "command": "claude",
+     "os": "any"
+    },
+    "subscription_plans": {
+     "value": "pro, max, ultra, team and enterprise support subscription sign-in",
+     "source": "https://code.claude.com/docs/en/vs-code",
+     "label": "claude code extension sign-in",
+     "checked": "2026-12-29"
+    },
+    "signature_fix": {
+     "value": "v2.1.346 fixed cursor blocking the extension during signature verification",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.346",
+     "checked": "2026-12-29"
+    },
+    "ask_mode": {
+     "value": "cursor’s ask mode answers questions without editing files",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/agent",
+     "label": "cursor agent modes",
+     "checked": "2026-12-29"
+    },
+    "worktree": {
+     "value": "the worktree flag starts claude in a separate git checkout",
+     "source": "https://code.claude.com/docs/en/worktrees",
+     "label": "claude code worktrees",
+     "checked": "2026-12-29",
+     "command": "claude --worktree checkout-fix",
+     "os": "any",
+     "risk": "removing the worktree can lose uncommitted changes and ignored files"
+    },
+    "agents_md": {
+     "value": "claude code supports reading agents.md directly from v2.1.277",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code project instructions",
+     "checked": "2026-12-29"
+    },
+    "ide_connection": {
+     "value": "the editor connection needs the extension and the same project folder open",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "connecting claude code to the editor",
+     "checked": "2026-12-29",
+     "command": "/ide",
+     "os": "any"
+    },
+    "resume_chat": {
+     "value": "the cli can resume a panel conversation from its original folder",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "continuing a panel chat in the terminal",
+     "checked": "2026-12-29",
+     "command": "claude --resume",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-agent-view": {
+   "name": "claude code: agent view",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/agent-view",
+   "facts": {
+    "open": {
+     "value": "opens one terminal screen for background sessions across projects",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "open agent view",
+     "checked": "2026-12-29",
+     "command": "claude agents",
+     "os": "any"
+    },
+    "plans": {
+     "value": "research preview on pro, max, ultra, team, enterprise and claude api plans",
+     "source": "https://claude.com/resources/articles/agent-view-in-claude-code",
+     "label": "agent view availability",
+     "checked": "2026-12-29"
+    },
+    "usage": {
+     "value": "background sessions use the same subscription allowance as interactive sessions",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "background session usage",
+     "checked": "2026-12-29",
+     "risk": "parallel sessions use up the shared allowance faster"
+    },
+    "dispatch": {
+     "value": "each task entered in the bottom box starts a separate background session",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "starting a session",
+     "checked": "2026-12-29"
+    },
+    "background": {
+     "value": "moves the current conversation to the background and releases the terminal",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "background an existing chat",
+     "checked": "2026-12-29",
+     "command": "/bg",
+     "os": "any",
+     "risk": "the session keeps editing in its original working directory"
+    },
+    "git": {
+     "value": "claude can commit worktree changes and push the branch unless your git instructions say otherwise",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "saving background edits",
+     "checked": "2026-12-29",
+     "risk": "a branch can reach the remote before you review the changes"
+    },
+    "delete_worktree": {
+     "value": "deleting a session in agent view can remove its worktree and uncommitted edits",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "what deleting a session removes",
+     "checked": "2026-12-29",
+     "risk": "uncommitted files can disappear even though the conversation survives"
+    },
+    "local": {
+     "value": "local background sessions survive sleep and stop at shutdown",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "where background sessions run",
+     "checked": "2026-12-29"
+    },
+    "default_view": {
+     "value": "opens agent view when you start claude without arguments",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "open agent view by default",
+     "checked": "2026-12-29",
+     "command": "/config defaultToAgentsView=true",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-artifacts": {
+   "name": "claude code: artifacts",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/artifacts",
+   "facts": {
+    "private_page": {
+     "value": "an interactive page on claude.ai that starts private to you",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "claude code artifacts",
+     "checked": "2026-12-29",
+     "risk": "anthropic hosts the page even when it’s private"
+    },
+    "plans": {
+     "value": "pro, max, ultra, team or enterprise",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "claude code artifact availability",
+     "checked": "2026-12-29"
+    },
+    "login": {
+     "value": "sign in with your claude.ai account in the terminal or desktop app",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "claude code artifact authentication",
+     "checked": "2026-12-29",
+     "command": "/login",
+     "os": "any"
+    },
+    "list": {
+     "value": "list artifacts you own and those others have shared with you",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "finding a claude code artifact",
+     "checked": "2026-12-29",
+     "command": "/artifacts",
+     "os": "any"
+    },
+    "same_link": {
+     "value": "claude publishes revisions at the same address",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "updating an artifact",
+     "checked": "2026-12-29",
+     "risk": "people with access can see the revised page immediately"
+    },
+    "public_sharing": {
+     "value": "public sharing is off by default on team and enterprise",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "public artifact sharing controls",
+     "checked": "2026-12-29",
+     "risk": "anyone with a public link can open it without signing in"
+    },
+    "delete": {
+     "value": "outside a cloud session, you can permanently delete an artifact you own",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "deleting a claude code artifact",
+     "checked": "2026-12-29",
+     "risk": "deletion is permanent and everyone loses access"
+    },
+    "connector_version": {
+     "value": "live connector calls need claude code v2.1.209 or later",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "live data in claude code artifacts",
+     "checked": "2026-12-29"
+    },
+    "size_limit": {
+     "value": "23 mebibytes rendered, with v2.1.348 or later required above 16 mebibytes",
+     "source": "https://code.claude.com/docs/en/artifacts",
+     "label": "claude code artifact size limits",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-ios-app": {
+   "name": "claude code: ios app",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/desktop-ios-simulator",
+   "facts": {
+    "pane_requirements": {
+     "value": "claude desktop v1.24012.0 or later on macos 15 or later",
+     "source": "https://code.claude.com/docs/en/desktop-ios-simulator",
+     "label": "ios simulator pane requirements",
+     "checked": "2026-12-29"
+    },
+    "pane_plans": {
+     "value": "pro, max, ultra, team and enterprise, except enterprise with a hipaa configuration",
+     "source": "https://code.claude.com/docs/en/desktop-ios-simulator",
+     "label": "ios simulator pane availability",
+     "checked": "2026-12-29"
+    },
+    "list_schemes": {
+     "value": "list the targets, build configurations and schemes in an xcode project",
+     "source": "https://developer.apple.com/library/archive/technotes/tn2339/_index.html",
+     "label": "apple’s xcodebuild commands",
+     "checked": "2026-12-29",
+     "command": "xcodebuild -list -project Laps.xcodeproj"
+    },
+    "manual_mode": {
+     "value": "manual mode asks before most file edits and shell commands",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code permission modes",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode default",
+     "os": "any"
+    },
+    "physical_device": {
+     "value": "claude’s simulator tools cannot control a physical iphone or ipad",
+     "source": "https://code.claude.com/docs/en/desktop-ios-simulator",
+     "label": "physical device limits",
+     "checked": "2026-12-29"
+    },
+    "personal_profile": {
+     "value": "personal team provisioning profiles expire after 7 days",
+     "source": "https://developer.apple.com/help/account/basics/about-your-developer-account",
+     "label": "apple personal team limits",
+     "checked": "2026-12-29"
+    },
+    "apple_fee": {
+     "value": "99 usd per membership year",
+     "source": "https://developer.apple.com/programs/enroll/",
+     "label": "apple developer program enrollment fee",
+     "checked": "2026-12-29"
+    },
+    "download_ios": {
+     "value": "download the ios simulator runtime for the selected xcode installation",
+     "source": "https://code.claude.com/docs/en/desktop-ios-simulator",
+     "label": "installing a missing ios simulator runtime",
+     "checked": "2026-12-29",
+     "command": "xcodebuild -downloadPlatform iOS"
+    }
+   }
+  },
+  "claude-code-environment-variables": {
+   "name": "claude code: environment variables",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/env-vars",
+   "facts": {
+    "settings_env": {
+     "value": "save environment variables under the env key in a claude code settings file",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "claude code environment variables",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "api_rates": {
+     "value": "when claude code uses an api key, the associated api account pays for usage",
+     "source": "https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code",
+     "label": "api key billing in claude code",
+     "checked": "2026-12-29",
+     "os": "any",
+     "risk": "api charges can apply even with an active subscription"
+    },
+    "api_key_modes": {
+     "value": "interactive sessions ask once before using a key over a subscription, while non-interactive runs use a present key automatically",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "claude code api key precedence",
+     "checked": "2026-12-29",
+     "command": "unset ANTHROPIC_API_KEY",
+     "risk": "a non-interactive run can incur api charges without an approval prompt"
+    },
+    "command_timeout": {
+     "value": "foreground bash and powershell tool commands default to a two-minute timeout",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "claude code command timeouts",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "powershell_environment": {
+     "value": "powershell 7.4 added per-process environment overrides to start-process",
+     "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process?view=powershell-7.5",
+     "label": "powershell start-process environment parameter",
+     "checked": "2026-12-29",
+     "command": "Start-Process claude -NoNewWindow -Wait -Environment @{ BASH_DEFAULT_TIMEOUT_MS = '300000' }"
+    },
+    "status": {
+     "value": "the status tab names the settings sources active in the session",
+     "source": "https://code.claude.com/docs/en/settings",
+     "label": "confirming which claude code settings loaded",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "os": "any"
+    },
+    "shell_override": {
+     "value": "in most sessions a settings file env entry replaces the same variable inherited from the shell",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "shell and settings environment precedence",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "model_and_effort": {
+     "value": "model commands override the model variable, while the effort variable overrides effort commands",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "model and effort variable precedence",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "restart": {
+     "value": "removing a variable from a settings file takes effect on the next launch",
+     "source": "https://code.claude.com/docs/en/env-vars",
+     "label": "when environment changes take effect",
+     "checked": "2026-12-29",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-frontend-design-skill": {
+   "name": "claude code: frontend design skill",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/plugins/install",
+   "facts": {
+    "review_install": {
+     "value": "the plugin name alone opens its details so you can choose a scope",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "review a plugin before installing",
+     "checked": "2026-12-29",
+     "command": "/plugin install frontend-design",
+     "os": "any"
+    },
+    "quick_install": {
+     "value": "the full marketplace command installs at user scope without confirmation from v2.1.339",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "direct plugin installation in the terminal",
+     "checked": "2026-12-29",
+     "command": "/plugin install frontend-design@claude-plugins-official",
+     "os": "any",
+     "risk": "skips confirmation and enables the plugin across your projects on this machine"
+    },
+    "shell_local": {
+     "value": "local scope enables the plugin for you in the current repository",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "install a plugin from the shell",
+     "checked": "2026-12-29",
+     "command": "claude plugin install frontend-design@claude-plugins-official --scope local",
+     "os": "any"
+    },
+    "skill_menu": {
+     "value": "the slash menu lists a loaded plugin skill under its plugin and skill names",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "confirm a plugin skill is available",
+     "checked": "2026-12-29",
+     "command": "/",
+     "os": "any"
+    },
+    "reload_plugins": {
+     "value": "reload plugins to pick up a shell install in an open session",
+     "source": "https://code.claude.com/docs/en/plugins/install",
+     "label": "load a newly installed plugin",
+     "checked": "2026-12-29",
+     "command": "/reload-plugins",
+     "os": "any"
+    },
+    "auto_use": {
+     "value": "claude can activate the skill automatically for frontend work",
+     "source": "https://claude.com/marketplace/plugins/frontend-design",
+     "label": "frontend design skill activation",
+     "checked": "2026-12-29"
+    },
+    "direct": {
+     "value": "put the full skill name first to run the plugin skill directly",
+     "source": "https://code.claude.com/docs/en/skills",
+     "label": "invoke a skill directly",
+     "checked": "2026-12-29",
+     "command": "/frontend-design:frontend-design",
+     "os": "any"
+    },
+    "project_skill": {
+     "value": "a project skill combines a header with the instructions claude follows",
+     "source": "https://code.claude.com/docs/en/skills",
+     "label": "create a skill file",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-permissions": {
+   "name": "claude code: permissions",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/permissions",
+   "facts": {
+    "dialog": {
+     "value": "opens the permission rules and shows the settings file behind each one",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "manage claude code permissions",
+     "checked": "2026-12-29",
+     "command": "/permissions",
+     "os": "any"
+    },
+    "rule_order": {
+     "value": "deny comes first, then ask, then allow, regardless of how specific the rule is",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "permission rule order",
+     "checked": "2026-12-29"
+    },
+    "terminal_default": {
+     "value": "interactive terminal sessions start in auto mode by default from v2.1.283",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "starting permission mode",
+     "checked": "2026-12-29"
+    },
+    "exact_command": {
+     "value": "a bash rule without a wildcard matches one exact command",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "bash wildcard patterns",
+     "checked": "2026-12-29"
+    },
+    "live_changes": {
+     "value": "from v2.1.234, permission changes apply on the next tool call during a turn",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "changing permissions while claude works",
+     "checked": "2026-12-29",
+     "command": "/permissions",
+     "os": "any"
+    },
+    "compound_commands": {
+     "value": "every command in a chain needs permission for the whole chain to run without a prompt",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "compound bash commands",
+     "checked": "2026-12-29"
+    },
+    "read_limit": {
+     "value": "a shell script can still read or change a file covered by a read denial",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "limits of file permission rules",
+     "checked": "2026-12-29"
+    },
+    "edit_approval": {
+     "value": "a don’t ask again approval for file edits lasts until the session ends",
+     "source": "https://code.claude.com/docs/en/permissions",
+     "label": "how long file approvals last",
+     "checked": "2026-12-29"
+    },
+    "one_run": {
+     "value": "pre-approves the exact test command for one noninteractive run",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "allowing tools in a noninteractive run",
+     "checked": "2026-12-29",
+     "command": "claude -p \"run npm test and report any failures\" --allowedTools \"Bash(npm test)\"",
+     "os": "any",
+     "risk": "the project’s test script can run without approval"
+    }
+   }
+  },
+  "claude-code-teleport": {
+   "name": "claude code: teleport",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+   "facts": {
+    "picker": {
+     "value": "opens the cloud session picker from your shell",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "cloud sessions in the terminal",
+     "checked": "2026-12-29",
+     "command": "claude --teleport",
+     "os": "any",
+     "risk": "can switch the current git branch"
+    },
+    "local_copy": {
+     "value": "the terminal gets a separate conversation and new work stays local",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "what teleport copies",
+     "checked": "2026-12-29"
+    },
+    "pushed_branch": {
+     "value": "the cloud branch must reach the remote before teleport can fetch it",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "teleport branch requirements",
+     "checked": "2026-12-29"
+    },
+    "web_menu": {
+     "value": "the web session menu can copy the terminal command for that conversation",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "open a cloud session in the terminal",
+     "checked": "2026-12-29"
+    },
+    "slash": {
+     "value": "opens the cloud session picker inside a running local session",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "teleport slash command",
+     "checked": "2026-12-29",
+     "command": "/teleport",
+     "os": "any"
+    },
+    "compaction": {
+     "value": "the local conversation keeps the summary in place of earlier compacted messages",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "teleport after compaction",
+     "checked": "2026-12-29"
+    },
+    "manual_switch": {
+     "value": "since v2.1.330 some setups print the git commands for you to switch branches",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.330",
+     "checked": "2026-12-29"
+    },
+    "one_way": {
+     "value": "the cli can pull a cloud conversation into a terminal but cannot send an existing terminal conversation back",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "terminal and cloud session direction",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-architecture": {
+   "name": "claude code: architecture",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/data-usage",
+   "facts": {
+    "local_requests": {
+     "value": "local claude code sessions send prompts and model outputs over the network",
+     "source": "https://code.claude.com/docs/en/data-usage",
+     "label": "claude code data usage",
+     "checked": "2026-12-29"
+    },
+    "manual_mode": {
+     "value": "manual mode asks before file edits and shell commands",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "how claude code works",
+     "checked": "2026-12-29"
+    },
+    "remote_transcript": {
+     "value": "remote control also stores the transcript on anthropic servers while connected",
+     "source": "https://code.claude.com/docs/en/data-usage",
+     "label": "claude code data access",
+     "checked": "2026-12-29"
+    },
+    "cloud_execution": {
+     "value": "cloud sessions run commands and edits on anthropic virtual machines by default",
+     "source": "https://code.claude.com/docs/en/data-usage",
+     "label": "claude code cloud execution",
+     "checked": "2026-12-29"
+    },
+    "transcript_retention": {
+     "value": "local terminal transcripts stay on disk in plain text for 30 days by default",
+     "source": "https://code.claude.com/docs/en/data-usage",
+     "label": "claude code data retention",
+     "checked": "2026-12-29"
+    },
+    "resume_picker": {
+     "value": "the session picker lists chats from the current worktree by default",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "claude code sessions across branches",
+     "checked": "2026-12-29",
+     "command": "/resume",
+     "os": "any"
+    },
+    "context_usage": {
+     "value": "shows what takes up space in the current context window",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "claude code context window",
+     "checked": "2026-12-29",
+     "command": "/context",
+     "os": "any"
+    },
+    "memory_limit": {
+     "value": "auto memory loads up to 200 lines or 25 kilobytes of its index at startup, whichever comes first",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "claude code auto memory at startup",
+     "checked": "2026-12-29"
+    },
+    "mcp_status": {
+     "value": "shows the connection status of each mcp server",
+     "source": "https://code.claude.com/docs/en/features-overview",
+     "label": "claude code mcp connections",
+     "checked": "2026-12-29",
+     "command": "/mcp",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-game-studios": {
+   "name": "claude code: game studios",
+   "maker": "Anthropic",
+   "url": "https://github.com/Donchitos/Claude-Code-Game-Studios/releases",
+   "facts": {
+    "prototype": {
+     "value": "asks questions, writes a one-page brief and builds a browser game",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios/releases",
+     "label": "game studios v1.3.0",
+     "checked": "2026-12-29",
+     "command": "/prototype",
+     "os": "any"
+    },
+    "clone": {
+     "value": "copies the game studios template into a new project folder",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+     "label": "game studios setup",
+     "checked": "2026-12-29",
+     "command": "git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game",
+     "os": "any"
+    },
+    "project_root": {
+     "value": "start claude code at the project root to load the template’s hooks and permission rules",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+     "label": "game studios launch folder",
+     "checked": "2026-12-29",
+     "command": "claude",
+     "os": "any",
+     "risk": "starting in a subfolder skips the project hooks, deny rules and ask-first mode"
+    },
+    "update_lookup": {
+     "value": "v1.2.0 added a background release lookup with at most one github request a day",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios/releases",
+     "label": "game studios v1.2.0 update lookup",
+     "checked": "2026-12-29"
+    },
+    "minimal": {
+     "value": "minimal is the default and uses solo review without required game design documents",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+     "label": "game studios rigor settings",
+     "checked": "2026-12-29"
+    },
+    "studio_counts": {
+     "value": "49 agents and 75 skills",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+     "label": "game studios readme on 29 december 2026",
+     "checked": "2026-12-29"
+    },
+    "hooks_menu": {
+     "value": "opens the claude code hooks browser",
+     "source": "https://code.claude.com/docs/en/hooks-guide",
+     "label": "claude code hooks browser",
+     "checked": "2026-12-29",
+     "command": "/hooks",
+     "os": "any"
+    },
+    "renamed_skills": {
+     "value": "v1.3.0 renamed three skills and kept their old names working",
+     "source": "https://github.com/Donchitos/Claude-Code-Game-Studios/releases",
+     "label": "game studios v1.3.0 renamed skills",
+     "checked": "2026-12-29",
+     "command": "/next-step",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-zed": {
+   "name": "claude code: zed",
+   "maker": "see each source",
+   "url": "https://zed.dev/docs/ai/external-agents",
+   "facts": {
+    "registry": {
+     "value": "opens zed’s registry for installing external agents",
+     "source": "https://zed.dev/docs/ai/external-agents",
+     "label": "zed external agents",
+     "checked": "2026-12-29",
+     "command": "zed: acp registry",
+     "os": "any"
+    },
+    "thread_login": {
+     "value": "choose an api key or claude code sign-in where supported",
+     "source": "https://zed.dev/docs/ai/external-agents",
+     "label": "claude agent sign-in in zed",
+     "checked": "2026-12-29",
+     "command": "/login",
+     "os": "any",
+     "risk": "using an api key can spend credits from the associated console account"
+    },
+    "workspace_trust": {
+     "value": "the adapter starts claude code without its workspace trust dialog",
+     "source": "https://github.com/agentclientprotocol/claude-agent-acp",
+     "label": "claude agent adapter trusted folders",
+     "checked": "2026-12-29",
+     "risk": "project settings can run hooks and credential helpers when a session starts"
+    },
+    "subscription_limits": {
+     "value": "agent sdk usage counts against subscription limits when you sign in with your claude plan",
+     "source": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
+     "label": "anthropic agent sdk subscription billing",
+     "checked": "2026-12-29"
+    },
+    "custom_binary": {
+     "value": "a custom claude executable needs claude code v2.1.327 or later",
+     "source": "https://github.com/agentclientprotocol/claude-agent-acp",
+     "label": "claude agent adapter executable requirements",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "acp_logs": {
+     "value": "opens the messages between zed and an external agent",
+     "source": "https://zed.dev/docs/ai/external-agents",
+     "label": "debugging zed external agents",
+     "checked": "2026-12-29",
+     "command": "dev: open acp logs",
+     "os": "any"
+    },
+    "terminal_setup": {
+     "value": "claude code v2.0.74 added terminal setup support for zed",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.0.74",
+     "checked": "2026-12-29",
+     "command": "/terminal-setup",
+     "os": "any",
+     "risk": "older versions could overwrite zed’s keymap or replace a symbolic link"
+    },
+    "keymap_merge": {
+     "value": "claude code v2.1.247 fixed the bug that overwrote zed’s entire keymap",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.247",
+     "checked": "2026-12-29"
+    },
+    "keymap_symlink": {
+     "value": "claude code v2.1.328 fixed the bug that replaced a linked zed keymap with a plain file",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.328",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "best-mcp-servers-for-claude-code": {
+   "name": "best mcp servers for claude code",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/mcp-quickstart",
+   "facts": {
+    "server_context": {
+     "value": "connected servers load tool names and instructions into every session",
+     "source": "https://code.claude.com/docs/en/mcp-quickstart",
+     "label": "claude code mcp quickstart",
+     "checked": "2026-12-29"
+    },
+    "gh_comments": {
+     "value": "the github command line can show pull request comments and reviews",
+     "source": "https://cli.github.com/manual/gh_pr_view",
+     "label": "github cli pull request details",
+     "checked": "2026-12-29",
+     "command": "gh pr view --comments",
+     "os": "any"
+    },
+    "linear_read_only": {
+     "value": "linear offers a separate address that exposes only read tools",
+     "source": "https://linear.app/docs/mcp",
+     "label": "linear mcp access",
+     "checked": "2026-12-29",
+     "command": "claude mcp add --transport http linear-server https://mcp.linear.app/mcp/readonly",
+     "os": "any",
+     "risk": "the standard address grants read and write access by default"
+    },
+    "sentry_project": {
+     "value": "sentry accepts an organization and project in the server address",
+     "source": "https://docs.sentry.io/product/sentry-mcp/",
+     "label": "sentry mcp project setup",
+     "checked": "2026-12-29",
+     "command": "claude mcp add --transport http sentry https://mcp.sentry.dev/mcp/{organizationSlug}/{projectSlug}",
+     "os": "any"
+    },
+    "context7_version": {
+     "value": "context7 returns the requested library version or the closest available match",
+     "source": "https://github.com/upstash/context7",
+     "label": "context7 documentation queries",
+     "checked": "2026-12-29"
+    },
+    "figma_starter_reads": {
+     "value": "figma starter allows up to 20 mcp read calls per month",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/",
+     "label": "figma mcp rate limits",
+     "checked": "2026-12-29"
+    },
+    "playwright_node": {
+     "value": "playwright mcp requires node.js 20 or newer",
+     "source": "https://github.com/microsoft/playwright-mcp",
+     "label": "microsoft playwright mcp requirements",
+     "checked": "2026-12-29"
+    },
+    "supabase_read_only": {
+     "value": "supabase read-only mode runs database queries as a read-only postgres user",
+     "source": "https://supabase.com/docs/guides/ai-tools/mcp",
+     "label": "supabase mcp configuration",
+     "checked": "2026-12-29",
+     "risk": "read-only queries can still expose sensitive data"
+    },
+    "list_status": {
+     "value": "the server list shows the connection status of each configured server",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "claude code mcp server status",
+     "checked": "2026-12-29",
+     "command": "claude mcp list",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-notifications": {
+   "name": "claude code: notifications",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/settings-reference",
+   "facts": {
+    "local_setting": {
+     "value": "local notifications controls alerts for completed tasks and waiting permission prompts",
+     "source": "https://code.claude.com/docs/en/settings-reference",
+     "label": "claude code notification settings",
+     "checked": "2026-12-29",
+     "command": "/config",
+     "os": "any"
+    },
+    "terminal_bell": {
+     "value": "terminal_bell sends the bell character in any terminal",
+     "source": "https://code.claude.com/docs/en/settings-reference",
+     "label": "claude code terminal bell setting",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "idle_wait": {
+     "value": "the idle reminder waits about 60 seconds after a reply if you haven’t typed",
+     "source": "https://code.claude.com/docs/en/hooks-guide",
+     "label": "claude code idle notification timing",
+     "checked": "2026-12-29"
+    },
+    "permission_wait": {
+     "value": "a terminal permission notification waits about six seconds",
+     "source": "https://code.claude.com/docs/en/hooks",
+     "label": "claude code permission notification timing",
+     "checked": "2026-12-29"
+    },
+    "stop_event": {
+     "value": "a stop hook runs when claude finishes responding",
+     "source": "https://code.claude.com/docs/en/hooks-guide",
+     "label": "claude code hook events",
+     "checked": "2026-12-29"
+    },
+    "hooks_menu": {
+     "value": "the hooks browser lists configured hooks by event",
+     "source": "https://code.claude.com/docs/en/hooks-guide",
+     "label": "finding a claude code notification hook",
+     "checked": "2026-12-29",
+     "command": "/hooks",
+     "os": "any"
+    },
+    "tmux_visible": {
+     "value": "tmux passthrough set to on sends alerts from visible panes only",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code notifications inside tmux",
+     "checked": "2026-12-29",
+     "command": "tmux source-file ~/.tmux.conf"
+    },
+    "remote_plans": {
+     "value": "remote control supports pro, max, ultra, team and enterprise with a claude.ai sign-in",
+     "source": "https://code.claude.com/docs/en/remote-control",
+     "label": "claude code remote control requirements",
+     "checked": "2026-12-29",
+     "command": "/remote-control",
+     "os": "any"
+    },
+    "push_switches": {
+     "value": "mobile push has separate switches for proactive alerts and requests for input",
+     "source": "https://code.claude.com/docs/en/remote-control",
+     "label": "claude code mobile push settings",
+     "checked": "2026-12-29",
+     "command": "/config",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-insights": {
+   "name": "claude code: insights",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "report": {
+     "value": "creates an html report about recent claude code sessions on this machine",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/insights",
+     "os": "any",
+     "risk": "the analysis uses plan or api tokens"
+    },
+    "analysis_cost": {
+     "value": "uses the same provider and account as regular sessions and counts against plan or api usage",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code usage analysis",
+     "checked": "2026-12-29",
+     "command": "/insights",
+     "os": "any",
+     "risk": "model analysis consumes tokens and can incur api charges"
+    },
+    "report_path": {
+     "value": "saves the latest report at ~/.claude/usage-data/report.html and a timestamped copy alongside it",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "insights report location",
+     "checked": "2026-12-29"
+    },
+    "availability": {
+     "value": "works on any plan with any provider",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "insights plan availability",
+     "checked": "2026-12-29"
+    },
+    "device_scope": {
+     "value": "excludes sessions from other devices and claude.ai",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "insights session coverage",
+     "checked": "2026-12-29"
+    },
+    "session_limit": {
+     "value": "analyzes up to 200 previously unseen sessions per run and skips very short sessions",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "insights session limit",
+     "checked": "2026-12-29"
+    },
+    "transcript_retention": {
+     "value": "keeps local terminal transcripts in plaintext for 30 days by default",
+     "source": "https://code.claude.com/docs/en/data-usage",
+     "label": "local transcript retention",
+     "checked": "2026-12-29"
+    },
+    "windows_link": {
+     "value": "v2.1.335 fixed report links on windows and paths containing spaces",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.335",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-new-line": {
+   "name": "claude code: new line",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/terminal-config",
+   "facts": {
+    "newline": {
+     "value": "ctrl+j or a backslash followed by enter adds a line in every terminal without setup",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code multiline prompts",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "terminal_setup": {
+     "value": "run /terminal-setup once in vs code, cursor, devin desktop, zed or alacritty before 0.16",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code terminal setup",
+     "checked": "2026-12-29",
+     "command": "/terminal-setup",
+     "os": "any",
+     "risk": "changes terminal shortcuts and, in some editors, graphics acceleration and scrolling settings"
+    },
+    "take_back": {
+     "value": "up from the first row returns queued messages to the prompt for editing",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code queued messages",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "vs_code_send": {
+     "value": "the vs code extension can require ctrl+enter or cmd+enter to send a prompt",
+     "source": "https://code.claude.com/docs/en/vs-code-settings",
+     "label": "vs code extension keyboard settings",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "apple_meta": {
+     "value": "apple terminal puts the option as meta setting under settings, profiles, keyboard",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "option key shortcuts on macos",
+     "checked": "2026-12-29"
+    },
+    "tmux_keys": {
+     "value": "shift+enter sends the prompt by default inside tmux until you configure extended keys",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "claude code in tmux",
+     "checked": "2026-12-29"
+    },
+    "keybindings": {
+     "value": "/keybindings creates or opens the claude code keyboard shortcuts file",
+     "source": "https://code.claude.com/docs/en/keybindings",
+     "label": "claude code keyboard shortcuts",
+     "checked": "2026-12-29",
+     "command": "/keybindings",
+     "os": "any"
+    },
+    "editor": {
+     "value": "ctrl+g or ctrl+x followed by ctrl+e opens the draft in your default text editor",
+     "source": "https://code.claude.com/docs/en/interactive-mode",
+     "label": "claude code external editor shortcuts",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "paste_limit": {
+     "value": "claude code collapses pastes longer than 800 characters or three lines",
+     "source": "https://code.claude.com/docs/en/terminal-config",
+     "label": "pasting large amounts of text into claude code",
+     "checked": "2026-12-29",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-slow": {
+   "name": "claude code: slow",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/fast-mode",
+   "facts": {
+    "fast_credits": {
+     "value": "fast mode spends usage credits even when a subscription has usage left",
+     "source": "https://code.claude.com/docs/en/fast-mode",
+     "label": "fast mode billing",
+     "checked": "2026-12-29",
+     "command": "/fast",
+     "os": "any",
+     "risk": "higher token prices apply and switching mid-chat can bill earlier messages again"
+    },
+    "session_effort": {
+     "value": "the effort slider supports a session-only choice from v2.1.257",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "saving an effort level",
+     "checked": "2026-12-29",
+     "command": "/effort",
+     "os": "any"
+    },
+    "context_all": {
+     "value": "expand the context breakdown in fullscreen",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "context usage by item",
+     "checked": "2026-12-29",
+     "command": "/context all",
+     "os": "any"
+    },
+    "safe_mode": {
+     "value": "safe mode helps isolate problems with plugins, mcp servers and hooks",
+     "source": "https://code.claude.com/docs/en/troubleshooting",
+     "label": "troubleshooting high resource use",
+     "checked": "2026-12-29",
+     "command": "claude --safe-mode",
+     "os": "any",
+     "risk": "return to a normal session before doing work that depends on hooks"
+    },
+    "mcp_startup": {
+     "value": "allow an mcp server 60 seconds to start",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "mcp startup timeout",
+     "checked": "2026-12-29",
+     "command": "MCP_TIMEOUT=60000 claude"
+    },
+    "fullscreen": {
+     "value": "fullscreen uses a terminal renderer that avoids flicker",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "terminal renderer selection",
+     "checked": "2026-12-29",
+     "command": "/tui fullscreen",
+     "os": "any"
+    },
+    "memory_warning": {
+     "value": "2.5 gb",
+     "source": "https://code.claude.com/docs/en/troubleshooting",
+     "label": "critical heap memory warning",
+     "checked": "2026-12-29",
+     "command": "claude --continue",
+     "os": "any"
+    },
+    "waiting_banner": {
+     "value": "the waiting banner appears after at least 20 seconds without data",
+     "source": "https://code.claude.com/docs/en/errors",
+     "label": "waiting for an api response",
+     "checked": "2026-12-29"
+    },
+    "debug_logging": {
+     "value": "debug logging starts when you run the command unless it was already on",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "session debug logging",
+     "checked": "2026-12-29",
+     "command": "/debug",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-simplify": {
+   "name": "claude code: simplify",
+   "maker": "see each source",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "cleanup": {
+     "value": "reviews changed code for cleanup and applies fixes",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/simplify",
+     "os": "any",
+     "risk": "edits working files and uses tokens"
+    },
+    "reviewers": {
+     "value": "four parallel reviewers cover reuse, simplification, efficiency and the level of abstraction",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/simplify",
+     "os": "any"
+    },
+    "bugs": {
+     "value": "simplify skips correctness bugs and code review looks for them",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/code-review",
+     "os": "any"
+    },
+    "target": {
+     "value": "accepts a path or pull request reference as the review target",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/simplify [target]",
+     "os": "any"
+    },
+    "cleanup_version": {
+     "value": "v2.1.154 restored cleanup-only reviews with fixes",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
+     "checked": "2026-12-29",
+     "command": "/simplify",
+     "os": "any"
+    },
+    "plugin": {
+     "value": "the code-simplifier plugin works proactively on recent edits and accepts requests for specific files or sections",
+     "source": "https://claude.com/marketplace/plugins/code-simplifier",
+     "label": "code simplifier marketplace listing",
+     "checked": "2026-12-29"
+    },
+    "agent_usage": {
+     "value": "each subagent sends requests that count toward usage",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code costs",
+     "checked": "2026-12-29"
+    },
+    "session_tokens": {
+     "value": "shows the current session’s token usage under the session heading",
+     "source": "https://code.claude.com/docs/en/costs",
+     "label": "claude code costs",
+     "checked": "2026-12-29",
+     "command": "/usage",
+     "os": "any"
+    }
+   }
+  },
+  "grok-build-vs-claude-code": {
+   "name": "grok build vs claude code",
+   "maker": "see each source",
+   "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+   "facts": {
+    "grok_third_party": {
+     "value": "premium and above charge api rates for third-party models from the first request",
+     "source": "https://docs.grok.com/build/agents-window/models-and-pricing",
+     "label": "grok build models and pricing",
+     "checked": "2026-12-29",
+     "risk": "choosing claude directly spends prepaid credit even with included grok usage left"
+    },
+    "claude_shared_usage": {
+     "value": "claude code and chat share the paid plan's usage allowance",
+     "source": "https://claude.com/pricing",
+     "label": "claude plans and usage",
+     "checked": "2026-12-29"
+    },
+    "grok_inspect": {
+     "value": "shows the rules and extensions grok discovers in the current directory",
+     "source": "https://docs.x.ai/build/cli/reference",
+     "label": "grok cli reference",
+     "checked": "2026-12-29",
+     "command": "grok inspect",
+     "os": "any"
+    },
+    "grok_loaded_rules": {
+     "value": "grok build 2.0.13 added loaded project rules to the context view",
+     "source": "https://grok.com/product/build/changelog",
+     "label": "grok build 2.0.13 release notes",
+     "checked": "2026-12-29",
+     "command": "/context",
+     "os": "any"
+    },
+    "claude_agents_md": {
+     "value": "claude code can read agents.md directly from v2.1.277",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code project instructions",
+     "checked": "2026-12-29"
+    },
+    "grok_rewind": {
+     "value": "grok rewinds the conversation and leaves file changes in place",
+     "source": "https://docs.grok.com/build/features/sessions",
+     "label": "grok session rewind",
+     "checked": "2026-12-29",
+     "command": "/rewind",
+     "os": "any",
+     "risk": "selecting a rewind point drops later turns and does not recover files"
+    },
+    "claude_restore": {
+     "value": "claude code can restore tracked file edits while keeping the conversation",
+     "source": "https://code.claude.com/docs/en/checkpointing",
+     "label": "claude code restore options",
+     "checked": "2026-12-29",
+     "command": "/rewind",
+     "os": "any",
+     "risk": "restoring a tracked file can discard later changes you made yourself"
+    },
+    "grok_network": {
+     "value": "grok blocks child network access in read-only and strict profiles on linux only",
+     "source": "https://docs.grok.com/build/features/sandbox",
+     "label": "grok sandbox network limits",
+     "checked": "2026-12-29",
+     "risk": "macos leaves child network access open and the model connection remains available"
+    },
+    "claude_script_key": {
+     "value": "non-interactive claude code uses the anthropic api key when present",
+     "source": "https://code.claude.com/docs/en/authentication",
+     "label": "claude code credential priority",
+     "checked": "2026-12-29",
+     "risk": "a script can spend api credit despite an active subscription"
+    }
+   }
+  },
+  "claude-code-for-product-managers": {
+   "name": "claude code: for product managers",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "facts": {
+    "plan_shell": {
+     "value": "shell commands can change local files during planning",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code plan mode",
+     "checked": "2026-12-29",
+     "risk": "plan mode does not guarantee a read-only session"
+    },
+    "desktop_plan": {
+     "value": "choosing plan in desktop applies to the current session only",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "desktop permission modes",
+     "checked": "2026-12-29"
+    },
+    "plan_start": {
+     "value": "start a terminal session in plan mode",
+     "source": "https://code.claude.com/docs/en/common-workflows",
+     "label": "plan before editing",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode plan",
+     "os": "any"
+    },
+    "git_state": {
+     "value": "claude code can see the current branch, local edits and recent commits",
+     "source": "https://code.claude.com/docs/en/how-claude-code-works",
+     "label": "how claude code works",
+     "checked": "2026-12-29"
+    },
+    "chat_github": {
+     "value": "claude’s github integration excludes commit history and pull requests",
+     "source": "https://support.claude.com/en/articles/10167454-use-the-github-integration",
+     "label": "claude github integration",
+     "checked": "2026-12-29"
+    },
+    "folder_mentions": {
+     "value": "a directory mention shows the file listing without the file contents",
+     "source": "https://code.claude.com/docs/en/common-workflows",
+     "label": "reference files and directories",
+     "checked": "2026-12-29"
+    },
+    "local_preview": {
+     "value": "a local desktop session can open an html file from the reply in the browser pane",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "preview local files",
+     "checked": "2026-12-29"
+    },
+    "install_plugin": {
+     "value": "install anthropic’s product management plugin from its knowledge work marketplace",
+     "source": "https://github.com/anthropics/knowledge-work-plugins/tree/main/product-management",
+     "label": "product management plugin installation",
+     "checked": "2026-12-29",
+     "command": "claude plugin install product-management@knowledge-work-plugins",
+     "os": "any"
+    },
+    "write_spec": {
+     "value": "the product management plugin provides a command for drafting feature specs",
+     "source": "https://github.com/anthropics/knowledge-work-plugins",
+     "label": "anthropic knowledge work plugin commands",
+     "checked": "2026-12-29",
+     "command": "/product-management:write-spec",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-advisor": {
+   "name": "claude code: advisor",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/advisor",
+   "facts": {
+    "account_cutoff": {
+     "value": "january 5, 2027 utc for subscriptions and console accounts, or january 20, 2027 utc for enterprise through aws marketplace",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "claude code advisor shutdown dates",
+     "checked": "2026-12-29"
+    },
+    "cloud_cutoff": {
+     "value": "january 20, 2027 utc on claude platform on aws and anthropic-managed google cloud with claude code v2.1.353 or later",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "claude code advisor cloud cutoff",
+     "checked": "2026-12-29"
+    },
+    "picker": {
+     "value": "opens the advisor model picker in an interactive terminal",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "claude code advisor picker",
+     "checked": "2026-12-29",
+     "command": "/advisor",
+     "os": "any"
+    },
+    "off": {
+     "value": "turns off the advisor from the claude code prompt",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "turn the advisor off",
+     "checked": "2026-12-29",
+     "command": "/advisor off",
+     "os": "any"
+    },
+    "opt_in": {
+     "value": "keeping the advisor after the cutoff requires v2.1.353 or later, an environment variable and a restart",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "keep the deprecated advisor enabled",
+     "checked": "2026-12-29",
+     "risk": "advisor calls add usage and read the full conversation"
+    },
+    "session_flag": {
+     "value": "chooses opus as the advisor for one launch without changing the saved default",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "claude code advisor launch flag",
+     "checked": "2026-12-29",
+     "command": "claude --advisor opus",
+     "os": "any",
+     "risk": "each consultation adds usage at the advisor model’s rates"
+    },
+    "call_limit": {
+     "value": "claude code has no setting to require an advisor call or cap the number of calls",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "when claude calls the advisor",
+     "checked": "2026-12-29"
+    },
+    "cost": {
+     "value": "each call adds tokens at the advisor model’s rates to the main model’s usage",
+     "source": "https://code.claude.com/docs/en/advisor",
+     "label": "claude code advisor costs",
+     "checked": "2026-12-29"
+    },
+    "api_status": {
+     "value": "the claude api advisor tool is in beta on select models",
+     "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
+     "label": "claude api advisor availability",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-for-video-editing": {
+   "name": "claude code: for video editing",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/tools-reference",
+   "facts": {
+    "frames": {
+     "value": "claude code can read still frames saved as png, jpeg, gif or webp",
+     "source": "https://code.claude.com/docs/en/tools-reference",
+     "label": "claude code image inputs",
+     "checked": "2026-12-29"
+    },
+    "shell_undo": {
+     "value": "rewind leaves files changed only by bash commands untouched",
+     "source": "https://code.claude.com/docs/en/checkpointing",
+     "label": "claude code checkpoint limits",
+     "checked": "2026-12-29",
+     "command": "/rewind",
+     "os": "any",
+     "risk": "a shell command can overwrite footage that rewind cannot restore"
+    },
+    "manual_mode": {
+     "value": "manual mode asks before most file edits and shell commands",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code manual permissions",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode manual",
+     "os": "any"
+    },
+    "no_overwrite": {
+     "value": "ffmpeg stops if the output file already exists when you use -n",
+     "source": "https://ffmpeg.org/ffmpeg.html",
+     "label": "ffmpeg output protection",
+     "checked": "2026-12-29",
+     "command": "ffmpeg -n -ss 5 -i interview.mp4 -t 10 -map 0:v:0 -map 0:a:0 preview.mp4",
+     "os": "any"
+    },
+    "silence_duration": {
+     "value": "ffmpeg silence detection waits two seconds by default",
+     "source": "https://ffmpeg.org/ffmpeg-filters.html",
+     "label": "ffmpeg silence detection",
+     "checked": "2026-12-29",
+     "command": "ffmpeg -i interview.mp4 -map 0:a:0 -af silencedetect -f null -",
+     "os": "any"
+    },
+    "remotion_team": {
+     "value": "remotion’s free licence covers teams of up to three people",
+     "source": "https://www.remotion.dev/docs/license/faq",
+     "label": "remotion free licence eligibility",
+     "checked": "2026-12-29"
+    },
+    "remotion_skills": {
+     "value": "remotion’s skills command installs guidance for coding agents",
+     "source": "https://www.remotion.dev/docs/cli/skills",
+     "label": "remotion skills command",
+     "checked": "2026-12-29",
+     "command": "npx remotion skills add",
+     "os": "any"
+    },
+    "usage": {
+     "value": "the usage report shows session cost, plan limits and activity",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code usage report",
+     "checked": "2026-12-29",
+     "command": "/usage",
+     "os": "any"
+    },
+    "timeline": {
+     "value": "a remotion timeline export can include elements rendered in advance",
+     "source": "https://www.remotion.dev/docs/opentimeline/export",
+     "label": "remotion editable timeline export",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-ultrathink": {
+   "name": "claude code: ultrathink",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/model-config",
+   "facts": {
+    "one_turn": {
+     "value": "requests deeper reasoning for one turn without changing session effort",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "ultrathink for one turn",
+     "checked": "2026-12-29",
+     "command": "ultrathink",
+     "os": "any",
+     "risk": "higher effort can use more tokens"
+    },
+    "mid_turn": {
+     "value": "can raise effort for the rest of a terminal turn from v2.1.311",
+     "source": "https://claude.com/changelog/claude-code-ultrathink",
+     "label": "ultrathink in the terminal",
+     "checked": "2026-12-29",
+     "command": "ultrathink",
+     "os": "any"
+    },
+    "ordinary_words": {
+     "value": "think, think hard and think more are ordinary prompt text",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "claude code thinking keywords",
+     "checked": "2026-12-29"
+    },
+    "models": {
+     "value": "opus 5.5 or later, sonnet 5.5 or later, haiku 5.5, or fable 5.1 or later",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "models for the ultrathink effort increase",
+     "checked": "2026-12-29",
+     "command": "/model",
+     "os": "any"
+    },
+    "save_effort": {
+     "value": "typing a level after /effort saves it as the model’s default in a local interactive session",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "saving a default effort level",
+     "checked": "2026-12-29",
+     "command": "/effort high",
+     "os": "any"
+    },
+    "session_only": {
+     "value": "pressing s in the effort slider applies the level to one session from v2.1.257",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "session-only effort selection",
+     "checked": "2026-12-29",
+     "command": "/effort",
+     "os": "any"
+    },
+    "disable_keyword": {
+     "value": "turns off ultrathink and its extra instruction from v2.1.316",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "turning off the ultrathink keyword",
+     "checked": "2026-12-29",
+     "command": "export CLAUDE_CODE_DISABLE_ULTRATHINK=1"
+    },
+    "thinking_cost": {
+     "value": "all generated thinking tokens count toward charges, including hidden tokens",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "thinking token charges",
+     "checked": "2026-12-29"
+    },
+    "summaries": {
+     "value": "interactive anthropic api sessions hide thinking content by default",
+     "source": "https://code.claude.com/docs/en/model-config",
+     "label": "showing thinking summaries",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "windsurf-vs-claude-code": {
+   "name": "windsurf vs claude code",
+   "maker": "see each source",
+   "url": "https://windsurf.com/compare/windsurf-vs-github-copilot",
+   "facts": {
+    "ownership": {
+     "value": "cognition acquired windsurf in july 2025",
+     "source": "https://windsurf.com/compare/windsurf-vs-github-copilot",
+     "label": "windsurf on its acquisition by cognition",
+     "checked": "2026-12-29"
+    },
+    "cascade_chats": {
+     "value": "devin desktop no longer opens cascade chats and starts new conversations with devin local",
+     "source": "https://docs.devin.ai/desktop/cascade",
+     "label": "cascade legacy status",
+     "checked": "2026-12-29"
+    },
+    "devin_pro_month": {
+     "value": "$20 monthly",
+     "source": "https://windsurf.com/pricing",
+     "label": "devin pro pricing",
+     "checked": "2026-12-29"
+    },
+    "devin_max_month": {
+     "value": "$200 monthly",
+     "source": "https://windsurf.com/pricing",
+     "label": "devin max pricing",
+     "checked": "2026-12-29"
+    },
+    "devin_code": {
+     "value": "code mode approves workspace edits and asks before shell commands unless an allow rule applies",
+     "source": "https://docs.devin.ai/desktop/devin-local/modes",
+     "label": "devin local code mode",
+     "checked": "2026-12-29",
+     "risk": "the agent can change or delete workspace files before you review them"
+    },
+    "auto_start": {
+     "value": "claude code 2.1.283 and later starts eligible interactive terminal and vs code sessions in auto mode",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code starting permission mode",
+     "checked": "2026-12-29",
+     "risk": "a model can approve commands without asking you"
+    },
+    "manual_flag": {
+     "value": "claude code 2.1.200 added manual as an alias for the default permission mode",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code 2.1.200 release notes",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode manual",
+     "os": "any"
+    },
+    "api_choice": {
+     "value": "interactive claude code remembers whether you approved the environment's api key",
+     "source": "https://code.claude.com/docs/en/authentication",
+     "label": "claude code api key approval",
+     "checked": "2026-12-29",
+     "command": "/config",
+     "os": "any",
+     "risk": "approving the key can put requests on your api bill instead of your subscription"
+    },
+    "rule_import": {
+     "value": "the interactive claude code setup can read both windsurf rule formats",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code migration from other tools",
+     "checked": "2026-12-29",
+     "command": "/init",
+     "os": "any",
+     "risk": "setup uses model allowance and can write project instructions"
+    }
+   }
+  },
+  "claude-code-conductor": {
+   "name": "claude code: conductor",
+   "maker": "Anthropic",
+   "url": "https://www.conductor.build/docs/first-workspace",
+   "facts": {
+    "separate_workspaces": {
+     "value": "give independent changes separate workspaces so each can have its own pull request",
+     "source": "https://www.conductor.build/docs/first-workspace",
+     "label": "your first conductor workspace",
+     "checked": "2026-12-29"
+    },
+    "local_git": {
+     "value": "conductor v0.102.1 lets you add a local git project without creating a github repository",
+     "source": "https://www.conductor.build/changelog/0.102.0-muse-code-in-conductor",
+     "label": "conductor v0.102.1 local git projects",
+     "checked": "2026-12-29"
+    },
+    "billing": {
+     "value": "conductor is free to use locally and your provider account or api key pays for model usage",
+     "source": "https://www.conductor.build/docs/reference/harnesses",
+     "label": "conductor agent billing",
+     "checked": "2026-12-29"
+    },
+    "account_status": {
+     "value": "shows the active claude code account and remaining allowance when available",
+     "source": "https://www.conductor.build/docs/reference/harnesses/claude-code",
+     "label": "claude code billing in conductor",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "os": "any"
+    },
+    "cloud_plans": {
+     "value": "conductor cloud workspaces require pro, teams or enterprise",
+     "source": "https://www.conductor.build/docs/cloud/faq",
+     "label": "conductor cloud plans",
+     "checked": "2026-12-29"
+    },
+    "archive_commit": {
+     "value": "conductor v0.44.0 added a commit for uncommitted changes when archiving a workspace",
+     "source": "https://www.conductor.build/changelog/0.44.0-new-sidebar-rebuilt-composer-codex-checkpoints",
+     "label": "conductor v0.44.0 archive changes",
+     "checked": "2026-12-29"
+    },
+    "delete_workspace": {
+     "value": "since conductor v0.105.0 deleting a workspace also removes its chat messages and attachments",
+     "source": "https://www.conductor.build/changelog/0.105.0-gpt-6-3-astra",
+     "label": "conductor v0.105.0 workspace deletion",
+     "checked": "2026-12-29",
+     "risk": "save messages and attachments you need before deleting the workspace"
+    },
+    "worktree_flag": {
+     "value": "claude code v2.1.49 added the flag for starting a session in a separate git worktree",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code v2.1.49 worktree flag",
+     "checked": "2026-12-29",
+     "command": "claude --worktree",
+     "os": "any"
+    },
+    "agent_view": {
+     "value": "claude code v2.1.139 introduced agent view as a research preview",
+     "source": "https://code.claude.com/docs/en/agent-view",
+     "label": "claude code agent view version history",
+     "checked": "2026-12-29",
+     "command": "claude agents",
+     "os": "any"
+    }
+   }
+  },
+  "copilot-cli-vs-claude-code": {
+   "name": "copilot cli vs claude code",
+   "maker": "see each source",
+   "url": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+   "facts": {
+    "github_server": {
+     "value": "copilot configures its github mcp server when authentication and account policy allow it",
+     "source": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+     "label": "copilot cli built-in mcp servers",
+     "checked": "2026-12-29",
+     "command": "/mcp list",
+     "os": "any"
+    },
+    "copilot_worktree": {
+     "value": "new copilot worktrees start from the current checkout by default",
+     "source": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+     "label": "copilot cli worktree flag",
+     "checked": "2026-12-29",
+     "command": "copilot --worktree=review",
+     "os": "any"
+    },
+    "claude_worktree_head": {
+     "value": "set the worktree base to head to include local commits in a new claude worktree",
+     "source": "https://code.claude.com/docs/en/worktrees",
+     "label": "claude code worktree base branch",
+     "checked": "2026-12-29",
+     "command": "claude --worktree review",
+     "os": "any"
+    },
+    "copilot_start_mode": {
+     "value": "copilot can start in manual or assisted mode without a configured preference",
+     "source": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference",
+     "label": "copilot cli permission defaults",
+     "checked": "2026-12-29",
+     "command": "/permissions show",
+     "os": "any"
+    },
+    "claude_start_mode": {
+     "value": "auto is the starting mode for eligible interactive claude code terminal sessions from v2.1.283",
+     "source": "https://code.claude.com/docs/en/permission-modes",
+     "label": "claude code starting permission mode",
+     "checked": "2026-12-29",
+     "command": "claude --permission-mode default",
+     "os": "any",
+     "risk": "auto mode can approve edits and commands without asking you"
+    },
+    "claude_agents_md": {
+     "value": "claude code can read agents.md directly from v2.1.277",
+     "source": "https://code.claude.com/docs/en/memory",
+     "label": "claude code project instruction files",
+     "checked": "2026-12-29",
+     "command": "/config",
+     "os": "any"
+    },
+    "copilot_json": {
+     "value": "copilot prints one json object per line in json output mode",
+     "source": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference",
+     "label": "copilot cli programmatic output",
+     "checked": "2026-12-29",
+     "command": "copilot -p \"list the test scripts in package.json\" --available-tools=view --output-format=json",
+     "os": "any",
+     "risk": "a prompt using a github-hosted model consumes ai credits"
+    },
+    "claude_schema": {
+     "value": "claude code accepts a json schema for structured replies in print mode",
+     "source": "https://code.claude.com/docs/en/headless",
+     "label": "claude code structured output",
+     "checked": "2026-12-29",
+     "os": "any"
+    },
+    "claude_continue": {
+     "value": "interactive continue skips print mode and agent sdk sessions",
+     "source": "https://code.claude.com/docs/en/cli-reference",
+     "label": "claude code continue flag",
+     "checked": "2026-12-29",
+     "command": "claude --continue",
+     "os": "any"
+    }
+   }
+  },
+  "claude-code-ultrareview-guide": {
+   "name": "claude code: ultrareview",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/commands",
+   "facts": {
+    "command": {
+     "value": "use /code-review ultra for a cloud review. /ultrareview remains an alias",
+     "source": "https://code.claude.com/docs/en/commands",
+     "label": "claude code commands",
+     "checked": "2026-12-29",
+     "command": "/code-review ultra",
+     "os": "any",
+     "risk": "uploads the local repository for a branch review and uses a free run or usage credits"
+    },
+    "free_runs": {
+     "value": "3 free runs per account on pro, max and ultra, with no reset",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "ultrareview free runs",
+     "checked": "2026-12-29"
+    },
+    "cost": {
+     "value": "$5 to $25 per review",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "ultrareview pricing",
+     "checked": "2026-12-29"
+    },
+    "duration": {
+     "value": "5 to 15 minutes",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "ultrareview duration",
+     "checked": "2026-12-29"
+    },
+    "pr_source": {
+     "value": "pull request mode clones from github.com without uploading the local working tree",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "ultrareview pull request mode",
+     "checked": "2026-12-29",
+     "command": "/code-review ultra 1234",
+     "os": "any",
+     "risk": "uses a free run or usage credits"
+    },
+    "stop": {
+     "value": "stopping a review archives the cloud session and returns no partial findings",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "tracking and stopping ultrareview",
+     "checked": "2026-12-29",
+     "command": "/tasks",
+     "os": "any",
+     "risk": "stopping a review does not restore a free run"
+    },
+    "team_version": {
+     "value": "team and enterprise require claude code v2.1.321 or later",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "ultrareview organization requirements",
+     "checked": "2026-12-29"
+    },
+    "ci": {
+     "value": "the shell subcommand waits for the cloud review and prints findings to stdout",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "non-interactive ultrareview",
+     "checked": "2026-12-29",
+     "command": "claude ultrareview 1234 --json",
+     "os": "any",
+     "risk": "accepts billing and terms without prompting. a retry starts a new review"
+    },
+    "diff_limits": {
+     "value": "500 changed files and 8,000 changed lines by default for a branch review",
+     "source": "https://code.claude.com/docs/en/ultrareview",
+     "label": "ultrareview diff limits",
+     "checked": "2026-12-29"
+    }
+   }
+  },
+  "claude-code-gui": {
+   "name": "claude code: gui",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/desktop-quickstart",
+   "facts": {
+    "desktop_bundle": {
+     "value": "claude desktop includes claude code without a separate cli or node.js installation",
+     "source": "https://code.claude.com/docs/en/desktop-quickstart",
+     "label": "claude desktop quickstart",
+     "checked": "2026-12-29"
+    },
+    "manual_review": {
+     "value": "manual mode asks before file edits and commands",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "desktop permission modes",
+     "checked": "2026-12-29"
+    },
+    "desktop_flag": {
+     "value": "open the current folder in claude desktop from cli v2.1.285 onward",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "opening desktop from the cli",
+     "checked": "2026-12-29",
+     "command": "claude --desktop"
+    },
+    "move_session": {
+     "value": "a claude subscription lets you move the current cli session into desktop",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "moving an active cli session",
+     "checked": "2026-12-29",
+     "command": "/desktop"
+    },
+    "resume_local": {
+     "value": "desktop can resume a terminal conversation in a local session",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "resuming terminal conversations in desktop",
+     "checked": "2026-12-29",
+     "command": "/resume"
+    },
+    "linux_handoff": {
+     "value": "claude code v2.1.335 or later and a graphical desktop",
+     "source": "https://code.claude.com/docs/en/desktop",
+     "label": "linux desktop handoff requirements",
+     "checked": "2026-12-29"
+    },
+    "cloud_session": {
+     "value": "a cloud session keeps running after you close your laptop",
+     "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+     "label": "claude code cloud sessions",
+     "checked": "2026-12-29"
+    },
+    "vscode_minimum": {
+     "value": "1.94.0 or later",
+     "source": "https://code.claude.com/docs/en/vs-code",
+     "label": "vs code extension prerequisites",
+     "checked": "2026-12-29"
+    },
+    "jetbrains_cli": {
+     "value": "the jetbrains plugin requires a separate claude code cli installation",
+     "source": "https://code.claude.com/docs/en/jetbrains",
+     "label": "jetbrains plugin installation",
+     "checked": "2026-12-29"
     }
    }
   }

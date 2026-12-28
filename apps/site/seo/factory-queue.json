@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 107,
+ "ready": 116,
  "pages": [
   {
    "order": 1,
@@ -6756,7 +6756,213 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 157,
+   "page": "/guides/claude-code-buddy",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-buddy.json",
+   "cluster": "claude code help",
+   "search": "claude code buddy",
+   "volume": 1600,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude code /buddy",
+    "claude buddy",
+    "claude code pet",
+    "claude code buddy not working"
+   ],
+   "must_have": "what /buddy is right now (it is open from 15 december to 3 january utc), who can get one, how to hatch, pet, hide and bring it back, why the command is missing, what it sends to anthropic, what happens after 3 january.",
+   "facts": [
+    "commands.claude-code-buddy"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 158,
+   "page": "/guides/claude-code-change-model",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-change-model.json",
+   "cluster": "claude code help",
+   "search": "claude code change model",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "how to change model in claude code",
+    "claude code model",
+    "claude code /model",
+    "switch to opus in claude code"
+   ],
+   "must_have": "the four places to set a model, from this chat to always: /model, --model, the setting, the environment variable, and which wins.",
+   "facts": [
+    "commands.claude-code-change-model"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 159,
+   "page": "/guides/claude-code-fast-mode",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-fast-mode.json",
+   "cluster": "claude code help",
+   "search": "claude code fast mode",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code /fast",
+    "claude fast mode",
+    "claude code fast mode cost"
+   ],
+   "must_have": "what it is (same model, faster and dearer), the price per million tokens against standard from the docs, that it is billed as usage credits and not from the plan, how to turn on and off, which models and which providers, what happens at its rate limit, why turning it on late in a long chat costs more, for teams who must enable it.",
+   "facts": [
+    "commands.claude-code-fast-mode"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 160,
+   "page": "/guides/claude-code-fork",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-fork.json",
+   "cluster": "claude code help",
+   "search": "claude code fork",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code /fork",
+    "claude code fork session",
+    "claude code branch conversation",
+    "--fork-session"
+   ],
+   "must_have": "/fork, /branch, /subtask and --fork-session are four different things and their meaning changed between versions.",
+   "facts": [
+    "commands.claude-code-fork"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 161,
+   "page": "/guides/claude-code-lsp",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-lsp.json",
+   "cluster": "claude code help",
+   "search": "claude code lsp",
+   "volume": 880,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude code language server",
+    "enable lsp in claude code",
+    "claude code code intelligence",
+    "typescript lsp claude code"
+   ],
+   "must_have": "what the lsp tool gives claude (jump to definition, find references, errors right after an edit), the two parts you need (the plugin and the language server program itself), a table of languages with plugin name and server install command as the docs give them, how to tell it works, cost in memory, when plain search is enough, fixes for the errors in the docs.",
+   "facts": [
+    "commands.claude-code-lsp"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 162,
+   "page": "/guides/claude-code-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-student-discount.json",
+   "cluster": "claude code help",
+   "search": "claude code student discount",
+   "volume": 720,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude student discount",
+    "claude pro student discount",
+    "claude code for students",
+    "claude code free for students"
+   ],
+   "must_have": "the honest answer first: whether anthropic sells a student price for claude pro today, from its own pages.",
+   "facts": [
+    "commands.claude-code-student-discount"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 163,
+   "page": "/guides/claude-code-templates",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-templates.json",
+   "cluster": "claude code help",
+   "search": "claude code templates",
+   "volume": 880,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "aitmpl",
+    "claude code templates github",
+    "claude code project template",
+    "claude.md template"
+   ],
+   "must_have": "two things share the name: the third-party claude-code-templates project (aitmpl.com, davila7 on github) and a starter setup for your own project.",
+   "facts": [
+    "commands.claude-code-templates"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 164,
+   "page": "/guides/claude-code-vs-code",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-vs-code.json",
+   "cluster": "claude code help",
+   "search": "claude code vs code extension",
+   "volume": 1900,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "claude code in vs code",
+    "claude code vscode extension",
+    "claude code vs code extension not working",
+    "install claude code in vs code"
+   ],
+   "must_have": "install the right extension (publisher name, look-alikes), sign in, open it when the icon is missing, select code and ask, review a diff, extension vs the cli in the integrated terminal in a table (what only one has), sharing a conversation between them, the settings that matter, and fixes for the common failures.",
+   "facts": [
+    "commands.claude-code-vs-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 165,
+   "page": "/guides/claude-code-tasks",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-tasks.json",
+   "cluster": "claude code help",
+   "search": "claude code tasks",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code /tasks",
+    "claude code task list",
+    "claude code todo list",
+    "claude code background tasks"
+   ],
+   "must_have": "the word means two things: the checklist claude keeps while it works, and /tasks, the list of background work.",
+   "facts": [
+    "commands.claude-code-tasks"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 107
+ "written": 116
 }

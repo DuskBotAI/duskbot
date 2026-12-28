@@ -7,6 +7,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { claudeScreenRules } from "../look-tools.ts";
 import { DATA_DIR, ensureDirs, instanceConfigs, NATIVE_DIR, type AppConfig } from "../config.ts";
 import { TurnAuthenticationRefusedError, type ProviderInstance } from "../contracts.ts";
 import { recordEvents, type EventRecorder } from "../testing/events.ts";
@@ -1345,6 +1346,22 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     } finally {
       globalThis.fetch = previousFetch;
     }
+  });
+
+  it.each([["ask", "default"], ["edits", "acceptEdits"], ["auto", "auto"], ["full", "bypassPermissions"]] as const)("at %s pre-allows only the browser, computer and phone tools that look, and all of them at full", async (approvalMode, native) => {
+    await create();
+    const dump = join(scratch, "dump-browser.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    await instance.adapter.sendTurn({ threadId: "t-browser", text: "hi", approvalMode,
+      integrations: { browser: { command: process.execPath, args: ["fixture-browser"], env: {} },
+        localComputer: { command: process.execPath, args: ["fixture-computer"], env: {} }, phone: { command: process.execPath, args: ["fixture-phone"], env: {} } } });
+    await recorder.until((e) => e.type === "turn.completed");
+    const { argv } = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] };
+    const allowed = argv[argv.indexOf("--allowedTools") + 1]!.split(",").filter((name) => /^mcp__(?:browser|computer|phone)/.test(name));
+    expect(argv[argv.indexOf("--permission-mode") + 1]).toBe(native);
+    expect(argv.includes("--permission-prompt-tool")).toBe(approvalMode !== "full");
+    expect(allowed).toEqual((["computer", "phone", "browser"] as const).flatMap((server) => claudeScreenRules(server, approvalMode === "full")));
+    expect(allowed.includes("mcp__computer")).toBe(approvalMode === "full");
   });
 
   it.each(["ask", "auto"] as const)("pre-allows the agents comms proxy while retaining native %s approval", async (approvalMode) => {

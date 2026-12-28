@@ -20,7 +20,7 @@ import { botSettingsFor, withBotSettings } from "./claude-bot-settings.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery } from "./claude-auth-recovery.ts";
 import { claudeModelExtras } from "./claude-model-extras.ts";
-import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts";
+import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts"; import { claudeScreenRules } from "../look-tools.ts";
 import { cliExitCode } from "../../shared/usage-signals.ts";
 import { claudeElicitations } from "./claude-elicitation.ts";
 import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptFor } from "../resume-recovery.ts";
@@ -1036,7 +1036,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           env: local.env,
           ...(preload ? { alwaysLoad: true } : {}),
         };
-        if (!controlsHost) allowed.push("mcp__computer");
+        if (!controlsHost) allowed.push(...claudeScreenRules("computer", permissionMode === "bypassPermissions"));
       }
       // Pre-allowed, or the CLI's own ListAgents look-alike shadows it.
       if (turn.integrations?.agents) {
@@ -1048,13 +1048,13 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       }
       if (turn.integrations?.phone) {
         mcpServers.phone = { ...turn.integrations.phone };
-        allowed.push("mcp__phone");
+        allowed.push(...claudeScreenRules("phone", permissionMode === "bypassPermissions"));
       }
       if (turn.integrations?.browser) {
         mcpServers.browser = preloads.browser
           ? { ...turn.integrations.browser, alwaysLoad: true }
           : { ...turn.integrations.browser };
-        allowed.push("mcp__browser");
+        allowed.push(...claudeScreenRules("browser", permissionMode === "bypassPermissions"));
       }
       for (const name of ["data", "device"] as const) {
         if (turn.integrations?.[name]) { mcpServers[name] = { ...turn.integrations[name] }; allowed.push(`mcp__${name}`); }

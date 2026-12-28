@@ -1,0 +1,269 @@
+{
+  "path": "/guides/openclaw-gateway-token",
+  "type": "guide",
+  "title": "How to find your OpenClaw gateway token and fix sign-in",
+  "nav": "openclaw gateway token",
+  "h1": "where do i find my openclaw gateway token?",
+  "description": "Find your OpenClaw gateway token and open the dashboard. Fix a missing token, spot a link that grants admin access and replace a leaked token.",
+  "keyword": "openclaw gateway token",
+  "keywords": [
+    "openclaw gateway token missing",
+    "openclaw unauthorized gateway token"
+  ],
+  "tags": [
+    "openclaw",
+    "gateway",
+    "security"
+  ],
+  "related": [
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-mac-mini"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-key",
+      "s-server"
+    ],
+    "bubble": "keep the token private"
+  },
+  "og_line": "share the chat link. keep the token private.",
+  "answer": "the openclaw gateway token is the shared secret apps use to sign in to your openclaw server.[^1] on that server, look for `gateway.auth.token` in `~/.openclaw/openclaw.json` or check the `OPENCLAW_GATEWAY_TOKEN` environment variable.[^3][^4] if the dashboard says the token is missing, enter the current token in **gateway secret** and select **connect**.[^1][^2] never put the token in a link you share.[^3]",
+  "table": {
+    "h": "how do i open the dashboard or see my token?",
+    "intro": "openclaw can sign you in without showing you the token. open a terminal on the gateway computer. the dashboard command gives your browser administrator access, so use a browser you control.[^commands.openclaw-gateway-token.open_ui][^7]\n\n```sh\nopenclaw dashboard\n```\n\nif you need the token itself, stop screen sharing first. run this in an interactive terminal on the same computer. openclaw prints the full token and refuses to send it to a file or another command.[^5]\n\n```sh\nopenclaw gateway auth-token --show\n```\n\ncommands from the docs, read 28 december 2026.",
+    "cols": [
+      "what you see",
+      "what it means",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "a local dashboard address",
+        "cells": [
+          "the address alone doesn't sign you in",
+          "with the default settings, open `http://127.0.0.1:18789/` on the gateway computer"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a token prompt",
+        "cells": [
+          "the token comes from `gateway.auth.token` in `~/.openclaw/openclaw.json` by default, or from `OPENCLAW_GATEWAY_TOKEN`",
+          "paste the token into **gateway secret** and select **connect**"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "gateway token missing",
+        "cells": [
+          "the browser sent no token, even if the server has one",
+          "get the current token from the gateway computer and sign in"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "token mismatch",
+        "cells": [
+          "your browser sent a token the gateway rejected",
+          "confirm the gateway address and enter its current token"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "no token configured",
+        "cells": [
+          "a temporary startup token can't be recovered",
+          "in token mode, use doctor to save a token, then restart the gateway"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`1008` pairing required",
+        "cells": [
+          "the browser needs approval",
+          "pair your browser from the gateway computer"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "a link you want to share",
+        "cells": [
+          "a one-time pairing link can give someone lasting admin access",
+          "use **copy link** in the chat's session menu to share without credentials"
+        ],
+        "src": [
+          7,
+          9
+        ]
+      },
+      {
+        "label": "a leaked gateway token",
+        "cells": [
+          "a recipient who can reach your gateway can read chat history",
+          "close remote access, replace the shared token and review paired devices"
+        ],
+        "src": [
+          6,
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where does openclaw store the gateway token?",
+      "md": "openclaw setup saves a generated token in the secret store unless you set `OPENCLAW_GATEWAY_TOKEN` first. in that case, setup points to the environment variable.[^4]\n\nif you use a different profile or set `OPENCLAW_CONFIG_PATH`, your settings can live elsewhere. this command shows the path to the active file on the gateway computer.[^11][^18]\n\n```sh\nopenclaw config file\n```\n\nin that file, find `gateway`, then `auth`, then `token`. if the token has a `source`, a `provider` and an `id`, openclaw calls that a `SecretRef`.[^6][^12]\n\n- `store` means the `id` names an entry in openclaw's secret store.[^4][^12]\n- `env` means the `id` names the environment variable the gateway reads.[^4][^12]\n\nthe dashboard needs the secret behind that name. openclaw always hides the token in `config get` output.[^5]"
+    },
+    {
+      "h": "why does openclaw say unauthorized or gateway token missing?",
+      "md": "openclaw says **unauthorized** when the dashboard can't provide the credentials the gateway expects.[^commands.openclaw-gateway-errors.unauthorized] `AUTH_TOKEN_MISSING` means the browser sent no token. `AUTH_TOKEN_MISMATCH` means the gateway rejected the token it received.[^2]\n\nclosing the tab clears a token you typed. if you pair the browser, openclaw remembers it the next time you visit.[^1][^7]\n\nif the current token still fails, find out which settings the running gateway uses.[^18]\n\n```sh\nopenclaw gateway status\n```\n\ncompare `Config (cli)` with `Config (service)`. if the paths differ, your terminal may be reading another profile's token. use the service's profile and state folder to look up the token again.[^18]\n\nif openclaw can't read a `SecretRef`, restore access to the secret provider first. if openclaw created a temporary token at startup, you can't recover it.[^1]\n\n{{commands.openclaw-gateway-token.generate}}.[^commands.openclaw-gateway-token.generate] use the first command only if you need a saved token. the second command restarts an installed service and interrupts replies. let any active reply finish first.[^13]\n\n```sh\nopenclaw doctor --generate-gateway-token\nopenclaw gateway restart\n```\n\nonce the gateway restarts, show the saved token and paste it into **gateway secret**.[^1]"
+    },
+    {
+      "h": "can i share a dashboard link that includes my token?",
+      "md": "no. anyone who gets the token and can reach your gateway can read session history and call tools through the api.[^6]\n\nboth `?token=` and `#token=` put the secret in the link. the part after `#` stays out of ordinary http request logs. it still goes into the message when you paste the link.[^9]\n\nkeep `browserUrl` private too. openclaw's one-time pairing link expires after ten minutes, but the browser that opens it can keep administrator access.[^commands.openclaw-gateway-token.leak_warning][^7] if you sent that link to someone else, look for unfamiliar browsers in **devices** and remove them.[^7][^10]\n\nto share a private chat, choose **copy link** in the session menu. openclaw leaves credentials out of that link. the recipient still needs access to the chat.[^9]"
+    },
+    {
+      "h": "how do i change my openclaw gateway token after a leak?",
+      "md": "replace the shared token where openclaw reads it. rotating a device token alone leaves the leaked gateway token usable.[^10][^14]\n\nfirst, stop the gateway. your agent will be offline during the change. for an installed service, run this in an interactive terminal.[^10][^15]\n\n```sh\nopenclaw gateway stop\n```\n\nturn off remote access while you investigate. set `gateway.bind` to `loopback` and disable any public forwarding.[^6][^10]\n\nif you have openssl, generate a fresh token in a private terminal. anyone watching can see the result.[^6]\n\n```sh\nopenssl rand -hex 32\n```\n\nif `gateway.auth.token` points to the openclaw store, replace `<NAME>` with the entry's `id`.[^12] the store command works while the gateway is stopped. enter the token at the hidden prompt to keep it out of shell history.[^16][^17]\n\n```sh\nopenclaw secrets store set <NAME>\n```\n\nif the service reads an environment variable or uses another secret provider, replace the value there. if the config contains the token itself, edit `gateway.auth.token` in that file.[^4][^6]\n\nstart the service with remote access still closed. review the devices and nodes that have access.[^10][^15]\n\n```sh\nopenclaw gateway start\nopenclaw devices list\nopenclaw nodes list\n```\n\nopenclaw revokes browser tokens tied to the old secret. paired command-line clients and nodes can keep working. remove devices you don't recognize. pair your own browser again.[^6][^7]\n\nupdate `gateway.remote.token` on remote clients that use the shared token. confirm the old token fails and the new one works before restoring remote access.[^6]\n\nchanging the token won't stop work someone already started. open **panels**, then **processes**, and stop unfamiliar commands. disable unfamiliar automations. replace any exposed app keys and review [openclaw's security settings](/guides/is-openclaw-safe) before reconnecting.[^6][^10]"
+    },
+    {
+      "h": "how do i open the dashboard from another computer?",
+      "md": "use an ssh tunnel to reach openclaw without putting the dashboard on the public internet. don't sign in over a plain `http://` address on your network. anyone on the network path can read your gateway secret.[^6] if [openclaw runs on a mac mini](/guides/openclaw-mac-mini), the mini is the gateway host.[^8]\n\non your laptop, replace `user@gateway-host` with your ssh login and the host name. leave this terminal open. the command assumes the gateway uses its default port of `18789`.[^8]\n\n```sh\nssh -N -L 18789:127.0.0.1:18789 user@gateway-host\n```\n\nopen `http://127.0.0.1:18789/` on the laptop. you still need to enter your gateway secret or pair the browser.[^1]\n\n{{commands.openclaw-gateway-token.leak_warning}}.[^commands.openclaw-gateway-token.leak_warning] for pairing, use the browser-only option on the gateway host. it leaves both secrets out but still prints a private sign-in link.[^8][^commands.openclaw-gateway-token.leak_warning]\n\n```sh\nopenclaw dashboard --json --browser-only\n```\n\nopen the `browserUrl` value on your laptop within ten minutes. keep the whole output out of logs and support requests.[^commands.openclaw-gateway-token.leak_warning]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does openclaw ask for a token on localhost?",
+      "a": "openclaw requires sign-in by default so other programs on the same computer can't use your gateway without permission. pairing your own browser lets you return without typing the token each time.[^3][^7]"
+    },
+    {
+      "q": "can i use a gateway token if openclaw asks for a password?",
+      "a": "no. in password mode, enter the value of `gateway.auth.password` or `OPENCLAW_GATEWAY_PASSWORD` in **gateway secret**. if both a token and a password exist, `gateway.auth.mode` decides which one openclaw accepts.[^1][^commands.openclaw-gateway-token.config_keys]"
+    },
+    {
+      "q": "does error 1008 mean my openclaw gateway token is wrong?",
+      "a": "no. read the words after the code. **pairing required** means the browser still needs approval.[^commands.openclaw-gateway-errors.pairing_required] for **invalid handshake**, look at the address, port and proxy settings first.[^commands.openclaw-gateway-errors.invalid_handshake_1008]"
+    },
+    {
+      "q": "why does openclaw reject the token on only one device?",
+      "a": "if you see `AUTH_DEVICE_TOKEN_MISMATCH`, openclaw rejected that device's saved token. approve the device again or rotate its token for the affected role. you can leave the shared gateway token alone.[^2][^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw dashboard sign-in and token recovery",
+      "url": "https://docs.openclaw.ai/web/dashboard.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw dashboard error codes",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/agent-replies-and-control-ui.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw config location and localhost sign-in",
+      "url": "https://docs.openclaw.ai/help/faq/config-basics.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw saves generated tokens and how it reads them",
+      "url": "https://docs.openclaw.ai/gateway/secrets/runtime-model.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw command to show the configured token",
+      "url": "https://docs.openclaw.ai/cli/gateway/running.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway access, token rotation and running work",
+      "url": "https://docs.openclaw.ai/gateway/security/network-exposure.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw browser pairing and approvals",
+      "url": "https://docs.openclaw.ai/web/control-ui/connect-and-pair.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw remote access over ssh",
+      "url": "https://docs.openclaw.ai/gateway/remote.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw session links and url fragments",
+      "url": "https://docs.openclaw.ai/web/urls.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw incident response after a credential leak",
+      "url": "https://docs.openclaw.ai/gateway/security/operator-incident-response.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw command to locate the active config file",
+      "url": "https://docs.openclaw.ai/cli/config.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw secret references and entry names",
+      "url": "https://docs.openclaw.ai/gateway/secrets/secretref-contract.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how an openclaw gateway restart affects replies",
+      "url": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw device approval and device tokens",
+      "url": "https://docs.openclaw.ai/cli/devices.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway service commands",
+      "url": "https://docs.openclaw.ai/cli/gateway/service.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw secret store commands and hidden prompts",
+      "url": "https://docs.openclaw.ai/cli/secrets.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "managing the openclaw secret store while the gateway is stopped",
+      "url": "https://docs.openclaw.ai/gateway/secrets/secret-store-and-egress.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway profiles, config paths and sign-in errors",
+      "url": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

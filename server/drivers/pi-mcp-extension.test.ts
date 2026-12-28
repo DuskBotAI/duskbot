@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { removeTempDir } from "../testing/cleanup.ts";
+import { catalogServer } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { buildMcpServers } from "./pi-mcp-servers.ts";
@@ -408,6 +409,25 @@ describe("Pi MCP extension registration", () => {
       expect(await f.handlers.get("tool_call")?.({ toolName: "mail_read_notes_2" })).toMatchObject({ block: true });
     } finally { await f.handlers.get("session_shutdown")?.(); }
   });
+  it.each([["ask", true], ["auto", true], ["full", false]] as const)("at %s asks before a tool of its own browser, computer or phone that acts, never before one that looks", async (approvalMode, asks) => {
+    const fakes = { browser: ["agent_browser_open", "agent_browser_click"], computer: ["get_window_state", "run_steps"], phone: ["read_screen", "tap"], agents: ["list_bots"] };
+    const catalogs = Object.entries(fakes).map(([name, tools]) => [name, catalogServer(tools)] as const);
+    tempDirs.push(...catalogs.map(([, { dir }]) => dir));
+    scopeConfig(undefined, { mcpServers: Object.fromEntries(catalogs.map(([name, { server }]) => [name, server])), approvalMode });
+    const tools: RegisteredTool[] = [];
+    const handlers = new Map<string, ShutdownHandler>();
+    await extension({ registerTool(tool) { tools.push(tool); }, on(event, handler) { handlers.set(event, handler); } });
+    try {
+      const asked: string[] = [];
+      const ui = { confirm: async (title: string) => { asked.push(title); return false; } };
+      const answers: string[] = [];
+      for (const tool of tools) answers.push(((await tool.execute(tool.name, {}, undefined, undefined, { ui })).content[0] as { text: string }).text);
+      expect(asked).toEqual(asks ? ["Allow browser:agent_browser_click?", "Allow computer:run_steps?", "Allow phone:tap?"] : []);
+      expect(answers.filter((text) => text === "Blocked by the user.")).toHaveLength(asks ? 3 : 0);
+      expect(answers.filter((text) => text.startsWith("ran "))).toHaveLength(asks ? 4 : 7);
+    } finally { await handlers.get("session_shutdown")?.(); }
+  });
+
   it("registers a big URL server as three tools, asking only about the tool call_tool runs", async () => {
     const remote = await startFakeHttpMcp({ tools: whopLikeCatalog(300) });
     try {

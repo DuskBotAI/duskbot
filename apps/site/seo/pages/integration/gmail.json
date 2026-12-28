@@ -1,10 +1,10 @@
 {
   "path": "/integrations/gmail",
   "type": "integration",
-  "title": "Gmail AI assistant: Claude, ChatGPT or Gemini in your inbox",
+  "title": "How to connect Claude to Gmail and review replies before sending",
   "nav": "gmail",
-  "h1": "a gmail assistant that sorts, drafts and briefs you",
-  "description": "Connect Gmail to a bot in dusk bot running on Claude, ChatGPT or Gemini. What it can really do in your inbox, what it asks first, and three routines to copy.",
+  "h1": "how do i connect claude to gmail?",
+  "description": "Connect Gmail to Claude, add a second inbox and choose when to approve replies. Copy three dusk bot routines for morning mail, client drafts and receipts.",
   "keyword": "claude gmail",
   "keywords": [
     "chatgpt gmail",
@@ -12,12 +12,12 @@
     "ai email assistant for gmail",
     "gemini gmail automation"
   ],
-  "answer": "connect gmail once and a bot reads your mail, files it and writes replies in your voice. it drafts on its own. it never sends unless you tap allow. you pick the ai behind it: claude, chatgpt, gemini, whatever you already use. a routine can hand you the three emails that matter before your coffee's done.",
-  "updated": "2026-11-12",
+  "answer": "open [claude's connectors](https://claude.ai/connectors), pick gmail, click **Connect** and sign in with google.[^7] the $0 plan covers gmail search and drafts.[^5][^6] choose **Manual** to approve each send. **Auto** mode can send without asking.[^5] in dusk bot, you can connect up to 5 gmail accounts and limit a bot to reading threads and saving drafts.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, against dusk bot docs and the composio gmail catalog",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "email",
@@ -44,160 +44,178 @@
     ],
     "bubble": "3 need you today"
   },
-  "og_line": "what a bot can really do in your inbox.",
+  "og_line": "save the draft. decide who can send it.",
   "app": {
     "name": "Gmail",
     "toolkit": "gmail",
-    "intro": "**it works your inbox the way you would.** search, open the thread, label it, write the reply, leave it in drafts. these are the actions that do the real work.",
+    "intro": "**for a one-off reply, use claude's gmail connector.** replace “print order” with a subject from your inbox. claude cites the messages it used, with links when available.[^5]\n\n```\nfind the gmail thread about the print order.\nwhich delivery date did we agree on? quote the line that confirms it.\nif the new date is still open, draft a reply asking for confirmation.\nkeep the reply here in chat. don't send it.\n```\n\ndusk bot is a desktop app for running ai bots. you choose which gmail actions each bot can use.[^1] allow only the first 3 below and the bot can save replies in gmail drafts. it can't send or delete mail through that connection.\n\nthe table assumes you've set **Sending on your behalf** to **Ask every time**.",
     "highlight": [
       {
         "slug": "GMAIL_FETCH_EMAILS",
-        "use": "search with gmail's own words, like `from:acme newer_than:7d` or `is:unread`"
+        "use": "find unread mail with `is:unread` or narrow a search to `from:acme newer_than:7d`"
       },
       {
         "slug": "GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-        "use": "read a whole conversation before answering it, not just the last reply"
-      },
-      {
-        "slug": "GMAIL_GET_ATTACHMENT",
-        "use": "open the invoice or contract a message carries"
-      },
-      {
-        "slug": "GMAIL_ADD_LABEL_TO_EMAIL",
-        "use": "file mail under labels like `needs me` or `receipts`"
+        "use": "read the whole thread. look at the times because the newest reply may come first"
       },
       {
         "slug": "GMAIL_CREATE_EMAIL_DRAFT",
-        "use": "write a reply and leave it in drafts for you to read"
+        "use": "save a reply in gmail drafts. if the bot can't fetch the thread, it creates a separate draft"
+      },
+      {
+        "slug": "GMAIL_GET_ATTACHMENT",
+        "use": "download the invoice or contract attached to a specific message"
       },
       {
         "slug": "GMAIL_UPDATE_DRAFT",
-        "use": "fix a draft when you say \"shorter\" or \"warmer\""
+        "use": "shorten a reply. editing drops the attachments unless the bot adds them again"
+      },
+      {
+        "slug": "GMAIL_ADD_LABEL_TO_EMAIL",
+        "use": "add `receipts` to one email. on **Full access** with no sending rule, this uses 1 of 25 daily sends without asking"
       },
       {
         "slug": "GMAIL_SEND_EMAIL",
-        "use": "send, only after you tap **Allow** (or within a daily amount you set)"
+        "use": "send the email now. attachments can total up to 20 MiB before encoding"
       },
       {
         "slug": "GMAIL_MOVE_TO_TRASH",
-        "use": "clear out what you told it to clear; tell it to check with you first"
+        "use": "move a message to trash, where you can recover it. ask to see the list first"
       }
     ],
-    "setup": "**more than one inbox? fine.** connect each gmail account with a label like `work` or `personal`, then tell the bot which one you mean. up to five accounts per app.\n\non [dusk cloud](/docs/dusk-cloud) the connection is included. on your own computer it goes through dusk bot's own connection service, so there's no key to set up."
+    "setup": "**in dusk bot, select Connect apps even if gmail already works in claude.** link your own free composio account once, then sign in on google's page. your password never reaches the bot. composio holds the connection and **Disconnect** revokes it there too.[^1]\n\nyou can also use a gmail app password. name your inboxes `work` and `personal`, then ask for “a brief from my work inbox only.”"
   },
-  "routines_intro": "**send one of these and it runs from then on.** change the times and the words. that's the whole setup.",
+  "routines_intro": "**paste one message into your bot's chat.** the schedule card shows the next run. to try it today, open the routine in the bot's side panel and select **Run now**.[^2]\n\nthe brief only needs read access. replace `acme.com` with your client's domain for drafts. the friday routine needs permission to label mail.",
   "routines": [
     {
-      "name": "morning inbox brief",
-      "message": "every weekday at 8, read what came into my gmail since yesterday evening. tell me the 3 to 5 things that need me today, one line each, with who it's from. skip newsletters and receipts. don't reply to anything.",
-      "when": "weekdays at 8:00",
-      "output": "a short list in your chat, nothing changed in gmail"
+      "name": "which emails need me today?",
+      "message": "every weekday at 8 am, read gmail since 8 am the previous weekday. include the weekend on mondays. skip newsletters and receipts. list up to 5 threads that need me today. give the sender, decision and deadline on one line each. if none need me, say so in one line. don't change or send anything.",
+      "when": "weekdays at 08:00",
+      "output": "a short [inbox brief](/use-cases/email-triage) in chat"
     },
     {
-      "name": "draft replies to clients",
-      "message": "whenever an email arrives from anyone at @acme.com, read the whole thread and draft a reply in my voice: short, friendly, no exclamation marks. leave it in drafts and tell me it's there. never send it yourself.",
-      "when": "when a matching email arrives (checked about every 15 minutes)",
-      "output": "a draft in gmail and a one-line note in your chat"
+      "name": "which client emails need a draft?",
+      "message": "every 30 minutes on weekdays, look for new gmail from addresses ending in @acme.com. read each thread. skip it if i've answered the latest question or there's a draft already. save a short, friendly reply in gmail drafts. if you need a decision, ask me here instead. list the drafts here. never send them.",
+      "when": "weekdays, every 30 minutes",
+      "output": "unsent drafts in gmail and a note in chat"
     },
     {
-      "name": "friday receipts sweep",
-      "message": "every friday at 4, find this week's receipts and invoices in gmail, add the label receipts to each, and give me a table of sender, amount and date. if an amount is over $500, put it at the top.",
+      "name": "which invoices have no matching receipt?",
+      "message": "every friday at 4 pm, find this week's receipts and invoices in gmail. list sender, amount and date in a table here. put amounts over $500 first. match receipts to invoices so each purchase appears once. flag invoices without a matching receipt. add the receipts label to each email. leave everything else alone.",
       "when": "fridays at 16:00",
-      "output": "labelled emails and a table in your chat"
+      "output": "labelled mail and a table in chat"
     }
   ],
-  "asks": "**reading and drafting just happen. sending waits for you.** anything that leaves your outbox (send, reply, forward) stops at a card with **Allow** and **Deny**, in the app, on your phone or in a call.\n\n- want it to send a few on its own? set a daily amount, per bot.\n- careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n- want it hands-off entirely? allow gmail for that bot as read only. dusk bot blocks every change before it reaches google.\n\nyour google password never reaches a bot. you sign in on google's own page, composio holds the connection, and **Disconnect** removes it there too.",
+  "asks": "**dusk bot's sending rules apply to connected apps.** a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\n- **email.** read and edit the text on the card in the app or on your phone before you tap **Allow**. **Allow a daily amount** lets the bot send up to the limit you set without asking, including emails.\n- **labels.** adding a label to a single email counts as a send. on **Ask for approval** or **Ask every time**, each label waits for a tap. with no sending rule on **Full access**, it goes through and counts towards the 25.\n- **browser clicks.** if the bot clicks **Send** on a web page, the email can go out without asking. use the gmail connection for replies you want to review.",
   "cannot": [
-    "set filters, your vacation reply, imap, pop, forwarding or send-as. the standard connection doesn't get those google permissions. the bot tells you instead of retrying. your own composio project can add them.",
-    "work while your laptop sleeps. on your own computer, routines pause when it's asleep or dusk bot is closed. a run missed by less than 12 hours runs once when you're back. dusk cloud doesn't sleep.",
-    "jump the second mail lands. gmail is checked about every 15 minutes, so \"when an email arrives\" can take that long.",
-    "read more than five gmail accounts, or one you connected somewhere else. connect each one from dusk bot.",
-    "unsend. once you tap allow, it's gone, same as when you send it yourself."
+    "**save a draft with read-only access.** the bot can write suggested text in chat. dusk bot blocks changes through the connection before they reach google.",
+    "**undo a send.** the gmail action sends immediately. review the recipients and attachments while the email is still a draft.",
+    "**change every gmail setting.** filters, vacation replies, imap, pop, forwarding, send-as addresses and delegates need extra google permissions. the bot tells you what's missing. add those permissions in your own composio project or ask support on dusk cloud.",
+    "**react the instant mail arrives.** on a new installation, choose how often the bot looks for mail, such as every 15 or 30 minutes.",
+    "**run locally while your computer sleeps or dusk bot is closed.** when you return, dusk bot runs a missed routine once if it's less than 12 hours late. it skips older runs. need the brief at 8 even with your laptop shut? dusk cloud wakes up for it.[^2][^10]"
   ],
   "sections": [
     {
-      "h": "which ai does the work",
-      "md": "**any of them. you choose per bot.** dusk bot has no model of its own. sign in to claude, chatgpt, gemini or grok, use an api key, or run a model on your own machine.\n\nso \"claude for gmail\" and \"chatgpt for gmail\" are the same setup here. connect gmail once, pick the ai in the bot's model picker, swap any time. chats and memory stay put.\n\nwhat you say to the bot goes from your machine to that ai, on your plan with them. not through us."
+      "h": "why isn't gmail showing up in claude?",
+      "md": "**the gmail connector may be off for this chat.** click **+** in claude, open **Connectors** and turn on gmail.[^5] if it isn't listed, open **Manage connectors** and click **+** beside **Connectors** to find it.[^7]\n\non team or enterprise, an owner may need to enable gmail first. if google blocks sign-in, ask your google workspace administrator whether your organisation allows claude.[^5]"
     },
     {
-      "h": "teach it how you write",
-      "md": "**tell it once. it remembers.** \"i sign off with just my first name.\" \"dana approves anything over $500.\" \"never reply to recruiters.\"\n\nthose become notes you can read and edit under the bot's **Memory**. a week of small fixes (\"shorter\", \"skip newsletters\") and most people stop editing the drafts at all."
+      "h": "do i need claude pro for gmail?",
+      "md": "**no. claude's $0 plan includes the gmail connector.**[^5][^6] if you already pay for pro, you can schedule a morning brief in claude.[^9]\n\ntell claude when to summarise your inbox and confirm **Schedule**. a gmail-only task can run with your laptop closed. if you add a local folder, keep your computer awake and claude desktop open.[^9]\n\n| what you need | plan | monthly cost |\n| --- | --- | --- |\n| search and drafts in claude | claude free | $0[^5][^6] |\n| a scheduled gmail brief in claude | claude pro | $20[^6][^9] |\n| a choice of ai on your own computer | dusk bot | $0 for personal use, $12 for work[^11] |\n| a dusk bot routine with your laptop shut | dusk cloud | plus $20 for personal use, pro $50 with a work license[^10][^11] |\n\ndusk bot runs claude through claude code. individual plans with claude code start at pro.[^6] your ai plan and [dusk bot license](/pricing) have separate bills.\n\nif you draft client mail on your own computer, here's how the two monthly bills add up.[^6][^11]\n\n```text\nclaude pro                $20\ndusk bot work license   + $12\nmonthly total             $32\n```"
+    },
+    {
+      "h": "can i use chatgpt or gemini for gmail instead?",
+      "md": "**yes. in dusk bot, pick chatgpt or gemini for your inbox bot.** dusk bot has no model of its own. you can also sign in to claude or grok, add an api key or run a local model.[^12]\n\nwhen you switch models, the bot keeps its chats, files and memory.[^13] to shape its drafts, tell it “answer the question in the first line. sign off with my first name.” you can edit the note in **Memory**.[^14]"
     }
   ],
   "faq": [
     {
-      "q": "can it work with two gmail accounts?",
-      "a": "yes. connect each one with its own label, like `work` and `personal`, and say which you mean: \"brief me on work mail only\". up to five accounts per app."
+      "q": "can i connect two gmail accounts to claude?",
+      "a": "yes. on claude's individual free, pro and max plans, open **Customize**, select **Gmail** and choose **Add another account**. searching multiple inboxes in one chat is in beta.[^8] dusk bot supports up to 5 gmail accounts, each with its own label."
     },
     {
-      "q": "will it send email without asking me?",
-      "a": "not unless you let it. sending asks first by default. you can set a daily amount a bot may send on its own, per bot, and change it back at any time."
+      "q": "can claude send an email without asking me?",
+      "a": "yes. in **Auto** mode, claude can send without asking. otherwise, it asks by default before sending, replying or forwarding. choose **Manual** or set the tool to **Always ask** if available. on team and enterprise plans, your organisation can require approval.[^5]"
     },
     {
-      "q": "does dusk bot see my email?",
-      "a": "the bot reads it to do the job, on the machine your bots run on, and the text goes to the ai you picked. dusk bot's account never sees your messages. see [privacy and your data](/docs/privacy-and-data)."
+      "q": "why can claude read the email but not open the attachment?",
+      "a": "claude's gmail connector can open files up to about 12 MB each. in chat, turn on **Code execution and file creation**. if your organisation requires approval to read mail or blocks reading, claude can't open attachments.[^5]"
     },
     {
-      "q": "what does it cost?",
-      "a": "the app is free for personal use on your own computer. the ai is billed by your ai provider on your plan with them. if you want routines to run while your laptop is shut, [dusk cloud](/pricing) starts at $20 a month."
+      "q": "who sees my email when i use dusk bot?",
+      "a": "if you connect gmail through composio, mail reaches the bot through composio. if you use a cloud model, the text then goes from the machine your bot runs on to your ai provider. your dusk bot account never sees your messages.[^4] see [privacy and your data](/docs/privacy-and-data)."
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: files and apps",
+      "label": "dusk bot docs, files and apps",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot docs, routines",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot docs: a bot's computer, asking first",
+      "label": "dusk bot docs, a bot's computer, asking first",
       "url": "/docs/computer"
     },
     {
-      "label": "dusk bot docs: privacy and your data",
+      "label": "dusk bot docs, privacy and your data",
       "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "anthropic, gmail actions, permissions and attachment limits",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, connecting an app to claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, connecting multiple google accounts",
+      "url": "https://claude.com/changelog/connect-multiple-google-accounts",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, scheduling recurring tasks in claude cowork",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, how dusk cloud works",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot plans and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot docs, choosing an ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs, switching models",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot docs, editing memory",
+      "url": "/docs/memory"
     }
   ],
   "voice": 2,
-  "quick": {
-    "steps": [
-      "open **Connected apps** and sign in to gmail on google's page",
-      "make a bot and give it one job: your inbox",
-      "send it the morning brief routine below",
-      "read tomorrow's brief and tell it what to cut"
-    ]
-  },
   "worked": {
-    "intro": "one morning, before and after.",
-    "before": "47 unread\n- 3 newsletters, 9 receipts, 22 notifications\n- dana: q3 quote, by thursday?\n- lee: invoice 1042 is wrong\n- 10 more you'd have to open to judge",
-    "after": "3 need you today\n1. dana (acme): q3 quote, by thursday. draft ready.\n2. lee (acme): invoice 1042 has the wrong total. draft with the fixed pdf.\n3. your bank: card ends next month. no reply needed.\n\nfiled: 22 read later, 9 receipts. nothing sent."
-  },
-  "saves": {
-    "estimate": "about 1 hour 40 minutes a week, if your inbox looks like the example",
-    "formula": "25 minutes sorting mail each morning\n- 5 minutes reading the bot's brief\n= 20 minutes saved a day\nx 5 workdays = 100 minutes a week",
-    "assumptions": [
-      "your morning sort takes about 25 minutes now",
-      "you still read every draft before it goes",
-      "the first week of corrections isn't counted"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "giving the inbox bot every app",
-      "fix": "it only needs gmail. keep your files and slack out of its reach."
-    },
-    {
-      "mistake": "letting it send in week one",
-      "fix": "keep sending on **Ask every time** until the drafts sound like you."
-    },
-    {
-      "mistake": "a routine with no quiet rule",
-      "fix": "add \"if nothing needs me, say so in one line\" or it'll pad the brief."
-    }
-  ],
-  "tip": {
-    "text": "start read only for a day. if the brief is right, then let it label and draft."
+    "h": "did anyone confirm the new delivery date?",
+    "intro": "**no. devika offered friday and agreed to ask the driver about thursday.**",
+    "before_label": "in the gmail thread",
+    "before": "monday, 09:10 · devika\nwe can deliver the prints on friday.\n\nmonday, 11:20 · you\ncould you do thursday instead?\n\nmonday, 11:45 · devika\nlet me ask the driver.",
+    "after_label": "draft for review",
+    "after": "hi devika,\n\ndid the driver confirm thursday, or should we still expect the prints on friday?"
   }
 }

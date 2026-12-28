@@ -1,0 +1,442 @@
+{
+  "path": "/alternatives/muse",
+  "type": "alternative",
+  "title": "7 Meta Muse alternatives compared by price and WhatsApp support",
+  "nav": "muse alternatives",
+  "h1": "what are the best meta muse alternatives?",
+  "description": "OpenClaw works in WhatsApp groups. Grok Bot can call a hotel. Compare seven Meta Muse alternatives by price, privacy and what your current plan covers.",
+  "keyword": "muse alternatives",
+  "keywords": [
+    "meta muse alternative",
+    "meta muse alternatives",
+    "meta muse agent alternative",
+    "alternative to muse ai"
+  ],
+  "tags": [
+    "muse",
+    "alternatives",
+    "personal agent"
+  ],
+  "related": [
+    "/vs/grok-bot-vs-muse",
+    "/alternatives/openai-dots",
+    "/alternatives/claude-duet",
+    "/alternatives/ai-assistant-you-text"
+  ],
+  "competitor": {
+    "key": "muse",
+    "name": "Muse",
+    "url": "https://muse.ai/"
+  },
+  "art": {
+    "label": "Muse",
+    "props": [
+      "p-bag",
+      "s-signpost"
+    ],
+    "bubble": "what's bugging you?"
+  },
+  "og_line": "a call to your bot isn’t a call to the hotel.",
+  "answer": "dusk bot, which we make, is for people who want separate bots on their own computer.[^27] personal use costs $0. the bots pause when the computer sleeps.[^19] for a personal assistant in the cloud, openai’s dots come closest to muse. chatgpt plus includes a dot for $20 a month.[^1][^2] for whatsapp groups, choose openclaw.[^34]",
+  "verdict": {
+    "them_title": "muse",
+    "them": [
+      "you want help booking a trip or negotiating a bill from whatsapp. meta runs the computer for you.[^8][^9]",
+      "you shop through your assistant and want to approve each payment at checkout.[^10]"
+    ],
+    "dusk_title": "another assistant",
+    "dusk": [
+      "you want a morning brief. if you already pay for claude pro, try claude duet where available.[^3][^4]",
+      "you want to keep a coding project separate from your personal accounts. openclaw gives each agent its own workspace and logins, though an agent can fall back to a shared login.[^28]"
+    ]
+  },
+  "compare": {
+    "h": "which muse alternatives work in whatsapp?",
+    "intro": "openclaw and hermes agent can both join a whatsapp group.[^34][^35] rakazo replies in direct chats only.[^17] dusk bot uses its own phone app.[^42]",
+    "cols": [
+      "whatsapp",
+      "monthly cost",
+      "computer and model"
+    ],
+    "rows": [
+      {
+        "label": "Muse",
+        "cells": [
+          "yes",
+          "$0 with a weekly limit",
+          "meta’s cloud, with muse spark"
+        ],
+        "src": [
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "label": "OpenClaw",
+        "cells": [
+          "yes. group replies need a mention by default",
+          "$0 for software. you cover the computer and ai",
+          "your computer or server. cloud or local models"
+        ],
+        "src": [
+          13,
+          14,
+          5,
+          34
+        ]
+      },
+      {
+        "label": "Hermes Agent",
+        "cells": [
+          "yes. groups need bot mode and a separate number",
+          "$0 on your computer. $20 for nous portal plus with ai",
+          "your computer or a server at nous. you pick the model"
+        ],
+        "src": [
+          6,
+          15,
+          35
+        ]
+      },
+      {
+        "label": "Rakazo",
+        "cells": [
+          "direct chats only",
+          "$0 to host yourself. $20 for standard with ai and $7.50 of computer time",
+          "your computer or rakazo’s cloud. chatgpt, claude or local models"
+        ],
+        "src": [
+          16,
+          17,
+          26,
+          39
+        ]
+      },
+      {
+        "label": "OpenAI dots",
+        "cells": [
+          "not listed",
+          "$20 for chatgpt plus. daily task limit",
+          "openai’s cloud and models"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "Claude Duet",
+        "cells": [
+          "not listed",
+          "$20 for claude pro. background work uses your weekly allowance",
+          "anthropic’s cloud and claude models"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "Grok Bot",
+        "cells": [
+          "not listed",
+          "$30 for premium on the x subscription",
+          "xai’s cloud. grok bot picks the model for each task"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "no",
+          "$0 for personal use on your computer. $20 for dusk cloud plus. paid models cost extra",
+          "your computer, your server or dusk cloud. pick chatgpt, claude or a local model for each bot"
+        ],
+        "src": [
+          18,
+          19,
+          20,
+          27
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which muse alternative gives me more than a chat window?",
+      "md": "**grok bot can show you hotels on a map or in a grid.** open a hotel to compare room rates and cancellation terms. the hotel’s own site sets the final price.[^30]\n\nif you’ve already booked and want the itinerary in one place, keep muse. ask it to build a space with your flights, hotel and daily plans. add that space to your main tabs.[^32]"
+    },
+    {
+      "h": "which muse alternative can call a business for me?",
+      "md": "**grok bot can call a business for you in supported countries.** you approve each call and can follow a live transcript. if **take over** appears, you can join in.[^30]\n\nclaude duet can’t call or text other people.[^3] openclaw’s experimental whatsapp calling tool can call you back. you can’t give it the hotel’s number.[^34]\n\nin the us, muse can call businesses with public phone numbers. it asks before each call. both paid plans include calling, and some free accounts have early access.[^29]\n\n| muse plan | tokens per week | calls per 24 hours |\n| --- | --- | --- |\n| power, $20 a month | 500 million | 10 |\n| maximum, $100 a month | 3 billion | 20 |\n\nboth paid plans cap calls at five per hour and five to the same business in 24 hours.[^7][^29] if the hotel has already answered five times in the past day, upgrading won’t get you a sixth call to reception."
+    },
+    {
+      "h": "do i need a subscription if i hit the free muse limit?",
+      "md": "**no. you can wait for the weekly reset or make a one-time purchase of extra tokens.**[^31] meta’s plan comparison gives no figure for the free allowance.[^7] the same number of tokens can cover different amounts of work, depending on the tools a task needs.[^31]\n\nin the muse app, open **menu**, then **settings**. under usage, tap **upgrade**, then **buy additional tokens**. those tokens never expire.[^31]\n\nif you only read the updates on friday, replace hourly checks with a weekly digest. before paying for more tokens, see what your other subscriptions cover.\n\n- **chatgpt plus** has a daily limit for dots. at the limit, you can still chat, but new tasks in other threads wait.[^1]\n- **claude duet** counts morning briefs and background check-ins toward your weekly allowance. they don’t use your five-hour allowance.[^3]"
+    },
+    {
+      "h": "can i keep work and personal tasks separate in muse?",
+      "md": "**muse can use details from your main chat in a side chat.**[^33] muse network lets your assistant work with other people’s muses. you still have one personal muse.[^41]\n\nfor separate memories, choose rakazo or dusk bot. rakazo gives each bot its own memory and a choice of model.[^26][^39] in dusk bot, choose **new bot** for a different job. threads with the same bot use the same memory.[^27]\n\n[grok bot](/vs/grok-bot-vs-muse) gives you several bots on the same cloud computer. each keeps its own conversations and role, but they share files and browser logins.[^12] openclaw can keep each agent’s sign-ins separate.[^28]"
+    },
+    {
+      "h": "which alternatives keep my files on my computer?",
+      "md": "**you can keep files on your own computer with openclaw, hermes agent, rakazo or dusk bot.**[^25][^20] a cloud model still receives what the bot sends it. for local processing in dusk bot, run ollama or lm studio and choose **use a local model**.[^18]\n\nif training is your concern, you can turn it off in muse settings. by default, meta removes some identifying details before using conversations for training.[^10] you can also edit or delete what muse remembers.[^43]\n\nmeta can still access data to run, support or secure muse. it has announced a confidential version designed to prevent that access.[^10] if you switch to dots or duet for email, openai or anthropic handles that mail in its cloud instead.[^1][^3]"
+    },
+    {
+      "h": "what can i use if muse isn’t available in my country?",
+      "md": "**[openai’s dots](/alternatives/openai-dots) are available to adults in supported chatgpt regions, including the uk, switzerland and the european economic area.** the worldwide rollout to plus began on 2 december 2026.[^24] some accounts are still waiting. look for dots in your personal workspace on the web.[^1]\n\n[claude duet](/alternatives/claude-duet) goes by the country on your bill. it covers 153 countries, excluding the uk, switzerland and the european economic area.[^3]\n\nmeta launched muse for adults in the us in september 2026 and singapore in october.[^8][^36] australia and the uk followed in november.[^21][^9] the eu and india joined in december.[^22][^23]\n\nin india, you can use muse on iphone or sign up directly in whatsapp while you wait for the android app.[^23]"
+    }
+  ],
+  "method": "we compared monthly prices in us dollars and features in the providers’ guides and announcements as of 28 december 2026. “not listed” means the linked guides don’t mention whatsapp. we didn’t test how well the assistants shop or make calls.",
+  "faq": [
+    {
+      "q": "what’s the best free alternative to muse?",
+      "a": "for personal use on your computer, dusk bot costs $0 and comes with free models.[^37][^38]\n\nfor whatsapp, try openclaw or hermes agent.[^5][^6] the software costs $0. you cover any ai or server charges, though hermes has a $0 plan with free models.[^13][^6] rakazo also costs $0 to host yourself.[^16] for a hosted assistant at $0, muse is worth keeping within its weekly limit.[^7]"
+    },
+    {
+      "q": "is there an open source alternative to muse?",
+      "a": "yes. openclaw and hermes agent use the mit licence.[^44][^6] rakazo uses apache 2.0.[^26] dusk bot is source-available under polyform noncommercial. a work licence costs $12 a month.[^38][^37]"
+    },
+    {
+      "q": "does dusk bot ask before sending an email?",
+      "a": "yes, through a connected app with the default settings. a new bot starts on **Full access**. emails wait for your approval. messages, comments and posts can go out without asking, up to 25 a day.[^40]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting doesn’t stop a bot from clicking send or post on a web page."
+    },
+    {
+      "q": "is muse the same as meta ai?",
+      "a": "no. meta ai is the chat assistant in meta’s apps. muse is a separate personal agent with its own cloud computer. it can keep working on a booking after you close the app.[^8]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "openai help: your dot",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: chatgpt plus",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: claude duet",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat channels",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse plans, meta help centre",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta introduces muse",
+      "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on how muse handles data",
+      "url": "https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw faq: what it is and who funds it",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model sign-in",
+      "url": "https://docs.openclaw.ai/concepts/oauth",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes model providers",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot: privacy and data",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "muse in australia",
+      "url": "https://about.fb.com/news/2026/11/muse-is-now-available-in-australia/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the eu",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in india",
+      "url": "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai brings dots to plus",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw keeps its files",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo repository",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: bots",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "openclaw multi-agent routing",
+      "url": "https://docs.openclaw.ai/concepts/multi-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta help on who muse can call and how limits work",
+      "url": "https://www.meta.com/help/superintelligence/1355022073359111/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot hotel search and business calls",
+      "url": "https://docs.x.ai/grok-bot/chat-and-collaboration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta help on buying additional muse tokens",
+      "url": "https://www.meta.com/help/subscriptions/28153473374286914/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on building a space in muse",
+      "url": "https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta help on muse side chats",
+      "url": "https://www.meta.com/help/superintelligence/1331373868832401/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw whatsapp setup and group mentions",
+      "url": "https://docs.openclaw.ai/channels/whatsapp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent whatsapp modes and group access",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/whatsapp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in singapore",
+      "url": "https://about.fb.com/news/2026/10/muse-is-now-available-in-singapore-the-worlds-first-personal-ai-agent-built-for-everyone/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot account and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot licence and included models",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot computer and permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "meta on muse network and shared spaces",
+      "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot on your phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "muse privacy and memory controls",
+      "url": "https://muse.ai/security-and-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on github",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
+    }
+  ],
+  "shot": {
+    "id": "models",
+    "at": "which alternatives keep my files on my computer?",
+    "caption": "in dusk bot, choose local model to use ollama or lm studio on your computer.",
+    "alt": "The Models panel in dusk bot shows the Local model option beside OpenRouter and below Gemini."
+  }
+}

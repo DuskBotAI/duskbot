@@ -1,0 +1,448 @@
+{
+  "path": "/guides/ai-for-real-estate-agents",
+  "type": "guide",
+  "title": "AI for real estate agents compared by job and price",
+  "nav": "ai for real estate agents",
+  "h1": "what's the best ai for real estate agents?",
+  "description": "Compare AI tools for lead replies, listings, missed calls and showing prep. See who sends the first text and what you pay on top of your existing plan.",
+  "keyword": "ai for real estate agents",
+  "keywords": [
+    "ai for real estate agents",
+    "best ai for real estate agents",
+    "ai agents for real estate",
+    "ai agent for real estate",
+    "ai tools for real estate agents"
+  ],
+  "answer": "decide which job is costing you deals. for slow replies, follow up boss drafts the text and you send it, at $69 a user a month. cinc ai and sierra's lead engage text new leads for you, for about $200 a month on top of those platforms. listingai writes listings for $36 a month. virtual staging ai furnishes six photos a month for $16. for missed calls, smith.ai starts at $50 a month and dialzara at $29.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "tags": [
+    "real-estate",
+    "buying-guide",
+    "follow-up",
+    "listings",
+    "showings",
+    "phone"
+  ],
+  "connectors": [],
+  "related": [
+    "/for/real-estate-agents",
+    "/guides/ai-sales-agent",
+    "/guides/ai-agents-for-small-business",
+    "/use-cases/email-triage"
+  ],
+  "art": {
+    "props": [
+      "p-house",
+      "s-phone"
+    ],
+    "bubble": "can we tour tonight?"
+  },
+  "og_line": "see who sends the first text.",
+  "shot": {
+    "id": "apps",
+    "at": "can ai help with paperwork before a showing?",
+    "caption": "gmail and google calendar in dusk bot's list of apps. a morning brief can use both."
+  },
+  "table": {
+    "h": "what do ai tools for real estate agents cost?",
+    "intro": "we compared the listed prices and features on 28 december 2026. we chose by published prices, features and limits, and did not run them side by side. we make dusk bot.",
+    "cols": [
+      "tool",
+      "job",
+      "monthly price",
+      "who contacts the lead?"
+    ],
+    "rows": [
+      {
+        "label": "follow up boss smart messages",
+        "cells": [
+          "draft texts and emails from lead activity",
+          "grow costs $69 per user monthly or $58 with annual billing",
+          "you send the reply"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "cinc ai",
+        "cells": [
+          "follow up with new leads by text",
+          "from $200 plus a separately quoted cinc plan",
+          "cinc ai texts leads. take over anytime"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "sierra lead engage",
+        "cells": [
+          "qualify buyers and book appointments",
+          "$199 on top of sierra interactive",
+          "lead engage texts the buyer"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "lofty ai sales agent",
+        "cells": [
+          "qualify leads. you approve meetings unless you turn on automatic booking",
+          "$0 for 10 active leads or $60 for 200, plus platform fees",
+          "it texts, emails or chats online. only some plans include calls"
+        ],
+        "src": [
+          6,
+          7,
+          32,
+          33,
+          34
+        ]
+      },
+      {
+        "label": "boldtrail concierge ai",
+        "cells": [
+          "screen new enquiries by text",
+          "ask for pricing",
+          "concierge ai replies by text day or night"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "label": "ylopo ai voice",
+        "cells": [
+          "call leads and transfer them to you",
+          "add-on, quote only",
+          "ylopo can keep calling for 90 days"
+        ],
+        "src": [
+          10,
+          11
+        ]
+      },
+      {
+        "label": "rechat lucy",
+        "cells": [
+          "prepare listing websites and marketing messages",
+          "ask for pricing at the demo",
+          "lucy waits for your approval"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "listingai",
+        "cells": [
+          "write listing copy and make videos",
+          "$0 for the first listing, $36 for pro",
+          "you can message 30 viewers a month on pro"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "virtual staging ai",
+        "cells": [
+          "add furniture to photos of empty rooms",
+          "$16 for six photos a month, billed $192 yearly",
+          "you share the photos"
+        ],
+        "src": [
+          16,
+          17
+        ]
+      },
+      {
+        "label": "smith.ai",
+        "cells": [
+          "transfer difficult calls to a live receptionist",
+          "$50 for 25 billable calls on basic",
+          "smith.ai can automatically text callers who hang up without responding"
+        ],
+        "src": [
+          19,
+          35
+        ]
+      },
+      {
+        "label": "dialzara",
+        "cells": [
+          "take calls and transfer them to your team",
+          "$29 for 60 minutes on lite",
+          "lite takes calls. outbound plans start at $750 a month"
+        ],
+        "src": [
+          20
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "match calendar entries with emails before showings",
+          "$12 work licence. a paid ai plan is optional",
+          "you, if both connections are read-only"
+        ],
+        "src": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ai can reply to a new lead while i'm at a showing?",
+      "md": "in follow up boss, you send the suggested reply. it drafts a text or email from the lead's activity. ai comes with grow, but many features use calling data. calling adds $39 per user a month, or $33 with annual billing.[^1][^2]\n\n**for automatic replies, add texting.** cinc ai shows the whole conversation when you take over.[^3][^4] sierra's lead engage can book the appointment too.[^5]\n\nlead engage can incur dialer overages, and even undelivered texts use your monthly sms allowance.[^38]\n\nsierra requires a 12-month agreement. lead engage adds $199 a month.[^5]\n\n- billed monthly, essentials costs $424.95. that's $623.95 with lead engage, plus $500 for setup.\n- pay upfront and essentials drops to $359.95 a month. sierra waives the setup fee.[^5]"
+    },
+    {
+      "h": "what should i ask for in a demo?",
+      "md": "ask boldtrail, ylopo and rechat what last month's leads would cost. include the platform fee. ylopo charges extra for ai.[^8][^10][^12]\n\nylopo ai voice requires ai text, which can automatically text new and inactive leads.[^37]\n\nlofty quotes its platform separately. the [ai sales agent](/guides/ai-sales-agent) limits how many leads it can handle at once. that count doesn't reset monthly.[^6][^33]\n\nwith calling enabled, lofty phones eligible new leads before texting or emailing. calling requires max, a team plan costing at least $150 a month or the pooled ai bundle.[^34]"
+    },
+    {
+      "h": "what should i use for listing descriptions and photos?",
+      "md": "listingai covers your first listing for $0. you get three cinematic video scenes in total. pro includes 25 a month.[^14] there's no direct feed from your multiple listing service (mls). paste the finished copy into your mls.[^15]\n\nlistingai pro includes 300 photo credits a month, and 150 more cost $25 including tax.[^14]\n\nfor empty rooms, use the standalone virtual staging ai app. zillow also uses its technology in showcase.[^18] basic covers six photos a month for $192 a year. monthly billing is available too.[^16]\n\ncompare the result with the original.[^17] did the radiator disappear to make room for the sofa?"
+    },
+    {
+      "h": "which ai receptionist should answer my calls?",
+      "md": "pick smith.ai for human backup. its ai can pass the caller to a live receptionist. basic charges $3 per billable call after 25. blocked spam doesn't count. give 30 days' notice to cancel.[^19]\n\nsmith.ai can automatically record and transcribe client calls and keep both in its dashboard for 90 days.[^39]\n\ndialzara lite transfers callers straight to your team. want the receptionist to brief you first? warm transfers start on pro at $99 a month.[^20]"
+    },
+    {
+      "h": "can ai help with paperwork before a showing?",
+      "md": "connect gmail and google calendar and give dusk bot read-only access.[^22][^25] set a [morning routine](/for/real-estate-agents) to list today's showings with related emails. on desktop, keep your computer awake and the app open.[^23]\n\ndesktop chats stay on your computer, but a hosted model receives chat content under its provider's training policy.[^36]\n\nwork use needs a licence, $12 a month for one person. you can use a local model or an ai plan you already have.[^21][^24]"
+    },
+    {
+      "h": "which receptionist fits a $50 monthly budget?",
+      "md": "count last month's calls and minutes. pick dialzara lite for up to 103 minutes. each minute after 60 adds $0.48. at 104 minutes you pay $50.12.[^20] for more minutes across 25 billable calls or fewer, pick smith.ai basic at $50.[^19]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can ai text or call my real estate leads in the us?",
+      "a": "cinc ai can text leads and ylopo can call them.[^4][^11] first, have your broker check consent and do-not-call restrictions.[^27]\n\nfor ai voice marketing calls, fcc rules generally require prior express written consent and an automated way to opt out during the call.[^26][^27] the fifth circuit held that express oral consent can satisfy the federal statute for prerecorded calls to mobiles.[^28] get legal advice before relying on that ruling.\n\nan opt-out from a marketing call or text covers all later marketing calls and texts from you.[^40] honour it within ten business days. since 25 november 2026 you can make one approved opt-out method the only one, if you state it clearly. otherwise, accept any reasonable request. by text, recognise “unsubscribe” as well as “stop”.[^27][^40]"
+    },
+    {
+      "q": "do i have to disclose virtual staging?",
+      "a": "yes, if you're a california broker or salesperson, or act for one, and use the photo to sell property. put a clear notice on or beside each staged photo. say it was altered and link to the original. on a website you control, include the original in the listing too.[^29]\n\nadding or removing furniture counts. cropping alone is fine if the photo still shows the property accurately.[^29] elsewhere, ask your broker and local mls."
+    },
+    {
+      "q": "can ai write a real estate listing safely?",
+      "a": "yes, as a draft. listingai says it checks for fair housing issues, but read the ad yourself.[^14] if the yard is fenced, say so. cut “perfect for young families.”\n\nthe fair housing act bars ads that express a preference based on familial status or another protected trait.[^30] hud withdrew its 2024 digital advertising guidance.[^31] the law still applies.\n\nthis is not legal advice."
+    }
+  ],
+  "sources": [
+    {
+      "label": "follow up boss grow and calling prices",
+      "url": "https://www.followupboss.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "follow up boss smart messages and calling",
+      "url": "https://www.followupboss.com/features/ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cinc ai add-on price",
+      "url": "https://www.cincpro.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cinc ai texts and conversation history",
+      "url": "https://www.cincpro.com/features/cinc-ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sierra plans, setup and lead engage",
+      "url": "https://sierrainteractive.com/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lofty platform quotes",
+      "url": "https://lofty.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lofty ai sales agent",
+      "url": "https://lofty.com/ai/sales-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "boldtrail pricing request",
+      "url": "https://boldtrail.com/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "boldtrail concierge ai texts",
+      "url": "https://boldtrail.com/ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ylopo add-on pricing",
+      "url": "https://www.ylopo.com/pricing-page",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ylopo ai voice follow-up calls and transfers",
+      "url": "https://www.ylopo.com/raiya",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rechat demo request",
+      "url": "https://rechat.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rechat lucy marketing drafts and approvals",
+      "url": "https://rechat.ai/lucy/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "listingai first listing, pro plan and fair housing checks",
+      "url": "https://www.listingai.co/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "listingai on mls feeds",
+      "url": "https://www.listingai.co/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "virtual staging ai plans and photo limits",
+      "url": "https://www.virtualstagingai.app/prices",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "virtual staging ai on image accuracy",
+      "url": "https://www.virtualstagingai.app/terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zillow on acquiring virtual staging ai",
+      "url": "https://www.zillow.com/news/zillow-brings-ai-powered-virtual-staging-to-showcase-listings/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "smith.ai plans and billable calls",
+      "url": "https://smith.ai/pricing/ai-receptionist",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dialzara plans and transfers",
+      "url": "https://dialzara.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot work licence pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot files and connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot scheduled routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot and your ai plan",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "fcc ruling 24-17 on ai-generated voices",
+      "url": "https://docs.fcc.gov/public/attachments/FCC-24-17A1_Rcd.pdf",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "fcc consent and opt-out rules, 47 cfr 64.1200",
+      "url": "https://www.law.cornell.edu/cfr/text/47/64.1200",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "fifth circuit decision in bradford v. sovereign pest",
+      "url": "https://law.justia.com/cases/federal/appellate-courts/ca5/24-20379/24-20379-2026-02-25.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "california business and professions code 10140.8 on altered images",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=10140.8.",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "fair housing act, 42 usc 3604(c)",
+      "url": "https://www.law.cornell.edu/uscode/text/42/3604",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hud notice withdrawing digital advertising guidance",
+      "url": "https://www.federalregister.gov/d/2026-06624",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lofty booking approvals",
+      "url": "https://help.lofty.com/hc/en-us/articles/55668996385435-Feature-Updates-for-Lofty-4-51",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lofty sales agent prices and lead limits",
+      "url": "https://help.lofty.com/hc/en-us/articles/51928215387803-Sales-Agent-Packages",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lofty calling plans and call order",
+      "url": "https://help.lofty.com/hc/en-us/articles/54422930783131-Sales-Agent-Call-Functionality",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "smith.ai follow-up texts after silent calls",
+      "url": "https://feedback.smith.ai/announcements/ai-receptionist-update-september-4-2025",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: data and privacy",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "ylopo ai voice: what it can do without asking",
+      "url": "https://www.yloposupportcenter.com/ylopo-ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sierra lead engage: charges and limits",
+      "url": "https://help.sierrainteractive.com/helpcenter/setting-up-and-using-lead-engage-your-24/7-virtual-isa-tool",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "smith.ai: data and privacy",
+      "url": "https://smith.ai/features/call-recording-transcription",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "fcc opt-out rule changes, effective 25 november 2026",
+      "url": "https://www.federalregister.gov/documents/2026/10/26/2026-21821/enhancing-the-ability-of-consumers-to-control-the-robocalls",
+      "checked": "2026-12-28"
+    }
+  ]
+}

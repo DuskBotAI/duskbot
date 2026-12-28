@@ -9,6 +9,7 @@ import { ASK_USER_TOOL, formatQuestionAnswers, MAX_OPTIONS, MAX_QUESTIONS, parse
 import { CALL_TOOL, directoryCallTarget, isDirectoryTool } from "../mcp-directory.ts";
 import { REMOTE_MCP_STARTUP_MS } from "../mcp-http.ts";
 import { AGENTS_TOOL_TIMEOUT_SECONDS } from "./agents-tool-limit.ts";
+import { actsOnScreen } from "../look-tools.ts";
 
 interface McpServerDef {
   command: string;
@@ -691,6 +692,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
         continue;
       }
       const toolName = tool.name;
+      const asks = gated || (config.approvalMode !== "full" && actsOnScreen(serverName, toolName));
       const identity: ToolIdentity = { kind: "mcp", server: serverName, name: toolName };
       const directoryTool = def.directory === true && isDirectoryTool(toolName);
       if (scope !== undefined && !directoryTool && !allowsTool(scope, identity)) continue;
@@ -713,7 +715,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
               throw new Error("Tool selection excludes this tool");
             }
             // Host tools ask first through pi's native card (ctx.ui.confirm → extension_ui_request).
-            if (gated && target !== undefined) {
+            if (asks && target !== undefined) {
               const shown = target;
               const detail = summarizeParams(directoryTool && toolName === CALL_TOOL ? (params as { arguments?: unknown } | undefined)?.arguments : params);
               const allowed = await ctx.ui.confirm(

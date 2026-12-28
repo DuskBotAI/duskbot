@@ -1,0 +1,212 @@
+{
+  "path": "/guides/grok-bot-marketplace",
+  "type": "guide",
+  "title": "Grok Bot Marketplace templates and what they share",
+  "nav": "grok bot marketplace",
+  "h1": "where is the grok bot marketplace?",
+  "description": "Find the Grok Bot gallery, see what a public template link reveals and spot which jobs can run on your accounts while you're away.",
+  "keyword": "grok bot marketplace",
+  "keywords": [
+    "grok bot templates",
+    "grok bot gallery"
+  ],
+  "tags": [
+    "grok bot",
+    "templates",
+    "marketplace"
+  ],
+  "related": [
+    "/use-cases/email-triage",
+    "/guides/grok-bot-pricing"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot",
+    "props": [
+      "p-magnifier",
+      "s-parcel"
+    ],
+    "bubble": "who gets the digest?"
+  },
+  "og_line": "read the jobs that run on their own.",
+  "answer": "the grok bot marketplace at `grok.com/marketplace` lists ready-made bots you can copy.[^commands.grok-bot-templates-and-marketplace.marketplace] in grok bot, open **connect apps** then **bot templates** to browse.[^commands.grok-bot-templates-and-marketplace.gallery] before adding a bot, read what it can send, when it runs and which apps it uses. unless your team restricts sharing, {{commands.grok-bot-templates-and-marketplace.public_links}}.[^commands.grok-bot-templates-and-marketplace.public_links] anyone with the link can see the skills and routines. the creator's logins and chats stay private.[^2][^commands.grok-bot-templates-and-marketplace.privacy_of_copy]",
+  "table": {
+    "h": "how do i find, add or share a grok bot template?",
+    "intro": "you can preview a template on the web. to add your copy, you need grok bot, spacexsi's agent app. grok chat is a separate app.[^2][^commands.grok-bot-what-it-is.versus_grok_app]",
+    "cols": [
+      "what you want",
+      "where to look",
+      "what to know"
+    ],
+    "rows": [
+      {
+        "label": "find a bot",
+        "cells": [
+          "`grok.com/marketplace`",
+          "search by bot or maker. choose **from grok bot team** for the team's templates"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "open the grok bot gallery",
+        "cells": [
+          "**connect apps** in the sidebar, then **bot templates**",
+          "the gallery opens in your browser. look for the bot's instructions under **what it already knows**"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "review a listing",
+        "cells": [
+          "the maker, playbooks, jobs and apps",
+          "look for what runs on a schedule and who gets the result. adding a third-party bot means accepting its terms"
+        ],
+        "src": [
+          4,
+          6
+        ]
+      },
+      {
+        "label": "add a copy",
+        "cells": [
+          "**import bot** in the gallery or **add to grok bot** on a shared preview on x.ai",
+          "you get a copy without the creator's computer, logins or chats. the copy can use your connected apps"
+        ],
+        "src": [
+          2,
+          7
+        ]
+      },
+      {
+        "label": "share a template",
+        "cells": [
+          "in bot details, choose **share**, then **create a copy**. remove secrets before you choose **publish** and **copy link**",
+          "{{commands.grok-bot-templates-and-marketplace.public_links}}. anyone with the link can read the bot's identity, description, skills and routines"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "turn off the link",
+        "cells": [
+          "**share**, then **delete template**",
+          "the link stops working without deleting the original bot or its chats"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what should i read before adding a grok bot template?",
+      "md": "read the line under each app's name. a slack icon alone won't tell you whether a bot reads a channel or posts to it.[^4][^5]\n\n- **email inbox manager** uses gmail or outlook for [email triage](/use-cases/email-triage). its optional slack connection lets the bot search your team's messages for context before drafting a reply.[^4]\n- **overheard** sends a digest of brand mentions to your chat. if you choose slack delivery, the bot can post that digest to a channel you approve.[^5]\n\nread the playbooks to see where the bot stops for approval. email inbox manager's drafting playbook calls for your permission before sending. the cleanup playbook asks before archiving.[^4]\n\nlook for jobs that run on their own. email inbox manager lists its inbox sweep as disabled by default. if you enable the sweep, it can sort mail and draft replies twice each weekday.[^4]\n\ncheck **made by** against the name you expected. the marketplace lists bots from the grok bot team and other users.[^1] spacexsi doesn't verify the safety of third-party bots. when you add one, you accept the third-party bot terms.[^commands.grok-bot-templates-and-marketplace.third_party][^6]"
+    },
+    {
+      "h": "can a new bot use apps i've already connected?",
+      "md": "yes. every personal bot on your grok bot account can use the apps you've connected. a new bot can read, change or send data through those accounts without a fresh sign-in.[^6][^7]\n\n{{commands.grok-bot-what-it-is.shared_computer}}.[^commands.grok-bot-what-it-is.shared_computer] they share its files and signed-in browser sessions too. if a new bot must never see those files, skip the import on that account.[^7]\n\ngrok bot turns on **auto review** by default. most actions go ahead without a prompt.[^8] if you want the final say on outgoing email, open **settings**, then **general**. under **auto-review**, open **custom rules** and add an **ask first** rule for sending email. matching actions then wait for your approval.[^8]"
+    },
+    {
+      "h": "how do i add a bot someone sent me?",
+      "md": "open the template link and choose **add to grok bot**. in the app, review the instructions and connections before you confirm. sign in to any missing apps with your own account.[^10][^7]\n\non desktop, click the bot's name above the chat and open **details**. pause any routine you don't want running. open a routine to read **instruction** and **when to run**. look for events as well as times. a message in a connected app can start a job too.[^9]\n\nthe **test** button can change real files and use connected apps. start with a sample file and ask for a draft in chat. leave the routine paused until you know where the result goes.[^9]"
+    },
+    {
+      "h": "what does a public grok bot template link reveal?",
+      "md": "anyone with a public link can read the bot's identity, description, skills and routines.[^2] grok bot can also include selected memories and plugins. {{commands.grok-bot-templates-and-marketplace.privacy_of_copy}}.[^10][^commands.grok-bot-templates-and-marketplace.privacy_of_copy]\n\nsay a skill tells the bot to email a report to a client by name. anyone who opens the link can read that name, even though the chat where you first mentioned it stays private.[^2][^6]\n\nif you started from someone else's bot, get the creator's permission before sharing their bot or its configuration.[^6] for your own bot, click its name on desktop, open **share** and choose **create a copy**. grok bot puts a draft card in the chat. on iphone or android, use **share as template** from the bot's menu.[^2]\n\nopen **view details** on the draft. remove customer details, internal links and api keys before publishing.[^6][^10] if the template is for colleagues, choose **team** when available. only team members can open that link. once the contents and audience look right, choose **publish**, then **copy link**.[^10][^commands.grok-bot-templates-and-marketplace.share]"
+    },
+    {
+      "h": "can i change a template after sharing it?",
+      "md": "yes. open **share** on the original bot and choose **update template** to publish your edits. use **view template details** to see what the link shows.[^2]\n\nif you shared something private, **delete template** turns off the link. grok's instructions don't promise to recall copies people already added.[^2] you don't need to delete the bot. doing that would permanently erase its chats, memory, attachments and routines.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does publishing a link put my bot in the marketplace?",
+      "a": "a public link doesn't guarantee a listing. grok describes the templates in **explore** as handpicked. send the link directly if you want someone to find your bot.[^2][^11]"
+    },
+    {
+      "q": "why is create a copy missing in grok bot?",
+      "a": "grok bot hides **create a copy** when your team restricts templates to members or turns sharing off. enterprise starts with team-only sharing. ask your admin about **public template sharing**.[^2]"
+    },
+    {
+      "q": "can everyone on my team chat with the same grok bot?",
+      "a": "yes, with a team bot. {{commands.grok-bot-teams.requirement}}.[^commands.grok-bot-teams.requirement] teammates share the bot's apps and files, and each person has a private chat. a template gives each person a separate copy to customize.[^commands.grok-bot-teams.team_bots][^3]"
+    },
+    {
+      "q": "which plans include grok bot for new accounts?",
+      "a": "on the x subscription, premium, super and ultra include grok bot. free and plus don't. grok bot shares a weekly allowance with grok and grok build. once you use it up, further work can draw on prepaid credits.[^3] see [grok bot pricing](/guides/grok-bot-pricing) for older accounts and spending limits."
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok bot marketplace",
+      "url": "https://grok.com/marketplace",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot, create, share and import templates",
+      "url": "https://docs.grok.com/grok-bot/bots.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq, sharing and plan access",
+      "url": "https://docs.grok.com/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "email inbox manager on the grok bot marketplace",
+      "url": "https://grok.com/marketplace/bots/email-inbox-manager",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "overheard on the grok bot marketplace",
+      "url": "https://grok.com/marketplace/bots/overheard",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "spacexsi third-party bot terms",
+      "url": "https://spacexsi.com/legal/bot-sharing-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot, shared computer and connected apps",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot, approvals and custom rules",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot, skills and routines",
+      "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "spacexsi guide to reviewing and publishing grok bot templates",
+      "url": "https://grok.com/guides/bot/templates-for-grok-bot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok explore, public bot templates",
+      "url": "https://grok.com/explore/bots",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

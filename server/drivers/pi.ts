@@ -577,7 +577,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
               const isQuestion = isSelect || evt.method === "input";
               const selectOptions: string[] = isSelect && Array.isArray(evt.options)
                 ? evt.options.filter((option): option is string => typeof option === "string") : [];
-              const summary = String(evt.title ?? (isQuestion ? "pi has a question" : "pi wants confirmation")).slice(0, isQuestion ? MAX_QUESTION_TEXT : 200);
+              const summary = [evt.title ?? (isQuestion ? "pi has a question" : "pi wants confirmation"), evt.method === "confirm" ? evt.message : ""].filter(Boolean).join(" ").slice(0, isQuestion ? MAX_QUESTION_TEXT : 200);
               const question = isSelect
                 ? (parseAskQuestions({
                     questions: [{ question: summary, options: selectOptions }],

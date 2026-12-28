@@ -220,7 +220,7 @@ ${minor.length ? `<h3>a smaller part has trouble</h3><ul class="sb-rows is-short
   function versus(a, b, now) {
     const side = (x) => { const mine = noticesOf(x.s, x.d); return { ...x, mine, r: record(mine, knownFrom(x.d), now) }; }, A = side(a), B = side(b), at = `/status/${A.s.id}-vs-${B.s.id}`;
     if (!worthComparing(A.r, B.r)) return null;
-    const rate = (x) => x.r.touched / x.r.known, close = Math.abs(rate(A) - rate(B)) < 0.012, less = rate(A) <= rate(B) ? A : B, more = less === A ? B : A, months = monthPairs(A, B, now), n = (x) => esc(x.s.low);
+    const rate = (x) => x.r.touched / x.r.known, close = Math.abs(rate(A) - rate(B)) < 0.012, less = rate(A) <= rate(B) ? A : B, months = monthPairs(A, B, now), n = (x) => esc(x.s.low);
     const say = [`${n(A)} had a notice on ${A.r.touched} of ${A.r.known >= DAYS ? 'the last 90 days' : `${A.r.known} days`}, ${n(B)} on ${B.r.touched}${B.r.known === A.r.known ? '' : ` of ${B.r.known}`}.`];
     if (A.r.sized > 2 && B.r.sized > 2) { const [q, l] = A.r.typical <= B.r.typical ? [A, B] : [B, A]; say.push(l.r.typical > q.r.typical * 1.25 ? `${n(q)} closes its notices sooner: half are over within ${span(q.r.typical)}, against ${span(l.r.typical)} for ${n(l)}.` : `both take about as long to close one: half are over within ${span(q.r.typical)} at ${n(q)} and ${span(l.r.typical)} at ${n(l)}.`); }
     if (A.r.count > 2 && B.r.count > 2 && A.r.rated === A.r.count && B.r.rated === B.r.count) say.push(`${n(A)} rated ${A.r.grave ? count(A.r.grave) : 'none'} of its ${num(A.r.count)} notices major or critical, ${n(B)} ${B.r.grave ? count(B.r.grave) : 'none'} of ${num(B.r.count)}.`);

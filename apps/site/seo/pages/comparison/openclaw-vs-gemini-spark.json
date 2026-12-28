@@ -1,0 +1,323 @@
+{
+  "path": "/vs/openclaw-vs-gemini-spark",
+  "type": "comparison",
+  "title": "OpenClaw vs Gemini Spark (now Task in Gemini)",
+  "nav": "openclaw vs gemini spark",
+  "h1": "openclaw vs gemini spark",
+  "description": "Google renamed Gemini Spark to Task. See who can use it, which plans can watch Gmail and which files OpenClaw can reach from your phone.",
+  "keyword": "openclaw vs gemini spark",
+  "keywords": [
+    "gemini spark vs openclaw",
+    "gemini spark"
+  ],
+  "tags": [
+    "openclaw",
+    "gemini spark",
+    "gemini",
+    "personal ai agent",
+    "comparison"
+  ],
+  "related": [
+    "/guides/openclaw-telegram",
+    "/guides/what-is-mcp",
+    "/ai-plans/gemini",
+    "/guides/openclaw-gmail",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / Gemini Spark",
+    "props": [
+      "s-mobile",
+      "p-folder"
+    ],
+    "bubble": "where's the file?"
+  },
+  "og_line": "a file in drive or a file back home.",
+  "answer": "choose openclaw to reach your home computer through telegram while you're away.[^1][^4] choose gemini spark, now called task, for work in gmail and drive.[^products.gemini.agent_actions] openclaw is an open source assistant you run on {{agents.openclaw.runs_where}}.[^1] gemini can run a daily inbox summary in the cloud without a paid plan.[^products.gemini.scheduled_tasks]",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you need an assistant that can run a script on your server.[^9]",
+      "you want to choose the model, including one you run locally.[^1]"
+    ],
+    "dusk_title": "gemini spark",
+    "dusk": [
+      "you want gemini to find a gap in your calendar and draft a reply in gmail.[^products.gemini.agent_actions]",
+      "you'd like google to keep a browser running for you, even with your laptop shut.[^products.gemini.agent_actions]"
+    ]
+  },
+  "compare": {
+    "h": "what can openclaw and gemini spark reach?",
+    "cols": [
+      "OpenClaw",
+      "Gemini Spark (now Task)"
+    ],
+    "rows": [
+      {
+        "label": "what you get",
+        "cells": [
+          "an {{agents.openclaw.what_it_is}}",
+          "google's agent inside gemini for connected apps and websites"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "what you need to start",
+        "cells": [
+          "a model and a computer running macos, windows or linux",
+          "age 18 or older, a personal google account and history on. unavailable in the european economic area, uk, switzerland and nigeria"
+        ],
+        "src": [
+          19,
+          2
+        ]
+      },
+      {
+        "label": "files on your computer",
+        "cells": [
+          "tools can reach outside the working folder unless you restrict them",
+          "folders you share on an apple silicon mac with macos 15 or later, or on windows 11 version 24h2 or later"
+        ],
+        "src": [
+          22,
+          3,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "from your phone to your mac",
+        "cells": [
+          "telegram can reach openclaw on your mac over the internet",
+          "gemini's mac controls need the same wi-fi network or a bluetooth link"
+        ],
+        "src": [
+          4,
+          3
+        ]
+      },
+      {
+        "label": "custom tools",
+        "cells": [
+          "can start an mcp tool locally or reach one by url",
+          "requires an mcp server url. us only, in english"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "when your laptop sleeps",
+        "cells": [
+          "schedules work if you run openclaw on another machine that stays on",
+          "cloud tasks can continue. local chrome needs the computer awake"
+        ],
+        "src": [
+          5,
+          2,
+          21
+        ]
+      },
+      {
+        "label": "when an email arrives",
+        "cells": [
+          "connect gmail through google's pub/sub notification service",
+          "google ai pro or ultra can start a task when mail matches a filter"
+        ],
+        "src": [
+          6,
+          5
+        ]
+      },
+      {
+        "label": "starting cost",
+        "cells": [
+          "no software fee. you cover model usage and any server rental",
+          "no subscription needed for a daily task"
+        ],
+        "src": [
+          1,
+          10,
+          5
+        ]
+      },
+      {
+        "label": "before deleting files",
+        "cells": [
+          "by default, {{agents.openclaw.permission_default}}",
+          "expect a confirmation before gemini permanently deletes a mac file"
+        ],
+        "src": [
+          9,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what is gemini spark and who can use it?",
+      "md": "gemini spark is google's personal ai agent for jobs like sorting email or booking a table online.[^12][^products.gemini.agent_actions] you'll find spark under its new name, **task**, beside **chat** in gemini. google kept your existing tasks and schedules in the sidebar.[^products.gemini.agent_actions]\n\ngoogle announced spark's us beta for google ai ultra subscribers.[^12] you can now use task without a subscription.[^11] gemini requires a personal google account with history on and a minimum age of 18.[^products.gemini.agent_actions] work and school accounts don't qualify.\n\ntask is available wherever google supports gemini apps except in the european economic area, the uk, switzerland and nigeria.[^products.gemini.agent_actions]"
+    },
+    {
+      "h": "what can openclaw reach that gemini spark can't?",
+      "md": "you can message openclaw from across town to reach a mac you left running at home.[^1][^4] gemini's built-in mac controls can't do that over mobile data alone.[^3]\n\nsay you're at the print shop and need the latest menu. gemini can find the file in drive if you've connected google workspace.[^products.gemini.agent_actions] if the menu is in downloads, [openclaw on telegram](/guides/openclaw-telegram) can look there with access to that folder on your mac.[^1][^agents.openclaw.known_limit]\n\nto control a mac from your phone, gemini needs its mac app running under the same google account. both devices must share wi-fi or connect over bluetooth.[^3] if the only copy lives on a computer that's off, neither assistant can fetch it.\n\nboth assistants can connect to other software through [mcp](/guides/what-is-mcp). openclaw can start a local tool directly.[^7] gemini needs a server url, so a local program alone won't work. google limits custom apps to english in the us. connect them on the web to use them on mobile too.[^8]"
+    },
+    {
+      "h": "do you need to pay for gemini to watch gmail?",
+      "md": "yes, gemini needs [google ai pro or ultra](/ai-plans/gemini) to start a task when a matching message arrives. a daily inbox summary needs no paid plan.[^products.gemini.scheduled_tasks]\n\n| google ai plan | active schedules | when a task can start |\n| --- | --- | --- |\n| no subscription or plus[^products.gemini.scheduled_tasks] | 10 | up to once a day per schedule, during the day, evening or overnight |\n| pro or ultra[^products.gemini.scheduled_tasks] | 50 | at a chosen time, hourly, or in response to new mail or news |\n\ngemini keeps task schedules separate from scheduled actions in chat. even on pro or ultra, start times are approximate. gemini skips a run if you've used up your allowance.[^products.gemini.scheduled_tasks] google ai pro and ultra subscribers can buy more credits. the cost depends on the model and the work involved.[^11]\n\n[openclaw can watch gmail too](/guides/openclaw-gmail). you have to set up a service that passes new mail from google to openclaw.[^6] the gateway, the program that runs openclaw, needs to stay up for scheduled jobs.[^agents.openclaw.scheduled_runs]"
+    },
+    {
+      "h": "can either assistant change a file without asking again?",
+      "md": "yes. ask gemini to edit a file in a connected mac folder and it can make the change right away. google says gemini should ask before sharing the file or deleting it permanently.[^3]\n\nif a mac edit goes wrong, recover the temporary copy before asking gemini anything else. gemini deletes that backup at the next request or after 24 hours, whichever comes first.[^3] a permanent deletion may leave you with no copy to restore.\n\nopenclaw can run a command that edits or deletes a file without asking the trusted owner first.[^9][^agents.openclaw.permission_default] openclaw leaves sandboxing off by default, so its tools can reach outside the working folder.[^agents.openclaw.sandbox][^agents.openclaw.known_limit] keep a separate backup and [limit openclaw's access](/guides/is-openclaw-safe) before giving it the originals."
+    },
+    {
+      "h": "where do my chats go and who can train on them?",
+      "md": "openclaw keeps session history on your machine or server. the openclaw foundation doesn't receive your prompts.[^1] the chat service and model provider you choose do receive them, so their data and training policies matter.[^19]\n\ngoogle saves tasks in gemini history and can process data outside your country.[^products.gemini.training_on_your_chats][^16] by default, google trains its models on chat content if you're over 18.[^15] you can turn training off without losing task access. google then excludes future chats from training unless you send feedback. people may still review conversations.[^products.gemini.training_on_your_chats]"
+    }
+  ],
+  "method": "we compared google's task requirements with openclaw's guides to remote access and permissions on 28 december 2026. google's general task guide omits windows.[^2] for local folders, we used the more specific windows instructions.[^14]",
+  "faq": [
+    {
+      "q": "is gemini spark the same as agent in the sidebar?",
+      "a": "no. google renamed spark to task.[^products.gemini.agent_actions] agent is an ongoing conversation where gemini can flag changes and start tasks. google is rolling it out in the us, australia, canada and south korea. agent also requires a google workspace connection through personal intelligence.[^17]"
+    },
+    {
+      "q": "can i use gemini as the model in openclaw?",
+      "a": "yes. openclaw accepts a gemini api key.[^20] google's pilot also lets individual google ai ultra subscribers and paying family plan managers sign in through 9 january 2027.[^18] that gives openclaw a separate model allowance without access to gmail or drive. google may use pilot requests to improve its models.[^18]"
+    },
+    {
+      "q": "does deleting gemini history clear everything spark saved?",
+      "a": "no. deleting gemini history leaves remote browser cookies and files on google's remote computer. google also keeps chats seen by human reviewers for up to three years.[^products.gemini.training_on_your_chats] on the web, google puts the cookie controls in browser settings and the file controls in task settings.[^products.gemini.agent_actions]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on hosting, chat apps and what stays on your machine",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on the spark rename, task eligibility and connected apps",
+      "url": "https://support.google.com/gemini/answer/17094507?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on mac folders, remote control and temporary backups",
+      "url": "https://support.google.com/gemini/answer/17208717?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on reaching a computer from telegram",
+      "url": "https://docs.openclaw.ai/help/faq/remote-gateways-and-nodes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on task schedules, plan limits and gmail monitors",
+      "url": "https://support.google.com/gemini/answer/17094710?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on gmail notifications",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/gmail",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on connecting local and remote mcp tools",
+      "url": "https://docs.openclaw.ai/cli/mcp/transports",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on custom apps and mcp server addresses",
+      "url": "https://support.google.com/gemini/answer/17209137?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on commands, file access and approval defaults",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on model and tool charges",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on which plans include tasks and extra credits",
+      "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's original gemini spark announcement",
+      "url": "https://gemini.google/release-notes/?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's mac app requirements",
+      "url": "https://support.google.com/gemini/answer/17011627?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's requirements for sharing windows folders with gemini",
+      "url": "https://support.google.com/gemini/answer/18263854?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on the default settings for history and model training",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google privacy policy on international data transfers",
+      "url": "https://policies.google.com/privacy?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on eligibility for the ongoing agent chat",
+      "url": "https://support.google.com/gemini/answer/19051148?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai studio on the ultra pilot for openclaw and other apps",
+      "url": "https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw readme on supported systems and where prompts go",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on connecting google models",
+      "url": "https://docs.openclaw.ai/providers/google",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on how the gateway runs schedules",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on which files its tools can reach",
+      "url": "https://docs.openclaw.ai/concepts/agent-workspace",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

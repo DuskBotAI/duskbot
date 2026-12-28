@@ -1,0 +1,895 @@
+{
+ "_about": "the figures planned for each page, ready to go into its record as \"figures\" (seo/WRITING.md says what each field is). node seo/art/merge-article-art.mjs copies them in and lists any whose heading has changed. delete a page here once its record owns its figures.",
+ "pages": {
+  "/agents-when-laptop-closed": {
+   "figures": [
+    {
+     "kind": "night",
+     "at": "the four options side by side",
+     "h": "the same 7am brief, from two homes",
+     "times": [
+      "11pm",
+      "7am",
+      "9am"
+     ],
+     "rows": [
+      {
+       "pic": "laptop",
+       "name": "on your laptop",
+       "steps": [
+        {
+         "text": "the lid shuts and the bot stops",
+         "on": false
+        },
+        {
+         "text": "no brief",
+         "on": false
+        },
+        {
+         "text": "you open it, and the brief runs late, once",
+         "on": true
+        }
+       ]
+      },
+      {
+       "pic": "cloud",
+       "name": "on dusk cloud",
+       "steps": [
+        {
+         "text": "your laptop can be shut",
+         "on": true
+        },
+        {
+         "text": "the brief runs on time",
+         "on": true
+        },
+        {
+         "text": "it's waiting in the chat",
+         "on": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "places",
+     "at": "dusk cloud",
+     "h": "three ways past the lid, and who looks after each",
+     "items": [
+      {
+       "pic": "home",
+       "name": "a spare computer",
+       "text": "you do: power, updates and wi-fi."
+      },
+      {
+       "pic": "server",
+       "name": "a server you rent",
+       "text": "you do: the bill, backups and the operating system."
+      },
+      {
+       "pic": "cloud",
+       "name": "dusk cloud",
+       "text": "we do, with daily backups."
+      }
+     ]
+    }
+   ]
+  },
+  "/run-claude-code-24-7": {
+   "figures": [
+    {
+     "kind": "night",
+     "at": "why it stopped overnight",
+     "h": "one long job, with the lid shut",
+     "times": [
+      "11pm",
+      "2am",
+      "8am"
+     ],
+     "light": [
+      "night",
+      "night",
+      "day"
+     ],
+     "rows": [
+      {
+       "pic": "laptop",
+       "name": "a session on your laptop",
+       "steps": [
+        {
+         "text": "the lid shuts and it pauses",
+         "on": false
+        },
+        {
+         "text": "nothing happens",
+         "on": false
+        },
+        {
+         "text": "it picks up when the laptop wakes",
+         "on": true
+        }
+       ]
+      },
+      {
+       "pic": "cloud",
+       "name": "a claude code cloud session",
+       "steps": [
+        {
+         "text": "it runs on anthropic's machines",
+         "on": true
+        },
+        {
+         "text": "still going, within your plan's limits",
+         "on": true
+        },
+        {
+         "text": "finished, or waiting for your answer",
+         "on": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "pays",
+     "at": "dusk bot",
+     "h": "who pays for what on dusk cloud",
+     "items": [
+      {
+       "pic": "plan",
+       "name": "your claude plan",
+       "text": "does the thinking. anthropic bills it."
+      },
+      {
+       "pic": "cloud",
+       "name": "dusk cloud",
+       "text": "is the computer it runs on, from $20 a month."
+      }
+     ]
+    }
+   ]
+  },
+  "/scheduled-ai-tasks": {
+   "figures": [
+    {
+     "kind": "night",
+     "at": "scheduling in dusk bot",
+     "h": "an 8am routine in dusk bot",
+     "times": [
+      "11pm",
+      "8am",
+      "10am"
+     ],
+     "rows": [
+      {
+       "pic": "laptop",
+       "name": "on your own computer",
+       "steps": [
+        {
+         "text": "the computer sleeps",
+         "on": false
+        },
+        {
+         "text": "the routine is missed",
+         "on": false
+        },
+        {
+         "text": "you're back, and it runs once",
+         "on": true
+        }
+       ]
+      },
+      {
+       "pic": "cloud",
+       "name": "on dusk cloud",
+       "steps": [
+        {
+         "text": "your computer can be off",
+         "on": true
+        },
+        {
+         "text": "it runs on time",
+         "on": true
+        },
+        {
+         "text": "the result is in the chat",
+         "on": true
+        }
+       ]
+      }
+     ],
+     "note": "a run missed by more than 12 hours is skipped."
+    }
+   ]
+  },
+  "/use-your-ai-subscription": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "what runs when you send a message",
+     "h": "where your message goes",
+     "items": [
+      {
+       "pic": "chat",
+       "name": "your message",
+       "text": "goes to a bot, on the machine your bots live on."
+      },
+      {
+       "pic": "computer",
+       "name": "the vendor's own app",
+       "text": "claude code or codex cli, signed in by you."
+      },
+      {
+       "pic": "plan",
+       "name": "your ai provider",
+       "text": "answers, and counts it on your plan."
+      }
+     ],
+     "note": "it does not pass through dusk."
+    },
+    {
+     "kind": "places",
+     "at": "choose an api key or local model when it fits",
+     "h": "three ways to give a bot its ai",
+     "items": [
+      {
+       "pic": "plan",
+       "name": "a plan you have",
+       "text": "sign in yourself. the provider's rules and limits apply."
+      },
+      {
+       "pic": "coins",
+       "name": "an api key",
+       "text": "the provider bills you by use."
+      },
+      {
+       "pic": "computer",
+       "name": "a local model",
+       "text": "ollama or lm studio, on your own hardware."
+      }
+     ]
+    }
+   ]
+  },
+  "/claude-code-from-your-phone": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "which setup do i need?",
+     "h": "where the work happens while you hold the phone",
+     "items": [
+      {
+       "pic": "computer",
+       "name": "remote control",
+       "text": "on your computer, which has to stay awake."
+      },
+      {
+       "pic": "cloud",
+       "name": "a cloud session",
+       "text": "on anthropic's computers, from a fresh github copy."
+      },
+      {
+       "pic": "phone",
+       "name": "dusk bot",
+       "text": "where the bot lives: your computer, your server or dusk cloud."
+      }
+     ]
+    }
+   ]
+  },
+  "/ai-agent-that-controls-your-computer": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "sign-ins, captchas and codes",
+     "h": "getting past a login without handing over the password",
+     "items": [
+      {
+       "pic": "computer",
+       "name": "it meets a login",
+       "text": "or a captcha, or a two-step code."
+      },
+      {
+       "pic": "shield",
+       "name": "you take control",
+       "text": "and type the password yourself."
+      },
+      {
+       "pic": "looking",
+       "name": "you hand it back",
+       "text": "the bot stays signed in and never sees what you typed."
+      }
+     ]
+    },
+    {
+     "kind": "lanes",
+     "at": "how much it may do alone",
+     "h": "on Full access, where a new bot starts",
+     "lanes": [
+      {
+       "mood": "go",
+       "h": "goes ahead",
+       "items": [
+        "clicks, commands and file changes",
+        "messages, comments and posts, up to 25 a day"
+       ]
+      },
+      {
+       "mood": "ask",
+       "h": "waits for you",
+       "items": [
+        "emails through a connected app",
+        "purchases, bookings and payments"
+       ]
+      }
+     ],
+     "note": "to see every send first, set **Sending on your behalf** to **Ask every time**."
+    }
+   ]
+  },
+  "/ai-chief-of-staff": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "make the handoff easy to follow",
+     "h": "who does what before a busy day",
+     "items": [
+      {
+       "pic": "mail",
+       "name": "the specialists read",
+       "text": "mail and calendar, with read only access."
+      },
+      {
+       "pic": "notes",
+       "name": "the lead sorts",
+       "text": "facts, gaps and open questions."
+      },
+      {
+       "pic": "work",
+       "name": "you decide",
+       "text": "priorities, promises and dates stay yours."
+      }
+     ]
+    }
+   ]
+  },
+  "/ai-employees": {
+   "figures": [
+    {
+     "kind": "pays",
+     "at": "what they cost",
+     "h": "what a bot at work costs, in parts",
+     "items": [
+      {
+       "pic": "work",
+       "name": "a work license",
+       "text": "$12 a month, or part of cloud pro."
+      },
+      {
+       "pic": "plan",
+       "name": "the ai",
+       "text": "billed by your provider."
+      },
+      {
+       "pic": "cloud",
+       "name": "a hosted computer",
+       "text": "optional. without one, the bot stops when yours sleeps."
+      }
+     ]
+    },
+    {
+     "kind": "lanes",
+     "at": "what it may do without asking",
+     "h": "a new bot, before you change a setting",
+     "lanes": [
+      {
+       "mood": "go",
+       "h": "goes ahead",
+       "items": [
+        "reading and drafting",
+        "messages, comments and posts, up to 25 a day"
+       ]
+      },
+      {
+       "mood": "ask",
+       "h": "waits for you",
+       "items": [
+        "emails through a connected app",
+        "purchases, bookings and payments"
+       ]
+      }
+     ],
+     "note": "to see every send first, set **Sending on your behalf** to **Ask every time**."
+    }
+   ]
+  },
+  "/ai-executive-assistant": {
+   "figures": [
+    {
+     "kind": "lanes",
+     "at": "what it does without asking",
+     "h": "your mail and calendar, on day one",
+     "lanes": [
+      {
+       "mood": "go",
+       "h": "goes ahead",
+       "items": [
+        "reading mail and calendar",
+        "drafting replies",
+        "moving a meeting"
+       ]
+      },
+      {
+       "mood": "ask",
+       "h": "waits for you",
+       "items": [
+        "sending an email through gmail"
+       ]
+      },
+      {
+       "mood": "stop",
+       "h": "off, with read only",
+       "items": [
+        "moving a meeting",
+        "relabelling mail",
+        "sending anything"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "/ai-group-chat": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "room one: a writing desk",
+     "h": "one draft, passed round the room",
+     "items": [
+      {
+       "pic": "notes",
+       "name": "the writer",
+       "text": "posts a draft and mentions the next bot."
+      },
+      {
+       "pic": "looking",
+       "name": "the reviewer",
+       "text": "says what to fix, in the same thread."
+      },
+      {
+       "pic": "chat",
+       "name": "you",
+       "text": "say yes, or send it back."
+      }
+     ]
+    }
+   ]
+  },
+  "/ai-teammates": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "put a person at both ends",
+     "h": "a handoff with a person at both ends",
+     "items": [
+      {
+       "pic": "work",
+       "name": "you give the brief",
+       "text": "with the current notes attached."
+      },
+      {
+       "pic": "file",
+       "name": "the bot prepares",
+       "text": "and a reviewer can compare it with the source."
+      },
+      {
+       "pic": "looking",
+       "name": "a person accepts it",
+       "text": "or says what to fix."
+      }
+     ]
+    }
+   ]
+  },
+  "/personal-ai-agent": {
+   "figures": [
+    {
+     "kind": "pays",
+     "at": "the real monthly bill",
+     "h": "three things that can cost money",
+     "items": [
+      {
+       "pic": "computer",
+       "name": "the app",
+       "text": "openclaw and dusk bot are $0 for personal use."
+      },
+      {
+       "pic": "plan",
+       "name": "the ai it thinks with",
+       "text": "a plan you have, or an api key."
+      },
+      {
+       "pic": "cloud",
+       "name": "a computer that stays on",
+       "text": "only if you need one."
+      }
+     ],
+     "note": "with poke, grok bot and cowork, it's all one bill."
+    }
+   ]
+  },
+  "/guides/move-from-grok-bot": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "then bring the files in",
+     "h": "the move, one bot at a time",
+     "items": [
+      {
+       "pic": "chat",
+       "name": "ask the bot",
+       "text": "it writes its own setup to a file."
+      },
+      {
+       "pic": "file",
+       "name": "start import",
+       "text": "in the desktop app's settings, under general."
+      },
+      {
+       "pic": "clock",
+       "name": "switch the routines",
+       "text": "off in grok bot, then on in dusk bot."
+      }
+     ]
+    }
+   ]
+  },
+  "/guides/self-hosted-ai-agent": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "self-hosted doesn't mean private by itself",
+     "h": "what leaves the machine",
+     "items": [
+      {
+       "pic": "file",
+       "name": "your files",
+       "text": "stay where they are."
+      },
+      {
+       "pic": "server",
+       "name": "the agent",
+       "text": "reads what the job needs."
+      },
+      {
+       "pic": "cloud",
+       "name": "a rented ai model",
+       "text": "gets whatever the agent read."
+      }
+     ],
+     "note": "run the model on your own machine too, and nothing goes out for the thinking."
+    },
+    {
+     "kind": "pays",
+     "at": "what it costs",
+     "h": "what self-hosting costs, once the software is $0",
+     "items": [
+      {
+       "pic": "server",
+       "name": "a server",
+       "text": "your host's price, or a machine you own."
+      },
+      {
+       "pic": "plan",
+       "name": "the ai",
+       "text": "by use, or a plan you have."
+      },
+      {
+       "pic": "clock",
+       "name": "your evenings",
+       "text": "updates, backups and repairs."
+      }
+     ]
+    }
+   ]
+  },
+  "/guides/is-it-safe-to-let-ai-control-your-computer": {
+   "figures": [
+    {
+     "kind": "lanes",
+     "at": "dusk bot's answers, including the awkward one",
+     "h": "a new bot in dusk bot, before you change a setting",
+     "lanes": [
+      {
+       "mood": "go",
+       "h": "goes ahead",
+       "items": [
+        "commands and file changes",
+        "messages, comments and posts, up to 25 a day"
+       ]
+      },
+      {
+       "mood": "ask",
+       "h": "waits for you",
+       "items": [
+        "emails through a connected app",
+        "purchases, bookings and payments"
+       ]
+      },
+      {
+       "mood": "stop",
+       "h": "keep away from it",
+       "items": [
+        "your bank and tax account",
+        "your password manager"
+       ]
+      }
+     ],
+     "note": "to see every send first, set **Sending on your behalf** to **Ask every time**."
+    }
+   ]
+  },
+  "/alternatives/openclaw-hosting": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "what does managed hosting take off your hands?",
+     "h": "what's still yours to look after",
+     "items": [
+      {
+       "pic": "home",
+       "name": "a computer at home",
+       "text": "everything."
+      },
+      {
+       "pic": "server",
+       "name": "a vps",
+       "text": "updates, security and backups."
+      },
+      {
+       "pic": "cloud",
+       "name": "managed hosting",
+       "text": "which skills and accounts it gets."
+      }
+     ]
+    }
+   ]
+  },
+  "/alternatives/openclaw": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "can i keep openclaw and stop looking after the server?",
+     "h": "who does the updates next",
+     "items": [
+      {
+       "pic": "server",
+       "name": "another self-hosted agent",
+       "text": "you. one set of updates for another."
+      },
+      {
+       "pic": "cloud",
+       "name": "hosted hermes or rakazo",
+       "text": "they do. it still feels like openclaw."
+      },
+      {
+       "pic": "computer",
+       "name": "dusk bot on your computer",
+       "text": "you, but it's one app. off when the computer sleeps."
+      }
+     ]
+    }
+   ]
+  },
+  "/alternatives/grok-bot": {
+   "figures": [
+    {
+     "kind": "pays",
+     "at": "you already pay for chatgpt or claude",
+     "h": "what you pay with a plan you already have",
+     "items": [
+      {
+       "pic": "plan",
+       "name": "your chatgpt or claude plan",
+       "text": "does the thinking."
+      },
+      {
+       "pic": "computer",
+       "name": "your own computer",
+       "text": "runs the bots. $0 for personal use."
+      }
+     ],
+     "note": "grok bot puts the ai and the computer in one bill, from $30 a month."
+    }
+   ]
+  },
+  "/vs/grok-bot": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "a heavy month with the laptop shut",
+     "h": "where the bots and their files live",
+     "items": [
+      {
+       "pic": "computer",
+       "name": "dusk bot, your computer",
+       "text": "on your own disk. off when it sleeps."
+      },
+      {
+       "pic": "cloud",
+       "name": "dusk bot, dusk cloud",
+       "text": "on a computer we host. your laptop can be shut."
+      },
+      {
+       "pic": "cloud",
+       "name": "grok bot",
+       "text": "on one cloud computer all your bots share."
+      }
+     ]
+    }
+   ]
+  },
+  "/vs/manus": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "credits leave one number unknown",
+     "h": "one bill or two",
+     "items": [
+      {
+       "pic": "coins",
+       "name": "manus",
+       "text": "one: models and cloud tasks, both paid in credits."
+      },
+      {
+       "pic": "bill",
+       "name": "dusk bot",
+       "text": "two: your ai provider, plus hosting if you want it."
+      }
+     ]
+    }
+   ]
+  },
+  "/vs/lindy": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "how the assistant fits a working team",
+     "h": "what the bill counts",
+     "items": [
+      {
+       "pic": "coins",
+       "name": "lindy",
+       "text": "each active user, who all draw on one pool of credits."
+      },
+      {
+       "pic": "bill",
+       "name": "dusk bot",
+       "text": "the team licence, your ai provider, and hosting if you want it."
+      }
+     ]
+    }
+   ]
+  },
+  "/vs/poke": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "a paired phone does not move the bot",
+     "h": "when your phone gets an answer",
+     "items": [
+      {
+       "pic": "phone",
+       "name": "poke",
+       "text": "any time. it runs in the cloud."
+      },
+      {
+       "pic": "computer",
+       "name": "dusk bot, your computer",
+       "text": "while that computer is on."
+      },
+      {
+       "pic": "cloud",
+       "name": "dusk bot, dusk cloud",
+       "text": "with your computer off."
+      }
+     ]
+    }
+   ]
+  },
+  "/vs/ai-agent-vs-chatbot": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "a working distinction, not two fixed product categories",
+     "h": "\"rename these files\", said to each",
+     "items": [
+      {
+       "pic": "chat",
+       "name": "a chatbot",
+       "text": "tells you how. you rename them."
+      },
+      {
+       "pic": "file",
+       "name": "an agent",
+       "text": "renames them, if you gave it access."
+      }
+     ]
+    }
+   ]
+  },
+  "/vs/openclaw-vs-claude": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "side by side",
+     "h": "where each one runs",
+     "items": [
+      {
+       "pic": "server",
+       "name": "openclaw",
+       "text": "on a machine you run."
+      },
+      {
+       "pic": "cloud",
+       "name": "claude cowork",
+       "text": "in anthropic's cloud, with your laptop shut."
+      },
+      {
+       "pic": "computer",
+       "name": "claude code",
+       "text": "on your computer, or in anthropic's cloud."
+      }
+     ]
+    }
+   ]
+  },
+  "/vs/rakazo": {
+   "figures": [
+    {
+     "kind": "places",
+     "at": "what does $20 a month buy on each cloud plan?",
+     "h": "what $20 a month buys",
+     "items": [
+      {
+       "pic": "coins",
+       "name": "rakazo",
+       "text": "ai, and $7.50 of computer time."
+      },
+      {
+       "pic": "cloud",
+       "name": "dusk cloud",
+       "text": "the computer, with starter models. or bring your own ai."
+      }
+     ]
+    }
+   ]
+  },
+  "/guides/uninstall-openclaw": {
+   "figures": [
+    {
+     "kind": "route",
+     "at": "how do i uninstall openclaw on mac, windows or linux?",
+     "h": "the three commands that matter",
+     "items": [
+      {
+       "pic": "parcel",
+       "name": "back it up",
+       "text": "`openclaw backup create --verify`"
+      },
+      {
+       "pic": "file",
+       "name": "uninstall it",
+       "text": "`openclaw uninstall --all`"
+      },
+      {
+       "pic": "looking",
+       "name": "remove the command",
+       "text": "`npm rm -g openclaw`"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

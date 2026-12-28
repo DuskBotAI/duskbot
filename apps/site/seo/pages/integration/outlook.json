@@ -1,21 +1,21 @@
 {
   "path": "/integrations/outlook",
   "type": "integration",
-  "title": "Outlook AI assistant for meeting mail and follow-ups",
+  "title": "How to use Claude with Outlook on the $0 plan or Pro",
   "nav": "outlook",
-  "h1": "an outlook bot for the mail around your meetings",
-  "description": "Use dusk bot with Outlook to prepare meeting context, find promised replies and review folders. See the actual actions and where approvals apply.",
+  "h1": "how do i use claude with outlook?",
+  "description": "Connect Outlook to Claude for $0 or install the add-in with Pro. See which can send, search a shared inbox or prepare a brief before your first call.",
   "keyword": "claude outlook",
   "keywords": [
     "outlook mcp",
     "ai assistant for outlook"
   ],
-  "answer": "**walk into the renewal call knowing what you already promised.** an outlook bot reads the calendar, finds related mail and hands you the last agreement, open questions and replies you owe. connect the mailbox and choose its ai. start read only for briefings. saved drafts need write access; sends ask by default unless your sending settings allow them.",
-  "updated": "2026-11-12",
+  "answer": "to search outlook from claude, use the microsoft 365 connector on the $0 plan.[^5][^6] claude pro ($20 a month) includes the claude for outlook add-in.[^6][^7] the add-in puts drafts beside your email in outlook. it requires an exchange online mailbox. you click **Send** yourself.[^7] the connector can search your calendar and send mail with your permission.[^5]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "microsoft",
@@ -40,96 +40,112 @@
     ],
     "bubble": "before your next meeting"
   },
-  "og_line": "meeting context from the mail you have.",
+  "og_line": "draft in outlook or search from claude.",
   "app": {
     "name": "Outlook",
     "toolkit": "outlook",
-    "intro": "**get the email behind the calendar title.** a meeting name rarely tells you the last agreement or the reply you owe. these actions put the appointment and its mail together, then let you draft or file when the job needs it.",
+    "intro": "**for a shared mailbox at work, use the microsoft 365 connector.** claude can search even a single folder shared with you. the add-in works only in your own mailbox.[^5][^7]\n\n| what you need | where to start | monthly cost |\n| --- | --- | --- |\n| outlook.com or hotmail in claude | open [connectors](https://claude.ai/customize/connectors) on the web. choose **Microsoft 365**, **Connect**, then **Personal account** and sign in.[^5] | individual plans from $0. team and enterprise don’t offer this option.[^5][^6] |\n| work or school mail in claude | your microsoft entra administrator must grant access first. in [connectors](https://claude.ai/customize/connectors), select **Add** beside **Microsoft 365**. sign in with your work or school account.[^5] | all claude plans, from $0. on team and enterprise, a claude owner must also enable the connector.[^5][^6] |\n| claude beside an open email | select **Get it now** on [microsoft marketplace](https://marketplace.microsoft.com/en-us/product/WA200010724?tab=Overview). open an email in outlook, select **Claude** and sign in.[^7][^8] | claude pro $20, plus your microsoft 365 subscription. max, team and enterprise also include the add-in.[^6][^7] |\n| separate work and personal inboxes in dusk bot | connect up to 5 outlook accounts. label each one and choose the actions your bot can use.[^1] | on your computer, $0 for personal use or $12 for work. your ai provider bills you separately.[^9][^14] |\n\n### do i need to set up an outlook mcp server for claude?\n\n**no. choose microsoft 365 from claude’s list of connectors.** you can connect one microsoft account at a time. to switch accounts, disconnect microsoft 365 and sign in again.[^5]\n\n### can a bot prepare a meeting brief without changing my inbox?\n\n**yes. set outlook to read only in dusk bot.** the first three actions below are enough to match a meeting to its emails and quote the last agreement in chat.[^1]\n\ndusk bot is a desktop app for running ai bots. you choose the ai for each bot, including claude through claude code.[^10]\n\nfor actions that go beyond reading, the table assumes **Sending on your behalf** is set to **Ask every time**.[^3]",
     "highlight": [
       {
+        "slug": "OUTLOOK_LIST_EVENTS",
+        "use": "find meetings by subject on the calendar you name. ask for individual dates on recurring calls"
+      },
+      {
         "slug": "OUTLOOK_SEARCH_MESSAGES",
-        "use": "find the mail about the customer or topic on your calendar"
+        "use": "find renewal mail with `subject:renewal`. search returns up to 25 messages per page"
       },
       {
         "slug": "OUTLOOK_GET_MESSAGE",
-        "use": "read a matched email before using it in a briefing"
-      },
-      {
-        "slug": "OUTLOOK_LIST_EVENTS",
-        "use": "see which appointments need background today"
+        "use": "read the full email and quote the line that confirms the price"
       },
       {
         "slug": "OUTLOOK_LIST_MAIL_FOLDERS",
-        "use": "identify the folder you actually use for active projects"
+        "use": "look up the top-level `renewals` folder before asking the bot to read or file mail there"
       },
       {
         "slug": "OUTLOOK_LIST_MAIL_FOLDER_MESSAGES",
-        "use": "review messages in a named project folder"
-      },
-      {
-        "slug": "OUTLOOK_CREATE_DRAFT_REPLY",
-        "use": "save a reply to an existing message for you to inspect (it counts as a send, so it asks first)"
+        "use": "read the `renewals` folder. this skips its subfolders, so name those separately"
       },
       {
         "slug": "OUTLOOK_MOVE_MESSAGE",
-        "use": "file a specific message into the folder you named"
+        "use": "file the signed agreement in a folder in the same mailbox"
+      },
+      {
+        "slug": "OUTLOOK_CREATE_DRAFT",
+        "use": "start a new conversation. you can attach a file and leave the recipient blank"
+      },
+      {
+        "slug": "OUTLOOK_CREATE_DRAFT_REPLY",
+        "use": "save an unsent reply in the original thread. dusk bot counts it as a send because the action name includes “reply”"
       },
       {
         "slug": "OUTLOOK_SEND_DRAFT",
-        "use": "send a reviewed draft through the bot's sending controls"
+        "use": "deliver the draft you reviewed in outlook"
+      },
+      {
+        "slug": "OUTLOOK_REPLY_EMAIL",
+        "use": "reply directly to the original email, without saving a draft first"
       }
     ],
-    "setup": "**tell the bot whether you mean work or personal mail.**\n\nchoose outlook in **connected apps**, sign in through microsoft and enable it for your bot. label accounts clearly when you connect more than one.\n\nstart with reading access for briefings that need no saved drafts."
+    "setup": "**choose Connect apps in dusk bot and link your own free composio account once.** sign in with microsoft for each account. choose your bot and set outlook to read only for a brief.[^1]\n\nstart with a short date range. try “in my work inbox, find last week’s renewal emails. what price did we agree on? show me the subject and date of the message that confirms it.” open that email before you quote the price."
   },
-  "routines_intro": "**pick one gap in your day.** these routines read current outlook mail and events. start with background notes before allowing saved replies or folder changes.",
+  "routines_intro": "**the first two routines only read outlook.** the friday review also needs permission to save reply drafts. replace `renewals` with your folder name.\n\nsend a message below to your dusk bot. the schedule card shows when it will run. to try it now, select the routine in the bot’s side panel and choose **Run now**.[^2]",
   "routines": [
     {
-      "name": "meeting background",
-      "message": "every weekday at 8:30, read today's outlook events. for meetings about hushfen, find related mail. show the last agreed point, open questions and relevant message subjects here. say when the mail cannot answer something. never move events or write to anyone.",
+      "name": "what did we agree before today’s calls?",
+      "message": "every weekday at 8:30 am, list today’s meetings on my work outlook calendar, including recurring ones. for each renewal call, search the past 30 days of mail by subject and attendee. quote the last agreement and give the email subject and date. list open questions and any reply i owe. flag gaps. report here only. leave my calendar and mail unchanged.",
       "when": "weekdays at 08:30",
-      "output": "short background notes for today's hushfen meetings"
+      "output": "a [meeting brief](/routines/meeting-prep-brief) with the emails behind it"
     },
     {
-      "name": "promises i made",
-      "message": "every wednesday at 4, search this week's outlook replies for promises i made to send something later. read surrounding messages before deciding a follow-up is missing. quote each possible open promise here and mark uncertainty. never send reminders or edit mail.",
+      "name": "what did i promise to send?",
+      "message": "every wednesday at 4 pm, read this week’s sent items in my work outlook account. look for promises i made to send something. read later replies in each thread. skip anything i’ve already sent. quote each remaining promise here with its due date, if any. flag any you’re unsure about. don’t send reminders or edit mail.",
       "when": "wednesdays at 16:00",
-      "output": "possible open commitments, with the promise beside each"
+      "output": "promises that may still need a reply"
     },
     {
-      "name": "project folder review",
-      "message": "every other friday at 10, read my outlook folder hushfen renewal. find messages that still need a reply. draft answers only where the mail supports them. ask before creating each draft reply and leave it unsent. list missing decisions here. never invent prices or move messages.",
+      "name": "which renewals still need an answer?",
+      "message": "every other friday at 10 am, review the renewals folder in my work outlook account. compare unanswered questions with my sent items. if the thread confirms the answer, show me the text here and ask before saving each draft reply. leave it unsent. list missing decisions here. never guess a price or move mail.",
       "when": "alternate fridays at 10:00",
-      "output": "unsent reply drafts after approval, plus missing decisions"
+      "output": "unsent drafts after approval and a list of decisions for you"
     }
   ],
-  "asks": "**keep the reply ready while you decide what to say.** a new email draft stays a draft. **create draft reply** counts as a send in dusk because its name includes reply. it follows sending controls even though it saves a draft.\n\n- sends show **Allow** and **Deny** by default\n- a daily amount can allow sends without individual approval\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\nfolder moves and calendar changes skip sending approval. keep a background reader read only. for supervised writes, say \"ask me before you change anything\".",
+  "asks": "**when you approve a draft reply in dusk bot, it stays unsent in outlook.** for drafts only, allow the read actions your bot needs plus **Create a draft reply**. leave **Reply to Email** and **Send draft** off.[^1]\n\ndusk bot’s sending rules apply to connected apps. a new bot starts on **Full access**. new emails and direct replies still wait for your yes there. **Send draft**, **Reply all** and **Forward message** can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\n- you can read and edit a new email or direct reply on its approval card. **Allow a daily amount** lets emails go out without asking up to the limit you set.\n- **moving mail or changing a meeting skips the sending rule.** even **Decline calendar event** counts as a change, though outlook notifies the organiser by default. choose **Ask for approval** to review changes. for a specific routine, include “ask me before you change anything.”\n- **browser clicks follow different rules.** a bot can click **Send** on a web page without asking.",
   "cannot": [
-    "**save outlook drafts while read only.** it can read and report in chat. a saved draft needs write access.",
-    "**read a mailbox you have not connected.** signing in elsewhere does not connect it to dusk. connect each account you want it to use.",
-    "**prepare an early brief on a sleeping computer.** local routines need dusk open and the computer awake. cloud can run the job before you wake."
+    "**save a draft with read-only access.** the bot can suggest a reply in chat. saving a [new outlook draft](/integrations/outlook/create-email-draft) needs write access.",
+    "**use an outlook account you haven’t connected to dusk bot.** signing in to claude doesn’t give a dusk bot your mailbox.[^1]",
+    "**work on a sleeping computer.** a local routine needs dusk bot open and the computer awake. if you return less than 12 hours late, the missed routine runs once. dusk bot skips older runs. dusk cloud wakes up for the scheduled time.[^2][^11]"
   ],
   "sections": [
     {
-      "h": "read the evidence before drafting the answer",
-      "md": "**bring the missing price decision into the meeting.** if the mail only asks \"can you confirm the price?\", put that question in the brief. draft an answer once someone decides.\n\nuse the [meeting prep brief](/routines/meeting-prep-brief) to turn open questions into an agenda you can use."
+      "h": "where is the claude button in outlook?",
+      "md": "**in outlook on the web and new outlook for windows, select an email and open Apps.** if the button is missing, restart outlook. make sure you used the same microsoft account in marketplace and outlook.[^7]\n\n- **classic outlook for windows.** under **View**, set **Reading Pane** to **Right** or **Bottom**. look under **Home** or **All Apps**.\n- **mac.** set **Reading Pane** to **Right** or **Below** under **View**. look for **Claude** on the toolbar or in its three-dot menu.[^7]\n\nthe add-in doesn’t support a [gmail account](/integrations/gmail) you’ve added to outlook.[^7] if you use both in dusk bot, gmail has separate actions for labels and drafts."
     },
     {
-      "h": "keep the mailbox job small",
-      "md": "**start with one project, not your whole working life.** outlook and [gmail](/integrations/gmail) use different actions, folders and controls. do not assume every instruction maps across unchanged.\n\nuse a short date window or named folder first. if deciding which messages need you is the main pain, try [email triage](/use-cases/email-triage)."
+      "h": "can claude cowork check my outlook inbox every morning?",
+      "md": "**yes. paid claude plans include scheduled tasks in cowork.** connect microsoft 365 and a cloud task can read outlook with your laptop shut.[^5][^12]\n\nin cowork, open **Scheduled**, then **New task** and **Create with Claude**. if chat and cowork share a message box, ask there.[^12]\n\n```\nevery weekday at 8 am, find the first client call on my outlook calendar.\nsearch the last 14 days of email with the attendees.\nwhat did we agree, what’s still open and who owes the next reply?\nquote the email behind each answer. don’t send or change anything.\n```\n\nreview the time and choose **Schedule**. if a tool needs your approval, the run can pause or finish without that tool.[^12]"
+    },
+    {
+      "h": "why did my dusk bot miss a meeting or an email?",
+      "md": "**name the calendar and folder you want the bot to read.** outlook’s **Search calendar events** looks in your primary calendar. for another calendar, ask the bot to use **List events** there.\n\n- **missing mail.** the **Query Emails** action looks in one folder at a time. dusk bot treats it as a change. for [read-only email triage](/use-cases/email-triage), use **Search Outlook messages** and narrow the dates.\n- **missing attachment.** the download action needs a file attached to the message. it can’t download a link or an embedded item."
     }
   ],
   "faq": [
     {
-      "q": "can an outlook ai assistant read my calendar as well as email?",
-      "a": "**yes, if you allow both actions.** outlook offers calendar listing and message search. name the account and project so the bot finds relevant mail."
+      "q": "why can claude search my work email but not send a reply?",
+      "a": "your organisation can allow searches and block sending. ask your microsoft entra administrator to confirm write permissions. on claude team or enterprise, ask the owner to review the email tools under **Organization settings**, **Connectors**, **Microsoft 365**. then disconnect and reconnect microsoft 365.[^13]"
     },
     {
-      "q": "will it reply to customers while i am away?",
-      "a": "**choose ask every time for sending.** leave drafts unsent and grant no daily sending amount. the full-access setting needs its own sending rule too."
+      "q": "how do i stop claude from sending email without asking?",
+      "a": "in claude chat or cowork, choose **Manual** and set the microsoft 365 send tools to **Always ask** where available. **Automatically approve** can let mail go out without a prompt.[^5] to keep the connector read-only, turn off its write tools under **Microsoft 365**, **Tool permissions**.[^5]"
     },
     {
-      "q": "how do i use the assistant from my phone?",
-      "a": "**pair your phone to the bot's host.** your computer must stay on with dusk running. pairing to dusk cloud works with your computer off."
+      "q": "can claude forward an outlook email with attachments?",
+      "a": "no. claude’s microsoft 365 connector can’t forward, send or draft emails with attachments.[^5] the outlook add-in can read `.docx` and `.xlsx` attachments. ask for a draft, then attach the file and send it yourself in outlook.[^7]"
+    },
+    {
+      "q": "can i use claude with outlook on my phone?",
+      "a": "yes, through the microsoft 365 connector in claude for ios or android. connect your account on the web first.[^5] the add-in doesn’t run in outlook’s mobile apps.[^7] for dusk bot, pair your phone with a computer running the app. pair with dusk cloud to get replies and approvals with your computer off.[^4]"
     }
   ],
   "sources": [
@@ -148,33 +164,66 @@
     {
       "label": "dusk bot docs: phone pairing",
       "url": "/docs/phone"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect outlook with read only access",
-      "name one meeting on today's calendar",
-      "ask for related mail and the last agreed point",
-      "open the message behind its last-agreed point"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "answering a question with a guessed price",
-      "fix": "require a supporting message or leave the price open."
     },
     {
-      "mistake": "assuming every saved draft uses the same controls",
-      "fix": "outlook draft replies count as sends in dusk. set sending to ask every time."
+      "label": "anthropic, connect a work, school or personal microsoft account to claude",
+      "url": "https://support.claude.com/en/articles/15183774-connect-to-microsoft-365",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, use claude for outlook",
+      "url": "https://claude.com/docs/office-agents/outlook",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft marketplace, claude for outlook",
+      "url": "https://marketplace.microsoft.com/en-us/product/WA200010724?tab=Overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot docs, choosing an ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs, how dusk cloud runs routines",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "anthropic, schedule recurring tasks in claude cowork",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, microsoft 365 administrator setup and write permissions",
+      "url": "https://support.claude.com/en/articles/12542951-set-up-the-microsoft-365-connector",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, licenses and separate ai billing",
+      "url": "/docs/account-and-billing"
     }
   ],
-  "tip": {
-    "text": "a useful brief can say \"we still do not know\". a confident guess costs more."
-  },
   "worked": {
-    "intro": "an invented example, with made-up names.",
-    "before": "sophie has a renewal meeting at 10.\nthe latest email asks for a price confirmation.\nno message in the returned mail confirms the price.",
-    "after": "meeting note for sophie\n- renewal discussion is open\n- price still needs your decision\n- put price confirmation on the agenda before drafting a reply"
+    "h": "did we promise last year’s price?",
+    "intro": "**no. the promise was to confirm the price by noon.**",
+    "before_label": "outlook thread · seat renewal",
+    "before": "monday · maureen\ncan we renew all 12 seats at last year’s $40 per seat?\n\ntuesday · you\ni’ll confirm the rate by noon on thursday.",
+    "after_label": "brief for thursday’s 10 am call",
+    "after": "maureen asked for $40 per seat.\nthe thread has no approval for that rate.\n\non the call, agree on a price for 12 seats.\nyou owe maureen an answer by noon."
   },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "the permissions for a bot that asks before changing your calendar or sending mail through the outlook connection."
+  }
 }

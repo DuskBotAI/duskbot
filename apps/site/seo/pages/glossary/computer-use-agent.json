@@ -5,9 +5,9 @@
   "nav": "computer-use agent",
   "h1": "what is a computer-use agent?",
   "description": "See how a computer-use agent works through a screen, how to tell if it clicked the right item, and when doing the job yourself makes more sense.",
-  "keyword": "computer use agent",
+  "keyword": "what is a computer use agent",
   "keywords": [
-    "what is a computer use agent",
+    "computer use agent meaning",
     "ai that uses a computer"
   ],
   "answer": "**a computer-use agent operates software by looking at a screen, clicking and typing.** you give it a result to aim for. after each action, it looks again to decide what comes next. that helps with fiddly desktop work where you know what you need but the steps vary.",
@@ -24,6 +24,7 @@
   ],
   "connectors": [],
   "related": [
+    "/guides/best-computer-use-agent",
     "/ai-agent-that-controls-your-computer",
     "/glossary/browser-agent",
     "/guides/is-it-safe-to-let-ai-control-your-computer"

@@ -1,0 +1,136 @@
+{
+  "path": "/ai-plans/claude-limits",
+  "type": "plan-limits",
+  "title": "Claude usage limits by plan and when they reset",
+  "nav": "claude usage limits",
+  "h1": "how do claude usage limits work?",
+  "description": "Find your Claude reset time, see what counts across chat, Claude Code and Cowork, and compare the cost of extra usage on Pro with a month of Max.",
+  "keyword": "claude usage limits",
+  "keywords": [
+    "claude usage limits",
+    "claude weekly limit",
+    "claude pro limits",
+    "claude code limits",
+    "claude 5 hour limit"
+  ],
+  "answer": "claude free gives you {{claude.free.usage}}. claude pro ({{claude.pro.month}} a month) raises both limits.[^claude-pricing] chat, claude code and cowork share your allowance.[^claude-code-plan] your first message starts the session. your weekly limit resets at a fixed time for your account. open settings and choose usage to see when each resets.[^claude-limits]",
+  "tags": [
+    "claude",
+    "usage limits",
+    "claude code"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-pro-vs-max",
+    "/ai-plans/claude-code",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-clock",
+      "p-shield"
+    ],
+    "bubble": "which wall did you hit?"
+  },
+  "og_line": "a new session doesn't reset your week.",
+  "sections": [
+    {
+      "h": "when can i send another message?",
+      "md": "**if you've reached both limits, wait for the later reset.** in claude, open **Settings** and select **Usage**. compare the time left under **Current session** with your weekly reset time.[^claude-limits]\n\nsay you send your first message at 9 am and run out at 1:55 pm. with weekly usage left, you can send another message at 2 pm. starting at 7 am would move that reset to noon.[^claude-limits]\n\nif you use up your weekly allowance on tuesday and it resets on thursday, starting earlier won't help. you can wait until thursday or use paid credits on an eligible plan.[^claude-credits]"
+    },
+    {
+      "h": "how do claude pro, max and ultra limits compare?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "claude.free",
+          "claude.pro",
+          "claude.max",
+          "claude.ultra",
+          "claude.team",
+          "claude.team_premium"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**max gives you {{claude.max.usage_x}} times pro's usage per session and per week.** on monthly billing, max also costs {{per claude.max.month claude.pro.month}} times as much as pro.[^claude-pricing]\n\nstart with pro if you need claude code. the free plan doesn't include it. if you often hit the session limit with plenty of weekly usage left, try max first. ultra is the next step up: verified ultra accounts have no session limit. ultra includes {{claude.ultra.usage_x}} times pro's weekly usage.[^claude-pricing]\n\non claude team, the multiples in the table apply per session. some teams also share daily and weekly limits. a team limit can stop you even if you have usage left on your seat.[^claude-team]\n\n{{until 2027-01-04 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included.[^claude-holiday]}}"
+    },
+    {
+      "h": "how many messages can i send on claude pro?",
+      "md": "**claude pro has no fixed message count.** “what changed?” is a short question. with two contracts attached, it's a long read. if you only need to compare the cancellation clauses, paste those instead.[^claude-pricing]\n\nyour model, effort level and tools also affect how quickly you reach the limit.[^claude-limits]\n\n- start a fresh chat when you change tasks so claude has less history to read.\n- turn off unused connectors to save tokens.\n- try sonnet at a lower effort level for routine edits. save opus for harder questions."
+    },
+    {
+      "h": "what counts toward my claude weekly limit?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "claude.facts.five_hour",
+            "the five-hour limit"
+          ],
+          [
+            "claude.facts.weekly",
+            "the weekly limit"
+          ],
+          [
+            "claude.facts.shared",
+            "what shares it"
+          ],
+          [
+            "claude.facts.fable",
+            "fable on max and ultra"
+          ],
+          [
+            "claude.facts.change",
+            "can it change?"
+          ]
+        ]
+      },
+      "md": "**a morning spent in [claude code](/ai-plans/claude-code) leaves less for chat and cowork.** claude duet's automatic morning brief and check-ins count toward your weekly limit only.[^claude-limits]\n\non max and ultra, fable has its own limit within the weekly allowance. if you reach only the fable limit, switch to another model. on pro, fable uses paid usage credits from the start.[^claude-pricing][^claude-code-plan]"
+    },
+    {
+      "h": "how do i check my usage in claude code?",
+      "md": "**type `/usage` at the claude code prompt.** the bars show how much of your plan you've used. on pro, max and ultra, **Estimated cost** shows what the tokens would cost at api rates. that figure isn't your bill.[^claude-code-costs]\n\nif `/usage` says `Showing last-known usage`, the bars may be out of date. `rate limited until` here means claude code can't refresh the figures yet. you may still have usage left. press `r` after the time shown to try again.[^claude-code-costs]"
+    },
+    {
+      "h": "should i buy usage credits or upgrade to max?",
+      "md": "**stay on pro if you only need an extra hour now and then.** with usage credits on, anthropic charges api rates for work past your limit. in **Settings**, open **Usage** and turn on **Usage credits**. choose **Adjust limit** to cap monthly spending before you buy credits.[^claude-credits]\n\nsuppose you run out an hour before finishing work each friday. our example hour of coding with opus 5.6 costs about {{job claude-opus-5-6 coding}} in credits.[^claude-api]\n\n| a month with four fridays | estimated cost |\n| --- | --- |\n| pro, waiting for resets | {{claude.pro.month}} |\n| pro plus an extra hour each friday | {{withhours claude.pro.month claude-opus-5-6 4}} |\n| max, if all the work fits | {{claude.max.month}} |\n\nwe assume 3 million input tokens per hour, 92% read from cache, and 40,000 output tokens. the total uses unrounded rates and leaves out cache writes and tool fees.\n\nif you pay monthly, [moving from pro to max](/ai-plans/claude-pro-vs-max) costs an extra {{diff claude.max.month claude.pro.month}}. max saves you money only if it reduces your monthly credit bill by more than that.[^claude-pricing]\n\nmax includes {{claude.max.api_credit}} in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork.[^claude-pricing][^claude-credits]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "when does my claude weekly limit reset?",
+      "a": "anthropic assigns your account a fixed day and time. your first message and your subscription start date don't change it. open **Settings**, then **Usage** to see your next reset.[^claude-limits]"
+    },
+    {
+      "q": "does starting a new chat reset my claude limit?",
+      "a": "no. a new chat helps when a conversation gets too long for claude to process. your session and weekly usage carry over to the new chat.[^claude-limits]"
+    },
+    {
+      "q": "why does claude code say “wrapping up” after i hit my limit?",
+      "a": "claude code can briefly finish a step in progress when you reach your session limit. that work counts toward the week. you can't start a new request with this allowance. on pro, it applies up to once a week. it's still rolling out, so your account may not have it yet.[^claude-code-plan]"
+    },
+    {
+      "q": "do dusk bot routines count toward my claude limit?",
+      "a": "yes, if a bot runs claude code under your plan. we make dusk bot, a desktop app for running ai bots. a routine that summarises your inbox before breakfast draws on the same weekly allowance as your chats.[^dusk-start][^claude-code-plan] you can [switch that bot to another ai](/docs/bots) and keep its chats and memory."
+    }
+  ],
+  "holds": [
+    [
+      "claude.max.month / claude.pro.month",
+      "claude.max.usage_x"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

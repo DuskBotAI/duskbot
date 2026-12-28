@@ -1,0 +1,245 @@
+{
+  "path": "/vs/claude-chat-vs-cowork",
+  "type": "comparison",
+  "title": "Claude Chat vs Cowork: do you still have to choose?",
+  "nav": "claude chat vs cowork",
+  "h1": "claude chat vs cowork",
+  "description": "Claude Chat and Cowork are merging. See why the Cowork button can disappear, what Chat can do on Free and which tasks still need Claude Desktop open.",
+  "keyword": "claude chat vs cowork",
+  "keywords": [
+    "claude cowork vs chat",
+    "claude vs claude cowork"
+  ],
+  "tags": [
+    "claude",
+    "claude cowork",
+    "claude desktop",
+    "scheduled tasks",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/guides/claude-connectors",
+    "/guides/claude-scheduled-tasks",
+    "/ai-plans/claude-limits"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "claude",
+    "name": "Claude Chat",
+    "url": "https://claude.com/product/overview"
+  },
+  "art": {
+    "label": "Claude Chat / Cowork",
+    "props": [
+      "p-bubbles",
+      "p-folder"
+    ],
+    "bubble": "where did cowork go?"
+  },
+  "og_line": "from a question to a report in the same chat.",
+  "answer": "claude chat and cowork are merging, so you can go from a question to a finished report in the same conversation.[^1] if you still see both options, pick chat to talk through a draft or cowork to hand off a longer job.[^agents.claude-cowork.what_it_is] cloud tasks can continue with your laptop shut. keep claude desktop open for work in local folders or desktop apps.[^agents.claude-cowork.known_limit]",
+  "verdict": {
+    "them_title": "claude chat",
+    "them": [
+      "you want to work out what to say and revise the draft as you go.[^products.claude.what_it_is]",
+      "you can upload the data yourself and download the finished spreadsheet. the free plan covers that.[^4]"
+    ],
+    "dusk_title": "claude cowork",
+    "dusk": [
+      "you want claude to gather material from connected apps and write a report while you're away.[^1]",
+      "you want claude to sort the originals in a folder on your computer.[^7]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when claude chat and cowork merge?",
+    "cols": [
+      "Claude Chat",
+      "Claude Cowork",
+      "After the merge"
+    ],
+    "rows": [
+      {
+        "label": "where to start",
+        "cells": [
+          "talk through a question or draft",
+          "describe the result and let claude work through the steps",
+          "ask for either in the same conversation. no mode to pick"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "which plan",
+        "cells": [
+          "all plans, including free",
+          "included with a {{agents.claude-cowork.sign_in}}",
+          "gradual rollout on pro, max and ultra. an owner controls access on team and enterprise"
+        ],
+        "src": [
+          6,
+          1
+        ]
+      },
+      {
+        "label": "working with files",
+        "cells": [
+          "analyse uploads and make files to download",
+          "also read and write in a folder you connect",
+          "upload a copy or keep claude desktop open to work on the originals"
+        ],
+        "src": [
+          4,
+          2
+        ]
+      },
+      {
+        "label": "away from your desk",
+        "cells": [
+          "continue a chat on your phone",
+          "cloud tasks keep going when you close your laptop",
+          "new tasks run in the cloud. keep claude desktop open for control of your computer"
+        ],
+        "src": [
+          6,
+          2
+        ]
+      },
+      {
+        "label": "recurring work",
+        "cells": [
+          "ask again when you need an update",
+          "a cloud schedule can run with your computer off",
+          "ask for a schedule in the conversation. a local folder still needs the computer awake and claude desktop open"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "usage",
+        "cells": [
+          "a quick answer usually uses less of your plan",
+          "research and file creation tend to use more",
+          "chat and cowork draw on the same allowance"
+        ],
+        "src": [
+          7,
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why can't i find the cowork button?",
+      "md": "if the cowork button disappeared from a regular chat on pro, max or ultra, you can give claude the job right there. claude picks the tools and puts the finished files beside the conversation.[^1]\n\npeople on the same [claude plan](/ai-plans/claude) can see different message boxes. anthropic is moving accounts over in stages. if you still see **chat** and **cowork**, there's no switch to speed up the change.[^7]\n\na missing button alone doesn't prove you have the merged view. the free plan leaves cowork out.[^agents.claude-desktop.free_way_in] incognito can hide the button too. even after the merge, claude can't create files or run code in incognito.[^3][^7]\n\non team or enterprise, an owner can tell you whether **chat and cowork unified** is on for you. your organisation can also turn off cowork in the older view.[^7][^3]"
+    },
+    {
+      "h": "do i need cowork to make a spreadsheet?",
+      "md": "no. claude chat can turn an upload into an excel workbook with formulas, even on the free plan. on team and enterprise, an owner can turn file creation off.[^4]\n\nsay you and claude spot a formula that counts refunds twice. with the merged view on a paid plan, you can ask for a fix and a weekly update from [google drive](/guides/claude-connectors) in the same chat.[^1][^5] put the refund rule in the [scheduled task](/guides/claude-scheduled-tasks) itself, since each run starts fresh.[^5]"
+    },
+    {
+      "h": "what still needs claude desktop open?",
+      "md": "keep claude desktop open for local folders, local connectors, the app's built-in browser and direct control of your computer. a cloud task can continue after you quit the app, but claude loses access to those tools.[^2]\n\n- **local files.** claude can change the originals in a folder you connect, so back up first. by default, claude asks before permanently deleting files there. one yes covers the folder for the rest of the session.[^12] the folder stays on your computer. claude fetches a copy of each file the cloud task needs.[^2]\n- **scheduled tasks.** a cloud schedule can use files in your claude account with your computer off. once moved to the cloud, a folder task can change files there without asking. choosing a local folder turns on **require this computer**. that schedule needs the computer awake and the app open, even after a move to the cloud.[^5]\n- **desktop apps.** through an app you approve, claude can change or delete files outside your connected folders.[^12] claude can click and type on mac and windows with pro, max and ultra. some team and enterprise accounts have a beta. an owner must enable computer use, and you need the merged view. linux doesn't support computer use.[^products.claude.agent_actions][^2]\n\nthe **claude in chrome** extension can work with claude desktop closed. keep chrome open and sign in to the extension. from a phone, you still need a connected computer.[^9] claude's cloud browser runs on anthropic's servers. that beta is rolling out on pro, max and ultra.[^1]"
+    },
+    {
+      "h": "which old cowork advice can i ignore?",
+      "md": "cowork is no longer desktop-only. in the merged view you can start a task on the web or from your phone.[^2]\n\n- **running cowork locally.** on 6 october 2026, anthropic removed the local-only option for new cowork sessions on pro, max and ultra. earlier local tasks stay on the original computer. on those plans, neither chat nor cowork fits if a new task must run entirely on your machine.[^8]\n- **starting a task from your phone.** anthropic retired dispatch, the old way to send work to your computer. use the claude phone app to follow a cloud task or change direction.[^agents.claude-cowork.remote_or_phone][^2]\n- **setting rules for cowork.** after the merge, cowork's global instructions apply to ordinary chats too. in **settings**, look under **your claude** for **instructions for claude**.[^7]"
+    },
+    {
+      "h": "does cowork use more of my claude limit?",
+      "md": "a long cowork task usually uses more of your plan than a short chat. searching, running code and building files all count toward your [claude usage limits](/ai-plans/claude-limits). making a file in chat uses more than a plain reply too.[^7][^4]\n\nthere's no fixed number of chat messages per cowork task. the model and the amount of work both matter. **usage** in **settings** shows how much you've used and when your limit resets.[^10]\n\nif you enable paid usage credits on pro, max or ultra, claude can spend them once you reach your plan limit.[^11]"
+    }
+  ],
+  "method": "we compared anthropic's guides for separate and merged accounts, read on 28 december 2026.[^3][^1] for work with the laptop shut, we looked at where claude runs the task and where the files live.[^2][^5]",
+  "faq": [
+    {
+      "q": "is claude cowork a different ai model?",
+      "a": "no. cowork is how you give claude a task. you still choose a model separately, and the model menu stays in the same place after the merge.[^1]"
+    },
+    {
+      "q": "where did my old cowork tasks go?",
+      "a": "look for the task by name in **recents** or **library**. search skips older cowork tasks, even though you can still open them. if a task ran only on your computer, open claude desktop on that machine.[^7][^2]"
+    },
+    {
+      "q": "can i switch back to separate chat and cowork options?",
+      "a": "no. the change is permanent on pro, max and ultra. on team and enterprise, your organisation controls the change. enterprise access can also depend on your role.[^7]"
+    },
+    {
+      "q": "did auto and manual replace chat and cowork?",
+      "a": "no. auto and manual control permissions for the whole conversation. in auto, claude runs safety checks before most actions. in manual, claude asks before opening new sites or using new tools. tools you've set to **always allow** can still run without asking.[^7]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "claude help on the chat and cowork merger",
+      "url": "https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on where cowork runs and what needs the desktop app",
+      "url": "https://claude.com/docs/cowork/surfaces",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on separate chat and cowork options and missing buttons",
+      "url": "https://claude.com/docs/cowork/get-started-legacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on making files in chat on each plan",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on scheduled tasks and the require this computer setting",
+      "url": "https://claude.com/docs/cowork/scheduled-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude downloads, plans and syncing across devices",
+      "url": "https://claude.com/download",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on conversations, permissions and usage after the merge",
+      "url": "https://claude.com/docs/cowork/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on the october move to cloud sessions",
+      "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the built-in browser and claude in chrome",
+      "url": "https://claude.com/docs/cowork/built-in-browser",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on what counts toward usage limits",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on paid usage credits for pro, max and ultra",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on cowork permissions, deletion and computer use",
+      "url": "https://claude.com/docs/cowork/safety",
+      "checked": "2026-12-28"
+    }
+  ]
+}

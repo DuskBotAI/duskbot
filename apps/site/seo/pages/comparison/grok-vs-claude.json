@@ -1,0 +1,260 @@
+{
+  "path": "/vs/grok-vs-claude",
+  "type": "comparison",
+  "title": "Grok vs Claude for live news, files and coding",
+  "nav": "grok vs claude",
+  "h1": "grok vs claude",
+  "description": "Grok follows public posts on X and makes videos. Claude edits files and code. Compare both apps and the API cost of the same hour of coding.",
+  "keyword": "grok vs claude",
+  "keywords": [
+    "claude vs grok"
+  ],
+  "tags": [
+    "grok",
+    "claude",
+    "claude code",
+    "api pricing",
+    "comparison"
+  ],
+  "related": [
+    "/guides/claude-api-pricing",
+    "/ai-plans/grok",
+    "/ai-plans/claude",
+    "/vs/grok-bot-vs-claude"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "grok",
+    "name": "Grok",
+    "url": "https://grok.com"
+  },
+  "art": {
+    "label": "Grok / Claude",
+    "props": [
+      "p-newspaper",
+      "p-folder"
+    ],
+    "bubble": "feed or folder?"
+  },
+  "og_line": "one coding hour, two api bills.",
+  "answer": "pick grok to follow a story as it breaks on x or make images and videos in chat.[^products.grok.web_search][^products.grok.video_generation] pick claude to revise a report in word or trace a bug across files with claude code.[^products.claude.what_it_is][^agents.claude-code.what_it_is] in our example, an hour of coding costs $0.19 in api tokens with grok 4.7 and $0.50 with claude opus 5.6.[^models.grok-4.7.api_input_per_mtok][^models.claude-opus-5-6.long_context_price]",
+  "verdict": {
+    "them_title": "grok",
+    "them": [
+      "you're looking for the original x post behind a screenshot.[^products.grok.web_search]",
+      "you'd rather upload a recording than type out a transcript.[^products.grok.file_uploads]",
+      "you want to turn a photo into a video and don't mind a watermark.[^products.grok.video_generation]"
+    ],
+    "dusk_title": "claude",
+    "dusk": [
+      "you want to see exactly which cells changed in an excel workbook.[^products.claude.what_it_is]",
+      "you want a chart you can adjust as you ask questions about the data.[^products.claude.image_generation]",
+      "you want to start a fix in the terminal and review the changes in the desktop app.[^agents.claude-code.what_it_is]"
+    ]
+  },
+  "compare": {
+    "h": "what do you get with grok and claude?",
+    "cols": [
+      "Grok",
+      "Claude"
+    ],
+    "rows": [
+      {
+        "fact": "products.web_search",
+        "of": [
+          "grok",
+          "claude"
+        ],
+        "label": "can it search live sources?"
+      },
+      {
+        "label": "images and video",
+        "cells": [
+          "make and edit images and videos in chat. the watermark stays",
+          "build interactive charts in chat. opus 5.6 can write code to render video"
+        ],
+        "src": [
+          1,
+          2,
+          8
+        ]
+      },
+      {
+        "label": "working with files",
+        "cells": [
+          "compare documents, analyze spreadsheets and transcribe audio or video",
+          "work from desktop folders and get back editable documents, spreadsheets or slides"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "coding",
+        "cells": [
+          "grok build, formerly cursor, can turn a jira ticket into a pull request",
+          "claude code can read and edit a project from your terminal or editor"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "fact": "products.known_limit",
+        "of": [
+          "grok",
+          "claude"
+        ],
+        "label": "where answers go wrong"
+      },
+      {
+        "label": "api model",
+        "cells": [
+          "grok 4.7",
+          "claude opus 5.6"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "fact": "models.context_window",
+        "of": [
+          "grok-4.7",
+          "claude-opus-5-6"
+        ],
+        "label": "api context window"
+      },
+      {
+        "label": "standard api rates per million tokens",
+        "cells": [
+          "{{models.grok-4.7.api_input_per_mtok}} input, {{models.grok-4.7.api_output_per_mtok}} output",
+          "{{models.claude-opus-5-6.api_input_per_mtok}} input, {{models.claude-opus-5-6.api_output_per_mtok}} output"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "fact": "models.cached_input_per_mtok",
+        "of": [
+          "grok-4.7",
+          "claude-opus-5-6"
+        ],
+        "label": "standard price per million cached input tokens"
+      },
+      {
+        "label": "large api requests",
+        "cells": [
+          "rates double for the whole request when the prompt reaches 200,000 tokens",
+          "{{models.claude-opus-5-6.long_context_price}}"
+        ],
+        "src": [
+          5,
+          7
+        ]
+      },
+      {
+        "label": "coding hour with 50,000 tokens in and 15,000 out",
+        "cells": [
+          "$0.19 without caching",
+          "$0.50 without caching"
+        ],
+        "src": [
+          5,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what does an hour of coding cost on each api?",
+      "md": "grok 4.7 costs $0.31 less in this example.[^5][^7] opus 5.6 costs more for the output alone than grok charges for the whole hour.[^5][^6]\n\nthe token counts come from anthropic's sample coding hour.[^7] we applied each model's standard api rates, without caching, batch discounts or tool fees.[^5][^6]\n\n```text\ngrok 4.7\ninput    50,000 × {{models.grok-4.7.api_input_per_mtok}} / 1,000,000 = $0.10\noutput   15,000 × {{models.grok-4.7.api_output_per_mtok}} / 1,000,000 = $0.09\ntotal    $0.10 + $0.09 = $0.19\n\nclaude opus 5.6\ninput    50,000 × {{models.claude-opus-5-6.api_input_per_mtok}} / 1,000,000 = $0.20\noutput   15,000 × {{models.claude-opus-5-6.api_output_per_mtok}} / 1,000,000 = $0.30\ntotal    $0.20 + $0.30 = $0.50\n\nsavings  $0.50 - $0.19 = $0.31\n```\n\nanthropic's example totals $0.58.[^7] the extra charge covers an hour of runtime on claude managed agents.[^7]\n\n```text\nruntime  1 hour × $0.08 per hour = $0.08\ntotal    $0.50 + $0.08 = $0.58\n```"
+    },
+    {
+      "h": "is claude better than grok for coding?",
+      "md": "if you already pay for claude, i'd start with claude code. every paid plan includes it, and coding draws on the same allowance as chat.[^products.claude.coding_tool] grok build makes sense if your work starts in jira or linear. you can assign tickets to cloud agents and review the pull requests they send back.[^products.grok.coding_tool]\n\non the grok 4.7 api, the size of each prompt matters. a single prompt of 200,000 tokens doubles the rate for the entire request, including the reply.[^models.grok-4.7.long_context_price] spread the same input across smaller requests and the standard rate still applies.\n\nthe opus 5.6 context window holds twice as many tokens as grok 4.7's.[^models.claude-opus-5-6.context_window][^models.grok-4.7.context_window] [claude's api rates](/guides/claude-api-pricing) stay flat across the whole window.[^models.claude-opus-5-6.long_context_price]\n\nif your coding tool keeps sending the same files, look at cache reads on your bill. opus charges less than grok to read tokens from the cache.[^models.claude-opus-5-6.cached_input_per_mtok][^models.grok-4.7.cached_input_per_mtok] anthropic also charges to write those tokens to the cache in the first place.[^7]"
+    },
+    {
+      "h": "which is better for breaking news?",
+      "md": "grok has the edge when the story starts on x. grok searches public posts directly.[^products.grok.web_search] ask for the earliest post it can find and a link to the original. look at the timestamp before you share it. an old post can start making the rounds again today.\n\nonce there's a public statement, either assistant can search the web and show sources.[^products.grok.sources_shown][^products.claude.sources_shown] give claude a link and it can read the full statement.[^products.claude.web_search] if you need to quote someone, trust neither summary. find the words in the original.[^products.grok.known_limit][^products.claude.known_limit]"
+    },
+    {
+      "h": "should i use grok or claude for writing?",
+      "md": "i'd choose claude if someone else needs to review your draft. in word, claude tracks edits so the reader can see what changed.[^products.claude.what_it_is] grok also edits an open word document in place.[^products.grok.sources_shown] grok has an advantage if you're starting from a recorded interview. you can upload the recording directly, though transcription quality varies.[^products.grok.file_uploads]\n\nif you're writing from a pdf, a long appendix can hide a chart from claude. in pdfs of 101 to 1,000 pages, claude reads only the text, even on the first page.[^products.claude.file_uploads] grok focuses on text and selected visuals in long pdfs.[^products.grok.file_uploads] send the chart pages separately if the numbers matter."
+    }
+  ],
+  "method": "we read the product guides and api price lists on 28 december 2026. the calculation holds token counts constant. a bug could take more turns to fix on one model, so the cheaper hour doesn't tell you which fix will cost less.",
+  "faq": [
+    {
+      "q": "can claude make videos like grok?",
+      "a": "grok can turn a prompt or a reference image into a video right in chat. there's no setting to remove the grok watermark.[^products.grok.video_generation] claude opus 5.6 makes videos indirectly by writing software that renders them.[^8]"
+    },
+    {
+      "q": "can i use grok and claude without paying?",
+      "a": "yes. in the us, paid plans start at {{plans.grok.plus.month}} a month for grok and {{plans.claude.pro.month}} for claude.[^plans.grok.plus.month][^plans.claude.pro.month] both offer a free tier.[^products.grok.free_use][^products.claude.free_use] grok uses 4.7 in expert mode and extends it to fast mode on paid [grok plans](/ai-plans/grok).[^products.grok.default_model] the [claude free plan](/ai-plans/claude) starts you on sonnet 5.6.[^products.claude.default_model] it includes web search.[^products.claude.web_search]"
+    },
+    {
+      "q": "do grok and claude train on my chats?",
+      "a": "both can. grok excludes private chats from training. for regular chats, turn off improve the model in data controls.[^products.grok.training_on_your_chats] on claude's personal plans, you choose at signup, and anthropic's pricing page lists training as opt-out.[^plans.claude.pro.month] safety reviews and feedback you submit are exceptions. anthropic excludes incognito chats from model improvement.[^products.claude.training_on_your_chats]"
+    },
+    {
+      "q": "is grok bot the same as grok?",
+      "a": "no. grok is the chat assistant. grok bot works on a cloud computer that keeps going after you close your laptop.[^1][^products.grok.agent_actions] claude can use apps on your own mac or windows computer with permission on paid individual plans.[^products.claude.agent_actions] compare [grok bot and claude](/vs/grok-bot-vs-claude) for work that needs a computer."
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok chat, media and file uploads",
+      "url": "https://docs.grok.com/grok/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude for files, writing and charts",
+      "url": "https://claude.com/product/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build and cloud agents",
+      "url": "https://grok.com/product/build",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude code works",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok 4.7 api rates and context window",
+      "url": "https://docs.grok.com/developers/models/grok-4.7",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude opus 5.6 api rates and context window",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's coding hour, token prices and managed agent fees",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on opus 5.6, video and the default model in claude",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

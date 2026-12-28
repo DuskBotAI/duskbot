@@ -183,6 +183,9 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
 .prose li::marker { color: var(--ink-3); font-weight: 500; }
 .prose code { padding: 2px 6px; border-radius: 6px; background: var(--wash); font-size: 0.86em; }
 .prose .code code, .prose .mock code { padding: 0; background: none; }
+/* a long address or command wraps instead of widening the page on a phone */
+.prose { overflow-wrap: anywhere; }
+.prose table { overflow-wrap: normal; }
 .prose hr { border: 0; height: 1px; background: var(--line); margin: 40px 0; }
 .prose blockquote { margin: 18px 0; padding: 14px 18px; border-radius: 16px; background: var(--wash); color: var(--ink-2); font-weight: 450; }
 .callout { display: block; margin: 20px 0; padding: 14px 18px 14px 46px; border-radius: 16px; background: var(--t-sky); color: var(--ink); background-repeat: no-repeat; background-position: 16px 17px; background-size: 18px; }

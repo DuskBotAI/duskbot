@@ -1,0 +1,179 @@
+{
+  "path": "/ai-plans/kimi",
+  "type": "plan-price",
+  "vendor": "kimi",
+  "title": "Kimi pricing by plan, Kimi Code limits and K3.1 Pro API rates",
+  "nav": "kimi pricing",
+  "h1": "how much does kimi cost?",
+  "description": "Kimi Plus costs {{kimi.intl_plus.month}} a month, Pro {{kimi.intl_pro.month}}, Max {{kimi.intl_max.month}} and Ultra {{kimi.intl_ultra.month}}. All include Kimi Code. See the yearly saving, China prices and K3.1 Pro API rates.",
+  "keyword": "kimi pricing",
+  "keywords": [
+    "kimi pricing",
+    "kimi k3 pricing",
+    "kimi membership price",
+    "kimi code pricing",
+    "kimi api pricing"
+  ],
+  "answer": "outside china, kimi costs {{kimi.intl_plus.month}} a month on plus, {{kimi.intl_pro.month}} on pro, {{kimi.intl_max.month}} on max and {{kimi.intl_ultra.month}} on ultra.[^kimi-intl] all of them include kimi code. china has its own prices in yuan, from {{kimi.go.month}} a month for go, which leaves kimi code out.[^kimi-membership] kimi bills api use separately. k3.1 pro costs {{kimi.models.k31.in}} per million uncached input tokens and {{kimi.models.k31.out}} per million output tokens.[^kimi-api]",
+  "tags": [
+    "kimi",
+    "moonshot",
+    "pricing",
+    "api"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/deepseek",
+    "/ai-plans/openrouter",
+    "/ai-plans/api-or-plan",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Kimi",
+    "props": [
+      "s-coins",
+      "s-map"
+    ],
+    "bubble": "where are you buying?"
+  },
+  "og_line": "even on a yearly plan, credits reset monthly.",
+  "sections": [
+    {
+      "h": "which kimi plan should i choose?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "kimi.intl_plus",
+          "kimi.intl_pro",
+          "kimi.intl_max",
+          "kimi.intl_ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**start with plus. it already has kimi code and agent swarm.**[^kimi-intl]\n\n- **pro** adds goal mode and your own kimi claw. its cloud computer uses credits even on days you leave it idle.[^kimi-membership]\n- **max** lets you run more agent tasks at once.\n- **ultra** has twice the agent credits of max. consider it if scheduled jobs regularly use up your balance.[^kimi-intl]"
+    },
+    {
+      "h": "why does kimi show two monthly prices?",
+      "md": "**the lower one is an average for people who pay for a year up front.** plus is {{kimi.intl_plus.month}} for one month, or {{kimi.intl_plus.year}} for the year, which works out at {{peryear kimi.intl_plus}} a month.[^kimi-intl]\n\nif you expect to use plus for at least {{months kimi.intl_plus}} months, the annual plan pays off. for a short project, pay monthly.\n\n| plan | 12 monthly payments | annual payment | you save |\n| --- | --- | --- | --- |\n| plus | {{year12 kimi.intl_plus}} | {{kimi.intl_plus.year}} | {{save kimi.intl_plus}} ({{savepct kimi.intl_plus}}) |\n| pro | {{year12 kimi.intl_pro}} | {{kimi.intl_pro.year}} | {{save kimi.intl_pro}} ({{savepct kimi.intl_pro}}) |\n| max | {{year12 kimi.intl_max}} | {{kimi.intl_max.year}} | {{save kimi.intl_max}} ({{savepct kimi.intl_max}}) |\n| ultra | {{year12 kimi.intl_ultra}} | {{kimi.intl_ultra.year}} | {{save kimi.intl_ultra}} ({{savepct kimi.intl_ultra}}) |"
+    },
+    {
+      "h": "what does kimi cost in china?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "kimi.go",
+          "kimi.plus",
+          "kimi.pro",
+          "kimi.max",
+          "kimi.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**go, at {{kimi.go.month}} a month, is sold in china only.** it covers documents, presentations and deep research. for kimi code you need plus, which costs {{diff kimi.plus.month kimi.go.month}} more a month.[^kimi-membership]"
+    },
+    {
+      "h": "why did kimi code stop when i still have credits?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "kimi.facts.pool",
+            "one pool for everything"
+          ],
+          [
+            "kimi.facts.code",
+            "kimi code"
+          ],
+          [
+            "kimi.facts.roll",
+            "unused credits"
+          ]
+        ]
+      },
+      "md": "**kimi code can hit its rolling limit while you still have monthly credits.** the kimi code console shows when you can try again.[^kimi-membership]\n\nsay you spend your last monthly credits on deep research on monday. even if the code limit resets overnight, you'll need more credits for tuesday's code review.\n\nto see what used your credits, click your avatar on the web and open **settings > subscription**. you'll find recent activity and the time of your next credit refresh.[^kimi-membership]"
+    },
+    {
+      "h": "how do kimi api rates compare per million tokens?",
+      "show": {
+        "t": "rates",
+        "models": [
+          "kimi-k3.1-pro",
+          "claude-sonnet-5-6",
+          "gpt-6.2-sol",
+          "deepseek-flash",
+          "grok-4.7"
+        ]
+      },
+      "md": "**kimi k3.1 pro, claude sonnet 5.6 and gpt-6.2 sol charge the same for uncached input and output.** kimi charges twice as much for cached input.\n\nif your app asks several questions about a long contract, put the contract first and each new question last. when kimi finds the unchanged text in its cache, you pay {{kimi.models.k31.cached}} per million tokens for that part.[^kimi-api]\n\nhere's the cost of reading ten million tokens from cache. cache writes and replies are separate.[^kimi-api]\n\n```text\nkimi k3.1 pro      {{times kimi.models.k31.cached 10}}\nclaude sonnet 5.6  {{times claude.models.sonnet.cached 10}}\ngpt-6.2 sol        {{times chatgpt.models.sol.cached 10}}\n```\n\nuse the [api cost calculator](/ai-plans/api-or-plan) to try your own mix of input, cache hits and output."
+    },
+    {
+      "h": "does a kimi membership cover api calls?",
+      "md": "**no. kimi bills api calls by the token.** you can use the api without buying a membership.[^kimi-api]\n\nwe make dusk bot, a desktop app for running ai bots. it can't use your kimi membership. open **settings > api keys** and add a key from an openai-compatible provider that offers kimi.[^dusk-start]\n\ndusk bot is free for personal use on your computer. your provider bills you for the tokens.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how much is kimi in us dollars?",
+      "a": "kimi's international plans start at {{kimi.intl_plus.month}} a month and go up to {{kimi.intl_ultra.month}}.[^kimi-intl] go isn't on that list. sign in to [kimi](https://www.kimi.ai/membership/pricing) to see the plans open to your account."
+    },
+    {
+      "q": "does kimi go include kimi code?",
+      "a": "no. kimi code comes with plus, pro, max and ultra. go is a plan for china only.[^kimi-membership]"
+    },
+    {
+      "q": "how do i stop kimi from spending my extra usage balance?",
+      "a": "on the web, open **settings > subscription management** and turn off [extra usage](https://www.kimi.ai/help/membership/membership-extra-usage). your balance stays in your account. if you leave extra usage on, hitting a rate limit can cost you money even with monthly credits left."
+    },
+    {
+      "q": "can i keep my kimi moderato or allegretto plan?",
+      "a": "yes. kimi still lets you renew these older plans. your benefits and auto-renewal settings stay the same.[^kimi-membership]"
+    }
+  ],
+  "holds": [
+    [
+      "kimi.models.k31.in",
+      "claude.models.sonnet.in"
+    ],
+    [
+      "kimi.models.k31.in",
+      "chatgpt.models.sol.in"
+    ],
+    [
+      "kimi.models.k31.out",
+      "claude.models.sonnet.out"
+    ],
+    [
+      "kimi.models.k31.out",
+      "chatgpt.models.sol.out"
+    ],
+    [
+      "kimi.models.k31.cached",
+      "2 * claude.models.sonnet.cached"
+    ],
+    [
+      "kimi.models.k31.cached",
+      "2 * chatgpt.models.sol.cached"
+    ],
+    [
+      "kimi.intl_plus.year",
+      "0.79 * 12 * kimi.intl_plus.month"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

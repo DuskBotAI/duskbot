@@ -53,7 +53,7 @@
     },
     {
       "h": "x needs a connection you configure",
-      "md": "**draft here first; connect x when you want to publish.** the twitter toolkit has a create-post action but no managed sign-in. use your own composio project key and auth configuration.[^3] the [x guide](/integrations/twitter) covers the connection.\n\nset sending to **ask every time**, with no daily allowance. read the text and account before **allow**.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^4]"
+      "md": "**draft here first; connect x when you want to publish.** the twitter toolkit has a create-post action but no managed sign-in. use your own composio project key and auth configuration.[^3] the [x guide](/integrations/twitter) covers the connection.\n\nset sending to **ask every time**, with no daily allowance. read the text and account before **allow**.\n\na new bot starts on **Full access**, where posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^4]"
     },
     {
       "h": "a draft is not a publishing strategy",

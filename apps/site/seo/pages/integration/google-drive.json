@@ -1,11 +1,11 @@
 {
   "path": "/integrations/google-drive",
   "type": "integration",
-  "title": "Google Drive AI assistant for file finding and tidy reviews",
+  "title": "How to connect Google Drive to Claude and get the latest copy",
   "nav": "google drive",
-  "h1": "a google drive assistant that finds the right file",
-  "description": "Find files, inspect sharing and plan folder moves with dusk bot and Google Drive. Copy three routines that keep the first review read only.",
-  "answer": "**walk into the meeting with the approved packet, not the newer notes beside it.** a google drive bot finds files, reads their details and inspects sharing. connect drive, choose its ai and start read only. it can hand you candidates and filing proposals. folder creation and moves need write access and an ask-first instruction if you want review.",
+  "h1": "how do i connect google drive to claude?",
+  "description": "Connect Google Drive on Claude's $0 plan. Read the latest version of a Google Doc, draft a review from notes and see which files Claude can move.",
+  "answer": "claude's $0 plan includes the google drive connector.[^4][^5] open [connectors](https://claude.ai/connectors), choose **Google Drive** and click **Connect**.[^6] sign in with the google account that has the file. in chat, click **+**, choose **Add from Google Drive** and paste the google doc link.[^4] on the web, claude keeps a copy that doesn't update. ask claude to read the latest version from drive.[^4]",
   "tags": [
     "files",
     "google",
@@ -29,97 +29,113 @@
     ],
     "bubble": "find the current copy"
   },
-  "og_line": "find the file, then decide what moves.",
+  "og_line": "ask for the current copy in drive.",
   "app": {
     "name": "Google Drive",
     "toolkit": "googledrive",
-    "intro": "**find the copy your team actually approved.** give the bot a folder or file description and your approval rule. ask for the name, folder and last-changed date beside each candidate. a newer notes file can sit right next to the signed-off packet.",
+    "intro": "**claude can read docs, sheets, slides and pdfs in google drive.** the drive connector can move, share or trash only files claude created.[^4] if you uploaded the file yourself, make that change in drive.\n\ndusk bot is a desktop app for running ai bots. give a filing bot read-only access to drive.[^1] ask it to list each signed agreement, its current folder and where it belongs under your filing rules. you can allow moves later and keep deletion off.\n\nbefore following the steps below, set **Sending on your behalf** to **Ask every time**. a new bot with permission to comment can otherwise post without asking.[^3]",
     "highlight": [
       {
         "slug": "GOOGLEDRIVE_FIND_FILE",
-        "use": "find this week's meeting packet in the folder you name"
+        "use": "[find a file](/integrations/google-drive/find-file) by folder, name, type or date in my drive or a shared drive"
       },
       {
         "slug": "GOOGLEDRIVE_GET_FILE_METADATA",
-        "use": "put the folder and last-changed date beside each matching copy"
+        "use": "compare folders and last edit dates without downloading the files"
       },
       {
         "slug": "GOOGLEDRIVE_LIST_PERMISSIONS",
-        "use": "show who has access to the handover file"
+        "use": "see who can open the handover file. on a shared drive, the first page lists at most 100 permissions.[^8]"
       },
       {
         "slug": "GOOGLEDRIVE_LIST_COMMENTS",
-        "use": "pull the open questions from comments on the brief"
+        "use": "pull open questions from the brief. deleted comments no longer include their text"
       },
       {
         "slug": "GOOGLEDRIVE_LIST_REVISIONS",
-        "use": "trace the revisions when you have competing copies"
+        "use": "compare revision dates. drive may omit older revisions, and the last entry may not be current"
       },
       {
         "slug": "GOOGLEDRIVE_DOWNLOAD_FILE",
-        "use": "download the file your connected account can access"
+        "use": "download an existing pdf as it is, or choose a format for a google doc"
+      },
+      {
+        "slug": "GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE",
+        "use": "export a doc, sheet or slide deck as a pdf. google limits the result to 10 MB.[^10]"
       },
       {
         "slug": "GOOGLEDRIVE_CREATE_FOLDER",
-        "use": "make a destination folder after you agree on its purpose"
+        "use": "paste the link to the existing parent folder. if several folders have the same name, a name alone picks the first"
+      },
+      {
+        "slug": "GOOGLEDRIVE_UPLOAD_FILE",
+        "use": "upload a new file up to 5 MB. a missing or invalid folder can send it to the top of my drive without warning"
       },
       {
         "slug": "GOOGLEDRIVE_MOVE_FILE",
-        "use": "put the signed agreement in its project folder under your filing rules"
+        "use": "move a signed agreement into its project folder. use a shortcut if it should appear in both places"
+      },
+      {
+        "slug": "GOOGLEDRIVE_CREATE_PERMISSION",
+        "use": "grant a reviewer access by email address. if permission changes overlap on a file, only the last takes effect.[^9]"
       }
     ],
-    "setup": "**keep the search in the right account.**\n\nconnect the google account holding the files. name the folder or file to start from, and begin with read-only permission.\n\nlabel work and personal accounts separately. you can connect up to five accounts per app. use the label in your request."
+    "setup": "**choose the google account that holds the files.** in dusk bot, select **Connect apps** and link your own composio account. choose google drive and sign in with google.[^1] label your accounts `work` and `personal`. include the label and folder link in your request.\n\nleave spreadsheet edits off for a [file organiser](/use-cases/file-organizer). the drive connection includes actions that change cell values. for rows and formulas, use [google sheets](/integrations/google-sheets)."
   },
-  "routines_intro": "**give the search a home and a rule.** name the folder and explain how you mark approved files. each run should find current work, not rearrange drive behind your back.",
+  "routines_intro": "**these three routines need only read access to google drive.** replace the folder names and rules with yours. you can also save naming rules in the bot's memory notes.\n\nsend the message to your bot. to try it now, open the routine in the bot's side panel and choose **Run now**.[^2]",
   "routines": [
     {
-      "name": "find the meeting packet",
-      "message": "every monday at 8, search my steering meeting folder in google drive for this week's packet. list candidate names and available last-changed dates here. use the approved-file naming rule in your memory notes. if several fit, show the choices. never move or rename files.",
-      "when": "mondays at 8:00",
-      "output": "this week's packet candidates, with unclear versions flagged"
+      "name": "which packet should i take to monday's meeting?",
+      "message": "every monday at 8 am, find this week's packet in the steering meeting folder in my work google drive. only filenames ending in -approved.pdf count, even if the notes are newer. list filenames, folders and last edit dates here. if there's no single match, show the choices and ask me. don't move or rename files.",
+      "when": "mondays at 08:00",
+      "output": "the approved packet or a shortlist for you"
     },
     {
-      "name": "sharing review for handover",
-      "message": "each thursday at 11, inspect files currently in my google drive handover folder. read the access checklist file in that folder and compare it with the permissions returned for each file. list differences and failed lookups here. never change permissions or create sharing links.",
+      "name": "who still has access to the handover files?",
+      "message": "every thursday at 11 am, read the access checklist google doc in the handover folder in my work google drive. for each other file, read every page of permissions. compare names and roles with the checklist. report extra or missing access here. list files you couldn't inspect separately. don't change permissions or create links.",
       "when": "thursdays at 11:00",
-      "output": "sharing differences for the handover owner to review"
+      "output": "sharing differences and any gaps in the review"
     },
     {
-      "name": "folder move proposal",
-      "message": "every friday at 2, inspect files currently in our google drive intake folder. match them to destination folders using the naming rules in your memory notes. show a filing proposal here and hold unclear matches for me. never create folders or move files.",
+      "name": "where should the new files go?",
+      "message": "every friday at 2 pm, list the files in the intake folder in my work google drive. the first word of each filename is a project code. match it to a folder with that code under projects. show proposed moves here. flag missing codes and any file with no match or several matches. don't create folders or move files.",
       "when": "fridays at 14:00",
-      "output": "a filing proposal, with ambiguous destinations left open"
+      "output": "a filing plan with unclear destinations left open"
     }
   ],
-  "asks": "**plan the tidy-up with read-only access.** dusk blocks folder creation, moves and sharing changes before they reach drive. a filing proposal needs none of them.\n\nif you later allow moves, write \"ask me before you change anything\". moves and sharing changes skip sending approval.[^3]\n\n- allow only the lookups, move file and create folder actions the job needs\n- broad write access can also allow deletion, emptying trash and public sharing without asking\n- comments and replies count as sends; those ask unless you allow a daily amount\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**choose Ask for approval to review moves and sharing changes.** on **Full access**, a bot with write permission can do both without asking.[^3] for filing, allow only the lookups you need and **Move File**. add **Create a folder** if the job calls for it.\n\ndusk bot counts **Create Permission** as a change. google emails people and groups by default when you grant access.[^9] **Ask every time** alone won't stop that notification. tell the bot “ask me before you change anything.”\n\ndusk bot counts comments and replies through connected apps as sends.\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\nthese sending rules don't cover a bot clicking **Send** or **Post** on a web page.",
   "cannot": [
-    "**move files while read only.** the same limit blocks renaming and sharing changes. a filing proposal needs none of them.",
-    "**export a google doc, sheet or slide while read only.** dusk counts that export as a change. allow only that action if needed.",
-    "**choose the approved copy without your rule.** give a naming rule or reference list. if several files fit, the bot should show the choices.",
-    "**run while its local host sleeps.** dusk cloud keeps scheduled reviews running when your computer is off."
+    "**move, rename or share files through a read-only connection.** dusk bot blocks changes before they reach drive. broad write access can also let a bot delete files, empty the trash or make a file public.",
+    "**use the Export Google Workspace file action on read-only access.** dusk bot treats that action as a change. to get a pdf of a google doc, try **Download a file** first. it counts as a read.",
+    "**tell which copy you approved from the edit date.** give the bot an approved folder, a naming rule or a list of signed-off files.",
+    "**run locally while your computer sleeps or the app is closed.** dusk bot catches up once if a run is less than 12 hours late. it skips older runs. dusk cloud wakes up for scheduled reviews.[^2][^14]"
   ],
   "sections": [
     {
-      "h": "get the list right before organising",
-      "md": "**moving the wrong file makes a tidy mess.** start with candidates and proposed destinations. use plain rules, such as where signed documents belong. unclear cases stay for review. [file organisation](/use-cases/file-organizer) has a broader routine.\n\nfor rows and formulas, use [google sheets](/integrations/google-sheets). drive also has spreadsheet-value actions. keep them outside a filing bot's allowance."
+      "h": "do i need a google drive mcp server to use claude?",
+      "md": "**no. use claude's built-in drive connector to find files.** the google workspace extension puts claude in a sidebar inside docs, sheets and slides.[^6][^7]\n\n| what you want | what to open | monthly cost |\n| --- | --- | --- |\n| find a file from claude | google drive in [connectors](/guides/claude-connectors) | $0 on claude free[^4][^5] |\n| work inside google docs | install [claude](https://workspace.google.com/marketplace/app/claude/12459801340) from google workspace marketplace. choose **Extensions**, **Claude**, then **Open Claude** | from $20 on claude pro[^5][^7] |\n| limit a filing bot to selected drive actions | **Connect apps** in dusk bot on your computer | $0 for personal use or $12 for a work license, plus any ai costs[^13] |\n\nto edit a google file from a claude chat, click **+** and open **Connectors**. turn on google docs, sheets or slides, then paste the file link.[^4]\n\ndusk bot runs claude through claude code.[^15] individual plans with claude code start at $20 a month for pro.[^5]"
     },
     {
-      "h": "tell it how your team marks approval",
-      "md": "**the packet you need can be older than yesterday's notes.** tell the bot what marks a file ready: an approved folder, a naming rule or a reference list.\n\nuse revisions and last-changed dates to trace the candidates. choose by your team's approval rule, then take the packet into the meeting."
+      "h": "why can't claude find my google drive file?",
+      "md": "**claude can only see files the connected google account can open.**[^4] try the link in drive with that account first.\n\n- **in chat**, open **+**, then **Connectors** and turn on google drive. try the doc link directly.[^4]\n- **in a private project**, choose **Files**, **+**, then **Drive**. you won't see that option in a shared project. google docs sync there, but changes in a large project can take hours.[^4]\n- **if claude asks you to reconnect**, select google drive in **Connectors**, then **Disconnect** and confirm. ask claude to use drive again to sign back in.[^4]\n- **at work**, a claude team or enterprise owner may need to enable drive. if google blocks the connection, ask your workspace administrator to review access for claude.[^4]"
+    },
+    {
+      "h": "how do i turn notes in google drive into a product review?",
+      "md": "**add your test notes to a claude chat and ask for the evidence behind each claim.** claude reads the text of a google doc through drive, but skips embedded images.[^4] type out any result that appears only in a screenshot.\n\n```\nread the current version of this google doc from drive.\ndraft a short product review based on my own tests.\nquote the note behind each claim below the draft.\nlist anything i still need to test. leave the rating to me.\n```"
     }
   ],
   "faq": [
     {
+      "q": "can i connect both my work and personal google drives?",
+      "a": "yes. in claude, open **Customize**, choose **Google Drive** and select **Add another account**. anthropic lists this as a beta on free, pro and max.[^11] in dusk bot, you can label up to 5 google drive accounts and choose which bots may use drive.[^1]"
+    },
+    {
       "q": "can chatgpt find a file in my google drive?",
-      "a": "**yes, after you connect drive.** choose your bot's ai and give it a folder, subject or naming rule. ask for candidates when the match is unclear."
+      "a": "yes, if your plan, location and workspace allow the google drive app. open **Plugins** or **Apps** in chatgpt, choose **Google Drive** and sign in with google.[^12] in dusk bot, you can also choose chatgpt for a bot and give it a folder or filename to search for.[^15]"
     },
     {
-      "q": "will it reorganise drive without asking?",
-      "a": "**keep it read only for proposals.** with write access, moves need no automatic approval. include the ask-first step when you allow them."
-    },
-    {
-      "q": "can i keep work and personal drive separate?",
-      "a": "**yes. label each account and name the label in the routine.** dusk supports up to five usable accounts per app. choose app access separately for each bot."
+      "q": "why did claude make a download instead of a google doc?",
+      "a": "claude creates a local file if you ask for a document without naming google. ask for a **google doc** by name. to edit an existing one, paste its link and enable the google docs connector.[^4]"
     }
   ],
   "sources": [
@@ -134,6 +150,63 @@
     {
       "label": "dusk bot docs: permissions and sends",
       "url": "/docs/computer"
+    },
+    {
+      "label": "anthropic, using google drive in claude chats and projects",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, connecting an app to claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, using claude inside google docs, sheets and slides",
+      "url": "https://support.claude.com/en/articles/16951679-use-claude-in-google-docs-sheets-and-slides",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google drive, listing file permissions",
+      "url": "https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/list",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google drive, granting access and notifying recipients",
+      "url": "https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google drive, export size limit",
+      "url": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, connecting multiple google accounts",
+      "url": "https://claude.com/changelog/connect-multiple-google-accounts",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai, connecting google drive to chatgpt",
+      "url": "https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot plans and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot docs, how dusk cloud works",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot docs, choosing an ai",
+      "url": "/docs/getting-started"
     }
   ],
   "keyword": "claude google drive",
@@ -141,37 +214,24 @@
     "chatgpt google drive",
     "google drive mcp"
   ],
-  "updated": "2026-11-12",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
-  },
-  "quick": {
-    "steps": [
-      "connect the right google account with read only access",
-      "give the folder link and your approved-file naming rule",
-      "ask for matching candidates with their last-changed dates",
-      "choose the file before discussing moves"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "calling the newest file the approved copy",
-      "fix": "use the team's actual approval rule."
-    },
-    {
-      "mistake": "giving a filing bot every write action",
-      "fix": "allow only the lookups and specific folder actions the job needs."
-    }
-  ],
-  "tip": {
-    "text": "the filename final-final is a question, not an approval rule."
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "worked": {
-    "intro": "an invented example, with made-up names.",
-    "before": "graham needs the meeting packet.\npacket-approved.pdf sits beside packet-notes.pdf.\nthe notes have the newer date.",
-    "after": "packet for graham\n- packet-approved.pdf: matches the approved-file rule\n- packet-notes.pdf: newer, still notes\nuse the approved packet for the meeting."
+    "h": "does a 20-minute ride back up an 8-hour battery claim?",
+    "intro": "**no. graham can report how the light worked on the ride.** the battery life is still a claim on the box.",
+    "before_label": "graham's google doc",
+    "before": "20 minutes in the rain.\nlight stayed on.\nbox says 8 hours per charge.\nrecharged before the next ride.",
+    "after_label": "draft for graham",
+    "after": "the light stayed on for my whole\n20-minute ride in the rain.\n\nfrom my notes\n“20 minutes in the rain.\nlight stayed on.”\n\nstill to test\n8 hours on a single charge."
   },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "apps",
+    "at": "connect google drive",
+    "caption": "in dusk bot, select **Connect** beside google drive. google docs and google sheets have separate entries."
+  }
 }

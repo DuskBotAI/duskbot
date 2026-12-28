@@ -1,0 +1,142 @@
+{
+  "path": "/ai-plans/claude-team-and-enterprise",
+  "type": "plan-price",
+  "title": "Claude Team pricing and what Enterprise costs with usage",
+  "nav": "claude team and enterprise",
+  "h1": "how much do claude team and enterprise cost?",
+  "description": "Claude Team Standard costs {{claude.team.month}} per seat per month or {{claude.team.year_month}} with annual billing. Enterprise costs {{claude.enterprise.year_month}} per seat per month plus usage at API rates.",
+  "keyword": "claude team pricing",
+  "keywords": [
+    "claude team pricing",
+    "claude enterprise pricing",
+    "claude enterprise cost",
+    "claude team plan price per user"
+  ],
+  "answer": "claude team costs {{claude.team.month}} a month per standard seat and {{claude.team_premium.month}} per premium seat. with annual billing, the monthly rates are {{claude.team.year_month}} for standard and {{claude.team_premium.year_month}} for premium.[^claude-team] team includes usage for {{claude.team.min_seats}} to {{claude.team.max_seats}} people. claude enterprise costs {{claude.enterprise.year_month}} per seat per month, billed annually for at least {{claude.enterprise.min_seats}} seats.[^claude-pricing] all enterprise usage costs extra at api rates.[^claude-enterprise]",
+  "tags": [
+    "claude",
+    "team",
+    "enterprise",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-code",
+    "/ai-plans/claude-limits",
+    "/ai-plans/chatgpt"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-briefcase",
+      "p-receipt"
+    ],
+    "bubble": "read the seat line twice"
+  },
+  "og_line": "what a seat buys and when usage costs extra.",
+  "holds": [
+    [
+      "claude.team.year_month",
+      "claude.enterprise.year_month"
+    ],
+    [
+      "claude.enterprise.min_seats * 12",
+      "240"
+    ]
+  ],
+  "sections": [
+    {
+      "h": "who needs a premium seat on claude team?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "claude.team",
+          "claude.team_premium",
+          "claude.enterprise"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "seats",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**start with standard unless you keep hitting your session limit.** standard already includes [claude code](/ai-plans/claude-code) and cowork. premium gives you {{ratio claude.team_premium.usage_x claude.team.usage_x}} times as much usage per session as standard. both seats have weekly limits.[^claude-team]\n\nyou can mix seats. here's the monthly cost for five people if only one needs premium.[^claude-team]\n\n```text\nper month        monthly plan   annual plan\n4 standard seats        {{times claude.team.month 4}}           {{times claude.team.year_month 4}}\n1 premium seat          {{claude.team_premium.month}}          {{claude.team_premium.year_month}}\ntotal                   {{sum claude.team.month claude.team.month claude.team.month claude.team.month claude.team_premium.month}}          {{sum claude.team.year_month claude.team.year_month claude.team.year_month claude.team.year_month claude.team_premium.year_month}}\n```"
+    },
+    {
+      "h": "how much does a year of seats cost?",
+      "show": {
+        "t": "seats",
+        "plans": [
+          "claude.team",
+          "claude.team_premium",
+          "claude.enterprise"
+        ],
+        "sizes": [
+          2,
+          5,
+          20,
+          50,
+          200
+        ]
+      },
+      "md": "**claude team standard and enterprise have the same annual price per seat.** if you have fewer than {{claude.enterprise.min_seats}} people, self-serve enterprise still charges for {{claude.enterprise.min_seats}} seats. every enterprise total above excludes usage.[^claude-pricing]\n\ntake a team of {{claude.enterprise.min_seats}} people on standard. upgrading one seat to premium adds {{diff claude.team_premium.year_month claude.team.year_month}} a month on annual billing. the bills match when enterprise usage reaches {{diff claude.team_premium.year_month claude.team.year_month}} a month **across all {{claude.enterprise.min_seats}} people**. above that, team costs less as long as you stay within its limits."
+    },
+    {
+      "h": "what does claude code add to an enterprise bill?",
+      "md": "**anthropic estimates claude code costs of {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} a month per developer at large companies.**[^claude-code-costs]\n\n```text\nper developer per month, annual billing\nenterprise seat          {{claude.enterprise.year_month}}\n+ claude code usage     {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}}\n= seat and claude code  {{sum claude.enterprise.year_month claude.facts.code_month_low}} to {{sum claude.enterprise.year_month claude.facts.code_month_high}}\n\npremium seat            {{claude.team_premium.year_month}}\n```\n\nchoose claude team premium if that workload fits within its limits. on enterprise, chat and cowork add to the bill too.[^claude-enterprise]"
+    },
+    {
+      "h": "why did claude stop when i still had usage left?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "claude.facts.team_shared",
+            "a limit on the whole team"
+          ],
+          [
+            "claude.facts.ent_none",
+            "what an enterprise seat holds"
+          ],
+          [
+            "claude.facts.weekly",
+            "when the week starts over"
+          ]
+        ]
+      },
+      "md": "**your team may have hit a shared limit.** on some claude team plans, your colleagues can use up the week's allowance while you're away. come back on thursday and your first message could draw on paid usage credits. if credits are off, you wait for the shared limit to reset.[^claude-limits]\n\nopen **settings > usage** to see when your own [weekly limit](/ai-plans/claude-limits) resets.[^claude-team] before upgrading a seat, find out which limit stopped the work."
+    },
+    {
+      "h": "when should we choose claude enterprise?",
+      "md": "**choose enterprise if you need audit logs, scim or custom data retention.** claude team already includes single sign-on and central billing.[^claude-pricing]\n\nif you buy enterprise online, you prepay for usage credits. everyone draws on the same balance, and work stops for the whole organization when it hits zero. through sales, you pay monthly for what you used. either way, admins can set spending limits for each person and the organization.[^claude-enterprise]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i buy claude team for one person?",
+      "a": "no. claude team requires at least {{claude.team.min_seats}} people. if you work alone, [claude pro](/ai-plans/claude) includes claude code for {{claude.pro.month}} a month.[^claude-pricing]"
+    },
+    {
+      "q": "can i mix standard and premium seats on claude team?",
+      "a": "yes. you can give one person premium and keep everyone else on standard. each seat belongs to a named person. you can't transfer unused allowance to a colleague.[^claude-team]"
+    },
+    {
+      "q": "what's the minimum cost of claude enterprise?",
+      "a": "self-serve claude enterprise starts at {{times claude.enterprise.year_month 240}} a year for {{claude.enterprise.min_seats}} seats, before usage.[^claude-pricing] buying through sales requires more seats. both options charge for every token at standard api rates.[^claude-enterprise]"
+    },
+    {
+      "q": "does a dusk bot team license include claude seats?",
+      "a": "no. we make dusk bot, a desktop app for running ai bots. the [team license](/pricing#plans) covers the app for work. each person signs in with their own ai account, and anthropic bills separately for claude.[^dusk-billing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

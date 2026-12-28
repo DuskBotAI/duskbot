@@ -1,0 +1,204 @@
+{
+  "path": "/guides/claude-code-settings",
+  "type": "guide",
+  "title": "Claude Code settings and which settings.json to edit",
+  "nav": "claude code settings",
+  "h1": "which claude code settings file should i edit?",
+  "description": "Find all four Claude Code settings files, trace a value to its source and copy a starter settings.json with each line explained.",
+  "keyword": "claude code settings",
+  "keywords": [
+    "claude code settings.json",
+    "claude code config",
+    "claude code settings file location"
+  ],
+  "tags": [
+    "claude code",
+    "settings",
+    "permissions"
+  ],
+  "related": [
+    "/guides/claude-code-themes",
+    "/guides/claude-code-memory",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-folder",
+      "p-magnifier"
+    ],
+    "bubble": "which file wins?"
+  },
+  "og_line": "trace a setting back to its file.",
+  "answer": "claude code settings control which model anthropic's coding agent uses and when it asks permission. edit `~/.claude/settings.json` for your defaults on this computer or `.claude/settings.local.json` for yourself in one project.[^commands.claude-code-settings.local_file] commit `.claude/settings.json` to share defaults with your team. for a setting like `theme`, the priority order is {{commands.claude-code-settings.precedence}}.[^commands.claude-code-settings.precedence]",
+  "table": {
+    "h": "where are the four claude code settings files?",
+    "intro": "the `~` tells you which folder to open. `~/.claude` is in your home folder. `.claude` on its own is inside your project.[^commands.claude-code-settings.user_file] read down until you find the first source that sets your key. permission lists can draw rules from several files.[^commands.claude-code-settings.precedence]",
+    "cols": [
+      "priority, highest first",
+      "file or flag",
+      "who gets the setting"
+    ],
+    "rows": [
+      {
+        "label": "managed",
+        "cells": [
+          "`managed-settings.json` or a policy sent to your device",
+          "everyone your organization includes in the policy"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "command line",
+        "cells": [
+          "`--settings` with json or a file path",
+          "you, for this session only"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "project local",
+        "cells": [
+          "`.claude/settings.local.json`",
+          "you, in this project. if you create the file yourself, add it to `.gitignore` before committing"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "shared project",
+        "cells": [
+          "`.claude/settings.json`",
+          "teammates who pull your commit"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "user",
+        "cells": [
+          "`~/.claude/settings.json`",
+          "you, in every project on this computer. on windows the file is `%USERPROFILE%\\.claude\\settings.json`"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i see which file set a value?",
+      "md": "start with the `Setting sources` line in claude code's status tab. it lists the sources that loaded, so you still need to look for the key in each one.[^commands.claude-code-settings.check_sources]\n\nopen the tab inside the terminal session where you noticed the change. commands are from the docs, read 28 december 2026.[^1]\n\n```\n/status\n```\n\n- `Command line arguments` means you should look at what followed `--settings` when you started claude code.[^1]\n- `(remote)` means the policy came from a server. if you can't see the policy, ask your administrator about the key.[^2]\n- for the files on your computer, search for the exact key in priority order. empty files won't appear in the list.[^1]\n\nsay only your user file and the shared file set `spinnerTipsEnabled`. the team's `true` beats your `false`, even if `Project local settings` appears because you saved a permission there. to hide the tips in this project, set `spinnerTipsEnabled` to `false` in the local file.[^1][^3]"
+    },
+    {
+      "h": "what should i put in my first settings.json?",
+      "md": "start with manual mode if you want to review edits before they happen. from version 2.1.283, claude code starts fresh interactive terminal sessions in auto when available.[^commands.claude-code-modes.default_start] auto can edit project files and run commands without asking you. a background model reviews actions for risk.[^commands.claude-code-modes.auto] claude code's rewind feature skips files that only bash changed.[^10]\n\nsave this starter in `~/.claude/settings.json` for your own terminal sessions. if you already have a file, merge the keys you want into it. keep your existing rules in the same `permissions` group.[^1][^3]\n\n```json\n{\n  \"$schema\": \"https://json.schemastore.org/claude-code-settings.json\",\n  \"spinnerTipsEnabled\": false,\n  \"permissions\": {\n    \"defaultMode\": \"default\",\n    \"ask\": [\"Bash(git push *)\"]\n  }\n}\n```\n\n- the outer braces enclose the settings. use strict json, with no comments or trailing commas.[^1]\n- `$schema` lets editors such as vs code suggest keys and flag mistakes as you type.[^1]\n- `spinnerTipsEnabled` set to `false` hides the rotating tips while claude works.[^3]\n- `permissions` groups the starting mode and tool rules. the first closing brace ends this group.[^3]\n- the value `default` for `defaultMode` means manual mode. {{commands.claude-code-modes.manual}}. claude can still read files in the working folder without asking.[^commands.claude-code-modes.manual]\n- `ask` requests approval for bash commands starting with `git push` even in auto mode. the star covers arguments. options between `git` and `push` can slip past this rule because it matches the command text.[^3][^5]\n\nstart a new terminal session and look for **manual mode on** below the claude code prompt.[^9]"
+    },
+    {
+      "h": "which file did a permission rule come from?",
+      "md": "open the permissions menu inside claude code to see the file behind each rule.[^5]\n\n```\n/permissions\n```\n\nfind `Bash(git push *)` under **ask** to verify the starter without pushing anything. when you approve a bash command permanently in the terminal, claude code saves the rule in your local file. look for it under **allow**.[^5]\n\nclaude code combines `permissions.allow` entries across files. an empty local list adds no approvals and leaves the team's rules in place.[^commands.claude-code-settings.lists_merge] when several rules match, claude code checks `deny` first, then `ask`, then `allow`. a local approval can't cancel a shared request for confirmation.[^5]"
+    },
+    {
+      "h": "how do i try a setting for one session?",
+      "md": "pass `--settings` when you start claude code. in bash or zsh, this brings the tips back for one session unless your organization sets that key.[^commands.claude-code-settings.cli_override]\n\n```bash\nclaude --settings '{\"spinnerTipsEnabled\": true}'\n```\n\nto keep a preference such as your [claude code theme](/guides/claude-code-themes), open the config menu inside claude code. the menu offers a few personal options and saves most choices in your user file.[^1][^commands.claude-code-settings.config_command]\n\n```\n/config\n```"
+    },
+    {
+      "h": "why is claude code ignoring my settings.json?",
+      "md": "claude code can skip a whole file for a trailing comma or skip a single malformed permission rule. this read-only command lists the errors. run it from the same project folder in your shell.[^1][^6]\n\n```sh\nclaude doctor\n```\n\n- **the shared file is missing.** claude code looks for `.claude/settings.json` in the session's working folder. starting in a subfolder can miss the team's file even when the local file loads. start at the repository root if that's where the shared file lives.[^1]\n- **the model stayed the same.** claude code reloads most settings as you edit, but reads `model` at startup. open a new session. at launch, the `--model` flag beats the `ANTHROPIC_MODEL` environment variable, which beats the file value.[^1][^7]\n- **the starting mode differs in vs code.** the extension ignores both project files when choosing the starting mode. look at `claudeCode.initialPermissionMode` in the extension settings.[^9]"
+    },
+    {
+      "h": "where is managed-settings.json on my computer?",
+      "md": "if the managed source shows `(file)`, look in the system folder for your operating system.[^2]\n\n- macos uses `/Library/Application Support/ClaudeCode/managed-settings.json`\n- linux and wsl use `/etc/claude-code/managed-settings.json`\n- windows uses `C:\\Program Files\\ClaudeCode\\managed-settings.json`\n\nif you see `(drop-ins)`, look in the neighboring `managed-settings.d` folder. your organization can also send policy without putting a file on your computer.[^2]"
+    },
+    {
+      "h": "can i look up a setting's source in code?",
+      "md": "yes. if you use anthropic's typescript agent sdk, its experimental `resolveSettings()` function reports the source of each top-level key. look at `provenance.spinnerTipsEnabled?.source` for the tips setting.[^4]\n\nthe result can differ from a live session. the function skips server policy unless you pass it in and never runs a policy helper.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why can't i find a claude code settings file after installing?",
+      "a": "installing claude code doesn't create a settings file. saving a theme creates your user file. if you set `CLAUDE_CONFIG_DIR`, look for `settings.json` in that folder instead.[^1]"
+    },
+    {
+      "q": "does claude code read permissions from ~/.claude.json too?",
+      "a": "no. claude code keeps account details, folder trust decisions and some [mcp server settings](/guides/claude-code-mcp-servers) in `~/.claude.json` in your home folder. put personal permission rules and hooks in `~/.claude/settings.json` inside the hidden `.claude` folder.[^1][^6]"
+    },
+    {
+      "q": "should i put coding rules in settings.json or claude.md?",
+      "a": "put team conventions and build instructions in `CLAUDE.md` so [claude code can remember them](/guides/claude-code-memory). to block a tool, use a permission rule in `settings.json` instead. claude code enforces tool rules even when a prompt asks for something else.[^5][^6]"
+    },
+    {
+      "q": "can i turn off usage reports in claude code settings?",
+      "a": "yes. by default, direct connections to anthropic send usage metrics to anthropic and third-party logging services. set `DISABLE_TELEMETRY` to the string `\"1\"` in your user file's `env` section. this can also disable remote control.[^3][^8]\n\nset `DISABLE_ERROR_REPORTING` the same way to stop separate reports to an error tracking service.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on claude code settings files and precedence",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on managed settings and system paths",
+      "url": "https://code.claude.com/docs/en/managed-settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code settings reference",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's typescript agent sdk and resolveSettings()",
+      "url": "https://code.claude.com/docs/en/agent-sdk/typescript#resolvesettings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission rules and bash matching",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on finding invalid settings",
+      "url": "https://code.claude.com/docs/en/debug-your-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code model selection at startup",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on usage metrics and error reporting",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on starting modes and manual approval",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code checkpoints and changes made by bash",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -8,9 +8,9 @@ url: https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer
 
 **no, it isn’t safe to give ai unrestricted control of your computer.** use a separate desktop. make the agent ask before it sends, buys or deletes. [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
 
-in dusk bot, new bots start on **Full access**. emails sent through connected apps wait for your approval. messages, comments and posts can go out without asking, up to 25 a day. the email rule doesn’t cover a click on **Send** in a browser. [2]
+in dusk bot, the desktop app we make, a new bot starts on **Full access**. emails sent through connected apps wait for your approval. messages, comments and posts can go out without asking, up to 25 a day. the email rule doesn’t cover a click on **Send** in a browser. [2]
 
 ## how do i know if an ai agent has too much access?
 
@@ -55,6 +55,14 @@ see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
 **don’t let claude cowork control your screen if you need it to stay inside one folder.** through an approved app, claude can change or delete files outside the folders you connected. cowork’s usual protection against permanent deletion doesn’t cover computer use. [5]
 
 one app approval can last up to 24 hours in the same session. it expires after 2 hours without use. close private documents first, since claude saves screenshots with the session. [5]
+
+## which ai agent apps ask before sending an email?
+
+**dusk bot does, for email sent through a connected app.** the email waits on a card you can read and edit, even at **Full access**, the default. the exception is **Allow a daily amount**, which lets emails go too. [2]
+
+messages, comments and posts can go out without asking, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
+
+none of this covers a send button the bot clicks on a web page, or outlook's send draft, reply all and forward. to approve sends in the bot's browser too, choose openbot by copilotkit. [6]
 
 ## what can dusk bot do without asking?
 

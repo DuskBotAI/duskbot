@@ -39,7 +39,7 @@
     "bubble": "who fixes it?"
   },
   "og_line": "what moves over and what you have to rebuild.",
-  "answer": "we make dusk bot for people who want separate bots on their existing chatgpt or claude plan.[^11] personal use on your computer costs $0.[^26] routines stop when it sleeps.[^27] for whatsapp, hermes agent is the closest open-source match.[^1] rakazo imports your schedules. in hermes you recreate them.[^5][^2] both offer hosting with ai from $20 a month.[^1][^3]",
+  "answer": "dusk bot, which we make, is an openclaw alternative: a desktop app for separate bots on your existing chatgpt or claude plan.[^11] personal use of dusk bot costs $0.[^26] its routines stop when your computer sleeps.[^27] for whatsapp, hermes agent is the closest open-source match.[^1] rakazo imports your schedules. in hermes you recreate them.[^5][^2] both offer hosting with ai from $20 a month.[^1][^3]",
   "verdict": {
     "them_title": "openclaw",
     "them": [
@@ -150,6 +150,10 @@
   },
   "sections": [
     {
+      "h": "what is easier to set up than openclaw?",
+      "md": "**dusk bot installs like any desktop app, with no terminal.** open it, make a bot and give it a job.[^11] free ai models come with it, so you can start with no api key, ai account or card. add your chatgpt or claude plan later.[^25]\n\nit can bring in openclaw bots from the same computer: their settings, memory, skills and routine list. it doesn't read logins or keys, and it changes nothing in openclaw's folder.\n\nif the terminal was your only problem, try openclaw's own desktop apps first. they now guide you through a first chat without it.[^8]"
+    },
+    {
       "h": "can i keep openclaw and stop looking after the server?",
       "md": "**yes. hostinger charges $119.76 up front to run openclaw for 24 months.** the advertised $4.99 monthly rate rises to $9.99 at renewal.[^28]\n\nopenclaw itself is free under the mit licence and has no paid tier.[^6] if you like your setup, compare [openclaw hosting prices](/alternatives/openclaw-hosting) before moving your agent.\n\nthe $20 monthly alternatives cover different costs.\n\n- **hermes cloud** comes with nous portal plus, including ai usage.[^1]\n- **rakazo standard** includes ai and $7.50 of computer time. idle time doesn’t count.[^3]\n- **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately.[^12][^26]"
     },
@@ -189,7 +193,7 @@
       "a": "yes, if you pair your phone with dusk cloud. if you pair it with your laptop, the laptop must stay awake with dusk bot open.[^12][^13]\n\non your laptop, a missed routine runs once if it’s less than 12 hours late. reopen the app at 10 am and your 8 am report runs late. reopen it at 9 pm and the app skips it.[^27]\n\nget the iphone app from the app store or the android `.apk` from [our download page](/download). both send notifications.[^13]"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",

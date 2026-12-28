@@ -6,11 +6,11 @@ url: https://dusk.bot/agents-when-laptop-closed
 
 # which ai agents keep running when i close my laptop?
 
-these keep running with your laptop closed, in the maker's cloud: chatgpt scheduled tasks and muse (free, with limits), claude cowork, claude duet and openai's dots ($20 a month) and grok bot ($30). [9] [10] [11] [15] [18] [20]
+ai agents that run in the cloud or on a server keep going. dusk bot, which we make, does on dusk cloud, from $20 a month, or on your own server. [2] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
 
-openclaw, hermes agent and dusk bot stop when the laptop sleeps, unless you run them on a server or pay for a hosted computer. we make dusk bot. dusk cloud costs $20 a month, or $50 with a work license. [2] [3]
+dusk bot fits if you want several bots, each with its own job, on the ai plan you already have. on the laptop itself, they stop when it sleeps. [1] for one simple daily job, chatgpt does it for $0. [11] claude, grok bot and others also run in their makers' clouds. [9] [8]
 
 ## which ai agents run with the laptop closed, and what do they cost?
 
@@ -72,6 +72,8 @@ confirm the time and select **schedule**. [9] leave the laptop shut through the 
 | dusk bot on dusk cloud [2] [3] | $20 for plus, $50 for pro | wakes for routines. pro includes a work license for one person. |
 | [grok bot](https://dusk.bot/guides/grok-tasks), xai's agent app [8] [15] | $30 on the x subscription's premium plan | includes ai usage and a cloud browser. routines keep running even with every device off. |
 
+if one daily digest is all you need, chatgpt free is the cheaper pick. if you want ai usage and hosting in one price, look at grok bot. [11] [15]
+
 if the report is due at 7 am, leave time for the job itself. on eligible paid plans, chatgpt can schedule a 7 am task to start up to 5 minutes early or late. delivery can take longer. [11] gemini may miss the 6:45 am export altogether. [12]
 
 grok bot allows scheduled runs 5 minutes apart. if you ask it to watch a web page for changes, the shortest interval is 15 minutes. [16]
@@ -126,6 +128,12 @@ plus and pro include a 3-day free trial, once per card. dusk cloud sleeps when i
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
 in dusk bot, see which computer runs your bots before you close the lid.
+
+## where can i host an ai agent without setting up a server?
+
+**dusk cloud is a computer we host and look after for your dusk bots.** pick a plan, sign in under settings, and it's ready in about a minute. [2] plus costs $20 a month with 2 vcpu, 4 gb of ram, a 20 gb disk and daily backups.
+
+for work, pro costs $50 and includes a license for one person. [3] you sign in to your own ai there, or start with the free models it comes with. if you'd rather run openclaw or hermes agent, hostinger and nous research host those. [25] [26]
 
 ## how much would a server cost for a client campaign?
 

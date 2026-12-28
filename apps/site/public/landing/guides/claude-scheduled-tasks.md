@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-scheduled-tasks
 
 claude cowork and claude code can run scheduled tasks in the cloud while your laptop sleeps. [1] [2] scheduling starts with claude pro at $20 a month or $200 a year. [7]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
 
 local claude code tasks and cowork tasks that use a local folder need your laptop awake with claude desktop open. [1] [3] a local `/loop` stops when the computer sleeps or the session ends. [4]
 
@@ -86,7 +86,9 @@ if a late report would be useless, put a cutoff in the desktop task’s prompt. 
 
 ## do i need another app for a weekly report?
 
-**no. if you already pay for claude, use cowork for the google drive report.** [1] we make dusk bot, a desktop app for running ai bots. it’s useful if you want each bot to have its own job, memory and schedule. [5] [9]
+**no. if you already pay for claude, use cowork for the google drive report.** [1]
+
+if you want the same schedule on another ai, dusk bot lets each bot use claude, chatgpt, gemini or grok and keep its own routines. we make it. it’s a desktop app, and each bot has its own job and memory. [5] [9]
 
 ask a bot to review new product briefs every monday. its routine card shows upcoming runs. open the routine in that bot’s side panel to see recent runs or choose **run now**. [5]
 

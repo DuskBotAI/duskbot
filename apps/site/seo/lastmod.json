@@ -132,24 +132,24 @@
   "lastmod": "2026-12-28"
  },
  "/agents-when-laptop-closed": {
-  "hash": "f62300fb21511534",
-  "lastmod": "2026-12-28"
+  "hash": "0524d47255731f9e",
+  "lastmod": "2026-12-29"
  },
  "/ai-agent-that-controls-your-computer": {
-  "hash": "220e371d4b56c0a9",
-  "lastmod": "2026-12-28"
+  "hash": "7075de353231ac24",
+  "lastmod": "2026-12-29"
  },
  "/ai-employees": {
-  "hash": "c4244c95438585a4",
-  "lastmod": "2026-12-28"
+  "hash": "5f397162eb471b40",
+  "lastmod": "2026-12-29"
  },
  "/ai-executive-assistant": {
   "hash": "8e6016e7f2568954",
   "lastmod": "2026-12-28"
  },
  "/ai-group-chat": {
-  "hash": "3ddf23dac6c1081d",
-  "lastmod": "2026-12-28"
+  "hash": "7b506c69bd0249d2",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/antigravity": {
   "hash": "1fe1e2578ebf7a64",
@@ -304,12 +304,12 @@
   "lastmod": "2026-12-28"
  },
  "/ai-teammates": {
-  "hash": "7888a6ef04685609",
-  "lastmod": "2026-12-28"
+  "hash": "5e55c6c9b72633c4",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/ai-assistant-you-text": {
-  "hash": "366c107ac7a98e37",
-  "lastmod": "2026-12-28"
+  "hash": "256b8a2e20398562",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/chatgpt": {
   "hash": "92b54dc4b6dac491",
@@ -328,8 +328,8 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/claude-cowork": {
-  "hash": "f1231d1811ae23f7",
-  "lastmod": "2026-12-28"
+  "hash": "cf47f81dd05c68b7",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/claude-duet": {
   "hash": "b692442190925315",
@@ -340,8 +340,8 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/grok-bot": {
-  "hash": "74681c6a0509e18d",
-  "lastmod": "2026-12-28"
+  "hash": "bb3cc41a11c7e66a",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/gumloop": {
   "hash": "3806356397d8161d",
@@ -352,12 +352,12 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/lindy": {
-  "hash": "d8a6e30aa880eac9",
-  "lastmod": "2026-12-28"
+  "hash": "17158b91597001cd",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/manus": {
-  "hash": "3cc66333062c223f",
-  "lastmod": "2026-12-28"
+  "hash": "64bfc05424e25d5f",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/muse": {
   "hash": "a300c8b55e4ebfe2",
@@ -372,12 +372,12 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/openclaw": {
-  "hash": "583907512ea894d1",
-  "lastmod": "2026-12-28"
+  "hash": "daad52db2dbac9ca",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/openclaw-hosting": {
-  "hash": "28dafdb2df2acffd",
-  "lastmod": "2026-12-28"
+  "hash": "ef75cc655e2a5612",
+  "lastmod": "2026-12-29"
  },
  "/alternatives/perplexity-comet": {
   "hash": "7e15d24cafec03d0",
@@ -472,8 +472,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/apps-that-use-your-ai-subscription": {
-  "hash": "4122c8cea7e882b9",
-  "lastmod": "2026-12-28"
+  "hash": "ae9bb845523a55d7",
+  "lastmod": "2026-12-29"
  },
  "/guides/best-ai-assistant": {
   "hash": "94a614a1a457a4b8",
@@ -544,8 +544,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/claude-code-telegram-discord-slack": {
-  "hash": "0f1f4af0c66fe4b1",
-  "lastmod": "2026-12-28"
+  "hash": "9168f69d76a96935",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-code-ultracode": {
   "hash": "53f0370c153ae7ff",
@@ -568,8 +568,8 @@
   "lastmod": "2026-11-12"
  },
  "/guides/claude-scheduled-tasks": {
-  "hash": "8a93bd43e656add5",
-  "lastmod": "2026-12-28"
+  "hash": "ccde232c92e81359",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-skills": {
   "hash": "b5ffebc923f46cf9",
@@ -620,8 +620,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
-  "hash": "c8cc5e4767c8d02b",
-  "lastmod": "2026-12-28"
+  "hash": "39dfde236d71a91f",
+  "lastmod": "2026-12-29"
  },
  "/guides/is-openclaw-safe": {
   "hash": "598c621cf5a649fb",
@@ -700,8 +700,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/self-hosted-ai-agent": {
-  "hash": "5630db04d2bf6b2f",
-  "lastmod": "2026-12-28"
+  "hash": "7f5b4699b48b2262",
+  "lastmod": "2026-12-29"
  },
  "/guides/uninstall-claude-code": {
   "hash": "e3c662682297dbe5",
@@ -1016,8 +1016,8 @@
   "lastmod": "2026-12-28"
  },
  "/personal-ai-agent": {
-  "hash": "6c3c61292dd68d29",
-  "lastmod": "2026-12-28"
+  "hash": "7eae934e76e21025",
+  "lastmod": "2026-12-29"
  },
  "/routines/dropbox-inbox-folder-sort": {
   "hash": "a7c8f716cc0a8445",
@@ -1068,12 +1068,12 @@
   "lastmod": "2026-12-28"
  },
  "/run-claude-code-24-7": {
-  "hash": "2b61fefb94b4b080",
-  "lastmod": "2026-12-28"
+  "hash": "69b4731175e44607",
+  "lastmod": "2026-12-29"
  },
  "/scheduled-ai-tasks": {
-  "hash": "dda95a38ddf586cb",
-  "lastmod": "2026-12-28"
+  "hash": "830e9891734255bb",
+  "lastmod": "2026-12-29"
  },
  "/tools/always-on-cost": {
   "hash": "0a9525f561abda42",
@@ -1160,8 +1160,8 @@
   "lastmod": "2026-12-28"
  },
  "/use-your-ai-subscription": {
-  "hash": "c72f1629c2d3f02f",
-  "lastmod": "2026-12-28"
+  "hash": "130287021ed5a61d",
+  "lastmod": "2026-12-29"
  },
  "/vs/antigravity-vs-claude-code": {
   "hash": "66e05cfbd11ff32e",
@@ -1296,8 +1296,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw-vs-hermes-agent": {
-  "hash": "e92868ae06bdd84e",
-  "lastmod": "2026-12-28"
+  "hash": "df6e66cddabec375",
+  "lastmod": "2026-12-29"
  },
  "/vs/openclaw-vs-manus": {
   "hash": "9dcc6d9fdab60cc7",

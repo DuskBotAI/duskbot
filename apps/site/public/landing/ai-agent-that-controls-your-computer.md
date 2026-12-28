@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-agent-that-controls-your-computer
 
 yes, an ai agent can read your screen, move the mouse and type in your apps. our desktop app, dusk bot, costs $0 for personal use on your computer. [1] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
 
 for web tasks, let the bot use its own browser so you keep your mouse. share your screen only if it needs an app installed there. a separate desktop on dusk cloud plus costs $20 a month and works while your laptop sleeps. [2]
 
@@ -48,6 +48,12 @@ don’t sign in, follow links or fill in a form.
 ```
 
 compare the phone number and address with the page. for opening hours, the right answer is “not listed”. if the bot found the hours elsewhere, it missed the instruction to stay on one page. point that out and try again.
+
+## which ai agent has its own computer i can watch live?
+
+**a dusk bot can have its own browser, and its own desktop on dusk cloud or your server.** you keep your mouse. open **Screen** to watch it live. [1]
+
+choose **Take control** to click and type yourself, for a sign-in or a captcha. then hand control back. [1] on a mac or a 64-bit windows 10 or 11 pc, you can also point a bot at your own screen, on purpose.
 
 ## how do i stop the ai or take back the mouse?
 

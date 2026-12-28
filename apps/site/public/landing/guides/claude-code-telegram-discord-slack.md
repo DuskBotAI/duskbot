@@ -8,9 +8,9 @@ url: https://dusk.bot/guides/claude-code-telegram-discord-slack
 
 **claude code has its own telegram route: a channel.** you make a bot with botfather, install anthropic's telegram plugin and start claude with `--channels`.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-code-telegram-discord-slack#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-code-telegram-discord-slack#how-made)
 
-discord and imessage work the same way. it's a research preview, and it answers only while that session is open on a computer that's on. the old slack app is retired. to text a bot with a memory and a schedule instead, use an app such as dusk bot.
+discord and imessage work the same way. it's a research preview, and it answers only while that session is open on a computer that's on. the old slack app is retired. to text a bot with a memory and a schedule instead, use dusk bot, the desktop app we make.
 
 ## every route, side by side
 
@@ -100,7 +100,11 @@ no. messages arrive only while the claude code session is open. run it on a serv
 
 ### can i run a discord bot on my claude or chatgpt plan?
 
-for claude, anthropic's discord channel runs on your claude sign-in. a dusk bot can answer in discord too, on claude or chatgpt, through the vendor's own app with your own sign-in. [1] [5] [7]
+**yes, with dusk bot, which we make.** a bot in the app can answer in discord and telegram while it thinks with the claude or chatgpt plan you signed in to. [5] [7]
+
+paste the bot's token, then claim it with a pairing link or code. only you can talk to it until you let in a person or a group.
+
+it answers while the computer or server running dusk bot is on. on dusk cloud, a message wakes it. for one claude code session, anthropic's own discord channel is simpler. [1]
 
 ### can i use claude code in slack?
 

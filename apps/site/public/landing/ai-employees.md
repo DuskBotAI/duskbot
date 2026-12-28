@@ -8,9 +8,9 @@ url: https://dusk.bot/ai-employees
 
 an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes. a dusk bot work license costs $12 a month on your computer. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-employees#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-employees#how-made)
 
-we make dusk bot for people who want to choose the ai for each role. [8] if you prefer ready-made roles, sintra costs $48.50 month to month. [3] start with a weekly task you can verify in two minutes.
+we make dusk bot, a desktop app, for people who want to choose the ai for each role. [8] if you prefer ready-made roles, sintra costs $48.50 month to month. [3] start with a weekly task you can verify in two minutes.
 
 ## how much does an ai employee cost per month?
 
@@ -41,8 +41,6 @@ see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-busines
 
 you decide what price to offer, which delivery date to promise and whether to issue a refund.
 
-see also: [sintra alternatives](https://dusk.bot/alternatives/sintra)
-
 ## how do i hire an ai employee for the first time?
 
 **test it on a job where you already know the answer.** find an old brief that calls for delivery by a particular date. make a copy of the supplier's quote. remove the delivery date from the copy and leave the shipping date in.
@@ -61,6 +59,16 @@ leave both files alone. don't contact the supplier.
 the bot should flag the missing delivery date without a hint from you. if it marks the requirement as met, read the line it cites. a shipping date alone fails the test.
 
 review the first few quotes closely. send corrections in a direct message. a dusk bot remembers what you tell it there. it doesn't learn from group chats. [11]
+
+## which ai employee app fits a solo founder?
+
+**dusk bot fits a founder who already pays for an ai plan and wants a few focused bots.** each has its own job, memory and app access, and they can hand work to each other in a group. [8] [6]
+
+a work license for one person costs $12 a month on your own computer. dusk cloud pro costs $50 a month and includes the license. [2] your ai provider bills you separately. [1]
+
+if you'd rather not set up the roles yourself, sintra comes with them ready-made. [3]
+
+see also: [sintra alternatives](https://dusk.bot/alternatives/sintra)
 
 ## what would a team of three pay?
 

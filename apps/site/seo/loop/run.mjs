@@ -367,7 +367,11 @@ async function pullRequest({ settings, log }, ledger, git) {
 async function askAssistants({ settings, state, today, log }) {
   const file = path.resolve(siteDir, settings.aeo), last = state.read('aeo.json', { day: null }).day;
   if (!fs.existsSync(file) || (last && daysBetween(last, today) < 7)) return;
-  try { state.write('aeo.json', { day: today, answer: await runJson(file) }); log(`ai answer tracker: read, in ${state.file('aeo.json')}`); } catch (err) { log(`ai answer tracker: ${err.message}`); }
+  try {
+    const answer = await runJson(file);
+    if (answer?.skipped) return log(`ai answer tracker: ${answer.skipped}`);
+    state.write('aeo.json', { day: today, answer }); log(`ai answer tracker: read, in ${state.file('aeo.json')}`);
+  } catch (err) { log(`ai answer tracker: ${err.message}`); }
 }
 
 function report(ctx, { snapshot, plan, ledger, results }) {

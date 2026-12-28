@@ -13,7 +13,7 @@
     "claude scheduled tasks on phone"
   ],
   "answer": "claude cowork and claude code can run scheduled tasks in the cloud while your laptop sleeps.[^1][^2] scheduling starts with claude pro at $20 a month or $200 a year.[^7] local claude code tasks and cowork tasks that use a local folder need your laptop awake with claude desktop open.[^1][^3] a local `/loop` stops when the computer sleeps or the session ends.[^4]",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -119,7 +119,7 @@
     },
     {
       "h": "do i need another app for a weekly report?",
-      "md": "**no. if you already pay for claude, use cowork for the google drive report.**[^1] we make dusk bot, a desktop app for running ai bots. it’s useful if you want each bot to have its own job, memory and schedule.[^5][^9]\n\nask a bot to review new product briefs every monday. its routine card shows upcoming runs. open the routine in that bot’s side panel to see recent runs or choose **run now**.[^5]\n\nlocal routines need dusk bot open and your computer awake. dusk bot catches up once if you return less than 12 hours late. reopen at 9 pm and it skips an 8 am briefing.[^5]\n\ndusk cloud runs the briefing on time. plus costs $20 a month for personal use.[^5][^10] before [changing schedulers](/scheduled-ai-tasks), review your ai provider’s terms and usage limits for unattended work."
+      "md": "**no. if you already pay for claude, use cowork for the google drive report.**[^1] \n\nif you want the same schedule on another ai, dusk bot lets each bot use claude, chatgpt, gemini or grok and keep its own routines. we make it. it’s a desktop app, and each bot has its own job and memory.[^5][^9]\n\nask a bot to review new product briefs every monday. its routine card shows upcoming runs. open the routine in that bot’s side panel to see recent runs or choose **run now**.[^5]\n\nlocal routines need dusk bot open and your computer awake. dusk bot catches up once if you return less than 12 hours late. reopen at 9 pm and it skips an 8 am briefing.[^5]\n\ndusk cloud runs the briefing on time. plus costs $20 a month for personal use.[^5][^10] before [changing schedulers](/scheduled-ai-tasks), review your ai provider’s terms and usage limits for unattended work."
     }
   ],
   "faq": [

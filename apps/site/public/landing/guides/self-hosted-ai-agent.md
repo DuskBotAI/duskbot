@@ -8,9 +8,9 @@ url: https://dusk.bot/guides/self-hosted-ai-agent
 
 a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads. [32]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/self-hosted-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/self-hosted-ai-agent#how-made)
 
-dusk bot, which we make, suits people who want several bots with separate memories. [18] work use costs $12 a month. [15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model. [1] [13] its smallest recommended local chat model needs 8 gib. [10] to search files offline, use localai with a local model. [14] [19]
+dusk bot, which we make, suits people who want several bots with separate memories. [18] personal use costs $0 and work use $12 a month. [15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model. [1] [13] its smallest recommended local chat model needs 8 gib. [10] to search files offline, use localai with a local model. [14] [19]
 
 ## which self-hosted ai agents are open source?
 
@@ -115,7 +115,9 @@ look at the fallbacks too. openclaw can switch to one if your first choice hits 
 
 ## how do i run dusk bot on my own server?
 
-**paste the command from the app into the terminal on a fresh ubuntu server.** you need root or sudo access. setup takes about 10 minutes. you don’t need a domain or an open port for dusk bot. [8]
+**dusk bot runs on your own ubuntu 22.04 or 24.04 server with 2 gb of memory or more.** on a fresh server, paste the one line the app gives you and wait about ten minutes. you need root or sudo access, but no domain or open port. [8]
+
+you bring the ai. the app is free for personal use and source-available under polyform noncommercial, so it is not open source. [9]
 
 the app and server connect through a relay at `link.dusk.bot` using a key only they hold. [8] if you use a cloud model, your prompts go straight to your ai provider. [35]
 

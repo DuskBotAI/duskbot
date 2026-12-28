@@ -13,8 +13,8 @@
     "manus ai review",
     "manus ai vs claude"
   ],
-  "answer": "**need a finished deck, or a bot that knows next week's job?** manus bundles cloud tasks, models and credits. dusk keeps ongoing bots on the ai you choose, with your provider billing usage.[^1][^2][^3]\n\nas of 12 november 2026, manus is independent again after the meta deal unwound. old meta-owned descriptions miss the second half.[^10]",
-  "updated": "2026-11-20",
+  "answer": "dusk bot, which we make, is a manus alternative that runs on your own computer: macos, windows 10 and 11, or ubuntu 24.04 (beta).[^3] dusk bot fits if you want bots that keep a job and a memory, on the ai you choose. chats and files stay on your disk. your prompts still go to your ai provider unless you run a local model. personal use costs $0.[^2] pick manus for finished slides, websites and research made in its cloud.[^4]",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
@@ -138,7 +138,7 @@
         "label": "getting into chat",
         "cells": [
           "web without installing; desktop and phone apps, slack, telegram",
-          "desktop app; iphone app or android browser paired to your computer or cloud"
+          "desktop app; iphone or android app paired to your computer or cloud"
         ],
         "src": [
           7,
@@ -152,7 +152,7 @@
   "sections": [
     {
       "h": "daily credits and monthly credits are different",
-      "md": "**the free daily allowance won't tell you what pro gets done.** manus free lists 300 credits a day; pro lists 4,000 a month. pro allows 20 tasks at once, versus 3 on free.[^1]\n\ntry a job you actually need and see how much allowance it uses. dusk leaves ai usage with your provider.[^2] free personal desktop use still needs that ai.\n\ncompare the recurring job, your existing ai allowance and hosting needs. the [agent cost guide](/guides/how-much-does-an-ai-agent-cost) separates those costs."
+      "md": "**the free daily allowance won't tell you what pro gets done.** manus free lists 300 credits a day; pro lists 4,000 a month. pro allows 20 tasks at once, versus 3 on free.[^1]\n\ntry a job you actually need and see how much allowance it uses. dusk leaves ai usage with your provider.[^2] the desktop app also comes with free models, so you can try a job before you connect a plan.[^3]\n\ncompare the recurring job, your existing ai allowance and hosting needs. the [agent cost guide](/guides/how-much-does-an-ai-agent-cost) separates those costs."
     },
     {
       "h": "the ownership story has a second half",

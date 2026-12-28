@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/claude-cowork
 
 # a claude cowork alternative when you want more ai choices
 
-**give each job the ai you want doing it.** dusk bot offers separate bots with their own chats and memory, on your disk, your server or dusk cloud. [3] [4] [7]
+dusk bot, which we make, is a claude cowork alternative for people who want more than one ai.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/claude-cowork#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/claude-cowork#how-made)
 
-claude already supports windows and linux beta, alongside macos, web and phones. [2] as of 12 november 2026, cowork is becoming just claude. [1] switching makes more sense for ai choice than platform support.
+dusk bot keeps several bots in one desktop app, and each can run on claude, chatgpt, gemini, grok or a local model. [3] switch a bot's ai at any time, and it keeps its chats, files and memory. [7] personal use on your computer costs $0. [8] if claude alone does the job, stay with it: it runs on windows and macos, with linux in beta. [2]
 
 ## the short version
 
@@ -31,7 +31,7 @@ claude already supports windows and linux beta, alongside macos, web and phones.
 |  | dusk bot | claude, formerly cowork |
 | --- | --- | --- |
 | desktop systems [2] [3] | macos 12+, windows 10/11 64-bit, ubuntu 24.04 beta | macos and windows; ubuntu/debian linux beta with cowork available |
-| phone and web [2] [5] | iphone app with notifications; paired browser on android | web, ios and android |
+| phone and web [2] [5] | iphone app and an android .apk, both with notifications | web, ios and android |
 | which engine [6] [3] [7] | each bot can use a different ai, api provider or local model | anthropic claude models; enterprise can use claude through its own cloud provider |
 | entry cost [1] [6] [8] | personal desktop use is free; the ai provider bills ai usage | paid plan needed for hand-off and scheduling; pro $20 monthly |
 | work while the laptop is shut [12] [13] [4] [5] | pair with dusk cloud for access while your computer is off | since 6 october 2026, new tasks on pro, max and ultra run in the cloud, and scheduled tasks keep running while your computer sleeps |
@@ -54,7 +54,7 @@ if cost is the sticking point, read the [pricing guide](https://dusk.bot/guides/
 
 dusk bot supports macos 12+, windows 10/11 64-bit and ubuntu 24.04 beta, through .deb or appimage. [3] use the listed linux versions; beta support stops short of every distribution.
 
-claude has ios and android apps. dusk's iphone app is in the app store and can notify you of replies. on android, use the browser without notifications until the google play app arrives. [2] [5]
+claude has ios and android apps. dusk's iphone app is in the app store. on android, get the .apk from [our download page](https://dusk.bot/download); it isn't on google play yet. both notify you of replies. [2] [5]
 
 ## choose the ai arrangement you want to live with
 
@@ -76,7 +76,7 @@ we didn't run matching file tasks on every operating system or benchmark the eng
 | --- | --- |
 | i need windows | try current claude desktop |
 | i want a different ai for each job | try separate dusk bots |
-| i need phone notifications now | dusk's iphone app can notify you; its android browser can't |
+| i need phone notifications now | dusk's iphone and android apps both notify you |
 | i want new tasks to stay local | compare dusk’s local option with claude’s cloud move |
 
 ## mistakes people make

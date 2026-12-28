@@ -11,8 +11,8 @@
     "lindy ai pricing",
     "lindy ai review"
   ],
-  "answer": "**keep lindy if your team lives in its work channels and shared credit pool.** it offers a hosted assistant for email, meetings, leads and reports. dusk gives you bots with separate jobs, memories and ai choices. the provider bill stays separate too. compare the full work cost: dusk’s free desktop use covers personal jobs; business use needs a license.[^1][^2][^3][^4]",
-  "updated": "2026-11-20",
+  "answer": "dusk bot, which we make, is a lindy alternative that costs $0 for personal use on your own computer, on the ai plan you already have.[^3][^5] connect gmail and google calendar, and a dusk bot can read them, brief you on a schedule and draft replies.[^9][^10] work use needs a license, $12 a month, and your ai provider bills you separately.[^4][^3] keep lindy if your team wants one hosted assistant in slack, email and imessage.[^1][^2]",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
@@ -78,7 +78,7 @@
         "label": "ways to reach it",
         "cells": [
           "web, slack, email, imessage, calls and chrome extension",
-          "desktop or iphone app, paired android browser, voice replies and calls"
+          "desktop, iphone and android apps, voice replies and calls"
         ],
         "src": [
           2,

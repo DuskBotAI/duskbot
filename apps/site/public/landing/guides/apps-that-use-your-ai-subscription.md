@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/apps-that-use-your-ai-subscription
 
 yes, openclaw can use chatgpt plus ($20 a month) without an api key. [10] [11] eligible go, pro and business plans work too. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
 
 openclaw draws on your existing allowance. choose **sign in with chatgpt** to set a weekly cap for openclaw. [1] [10] **codex login** also uses your plan, but has no per-app cap. [10]
 
@@ -74,6 +74,12 @@ a claude plan is meant for anthropic's own apps. pro ($20 a month), max and ultr
 developers can't put a claude.ai login in their own apps or send requests through your plan for you. [2] for third-party tools, open source ones included, anthropic prefers an api key. it may allow certain tools if you enable usage credits, and can charge the credits instead of your plan. [3]
 
 **hermes agent** requires claude max and purchased credits for claude sign-in. it spends only those credits, leaving your included max allowance untouched. claude pro doesn't qualify. [14]
+
+## which app runs bots on my claude pro or max plan?
+
+**dusk bot does, through anthropic's own claude code app.** we make it. you keep several bots in one desktop app and pick the ai for each. a claude bot runs claude code on your computer, signed in by you. [17] personal use of dusk bot costs $0, and the work counts against your claude plan. [21]
+
+anthropic's terms decide what a sign-in may be used for, so read them before you rely on it. [2] if you only want one coding session, claude code by itself is enough.
 
 ## can i use google ai ultra with openclaw?
 

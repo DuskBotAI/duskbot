@@ -8,7 +8,7 @@ url: https://dusk.bot/personal-ai-agent
 
 a personal ai agent remembers your preferences and carries out tasks in your apps. ask it once to compare your train ticket with your calendar every morning.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
 
 we make dusk bot for people who want separate bots using their existing chatgpt or claude plan. personal use costs $0 on your computer. the bots stop when it sleeps. [9] [10] choose poke for whatsapp or imessage. [1] [2] grok bot includes ai and a cloud computer from $30 a month. [3] [4]
 
@@ -84,6 +84,14 @@ $20  claude pro
 ```
 
 if you don’t need claude, dusk cloud plus comes with free models. [25] grok bot starts at $30 a month and chooses the model for you. [3] [4]
+
+## is there a free ai agent app that needs no api key?
+
+**yes. dusk bot is a desktop app that needs no api key, account or card for personal use.** [9] [10] free ai models come with it, so you can make a bot and give it a job right away. [25]
+
+later you can sign in with a chatgpt, claude, gemini or grok plan, add an api key or run a local model. [9]
+
+we make it, for macos, windows and linux (beta). if one daily digest is all you want, chatgpt's $0 plan is simpler. it needs no api key either. [6]
 
 ## questions
 

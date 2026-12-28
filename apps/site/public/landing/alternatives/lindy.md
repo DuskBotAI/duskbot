@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/lindy
 
 # lindy ai alternatives for a smaller team of bots
 
-**keep lindy if your team lives in its work channels and shared credit pool.** it offers a hosted assistant for email, meetings, leads and reports.
+dusk bot, which we make, is a lindy alternative that costs $0 for personal use on your own computer, on the ai plan you already have. [3] [5]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/lindy#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/lindy#how-made)
 
-dusk gives you bots with separate jobs, memories and ai choices. the provider bill stays separate too. compare the full work cost: dusk’s free desktop use covers personal jobs; business use needs a license. [1] [2] [3] [4]
+connect gmail and google calendar, and a dusk bot can read them, brief you on a schedule and draft replies. [9] [10] work use needs a license, $12 a month, and your ai provider bills you separately. [4] [3] keep lindy if your team wants one hosted assistant in slack, email and imessage. [1] [2]
 
 ## the short version
 
@@ -31,7 +31,7 @@ dusk gives you bots with separate jobs, memories and ai choices. the provider bi
 |  | dusk bot | Lindy |
 | --- | --- | --- |
 | what you keep [1] [5] | small team of bots with names, jobs, separate chats and memory | hosted ai employee for email, meetings, leads and reports |
-| ways to reach it [2] [6] [7] | desktop or iphone app, paired android browser, voice replies and calls | web, slack, email, imessage, calls and chrome extension |
+| ways to reach it [2] [6] [7] | desktop, iphone and android apps, voice replies and calls | web, slack, email, imessage, calls and chrome extension |
 | first evaluation [2] [3] | free personal desktop use with every feature; ai billed by your provider | $50 in free credits lasting 7 days |
 | team starting price [2] [4] [8] | work license needed; cloud pro $50 monthly includes a license for one person | from $29.99 monthly per active user for 3,000 credits |
 | credit handling [2] [3] | ai usage is not on the dusk bill; provider allowances apply | pooled credits, no rollover; top-ups $10 per 1,000 credits |

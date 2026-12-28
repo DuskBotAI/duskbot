@@ -15,7 +15,7 @@
     "keep claude code running"
   ],
   "answer": "a claude code cloud session keeps running when you close your laptop. claude pro includes it for $20 a month.[^1][^6] run `claude --cloud \"fix the failing tests\"` for one github job.[^1] use `/schedule` for recurring jobs, up to once an hour.[^2] if you need your own tools, run claude code in tmux on a server.[^3] usage limits and permission requests can still stop a run.",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -128,7 +128,7 @@
     },
     {
       "h": "when would i use dusk bot?",
-      "md": "**choose dusk bot for recurring work across apps, like a morning brief on overnight failures.** for one github fix, anthropic's cloud session is simpler.[^1]\n\nwe make dusk bot, a desktop app for running ai bots. each bot has a name, memory and routines. you can text it from your phone.[^5][^20]\n\nif you choose claude, you sign in to anthropic's unmodified claude code app yourself. you can also add an api key.[^5] either way, you pay for claude separately from hosting.[^21]\n\n- **[dusk cloud](/pricing) plus** costs $20 a month. the computer sleeps when idle and wakes in seconds.[^4][^15]\n- **[your own server](/docs/your-own-server)** costs whatever the host charges. paste one line to install dusk bot. the app is free for personal use.[^19]\n\na new bot starts on **Full access**. in connected apps, emails wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one. this setting doesn't cover clicks on a website."
+      "md": "**use dusk bot when you want a bot with a job, like a morning brief on overnight failures.** it runs claude code for you on your computer, your own server or dusk cloud. for one github fix, anthropic's cloud session is simpler.[^1]\n\nwe make dusk bot, a desktop app for running ai bots. each bot has a name, memory and routines. you can text it from your phone.[^5][^20]\n\nif you choose claude, you sign in to anthropic's unmodified claude code app yourself. you can also add an api key.[^5] either way, you pay for claude separately from hosting.[^21]\n\n- **[dusk cloud](/pricing) plus** costs $20 a month. the computer sleeps when idle and wakes in seconds.[^4][^15]\n- **[your own server](/docs/your-own-server)** costs whatever the host charges. use ubuntu 22.04 or 24.04 with 4 gb of memory, since claude code needs that much.[^9] paste one line and wait about ten minutes. there are no ports to open, and the app is free for personal use.[^19]\n\na new bot starts on **Full access**. in connected apps, emails wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one. this setting doesn't cover clicks on a website."
     }
   ],
   "faq": [

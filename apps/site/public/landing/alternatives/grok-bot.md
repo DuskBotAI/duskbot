@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/grok-bot
 
 # what are the best free and paid grok bot alternatives?
 
-dusk bot, which we make, runs several bots on your computer using your existing chatgpt or claude plan. [4]
+dusk bot, which we make, is a grok bot alternative that costs $0 for personal use on windows, macos and ubuntu (beta). [4] [6]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
 
-personal use costs $0, but routines stop when your computer sleeps. [6] [39] rakazo is open source and gives each bot its own computer. [23] hosting with ai starts at $20 a month for rakazo and $30 for grok bot. [21] [1] to keep individual grok bot chats, use openmausbot’s desktop connector. [34]
+dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan. it can import a grok bot with its skills, memories and paused routines. bots stop when your computer sleeps. [39] rakazo is open source, with hosting and ai from $20 a month. [23] [21] to keep your chats too, use openmausbot's desktop connector. [34]
 
 ## the short version
 

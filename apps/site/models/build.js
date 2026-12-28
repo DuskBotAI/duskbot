@@ -1,7 +1,7 @@
 // models.dev's list (mit licence) turned into what the pages need: one entry per real model with every seller's price for it.
 // pure apart from the clock it is given. all prices are us dollars for a million tokens
 import { MAKERS, KNOWN, ROUTERS, TWIN, CALLED, isPlan } from './makers.js';
-import { family, match, norm, cleanName, slugOf, isFirstParty, nameFor, MOVING, soldAs } from './identity.js';
+import { family, match, norm, cleanName, slugOf, isFirstParty, nameFor, MOVING, soldAs, anywhere } from './identity.js';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? +v.toFixed(6) : null);
 const mid = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
@@ -12,7 +12,7 @@ export const blend = (o) => (o.in === null || o.out === null ? null : +((o.in * 
 const KIND = { image: 'image', embedding: 'embedding', transcription: 'transcription', reranking: 'rerank', video: 'video', speech: 'speech', realtime: 'live' };
 const KINDS = ['text', 'image', 'audio', 'video', 'pdf'];
 
-export function build(api, { retired = {}, today }) {
+export function build(api, { retired = {}, today, kept = null }) {
   // ---- the canonical ids, and which of them are one model ----
   const canon = new Map(), listings = [];
   for (const [pid, p] of Object.entries(api)) for (const m of Object.values(p.models || {})) {
@@ -70,6 +70,7 @@ export function build(api, { retired = {}, today }) {
       if (t && num(t.input) !== null) o.long = { from: num(t.tier?.size) || 200000, in: num(t.input), out: num(t.output) };
       const f = r.m.experimental?.modes?.fast?.cost; if (f && num(f.input)) o.fast = { in: num(f.input), out: num(f.output) };
       if (r.m.status) o.status = r.m.status;
+      if (anywhere(r.m.id)) o.only = 'runs in any region';
       offers.push(o);
     }
     // a price twenty times off what everyone else asks is a slipped decimal, not a bargain
@@ -80,13 +81,15 @@ export function build(api, { retired = {}, today }) {
     for (const o of kept.sort((a, b) => Number(a.twin) - Number(b.twin) || Number(a.status === 'deprecated') - Number(b.status === 'deprecated') || (b.v || '').localeCompare(a.v || '') || Number(norm(b.id) === norm(id)) - Number(norm(a.id) === norm(id)) || (blend(a) ?? 1e9) - (blend(b) ?? 1e9))) { const k = `${o.p}|${o.mode || ''}`; if (!seen.has(k)) seen.set(k, o); }
     const list = [...seen.values()].map(({ twin, ...o }) => o);
     // a seller that only sells it by region or in a sealed machine: that is its plain price
-    for (const p of new Set(list.map((o) => o.p))) { const mine = list.filter((o) => o.p === p); if (mine.some((o) => !o.mode)) continue; const o = mine.find((x) => x.mode === 'in any region') || mine.find((x) => /region|sealed/.test(x.mode)); if (o) { o.only = o.mode; o.mode = null; } }
+    for (const p of new Set(list.map((o) => o.p))) { const mine = list.filter((o) => o.p === p); if (mine.some((o) => !o.mode)) continue; const o = mine.find((x) => /region|sealed/.test(x.mode)); if (o) { o.only = o.mode; o.mode = null; } }
     const plain = list.filter((o) => !o.mode && o.in > 0 && (o.out > 0 || oneWay || !output.includes('text')));
     const mine = plain.find((o) => o.first), known = plain.filter((o) => KNOWN.has(o.p)).sort((a, b) => blend(a) - blend(b));
     // without a price of the maker's own (open weights), the middle of what known sellers ask
     const ref = mine || known[Math.floor((known.length - 1) / 2)] || null;
     const vRef = stated?.m || null;
-    const ctx = num(vRef?.limit.context) || pick((r) => num(r.m.limit.context) || null), max = num(vRef?.limit.output) || pick((r) => num(r.m.limit.output) || null);
+    // without the maker's own word: what most well known sellers say. a draw goes to the larger one, because sellers cut a model's size and never add to it
+    const vote = (f) => { const all = rows.filter(f), l = all.some((r) => KNOWN.has(r.pid)) ? all.filter((r) => KNOWN.has(r.pid)) : all, n = new Map(); for (const r of l) n.set(f(r), (n.get(f(r)) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? null; };
+    const ctx = num(vRef?.limit.context) || vote((r) => num(r.m.limit.context)), max = num(vRef?.limit.output) || vote((r) => num(r.m.limit.output));
     const slug = slugOf(name).replace(/-preview(?=-|$)/, ''), gone = retired[norm(id)] || rows.map((r) => (isFirstParty(r.pid, maker) || r.canon === id ? retired[norm(r.m.id)] : null)).find(Boolean) || null;
     const released = dayOk(pick((r) => r.m.release_date, own.filter((r) => !r.mode && norm(r.m.id) === norm(id)).length ? own.filter((r) => norm(r.m.id) === norm(id)) : rows.filter((r) => r.canon === id).length ? rows.filter((r) => r.canon === id) : rows));
     const efforts = src.map((r) => r.m.reasoning_options?.find((x) => x.type === 'effort')?.values).find(Boolean) || null;
@@ -104,8 +107,10 @@ export function build(api, { retired = {}, today }) {
   // thin entries are not made: no price or no reading size, or nobody but one small reseller has it
   const good = out.filter((m) => m.price && m.ctx >= 256 && m.slug && (m.offers.some((o) => o.first) || (m.sellers >= 2 && m.offers.some((o) => KNOWN.has(o.p)))));
   // one address each: the busier model keeps the plain one
-  const taken = new Map();
-  for (const m of good.sort((a, b) => b.sellers - a.sellers || (b.released || '').localeCompare(a.released || ''))) { let s = m.slug; if (taken.has(s)) s = norm(m.id); if (taken.has(s)) s = `${m.maker}-${s}`; m.slug = s; taken.set(s, m); }
+  // a model that has an address keeps it for good, whatever sellers call it this week
+  const taken = new Map(), fixed = new Set(), had = (m) => kept?.get(m.id);
+  for (const m of good) { const s = had(m); if (s && !taken.has(s)) { m.slug = s; taken.set(s, m); fixed.add(m); } }
+  for (const m of good.sort((a, b) => b.sellers - a.sellers || (b.released || '').localeCompare(a.released || ''))) { if (fixed.has(m)) continue; let s = m.slug; if (taken.has(s)) s = norm(m.id); if (taken.has(s)) s = `${m.maker}-${s}`; m.slug = s; taken.set(s, m); }
   const alias = {}, claims = new Map();
   for (const m of good) for (const a of new Set([...m.ids, norm(m.id)])) if (a !== m.slug && !taken.has(a) && a.length > 2) claims.set(a, claims.has(a) && claims.get(a) !== m.slug ? null : m.slug);
   for (const [a, s] of claims) if (s && !/^(auto|latest|default|chat|free)$/.test(a)) alias[a] = s;
@@ -121,7 +126,7 @@ export function changes(was, now, day) {
   for (const m of now.models) {
     const o = old.get(m.slug);
     if (!o) { out.push({ day, slug: m.slug, what: 'new' }); continue; }
-    if (o.ctx !== m.ctx) out.push({ day, slug: m.slug, what: 'context', from: o.ctx, to: m.ctx });
+    if (o.ctx !== m.ctx && o.price.first && m.price.first) out.push({ day, slug: m.slug, what: 'context', from: o.ctx, to: m.ctx });
     if (!o.gone && m.gone) out.push({ day, slug: m.slug, what: 'retiring', to: m.gone.day });
     const before = new Map(o.offers.map((x) => [`${x.p}|${x.mode || ''}`, x]));
     for (const x of m.offers) {

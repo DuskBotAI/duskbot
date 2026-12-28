@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FAMILIES, LIMITS } from './config.js';
 import { createHost } from './host.js';
 import { readState, writeState } from './state.js';
-import { problems } from '../check-index.mjs';
+import { mainText, problems } from '../check-index.mjs';
 import { localDay } from './rules.mjs';
 import { State } from '../seo/loop/state.mjs';
 
@@ -40,6 +40,13 @@ export function holds(held) {
   return (p, family) => families.has(family) || exact.has(p) || under.some((u) => p.startsWith(u));
 }
 
+// what keeps a page out of the sitemap. a stock page is read as if it were released. words like "page not found" mean an empty
+// page only on a short one: here they are often a company's own words about its trouble, or a search box with no match
+export function faults(at, out, siteUrl) {
+  const html = String(out.body).replace('content="noindex, follow"', 'content="max-image-preview:large"'), long = mainText(html).split(' ').length >= 300;
+  return problems(siteUrl + encodeURI(at), { status: out.status, headers: { 'content-type': out.type }, body: html }).filter((why) => !(long && why.startsWith('reads as empty')));
+}
+
 // the best pages that are not out, each held to what a page in the sitemap must be before it is taken
 export async function choose({ hosts, state, count, siteUrl, log = console }) {
   const held = holds(state.held), waiting = new Map();
@@ -54,8 +61,8 @@ export async function choose({ hosts, state, count, siteUrl, log = console }) {
     let why;
     try {
       const out = await x.host.answer(x.path);
-      const html = out?.body && String(out.body).replace('content="noindex, follow"', 'content="max-image-preview:large"'), title = html && /<title>([^<]*)/.exec(html)?.[1];
-      why = !out ? 'no page' : out.location ? `goes to ${out.location}` : problems(siteUrl + encodeURI(x.path), { status: out.status, headers: { 'content-type': out.type }, body: html })[0] || (titles.has(title) ? `same title as another page: ${title}` : null);
+      const html = out?.body && String(out.body), title = html && /<title>([^<]*)/.exec(html)?.[1];
+      why = !out ? 'no page' : out.location ? `goes to ${out.location}` : faults(x.path, out, siteUrl)[0] || (titles.has(title) ? `same title as another page: ${title}` : null);
       if (!why) titles.add(title);
     } catch (err) { why = `could not be made: ${err.message}`; }
     if (why) { x.no = true; skipped.push({ path: x.path, why }); } else taken.set(x.path, x);

@@ -62,7 +62,7 @@ for row in "${SITES[@]}"; do
   # the pages made from data (catalog/README.md): the engine's server half, and each family without its tests and build scripts
   mkdir -p "$dir/catalog"
   cp "$HERE"/catalog/{index,config,worker,host,page,state}.js "$dir/catalog/"
-  for family in statusbook models mcp; do
+  for family in statusbook models mcpbook; do
     [ -f "$HERE/$family/index.js" ] || continue
     cp -R "$HERE/$family" "$dir/$family"
     find "$dir/$family" \( -name '*test*' -o -name '*.md' -o -name '*.map' \) -prune -exec rm -rf {} +

@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
 import { readState, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked } from './release.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
 import { run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
@@ -148,6 +148,11 @@ test('thin, broken, moved and twin pages never go out, and a page follows the on
   const host = { id: 'fake', family: { list: () => Object.entries(pages).map(([p, [score]]) => ({ path: p, score })) }, answer: async (p) => pages[p][1] && { status: 200, type: 'text/html', body: pages[p][1] } };
   const out = await choose({ hosts: [host], state: { pages: {}, held: [] }, count: 10, siteUrl, log: quiet });
   assert.deepEqual(out.paths.map((p) => p.path), ['/x/a', '/x/a/deep', '/x/b']); assert.equal(out.skipped.length, 4);
+});
+
+test('"page not found" keeps a short page out, not a long one that tells of an outage', () => {
+  const made_ = (n) => faults('/x', { status: 200, type: 'text/html', body: `<head><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}/x"></head><main>${'word '.repeat(n)} page not found</main>` }, siteUrl);
+  assert.match(made_(150)[0], /reads as empty/); assert.deepEqual(made_(400), []); assert.match(made_(20)[0], /thin/);
 });
 
 // ---- the rules, with made-up answers from google ----

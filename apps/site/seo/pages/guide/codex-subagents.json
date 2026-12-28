@@ -1,0 +1,147 @@
+{
+  "path": "/guides/codex-subagents",
+  "type": "guide",
+  "title": "How to start, watch and limit Codex subagents",
+  "nav": "codex subagents",
+  "h1": "how to use codex subagents",
+  "description": "Start Codex subagents from chat, paste a custom reviewer into your project and see why a cap on open threads won't limit total token use.",
+  "keyword": "codex subagents",
+  "keywords": [
+    "codex subagents",
+    "codex multi agent",
+    "codex custom agents"
+  ],
+  "tags": [
+    "codex",
+    "subagents",
+    "usage limits"
+  ],
+  "related": [
+    "/guides/claude-code-subagents",
+    "/guides/claude-code-agent-teams",
+    "/guides/codex-usage-reset"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-folder",
+      "s-coins"
+    ],
+    "bubble": "how many threads?"
+  },
+  "og_line": "split the work and cap the open threads.",
+  "answer": "codex subagents are {{commands.codex-subagents.default}}.[^commands.codex-subagents.default] ask codex to use parallel subagents to trace a bug and find missing tests.[^commands.codex-subagents.trigger] save custom agents as standalone toml files in `~/.codex/agents/` or `.codex/agents/` with `name`, `description` and `developer_instructions`.[^1] type `/subagents` in the terminal to watch each thread.[^commands.codex-subagents.inspect] parallel runs use more tokens.[^commands.codex-subagents.cost] `agents.max_concurrent_threads_per_session` limits how many subagent threads can stay open at once.[^3] don't treat it as a token budget.",
+  "table": {
+    "h": "should i save a personal or project agent?",
+    "cols": [
+      "what to choose",
+      "personal agent",
+      "project agent"
+    ],
+    "rows": [
+      {
+        "label": "scope",
+        "cells": [
+          "reuse the same reviewer across your projects",
+          "keep the review instructions specific to one repository"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "agent folder",
+        "cells": [
+          "`~/.codex/agents/`",
+          "`.codex/agents/`"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "do i need to turn on subagents in codex?",
+      "md": "**no. you can start with a built-in agent and a chat message.**[^commands.codex-subagents.default]\n\na subagent takes a specific job and works in a separate conversation called a thread. codex brings the findings back to your main chat. the built-in `explorer` can trace code, while `worker` handles fixes.[^1]\n\nopenai lists subagents and custom agents for plus, pro, business, enterprise and education accounts, and for api key sessions.[^4]\n\non plus and pro, eligible requests can automatically spend existing credits if you keep using codex after your included allowance runs out.[^commands.codex-usage.automatic_credits]\n\nif a direct request goes nowhere, look for `agents.enabled` in your [codex configuration](/guides/codex-config-toml). it defaults to `true`. setting it to `false` switches off the multi-agent tools.[^commands.codex-subagents.enabled_setting]"
+    },
+    {
+      "h": "how do i cap open threads per session?",
+      "md": "**in `config.toml` set `max_concurrent_threads_per_session` under `[agents]`.**[^1]\n\nthe cap counts subagent threads open at the same time. the main chat doesn't count.[^commands.codex-subagents.primary_excluded]\n\nput this example in `.codex/config.toml` for a trusted project.[^1][^3] to set your default across projects, use `~/.codex/config.toml` instead.[^2] if you already have an `[agents]` section, add the setting there.[^1]\n\n```toml\n[agents]\nmax_concurrent_threads_per_session = 6\n```\n\nsay you already have a thread tracing the save button and another reading the tests. here's how much room remains.\n\n```text\n6 allowed subagent threads\n- 2 open subagent threads\n= 4 slots left\n```\n\nsix is an example. if you leave the cap unset, codex chooses the default. openai doesn't publish the number.[^commands.codex-subagents.automatic_cap] only open subagent threads count.[^3] closing a completed thread leaves room for another, so the cap doesn't limit total token use across the session."
+    },
+    {
+      "h": "how do i request subagents in chat, agents.md or a skill?",
+      "md": "**give each subagent a question it can answer independently.**[^1]\n\nparallel edits can conflict. start with an investigation where everyone can read the same code without changing it.[^1]\n\n**“do not edit files” is only an instruction.** subagents inherit the main session's sandbox and approval settings.[^commands.codex-subagents.inherited_sandbox] for a read-only investigation, open `/permissions` in the main terminal session and select **read only** before delegating.[^2] in the desktop app or editor extension, choose the permission mode below the message box first.[^1]\n\nif you disable approvals and the sandbox in the main session, subagents also run commands without either safeguard.[^1][^commands.codex-skip-permissions.alias]\n\nfor example, paste this into a local codex chat when a settings dialog won't save.\n\n```text\nuse parallel subagents to investigate why settings won't save.\nhave one trace the save button through to the code that writes the settings.\nhave another find tests that cover a failed save.\ndo not edit files. wait for both reports.\nsummarize the likely failure points and missing tests, with file references.\n```\n\nfor recurring reviews, add the instruction below to the project's [AGENTS.md file](/guides/codex-agents-md) or to a [codex skill](/guides/codex-skills), a reusable set of instructions for a task.[^commands.codex-subagents.trigger]\n\n```md\nwhen reviewing changes to settings, use parallel subagents to trace the save path and look for missing tests. wait for the findings and cite the relevant files before suggesting edits.\n```\n\nin the terminal, use `/init` to create a starting project instructions file. use `/skills` to select an existing skill for your next request.[^2]"
+    },
+    {
+      "h": "when can ultra delegate without asking me?",
+      "md": "**on chatgpt web, ultra can start subagents without a separate request.**[^commands.codex-subagents.ultra]\n\nyou need an eligible account and a supported model.[^commands.codex-subagents.ultra_eligibility] chatgpt can split independent work when that would meaningfully improve speed or quality. at other intelligence levels, ask directly.[^1]\n\nin local codex, ultra is for complex work you can split across subagents.[^5] local codex still starts them when you ask directly or when applicable `AGENTS.md` or skill instructions request them.[^commands.codex-subagents.trigger] higher reasoning effort also takes longer and uses more tokens.[^5]\n\n- **terminal:** type `/model` and choose a model. open **more reasoning…** to see its supported options.[^5]\n- **desktop:** if your model supports ultra but the slider doesn't show it, open **settings > configuration** and turn on **ultra in model picker slider**.[^5]\n\nif you're using gpt-6 luna, its highest reasoning level is max. switching the slider setting won't add ultra.[^commands.codex-subagents.luna_max]"
+    },
+    {
+      "h": "what goes in a custom codex agent file?",
+      "md": "**save a recurring review job as a standalone toml file.**[^1]\n\ncodex skips project-local configuration in untrusted projects.[^commands.codex-agents-md.project_trust] if you don't trust the repository, save a personal reviewer under `~/.codex/agents/` instead.[^commands.codex-subagents.custom_agents]\n\nfor a project reviewer, paste this into `.codex/agents/reviewer.toml` in a trusted repository. the example contains all the required fields.[^commands.codex-subagents.required_fields]\n\n```toml\nname = \"reviewer\"\ndescription = \"find missing tests for changes to settings.\"\ndeveloper_instructions = \"\"\"\ntrace what happens when a save fails.\ncompare what the user sees with what the tests cover.\nfor each gap, cite the file and function involved.\ndescribe a test that would catch the failure.\ndo not edit files.\n\"\"\"\n```\n\ncodex uses the `name` field to identify the agent, even if the filename differs.[^commands.codex-subagents.agent_identity] ask for it by name in chat.\n\n```text\nuse the reviewer subagent on the settings changes in this branch. return the most important missing test first.\n```\n\na custom agent file can't override the main session's sandbox or approval settings.[^1]"
+    },
+    {
+      "h": "how do i watch a subagent or switch to its thread?",
+      "md": "**in the codex terminal, type `/subagents` and press enter.** select a thread from the picker to inspect its progress or continue its work.[^2]\n\nif an approval request appears while you're reading another thread, look at the thread label. press `o` to open the requesting thread before deciding.[^1]\n\nelsewhere, the controls depend on where you started the job.\n\n- **desktop app:** open the subagent's activity in the main chat to read its thread.[^1]\n- **editor extension:** expand the background-agent panel above the message box when available. you can inspect a thread or stop all active subagents.[^1]\n- **chatgpt web:** open **subagents > active** or **subagents > done**. both lists are read-only. select a completed job to inspect its result.[^commands.codex-subagents.web_lists]\n\nin local codex, ask directly to redirect a running subagent, stop it or close completed threads.[^commands.codex-subagents.thread_controls]\n\n```text\nstop the test review. let the save investigation finish, then close the completed threads.\n```"
+    },
+    {
+      "h": "why do subagents use more of my codex limit?",
+      "md": "**a short final answer can hide a lot of reading.** each subagent does its own model and tool work.[^commands.codex-subagents.separate_work]\n\ntokens are the small units of information a model reads and writes. files, chat history and tool results count alongside the reply.[^4] a reviewer can read the code behind the save button and its tests, then return a single sentence.\n\nsubagent workflows use more tokens than comparable single-agent runs. openai doesn't publish a per-subagent figure.[^1] the model, reasoning effort, tools and amount of material all affect how much allowance a job uses.[^4]\n\nto stretch your allowance, skip a subagent if its work overlaps with another's. if the save investigation already covers the tests, you can drop the separate review.\n\nopenai recommends giving the agent only relevant files and asking for the output length you need.[^4] for the reviewer, ask for the three most important gaps in test coverage, one line each. returning a summary keeps the main chat focused. the tokens the subagent spent reading the code and tests still count.[^1][^4]\n\nuse `/status` during a terminal session to see your remaining limits.[^commands.codex-usage-reset.cli_check] for a wider view of [codex usage](/guides/codex-usage), enter `/usage weekly` while signed in with chatgpt.[^commands.codex-usage.weekly_tokens] **settings > usage** shows your [next reset time](/guides/codex-usage-reset).[^commands.codex-usage-reset.see_reset_time]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does agents.max_threads still work in codex?",
+      "a": "yes. codex still accepts `agents.max_threads` as the older name for `agents.max_concurrent_threads_per_session` in existing configurations. use the longer name for a new setup.[^commands.codex-subagents.legacy_cap]"
+    },
+    {
+      "q": "can a codex subagent use a different model?",
+      "a": "yes. if luna is available in your client, add `model = \"gpt-6-luna\"` and `model_reasoning_effort = \"high\"` on separate lines in the agent file.[^1] setting `model` alone preserves the previously chosen effort. set both if the new model doesn't support that effort.[^1]\n\ncodex resolves each setting from your request, then from `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`, then from the main agent.[^1] if the request or defaults select a model and neither sets effort, that model's default effort applies. the custom file overrides each field it sets.[^1]"
+    },
+    {
+      "q": "why does my custom explorer run instead of the built-in one?",
+      "a": "a custom agent with the same name takes precedence over the built-in agent. change the `name` field to something distinct if you want to keep using the original `explorer` too.[^1]"
+    },
+    {
+      "q": "does a local review with subagents count as github code review usage?",
+      "a": "no. local reviews count toward your general codex usage limits. the separate code review category applies when codex runs the review through github, including automatic pull request reviews.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on codex subagents and custom agent files",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex terminal commands and thread controls",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex configuration reference",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex usage and feature availability",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex models and ultra reasoning",
+      "url": "https://learn.chatgpt.com/docs/models",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

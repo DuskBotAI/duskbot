@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 125,
+ "ready": 132,
  "pages": [
   {
    "order": 1,
@@ -3473,16 +3473,20 @@
    "search": "codex subagents",
    "volume": 1300,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex multi agent",
     "codex custom agents"
    ],
    "must_have": "what starts them, a custom agent file to paste, how to watch and cap them, and what they do to your limit",
    "facts": [
-    "commands.codex-subagents"
+    "commands.codex-agents-md",
+    "commands.codex-skip-permissions",
+    "commands.codex-subagents",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to start, watch and limit Codex subagents",
     "nav": "codex subagents",
@@ -3525,7 +3529,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 114,
@@ -6735,15 +6740,27 @@
    "search": "codex vs chatgpt",
    "volume": 1300,
    "difficulty": 17,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs codex",
     "is codex the same as chatgpt",
     "difference between codex and chatgpt"
    ],
    "must_have": "the plain answer that it is one account and one plan with two ways of working; a table by job (explain an error, write a snippet, fix a bug across files, review a pull request, build a small app with no repo, write a document); what each can touch on your computer; whether they share a limit; history; three example requests and where to send each",
-   "facts": [],
-   "written": false
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-auto-review",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-resume",
+    "commands.codex-sign-in",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-usage",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 155,
@@ -6832,7 +6849,7 @@
    "search": "codex app server",
    "volume": 1000,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex app server is not available",
     "codex app-server",
@@ -6840,8 +6857,16 @@
     "codex app server daemon"
    ],
    "must_have": "say what it is in one plain sentence. the error or stray process case first with what to try in order. then for builders: start it, the handshake as a tiny copyable JSON exchange taken from the docs, transports and their security, app server vs `codex exec` vs the SDK in a decision table, what is experimental, never expose the port",
-   "facts": [],
-   "written": false
+   "facts": [
+    "commands.codex-app-server",
+    "commands.codex-mcp",
+    "commands.codex-remote-control",
+    "commands.codex-sign-in",
+    "commands.codex-skip-permissions",
+    "commands.codex-status"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 159,
@@ -6852,7 +6877,7 @@
    "search": "codex config.toml",
    "volume": 880,
    "difficulty": 20,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex config.toml location",
     "codex config.toml example",
@@ -6860,8 +6885,16 @@
     "codex settings file"
    ],
    "must_have": "where the file is on mac, linux, windows and WSL; a tested-looking but short starter file to paste, each line explained (only keys that exist in the reference); which file wins (order table: flag, profile, project, user, system); profiles as separate files; how to check a typo (`--strict-config`); keys that were removed or replaced; what the project file may not set",
-   "facts": [],
-   "written": false
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-config-toml",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-mcp",
+    "commands.codex-skip-permissions",
+    "commands.codex-status"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 160,
@@ -7227,7 +7260,7 @@
    "search": "cancel cursor subscription",
    "volume": null,
    "difficulty": null,
-   "ready": false,
+   "ready": true,
    "also": [
     "cancel cursor pro",
     "how to cancel cursor",
@@ -7235,9 +7268,14 @@
     "cursor refund"
    ],
    "must_have": "first find who bills you: web, Apple, Google Play, X, a team (table with the exact path for each). legacy plan vs X Subscription. what you keep and until when. refunds, only as written. switching is not cancelling, and cancelling does not bring back an old plan. deleting the app does nothing. unpaid usage invoices. how to confirm it is really cancelled",
-   "facts": [],
-   "written": false,
-   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants"
+   "facts": [
+    "commands.cursor-free",
+    "commands.cursor-subscription",
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
   },
   {
    "order": 174,
@@ -7248,7 +7286,7 @@
    "search": "cursor usage limits",
    "volume": null,
    "difficulty": null,
-   "ready": false,
+   "ready": true,
    "also": [
     "cursor usage",
     "cursor usage dashboard",
@@ -7256,9 +7294,13 @@
     "cursor hit usage limit"
    ],
    "must_have": "where to see what is left and when it resets; two kinds of plan side by side (X Subscription weekly pool, legacy monthly allowance); what draws from the pool and what bills credit; what to do right now in order (switch model, wait, credit, cap); how to stop surprise charges; what makes usage run fast; the numbers the maker does not publish, said plainly",
-   "facts": [],
-   "written": false,
-   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants"
+   "facts": [
+    "commands.cursor-cloud-agents",
+    "commands.cursor-usage-limits"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
   },
   {
    "order": 175,
@@ -7269,17 +7311,23 @@
    "search": "cursor vs windsurf",
    "volume": null,
    "difficulty": null,
-   "ready": false,
+   "ready": true,
    "also": [
     "windsurf vs cursor",
     "cursor vs devin desktop",
     "windsurf or cursor"
    ],
    "must_have": "both names changed: Cursor is Grok Build, Windsurf is Devin Desktop, with dates. then the real choice: plan prices by token, models included, tab completion, cloud agents, JetBrains, terminal tool, free plan, privacy and training. pick lines by situation. what old comparison articles get wrong now",
-   "facts": [],
-   "written": false,
-   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants"
+   "facts": [
+    "commands.cursor-cloud-agents",
+    "commands.cursor-free",
+    "commands.cursor-vs-grok-build",
+    "commands.cursor-vs-windsurf"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 125
+ "written": 132
 }

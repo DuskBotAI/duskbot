@@ -3131,6 +3131,90 @@
      "checked": "2026-12-28",
      "command": "agents.max_concurrent_threads_per_session",
      "os": "any"
+    },
+    "legacy_cap": {
+     "value": "agents.max_threads still works as a legacy alias",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "Existing configurations can keep using `agents.max_threads` as a legacy alias."
+    },
+    "enabled_setting": {
+     "value": "setting agents.enabled to false disables multi-agent tools",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "`agents.enabled` defaults to `true`. Set it to `false` to disable multi-agent tools."
+    },
+    "automatic_cap": {
+     "value": "codex chooses the default thread cap when you leave it unset",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "When you leave `agents.max_concurrent_threads_per_session` unset, Codex chooses the default."
+    },
+    "ultra_eligibility": {
+     "value": "ultra requires an eligible account and a supported model",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "**Ultra** is\navailable only to eligible accounts and supported models."
+    },
+    "primary_excluded": {
+     "value": "the main thread does not count toward the open thread cap",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-reference",
+     "label": "openai codex configuration reference",
+     "checked": "2026-12-29",
+     "quote": "Maximum number of spawned-agent threads that can be open concurrently, excluding the primary thread."
+    },
+    "web_lists": {
+     "value": "the active and done lists on chatgpt web are read-only",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "Open **Subagents** to see read-only **Active** and **Done** lists."
+    },
+    "agent_identity": {
+     "value": "codex identifies a custom agent by its name field",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "Codex identifies the custom agent by its `name` field."
+    },
+    "inherited_sandbox": {
+     "value": "subagents inherit the current sandbox policy",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "Subagents inherit your current sandbox policy."
+    },
+    "required_fields": {
+     "value": "custom agent files require name, description and developer_instructions",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "Every standalone custom agent file must define:\n\n- `name`\n- `description`\n- `developer_instructions`"
+    },
+    "thread_controls": {
+     "value": "you can ask codex to steer or stop running subagents and close completed threads",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "Ask Codex directly to steer a running subagent, stop it, or close completed agent threads."
+    },
+    "separate_work": {
+     "value": "each subagent does its own model and tool work",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+     "label": "openai codex subagents",
+     "checked": "2026-12-29",
+     "quote": "because each subagent does its own model and tool work."
+    },
+    "luna_max": {
+     "value": "gpt-6 luna supports max reasoning and excludes ultra",
+     "source": "https://learn.chatgpt.com/docs/models",
+     "label": "openai codex models",
+     "checked": "2026-12-29",
+     "quote": "GPT-6 Luna supports reasoning efforts up to **Max**, but not **Ultra**."
     }
    }
   },
@@ -4883,6 +4967,27 @@
      "label": "openai help on codex plans",
      "checked": "2026-12-29",
      "quote": "ChatGPT and Codex share one included allowance on Pro, on Standard and Premium seats in eligible self-serve Business workspaces, and on Plus accounts with shared usage."
+    },
+    "client_default": {
+     "value": "the default codex model depends on the terminal or editor version and configuration",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help on codex plans",
+     "checked": "2026-12-29",
+     "quote": "The model Codex uses by default will depend on your version of the CLI or IDE extension and configuration."
+    },
+    "review_views": {
+     "value": "codex shows diffs and review views on desktop",
+     "source": "https://learn.chatgpt.com/docs/get-started-with-chatgpt",
+     "label": "openai desktop comparison",
+     "checked": "2026-12-29",
+     "quote": "See developer details, including diff and review views"
+    },
+    "instant_fallback": {
+     "value": "instant chat remains available after a shared limit but cannot restart a codex task",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help on codex plans",
+     "checked": "2026-12-29",
+     "quote": "you can still start a new chat on **Instant** in ChatGPT. Switching to **Instant** won’t restart a Codex task."
     }
    }
   },
@@ -5374,6 +5479,80 @@
      "label": "codex sample configuration",
      "checked": "2026-12-29",
      "quote": "Root keys must appear before tables in TOML."
+    },
+    "legacy_profiles": {
+     "value": "since codex 0.134.0 the profile flag no longer reads inline profile tables",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "advanced codex configuration",
+     "checked": "2026-12-29",
+     "quote": "In Codex 0.134.0 and later, `--profile` no longer reads `[profiles.profile-name]`\nfrom `config.toml`"
+    },
+    "profile_priority": {
+     "value": "selected profiles override personal defaults and sit below project and command-line settings",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "advanced codex configuration",
+     "checked": "2026-12-29",
+     "quote": "Because the profile file is a layer above your base user config and below\nproject and CLI config, it only needs the values that differ from your base\nconfig."
+    },
+    "debug_config": {
+     "value": "show configuration layers in ascending priority and their policy sources",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex developer commands",
+     "checked": "2026-12-29",
+     "quote": "1. Type `/debug-config`.\n2. Review the output for config layer order (lowest precedence first), on/off\n   state, and policy sources.",
+     "command": "/debug-config",
+     "os": "any"
+    },
+    "editor_menu": {
+     "value": "the editor extension opens the file through the gear menu under codex settings",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-basic",
+     "label": "codex configuration basics",
+     "checked": "2026-12-29",
+     "quote": "select the gear icon in the top-right corner, then select **Codex Settings > Open config.toml**."
+    },
+    "home_directory": {
+     "value": "a custom codex home directory must already exist",
+     "source": "https://learn.chatgpt.com/docs/config-file/environment-variables",
+     "label": "codex environment variables",
+     "checked": "2026-12-29",
+     "quote": "Sets the root for Codex state, including config, auth, logs, sessions, skills, and standalone package metadata. If you set it, the directory must already exist."
+    },
+    "project_warning": {
+     "value": "codex ignores restricted project settings and warns at startup",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "advanced codex configuration",
+     "checked": "2026-12-29",
+     "quote": "Codex ignores the\nfollowing keys in project-local `.codex/config.toml` and prints a startup\nwarning when it sees them:"
+    },
+    "closest_project": {
+     "value": "the nearest project configuration file wins when several set the same key",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "advanced codex configuration",
+     "checked": "2026-12-29",
+     "quote": "If multiple files define the same key, the closest file to your working directory wins."
+    },
+    "openai_url": {
+     "value": "openai_base_url changes the server address of the built-in openai provider",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "advanced codex configuration",
+     "checked": "2026-12-29",
+     "quote": "To change the base URL for the built-in OpenAI provider, use `openai_base_url`"
+    },
+    "profile_command": {
+     "value": "start codex with the deep-review profile",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "advanced codex configuration",
+     "checked": "2026-12-29",
+     "quote": "codex --profile deep-review",
+     "command": "codex --profile deep-review",
+     "os": "any"
+    },
+    "wsl_runtime": {
+     "value": "codex runs inside linux when using wsl2",
+     "source": "https://learn.chatgpt.com/docs/windows/wsl",
+     "label": "codex on wsl",
+     "checked": "2026-12-29",
+     "quote": "When you use WSL2, Codex runs inside the Linux environment"
     }
    }
   },
@@ -5780,6 +5959,87 @@
      "label": "remote connections",
      "checked": "2026-12-29",
      "quote": "The app starts the remote Codex app server through SSH"
+    },
+    "websocket_status": {
+     "value": "websocket transport is experimental and unsupported",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "WebSocket transport is experimental and unsupported."
+    },
+    "bundled_version": {
+     "value": "show the codex version bundled with the desktop app on macos",
+     "source": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+     "label": "codex troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "/Applications/Codex.app/Contents/Resources/codex --version",
+     "command": "/Applications/Codex.app/Contents/Resources/codex --version",
+     "os": "macos"
+    },
+    "wire_format": {
+     "value": "the protocol uses json-rpc 2.0 without the version header",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "supports bidirectional communication using JSON-RPC 2.0 messages (with the `\"jsonrpc\":\"2.0\"` header omitted on the wire)"
+    },
+    "clients": {
+     "value": "the codex extension for vs code uses the app server",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "Codex app-server is the interface Codex uses to power rich clients (for example, the Codex VS Code extension)."
+    },
+    "hosted_auth": {
+     "value": "openai prohibits app server authentication for commercial or hosted services",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "App-server authentication has never been permitted for commercial or hosted services."
+    },
+    "python_runtime": {
+     "value": "the python sdk controls the local codex app server",
+     "source": "https://learn.chatgpt.com/docs/codex-sdk",
+     "label": "codex sdk",
+     "checked": "2026-12-29",
+     "quote": "The Python SDK controls the local Codex app-server over JSON-RPC."
+    },
+    "required_mcp": {
+     "value": "a required mcp server that fails to initialize blocks starting and resuming threads",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "If you mark an enabled MCP server as `required` in config and that server fails to initialize, `thread/start` and `thread/resume` fail instead of continuing without it."
+    },
+    "private_listener": {
+     "value": "keep app server connections off shared and public networks",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "remote connections",
+     "checked": "2026-12-29",
+     "quote": "Don't expose app-server transports directly on a shared or public network."
+    },
+    "handshake": {
+     "value": "each connection needs one initialization request followed by an acknowledgement",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "Clients must send a single `initialize` request per transport connection before invoking any other method on that connection, then acknowledge with an `initialized` notification."
+    },
+    "experimental_api": {
+     "value": "experimental methods and fields require an explicit opt-in",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "Set `capabilities.experimentalApi` to `true` to enable experimental methods and fields."
+    },
+    "start": {
+     "value": "start the app server over standard input and output",
+     "source": "https://learn.chatgpt.com/docs/app-server",
+     "label": "codex app server",
+     "checked": "2026-12-29",
+     "quote": "Start the server with `codex app-server` (default stdio transport)",
+     "command": "codex app-server",
+     "os": "any"
     }
    }
   },
@@ -6528,6 +6788,272 @@
      "label": "cursor campus announcement",
      "checked": "2026-12-29",
      "quote": "Master's students, PhD candidates, academic researchers, and educators can [fill out this form](https://anysphere.typeform.com/to/bgTJGDeA) to request credits to support their work."
+    }
+   }
+  },
+  "cursor-subscription": {
+   "name": "cursor (grok build): subscription",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account",
+   "facts": {
+    "combined_accounts": {
+     "value": "cancelling the x subscription leaves accounts combined and does not restore previous subscriptions",
+     "source": "https://docs.grok.com/x-subscription/cancel",
+     "label": "grok subscription cancellation",
+     "checked": "2026-12-29",
+     "quote": "Canceling **The X Subscription** does not separate those accounts or restore your previous Grok Build, SuperGrok, or X Premium subscriptions."
+    },
+    "reduce_seats": {
+     "value": "open the plan menu and choose edit seats followed by reduce seats",
+     "source": "https://docs.grok.com/x-subscription/team-plans",
+     "label": "grok team plans and seats",
+     "checked": "2026-12-29",
+     "quote": "open the plan menu, select **Edit seats**, then **Reduce seats**. Removed seats come off at the end of the billing period."
+    },
+    "web_cancel": {
+     "value": "open the current plan options under billing & invoices, choose cancel and confirm",
+     "source": "https://docs.grok.com/x-subscription/manage",
+     "label": "managing the x subscription",
+     "checked": "2026-12-29",
+     "quote": "1. On **Billing & invoices**, open the options on the Current plan card and choose to cancel.\n2. Follow the prompts to confirm."
+    },
+    "stripe_cancel": {
+     "value": "billing > manage in stripe > cancel subscription",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account",
+     "label": "grok build account deletion and cancellation",
+     "checked": "2026-12-29",
+     "quote": "Cancel your subscription first (if active) via **Billing** > **Manage in Stripe** > **Cancel Subscription**"
+    },
+    "refund_destination": {
+     "value": "any refund for an old subscription goes back to its original payment method when you switch",
+     "source": "https://docs.grok.com/x-subscription/invoices-and-refunds",
+     "label": "grok invoices and refunds",
+     "checked": "2026-12-29",
+     "quote": "When you switch, any refund for an old subscription goes back to its original payment method. It isn't added as credit to The X Subscription."
+    },
+    "store_receipts": {
+     "value": "apple and google play issue receipts for subscriptions bought through their stores",
+     "source": "https://docs.grok.com/x-subscription/invoices-and-refunds",
+     "label": "grok invoices and refunds",
+     "checked": "2026-12-29",
+     "quote": "For subscriptions purchased through the Apple App Store or Google Play, the store is the seller and issues the receipt."
+    },
+    "google_play_renewal": {
+     "value": "cancel any grok, grok bot or x premium subscription still set to renew in google play after switching",
+     "source": "https://docs.grok.com/x-subscription/google-play",
+     "label": "grok google play subscriptions",
+     "checked": "2026-12-29",
+     "quote": "If you bought Grok, Grok Bot, or X Premium through Google Play, check your subscriptions in Google Play after you switch to The X Subscription. If it's still set to renew, cancel it there."
+    },
+    "team_seat": {
+     "value": "a cancelled team seat stays active until the billing period ends and reassigning it keeps it active",
+     "source": "https://docs.grok.com/x-subscription/cancel",
+     "label": "grok subscription cancellation",
+     "checked": "2026-12-29",
+     "quote": "On Team plans, a canceled seat stays active until the end of the billing period. Reassigning it before then keeps it active."
+    },
+    "final_usage_invoice": {
+     "value": "switching waits until you pay the final invoice for unbilled on-demand usage",
+     "source": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+     "label": "legacy grok build plans",
+     "checked": "2026-12-29",
+     "quote": "Any on-demand usage not yet invoiced is billed in one final invoice when you switch; the switch waits until it's paid."
+    },
+    "mobile_usage_card": {
+     "value": "the separate card added on the web covers only on-demand usage",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/on-demand-usage-for-mobile-subscriptions",
+     "label": "grok build extra usage on mobile subscriptions",
+     "checked": "2026-12-29",
+     "quote": "Your plan stays billed through the App Store or Google Play, and you keep managing it in your device's subscription settings. The card you add is separate and only covers on-demand usage."
+    },
+    "billing_help": {
+     "value": "contact support from your grok build account email with invoice ids, dates and a short description",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/billing",
+     "label": "grok build billing and payments",
+     "checked": "2026-12-29",
+     "quote": "[Contact support](/build/agents-window/help#contact-support) from the email address on your Grok Build account and include invoice IDs, dates, and a short issue description."
+    },
+    "apple_path": {
+     "value": "iphone or ipad settings > your name > subscriptions > grok build",
+     "source": "https://docs.grok.com/x-subscription/app-store",
+     "label": "grok build app store subscriptions",
+     "checked": "2026-12-29",
+     "quote": "On your iPhone or iPad, open **Settings**, tap your name, tap **Subscriptions**, select **Grok Build**, then choose the available management or cancellation option."
+    }
+   }
+  },
+  "cursor-usage-limits": {
+   "name": "cursor (grok build): usage limits",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/x-subscription/usage-limits",
+   "facts": {
+    "reset_countdown": {
+     "value": "the countdown to the next reset rounds up to whole days",
+     "source": "https://docs.grok.com/x-subscription/usage-limits",
+     "label": "x subscription usage limits",
+     "checked": "2026-12-29",
+     "quote": "the countdown to the next reset rounds up to whole days (for example, showing `It resets in 1 day` when less than 24 hours remain)."
+    },
+    "rollover": {
+     "value": "unused included usage doesn't roll over on either kind of plan",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage and limits",
+     "checked": "2026-12-29",
+     "quote": "Unused included usage does not roll over on either kind of plan."
+    },
+    "team_pool": {
+     "value": "each paid seat has its own weekly pool for eligible first-party usage",
+     "source": "https://docs.grok.com/x-subscription/usage-limits",
+     "label": "x subscription usage limits",
+     "checked": "2026-12-29",
+     "quote": "On self-serve team plans, each paid seat has its own weekly pool for eligible first-party usage only. Seats do not share weekly pools."
+    },
+    "model_selection": {
+     "value": "your model selection carries over to new conversations until you change it",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/available-models",
+     "label": "grok build available models",
+     "checked": "2026-12-29",
+     "quote": "Your selection persists across conversations until you change it."
+    },
+    "separate_cap": {
+     "value": "buying more prepaid credit doesn't raise your monthly spending cap",
+     "source": "https://docs.grok.com/x-subscription/extra-usage",
+     "label": "x subscription extra usage credits and top-ups",
+     "checked": "2026-12-29",
+     "quote": "Adding prepaid credit does not raise the monthly extra-usage spending cap. Additional Usage can stop even when credit remains if the cap is reached."
+    },
+    "meter_floor": {
+     "value": "after your first activity following a weekly reset, the meter shows at least 1%",
+     "source": "https://docs.grok.com/x-subscription/usage-limits",
+     "label": "x subscription usage limits",
+     "checked": "2026-12-29",
+     "quote": "Right after a weekly reset, the usage meter shows a `1%` minimum display floor once any post-reset activity occurs"
+    },
+    "legacy_teams_default": {
+     "value": "legacy teams standard and premium have on-demand usage on by default",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/overages",
+     "label": "grok build usage charges",
+     "checked": "2026-12-29",
+     "quote": "**Teams Standard and Premium:** On-demand usage is enabled by default. Team admins can disable it or set spend limits in the dashboard."
+    },
+    "legacy_limit_increase": {
+     "value": "raising a legacy spend limit mid-cycle can make previously credited usage billable",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/overages",
+     "label": "grok build usage charges",
+     "checked": "2026-12-29",
+     "quote": "Raising it mid-cycle can make previously credited overage billable."
+    },
+    "subagent_model": {
+     "value": "a subagent can use a third-party model while the picker shows auto, grok or composer",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage and limits",
+     "checked": "2026-12-29",
+     "quote": "Subagents can also run a named third-party model while the picker still shows Auto, Grok, or Composer. Those requests bill as third-party usage at that model's list price."
+    },
+    "cost_mode": {
+     "value": "cost mode bills as a first-party request regardless of which model handles it",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage and limits",
+     "checked": "2026-12-29",
+     "quote": "Cost mode (classic Auto) bills as a first-party-model request and draws from your included pool whatever model serves it."
+    },
+    "legacy_reset": {
+     "value": "legacy usage resets monthly with your billing cycle",
+     "source": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+     "label": "grok build usage and limits",
+     "checked": "2026-12-29",
+     "quote": "**Legacy plans:** usage resets monthly with your billing cycle."
+    }
+   }
+  },
+  "cursor-vs-windsurf": {
+   "name": "cursor (grok build): vs windsurf",
+   "maker": "SpaceXSI",
+   "url": "https://docs.devin.ai/desktop/devin-desktop-faq",
+   "facts": {
+    "pro_models": {
+     "value": "devin pro includes models from openai, claude, gemini and spacexai in its quota",
+     "source": "https://devin.ai/pricing",
+     "label": "devin pricing",
+     "checked": "2026-12-29",
+     "quote": "Increased quotas, including frontier models from OpenAI, Claude, Gemini, and SpaceXAI"
+    },
+    "devin_resets": {
+     "value": "devin pro refreshes daily and weekly, while max refreshes weekly",
+     "source": "https://devin.ai/pricing",
+     "label": "devin pricing",
+     "checked": "2026-12-29",
+     "quote": "Pro and Max include a usage allowance that refreshes automatically: daily and weekly on Pro, weekly on Max."
+    },
+    "regional_residency": {
+     "value": "opting in to regional data residency adds 10% to the price of eligible models",
+     "source": "https://docs.grok.com/build/agents-window/models-and-pricing",
+     "label": "grok build models and token pricing",
+     "checked": "2026-12-29",
+     "quote": "Opting in to regional data residency incurs a 10% uplift on Model pricing for eligible Models."
+    },
+    "agent_board": {
+     "value": "devin desktop shows local and cloud agents on one board",
+     "source": "https://devin.ai/blog/windsurf-is-now-devin-desktop",
+     "label": "devin desktop announcement",
+     "checked": "2026-12-29",
+     "quote": "you manage every local and cloud agent from a single Kanban view."
+    },
+    "clipboard_context": {
+     "value": "devin tab requires opting in before it uses clipboard contents",
+     "source": "https://docs.devin.ai/desktop/tab/overview",
+     "label": "devin desktop tab",
+     "checked": "2026-12-29",
+     "quote": "To use your clipboard, you must opt in with the **Clipboard context** setting."
+    },
+    "swe_desktop": {
+     "value": "pro, max and teams include swe-2.1 in devin desktop and cli outside cloud sessions",
+     "source": "https://docs.devin.ai/desktop/models",
+     "label": "devin desktop models",
+     "checked": "2026-12-29",
+     "quote": "SWE-2.1 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans; this does not apply to Devin cloud sessions."
+    },
+    "windsurf_date": {
+     "value": "2 june 2026",
+     "source": "https://docs.devin.ai/desktop/devin-desktop-faq",
+     "label": "devin desktop transition questions",
+     "checked": "2026-12-29",
+     "quote": "On June 2, 2026, Windsurf is becoming Devin Desktop."
+    },
+    "extra_rates": {
+     "value": "devin can count included usage differently from the token rates for extra usage",
+     "source": "https://docs.devin.ai/desktop/models",
+     "label": "devin desktop models",
+     "checked": "2026-12-29",
+     "quote": "The table shows token rates for extra usage. Quota consumption can differ from these rates."
+    },
+    "cascade_successor": {
+     "value": "devin local succeeded cascade as the main local agent",
+     "source": "https://devin.ai/blog/windsurf-is-now-devin-desktop",
+     "label": "devin desktop announcement",
+     "checked": "2026-12-29",
+     "quote": "We’re also introducing Devin Local, which is the successor to Cascade as our primary local agent."
+    },
+    "team_privacy": {
+     "value": "grok build enables privacy mode by default for team members",
+     "source": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+     "label": "grok build privacy and data",
+     "checked": "2026-12-29",
+     "quote": "For teams, Privacy Mode is enabled by default for all team members."
+    },
+    "jetbrains_plugin": {
+     "value": "the windsurf jetbrains plugin is in maintenance mode and newer releases can break it",
+     "source": "https://docs.devin.ai/desktop/devin-desktop-faq",
+     "label": "devin desktop transition questions",
+     "checked": "2026-12-29",
+     "quote": "The Windsurf JetBrains plugin is in maintenance mode. Newer JetBrains IDE releases can break the legacy plugin."
+    },
+    "cross_file_tab": {
+     "value": "grok build tab can suggest edits in another file",
+     "source": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+     "label": "grok build tab completion",
+     "checked": "2026-12-29",
+     "quote": "Tab predicts cross-file edits when changes in one file need updates in another. When a jump to another file is available, a portal window appears at the bottom of the editor."
     }
    }
   }

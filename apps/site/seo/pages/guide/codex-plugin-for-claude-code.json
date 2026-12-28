@@ -163,7 +163,7 @@
     },
     {
       "q": "why does codex transfer fail even though reviews work?",
-      "a": "older codex versions without session import need an upgrade.[^1] run `codex update` in your terminal to get an available update.[^commands.codex-update.built_in] if you used `--source` to choose a transcript yourself, the file must be under `~/.claude/projects` on your machine.[^1]"
+      "a": "older codex versions without session import need an upgrade.[^1] if your release supports self-update, run `codex update` in your terminal.[^commands.codex-update.built_in] if you used `--source` to choose a transcript yourself, the file must be under `~/.claude/projects` on your machine.[^1]"
     },
     {
       "q": "which status command shows how much codex usage i have left?",

@@ -66,20 +66,25 @@
         ]
       },
       {
-        "fact": "agents.models",
-        "of": [
-          "antigravity",
-          "codex"
+        "label": "model choices",
+        "cells": [
+          "gemini, plus claude on ultra or a paid google ai pro plan. the pro trial leaves claude out",
+          "openai's gpt models by default. plus and pro offer gpt-6.2 sol and gpt-6 luna, with gpt-6.3 astra rolling out.[^2] the terminal also works with other providers, including local models.[^agents.codex.models]"
         ],
-        "label": "model choices"
+        "src": [
+          5,
+          2
+        ]
       },
       {
-        "fact": "agents.runs_on",
-        "of": [
-          "antigravity",
-          "codex"
+        "label": "where you can use it",
+        "cells": [
+          "{{agents.antigravity.runs_on}}.[^agents.antigravity.runs_on]",
+          "the chatgpt desktop app, as access rolls out on free and go. plus and higher add the terminal, editor extension, web and ios"
         ],
-        "label": "where you can use it"
+        "src": [
+          2
+        ]
       },
       {
         "fact": "agents.runs_where",
@@ -109,35 +114,40 @@
         "src": [
           3,
           9,
-          10,
-          17,
-          25,
-          26
+          10
         ]
       },
       {
-        "fact": "agents.sandbox",
-        "of": [
-          "antigravity",
-          "codex"
+        "label": "command isolation",
+        "cells": [
+          "a sandbox for shell commands. on personal accounts it's on by default in the desktop app where the system supports it.[^10] in the terminal, `auto` mode turns it on.[^9]",
+          "{{agents.codex.sandbox}}.[^agents.codex.sandbox]"
         ],
-        "label": "command isolation"
+        "src": [
+          9,
+          10
+        ]
       },
       {
-        "fact": "agents.parallel_work",
-        "of": [
-          "antigravity",
-          "codex"
+        "label": "working on separate changes",
+        "cells": [
+          "git worktrees on your machine if you choose **new worktree mode** when you start a conversation.[^agents.antigravity.parallel_work]",
+          "git worktrees on your machine.[^agents.codex.parallel_work] in codex cloud, each task gets its own workspace.[^11]"
         ],
-        "label": "working on separate changes"
+        "src": [
+          11
+        ]
       },
       {
-        "fact": "agents.git_and_pr",
-        "of": [
-          "antigravity",
-          "codex"
+        "label": "getting changes into git",
+        "cells": [
+          "{{agents.antigravity.git_and_pr}}.[^agents.antigravity.git_and_pr]",
+          "commit or open a pull request from a cloud task.[^11] plus adds automatic code review on github.[^2]"
         ],
-        "label": "getting changes into git"
+        "src": [
+          2,
+          11
+        ]
       },
       {
         "fact": "agents.instructions_file",

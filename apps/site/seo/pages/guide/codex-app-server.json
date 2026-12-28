@@ -1,0 +1,164 @@
+{
+  "path": "/guides/codex-app-server",
+  "type": "guide",
+  "title": "Codex app server errors and how to connect safely",
+  "nav": "codex app server",
+  "h1": "what is the codex app server, and can i stop it?",
+  "description": "Find out why the Codex app server is running, what to do when it's unavailable and how to connect your own client with a short JSON exchange.",
+  "keyword": "codex app server",
+  "keywords": [
+    "codex app server",
+    "codex app server is not available",
+    "codex app-server",
+    "codex app server protocol",
+    "codex app server daemon"
+  ],
+  "tags": [
+    "codex",
+    "developer tools",
+    "troubleshooting"
+  ],
+  "related": [
+    "/guides/codex-remote-control",
+    "/guides/install-codex-cli",
+    "/guides/claude-code-harness"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-server",
+      "s-plug"
+    ],
+    "bubble": "what is this process?"
+  },
+  "og_line": "find out what's using it before you stop it.",
+  "answer": "the codex app server is the process that lets apps like the vs code extension talk to codex.[^commands.codex-app-server.clients] if it's unavailable, run `codex doctor` to inspect your setup.[^commands.codex-status.doctor] on macos, compare the desktop and terminal versions.[^2] for remote projects, verify ssh and the remote login shell's `PATH`.[^3] leave unidentified processes running.",
+  "table": {
+    "h": "should i use codex app-server, codex exec or the sdk?",
+    "cols": [
+      "interface",
+      "pick it when",
+      "what your code handles"
+    ],
+    "rows": [
+      {
+        "label": "`codex app-server`",
+        "cells": [
+          "you're building an editor extension or a chat interface with its own approval buttons",
+          "send requests, display conversation history, read live events and answer approval requests"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "`codex exec`",
+        "cells": [
+          "a shell script needs a repository summary, release notes or a review",
+          "pass a prompt and collect the final answer. add `--json` for individual events. the default sandbox is read-only"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "codex sdk",
+        "cells": [
+          "you're automating a build pipeline or adding coding tasks to an internal tool",
+          "call library functions to start and resume conversations. use node.js 18 or later for typescript, or python 3.10 or later"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what to try when the codex app server is not available",
+      "md": "**start with the machine where codex needs to run.**\n\n1. if you have the codex command-line tool installed, run `codex doctor` to inspect the installation, configuration, sign-in and runtime.[^commands.codex-status.doctor]\n2. if the diagnostic points to sign-in, `codex login status` shows the active method.[^commands.codex-sign-in.status] use `codex login` to open the browser sign-in flow.[^commands.codex-sign-in.cli_login]\n3. if codex works in the terminal but fails in the desktop app, compare their versions. the two can ship different versions of codex.[^2]\n\non macos, run both commands below. the second uses the compatibility path for the copy inside the desktop app.[^commands.codex-app-server.bundled_version]\n\n```sh\ncodex --version\n/Applications/Codex.app/Contents/Resources/codex --version\n```\n\n**if only a remote project fails**, confirm you can connect over ssh from the computer running the desktop app. [install and sign in to codex](/guides/install-codex-cli) on the remote machine. its login shell must be able to find `codex` on its `PATH` when the desktop app connects.[^3]\n\nopen **settings > connections** in the desktop app, enable the ssh host and choose the remote project folder again.[^3]"
+    },
+    {
+      "h": "should i kill a stray codex app-server process?",
+      "md": "**stop it through the program that launched it once the work is finished. leave it alone if you can't identify it.**\n\nfind `codex app-server` in your process list and note its process id. look for its parent, the program that launched it.\n\n- **macos or linux** run `ps -ax -o pid,ppid,command | grep 'codex app-server'` and find the server's row. run `ps -o command= -p <ppid>` with `<ppid>` replaced by the number in the second column.\n- **macos activity monitor** choose **view > all processes, hierarchically** and follow the server's branch up one level.\n- **windows powershell** run `Get-CimInstance Win32_Process -Filter \"Name like 'codex%'\" | Select ProcessId,ParentProcessId,CommandLine` and match `ParentProcessId` to a process id in task manager.\n\nif the parent isn't visible, narrow down the likely programs below.\n\n- using [codex in vs code](/guides/codex-vs-code)? the extension uses the app server to run its interface.[^commands.codex-app-server.clients]\n- running a python integration? {{commands.codex-app-server.python_runtime}}.[^commands.codex-app-server.python_runtime]\n- looking at the process list on an ssh host? {{commands.codex-app-server.ssh_start}}.[^commands.codex-app-server.ssh_start] that server runs on the remote machine.[^3]\n\nclosing the chatgpt desktop app on a mac or windows host interrupts [remote access](/guides/codex-remote-control).[^3] open **settings > connections** to review connected devices before closing it.[^3]\n\nlet active work finish, then quit one likely program at a time. after each one, refresh the process list and look for the original process id. if it remains and you can't confirm who owns it, leave it running.\n\non macos with codex cli 0.177.3, `codex app-server --help` lists the `daemon` subcommand for managing the local app server daemon. `codex remote-control --help` marks remote control as `[experimental]`.\n\n`codex remote-control start` runs the local app server in the background as a daemon with remote control enabled.[^commands.codex-remote-control.start] if that's how you started it, finish your remote work first. stop that daemon with the following command.[^commands.codex-remote-control.stop]\n\n```sh\ncodex remote-control stop\n```\n\nfor a server your own program started over standard input, let the current task finish. openai's client examples then close the input stream and wait for the process to exit.[^1]"
+    },
+    {
+      "h": "what if the chat or terminal is also stuck?",
+      "md": "**look in the affected chat for a pending approval first.**[^2]\n\n1. open the project terminal and run `git status` to see whether it responds. if the terminal itself is stuck, close its panel, reopen it and try again.[^2]\n2. start a new chat with a smaller request.[^2] see whether the problem follows you into that chat.\n3. if the terminal stays stuck, finish your other active chats and restart the app.[^2]\n\nfor a persistent mac error, look in `~/Library/Logs/com.openai.codex/YYYY/MM/DD` for that day's app logs. review them for sensitive information before sharing anything with support.[^2]"
+    },
+    {
+      "h": "how to start the codex app server",
+      "md": "**start with the default connection. you don't need to open a port.**[^commands.codex-app-server.start]\n\nwith the codex cli installed, have your client program launch the server as a child process.[^1] to try the handshake by hand, run the same command in a terminal.[^commands.codex-app-server.start]\n\n```sh\ncodex app-server\n```\n\nif the terminal stays quiet, the server is waiting for json input. send the first line of the handshake below. the default connection is `stdio`, short for standard input and output. your program writes one line of json to the process and reads messages back one line at a time.[^1]\n\nif you're building a commercial or hosted service, openai doesn't permit app-server authentication for that use. openai directs those developers to sign in with chatgpt.[^commands.codex-app-server.hosted_auth]"
+    },
+    {
+      "h": "the codex app server protocol and first handshake",
+      "md": "**send one initialization request, wait for its reply, then acknowledge it.** repeat that sequence for each new connection.[^commands.codex-app-server.handshake]\n\ncodex uses json-rpc 2.0, a way for both sides to send requests and replies. leave out the usual `\"jsonrpc\":\"2.0\"` header.[^commands.codex-app-server.wire_format]\n\nsend this first line from openai's getting started example. replace the example product details with your own when building your client.[^1]\n\n```json\n{\"method\":\"initialize\",\"id\":0,\"params\":{\"clientInfo\":{\"name\":\"my_product\",\"title\":\"My Product\",\"version\":\"0.1.0\"}}}\n```\n\nwait for a reply with `id` equal to `0` and a `result` containing the server's user agent and platform details. then send this notification. notifications have no request id.[^1]\n\n```json\n{\"method\":\"initialized\",\"params\":{}}\n```\n\nto see which models your account can use, send this request next.[^1]\n\n```json\n{\"method\":\"model/list\",\"id\":6,\"params\":{\"limit\":20,\"includeHidden\":false}}\n```\n\n`Not initialized` means you sent a request too early. `Already initialized` means you repeated the opening request on the same connection.[^commands.codex-app-server.handshake]"
+    },
+    {
+      "h": "how to send a prompt and know when it's finished",
+      "md": "**a successful reply to `thread/start` gives you a conversation. you still need to send the prompt.**[^1]\n\n1. call `thread/start` with an available model. save the returned `thread.id` so you can resume the conversation later.[^1]\n2. call `turn/start` with that `threadId` and your input. a turn is one request and the work codex does to answer it.[^1]\n3. keep reading messages. if codex asks for approval, show the request in the right conversation and send back the decision.[^1]\n4. wait for the matching `turn/completed` event and read its status. a failed turn also produces a completion event.[^1]\n\nif initialization succeeds but starting or resuming a conversation fails, inspect any [mcp servers](/guides/codex-mcp) you've marked as required. one that fails to start can block both operations.[^commands.codex-app-server.required_mcp]"
+    },
+    {
+      "h": "which transport should i use?",
+      "md": "**use the default `stdio` transport when your client launches the server.**[^1]\n\nnever expose the app server port directly on a shared network or the public internet.[^commands.codex-app-server.private_listener]\n\nas of 29 december 2026, websocket listeners bound to addresses outside localhost allow unauthenticated connections by default during rollout.[^1]\n\n- **standard input and output** is the default for a client that launches its own server.[^1]\n- **unix sockets** let a local client connect through a socket file. use `--listen unix://` for the default control socket or `--listen unix://PATH` for a custom path.[^1]\n- **websocket** carries one message per text frame. {{commands.codex-app-server.websocket_status}}.[^commands.codex-app-server.websocket_status]\n- **off** disables the local connection when you pass `--listen off` at startup.[^1]\n\nfor a websocket on your own machine, start the listener in one terminal.[^1]\n\n```sh\ncodex app-server --listen ws://127.0.0.1:4500\n```\n\nto drive that server with codex's own terminal interface, run this in a second terminal.[^1]\n\n```sh\ncodex --remote ws://127.0.0.1:4500\n```\n\nkeep plain websockets on localhost or inside an ssh tunnel. for a non-local connection, configure websocket authentication with `--ws-auth` and use tls encryption. keep the token in a file or environment variable, away from the command line.[^1]"
+    },
+    {
+      "h": "which parts of the app server are experimental?",
+      "md": "**the app server command itself is experimental and unsupported for production workloads.**[^commands.codex-mcp.app_server_status]\n\nleave `capabilities` out of the handshake to stay on the stable api. the server rejects experimental methods and fields unless you opt in.[^commands.codex-app-server.experimental_api] for example, `environment/info` requires `capabilities.experimentalApi` set to `true` at initialization.[^1]\n\ncheck which sandbox policy your client sends with `command/exec`. it accepts `readOnly` and `workspaceWrite`.[^1] the full-access policy that removes filesystem and network limits is `dangerFullAccess`.[^commands.codex-skip-permissions.full_access][^1]\n\ncodex skips its own sandbox enforcement when you set `sandboxPolicy.type` to `\"externalSandbox\"` on `command/exec`. use that setting only if you already sandbox the server process.[^1]\n\nstaying on the stable api doesn't keep every command sandboxed.[^1] the stable `thread/shellCommand` method runs a user-initiated shell command outside the sandbox with full access. it doesn't inherit the thread's sandbox policy.[^1]\n\nthe experimental `process/*` methods run outside the codex sandbox.[^1] for a single command under the server's sandbox, use `command/exec` with `readOnly` or `workspaceWrite`.[^1]\n\non macos, codex cli 0.177.3 marks `generate-json-schema` as experimental in the output of `codex app-server --help`.\n\nthe generated json schema matches the codex version you run.[^1]\n\n```sh\ncodex app-server generate-json-schema --out ./schemas\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to start codex app-server to use codex from my phone?",
+      "a": "no. start [remote control setup](/guides/codex-remote-control) in the chatgpt desktop app on your mac or windows pc. open **settings > connections > control this mac or pc**, choose **set up** or **add**, then scan the qr code. your workspace admin may need to enable remote control.[^3]"
+    },
+    {
+      "q": "why does the codex app server return 403 on a health request?",
+      "a": "the websocket listener rejects requests that include an `Origin` header. `GET /healthz` returns `200 OK` without that header. use `GET /readyz` to find out whether the listener is accepting new connections.[^1]"
+    },
+    {
+      "q": "what does server overloaded mean in the codex app server?",
+      "a": "websocket error `-32001` means the server's incoming request queue is full. retry after a delay. increase the delay after each failure and add some random variation so clients don't all retry together.[^1]"
+    },
+    {
+      "q": "is codex app-server the same as codex mcp-server?",
+      "a": "no. openai removed the `codex mcp-server` command and its standalone binary. it directs existing integrations to the app server. codex can still connect to other mcp servers for tools and resources.[^5][^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai codex app server protocol and client examples",
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex troubleshooting and app logs",
+      "url": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai remote connections and network security",
+      "url": "https://learn.chatgpt.com/docs/remote-connections",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex non-interactive mode",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex sdk for typescript and python",
+      "url": "https://learn.chatgpt.com/docs/codex-sdk",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

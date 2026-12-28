@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 108,
+ "ready": 115,
  "pages": [
   {
    "order": 1,
@@ -2229,7 +2229,7 @@
    "search": "codex dangerously skip permissions",
    "volume": 880,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex yolo",
     "codex --yolo",
@@ -2238,9 +2238,14 @@
    ],
    "must_have": "codex has two locks, not one. the risk first, then the flag, and the pair of settings that gives silence and keeps the sandbox",
    "facts": [
-    "commands.codex-skip-permissions"
+    "commands.codex-agents-md",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-status",
+    "commands.codex-vs-code"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to skip permissions in Codex without losing the sandbox",
     "nav": "codex permissions",
@@ -2288,7 +2293,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 99,
@@ -2324,7 +2330,7 @@
    "search": "codex mcp",
    "volume": 480,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex mcp server",
     "codex config.toml mcp",
@@ -2334,7 +2340,7 @@
    "facts": [
     "commands.codex-mcp"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Codex MCP setup in the terminal and config.toml",
     "nav": "codex mcp",
@@ -2382,7 +2388,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 101,
@@ -3221,16 +3228,23 @@
    "search": "codex plugin for claude code",
    "volume": 880,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex in claude code",
     "claude code codex plugin"
    ],
    "must_have": "openai's own plugin: what each command does, whose limit it uses, and one honest use for a second model",
    "facts": [
-    "commands.codex-claude-code-plugin"
+    "commands.codex-claude-code-plugin",
+    "commands.codex-config-toml",
+    "commands.codex-install",
+    "commands.codex-plugin-for-claude-code",
+    "commands.codex-sign-in",
+    "commands.codex-update",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to use OpenAI’s Codex plugin for Claude Code",
     "nav": "codex in claude code",
@@ -3274,7 +3288,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 111,
@@ -3588,7 +3603,7 @@
    "search": "codex mac app",
    "volume": 720,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex app linux 590/12",
     "codex desktop app",
@@ -3596,11 +3611,17 @@
    ],
    "must_have": "codex now sits inside the chatgpt desktop app: which download to take, linux distributions, what the app does that the terminal does not",
    "facts": [
-    "commands.codex-mac-app",
+    "commands.codex-app-mac-linux",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
     "commands.codex-linux-app",
-    "commands.codex-windows-app"
+    "commands.codex-mac-app",
+    "commands.codex-mobile",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-vs-chatgpt"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Where to download the Codex app for Mac and Linux",
     "nav": "codex desktop app",
@@ -3663,7 +3684,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 116,
@@ -6850,7 +6872,7 @@
    "search": "codex hooks",
    "volume": 880,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex hooks examples",
     "codex hooks.json",
@@ -6858,8 +6880,12 @@
     "codex hooks not working"
    ],
    "must_have": "where the file goes, one complete working-by-the-docs example that blocks a command and one that runs a formatter, both copied to match the documented input and output shapes; event table (when it fires, can it stop Codex); the trust review message explained; why a hook did not run; hooks run with your account so a hook in a cloned repo is code; hook vs rule vs AGENTS.md",
-   "facts": [],
-   "written": false
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-hooks"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 161,
@@ -6870,7 +6896,7 @@
    "search": "codex resume",
    "volume": 720,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex resume session",
     "codex resume last session",
@@ -6878,8 +6904,17 @@
     "codex resume all"
    ],
    "must_have": "the answer is one command, first. table: what you want / command (last here, pick, by name or id, from any folder, exec sessions, branch off a copy, inside the CLI). what comes back and what does not (files are as they are on disk now, approvals, model). why the list is empty (folder filter, other CODEX_HOME, app vs CLI, archived). rename, archive, delete with the warning that delete cannot be undone. where the files are kept",
-   "facts": [],
-   "written": false
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-config-toml",
+    "commands.codex-resume",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-uninstall",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 162,
@@ -6910,7 +6945,7 @@
    "search": "codex on windows",
    "volume": 590,
    "difficulty": 21,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex windows install",
     "codex windows app",
@@ -6918,8 +6953,18 @@
     "codex windows setup didn't finish"
    ],
    "must_have": "decision table: desktop app, native CLI in PowerShell, WSL2. commands per route. the two sandbox levels, what the setup asks for (admin), and what to do when setup did not finish. PowerShell script policy trouble if documented. where files should live with WSL. how to remove the sandbox accounts. what full access risks on Windows",
-   "facts": [],
-   "written": false
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-install",
+    "commands.codex-skip-permissions",
+    "commands.codex-uninstall",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-windows",
+    "commands.codex-windows-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 164,
@@ -7170,5 +7215,5 @@
    "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants"
   }
  ],
- "written": 108
+ "written": 115
 }

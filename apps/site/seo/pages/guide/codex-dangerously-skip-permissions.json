@@ -1,0 +1,191 @@
+{
+  "path": "/guides/codex-dangerously-skip-permissions",
+  "type": "guide",
+  "title": "Skip Codex permission prompts and keep the sandbox",
+  "nav": "codex permissions",
+  "h1": "how to skip permission prompts in codex",
+  "description": "Compare Codex Auto, automatic review and full bypass. Get the settings that stop command prompts while keeping file and network limits in place.",
+  "keyword": "codex dangerously skip permissions",
+  "keywords": [
+    "codex dangerously skip permissions",
+    "codex yolo",
+    "codex full auto"
+  ],
+  "tags": [
+    "codex",
+    "permissions",
+    "sandbox",
+    "coding agents"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/install-codex-cli",
+    "/guides/claude-code-dangerously-skip-permissions",
+    "/guides/claude-code-sandbox"
+  ],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-shield",
+      "s-key"
+    ],
+    "bubble": "keep the sandbox"
+  },
+  "og_line": "skip the prompts. keep the file limits.",
+  "answer": "a full bypass lets codex change files outside your project and use the network without asking, so use an external sandbox before running `codex --dangerously-bypass-approvals-and-sandbox` or `codex --yolo`.[^1][^commands.codex-skip-permissions.when_to_use] to skip command prompts and keep the sandbox, run `codex --sandbox workspace-write --ask-for-approval never` in your terminal.[^1] command networking stays off by default.[^commands.codex-skip-permissions.network_default]",
+  "table": {
+    "h": "which codex permission settings should i use?",
+    "cols": [
+      "mode",
+      "sandbox",
+      "approval policy",
+      "where commands can write",
+      "command network access"
+    ],
+    "rows": [
+      {
+        "label": "auto preset",
+        "cells": [
+          "`workspace-write`",
+          "`on-request`, you review by default in the cli",
+          "workspace and temporary folders, except protected paths",
+          "off by default, can ask"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "automatic review",
+        "cells": [
+          "`workspace-write`",
+          "`on-request`, an ai reviews eligible requests",
+          "same limits as auto",
+          "off by default, eligible requests go to review"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "no command prompts",
+        "cells": [
+          "`workspace-write`",
+          "`never`",
+          "same limits as auto",
+          "off by default, no approval request"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "full bypass",
+        "cells": [
+          "`danger-full-access`",
+          "`never`",
+          "anywhere the operating system permits",
+          "no codex sandbox limit"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what could codex change without asking?",
+      "md": "**even the auto preset lets codex edit ordinary project files without asking.**[^1]\n\nwithin writable folders, codex can create, rename and delete files when the operating system permits it.[^commands.codex-dangerously-skip-permissions.write_access] removing the sandbox takes away the limit that keeps those changes inside your workspace.[^2]\n\nsay you're halfway through a rewrite and ask codex to clean up unused files. save the unfinished work before handing it over. back up anything important that git ignores, such as a local `.env` file.\n\nin a git project, enter `/diff` in the codex chat to see changes, including untracked files.[^commands.codex-slash-commands.diff] pay particular attention to build scripts. other tools can run them later, outside the original sandbox.[^3]"
+    },
+    {
+      "h": "what does the sandbox block and when does codex ask?",
+      "md": "**codex has two locks. one controls access. the other controls approval.**[^1]\n\n- **sandbox mode** sets which files commands can change and whether they can reach the network.[^2] git, package managers and test runners inherit those limits when codex launches them.[^commands.codex-dangerously-skip-permissions.sandbox_inheritance]\n- **approval policy** decides when a command needs permission. under auto, codex can work inside the project and ask before editing elsewhere or going online.[^1]\n\nwhen you open a folder, codex recommends auto if the folder uses version control and read-only otherwise.[^1] it can also start read-only until you trust the folder.[^1]\n\nif you only want a second opinion on your code, enter `/permissions` in the terminal chat and choose **read-only**.[^1]"
+    },
+    {
+      "h": "how do i stop prompts but keep workspace-write?",
+      "md": "**choose `never` when the task can finish with the access it already has.**\n\nyou won't get a chance to approve an individual command before it runs. the sandbox you chose still applies.[^commands.codex-skip-permissions.never_keeps_sandbox]\n\nstart the [codex cli](/guides/install-codex-cli) from your project folder with both settings.[^1]\n\n```sh\ncodex --sandbox workspace-write --ask-for-approval never\n```\n\nonce the chat opens, enter `/status` to see the approval policy and writable roots, the folders where codex can make changes.[^commands.codex-status.shows]\n\nsuppose your tests need a package that isn't installed. with command networking off, the download stays blocked.[^3] if you want to review that request yourself, start a session with the auto settings.[^1]\n\n```sh\ncodex --sandbox workspace-write --ask-for-approval on-request\n```"
+    },
+    {
+      "h": "which folders stay read-only and can codex reach the internet?",
+      "md": "**the workspace can extend beyond the folder you opened.**[^commands.codex-dangerously-skip-permissions.workspace_temp]\n\nit includes the current directory and temporary directories such as `/tmp` by default.[^1] use `/status` to see the actual list for your session.[^1]\n\nunder the default `workspace-write` policy, each writable root has exceptions.[^1]\n\n- `.git` stays read-only as a file or directory. if it points to a git directory elsewhere, that directory gets the same protection.[^commands.codex-dangerously-skip-permissions.git_pointer]\n- `.agents`, `.codex` and `.aws` stay read-only when they exist as directories. the protection covers everything inside them.[^1]\n\nread-only still lets commands see file contents.[^3] keep secrets out of the files you give codex to inspect.\n\nfor commands in `workspace-write`, {{commands.codex-skip-permissions.network_default}}.[^commands.codex-skip-permissions.network_default] web search has a separate control and normally uses cached results.[^1] to turn that tool off too, set `web_search = \"disabled\"` in your configuration.[^1]"
+    },
+    {
+      "h": "can codex review approvals for me?",
+      "md": "**a separate ai reviewer can decide whether to approve a download.**[^4]\n\nif the reviewer declines, codex can try a safer approach or pause to ask for your input.[^4]\n\nthe cli normally sends approval requests to you unless your settings or workspace policy choose another reviewer.[^commands.codex-dangerously-skip-permissions.cli_reviewer] this command uses the `workspace-write` sandbox and sends eligible requests to automatic review.[^commands.codex-skip-permissions.safer_choice]\n\n```sh\ncodex --approve-for-me\n```\n\nin the chatgpt desktop app, open the permissions control below the message box and choose **approve for me**.[^5] that's already the desktop default if you haven't chosen a setting and no workspace approval policy applies.[^5]\n\na separate ai reviewer considers your instructions and workspace rules. it can still get a decision wrong.[^4] an explicit deny rule for the destination still blocks the download, even if the reviewer would approve it.[^4]\n\nto use automatic review by default, set `approval_policy = \"on-request\"` and `approvals_reviewer = \"auto_review\"` in your `config.toml` file.[^4] with `never`, codex sends no interactive approval requests to the reviewer.[^commands.codex-dangerously-skip-permissions.never_skips_reviewer]"
+    },
+    {
+      "h": "why did automatic review stop my run?",
+      "md": "**a denied action and a timed-out review both leave the action undone.**[^4]\n\na timeout alone says nothing about how risky the action was.[^4] for most models, the cli stops a turn after 3 denials in a row or 10 denials in the last 50 reviews of that turn.[^commands.codex-dangerously-skip-permissions.review_denial_limits] any other review result resets the consecutive denial count.[^4]\n\nhere's how a turn could stop even with successful reviews between the denials.\n\n```text\n9 denials in the previous 49 reviews\n+ 1 denial now\n= 10 denials in the last 50 reviews\n```\n\nfor designated cybersecurity models, the first denial stops the turn.[^4]\n\nin the cli, enter `/approve` to see the last 10 denials for the task. select one to authorize a single retry in the same context.[^commands.codex-dangerously-skip-permissions.retry_denial] the reviewer can still refuse it.[^4]"
+    },
+    {
+      "h": "what does the codex yolo flag bypass?",
+      "md": "**the full bypass removes both locks. commands run without approval or codex's file and network limits.**[^2]\n\nreserve it for an externally hardened environment that enforces its own limits.[^commands.codex-skip-permissions.when_to_use] even inside a development container, a malicious project could send out anything available there, including your codex credentials.[^commands.codex-dangerously-skip-permissions.container_risk]\n\nkeep `workspace-write` if all you want is fewer interruptions. if the container provides the isolation and you trust the repository, the full bypass command is available.[^1]\n\n```sh\ncodex --dangerously-bypass-approvals-and-sandbox\n```\n\n`codex --yolo` is the short form of that same command.[^commands.codex-skip-permissions.alias] it also changes the default for web search from cached results to live results.[^commands.codex-dangerously-skip-permissions.yolo_live_search]"
+    },
+    {
+      "h": "how do i save both settings in config.toml?",
+      "md": "**saving the quiet setup also affects future sessions.**[^2] the cli and [codex in vs code](/guides/codex-vs-code) share permission and sandbox settings.[^commands.codex-vs-code.shared_config]\n\nopen `~/.codex/config.toml` for your personal defaults. for one trusted project, use its `.codex/config.toml` file instead.[^6] on desktop, **settings > configuration > open config.toml** opens your personal file.[^commands.codex-agents-md.desktop_config]\n\nwith these settings, codex can change writable files without stopping for approval.[^1] save both lines together in your [codex configuration](/guides/codex-config-toml).[^2]\n\n```toml\nsandbox_mode = \"workspace-write\"\napproval_policy = \"never\"\n```\n\nif you previously enabled `network_access = true` under `[sandbox_workspace_write]`, remove that setting to return to the default for command networking.[^1]\n\nto bring prompts back, change the approval line to `approval_policy = \"on-request\"` and keep the sandbox line.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is codex full auto the same as yolo?",
+      "a": "no. the full bypass removes both safeguards.[^2] `full_auto` is the name of openai's example config profile, which uses `workspace-write` with `on-request` approvals.[^commands.codex-dangerously-skip-permissions.full_auto_example]\n\nfor the same behavior without a profile, run `codex --sandbox workspace-write --ask-for-approval on-request` in your terminal.[^1] codex can still require approval for network access or edits outside the workspace.[^1]\n\nto save the example profile, create `~/.codex/full_auto.config.toml` with `approval_policy = \"on-request\"` and `sandbox_mode = \"workspace-write\"` on separate lines.[^1] after saving the file, run `codex --profile full_auto` in your terminal.[^6]"
+    },
+    {
+      "q": "why does codex ignore my permission profile?",
+      "a": "the beta permission profiles and older sandbox settings don't combine.[^commands.codex-dangerously-skip-permissions.profiles_conflict] passing `--sandbox` or loading a `sandbox_mode` setting normally takes precedence over `default_permissions`. a managed `allowed_permission_profiles` requirement is the exception.[^3]\n\nto use a permission profile, remove `sandbox_mode` and `[sandbox_workspace_write]` from every loaded config file. include any config profile you select with `--profile`, such as `full_auto`. start codex without `--sandbox`.[^3]"
+    },
+    {
+      "q": "why won't codex start after i changed my approval settings?",
+      "a": "look for `approval_policy = \"untrusted\"` in your configuration, profiles and startup scripts. that retired value can prevent codex from starting.[^1] remove it or choose `on-request` for interactive approvals.[^6]\n\nfor stricter project approvals, omit `approval_policy` and set `trust_level = \"untrusted\"` under `[projects.\"/path/to/project\"]` in your personal `~/.codex/config.toml` file.[^1] use your project's actual path. codex skips project-local configuration and requires approval unless a rule allows the command.[^1]\n\nif your organization's managed requirements set `allowed_approval_policies`, that list must include `untrusted` for this to work.[^1]"
+    },
+    {
+      "q": "can i let codex read files without editing them or asking me?",
+      "a": "yes. codex can inspect files and run commands within the read-only limits without asking you.[^1] remember that readable files can still contain secrets. to keep edits blocked and skip command prompts, run `codex --sandbox read-only --ask-for-approval never` in your terminal.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on codex approvals and security",
+      "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on the codex sandbox",
+      "url": "https://learn.chatgpt.com/docs/sandboxing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex permission profiles",
+      "url": "https://learn.chatgpt.com/docs/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on automatic approval review",
+      "url": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on choosing a permission mode",
+      "url": "https://learn.chatgpt.com/docs/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex configuration reference",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

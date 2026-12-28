@@ -3211,6 +3211,96 @@
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "note": "the source says to use the codex app server instead"
+    },
+    "server_table": {
+     "value": "each mcp server has its own named table in the configuration file",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Configure each MCP server with a `[mcp_servers.<server-name>]` table in the configuration file."
+    },
+    "disable_server": {
+     "value": "setting enabled to false disables a server without deleting it",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "`enabled` (optional): Set `false` to disable a server without deleting it."
+    },
+    "tool_filter_order": {
+     "value": "codex applies disabled_tools after enabled_tools",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "`disabled_tools` (optional): Tool deny list (applied after `enabled_tools`)."
+    },
+    "bearer_variable": {
+     "value": "bearer_token_env_var names the environment variable holding the bearer token",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "`bearer_token_env_var` (optional): Environment variable name for a bearer token to send in `Authorization`."
+    },
+    "editor_menu": {
+     "value": "add an editor connection under the gear menu > mcp servers > add server",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Open the gear menu, then select **MCP servers**.\n2. Select **Add server**."
+    },
+    "desktop_menu": {
+     "value": "add a desktop connection under settings > mcp servers > add server",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Open **Settings**, then select **MCP servers**.\n2. Select **Add server**."
+    },
+    "app_server_status": {
+     "value": "the app server command is experimental and unsupported for production workloads",
+     "source": "https://learn.chatgpt.com/docs/mcp-server",
+     "label": "openai on removing the codex mcp server",
+     "checked": "2026-12-29",
+     "quote": "The app-server command is experimental and isn't supported for production\nworkloads."
+    },
+    "no_browser": {
+     "value": "start mcp oauth sign-in from a terminal without a local browser",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "If you're using a terminal without a local\nbrowser, run `codex mcp login <server-name> --no-browser`.",
+     "command": "codex mcp login <server-name> --no-browser",
+     "os": "any"
+    },
+    "session_login": {
+     "value": "sign in to a configured mcp server from the active terminal session",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands for codex",
+     "checked": "2026-12-29",
+     "quote": "`/mcp login <name>` to sign in to a configured MCP server from the active session.",
+     "command": "/mcp login <name>",
+     "os": "any"
+    },
+    "stdio_process": {
+     "value": "a stdio server runs as a local process started by a command",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp",
+     "label": "openai on connecting codex to mcp servers",
+     "checked": "2026-12-29",
+     "quote": "**STDIO servers**: Servers that run as a local process (started by a command)."
+    },
+    "oauth_http_only": {
+     "value": "mcp login and logout require a streamable http server that supports oauth",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands for codex",
+     "checked": "2026-12-29",
+     "quote": "OAuth actions (`login`, `logout`) only work with streamable HTTP servers (and only when the server supports OAuth)."
+    },
+    "verbose": {
+     "value": "show detailed mcp server diagnostics in the terminal chat",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands for codex",
+     "checked": "2026-12-29",
+     "quote": "Use `/mcp verbose` to include detailed server diagnostics.",
+     "command": "/mcp verbose",
+     "os": "any"
     }
    }
   },
@@ -4022,6 +4112,98 @@
      "command": "codex delete <session>",
      "os": "any",
      "risk": "permanently deletes the transcript"
+    },
+    "archive_stops_turn": {
+     "value": "confirming an archive stops the current turn before archiving",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "If a turn is running, confirming `/archive` stops that turn before archiving.",
+     "command": "/archive",
+     "os": "any"
+    },
+    "resume_overrides": {
+     "value": "codex resume accepts model and sandbox overrides",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "`codex resume` scopes `--last` to the current working directory unless you pass `--all`. It accepts model and sandbox overrides, but not `--worktree`.",
+     "command": "codex resume",
+     "os": "any"
+    },
+    "exec_ephemeral": {
+     "value": "ephemeral runs skip saving session rollout files to disk",
+     "source": "https://learn.chatgpt.com/docs/non-interactive-mode",
+     "label": "openai non-interactive mode",
+     "checked": "2026-12-29",
+     "quote": "Use `--ephemeral` when you don't want to persist session rollout files to disk:"
+    },
+    "rename": {
+     "value": "open the naming prompt for the current chat",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "Type `/rename <name>`, or type `/rename` to open the naming prompt.",
+     "command": "/rename",
+     "os": "any"
+    },
+    "desktop_archive": {
+     "value": "restore archived desktop chats under settings > archived chats",
+     "source": "https://learn.chatgpt.com/docs/projects",
+     "label": "openai projects and chats",
+     "checked": "2026-12-29",
+     "quote": "Restore archived chats from **Settings > Archived chats**."
+    },
+    "history_cap": {
+     "value": "the history file size limit drops the oldest entries first",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-reference",
+     "label": "openai configuration reference",
+     "checked": "2026-12-29",
+     "quote": "If set, caps the history file size in bytes by dropping oldest entries."
+    },
+    "chat_search": {
+     "value": "the command center searches chat names, prompt previews and working directories without matching case",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "To find an older chat, press <kbd>F3</kbd> or <kbd>&nbsp;/&nbsp;</kbd> and type part of its name, prompt preview, or working directory. Search ignores case."
+    },
+    "exec_permissions": {
+     "value": "resuming a scripted run reuses its working directory, workspace roots and sandbox permissions",
+     "source": "https://learn.chatgpt.com/docs/non-interactive-mode",
+     "label": "openai non-interactive mode",
+     "checked": "2026-12-29",
+     "quote": "Codex reuses the session's working directory, workspace roots, and sandbox\npermissions."
+    },
+    "working_tree": {
+     "value": "a resumed chat keeps its transcript and reads files from the current working tree",
+     "source": "https://learn.chatgpt.com/docs/projects",
+     "label": "openai projects and chats",
+     "checked": "2026-12-29",
+     "quote": "The chat keeps its transcript and recorded working directory, while Codex reads\nfiles from the current working tree."
+    },
+    "picker_preview": {
+     "value": "ctrl+t previews the selected chat in the session picker",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "To preview the selected chat, press <kbd>Ctrl</kbd>+<kbd>&nbsp;T&nbsp;</kbd> in the picker."
+    },
+    "directory_prompt": {
+     "value": "codex asks which folder to use when the current and saved folders differ",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "If the current working directory differs from the session's saved directory,\nCodex asks which directory to use."
+    },
+    "exec_by_id": {
+     "value": "continue a scripted run by session id",
+     "source": "https://learn.chatgpt.com/docs/non-interactive-mode",
+     "label": "openai non-interactive mode",
+     "checked": "2026-12-29",
+     "quote": "You can also target a specific session ID with `codex exec resume <SESSION_ID>`.",
+     "command": "codex exec resume <SESSION_ID>",
+     "os": "any"
     }
    }
   },
@@ -4680,6 +4862,13 @@
      "label": "openai help on codex plans",
      "checked": "2026-12-29",
      "quote": "Codex Cloud is available to eligible Plus, all Pro tiers, Business, Enterprise, Healthcare, and Education accounts, subject to rollout and workspace settings. It is not included with Free or Go."
+    },
+    "separate_history": {
+     "value": "chatgpt and codex keep separate conversation histories",
+     "source": "https://learn.chatgpt.com/docs/projects",
+     "label": "openai projects and chats",
+     "checked": "2026-12-29",
+     "quote": "ChatGPT conversation history remains separate from Codex history."
     }
    }
   },
@@ -4874,6 +5063,490 @@
      "label": "codex marketplace listing",
      "checked": "2026-12-29",
      "quote": "Codex – OpenAI’s coding agent<br><br>## [OpenAI](https://marketplace.visualstudio.com/publishers/openai)"
+    }
+   }
+  },
+  "codex-hooks": {
+   "name": "codex: hooks",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/hooks",
+   "facts": {
+    "review": {
+     "value": "inspect and review new or changed hooks in the terminal",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Use `/hooks` in the CLI to inspect hook sources, review new or changed hooks,",
+     "command": "/hooks",
+     "os": "any"
+    },
+    "duplicate_registration": {
+     "value": "registering the same command in two files can make it run twice",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "If two files register the same\ncommand for an event, Codex can run it twice when that event occurs."
+    },
+    "edit_aliases": {
+     "value": "edit and write both match file changes made through apply_patch",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "`matcher` values can use `apply_patch`, `Edit`, or `Write`; hook input\nstill reports `tool_name: \"apply_patch\"`."
+    },
+    "enabled_by_default": {
+     "value": "hooks are enabled by default",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Hooks are enabled by default."
+    },
+    "command_input": {
+     "value": "each command hook receives one json object on standard input",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Every command hook receives one JSON object on `stdin`."
+    },
+    "trust_changes": {
+     "value": "new or changed hooks wait for review and trust before running",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Codex records trust against the hook's current hash, so new or\nchanged hooks are marked for review and skipped until trusted."
+    },
+    "silent_success": {
+     "value": "exit code 0 with no output lets codex continue",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Exit `0` with no output is treated as success and Codex continues."
+    },
+    "working_directory": {
+     "value": "hook commands use the session's working directory",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Commands run with the session `cwd` as their working directory."
+    },
+    "background_limit": {
+     "value": "background hooks cannot block or change the triggering operation",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Background hooks can't block, approve, rewrite, or otherwise control the\n  operation that triggered them."
+    },
+    "command_field": {
+     "value": "shell commands and patches arrive in tool_input.command",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "`Bash` and `apply_patch` use `tool_input.command`."
+    },
+    "standalone_file": {
+     "value": "a standalone hooks.json works without a matching config.toml",
+     "source": "https://learn.chatgpt.com/docs/hooks",
+     "label": "openai codex hooks",
+     "checked": "2026-12-29",
+     "quote": "Codex discovers a standalone `hooks.json` without a sibling `config.toml` or a\nreference in `requirements.toml`."
+    }
+   }
+  },
+  "codex-dangerously-skip-permissions": {
+   "name": "codex: dangerously skip permissions",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/permissions",
+   "facts": {
+    "write_access": {
+     "value": "write access includes creating, renaming and deleting files when the operating system permits it",
+     "source": "https://learn.chatgpt.com/docs/permissions",
+     "label": "codex permission profiles",
+     "checked": "2026-12-29",
+     "quote": "Allows commands to read and modify files under the path, including creating, renaming, and deleting files when the OS allows it."
+    },
+    "profiles_conflict": {
+     "value": "permission profiles cannot be combined with the older sandbox settings",
+     "source": "https://learn.chatgpt.com/docs/permissions",
+     "label": "codex permission profiles",
+     "checked": "2026-12-29",
+     "quote": "Permission profiles do not compose with the older sandbox settings."
+    },
+    "container_risk": {
+     "value": "a malicious project with full access can send out credentials available inside a development container",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "a malicious\n  project can exfiltrate anything available inside the devcontainer, including\n  Codex credentials."
+    },
+    "retry_denial": {
+     "value": "choose one of the last 10 denials to authorize one retry in the same context",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex automatic review",
+     "checked": "2026-12-29",
+     "quote": "In the CLI, run `/approve` to open **Auto-review Denials**. Select one of the\nlast 10 denials for the task to approve one retry of that exact action in\nthe same context.",
+     "command": "/approve",
+     "os": "any"
+    },
+    "full_auto_example": {
+     "value": "the full_auto example profile uses workspace-write with on-request approvals",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "# ~/.codex/full_auto.config.toml\napproval_policy = \"on-request\"\nsandbox_mode    = \"workspace-write\""
+    },
+    "git_pointer": {
+     "value": "a git directory referenced by a protected .git pointer file is also read-only",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "If `<writable_root>/.git` is a pointer file (`gitdir: ...`), the resolved Git directory path is also protected as read-only."
+    },
+    "workspace_temp": {
+     "value": "the workspace includes the current directory and temporary directories",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "The workspace includes the current directory and temporary directories like `/tmp`."
+    },
+    "never_skips_reviewer": {
+     "value": "the never approval policy sends no interactive requests to automatic review",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex automatic review",
+     "checked": "2026-12-29",
+     "quote": "With `approval_policy = \"never\"`,\nCodex doesn't send interactive approval requests to the reviewer."
+    },
+    "sandbox_inheritance": {
+     "value": "git, package managers and test runners inherit the command sandbox",
+     "source": "https://learn.chatgpt.com/docs/sandboxing",
+     "label": "codex sandbox",
+     "checked": "2026-12-29",
+     "quote": "If the agent runs tools like `git`, package managers, or test runners,\nthose commands inherit the same sandbox boundaries."
+    },
+    "yolo_live_search": {
+     "value": "web search defaults to live results under full access",
+     "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+     "label": "codex approvals and security",
+     "checked": "2026-12-29",
+     "quote": "If you are using `--yolo` or another [full access sandbox setting](#common-sandbox-and-approval-combinations), web search defaults to live results."
+    },
+    "review_denial_limits": {
+     "value": "for most models the cli stops a turn after 3 consecutive denials or 10 in that turn's last 50 reviews",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex automatic review",
+     "checked": "2026-12-29",
+     "quote": "For most models, the Codex CLI interrupts the turn after 3 consecutive denials\nor 10 denials in the last 50 reviews in that turn."
+    },
+    "cli_reviewer": {
+     "value": "the cli defaults to manual review unless configuration or policy overrides it",
+     "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+     "label": "codex automatic review",
+     "checked": "2026-12-29",
+     "quote": "The CLI asks you to review requests unless your configuration or a managed\npolicy selects another reviewer."
+    }
+   }
+  },
+  "codex-plugin-for-claude-code": {
+   "name": "codex: plugin for claude code",
+   "maker": "OpenAI",
+   "url": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+   "facts": {
+    "normal_review_focus": {
+     "value": "the ordinary review does not accept custom focus text",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "It is not steerable and does not take custom focus text."
+    },
+    "job_scope": {
+     "value": "status lists running and recent jobs for the current repository",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "### `/codex:status`\n\nShows running and recent Codex jobs for the current repository.",
+     "command": "/codex:status",
+     "os": "any"
+    },
+    "rescue_offer": {
+     "value": "rescue can offer to continue the latest task in the repository when both thread options are omitted",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "If you omit `--resume` and `--fresh`, the plugin can offer to continue the latest rescue thread for this repo."
+    },
+    "blocked_stop": {
+     "value": "the review gate blocks claude from stopping when codex finds issues",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "If that review finds issues, the stop is blocked so Claude can address them first."
+    },
+    "result_session": {
+     "value": "a finished job’s result includes the codex session id when available",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "When available, it also includes the Codex session ID so you can reopen that run directly in Codex with `codex resume <session-id>`."
+    },
+    "disable_gate": {
+     "value": "turn off the automatic review gate",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "/codex:setup --disable-review-gate",
+     "command": "/codex:setup --disable-review-gate",
+     "os": "any"
+    },
+    "setup_install": {
+     "value": "setup can offer to install a missing codex cli when npm is available",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "If Codex is missing and npm is available, it can offer to install Codex for you."
+    },
+    "transfer_command": {
+     "value": "transfer prints the command to resume the imported session in codex",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "Creates a persistent Codex thread from the current Claude Code session and prints a `codex resume <session-id>` command.",
+     "command": "codex resume <session-id>",
+     "os": "any"
+    },
+    "github_reviews": {
+     "value": "the separate code review usage category applies only to github reviews",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "openai on codex pricing",
+     "checked": "2026-12-29",
+     "quote": "Code Review usage applies only when Codex runs reviews through GitHub"
+    },
+    "shared_checkout": {
+     "value": "the plugin uses the same repository checkout and local environment as codex",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "it uses the same repository checkout and machine-local environment"
+    },
+    "challenge_focus": {
+     "value": "the adversarial review accepts focus text after the flags",
+     "source": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+     "label": "openai’s codex plugin for claude code",
+     "checked": "2026-12-29",
+     "quote": "Unlike `/codex:review`, it can take extra focus text after the flags."
+    },
+    "local_review_usage": {
+     "value": "local reviews count toward general codex usage",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "openai on codex pricing",
+     "checked": "2026-12-29",
+     "quote": "Reviews run locally or outside of GitHub count\ntoward your general usage limits."
+    }
+   }
+  },
+  "codex-config-toml": {
+   "name": "codex: config toml",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/config-file/config-basic",
+   "facts": {
+    "personal_file": {
+     "value": "personal settings live in ~/.codex/config.toml by default",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-basic",
+     "label": "codex configuration basics",
+     "checked": "2026-12-29",
+     "quote": "Codex stores user-level configuration at `~/.codex/config.toml`."
+    }
+   }
+  },
+  "codex-app-mac-linux": {
+   "name": "codex: app mac linux",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/linux/linux-app",
+   "facts": {
+    "last_turn": {
+     "value": "last turn shows only the changes from the latest codex turn",
+     "source": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+     "label": "chatgpt desktop troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "If you want to see only the changes of your last Codex turn, switch the diff\npane to the **Last turn** view."
+    },
+    "signed_repository": {
+     "value": "installation adds a signed openai package repository",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "Installation configures a signed OpenAI package repository."
+    },
+    "remote_menu": {
+     "value": "phone pairing starts under settings > connections > control this mac or pc",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "chatgpt remote connections",
+     "checked": "2026-12-29",
+     "quote": "Go to **Settings** >\n   **Connections** > **Control this Mac or PC**, then select **Set up** or\n   **Add**."
+    },
+    "always_on_top": {
+     "value": "always on top keeps a chat visible while you work in another app",
+     "source": "https://learn.chatgpt.com/docs/reference/settings",
+     "label": "chatgpt desktop settings",
+     "checked": "2026-12-29",
+     "quote": "Turn on **Always on top** when\nyou want the chat to remain visible while you work in another app."
+    },
+    "version_gap": {
+     "value": "the desktop app and cli can include different codex versions",
+     "source": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+     "label": "chatgpt desktop troubleshooting",
+     "checked": "2026-12-29",
+     "quote": "The ChatGPT desktop app and Codex CLI can include different Codex versions, so\nfeatures may reach one surface before the other."
+    },
+    "processor_names": {
+     "value": "x86_64 identifies x64, while aarch64 and arm64 identify arm64",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "The output `x86_64` identifies an x64 processor. The output `aarch64` or\n`arm64` identifies an ARM64 processor."
+    },
+    "arch_detection": {
+     "value": "the arch installer detects your processor architecture",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "The script detects your architecture, configures the signed OpenAI package\nrepository, and installs ChatGPT."
+    },
+    "wayland_default": {
+     "value": "the app uses xwayland when available in a wayland session",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "In a Wayland\nsession, the app uses XWayland when available."
+    },
+    "closed_lid": {
+     "value": "a mac laptop needs power and an external display for remote access with the lid closed",
+     "source": "https://learn.chatgpt.com/docs/remote-connections",
+     "label": "chatgpt remote connections",
+     "checked": "2026-12-29",
+     "quote": "On a Mac laptop, remote access can stay available with the lid open and power\nconnected. With the lid closed, connect an external display as well. Choosing\n**Sleep** still stops remote access."
+    },
+    "fedora_update": {
+     "value": "dnf refreshes the package list and upgrades chatgpt on fedora",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "On Fedora, run:\n\n```bash\nsudo dnf upgrade --refresh chatgpt\n```",
+     "command": "sudo dnf upgrade --refresh chatgpt",
+     "os": "linux"
+    },
+    "processor_check": {
+     "value": "uname -m shows your processor architecture",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "To check\nyour processor architecture, run:\n\n```bash\nuname -m\n```",
+     "command": "uname -m",
+     "os": "linux"
+    },
+    "arch_update": {
+     "value": "arch updates chatgpt during a full system upgrade",
+     "source": "https://learn.chatgpt.com/docs/linux/linux-app",
+     "label": "chatgpt desktop app for linux",
+     "checked": "2026-12-29",
+     "quote": "On Arch Linux, update the app as part of a full system upgrade:\n\n```bash\nsudo pacman -Syu\n```",
+     "command": "sudo pacman -Syu",
+     "os": "linux"
+    }
+   }
+  },
+  "codex-windows": {
+   "name": "codex: windows",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/enterprise/windows-deployment",
+   "facts": {
+    "unelevated_limits": {
+     "value": "the unelevated sandbox has weaker network isolation and cannot enforce denied read paths",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai windows sandbox",
+     "checked": "2026-12-29",
+     "quote": "`unelevated`: A legacy fallback when elevated setup is unavailable and organizational policy permits it. Has weaker network isolation than `elevated` and doesn't support denied read paths."
+    },
+    "remote_signed": {
+     "value": "a common powershell policy change for blocked scripts",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "openai powershell execution policy",
+     "checked": "2026-12-29",
+     "quote": "A common fix is to set the execution policy to `RemoteSigned`:\n\n```powershell\nSet-ExecutionPolicy -ExecutionPolicy RemoteSigned\n```",
+     "command": "Set-ExecutionPolicy -ExecutionPolicy RemoteSigned",
+     "os": "windows"
+    },
+    "mxc_probe": {
+     "value": "test mxc command startup with workspace permissions and managed settings",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai mxc compatibility",
+     "checked": "2026-12-29",
+     "quote": "codex -c windows.sandbox=mxc sandbox --include-managed-config --permission-profile :workspace -- cmd.exe /d /c echo MXC_OK\n$LASTEXITCODE",
+     "command": "codex -c windows.sandbox=mxc sandbox --include-managed-config --permission-profile :workspace -- cmd.exe /d /c echo MXC_OK",
+     "os": "windows"
+    },
+    "elevated_setup": {
+     "value": "the elevated sandbox needs admin approval for setup and runs commands without admin privileges",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai windows sandbox",
+     "checked": "2026-12-29",
+     "quote": "The preferred legacy fallback when MXC is unavailable or disabled. Requires administrator-approved setup. Commands in the sandbox run without administrator privileges."
+    },
+    "mxc_default": {
+     "value": "the desktop app prefers mxc for consumer accounts on compatible devices",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai windows sandbox",
+     "checked": "2026-12-29",
+     "quote": "The desktop app automatically prefers MXC for consumer accounts when the device supports it."
+    },
+    "retry_setup": {
+     "value": "retry elevated setup and approve the administrator prompt when permitted",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai sandbox setup failures",
+     "checked": "2026-12-29",
+     "quote": "Try the `elevated` sandbox setup again and approve the administrator prompt\n   if your environment allows it."
+    },
+    "wsl_install": {
+     "value": "install wsl from powershell as an administrator",
+     "source": "https://learn.chatgpt.com/docs/windows/wsl",
+     "label": "openai wsl setup",
+     "checked": "2026-12-29",
+     "quote": "To install WSL, open PowerShell as an administrator, then run `wsl --install` (Ubuntu is a common choice).",
+     "command": "wsl --install",
+     "os": "windows"
+    },
+    "app_admin": {
+     "value": "an administrator must approve the desktop app installation when you install it yourself",
+     "source": "https://learn.chatgpt.com/docs/enterprise/windows-deployment",
+     "label": "openai windows deployment",
+     "checked": "2026-12-29",
+     "quote": "When users install the app themselves, an administrator must approve the installation."
+    },
+    "mxc_setup": {
+     "value": "mxc needs no admin setup, extra windows accounts or local firewall rules",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai windows sandbox",
+     "checked": "2026-12-29",
+     "quote": "Uses native process isolation without administrator-approved setup, additional Windows accounts, or local firewall rules."
+    },
+    "error_1385": {
+     "value": "windows error 1385 means the sandbox account lacks the required sign-in rights",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-sandbox",
+     "label": "openai windows sandbox errors",
+     "checked": "2026-12-29",
+     "quote": "If sandboxed commands fail with error `1385`, Windows is denying the logon type\nthe sandbox user needs in order to start the command."
+    },
+    "agent_restart": {
+     "value": "switching the desktop agent to wsl requires an app restart",
+     "source": "https://learn.chatgpt.com/docs/windows/windows-app",
+     "label": "openai windows desktop app",
+     "checked": "2026-12-29",
+     "quote": "switch the agent from Windows native to WSL, and **restart the app**. The\nchange doesn't take effect until you restart."
+    },
+    "wsl_files": {
+     "value": "projects under the linux home directory get faster file access and fewer permission problems",
+     "source": "https://learn.chatgpt.com/docs/windows/wsl",
+     "label": "openai wsl project storage",
+     "checked": "2026-12-29",
+     "quote": "Keep your repositories under your Linux home directory (like `~/code/my-app`) for faster I/O and fewer symlink and permission issues:"
     }
    }
   }

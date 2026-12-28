@@ -1,0 +1,192 @@
+{
+  "path": "/guides/codex-plugin-for-claude-code",
+  "type": "guide",
+  "title": "How to use OpenAI’s Codex plugin for Claude Code",
+  "nav": "codex in claude code",
+  "h1": "how to use the codex plugin for claude code",
+  "description": "Install OpenAI’s plugin, ask Codex to challenge a design, hand off a task and see which reviews count toward your Codex allowance.",
+  "keyword": "codex plugin for claude code",
+  "keywords": [
+    "codex plugin for claude code",
+    "codex in claude code"
+  ],
+  "tags": [
+    "codex",
+    "claude code",
+    "plugins",
+    "code review"
+  ],
+  "related": [
+    "/guides/claude-code-plugins",
+    "/guides/install-codex-cli",
+    "/guides/codex-usage-reset"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-plug",
+      "p-magnifier"
+    ],
+    "bubble": "challenge this design"
+  },
+  "og_line": "get a second opinion on the code.",
+  "answer": "in claude code, run `/plugin marketplace add openai/codex-plugin-cc` then `/plugin install codex@openai-codex` to install openai’s plugin.[^1] enter `/reload-plugins` followed by `/codex:setup` to confirm codex is ready.[^1] use `/codex:review` for a read-only second opinion.[^commands.codex-claude-code-plugin.review] with chatgpt sign-in, that review counts toward your general codex allowance.[^commands.codex-plugin-for-claude-code.local_review_usage] openai bills api key use separately.[^2]",
+  "table": {
+    "h": "which codex command should i use in claude code?",
+    "cols": [
+      "command",
+      "what it does",
+      "when to use it"
+    ],
+    "rows": [
+      {
+        "label": "`/codex:setup`",
+        "cells": [
+          "checks the codex installation and sign-in",
+          "start here if codex won’t run"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:review`",
+        "cells": [
+          "reviews uncommitted changes or compares branches without editing files",
+          "get a general review before you commit"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:adversarial-review`",
+        "cells": [
+          "questions your design without editing files",
+          "name a decision you want challenged"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:rescue`",
+        "cells": [
+          "hands codex a task that can include editing files",
+          "investigate a failing test or try a fix"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:transfer`",
+        "cells": [
+          "turns the current claude code session into a saved codex conversation",
+          "continue the same debugging session directly in codex"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:status`",
+        "cells": [
+          "lists running and recent jobs in this repository",
+          "find out if your review has finished"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:result`",
+        "cells": [
+          "retrieves a finished job’s saved output",
+          "read the findings from an earlier run"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`/codex:cancel`",
+        "cells": [
+          "stops an active background job",
+          "stop a review you started against the wrong branch"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i need to run codex inside claude code?",
+      "md": "**the plugin runs the codex command-line app (cli) on your computer.**[^commands.codex-claude-code-plugin.uses_local_cli]\n\nyou need node.js 18.18 or later.[^1] a paid claude plan or a claude console account gives you access to claude code.[^agents.claude-code.sign_in]\n\nthere’s a wrinkle with chatgpt free. openai includes it in the plugin’s requirements.[^1] as of 29 december 2026, openai lists codex in the desktop app for free and go as access rolls out.[^2] it lists cli access for plus, pro, business, enterprise and edu, and for api key sign-in.[^2]\n\non free or go, try a small task in the codex cli before counting on the plugin. an openai api key also works, with separate api billing.[^1][^2]"
+    },
+    {
+      "h": "how do i install and reload openai’s plugin?",
+      "md": "**enter these four lines in order at the claude code prompt.**[^1]\n\n```text\n/plugin marketplace add openai/codex-plugin-cc\n/plugin install codex@openai-codex\n/reload-plugins\n/codex:setup\n```\n\nthe first line adds openai’s marketplace, the catalog where claude code finds the plugin.[^commands.codex-claude-code-plugin.add_marketplace] the second line installs the plugin and the third reloads your [claude code plugins](/guides/claude-code-plugins) so the commands appear.[^commands.codex-claude-code-plugin.install]\n\nif codex is missing and you have the npm package manager, setup can offer to install it.[^commands.codex-plugin-for-claude-code.setup_install] you can also [install the codex cli yourself](/guides/install-codex-cli) with this terminal command.[^commands.codex-install.npm]\n\n```sh\nnpm install -g @openai/codex\n```\n\nif codex is installed but signed out, enter `!codex login` in claude code.[^1] run `/codex:setup` again to verify the sign-in.[^commands.codex-claude-code-plugin.setup]"
+    },
+    {
+      "h": "which account, settings and usage limit does codex use?",
+      "md": "**your local codex sign-in decides how openai bills the work.**[^1][^2]\n\nrun `codex login status` in a terminal to see your active sign-in method.[^commands.codex-sign-in.status] with chatgpt sign-in, reviews and delegated tasks count toward your codex allowance.[^commands.codex-claude-code-plugin.usage] the separate code review category applies only to reviews run through github.[^commands.codex-plugin-for-claude-code.github_reviews]\n\non plus and pro, eligible requests can automatically spend existing credits after your included allowance runs out.[^commands.codex-usage.automatic_credits] open **settings > usage** in chatgpt to see what’s left and [when it resets](/guides/codex-usage-reset).[^commands.codex-usage-reset.see_reset_time]\n\nif codex picks an unexpected model, look at [your codex settings](/guides/codex-config-toml) in `~/.codex/config.toml` first.[^commands.codex-config-toml.personal_file] a trusted project can override the model and reasoning effort through `.codex/config.toml` in the project folder.[^1]"
+    },
+    {
+      "h": "when should i ask codex to challenge a design?",
+      "md": "**both reviews leave your files alone. the adversarial review lets you choose the risk to investigate.**[^1]\n\nuse `/codex:review` for uncommitted changes or `/codex:review --base main` to compare your branch with the main branch.[^1] the ordinary review won’t accept extra instructions about what to look for.[^commands.codex-plugin-for-claude-code.normal_review_focus]\n\nsay claude added a cache of recent orders so checkout can retry a request safely. what happens if the server saves an order and crashes before updating the cache? could the retry create another order?\n\nthat’s a good use for a second model. put the design question after the command options.[^commands.codex-plugin-for-claude-code.challenge_focus]\n\n```text\n/codex:adversarial-review --base main challenge whether this was the right caching and retry design\n```\n\nturn the concern into a test. save the first order, drop the reply and retry with an empty cache. expect one saved order. a second model agreeing with the first wouldn’t settle that question."
+    },
+    {
+      "h": "how do i hand off one task or transfer the whole session?",
+      "md": "**use rescue for a job you can describe in a sentence. transfer when you’d have to retell the whole debugging session.**\n\nrescue can edit files in the same working copy that claude uses.[^commands.codex-plugin-for-claude-code.shared_checkout] save your work first and avoid having both agents edit the same files at once.\n\nfor an investigation, give codex a concrete task in claude code.[^commands.codex-claude-code-plugin.rescue]\n\n```text\n/codex:rescue investigate why the tests started failing\n```\n\nuse `--resume` to continue a rescue task or `--fresh` to start another.[^1] omit both and the plugin can offer to continue the latest rescue conversation in this repository.[^commands.codex-plugin-for-claude-code.rescue_offer]\n\nfor the whole conversation, enter `/codex:transfer` in claude code.[^commands.codex-claude-code-plugin.transfer] copy the `codex resume <session-id>` command it prints and run it in your terminal.[^commands.codex-plugin-for-claude-code.transfer_command]"
+    },
+    {
+      "h": "how do i find a background result or cancel a job?",
+      "md": "**use the job id with `/codex:result` to read a finished review or `/codex:cancel` to stop one in progress.**[^1]\n\nfor a review across several files, start it in the background. the second command lists running and recent jobs for the current repository.[^commands.codex-plugin-for-claude-code.job_scope]\n\n```text\n/codex:review --background\n/codex:status\n```\n\nsay the job you want has the id `task-abc123` in the list.\n\n- **finished**. enter `/codex:result task-abc123` to read the saved output.[^1]\n- **still running**. wait and run `/codex:status` again to see its progress.[^1] if you no longer want the job, enter `/codex:cancel task-abc123` to stop it.[^1]\n\nwhen the result includes a codex session id, you can reopen that run with `codex resume <session-id>` in your terminal.[^commands.codex-plugin-for-claude-code.result_session]"
+    },
+    {
+      "h": "why can the optional review gate drain my allowance?",
+      "md": "**start with one read-only review. leave the automatic gate off unless you can watch the session.**\n\nthe gate uses a stop hook, a rule that asks codex to review claude’s response when claude tries to finish.[^1] if codex finds an issue, the hook prevents claude from stopping so it can address the finding.[^commands.codex-plugin-for-claude-code.blocked_stop] that cycle can repeat and drain your allowance quickly.[^commands.codex-claude-code-plugin.review_gate]\n\nimagine you request a review yourself, then the gate runs after claude’s first answer and each of two fixes.\n\n```text\n  1 manual review\n+ 1 automatic review of the first answer\n+ 2 automatic reviews after fixes\n= 4 codex reviews\n```\n\nopenai gives no fixed allowance cost per plugin review. even similar tasks can use different amounts depending on the model, context and tools involved.[^2]\n\nto turn off automatic reviews, run `/codex:setup --disable-review-gate` in claude code.[^commands.codex-plugin-for-claude-code.disable_gate] if you decide to monitor a session with the gate on, use `/codex:setup --enable-review-gate` to enable it.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does installing the codex plugin change which model claude code uses?",
+      "a": "no. claude code uses claude models.[^agents.claude-code.models] openai’s plugin sends reviews and delegated tasks to the local codex cli, which uses its own model settings.[^1]"
+    },
+    {
+      "q": "why aren’t the codex commands showing up after installation?",
+      "a": "run `/reload-plugins` in claude code after installing the plugin.[^1] look for `codex:codex-rescue` under `/agents` as another sign that it loaded.[^1] once the commands appear, use `/codex:setup` to verify the codex installation and sign-in.[^commands.codex-claude-code-plugin.setup]"
+    },
+    {
+      "q": "why does codex transfer fail even though reviews work?",
+      "a": "older codex versions without session import need an upgrade.[^1] run `codex update` in your terminal to get an available update.[^commands.codex-update.built_in] if you used `--source` to choose a transcript yourself, the file must be under `~/.claude/projects` on your machine.[^1]"
+    },
+    {
+      "q": "which status command shows how much codex usage i have left?",
+      "a": "enter `/status` inside the codex cli to see remaining usage limits.[^commands.codex-usage-reset.cli_check] in claude code, `/codex:status` lists background jobs for the current repository.[^commands.codex-plugin-for-claude-code.job_scope]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai’s codex plugin for claude code",
+      "url": "https://github.com/openai/codex-plugin-cc/blob/main/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex plan access and review usage",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

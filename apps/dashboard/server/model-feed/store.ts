@@ -13,8 +13,10 @@ export interface FeedState {
   stale: Mark | null;
   /** closed incidents, by what they were about: the next one gets a key of its own, and until then the key stays the same */
   closed: Record<string, number>;
+  /** the newest file the site had */
+  site: string | null;
 }
-export const emptyState = (): FeedState => ({ okAt: {}, unsure: {}, missing: {}, stale: null, closed: {} });
+export const emptyState = (): FeedState => ({ okAt: {}, unsure: {}, missing: {}, stale: null, closed: {}, site: null });
 
 export interface ModelFeedStore {
   load(): Promise<{ additions: Addition[]; state: FeedState }>;

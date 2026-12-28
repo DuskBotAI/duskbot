@@ -22,6 +22,7 @@ export const FEED_RULES = {
   siteFreshMs: 15_000,
   /** an app gives up on the file after 10 seconds */
   storeWaitMs: 4_000,
+  storeWriteMs: 30_000,
 } as const;
 
 const SOURCES = ["models.dev", ...new Set(Object.values(ENGINES).flatMap(rule => rule.pages))], WATCHED = [...SOURCES, "the public file"];
@@ -41,6 +42,12 @@ export interface ModelFeedOptions {
   log?: (line: string) => void;
 }
 
+function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([work, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("the store did not answer in time")), ms); })]).finally(() => clearTimeout(timer));
+}
+const dateOf = (text: string): number | null => { try { const doc = parseDuskModels(JSON.parse(text)); return doc && Date.parse(doc.updatedAt); } catch { return null; } };
+
 export function createModelFeed(options: ModelFeedOptions) {
   const now = options.now ?? Date.now, fetcher = options.fetch ?? fetch;
   const log = options.log ?? ((line: string) => console.warn(`model feed: ${line}`));
@@ -49,11 +56,13 @@ export function createModelFeed(options: ModelFeedOptions) {
   let additions: Addition[] = [], state: FeedState = emptyState(), loading: Promise<void> | null = null, loaded = false, known = false;
   let site: { at: number; text: string } | null = null, asking: Promise<string> | null = null;
   let made: { from: string; additions: Addition[]; text: string; etag: string } | null = null;
-  let running: Promise<void> | null = null, closed = false, failing: Record<string, string> = {};
+  let running: Promise<void> | null = null, closed = false, failing: Record<string, string> = {}, awayUntil = 0, siteTrouble = "";
 
   function load(): Promise<void> {
     if (known) return Promise.resolve();
-    loading ??= options.store.load().then(held => {
+    // while the store is away, not every app that asks waits for it
+    if (!loading && now() < awayUntil) return Promise.reject(new Error("the store is away"));
+    loading ??= inTime(options.store.load(), FEED_RULES.storeWaitMs).catch((error: unknown) => { awayUntil = now() + FEED_RULES.siteFreshMs; throw error; }).then(held => {
       additions = held.additions; known = true;
       if (loaded) return;
       state = held.state; loaded = true;
@@ -67,18 +76,26 @@ export function createModelFeed(options: ModelFeedOptions) {
     if (response.status !== 200) { void response.body?.cancel().catch(() => {}); throw new Error(`http ${response.status}`); }
     return readCapped(response, FILE_BYTES);
   }
-  /** the site's own file; while it cannot be read or is no model list, the last good one stands */
+  /** the site's own file. while it cannot be read, is no model list or is older than one served before, that one stands: a site
+   * put back to an earlier day takes no model away */
   function siteFile(fresh = false): Promise<string> {
     if (!fresh && site && now() - site.at < FEED_RULES.siteFreshMs) return Promise.resolve(site.text);
     asking ??= fetchFile(new URL(MODEL_FILE, options.siteUpstream).href).then(text => {
-      if (!overlay(text, [])) throw new Error("it is not a model list");
+      const date = dateOf(text), newest = state.site === null ? null : dateOf(state.site);
+      if (date === null) throw new Error("it is not a model list");
+      if (newest !== null && date < newest) throw new Error(`it is from ${new Date(date).toISOString()}, older than the one of ${new Date(newest).toISOString()}`);
+      // a slip of the pen in the date must not outrank every later edit
+      if (state.site !== text && date <= now() + DAY) { state.site = text; void inTime(options.store.save(state), FEED_RULES.storeWriteMs).catch(() => {}); }
+      siteTrouble = "";
       site = { at: now(), text };
       return text;
     }).catch((error: unknown) => {
-      if (!site) throw error;
-      log(`the site's file could not be used (${error instanceof Error ? error.message : "error"}); the last good one stands`);
-      site = { ...site, at: now() };
-      return site.text;
+      const stands = site?.text ?? state.site, why = error instanceof Error ? error.message : "error";
+      if (stands === null) throw error;
+      if (why !== siteTrouble) log(`the site's file is not used (${why}); the last good one stands`);
+      siteTrouble = why;
+      site = { at: now(), text: stands };
+      return stands;
     }).finally(() => { asking = null; });
     return asking;
   }
@@ -91,8 +108,7 @@ export function createModelFeed(options: ModelFeedOptions) {
     return made;
   }
   async function current() {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([load(), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("the store did not answer in time")), FEED_RULES.storeWaitMs); })]).finally(() => clearTimeout(timer));
+    await load();
     return composed(await siteFile());
   }
 
@@ -143,7 +159,10 @@ export function createModelFeed(options: ModelFeedOptions) {
     if (sound.length) {
       // a write that failed may still have landed, and another run may have written first: what is stored stands
       known = false;
-      await options.store.add(sound);
+      await inTime(options.store.add(sound), FEED_RULES.storeWriteMs);
+      // a read that began before the write does not know them
+      await loading?.catch(() => {});
+      known = false;
       additions = [...additions, ...sound];
       await load();
       log(`added ${sound.map(additionKey).join(", ")}`);
@@ -209,7 +228,7 @@ export function createModelFeed(options: ModelFeedOptions) {
       if (options.on) await addNew().then(read => { sources = read; }).catch(failed("this round"));
       await (async () => checkPublic(sources ?? await read()))().catch(failed("the check of the public file"));
       await checkStale();
-      if (!closed) await options.store.save(state);
+      if (!closed) await inTime(options.store.save(state), FEED_RULES.storeWriteMs);
     })().catch(error => log(`a round failed (${error instanceof Error ? error.message : "error"})`)).finally(() => { running = null; });
     return running;
   }

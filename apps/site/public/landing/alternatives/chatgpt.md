@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/chatgpt
 
 for no ads at $0, choose proton's lumo. for writing, choose claude, which can import your chatgpt memory.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/chatgpt#how-made) · [Deutsch](https://dusk.bot/de/chatgpt-alternative)
 
 for privacy, run a local model in lm studio, so your chats and files stay on your computer. for much the same everyday mix of chat, uploads and images at $0, use microsoft copilot. if you'd like separate bots on the chatgpt plus or pro plan you already have, that's dusk bot, which we make.
 

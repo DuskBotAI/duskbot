@@ -78,8 +78,8 @@ Läuft dusk bot auf deinem Laptop, pausieren die Routinen im Ruhezustand. Ist ei
 7. [NanoClaw in WhatsApp (Englisch)](https://docs.nanoclaw.dev/channels/whatsapp), abgerufen am 29. Dezember 2026
 8. [Claude-Preisseite (Englisch)](https://claude.com/pricing), abgerufen am 28. Dezember 2026
 9. [Wiederkehrende Aufgaben in Claude Cowork planen (Englisch)](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), abgerufen am 28. Dezember 2026
-10. [hostinger: managed openclaw](https://www.hostinger.com/managed-openclaw), abgerufen am 28. Dezember 2026
-11. [openclaw docs: providers and hosting](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), abgerufen am 28. Dezember 2026
+10. [Hostinger: OpenClaw-Hosting (Englisch)](https://www.hostinger.com/managed-openclaw), abgerufen am 28. Dezember 2026
+11. [OpenClaw-Doku: Anbieter und Hosting (Englisch)](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), abgerufen am 28. Dezember 2026
 12. [Von OpenClaw unterstützte Messenger (Englisch)](https://docs.openclaw.ai/channels), abgerufen am 28. Dezember 2026
 13. [OpenClaw für den Desktop (Englisch)](https://openclaw.ai/), abgerufen am 28. Dezember 2026
 14. [Was dusk bot aus OpenClaw übernimmt (Englisch)](https://dusk.bot/alternatives/openclaw), abgerufen am 28. Dezember 2026

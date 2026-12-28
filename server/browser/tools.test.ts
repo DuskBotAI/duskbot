@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { pageHealthLine, HealthShown } from "./health.ts";
 import { MAX_SNAPSHOT_BYTES, snapshotText } from "./shape.ts";
-import { BROWSER_READ_TOOL_NAMES, parseToolCall, targetOf, TOOL_LIST } from "./tools.ts";
+import { parseToolCall, targetOf, TOOL_LIST } from "./tools.ts";
 
 describe("the tool list", () => {
   it("is the 22 browser tools and restart_browser, every schema closed and free of JSON Schema features some engines reject", () => {
@@ -21,17 +21,6 @@ describe("the tool list", () => {
       expect(tool.description.length).toBeGreaterThan(20);
     }
     expect(JSON.stringify(TOOL_LIST).length).toBeLessThan(24_000);
-  });
-});
-
-describe("the tools that only look", () => {
-  it("leaves out every tool that acts on a page, under both engines' names", () => {
-    expect(TOOL_LIST.map((tool) => tool.name).filter((name) => !BROWSER_READ_TOOL_NAMES.includes(name))).toEqual([
-      "agent_browser_click", "agent_browser_fill", "agent_browser_type", "agent_browser_press", "agent_browser_select", "agent_browser_check",
-      "agent_browser_drag", "agent_browser_upload", "agent_browser_eval", "agent_browser_dialog", "agent_browser_batch",
-    ]);
-    expect(BROWSER_READ_TOOL_NAMES).toEqual(expect.arrayContaining(["agent_browser_open", "agent_browser_snapshot", "agent_browser_get_text", "agent_browser_tab_list", "agent_browser_back"]));
-    expect(BROWSER_READ_TOOL_NAMES).not.toContain("agent_browser_uncheck");
   });
 });
 

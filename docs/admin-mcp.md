@@ -37,8 +37,8 @@ Changes that undo cleanly run at once: `cloud_power` (resume, unblock, retry set
 hours), and `bug_report_status` for anything but fixed.
 
 Changes that stop a cloud, delete, move money, reach a person or can't be undone ask twice (`destructiveHint`):
-`cloud_change`, `plan_change`, `admin_role`, `ops_change` (longer mutes too), and marking a report fixed (the app tells
-its sender).
+`cloud_change`, `plan_change`, `trial` (`allow`: a paused trial runs again and may renew), `admin_role`, `ops_change`
+(longer mutes too), and marking a report fixed (the app tells its sender).
 
 1. The first call changes nothing. It says exactly what would happen and gives a code: one use, five minutes, the same
    arguments, and only while what it would change still looks the same. A prorated charge may be up to 10 cents lower by
@@ -46,6 +46,10 @@ its sender).
 2. The second call, with the code, asks the person at the computer. The agent cannot answer for them. An agent app that
    declares MCP elicitation shows the question itself; otherwise macOS shows a dialog with Cancel as the default. No
    answer in two minutes is a no. Where neither exists (a server without a screen), the change is refused.
+
+Blocking a cloud on a free trial cancels its plan at the payment provider for good. If the block was a mistake, `unblock`
+lets the trial run to its old end, where it stops without a charge, and `trial` `allow` keeps the rules off the account;
+neither gives back the time or the renewal. A paused trial is different: `allow` gives its lost time back.
 
 The panel has no refund, so there is none here. The `DUSK_OPS_TOKEN` routes under `/v1/billing/ops/*` are not the
 panel's and are not tools. `cloud_change` `end_trial` settles a home update; a customer's free trial ends with

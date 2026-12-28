@@ -37,10 +37,11 @@ import { moneyIn, moneyViewOf, withoutOps, type MoneyView } from "./money-mode.t
 import { ReadUnavailable, createReadCache } from "./read-cache.ts";
 import { NOW_SLACK_MS, createWebWarmer, type WarmStore } from "./web-warm.ts";
 import { SITE_VISIT_EVENTS, V2Error, overviewV2, paymentsV2, peopleV2, personV2, type V2Source } from "./v2.ts";
-import { countsAsBought, dailyMessages, launchStrip, SUBSCRIBER_FILTERS, subscriberRows, timelineOf, trialRiskLine, trialTotals, usageOf } from "./subscribers.ts";
+import { countsAsBought, dailyMessages, launchStrip, SUBSCRIBER_FILTERS, subscriberRows, timelineOf, trialRiskLine, trialScore, trialTotals, usageOf } from "./subscribers.ts";
 import type { BugReportStore } from "../bug-reports/store.ts";
 import { quote } from "../billing/pricing.ts";
 import type { StoredSubscription } from "../billing/store.ts";
+import { isPaused } from "../billing/store.ts";
 import type { Money } from "./payments.ts";
 import { ADMIN_ROLES, type Account, type AdminRole } from "../auth/store.ts";
 import { withSource } from "./call-source.ts";
@@ -288,8 +289,15 @@ export function createAdmin(options: AdminOptions) {
     return sessions.filter(session => session.accountId === accountId).reduce<number | null>((best, session) => best === null || session.lastSeenAt > best ? session.lastSeenAt : best, null);
   }
   /** built once for a whole answer: one pass over what the service already holds in memory */
-  function riskLines(emails: ReadonlyMap<string, string>) { const notes = billing.service.trialNotes(); return (accountId: string) => trialRiskLine(notes.get(accountId), emails); }
-  function cloudRow(c: StoredCloud, emails: Map<string, string>, risk = riskLines(emails)) {
+  function riskLines(emails: ReadonlyMap<string, string>) { const { risk } = trialViews(emails); return risk; }
+  /** `score`: the rules' points, each fact in words, and what was done; `risk`: the same in one line */
+  function trialViews(emails: ReadonlyMap<string, string>) {
+    const notes = billing.service.trialNotes(), attack = billing.service.trialAttack(), subs = new Map<string, StoredSubscription[]>();
+    for (const sub of store().subscriptions) { const list = subs.get(sub.accountId); if (list) list.push(sub); else subs.set(sub.accountId, [sub]); }
+    return { attack, risk: (accountId: string) => trialRiskLine(notes.get(accountId), emails, subs.get(accountId)?.some(isPaused) === true),
+      score: (accountId: string) => trialScore(notes.get(accountId), subs.get(accountId) ?? [], billing.trialRules, attack) };
+  }
+  function cloudRow(c: StoredCloud, emails: Map<string, string>, views = trialViews(emails)) {
     const view = billing.clouds.view(c), sub = store().subscriptions.find(item => item.id === c.subscriptionId);
     const status = view.status, managed = !!billing.clouds.managed && !!c.managed;
     const usable = !c.ended && !(c.destroyAt !== null && c.destroyAt <= now());
@@ -312,7 +320,7 @@ export function createAdmin(options: AdminOptions) {
         egressAllow: managed && usable && !!billing.clouds.managed?.egressAllow && (view.egress?.state === "slowed" || view.egress?.state === "paused"),
         reopen: !!billing.clouds.reopen && (!!c.ended || c.reopenedUntil !== undefined && c.reopenedUntil > now()) && !c.review && c.suspended === null && !["destroyed", "destroying"].includes(c.status) && !(c.destroyAt !== null && c.destroyAt <= now()),
       },
-      reopenedUntil: c.reopenedUntil ?? null, updateTo, trialRisk: risk(c.accountId),
+      reopenedUntil: c.reopenedUntil ?? null, updateTo, trialRisk: views.risk(c.accountId), trialScore: views.score(c.accountId),
     };
   }
   const emailMap = () => new Map(directory().accounts.map(account => [account.id, account.email]));
@@ -433,21 +441,21 @@ export function createAdmin(options: AdminOptions) {
     else if (filter !== "all") throw new AdminError(400, "invalid_request", "Invalid request.");
     rows.sort((a, b) => b.createdAt - a.createdAt);
     // only the page asked for is filled in: each row reads everyone's sessions, sign-ins and plans
-    const risk = riskLines(emailMap());
+    const views = trialViews(emailMap());
     const page = rows.slice(offset, offset + limit).map(account => {
       const devices = sessions.filter(session => session.accountId === account.id && session.kind !== "web");
       return { id: account.id, email: account.email, name: account.name, createdAt: account.createdAt, methods: ["email", ...identities.filter(item => item.accountId === account.id).map(item => item.provider)],
         plan: planOf(account.id), clouds: cloudsBy.get(account.id) ?? 0, devices: devices.length,
-        platforms: [...new Set(devices.map(device => device.platform ?? "unknown"))], lastSeenAt: lastSeen(account.id, sessions), optOut: analytics.optedOut(account.id), trialRisk: risk(account.id) };
+        platforms: [...new Set(devices.map(device => device.platform ?? "unknown"))], lastSeenAt: lastSeen(account.id, sessions), optOut: analytics.optedOut(account.id), trialRisk: views.risk(account.id), trialScore: views.score(account.id) };
     });
-    return { total: rows.length, offset, limit, users: page };
+    return { total: rows.length, offset, limit, users: page, trialAttack: views.attack };
   }
 
   async function user(id: string) {
     const { accounts, identities, sessions } = directory();
     const account = accounts.find(item => item.id === id);
     if (!account) throw new AdminError(404, "not_found", "Not found.");
-    const emails = emailMap(), risk = riskLines(emails), billingState = store();
+    const emails = emailMap(), views = trialViews(emails), billingState = store();
     const workspaces = options.workspaces().filter(ws => ws.ownerAccountId === id);
     const sinceDay = dayKey(now() - 29 * DAY);
     const clouds = billing.clouds.list(id, true);
@@ -462,7 +470,7 @@ export function createAdmin(options: AdminOptions) {
     const timeline = [...events.map(({ name, at, props }) => ({ name, at, props, source: "event" as const })), ...derived.map(item => ({ ...item, source: "record" as const }))]
       .sort((a, b) => b.at - a.at).slice(0, 250);
     return {
-      account: { id: account.id, email: account.email, name: account.name, createdAt: account.createdAt, lastSeenAt: lastSeen(id, sessions), optOut: analytics.optedOut(id),
+      account: { id: account.id, email: account.email, name: account.name, createdAt: account.createdAt, lastSeenAt: lastSeen(id, sessions), optOut: analytics.optedOut(id), trialRisk: views.risk(id), trialScore: views.score(id),
         admin: { owner: roleOf(account) === "owner", role: account.adminRole ?? null } },
       methods: ["email", ...identities.filter(item => item.accountId === id).map(item => item.provider)],
       plan: planOf(id),
@@ -472,7 +480,7 @@ export function createAdmin(options: AdminOptions) {
         ({ id: invoiceId, amountCents, currency, status, createdAt, description, mode: mode ?? billingState.subscriptions.find(s => s.id === subscriptionId)?.mode ?? billing.operator.mode })),
       devices: sessions.filter(session => session.accountId === id).sort((a, b) => b.lastSeenAt - a.lastSeenAt)
         .map(({ id: sessionId, kind, name, platform, appVersion, createdAt, lastSeenAt }) => ({ id: sessionId, kind, name, platform, appVersion, createdAt, lastSeenAt })),
-      clouds: clouds.map(c => cloudRow(c, emails, risk)),
+      clouds: clouds.map(c => cloudRow(c, emails, views)),
       workspaces: workspaces.map(ws => ({ id: ws.id, name: ws.name, kind: ws.kind, version: ws.version, connectedAt: ws.connectedAt, lastReportAt: ws.lastReportAt,
         bots: ws.report?.bots?.length ?? 0, turns30d: workspaceTurns(ws, sinceDay), computers: ws.report?.computers?.computers.length ?? 0 })),
       timeline,
@@ -531,12 +539,12 @@ export function createAdmin(options: AdminOptions) {
 
   function clouds(url: URL, v: View) {
     const status = url.searchParams.get("status") ?? "live";
-    const emails = emailMap(), risk = riskLines(emails);
-    let rows = v.clouds().map(c => cloudRow(c, emails, risk));
+    const emails = emailMap(), views = trialViews(emails);
+    let rows = v.clouds().map(c => cloudRow(c, emails, views));
     if (status === "live") rows = rows.filter(row => row.status !== "destroyed" && row.status !== "checkout");
     else if (status !== "all") rows = rows.filter(row => row.status === status);
     rows.sort((a, b) => b.createdAt - a.createdAt);
-    return { clouds: rows, now: now() };
+    return { clouds: rows, now: now(), trialAttack: views.attack };
   }
 
   async function cloudAction(owner: { id: string }, id: string, action: string, input: Record<string, unknown>) {
@@ -588,7 +596,7 @@ export function createAdmin(options: AdminOptions) {
     }
     try {
       if (action === "pause") await billing.clouds.power(cloud.accountId, cloud.id, "off");
-      else if (action === "block") await billing.clouds.suspend(cloud.id, "abuse");
+      else if (action === "block") { await billing.clouds.suspend(cloud.id, "abuse"); billing.service.answerLocks(); }
       else if (action === "unblock") await billing.clouds.resume(cloud.id);
       else if (action === "resume") { if (cloud.suspended !== null) await billing.clouds.resume(cloud.id); else { billing.clouds.managed?.allowLockedTry?.(cloud); await billing.clouds.power(cloud.accountId, cloud.id, "on"); } }
       else {
@@ -866,6 +874,21 @@ export function createAdmin(options: AdminOptions) {
         if (!account) throw new AdminError(404, "not_found", "Not found.");
         await plans.edit(owner, { id: account.id, email: account.email }, options.bodyObject(await options.readBody(req))).catch(rethrow);
         return send(await user(account.id));
+      }
+      const allowRoute = /^\/users\/([A-Za-z0-9_-]{1,80})\/trial-allow$/.exec(route);
+      if (allowRoute) {
+        const account = directory().accounts.find(item => item.id === allowRoute[1]);
+        if (!account) throw new AdminError(404, "not_found", "Not found.");
+        const body = options.bodyObject(await options.readBody(req));
+        if (body.confirm !== account.id && body.confirm !== account.email) throw new AdminError(400, "confirm_required", "Type the account's email to confirm.");
+        let answer: ReturnType<typeof billing.service.allowTrial>;
+        try { answer = billing.service.allowTrial({ id: account.id, email: account.email }); }
+        catch (error) {
+          await audit(owner.id, "trial.allow", account.id, { ok: false, code: (error as { code?: string }).code ?? "failed" });
+          throw new AdminError(503, "unavailable", "The trial rules are off here and nothing is paused, so there is nothing to allow.");
+        }
+        await audit(owner.id, "trial.allow", account.id, { ok: true, resumed: answer.resumed !== null, gaveBackMinutes: answer.resumed ? Math.round(answer.resumed.lostMs / 60_000) : 0 });
+        return send({ account: { id: account.id, email: account.email }, trialDays: answer.trialDays, resumed: answer.resumed, trialScore: trialViews(emailMap()).score(account.id) });
       }
       const roleRoute = /^\/users\/([A-Za-z0-9_-]{1,80})\/admin-role$/.exec(route);
       if (roleRoute) {

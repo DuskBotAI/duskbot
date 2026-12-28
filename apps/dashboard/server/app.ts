@@ -39,7 +39,7 @@ import { clientIp, rateIp } from "./client-ip.ts";
 import { stateBackend } from "./persistence/backend.ts";
 import type { ErrorReporter } from "../../../electron/error-report.mjs";
 import type { EdgeSocketFactory } from "./slack-edge/service.ts";
-import { createAnalytics, readLimited } from "./analytics/index.ts";
+import { createAnalytics, declined, readLimited } from "./analytics/index.ts";
 import { APP_EVENTS_PATH, APP_NOTES_PATH, TRACK_PATH, handleAppNotes } from "./analytics/ingest.ts";
 import { memorySink, type AnalyticsSink } from "./analytics/sink.ts";
 import { isDevBuild, isTestInstall } from "./admin/test-accounts.ts";
@@ -63,6 +63,8 @@ import type { LedgerEntry } from "./billing/ledger.ts";
 import type { WaitlistSource } from "./admin/waitlist.ts";
 import type { LiveData } from "./admin/live.ts";
 import { workspaceTurns } from "./admin/metrics.ts";
+import { factWords } from "./admin/subscribers.ts";
+import { createClientActivity } from "./billing/client-activity.ts";
 import { createIncidents, type Incidents } from "./incidents/index.ts";
 import { createModelFeed, MODEL_FILE } from "./model-feed/index.ts";
 import type { ModelFeedStore } from "./model-feed/store.ts";
@@ -344,7 +346,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
   auth.onAccountDeleted((_id, email) => { if (courtesy(email)) send(email, accountDeletedEmail(emailCfg, { email: email ?? "" })); });
   function billingNotice(notice: BillingNotice) {
     const cloud = notice.kind !== "receipt" && notice.cloudId ? billing.clouds.get(notice.cloudId) : null;
-    if (notice.kind === "receipt" && !opsPayment(notice.invoiceId)) analytics.track("checkout_paid", { accountId: notice.accountId, props: { amountCents: notice.amountCents } });
+    // a paid trial's charge is no payment for a plan: the plan's own first one is
+    if (notice.kind === "receipt" && !notice.trialCharge && !opsPayment(notice.invoiceId)) analytics.track("checkout_paid", { accountId: notice.accountId, props: { amountCents: notice.amountCents } });
     if (notice.kind === "receipt") { if (courtesy(emailOf(notice.accountId))) sendTo(notice.accountId, "required", receiptEmail(emailCfg, { ...notice, receiptId: notice.invoiceId, cloud: notice.cloudId !== null })); }
     else if (!courtesy(emailOf(notice.accountId))) return;
     else if (notice.kind === "payment_failed") sendTo(notice.accountId, "required", paymentFailedEmail(emailCfg, { ...notice, cloudName: cloud?.name ?? null }));
@@ -386,10 +389,18 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const growthEmails = options.admin?.growthEmails ?? parseAdminEmails(process.env.DUSK_GROWTH_ADMIN_EMAILS);
   const requestIp = new AsyncLocalStorage<string>();
   const trialExempt = new Set([...adminEmails, ...growthEmails, process.env.DUSK_REVIEW_EMAIL ?? ""].map(email => email.trim().toLowerCase()).filter(Boolean));
+  /** what the trial rules may know of an account's use of our own pages and apps: event names, never their content */
+  const clientActivity = createClientActivity({ now, events: query => analytics.sink.events(query), optedOut: id => analytics.optedOut(id), bots: id => state.workspaces.some(ws => ws.ownerAccountId === id && workspaceTurns(ws) > 0) });
+  analytics.onTrack((name, input = {}) => clientActivity.saw(name, input.accountId));
+  auth.onAccountDeleted(id => clientActivity.forget(id));
   const billing = createBilling({ trials: { secret: auth.derivedKey("trial-checks"), address: () => requestIp.getStore() ?? null, ...(options.mailResolver ? { resolver: options.mailResolver } : {}),
-      person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`) }; },
+      person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`),
+        email: owner.email, app: owner.signedUpFrom !== undefined || auth.directory().sessions.some(session => session.accountId === id && session.kind !== "web") }; },
       // security: the public repository names the e2e runs' address shape, so only domains nobody else can receive mail at are exempt
       exempt: email => isTestAddress(email) || isReservedAddress(email) || trialExempt.has(email.trim().toLowerCase()),
+      desktops: () => auth.directory().sessions.filter(session => session.kind === "desktop"), client: clientActivity,
+      onPause: pause => incidents.report({ source: "server", name: "TrialPaused", key: `trial-paused-${pause.cloudId}-${pause.since}`, route: "/admin",
+        message: `a free trial was paused, cloud ${pause.cloudId.slice(0, 8)}: ${pause.score} points of ${pause.line}, ${pause.percent}% of its machine busy. ${factWords(pause.signals)}. nothing was charged and its files are kept. if that is wrong, allow the account in admin: the trial goes on with the time it lost` }),
       onDecision: ({ action, accountId, cloudId, ...detail }) => { void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor: "system", action, target: cloudId ?? accountId, detail: { ...(cloudId ? { accountId } : {}), ...detail } }).catch(() => {}); },
       onSurge: count => incidents.report({ source: "server", name: "TrialSurge", key: `trial-surge-${new Date(now()).toISOString().slice(0, 10)}`, route: "/admin",
         message: `${count} free trials started within an hour. ordinary ones still start; high-risk ones get none. look at the newest in admin > subscribers` }) },
@@ -475,7 +486,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const alertsEnv = options.admin?.environment ?? (dev ? "development" : "production");
   const alerts = createAlerts({ kinds: alertsEnv === "production" ? parseAlerts((options.admin?.env ?? process.env).DUSK_ADMIN_ALERTS) : new Set(), emails: () => adminEmails, mailer: outbound, sink: analytics.sink, now, email: emailCfg,
     panelUrl: `${publicUrl}${ADMIN_PATH}`, totals: (from, to) => ({ accounts: auth.directory().accounts.length, signups: auth.directory().accounts.filter(account => account.createdAt >= from && account.createdAt < to).length,
-      paid: billing.store.state.invoices.filter(invoice => invoice.status === "paid" && invoice.createdAt >= from && invoice.createdAt < to).length, waitlist: null,
+      paid: billing.store.state.invoices.filter(invoice => invoice.status === "paid" && !invoice.trialFee && invoice.createdAt >= from && invoice.createdAt < to).length, waitlist: null,
       money: moneyDigestOf({ ...ledgerState(), accounts: new Map(auth.directory().accounts.map(account => [account.id, { email: account.email, createdAt: account.createdAt }])) }, from, to),
       clouds: cloudDigest(billing.clouds.all?.() ?? [], from, to, id => isTestAccount(emailOf(id))) }),
     churnCents: churnThreshold((options.admin?.env ?? process.env).DUSK_ALERT_CHURN_CENTS) });
@@ -977,6 +988,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     }
     if (path === APP_NOTES_PATH) return handleAppNotes(req, res, { now, readBody: readLimited, rate, appAccount: request => auth.appSession(request)?.account.id ?? null,
       save: (accountId, workspaceId, notes, ran) => usage.ingestNotes(accountId, workspaceId, notes, ran), forget: ids => usage.forgetShared(null, { notes: ids, records: false }) });
+    if (path.startsWith("/v1/") && declined(req)) { const owner = auth.webSession(req)?.account; if (owner) clientActivity.declined(owner.id); }
     if (await analytics.handle(req, res, url, { readBody, bodyObject, json, rate, appAccount: request => auth.appSession(request)?.account.id ?? null,
       isOwner: isAdminRequest, account: (request, strict) => {
       try { return auth.requireWeb(request, { mutation: strict }); } catch (error) { if (error instanceof AuthError && error.code === "signed_out") return null; throw error; }

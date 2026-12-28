@@ -1,0 +1,266 @@
+{
+  "path": "/guides/chatgpt-free-trial",
+  "type": "guide",
+  "title": "Who can get a ChatGPT free trial in 2026?",
+  "nav": "chatgpt free trial",
+  "h1": "can i get a chatgpt free trial in 2026?",
+  "description": "Find ChatGPT Plus and Go trial offers, see which ones are still open, and learn what to look for at checkout to avoid a renewal charge.",
+  "keyword": "chatgpt free trial",
+  "keywords": [
+    "chatgpt free trial",
+    "chatgpt plus free trial",
+    "chatgpt free trial 2026",
+    "chatgpt pro free trial",
+    "how to get chatgpt plus for free",
+    "chatgpt go free trial"
+  ],
+  "answer": "**there’s no chatgpt free trial everyone can get.** openai offers trials to selected accounts through invites, partner codes and campaigns, with details in the app or by email[^1][^2]. look for **$0.00** due today at checkout.[^2] if the trial renews, cancel at least 24 hours before renewal to avoid paying.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "free-trial",
+    "subscriptions",
+    "billing"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/cancel-chatgpt-subscription",
+    "/guides/chatgpt-student-discount",
+    "/ai-plans/chatgpt-go-vs-plus",
+    "/ai-plans/is-chatgpt-plus-worth-it",
+    "/ai-plans/chatgpt-plus-vs-pro"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-clock"
+    ],
+    "bubble": "when does it renew?"
+  },
+  "og_line": "look for the first paid renewal.",
+  "table": {
+    "h": "which chatgpt free trials can i still claim?",
+    "intro": "**the us military offer is open. students who met the october deadline can still finish their claim**[^4][^5]. for an invite or partner code, the terms of your offer decide how long you get.[^1][^2]",
+    "cols": [
+      "offer",
+      "who qualifies",
+      "what you get",
+      "status on 29 december 2026",
+      "does it renew?"
+    ],
+    "rows": [
+      {
+        "label": "friend or family invite",
+        "cells": [
+          "usually new users or people on free, in eligible regions",
+          "a trial of the plan named in the invite, such as plus",
+          "by invitation, until the link expires",
+          "some end automatically, others renew at a paid rate"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "openai campaign",
+        "cells": [
+          "selected accounts, including existing subscribers for some offers",
+          "a trial or discount described in the app, email or event offer",
+          "depends on the campaign",
+          "depends on the offer"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "plus partner or carrier code",
+        "cells": [
+          "eligible customers, sometimes first-time plus subscribers only",
+          "a plus trial or a lower price",
+          "requires a valid partner offer",
+          "yes, at the regular rate unless canceled"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "go partner or carrier code",
+        "cells": [
+          "eligible customers. some offers exclude anyone who’s had go, plus or pro",
+          "a go trial or discount. some deals charge full price first",
+          "depends on the partner",
+          "some renew monthly, others end"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "us military",
+        "cells": [
+          "service members leaving active duty within the next 12 months, or veterans and retirees who left within the past 12 months",
+          "one year of plus",
+          "open with id.me verification",
+          "yes, monthly unless canceled"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "us back to school",
+        "cells": [
+          "full-time or part-time college and graduate students at eligible us degree-granting schools",
+          "four monthly billing periods of plus",
+          "closed 31 october 2026. students verified by then can finish claiming",
+          "yes, monthly unless canceled"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "india go promotion",
+        "cells": [
+          "new users and existing free or go subscribers in india",
+          "12 months of go",
+          "closed 21 january 2026",
+          "monthly if renewal is on"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i look for a trial on my account?",
+      "md": "**sign in to chatgpt and look for an offer in the app and your email.**[^1]\n\n- **someone invited you.** open their link and sign in to the account you want to use. read which plan you’ll get and how long it lasts.[^1]\n- **your phone carrier or another partner offered you a code.** find the link in their text message or customer portal. follow it to chatgpt and sign in.[^2][^3]\n- **you see an upgrade button.** the usual way to buy go is to select your profile icon → **Upgrade Plan** → **Try Go**. that button alone doesn’t promise a trial.[^8]\n\nskip anyone selling accounts or shared logins. openai says an account belongs to the person who created it. sharing a login can expose your personal and payment details. selling referral codes also breaks the offer rules.[^9][^1]"
+    },
+    {
+      "h": "what should checkout show before i accept?",
+      "md": "**for a free trial billed in us dollars, look for $0.00 due today.** if you see the regular price instead, stop before you pay.[^2]\n\nread these details together before confirming.\n\n1. **the plan and start date.** an offer for an existing subscriber may start at the next renewal. some trials require a payment method even when nothing is due today.[^1]\n2. **the first paid renewal.** write down the date and the amount. the standard us monthly price for plus is {{plans.chatgpt.plus.month}}.[^plans.chatgpt.plus.month][^5] your offer tells you when that price starts.[^2]\n3. **what happens if you cancel early.** some free offers end as soon as you cancel. read that part before deciding when to cancel.[^1]\n\nsome plus offers apply straight away without a checkout screen. after confirmation, open **Usage & Billing Settings** and look for **Plus** under **Your plan** on the account you used.[^2]"
+    },
+    {
+      "h": "how do i finish a military or student claim?",
+      "md": "**use the same personal account you want the offer on.** openai can’t move either offer to another account after you claim it.[^4][^5]\n\n**us service members, veterans and retirees.** open the [military claim form](https://chatgpt.com/veterans-claim)[^10] and select **Verify with ID.me**. complete verification, select **Allow** and return to chatgpt. enter your service end date if asked. when you see **Eligibility confirmed**, select **Claim offer**.[^4]\n\nif you already pay for plus on chatgpt.com, don’t cancel before you claim. if you’re on free, you don’t need to pay first. chatgpt may take you to checkout to start plus. make sure the free year appears before you confirm.[^4]\n\nan active app store subscription prevents the claim. accounts that belong to an enterprise workspace also don’t qualify, even in a personal workspace.[^4]\n\n**us students verified by 31 october 2026.** reopen the offer in a browser, sign in to the original chatgpt account and select **Claim free offer**. your school email can differ from your chatgpt email.[^5]\n\nnew subscribers start their four months when they claim. existing monthly plus subscribers billed directly by chatgpt start after their paid month ends. apple and google play subscriptions don’t qualify while the store bills them.[^5] see the [student offer guide](/guides/chatgpt-student-discount) for verification problems."
+    },
+    {
+      "h": "why does chatgpt say i’m not eligible?",
+      "md": "**an invitation can arrive before chatgpt decides whether your account qualifies.** for some offers, that decision happens at checkout. support can explain it but can’t override it.[^1]\n\nlook for the condition that applies to you.\n\n- you already pay for plus, or the offer requires someone who has never subscribed.[^2]\n- you’ve used a similar promotion before, or the code has expired.[^2][^3]\n- the offer excludes your region or payment method.[^2][^3]\n- you’re trying to combine codes. only one can apply.[^1]\n\ncanceling an existing plan doesn’t guarantee you’ll qualify for a new trial.[^1] if a partner code needs replacing, ask the partner who issued it. openai doesn’t issue replacements.[^2]\n\na payment error alone doesn’t mean you’re ineligible. try another payment method only if chatgpt suggests it. if you retry, make sure the discount is still there before paying.[^1][^3]"
+    },
+    {
+      "h": "how do i cancel without paying for the next month?",
+      "md": "**cancel at least 24 hours before the first paid renewal through whoever bills you.** if you’re unsure who that is, look at your receipt.[^11]\n\n- **chatgpt on the web.** open your account menu → **Settings** → **Billing**. under **Cancel plan**, select **Cancel**.[^11]\n- **iphone or ipad, billed by apple.** open **Settings** → your name → **Subscriptions** → **ChatGPT** → **Cancel Subscription**. confirm.[^11]\n- **android, billed by google play.** open the play store with the google account you used to subscribe. choose **Subscriptions** → **ChatGPT** → **Cancel subscription** and confirm.[^11]\n\nset a reminder before the cancellation deadline if you want to keep using the trial. canceling the military offer can end access immediately. the student offer lasts through the current billing month, but you lose any remaining free months.[^4][^5]\n\nconfirm that renewal is off with your billing provider. uninstalling the app won’t cancel the subscription.[^11] if you can’t find it, follow the [chatgpt cancellation guide](/guides/cancel-chatgpt-subscription)."
+    },
+    {
+      "h": "what can i do on the free plan without a trial?",
+      "md": "**you can search the web, upload documents, analyze data and create images on free.** everyday text chats have no fixed message allowance, subject to openai’s safeguards. uploads, data analysis and image creation have separate limits.[^12]\n\nif you wanted plus to help with a class, try **Study mode** or upload your notes first.[^13] here’s a prompt to copy.\n\n```\nuse my notes to quiz me on the main ideas. ask one question at a time and wait for my answer. if i get stuck, give me a hint before explaining. point me to the passage i should reread.\n```\n\nto give chatgpt more time to think, select **Think** in the message box on desktop web. on mobile, open **+** → **Think harder**.[^12]\n\nwhen you hit a tool limit, chatgpt shows when you can use it again.[^12] if you regularly need more uploads or images, [compare go and plus](/ai-plans/chatgpt-go-vs-plus). go already raises those limits.[^8]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is there a chatgpt pro free trial?",
+      "a": "openai lists three monthly pro tiers. it doesn’t say any of them comes with a standard free trial.[^14] look for the plan name in your invitation. an offer for plus gives you plus.[^1] see [plus versus pro](/ai-plans/chatgpt-plus-vs-pro) for the differences."
+    },
+    {
+      "q": "can i get another free year of chatgpt go in india?",
+      "a": "the original offer closed on 21 january 2026.[^6] some accounts can get a discount for three paid billing periods on the web or in the android app. that offer isn’t available in the ios app. accepting it doesn’t restart the free year. after the discount, go renews at the standard monthly rate unless you cancel.[^7]"
+    },
+    {
+      "q": "does referring a friend give me chatgpt plus?",
+      "a": "the free referral campaign in india, indonesia and mexico doubled the sender’s free plan limits for seven days per qualifying referral. it offered no upgrade to plus. that campaign ended on 17 september 2026.[^15]"
+    },
+    {
+      "q": "what if i got charged during my free trial?",
+      "a": "compare your receipt with the price and dates you accepted. for a web or google play purchase, request a refund from openai support while signed in to the account charged. include the charge date, amount and expected price.\n\nfor an apple purchase, request the refund from apple. canceling alone doesn’t refund a charge.[^2][^11] refund eligibility depends on the purchase and location.[^11]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on chatgpt trial invitations, eligibility and renewal",
+      "url": "https://help.openai.com/en/articles/8381046-chatgpt-promotional-subscriptionsfree-trial-invites-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt plus promotions and partner codes",
+      "url": "https://help.openai.com/en/articles/10492689-chatgpt-plus-promotions-and-referrals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt go promotions and partner codes",
+      "url": "https://help.openai.com/en/articles/12501659-chatgpt-go-promotions-and-referrals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s plus offer for us service members, veterans and retirees",
+      "url": "https://help.openai.com/en/articles/12803158-chatgpt-plus-for-service-members-veterans-retirees-terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s 2026 back to school offer and claim deadline",
+      "url": "https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai release notes on the closing date of india’s go promotion",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on india go trial renewals and paid continuation offers",
+      "url": "https://help.openai.com/en/articles/20001631-chatgpt-go-india-trial-renewals-and-continuation-offers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on signing up for chatgpt go and what it includes",
+      "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s account sharing policy",
+      "url": "https://help.openai.com/en/articles/10471989-openai-account-sharing-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chatgpt military offer claim form",
+      "url": "https://chatgpt.com/veterans-claim",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on canceling chatgpt and requesting refunds",
+      "url": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on free plan features and separate tool limits",
+      "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "chatgpt free plan and study mode",
+      "url": "https://chatgpt.com/plans/free",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on the three chatgpt pro subscription tiers",
+      "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s free referral campaign rewards and closing date",
+      "url": "https://help.openai.com/en/articles/20001479-chatgpt-free-referral-campaign",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

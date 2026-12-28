@@ -1,0 +1,186 @@
+{
+  "path": "/guides/cancel-chatgpt-subscription",
+  "type": "guide",
+  "title": "How to cancel your ChatGPT subscription and request a refund",
+  "nav": "cancel chatgpt",
+  "h1": "how do i cancel my chatgpt subscription?",
+  "description": "Cancel ChatGPT on the web, iPhone or Android. Find out who billed you, when to cancel, what happens to your chats and when you can get a refund.",
+  "keyword": "how to cancel chatgpt subscription",
+  "keywords": [
+    "how to cancel chatgpt subscription",
+    "cancel chatgpt plus",
+    "how to cancel chatgpt subscription on iphone",
+    "how to cancel chatgpt subscription on android",
+    "chatgpt refund",
+    "how to unsubscribe from chatgpt"
+  ],
+  "answer": "**if you paid on chatgpt.com,** open **Settings** → **Billing** and select **Cancel** under **Cancel plan**.[^1] **if apple or google play billed you,** open **Subscriptions** in that account, select **ChatGPT** and confirm cancellation.[^1][^3] do it at least 24 hours before your next billing date. you keep paid features through the current billing period.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "subscriptions",
+    "billing",
+    "refunds"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt-go-vs-plus",
+    "/ai-plans/chatgpt",
+    "/guides/delete-chatgpt-account",
+    "/guides/export-chatgpt",
+    "/guides/chatgpt-free-trial"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-mobile"
+    ],
+    "bubble": "who billed you?"
+  },
+  "og_line": "your receipt tells you where to cancel.",
+  "table": {
+    "h": "who billed me and where do i cancel?",
+    "intro": "**find your latest chatgpt receipt and see who sent it.**[^1] even if you started in the iphone app, you might have finished paying in a browser. that purchase belongs to chatgpt.com.[^4]",
+    "cols": [
+      "how you paid",
+      "where you cancel",
+      "who handles refunds"
+    ],
+    "rows": [
+      {
+        "label": "openai on chatgpt.com",
+        "cells": [
+          "chatgpt → **Settings** → **Billing**",
+          "openai support"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "apple app store",
+        "cells": [
+          "iphone **Settings** → your name → **Subscriptions**",
+          "apple"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      },
+      {
+        "label": "google play",
+        "cells": [
+          "play store → your profile picture → **Payments & subscriptions** → **Subscriptions**",
+          "openai support"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i cancel chatgpt plus on the web?",
+      "md": "**sign in to the chatgpt account that bought the plan.** the same steps work for personal go, plus and pro subscriptions bought on the web.[^1]\n\n1. open chatgpt.com and click your profile icon.\n2. choose **Settings** → **Billing**.\n3. scroll to **Cancel plan** and select **Cancel**.[^1]\n\nopen **Billing** again to confirm the plan will no longer renew. if you have several accounts, you can find the email for the one you’re using under **Settings** → **Account**.[^1][^7]\n\na subscription bought on the web won’t appear in your phone’s store subscriptions.[^1]"
+    },
+    {
+      "h": "how do i cancel my chatgpt subscription on iphone?",
+      "md": "**if apple billed you, start in your iphone’s settings app.** the steps are the same on ipad.[^5]\n\n1. open **Settings** and tap your name.\n2. tap **Subscriptions** → **ChatGPT**.\n3. scroll down to **Cancel Subscription**, tap it and confirm.[^1][^5]\n\ncan’t find chatgpt there? search your inbox for “receipt from apple” or “invoice from apple”. sign in with the apple account on that receipt. if it belongs to a family member, they need to cancel it.[^5]\n\n[deleting your chatgpt account](/guides/delete-chatgpt-account) leaves an apple subscription running. cancel with apple first.[^1]"
+    },
+    {
+      "h": "how do i cancel my chatgpt subscription on android?",
+      "md": "**open the google play store with the google account that paid for chatgpt.** uninstalling the app won’t stop the charges.[^3][^6]\n\n1. tap your profile picture in the play store.\n2. choose **Payments & subscriptions** → **Subscriptions**.\n3. select **ChatGPT** → **Cancel subscription** and follow the prompts.[^3]\n\naway from your phone? open google play subscriptions on a computer. click **Manage** beside **ChatGPT**, then **Cancel subscription**. select a reason if asked and click **Continue**.[^1][^6]\n\nif chatgpt is missing, look through the other google accounts on your device.[^1]"
+    },
+    {
+      "h": "why won’t it let me cancel chatgpt?",
+      "md": "**a missing cancel button can mean you’ve already canceled, or you’re looking in the wrong account.** start with what you see on screen.[^1][^5]\n\n| what you see | what to do |\n| --- | --- |\n| billing controls are missing on chatgpt.com | sign in to the same account in another browser. open **Settings** → **Billing** again.[^1] |\n| your iphone shows an expiry date and no cancel button | scroll to the bottom of the subscription details. apple says no cancel button or a red expiry message means it’s already canceled.[^5] |\n| you can’t sign in to chatgpt | for a web purchase, contact openai support with the account or billing email and two billing details. for a store purchase, use the apple or google account that paid.[^1] |\n| you can’t access the store account either | contact apple or google to recover that account.[^1] |\n\nif you’ve lost access to the email for a web subscription, send openai support a message like this.[^1]\n\n```\nplease cancel my chatgpt subscription and keep my account open. i no longer have access to the email i used to subscribe.\n\nmy account or billing email is [email].\nthe payment card ends in [last four digits].\nmy most recent charge was on [date].\n\nplease confirm when my paid access ends.\n```\n\nyou can substitute the card’s expiry date or your billing address for either billing detail. never send your full card number.[^1]"
+    },
+    {
+      "h": "why did chatgpt charge me twice or after i canceled?",
+      "md": "**compare the charge dates with your cancellation confirmation, then look for a second subscription.** if you canceled less than 24 hours before renewal, the next payment may already have gone through.[^1]\n\nlook in all three places in the first table. include any other chatgpt, apple or google accounts you use. cancel each subscription you don’t want where you bought it.[^1][^3]\n\n**a failed apple payment can catch you out.** chatgpt may show the plan as inactive while apple keeps trying to collect. if you subscribe on the web and later update your apple card, both plans can renew.[^3]\n\nwhen changing where you pay, cancel the old plan and wait for its paid period to end. if you’re only changing phones, sign in with the same chatgpt account. one subscription covers your devices.[^3]\n\nopenai can review a billing error. buying two separate subscriptions doesn’t automatically qualify you for a refund.[^3]"
+    },
+    {
+      "h": "can i get a chatgpt refund?",
+      "md": "**canceling stops renewals. you need to ask separately for money back.** openai generally treats payments as nonrefundable, with some exceptions.[^2]\n\nfor an unused personal subscription, contact openai **within seven days of the charge**. approval is discretionary. the request must cover the current billing period.[^2]\n\nopenai looks for no substantial use, no active payment dispute and no confirmed abuse. it also limits repeat refunds. forgetting to cancel alone doesn’t qualify. openai may approve a verified billing error, unauthorized charge or confirmed failure of its service.[^2]\n\n**web or google play purchases**\n\n1. sign in to chatgpt and help.openai.com with the account that incurred the charge.\n2. open the help center chat and request a refund. give your reason and confirm you understand that refunded access will end.[^2]\n3. for google play, include the original paid order’s date and amount. a separate order showing zero doesn’t prove you got a refund.[^2]\n\nif the chat asks you to sign in or can’t find the subscription, select **Log in**. sign in with the charged account and reopen the chat.[^2]\n\n**apple purchases**\n\nrequest the refund directly from apple. apple handles both cancellation and refunds for app store purchases.[^2]"
+    },
+    {
+      "h": "what do i keep if i cancel or switch to chatgpt go?",
+      "md": "**your saved chats stay in your account either way.** regular and [archived chats](/guides/chatgpt-archived-chats) remain until you delete them or a workspace retention rule removes them. unsaved temporary chats don’t appear in your history.[^8]\n\n**if you cancel**, you keep paid features until the current billing period ends. if you get a refund, access covered by that payment normally ends early.[^1][^2]\n\n**if you switch from plus or pro to go**, your current plan runs through the billing period. you get no refund for the switch. go starts at the next billing date and renews monthly.[^9]\n\nopen your profile → **Settings** → **Account** to change plans. go is available in every country chatgpt supports.[^9]\n\nthe us monthly price for go is {{plans.chatgpt.go.month}}.[^plans.chatgpt.go.month] it gives you more uploads, image generation and data analysis than the free plan.[^9] [compare go and plus](/ai-plans/chatgpt-go-vs-plus) before switching. if you want the payments to stop entirely, cancel."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does chatgpt say free when i’m still paying?",
+      "a": "the email on your store receipt can differ from your chatgpt email. if the paid plan works on another device, find its account email before signing out. use that account and its original sign-in method. buying again could leave you paying twice.[^7]"
+    },
+    {
+      "q": "how long does a chatgpt refund take?",
+      "a": "openai processes approved web refunds within 5 to 7 business days and google play refunds within 10 business days. your bank may take longer to show the money. openai doesn’t give a processing time for apple refunds.[^2]"
+    },
+    {
+      "q": "do chatgpt refund rules vary by country?",
+      "a": "yes. residents of the eu, uk and turkey qualify for a refund for the unused time if they cancel within 14 days of purchase. south korea has separate rules for unused purchases and partial refunds. brazil’s rules depend on refund history and require a brazilian account and a card issued in brazil.[^2]"
+    },
+    {
+      "q": "can an admin cancel chatgpt business?",
+      "a": "only a workspace owner can cancel a self-service business plan. on the web, switch to the workspace and open **Workspace Settings** → **Billing** → **Plan**. select **Cancel** under **Cancel plan** or **Manage plan**. review the changes, tick each required box, enter the owner’s sign-in email and select **Cancel subscription**.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on canceling a chatgpt subscription",
+      "url": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt refund eligibility and requests",
+      "url": "https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on avoiding duplicate subscription charges",
+      "url": "https://help.openai.com/en/articles/20001043-how-do-i-avoid-being-charged-twice-if-i-subscribe-to-chatgpt-on-ios-android-and-the-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on app store purchases and web checkout on iphone",
+      "url": "https://help.openai.com/en/articles/7905739-chatgpt-ios-app-upgrading-to-a-paid-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple support on canceling subscriptions and finding receipts",
+      "url": "https://support.apple.com/en-us/118428",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google play help on canceling a subscription",
+      "url": "https://support.google.com/googleplay/answer/7018481",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on finding the account that owns a subscription",
+      "url": "https://help.openai.com/en/articles/20001056-troubleshooting-chatgpt-subscription-access-and-account-changes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on how long chatgpt keeps chats and files",
+      "url": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on switching from plus or pro to chatgpt go",
+      "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

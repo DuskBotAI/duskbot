@@ -1,0 +1,208 @@
+{
+  "path": "/guides/delete-chatgpt-account",
+  "type": "guide",
+  "title": "How to delete your ChatGPT account on web or mobile",
+  "nav": "delete your chatgpt account",
+  "h1": "how do i delete my chatgpt account?",
+  "description": "Save your chats, cancel store subscriptions and delete your ChatGPT account on the web, iPhone or Android. See when you can reuse your email or phone number.",
+  "keyword": "how to delete chatgpt account",
+  "keywords": [
+    "how to delete chatgpt account",
+    "delete chatgpt account",
+    "how to delete chatgpt account on iphone",
+    "can i delete my chatgpt account and start again",
+    "what happens when you delete your chatgpt account"
+  ],
+  "answer": "in chatgpt on the web, open **Settings** → **Account**, then choose **Delete** beside **Delete account**.[^1] enter your email or phone number, type `DELETE` and select **Permanently delete my account**.[^1] **you can’t undo this.** download your data and cancel any active apple or google play subscription first.[^3][^4]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "account",
+    "privacy",
+    "data-export",
+    "subscriptions"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/export-chatgpt",
+    "/guides/cancel-chatgpt-subscription",
+    "/guides/delete-chatgpt-history",
+    "/guides/chatgpt-archived-chats",
+    "/guides/is-chatgpt-safe"
+  ],
+  "art": {
+    "props": [
+      "p-folder",
+      "s-key"
+    ],
+    "bubble": "keep a copy first"
+  },
+  "og_line": "save your chats before you close the account.",
+  "table": {
+    "h": "do i need to delete my chatgpt account?",
+    "intro": "**you can [stop paying](/guides/cancel-chatgpt-subscription) or [delete your chat history](/guides/delete-chatgpt-history) and keep your account.**[^1] you may also be able to change your email without losing your chats.[^8]",
+    "cols": [
+      "what you want",
+      "what to do instead",
+      "what to watch for"
+    ],
+    "rows": [
+      {
+        "label": "stop paying",
+        "cells": [
+          "for a personal plan bought on the web, open **Settings** → **Billing** → **Cancel plan** → **Cancel**.",
+          "if apple or google play billed you, cancel through that store."
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "remove chats",
+        "cells": [
+          "on the web, open **•••** beside a chat → **Delete** → **Delete chat**.",
+          "for every chat, use **Settings** → **Data controls** → **Delete all**. this can include project chats."
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "stop training on new chats",
+        "cells": [
+          "open **Settings** → **Data controls** and turn off **Improve the model for everyone** if available.",
+          "you keep your history. if you give feedback on a reply, openai may still train on that conversation."
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "change your email",
+        "cells": [
+          "on the web, open **Settings** → **Account** → **Email**. you need access to both inboxes.",
+          "if you belong to business, enterprise or edu, or use your organization’s single sign-on, ask your administrator."
+        ],
+        "src": [
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what should i do before deleting my account?",
+      "md": "**do these first. you need the original login to download an export you requested in settings.**[^3]\n\n1. **request your [chatgpt export](/guides/export-chatgpt).** on free, go, plus or pro, sign in on the web. open **Settings** → **Data controls** → **Export data** → **Export** → **Confirm export**.[^3]\n2. **wait for the file.** delivery can take up to 7 days. the download link expires 24 hours after you receive it. download and unzip the file. open `index.html`, select **Choose folder** and pick the extracted folder. find the conversations you want to keep.[^3]\n3. **cancel any active store subscription.** allow at least 24 hours before your next billing date. if renewal is close, cancel while you wait for your export.[^4]\n4. **check what else uses this login.** deleting it also ends your access to the openai api through that account. if you use the same email for ads, pause or end active campaigns first.[^1]\n\nads can keep running and costing you money after you lose access. make sure another authorized administrator can sign in to **Ads Manager**. if you can’t add one, contact openai support before deleting.[^1]\n\nshared a [scheduled task](/guides/chatgpt-scheduled-tasks)? open **Settings** → **Data controls** → **Shared links** → **Manage**. select **Delete shared link** for each task you shared.[^10]"
+    },
+    {
+      "h": "how do i stop apple or google play from charging me?",
+      "md": "**cancel through the store listed on your receipt.** deleting your account leaves an apple subscription active. for google play, look for an active subscription and cancel it if it’s still running.[^2][^4]\n\n- **iphone or ipad:** open the device’s **Settings** → your name → **Subscriptions** → **ChatGPT** → **Cancel Subscription**. confirm the cancellation.[^4]\n- **android:** open the google play store with the google account you used to pay. open **Subscriptions** → **ChatGPT** → **Cancel subscription** and confirm.[^4]\n\nlook at the subscription again to make sure it won’t renew. if chatgpt is missing, compare the account on your receipt with the one open in the store.[^4]\n\nif chatgpt bills you directly, deleting your account cancels eligible subscriptions.[^2]"
+    },
+    {
+      "h": "how do i delete my chatgpt account on the web?",
+      "md": "**on a personal free, go, plus or pro account, the delete button is under account settings.**[^1][^6]\n\n1. sign in to the account you want to close.\n2. open your account menu → **Settings** → **Account**.\n3. find **Delete account** and select **Delete**.\n4. enter the email address or phone number linked to the account. type `DELETE` in capitals when asked.\n5. choose **Permanently delete my account**.[^1]\n\nin a business, enterprise, edu or chatgpt for healthcare workspace, you can’t delete the account yourself. contact your organization for help.[^1]"
+    },
+    {
+      "h": "how do i delete my chatgpt account on iphone or android?",
+      "md": "**both phone apps put account deletion under data controls.** the final button has a different name on each phone.[^1]\n\n**iphone**\n\n1. open your account settings in the chatgpt app.\n2. tap **Data controls** → **Delete account**.\n3. if you see an apple subscription warning, tap **Manage subscriptions** and cancel before continuing.\n4. read the confirmation and tap **Delete account** again.[^1]\n\n**android**\n\n1. open your profile menu → **Settings** → **Data controls**.\n2. tap **Delete OpenAI account**. older versions may say **Delete Account**.\n3. read the confirmation and tap the same button again.[^1]\n\nif the app sends you back to your chats without confirming deletion, use the privacy portal below. completing a sign-in prompt alone doesn’t confirm deletion.[^1]"
+    },
+    {
+      "h": "how do i delete chatgpt if i can’t sign in?",
+      "md": "**use openai’s privacy portal to request deletion.** you’ll need to verify the email address or phone number already on the account.[^1]\n\n1. open `privacy.openai.com` and select **Make a Privacy Request**.\n2. choose **I have a consumer ChatGPT account**.\n3. if you still need your export, select **Download my data** first. follow the download instructions in your notification.[^3]\n4. when you’re ready, return to the portal, choose **Delete my ChatGPT account** and complete verification.[^1]\n\nlost access to both your inbox and phone? ask openai support to review account ownership. open the chat bubble at the bottom right of the openai help center.[^1][^11]\n\nhere’s a message to copy. leave out passwords and one-time codes.[^11]\n\n```\ni want to delete my personal chatgpt account. i can’t sign in or complete the privacy portal verification.\n\naccount email, if any: [email]\noriginal sign-in method: [method]\nwhere verification stops: [what happens]\n\ncould you review account ownership and tell me how to complete deletion?\n```"
+    },
+    {
+      "h": "what happens when you delete your chatgpt account?",
+      "md": "**there’s no 30-day window to change your mind.** you lose access to the account, and openai can’t restore it.[^1][^2]\n\n**within 30 days**, openai says it deletes your account data, with some exceptions. archived chats follow the same rules as other saved chats. archiving won’t preserve them for a new account.[^1][^2]\n\n**what can stay longer?** openai may keep data for security or legal reasons. its us privacy policy also names payment records needed for accounting or disputes. it keeps a record of the deletion request so it can verify that it followed through.[^9]\n\nsome chats may already have had identifying details removed and their link to your account cut. those chats fall outside the usual deletion promise.[^1]\n\n**what about shared chats?** deleting your account removes your shared conversation links. copies that other people already saved stay in their accounts.[^10]"
+    },
+    {
+      "h": "can i delete my chatgpt account and start again?",
+      "md": "**yes, with a new account. your old chats, files and saved memories won’t come back.**[^2]\n\n**same email address.** wait at least 30 days after deletion. then open chatgpt and choose **Sign up**. the original account must be fully deleted. openai rules out reusing addresses previously associated with an enterprise organization or disabled for policy violations.[^1][^2]\n\n**same phone number.** for eligible personal accounts, openai removes the number after 30 days. you can use it for phone-only signup once it’s no longer linked to any account. that signup option must also be available in your country or region.[^5]\n\n**first api key.** a phone number can verify the first api key for up to three accounts. deleting an account never resets that count. you don’t need phone verification to create a regular chatgpt account.[^1][^2]\n\nif your email still won’t work after 30 days, find out whether openai deactivated the account. look in your inbox for instructions. waiting doesn’t reactivate a deactivated account.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what if my chatgpt export hasn’t arrived after 7 days?",
+      "a": "look in spam and promotions, or your text messages for a phone-only account. if a personal settings export is no longer processing, try the privacy portal. if it’s still processing, or a portal export has taken 7 days, contact openai support.[^3]"
+    },
+    {
+      "q": "does deleting my chatgpt account get me a refund?",
+      "a": "cancellation doesn’t automatically refund earlier charges. for a web or google play purchase, request a refund from openai support while signed in to the account that paid. do that before deleting it. for an app store purchase, ask apple directly.[^4]"
+    },
+    {
+      "q": "can i delete a chat and keep its files?",
+      "a": "yes, if the files are saved separately in **Library** or **Space**. when deleting the chat, clear **Also delete files uploaded or created in this chat** if it appears. if you don’t see that option, separately saved files stay where they are.[^12]"
+    },
+    {
+      "q": "do i need to delete my account to switch from google or apple to a password?",
+      "a": "no. deleting your account won’t change its sign-in method. if you signed up with google, apple or microsoft, open **Settings** → **Security and login**. if **Password** shows **Add**, select it and follow the instructions. some accounts aren’t eligible.[^1][^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on deleting your chatgpt account",
+      "url": "https://help.openai.com/en/articles/6378407-deleting-your-chatgpt-account",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on creating a new chatgpt account after deletion",
+      "url": "https://help.openai.com/en/articles/9019931-creating-a-new-chatgpt-account-after-deletion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on exporting and opening your chatgpt data",
+      "url": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on canceling chatgpt subscriptions and requesting refunds",
+      "url": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on phone-only signup and phone number reuse",
+      "url": "https://help.openai.com/en/articles/10388702-phone-only-signups",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt data controls and model training",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on deleting and archiving chats",
+      "url": "https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on changing your account email address",
+      "url": "https://help.openai.com/en/articles/4936827-changing-your-openai-account-email-address",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai us privacy policy on data retention after deletion",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on shared conversation and scheduled task links",
+      "url": "https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on contacting support",
+      "url": "https://help.openai.com/en/articles/6614161-how-can-i-contact-support",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chat and file retention",
+      "url": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

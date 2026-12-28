@@ -1,0 +1,104 @@
+{
+  "path": "/ai-plans/chatgpt-go-vs-plus",
+  "type": "plan-choice",
+  "title": "ChatGPT Go vs Plus | What do you lose on Go?",
+  "nav": "chatgpt go vs plus",
+  "h1": "should you get chatgpt go or plus?",
+  "description": "Compare US prices, ads, models and Codex access on ChatGPT Go and Plus. See how to switch and what you save over a year on Go.",
+  "keyword": "chatgpt go vs plus",
+  "keywords": [
+    "chatgpt go vs plus",
+    "chatgpt go vs plus vs pro",
+    "chatgpt go or plus",
+    "difference between chatgpt go and plus",
+    "is chatgpt go worth it"
+  ],
+  "answer": "in the us, pick chatgpt go at {{chatgpt.go.month}} a month if free's limits on uploads, images or voice chats keep stopping you.[^chatgpt-pricing] choose plus at {{chatgpt.plus.month}} a month for advanced models, ad-free chat or tasks across apps and files.[^chatgpt-pricing][^chatgpt-ads] pick plus for codex in your editor.[^codex-pricing] stay on free for plain text chat.[^chatgpt-pricing] go can show ads.[^chatgpt-ads]",
+  "tags": [
+    "chatgpt",
+    "plans",
+    "pricing",
+    "codex"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/ai-plans/is-chatgpt-plus-worth-it",
+    "/ai-plans/chatgpt-plus-vs-pro",
+    "/ai-plans/chatgpt-limits",
+    "/guides/cancel-chatgpt-subscription"
+  ],
+  "art": {
+    "props": [
+      "s-coins",
+      "p-folder"
+    ],
+    "bubble": "would go be enough?",
+    "label": "ChatGPT"
+  },
+  "og_line": "go buys more uploads. plus adds model choice.",
+  "sections": [
+    {
+      "h": "is chatgpt go worth it for what i do?",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.go",
+          "chatgpt.plus"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**go is worth it if you keep running out of uploads, image creation or voice chats on free.**[^chatgpt-pricing]\n\npick the line that sounds like your week.\n\n- you upload lecture notes and ask for practice questions → **go**.[^chatgpt-pricing]\n- you make different versions of a poster or practice a language by voice → **go**.[^chatgpt-pricing]\n- you want to show chatgpt something through live video while you talk → **plus**.[^chatgpt-pricing]\n- you need chatgpt to read a report and build a slide deck on the web → **plus**.[^chatgpt-plus][^chatgpt-models]\n- you want codex to work on a project from your code editor or terminal → **plus**.[^codex-pricing]\n- you mostly write emails and ask questions in plain text → **stay on free**. everyday text chats have no fixed cap, subject to openai's safeguards.[^chatgpt-pricing]\n\nif you're still deciding whether to pay at all, see [what plus adds over free](/ai-plans/is-chatgpt-plus-worth-it)."
+    },
+    {
+      "h": "what does chatgpt go leave out?",
+      "md": "**go lets you ask chatgpt to think longer, but you lose the model picker.**[^chatgpt-models]\n\non go, select **Think** in the message box on the web. on mobile, tap **+**, then **Think harder**. that gives your next question more thinking time.[^chatgpt-models] go doesn't include legacy models.[^chatgpt-go]\n\nhere's what else you'd give up moving from plus to go.\n\n- **advanced model choice.** on plus, select the model name in the message box to choose gpt-6.2 sol or gpt-6.3 astra. if you see separate tabs, look for astra in **Work**.[^chatgpt-models]\n- **faster replies and priority access.** on go, reply speed depends on bandwidth and availability. plus gives you priority when chatgpt is busy.[^chatgpt-pricing][^chatgpt-plus]\n- **work on the web and mobile.** go leaves out **Work** on those devices. plus can take actions across apps and files.[^chatgpt-models][^chatgpt-pricing]\n- **codex outside the desktop app.** go includes a limited desktop trial, subject to rollout. plus adds the editor extension, terminal, web and ios.[^codex-page][^codex-pricing]\n- **live video in voice chats.** you can still talk to chatgpt on go.[^chatgpt-pricing]\n- **dots.** plus includes a personal assistant that can flag changes to your calendar. you need to be 18 or older and in a supported region.[^chatgpt-plus]\n\nyou keep limited deep research on go. plus gives you more research, uploads and room for scheduled tasks.[^chatgpt-pricing]"
+    },
+    {
+      "h": "will plus fit more of a long document into one chat?",
+      "md": "**don't upgrade from go for a bigger text window alone.** openai lists matching input estimates for go and plus on both instant and reasoning.[^chatgpt-pricing]\n\nthe plus card says “expanded memory and context”, but the comparison table gives both plans the same context windows.[^chatgpt-pricing]\n\nthere's a catch to those estimates. your conversation, instructions and memories can all take up room. the space left for your next message varies.[^chatgpt-pricing]\n\nif you're editing a long draft, try this before moving to the next chapter.\n\n```text\nwrite a short brief for the next chapter.\nkeep the decisions we made, the terms we agreed to use\nand any questions still open.\ncopy the passages that must stay word for word.\nleave out the drafts we rejected.\n```\n\nread the brief against your original. if it carries everything you need, use it alongside the next chapter. if you need a model that can compare several reports and find conflicts, that's a better reason to consider astra on plus.[^chatgpt-models]"
+    },
+    {
+      "h": "why am i seeing ads if i pay for go?",
+      "md": "**go can show ads in the us. plus has no ads.** openai is testing ads with eligible free and go accounts in select regions. it excludes accounts it identifies as belonging to people under 18.[^chatgpt-ads]\n\nyou might see a labeled ad below an answer or while chatgpt makes an image. openai says advertisers can't read your chats or influence the answer.[^chatgpt-ads]\n\non go, open **Settings** → **Ad Controls** where available. turn off **Personalize ads** if you don't want past chats to help choose ads. you can still see ads based on the current conversation.[^chatgpt-ads]\n\nthe **Ads-Free** option with lower limits belongs to the free plan. you can't select it on go.[^chatgpt-ads]"
+    },
+    {
+      "h": "how much more does plus cost over a year?",
+      "md": "**go saves you {{diff chatgpt.plus.month chatgpt.go.month}} a month, or {{diff12 chatgpt.plus.month chatgpt.go.month}} a year, at current us prices.** openai bills both plans monthly.[^chatgpt-pricing]\n\n```text\nextra each month   {{chatgpt.plus.month}} − {{chatgpt.go.month}} = {{diff chatgpt.plus.month chatgpt.go.month}}\nextra each year    12 × {{diff chatgpt.plus.month chatgpt.go.month}} = {{diff12 chatgpt.plus.month chatgpt.go.month}}\n```\n\nif you're paying for plus mainly to use codex, look at where you last opened it. a quick task in the desktop app might fit go's trial. regular work inside your editor is a reason to keep plus.[^codex-page][^codex-pricing]\n\nan api key changes the bill. openai charges those coding sessions separately from your subscription.[^codex-pricing]"
+    },
+    {
+      "h": "how do i switch between go and plus?",
+      "md": "**use the account you paid with and manage the subscription where you bought it.** for a web purchase, open your profile, then **Settings** → **Billing**. for an apple or google play purchase, manage it in that store.[^chatgpt-plus]\n\n**go to plus on the web**\n\n1. sign in to chatgpt and select your profile icon.\n2. select **Upgrade Plan**, then **Get Plus**.[^chatgpt-plus]\n3. review the charge and start date before you confirm. openai's plus guide doesn't say exactly when an upgrade from go takes effect.[^chatgpt-plus]\n\n**plus to go at the end of your billing cycle**\n\n1. sign in to chatgpt and select your profile icon.\n2. open **Settings** → **Account** and switch your subscription to go.[^chatgpt-go]\n\nplus stays active until your current billing cycle ends. then your account switches to go and openai starts charging the go rate. you won't get a refund for the remaining time on plus.[^chatgpt-go]\n\nif you already arranged a switch, confirm which plan is active before paying again. on the web, look under **Settings** → **Billing**.[^chatgpt-models]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "when should i choose chatgpt pro over go or plus?",
+      "a": "consider pro if the shorter usage limit on plus keeps interrupting long sessions. pro starts at {{chatgpt.pro_100.month}} a month in the us. it gives you more weekly usage and drops the shorter limit on the shared allowance.[^chatgpt-pricing][^chatgpt-pro] compare [plus and the pro tiers](/ai-plans/chatgpt-plus-vs-pro) before moving up."
+    },
+    {
+      "q": "can making images on plus leave me with less codex time?",
+      "a": "yes. as shared usage rolls out on plus, image creation, voice, higher reasoning and codex draw from one allowance. plain text replies on **Instant** don't count.[^chatgpt-plus] open **Settings** → **Usage** to see [your remaining allowance and reset times](/ai-plans/chatgpt-limits).[^chatgpt-plus]"
+    },
+    {
+      "q": "does paying for go or plus stop openai training on my chats?",
+      "a": "no. openai lists model training as an opt-out choice on both go and plus. paying for plus removes ads, but you still need to opt out if you don't want your conversations used for training.[^chatgpt-pricing][^chatgpt-ads]"
+    },
+    {
+      "q": "what if i paid for plus and chatgpt still shows free or go?",
+      "a": "open your personal workspace and confirm the sign-in email under **Settings** → **Account**. for an iphone purchase, open **Settings** → **Restore purchases**. look under **Account** if it's missing. for google play, confirm the subscription is active in the google account that paid.\n\nif the right account still shows free or go, contact openai support with your receipt. don't subscribe again.[^chatgpt-plus]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

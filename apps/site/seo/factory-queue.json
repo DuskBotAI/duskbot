@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 100,
+ "ready": 109,
  "pages": [
   {
    "order": 1,
@@ -6601,7 +6601,225 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/cancel-chatgpt-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-chatgpt-subscription.json",
+   "cluster": "chatgpt help",
+   "search": "how to cancel chatgpt subscription",
+   "volume": 22200,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "cancel chatgpt plus",
+    "how to cancel chatgpt subscription on iphone",
+    "how to cancel chatgpt subscription on android",
+    "chatgpt refund",
+    "how to unsubscribe from chatgpt"
+   ],
+   "must_have": "Reader wants to stop paying, now, and is often looking in the wrong place because they paid through a store. Must have: a first table \"how you paid -> where you cancel -> who refunds\" with how to tell which one billed you (the receipt); steps for web, iPhone, Android with exact menu names; the 24",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 151,
+   "page": "/guides/chatgpt-translate",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-translate.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt translate",
+   "volume": 22200,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "chat gpt translate",
+    "chatgpt translator",
+    "chatgpt translate vs google translate",
+    "is chatgpt good at translating"
+   ],
+   "must_have": "The search is for the tool at chatgpt.com/translate and for how to translate well with ChatGPT. Give the address in the first lines, say what the page does and its limits as read today (languages in the menu, the three rewrite buttons). Count the languages from the source text yourself, carefully,",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 152,
+   "page": "/guides/chatgpt-free-trial",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-free-trial.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt free trial",
+   "volume": 18100,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "chatgpt plus free trial",
+    "chatgpt free trial 2026",
+    "chatgpt pro free trial",
+    "how to get chatgpt plus for free",
+    "chatgpt go free trial"
+   ],
+   "must_have": "Answer: there is no trial that everyone can get; OpenAI gives trials to selected accounts through invites, partner codes and campaigns, and shows them in the app or by email. Must have: a dated table of every route we can source (invite, partner or carrier code, student offer with its closing date,",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 153,
+   "page": "/guides/can-chatgpt-make-videos",
+   "type": "guide",
+   "record": "seo/pages/guide/can-chatgpt-make-videos.json",
+   "cluster": "chatgpt help",
+   "search": "can chatgpt make videos",
+   "volume": 12100,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "can chatgpt create videos",
+    "chatgpt video generator",
+    "is sora still available",
+    "chatgpt make video from photo"
+   ],
+   "must_have": "Answer: not realistic video by itself since Sora closed (give the dates). What it can do today: looping GIFs from a prompt or a still photo, animations and sound through Work or Codex on paid plans if the sources say so, and video through plugins made by other companies (name them only if the",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 154,
+   "page": "/guides/chatgpt-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-prompts.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt prompts",
+   "volume": 12100,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "best chatgpt prompts",
+    "chatgpt prompts for work",
+    "good chatgpt prompts",
+    "useful chatgpt prompts"
+   ],
+   "must_have": "The reader wants prompts to copy that work on a weekday, not 100 one-liners. Give 15 to 20 strong, reusable ones for work, grouped by the job (decide, write, read a long document, meetings, numbers and spreadsheets, learn something, plan a week, review my work), each in its own code block with",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 155,
+   "page": "/ai-plans/chatgpt-go-vs-plus",
+   "type": "plan-choice",
+   "record": "seo/pages/plan-choice/chatgpt-go-vs-plus.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt go vs plus",
+   "volume": 8100,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt go vs plus vs pro",
+    "chatgpt go or plus",
+    "difference between chatgpt go and plus",
+    "is chatgpt go worth it"
+   ],
+   "must_have": "Plan choice page. Use the plan tokens and named sources exactly as example-plan.json does ({{chatgpt.go.month}}, [^chatgpt-pricing], show tables): never type a price. Decide outright: Go for more images, uploads and voice than free with plain text chat; Plus for the advanced models, no ads, Codex",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 156,
+   "page": "/guides/how-much-water-does-chatgpt-use",
+   "type": "guide",
+   "record": "seo/pages/guide/how-much-water-does-chatgpt-use.json",
+   "cluster": "chatgpt help",
+   "search": "how much water does chatgpt use",
+   "volume": 8100,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "chatgpt water usage",
+    "how much water does ai use",
+    "how much water does chatgpt use per question",
+    "does chatgpt waste water"
+   ],
+   "must_have": "Sourced ranges only. The new thing: OpenAI's own report of 9 December 2026 (median, average, 90th percentile; at the data centre and for electricity). Must have: a table of the published estimates (OpenAI 2026; Altman 2025; Google for Gemini 2025, a different product; the Li and Ren paper behind",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 157,
+   "page": "/guides/chatgpt-wrapped",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-wrapped.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt wrapped",
+   "volume": 6600,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "your year with chatgpt",
+    "chatgpt wrapped 2026",
+    "chatgpt year in review",
+    "how to get chatgpt wrapped"
+   ],
+   "must_have": "Dated 29 December 2026. Say whether the 2026 official recap is out: only what the sources read today show (the release notes hold the 2025 one, \"Your Year with ChatGPT\"; look at the date and the countries and the conditions; news pages say what is known for 2026). Must have: how to look for it in",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 158,
+   "page": "/guides/delete-chatgpt-account",
+   "type": "guide",
+   "record": "seo/pages/guide/delete-chatgpt-account.json",
+   "cluster": "chatgpt help",
+   "search": "how to delete chatgpt account",
+   "volume": 6600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "delete chatgpt account",
+    "how to delete chatgpt account on iphone",
+    "can i delete my chatgpt account and start again",
+    "what happens when you delete your chatgpt account"
+   ],
+   "must_have": "Must have: a \"do these first\" checklist in the right order (export, wait for the file, cancel a store subscription, check anything else on the same OpenAI login such as API or Ads), steps for web, iPhone, Android, and the privacy portal when you cannot sign in; what is deleted when, and what can be",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 100
+ "written": 109
 }

@@ -1,0 +1,318 @@
+{
+  "path": "/guides/is-chatgpt-safe",
+  "type": "guide",
+  "title": "Is ChatGPT safe? 7 risks and 5 settings to change",
+  "nav": "is chatgpt safe?",
+  "h1": "is chatgpt safe to use?",
+  "description": "Find out who can read your ChatGPT conversations, which privacy settings to change, what deletion removes and how to protect a teen’s account.",
+  "keyword": "is chatgpt safe",
+  "keywords": [
+    "is chatgpt safe",
+    "is chatgpt safe to use",
+    "is chatgpt private",
+    "is chatgpt safe for kids",
+    "can chatgpt be trusted with personal information",
+    "can anyone see my chatgpt conversations",
+    "does chatgpt save your chats",
+    "chatgpt privacy settings"
+  ],
+  "answer": "**yes, chatgpt is safe enough for everyday use if you leave out sensitive details.** on free, go, plus and pro, openai can train its models on your chats by default, and authorized people can review some conversations.[^1][^2] turn off **Improve the model for everyone** and verify important answers against the original source.[^3][^4]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "privacy",
+    "security",
+    "parental-controls"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/things-to-never-tell-chatgpt",
+    "/guides/delete-chatgpt-history",
+    "/guides/how-accurate-is-chatgpt",
+    "/glossary/prompt-injection",
+    "/guides/chatgpt-unusual-activity"
+  ],
+  "art": {
+    "props": [
+      "p-shield",
+      "p-bubbles"
+    ],
+    "bubble": "who can read this?"
+  },
+  "og_line": "turning off training keeps your chats.",
+  "table": {
+    "h": "what are the real risks of using chatgpt?",
+    "intro": "**turning off training leaves your saved chats and shared links intact.**[^3][^5] each risk has its own fix. the menu paths below are for a personal account on the web in the us, unless noted.",
+    "cols": [
+      "risk",
+      "what can happen",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "model training",
+        "cells": [
+          "openai can use conversations on free, go, plus and pro to improve its models by default.",
+          "open **Settings** → **Data controls** and turn off **Improve the model for everyone**."
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "human review",
+        "cells": [
+          "authorized staff and service providers can read content when needed, including for support and security.",
+          "replace private details with blanks before sending. opting out of training still allows review for other permitted reasons."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "shared links",
+        "cells": [
+          "anyone with a personal chat link can open it and pass it on. you can’t set an expiry date.",
+          "open **Settings** → **Data controls** → **Shared links** → **Manage** → **Delete shared link**."
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "a hacked account",
+        "cells": [
+          "someone already signed in can stay signed in after you add a second login step.",
+          "change your password if you use one. open **Settings** → **Security and login** → **Active sessions** → **Log out all** and confirm."
+        ],
+        "src": [
+          6,
+          11
+        ]
+      },
+      {
+        "label": "wrong answers",
+        "cells": [
+          "chatgpt can invent a quote, a date or even the study it cites.",
+          "choose **+** → **Web search**. under the answer, open **•••** → **View sources** and read the original."
+        ],
+        "src": [
+          4,
+          7
+        ]
+      },
+      {
+        "label": "connected apps and prompt injection",
+        "cells": [
+          "instructions hidden in an email or document can trick chatgpt into sharing information or taking an unwanted action.",
+          "where available, choose **Settings** → **Plugins** → **Permissions** → **Always ask**. read each request before agreeing. on eligible personal and self-serve business accounts, **Settings** → **Security** → **Advanced security** → **Lockdown Mode** → **Turn on** limits data leaks by restricting web and app access."
+        ],
+        "src": [
+          8,
+          9,
+          25
+        ]
+      },
+      {
+        "label": "fake chatgpt apps",
+        "cells": [
+          "you could mistake another developer’s app for the chatgpt app.",
+          "start at [openai’s download page](https://chatgpt.com/download/). on a phone, follow its **iOS** or **Android** link and compare the developer name."
+        ],
+        "src": [
+          10,
+          20,
+          21,
+          23
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which five chatgpt settings should i change first?",
+      "md": "**set aside five minutes and start with your sign-in and training settings.** open your profile menu on the web and select **Settings**. follow these steps in order.\n\n1. **protect your account.** open **Security and login** → **Multi-factor authentication (MFA)**. choose an authenticator app or passkey if offered, then finish setup. available methods depend on your device, country and account.[^11]\n2. **stop training on new chats.** open **Data controls** and turn off **Improve the model for everyone**. when you’re signed in, the change carries over to your phone. your history stays put.[^3][^24]\n3. **limit what carries into future chats.** open **Personalization** → **Memory**. turn off **Memory** or **Reference saved memories**, whichever you see. switching off the latter also turns off **Reference chat history**. you’ll need to repeat preferences you want chatgpt to follow.[^12]\n4. **limit app access.** under **Plugins** → **Permissions**, choose **Always ask** if available. chatgpt will ask before reading app data or making changes. if you see **Apps** instead, open the individual app and look for **Permissions**.[^9]\n5. **limit location sharing.** open **Data controls** → **Location**. turn off device location if you previously allowed it and no longer need nearby results. it starts off. chatgpt can still estimate your area from your internet address.[^7]\n\non iphone and android, find the training switch by opening **Home** if shown, then the sidebar → your profile icon → **Data controls**.[^3]\n\nif you’re at higher risk of account theft, look under **Settings** → **Security and login** → **Advanced Account Security** on the web. eligible personal accounts in supported regions can enroll. it turns off password sign-in and model training while enabled.[^26]\n\nyou’ll need at least two passkeys or security keys, including one that works across devices. save your recovery keys somewhere safe. if you lose all your sign-in methods and recovery keys, openai support can’t restore access.[^26]"
+    },
+    {
+      "h": "can i trust chatgpt with personal information?",
+      "md": "**give it enough context to do the job. leave out anything you wouldn’t want a reviewer to read.** openai and its service providers store consumer content in the us and other countries.[^2]\n\nopenai limits human access to people who need it for support, security investigations, legal matters or model improvement. opting out removes model improvement from that list.[^2]\n\nsay you need to reply to a repair shop. you can get a useful draft without pasting the original email. here’s our example.\n\n```\nwrite a friendly email asking when my bike will be ready. i need it for my commute. leave blanks for the repair reference and the date i dropped it off.\n```\n\nfill in the blanks in your email app. for the full list, see [things to never tell chatgpt](/guides/things-to-never-tell-chatgpt).\n\none easy detail to miss. if you give a thumbs up or thumbs down after opting out, openai may use the entire conversation for training.[^3]"
+    },
+    {
+      "h": "is a temporary chat private?",
+      "md": "**a temporary chat stays out of your history and model training, but openai may keep a copy for up to 30 days for safety.**[^13]\n\nopen a new, empty chat. select **Temporary** or **Temporary chat**. on mobile, tap the message box if the option is missing. look for the temporary chat label before typing.[^13]\n\nif you see a choice, make it before your first message.[^13]\n\n- **Unpersonalized** switches off memory, custom instructions and plugins for that conversation.\n- **Personalized** can use what chatgpt already remembers about you. neither option creates or updates memories while the chat remains temporary.\n\nsaving the conversation makes it a regular chat. your usual training and memory settings then apply. a third party that receives data through a custom gpt action can keep it longer than 30 days under its own policy.[^13]"
+    },
+    {
+      "h": "what if i already shared something private?",
+      "md": "**remove any shared link first. then delete the chat and look for separately saved copies.** deleting a link stops future visits through it. anyone who already saved a copy keeps theirs.[^5]\n\n- **the conversation.** on the web, find its title in the sidebar. select **•••** → **Delete** → **Delete chat**. on iphone or android, press and hold the title, select **Delete** and confirm. you can’t undo this.[^14]\n- **the attachment.** on the web, select **Also delete files uploaded or created in this chat** if offered. eligible files move to **Trash**. look in **Library** or **Space** for copies that remain.[^15]\n- **the memory.** open **Settings** → **Personalization** → **Memory**. remove the detail from your saved memories or memory summary if it appears there. deleting the original conversation alone can leave a saved memory behind.[^12]\n\nopenai removes a deleted chat from your view immediately and schedules permanent deletion within 30 days. exceptions cover data already stripped of identifying details and separated from your account, plus longer retention for security or legal reasons.[^15]\n\narchiving keeps the conversation. if you need to remove several chats, follow the [chatgpt history deletion guide](/guides/delete-chatgpt-history).[^14]"
+    },
+    {
+      "h": "is chatgpt safe for work files and email?",
+      "md": "**use the workspace your employer approves. openai doesn’t train on chatgpt business, enterprise, edu or healthcare workspace content by default.** your organization’s rules on access and storage still apply.[^3]\n\nbefore uploading a file, confirm which workspace you’re in. a personal plus or pro subscription still has the personal training default. business account administrators may have access to your content.[^1][^16]\n\nwith connected email, watch for [prompt injection](/glossary/prompt-injection). an email can contain instructions that try to get chatgpt to send information elsewhere. if you asked for a summary and see a request to send a message, decline it.[^8][^9]\n\nfinished with a connection? open **Settings** → **Plugins** → the app. under **Connected accounts**, open **•••** beside the account and choose **Disconnect**. if there’s no account list, look under **Connection** or the plugin’s **•••** menu. old chats and saved files remain.[^17]"
+    },
+    {
+      "h": "is chatgpt safe for kids and teens?",
+      "md": "**in the us, chatgpt is for ages 13 and up. anyone under 18 needs permission from a parent or guardian.** for educational use with younger children, openai says an adult must handle the interaction. answers can still be unsuitable for children.[^16][^18]\n\non the web, open **Settings** → **Parental controls** → **Add family member**. select **Use phone** or **Use email**, enter your teen’s details and select **Send**.[^19]\n\nonce they accept, select their name under **Family members**. start with these choices.[^19]\n\n- leave **Reduce sensitive content** on. it adds safeguards against age-inappropriate material.\n- turn off **Improve the model for everyone** if you want to opt your teen out of training. it starts on.\n- set **Quiet hours** for times when you want chatgpt unavailable. **Study hours** still lets your teen use it.\n\nlinking accounts won’t let you read their chats. safety alerts cover limited situations and can miss concerns. either of you can unlink the accounts. if your teen does, you’ll get a notification.[^19]"
+    },
+    {
+      "h": "how do i know if a chatgpt answer is right?",
+      "md": "**open the source and find the sentence that supports the answer.** chatgpt can sound certain even when it invents a reference.[^4]\n\nfor a deadline, try this prompt with **Web search** selected.[^7]\n\n```\nfind the deadline for [application] in [country]. use the organization’s own website. link to the notice and quote the line with the date and time zone. if you can’t find it, say what’s missing.\n```\n\nread the notice yourself. make sure it covers the right application year and that the date is for submissions, not results. see [how accurate chatgpt is](/guides/how-accurate-is-chatgpt) for more ways to verify an answer."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what should i do if someone got into my chatgpt account?",
+      "a": "change your password immediately if you use one. on the web, open **Settings** → **Security and login** → **Active sessions** → **Log out all** → **Log out of all devices**. other sessions can take up to 30 minutes to close. then enable multi-factor authentication, review **Security history** and report unfamiliar activity to openai.[^6][^11]"
+    },
+    {
+      "q": "how can i tell if the chatgpt app is real?",
+      "a": "follow the links on [openai’s download page](https://chatgpt.com/download/) before signing in.[^10][^23] the us apple app store lists **OpenAI OpCo, LLC** as the developer. google play lists **OpenAI** under the app name.[^20][^21]"
+    },
+    {
+      "q": "can advertisers read my chatgpt conversations?",
+      "a": "no. openai says advertisers don’t receive your chats or memories. eligible free and go accounts in the us and some other regions can see ads. under **Settings** → **Ads controls**, turn off **Personalize ads** if available. the current conversation can still influence which ad appears.[^22]"
+    },
+    {
+      "q": "can i turn off training without signing in?",
+      "a": "yes. open **Settings** and turn off **Improve the model for everyone**. chatgpt saves that choice in the browser you’re using. repeat it in any other browser you use while signed out.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai’s chatgpt plan comparison and training defaults",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on consumer data storage and authorized human access",
+      "url": "https://help.openai.com/en/articles/7039943-how-openai-handles-data-in-consumer-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt data controls and feedback",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on incorrect answers and invented citations",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on sharing conversations and removing links",
+      "url": "https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on account security and unauthorized access",
+      "url": "https://help.openai.com/en/articles/8304786-keeping-your-openai-account-secure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on web search, citations and location settings",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on prompt injection through emails, documents and websites",
+      "url": "https://openai.com/index/prompt-injections/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on app permissions and approvals",
+      "url": "https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s official chatgpt downloads",
+      "url": "https://chatgpt.com/download/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on multi-factor authentication",
+      "url": "https://help.openai.com/en/articles/7967234-managing-multi-factor-authentication-mfa",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on managing and deleting chatgpt memories",
+      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on temporary chats and personalization",
+      "url": "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on deleting and archiving chats",
+      "url": "https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chat and file retention",
+      "url": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s us privacy policy on age, storage and business accounts",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on disconnecting app accounts",
+      "url": "https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on age requirements and classroom use",
+      "url": "https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on parental controls and safety notifications",
+      "url": "https://help.openai.com/en/articles/12315553-managing-parental-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "official chatgpt listing in the us apple app store",
+      "url": "https://apps.apple.com/us/app/chatgpt/id6448311069",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "official chatgpt listing on google play",
+      "url": "https://play.google.com/store/apps/details?id=com.openai.chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on advertising and privacy controls",
+      "url": "https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on identifying authentic apps and communications",
+      "url": "https://help.openai.com/en/articles/11725090-verifying-communications-from-openai",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on how opting out affects new conversations",
+      "url": "https://openai.com/policies/how-your-data-is-used-to-improve-model-performance/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on lockdown mode and prompt injection risks",
+      "url": "https://help.openai.com/en/articles/20001061-lockdown-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on advanced account security, recovery and model training",
+      "url": "https://help.openai.com/en/articles/20001221-advanced-account-security",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

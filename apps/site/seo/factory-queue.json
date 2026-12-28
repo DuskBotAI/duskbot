@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 109,
+ "ready": 116,
  "pages": [
   {
    "order": 1,
@@ -6819,7 +6819,174 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 159,
+   "page": "/guides/why-is-chatgpt-so-slow",
+   "type": "guide",
+   "record": "seo/pages/guide/why-is-chatgpt-so-slow.json",
+   "cluster": "chatgpt help",
+   "search": "why is chatgpt so slow",
+   "volume": 8100,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "chatgpt slow",
+    "chatgpt running slow",
+    "why is chatgpt taking so long",
+    "chatgpt lagging"
+   ],
+   "must_have": "Three different slownesses with different fixes: the page lags while typing or scrolling (a long chat in the browser), the answer starts late (thinking mode, search, deep research, peak time), everything is slow or stuck (outage, network, VPN, extension). Must have a table that lets the reader tell",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 160,
+   "page": "/guides/chatgpt-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-student-discount.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt student discount",
+   "volume": 6600,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "chatgpt plus student discount",
+    "chatgpt for students",
+    "does chatgpt have a student discount",
+    "chatgpt edu"
+   ],
+   "must_have": "Answer with today's state first: no standing student price; the 2026 back to school offer (four free months of Plus, US, SheerID) closed to new people on 31 October 2026, those verified by then can still finish. Then what a student can use now: anything live for students in the sources (read",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 161,
+   "page": "/guides/delete-chatgpt-history",
+   "type": "guide",
+   "record": "seo/pages/guide/delete-chatgpt-history.json",
+   "cluster": "chatgpt help",
+   "search": "how to delete chatgpt history",
+   "volume": 5400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "delete all chats chatgpt",
+    "clear chatgpt history",
+    "how to delete chatgpt chats",
+    "delete chatgpt memory"
+   ],
+   "must_have": "Must have: one chat and all chats, web, iPhone and Android with their different button names (Delete all, Delete all chats, Clear chat history); a table \"what you delete -> what stays behind\" (memory, files in Library or Space, shared links, project files, connected apps' own data); so the full",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 162,
+   "page": "/guides/is-chatgpt-safe",
+   "type": "guide",
+   "record": "seo/pages/guide/is-chatgpt-safe.json",
+   "cluster": "chatgpt help",
+   "search": "is chatgpt safe",
+   "volume": 6600,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "is chatgpt safe to use",
+    "is chatgpt private",
+    "is chatgpt safe for kids",
+    "can chatgpt be trusted with personal information"
+   ],
+   "must_have": "Answer: safe enough for everyday use, with specific things that are not private by default. Not a scare page and not an advert. Must have a table of the real risks (your chats train the models by default on personal plans; people can review some chats; shared links; a hacked account; wrong answers;",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 163,
+   "page": "/guides/chatgpt-for-content-creation",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-for-content-creation.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt for content creation",
+   "volume": 4400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt for content creators",
+    "how to use chatgpt for content creation",
+    "chatgpt content ideas",
+    "chatgpt for social media"
+   ],
+   "must_have": "For one person or a small team who post every week. Build it around one worked week: one source (a talk, a customer question, a voice note) becomes an article, a short script, three posts and a newsletter, with the prompt for each step. Must have: how to give it your voice with real samples in a",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 164,
+   "page": "/guides/chatgpt-resume-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-resume-prompts.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt resume prompts",
+   "volume": 4400,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "chatgpt prompts for resume",
+    "chatgpt resume",
+    "how to use chatgpt to write a resume",
+    "best chatgpt prompts for resume"
+   ],
+   "must_have": "Prompts in the order a person would use them on one evening: get the facts out by interview (ChatGPT asks, you answer), read the job ad and list what it asks for, match with honest gaps, rewrite bullets with the number you really have, cut to one page, plain text version for application forms,",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 165,
+   "page": "/guides/chatgpt-cover-letter",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-cover-letter.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt cover letter",
+   "volume": 4400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt cover letter prompt",
+    "how to write a cover letter with chatgpt",
+    "can employers tell if you use chatgpt for a cover letter"
+   ],
+   "must_have": "Goal: a letter that sounds like the person and fits in half a page. One main prompt that first asks for the three things only the applicant knows (why this employer, one story with a result, one honest gap) and only then writes; a rewrite prompt that strips the phrases that give AI letters away",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 109
+ "written": 116
 }

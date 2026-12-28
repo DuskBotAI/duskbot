@@ -321,6 +321,90 @@
      "source": "https://openai.com/policies/us-privacy-policy/",
      "label": "openai: us privacy policy",
      "checked": "2026-12-28"
+    },
+    "cancel_before_renewal": {
+     "value": "cancel at least 24 hours before the next billing date",
+     "source": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+     "label": "chatgpt help: canceling your subscription",
+     "checked": "2026-12-29"
+    },
+    "cancel_keeps_access": {
+     "value": "paid features stay until the end of the current billing period",
+     "source": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+     "label": "chatgpt help: canceling your subscription",
+     "checked": "2026-12-29"
+    },
+    "refund_window": {
+     "value": "an unused individual subscription may be refunded at openai's discretion if you ask within seven days of the charge",
+     "source": "https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription",
+     "label": "chatgpt help: refunds",
+     "checked": "2026-12-29"
+    },
+    "deleted_chats_kept": {
+     "value": "scheduled for permanent deletion within 30 days, with security and legal exceptions; nobody can restore them",
+     "source": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+     "label": "chatgpt help: chat and file retention",
+     "checked": "2026-12-29"
+    },
+    "temporary_chats_kept": {
+     "value": "a copy may be kept for up to 30 days for safety",
+     "source": "https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt",
+     "label": "chatgpt help: chat and file retention",
+     "checked": "2026-12-29"
+    },
+    "student_offer": {
+     "value": "the 2026 us back to school offer gave four free months of plus and closed on 31 october 2026",
+     "source": "https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students",
+     "label": "chatgpt help: back to school offer",
+     "checked": "2026-12-29"
+    },
+    "sora_closed": {
+     "value": "the sora web and app closed on 26 april 2026, the api on 24 september 2026",
+     "source": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation",
+     "label": "chatgpt help: sora discontinuation",
+     "checked": "2026-12-29"
+    },
+    "video_upload": {
+     "value": "mp4 or webm up to 512 mb, in gpt-6.3 astra work or codex on plus, pro, business and enterprise",
+     "source": "https://help.openai.com/en/articles/20001708-analyze-uploaded-videos-with-video-understanding",
+     "label": "chatgpt help: video understanding",
+     "checked": "2026-12-29"
+    },
+    "image_count": {
+     "value": "no number is published; the app shows when you can try again",
+     "source": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+     "label": "chatgpt help: images",
+     "checked": "2026-12-29"
+    },
+    "text_watermark": {
+     "value": "an invisible statistical watermark on eligible chatgpt and codex text in the european union only",
+     "source": "https://openai.com/index/eu-text-provenance",
+     "label": "openai: eu text provenance rules",
+     "checked": "2026-12-29"
+    },
+    "water_per_request": {
+     "value": "0.002 ml at the data centre and 0.91 ml for us electricity, medians, july 2026",
+     "source": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+     "label": "openai: water and electricity report",
+     "checked": "2026-12-29"
+    },
+    "go_annual_plan": {
+     "value": "no annual billing for go, plus or pro",
+     "source": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+     "label": "chatgpt help: chatgpt go",
+     "checked": "2026-12-29"
+    },
+    "chats_all_delete": {
+     "value": "settings, data controls, then delete all on the web, delete all chats on ios, clear chat history on android",
+     "source": "https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt",
+     "label": "chatgpt help: deleting and archiving chats",
+     "checked": "2026-12-29"
+    },
+    "canvas": {
+     "value": "taken out of gpt-5.5 instant and thinking on 28 may 2026; writing blocks and code blocks took over",
+     "source": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+     "label": "chatgpt help: release notes",
+     "checked": "2026-12-29"
     }
    }
   },

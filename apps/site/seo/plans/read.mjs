@@ -16,12 +16,13 @@ export function flat(page, format = 'markdown') {
 }
 
 export const isNumber = (entry) => typeof entry.value === 'number';
-export const toNumber = (s) => Number(String(s).replace(/,/g, ''));
+// comma: the page writes 1.234,56, as germany and brazil do
+export const toNumber = (s, comma = false) => Number(comma ? String(s).replace(/\./g, '').replace(',', '.') : String(s).replace(/,/g, ''));
 
 // what the page says for one entry: { found, value }. words are found or not found; they are never rewritten by a machine
 export function readEntry(entry, text) {
   if (entry.read) {
-    const m = new RegExp(entry.read, 'i').exec(text), value = m ? toNumber(m[1]) : NaN;
+    const m = new RegExp(entry.read, 'i').exec(text), value = m ? toNumber(m[1], entry.comma) : NaN;
     return Number.isFinite(value) ? { found: true, value } : { found: false };
   }
   const quote = flat(entry.quote ?? entry.value).toLowerCase();
@@ -37,6 +38,8 @@ export function entries(plans) {
     for (const [k, v] of Object.entries(node)) walk(v, [...at, k]);
   };
   walk(plans.vendors, []);
+  // prices as another country sees them, for the pages in other languages (seo/languages): local.de.chatgpt.plus.month
+  if (plans.local) walk(plans.local, ['local']);
   return out;
 }
 
@@ -51,7 +54,8 @@ export function whole(source, text) {
 }
 
 const KEY = () => (process.env.NIMBLE_API_KEY || (() => { try { return fs.readFileSync(path.join(os.homedir(), '.config/nimble/key'), 'utf8'); } catch { return ''; } })()).trim();
-// vendors show prices by where the reader is, so every page is read as a visitor in the united states. a source with
+// vendors show prices by where the reader is, so every page is read as a visitor in the united states,
+// unless the source names another country. a source with
 // "click" shows its value only after that button is pressed (a monthly or yearly switch), so a real browser presses it
 export async function fetchPage(source) {
   const key = KEY();
@@ -59,7 +63,7 @@ export async function fetchPage(source) {
   const format = source.format || 'markdown', wire = format === 'source' ? 'html' : format;
   const res = await fetch('https://api.nimbleway.com/v2/extract', {
     method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, signal: AbortSignal.timeout(75_000),
-    body: JSON.stringify({ url: source.url, country: 'US', locale: 'en-US', formats: [wire], ...(source.click ? { driver: 'vx10', render: true, browser_actions: [{ wait: 3000 }, { click: source.click }, { wait: 2500 }] } : { driver: 'max' }) }),
+    body: JSON.stringify({ url: source.url, country: source.country || 'US', locale: source.locale || 'en-US', formats: [wire], ...(source.click ? { driver: 'vx10', render: true, browser_actions: [{ wait: 3000 }, { click: source.click }, { wait: 2500 }] } : { driver: 'max' }) }),
   });
   if (!res.ok) throw new Error(`the page reader answered ${res.status}`);
   const body = await res.json();

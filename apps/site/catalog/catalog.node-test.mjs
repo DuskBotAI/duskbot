@@ -323,3 +323,10 @@ test('a page whose address changed stays released under its new one', async (t) 
   assert.equal((await h.answer('/fake/thing-4')).robots, null); assert.equal((await h.answer('/fake/thing-5')).robots, 'noindex, follow'); assert.match((await h.sitemaps()).waves[0].xml, /thing-4</);
   assert.ok(!(await choose({ hosts: [h], state: readState(dir), count: 50, siteUrl, log: quiet })).paths.some((x) => x.path === '/fake/thing-4'));
 });
+
+test('a wave from a list takes exactly what is on it, and names what it leaves out', async (t) => {
+  const dir = folder(t), list = path.join(dir, 'wave.tsv'), said = []; fs.writeFileSync(list, 'address\tgroup\nhttps://dusk.bot/fake/thing-7\tx\nhttps://dusk.bot/fake/thing-31\tx\nhttps://dusk.bot/fake/thing-7\tx\nhttps://dusk.bot/fake/gone\tx\n');
+  const go = () => releaseMain(['--wave', '--from', list], { DUSK_CATALOG_DIR: dir, DUSK_CATALOG_FAMILIES: 'fake' }, { ...quiet, log: (x) => said.push(x) });
+  await go(); assert.deepEqual(Object.keys(readState(dir).pages).sort(), ['/fake/thing-31', '/fake/thing-7']); assert.ok(said.some((x) => /1 of the list stay in stock: \/fake\/gone/.test(x)));
+  await go(); assert.equal(readState(dir).waves.length, 1); assert.ok(said.includes('nothing to release')); fs.writeFileSync(list, ''); await assert.rejects(go(), /needs a file/);
+});

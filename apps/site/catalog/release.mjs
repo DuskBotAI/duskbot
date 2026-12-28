@@ -2,6 +2,7 @@
 //   node catalog/release.mjs --status                          what is out, by wave and family
 //   node catalog/release.mjs --wave --count 2000 [--family f] [--dry-run]   the best pages not out yet, as one new wave
 //   node catalog/release.mjs --wave --first [--dry-run] [--list wave.tsv]   the first wave, in the mix of pace.json; --list writes it down to read
+//   node catalog/release.mjs --wave --from wave.tsv [--dry-run]   exactly the addresses of a list somebody has read, one in each line
 //   node catalog/release.mjs --back <path | family | wave-3 | /status/github/*> [--why "..."]   back into stock, and it stays there
 //   node catalog/release.mjs --free <the same words>           lets something taken back go out again
 //   node catalog/release.mjs --ping [--dry-run]                tells indexnow about released pages it has not heard of, a few at a time
@@ -92,6 +93,13 @@ export async function choose({ hosts, state, count, siteUrl, limits = null, take
   return { paths: [...taken.values()].map((x) => ({ path: x.path, family: x.host.id, group: x.group, score: x.score, title: x.title })), waiting: waiting.size, skipped };
 }
 
+// exactly these addresses and no others. each is held to the same checks; one that no longer passes is left out and named
+export async function chooseListed({ hosts, state, wanted, siteUrl, log = console }) {
+  const names = new Set(wanted), only = hosts.map((h) => ({ id: h.id, answer: h.answer, family: { former: h.family.former, *list() { for (const x of h.family.list()) if (names.has(x.path)) yield { ...x, score: Math.max(x.score, 1e-6) }; } } }));
+  const out = await choose({ hosts: only, state, count: names.size, siteUrl, log }), got = new Set(out.paths.map((x) => x.path)), why = new Map(out.skipped.map((x) => [x.path, x.why]));
+  return { ...out, left: [...names].filter((p) => !got.has(p)).map((p) => ({ path: p, why: why.get(p) || (state.pages[p] ? 'released already' : 'not listed any more, or taken back') })) };
+}
+
 export function addWave(state, picked, today) {
   const n = Math.max(0, ...state.waves.map((w) => w.n)) + 1, families = {}, pages = { ...state.pages };
   for (const { path: p, family } of picked) { pages[p] = [n, today]; families[family] = (families[family] || 0) + 1; }
@@ -168,7 +176,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
     });
   }
   if (!has('wave')) throw new Error('say --status, --wave, --back, --free, --ping or --go');
-  const first = has('first') ? pace.first_wave : null, count = first ? first.count : Number(arg('count')), family = arg('family'), list = arg('list');
+  const from = arg('from'), wanted = from ? [...new Set(fs.readFileSync(from, 'utf8').split('\n').map((l) => l.split('\t')[0].trim().replace(siteUrl, '')).filter((l) => l.startsWith('/')))] : null; if (has('from') && !wanted?.length) throw new Error('--from needs a file with addresses');
+  const first = has('first') ? pace.first_wave : null, count = wanted ? wanted.length : first ? first.count : Number(arg('count')), family = arg('family'), list = arg('list');
   if (!Number.isInteger(count) || count < 1 || count > LIMITS.perSitemap) throw new Error(`--count is a number from 1 to ${LIMITS.perSitemap}`);
   if (family && !FAMILIES[family]) throw new Error(`there is no family ${family}`);
   const hold = heldBack(dir); if (hold && !dry) throw new Error(`on hold: ${hold}. look first, then --go`);
@@ -176,7 +185,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
     const hosts = await openHosts({ dir, siteUrl, only: family, named: env.DUSK_CATALOG_FAMILIES?.split(','), log });
     try {
       const state = readState(dir); if (first && state.waves.length) throw new Error(`there has been a first wave already (${state.waves[0].at}); use --wave --count`);
-      const { paths, waiting } = await choose({ hosts, state, count, siteUrl, limits: first && firstWave(first), log }), next = addWave(state, paths, today), w = next.waves.at(-1);
+      const { paths, waiting, left = [] } = wanted ? await chooseListed({ hosts, state, wanted, siteUrl, log }) : await choose({ hosts, state, count, siteUrl, limits: first && firstWave(first), log }), next = addWave(state, paths, today), w = next.waves.at(-1);
+      if (left.length) log.log(`${left.length} of the list stay in stock: ${left.slice(0, 10).map((x) => `${x.path} (${x.why})`).join('; ')}`);
       if (!paths.length) return log.log('nothing to release');
       if (list) fs.writeFileSync(list, `address\tgroup\tscore\ttitle\n${paths.map((x) => `${siteUrl}${x.path}\t${x.group}\t${x.score.toFixed(1)}\t${x.title}`).join('\n')}\n`);
       if (!dry) writeState(dir, next);

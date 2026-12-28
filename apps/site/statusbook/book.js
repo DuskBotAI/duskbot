@@ -79,7 +79,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
 
   // the text of one address, or null when it is the same as last time
   async function text(id, name, url) {
-    const m = meta.get(id), tag = m.tags[name], headers = { 'user-agent': UA, accept: 'application/json, application/atom+xml, application/rss+xml, application/xml;q=0.9, */*;q=0.1', 'accept-encoding': 'gzip, br' };
+    const m = meta.get(id), tag = m.tags[name], headers = { 'user-agent': UA, accept: KINDS[sources[id].k].accept || 'application/json, application/atom+xml, application/rss+xml, application/xml;q=0.9, */*;q=0.1', 'accept-encoding': 'gzip, br' };
     if (tag?.[0]) headers['if-none-match'] = tag[0]; if (tag?.[1]) headers['if-modified-since'] = tag[1];
     load_.from ||= now(); load_.asked++;
     const res = await ask(url, { headers, redirect: 'error', signal: AbortSignal.timeout(B.timeout) });

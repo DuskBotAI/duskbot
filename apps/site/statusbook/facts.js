@@ -22,6 +22,8 @@ export const nameMap = (d) => new Map([...(d.names || []), ...(d.parts || []).ma
 // an open notice nobody has touched for a week no longer speaks for today: many pages forget to close one
 export const FORGOTTEN = 7 * DAY;
 export const freshOpen = (list, now) => list.filter((i) => i.end === null && now - Math.max(i.at, i.up[0]?.[0] || 0) < FORGOTTEN);
+// and it does not colour every day since: for the count of days it ends with the last word about it, at an unknown length
+export const asCounted = (list, now) => list.map((i) => { if (i.end !== null) return i; const last = Math.max(i.at, i.up[0]?.[0] || 0); return now - last < FORGOTTEN ? i : { ...i, end: last, unsure: true, left: true }; });
 const settled = (i) => i.stage === 'watching the fix';
 const BAD = new Set(['degraded', 'down']);
 
@@ -44,8 +46,8 @@ export function stateOf(s, d, { okAt, now, staleAfter }) {
 export const knownFrom = (d) => (d.full ? d.made || d.inc.findLast((i) => !i.m)?.at || 0 : d.from);
 
 // for each of n days up to today: how many notices were open and for how many minutes. m is null on a day we have no list for
-export function daysOf(list, from, now, n = DAYS) {
-  const today = dayStart(now), out = [];
+export function daysOf(all, from, now, n = DAYS) {
+  const list = asCounted(all, now), today = dayStart(now), out = [];
   for (let k = n - 1; k >= 0; k--) { const a = today - k * DAY; out.push(dayFacts(list, from, now, a)); }
   return out;
 }
@@ -58,13 +60,13 @@ export function dayFacts(list, from, now, a) {
 // the picture's steps: 0 a quiet day, 1 up to 30 minutes, 2 up to two hours, 3 up to eight, 4 up to a day, 5 all day long
 export const depth = (d) => (d.m === null ? -1 : !d.n ? 0 : d.m <= 30 ? 1 : d.m <= 120 ? 2 : d.m <= 480 ? 3 : d.m < 1430 ? 4 : 5);
 
-export function sums(list, now) {
-  const lengths = list.map((i) => ({ i, l: lengthOf(i) })).filter((x) => x.l !== null), longest = lengths.reduce((a, b) => (!a || b.l > a.l ? b : a), null);
+export function sums(all, now) {
+  const list = asCounted(all, now), lengths = list.map((i) => ({ i, l: lengthOf(i) })).filter((x) => x.l !== null), longest = lengths.reduce((a, b) => (!a || b.l > a.l ? b : a), null);
   return { count: list.length, open: list.filter((i) => i.end === null).length, grave: list.filter((i) => i.impact === 'major' || i.impact === 'critical').length, rated: list.filter((i) => i.impact).length, sized: lengths.length, typical: median(lengths.map((x) => x.l)), longest: longest?.i || null, total: covered(list.filter((i) => lengthOf(i) !== null || i.end === null).map((i) => [i.at, i.end ?? now])) };
 }
 // the last 90 days of one list
-export function record(list, from, now, n = DAYS) {
-  const days = daysOf(list, from, now, n), known = days.filter((d) => d.m !== null), start = known[0]?.day ?? null, mine = start === null ? [] : list.filter((i) => (i.end ?? now) >= start);
+export function record(all, from, now, n = DAYS) {
+  const list = asCounted(all, now), days = daysOf(list, from, now, n), known = days.filter((d) => d.m !== null), start = known[0]?.day ?? null, mine = start === null ? [] : list.filter((i) => (i.end ?? now) >= start);
   return { days, known: known.length, since: start, touched: known.filter((d) => d.n).length, list: mine, ...sums(mine, now) };
 }
 // which parts the notices name, most often first

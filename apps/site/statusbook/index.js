@@ -31,11 +31,15 @@ export function createFamily({ dataDir, siteUrl = SITE, asset = (f) => f, log = 
   const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => (s.fast ? 5 : 16) * MIN;
   const href = (s) => s.path || `/status/${s.id}`;
 
+  // when the well-known ones opened a notice, to see what broke at the same time
+  const watched = (() => { const seen = new Set(), out = []; for (const s of [...services].sort((a, b) => b.vol - a.vol)) { if (seen.has(s.src)) continue; seen.add(s.src); out.push(s); if (out.length >= 220) break; } return out; })(), isWatched = new Set(), near_ = { dirty: true, at: 0, list: [] };
+  for (const s of watched) isWatched.add(s.id);
+
   // ---- what is kept in memory for each service ----
   function work(s) {
     const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t), mine = noticesOf(s, d), from = knownFrom(d);
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
-    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length,
+    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, starts: isWatched.has(s.id) ? mine.map((i) => [i.at, p.incidents.get(i.id)?.slug || '']) : null,
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
       pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
@@ -83,19 +87,17 @@ export function createFamily({ dataDir, siteUrl = SITE, asset = (f) => f, log = 
   // ---- who stands beside whom ----
   const cats = new Map(); for (const s of [...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id))) { if (!cats.has(s.cat)) cats.set(s.cat, []); cats.get(s.cat).push(s); }
   function near(s, n) { const l = cats.get(s.cat), k = l.indexOf(s), pick = new Set(); for (const o of [l[k + 1], l[k - 1], l[k + 2], l[0], l[1], l[2], l[k + 3], l[k - 2], l[3], l[4], l[5], l[6]]) if (o && o !== s) pick.add(o); return [...pick].slice(0, n).map((o) => ({ s: o, v: light(o) })); }
-  // when the well-known ones opened a notice, to see what broke at the same time
-  const watched = (() => { const seen = new Set(), out = []; for (const s of [...services].sort((a, b) => b.vol - a.vol)) { if (seen.has(s.src)) continue; seen.add(s.src); out.push(s); if (out.length >= 220) break; } return out; })(), near_ = { dirty: true, at: 0, list: [] };
   function starts() {
     if (!near_.dirty || now() - near_.at < 10 * MIN) return near_.list;
-    near_.list = watched.flatMap((s) => { const x = sum.get(s.id); return x ? x.pages.incidents.map(([slug, began]) => ({ s, t: began, slug })) : []; }).sort((a, b) => a.t - b.t); near_.dirty = false; near_.at = now(); return near_.list;
+    near_.list = watched.flatMap((s) => { const x = sum.get(s.id); return x ? x.starts.map(([t, slug]) => ({ s, t, slug })) : []; }).sort((a, b) => a.t - b.t); near_.dirty = false; near_.at = now(); return near_.list;
   }
   function beside(s, i) {
     const l = starts(), W = 45 * MIN; let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; if (l[m].t < i.at - W) a = m + 1; else b = m; }
     const out = new Map(); for (let k = a; k < l.length && l[k].t <= i.at + W; k++) if (l[k].s.src !== s.src && !out.has(l[k].s.id)) out.set(l[k].s.id, l[k]);
-    return [...out.values()].sort((x, y) => y.s.vol - x.s.vol).slice(0, 5).map((x) => ({ s: x.s, min: Math.round((x.t - i.at) / MIN), href: `/status/${x.s.id}/${x.slug}` }));
+    return [...out.values()].sort((x, y) => y.s.vol - x.s.vol).slice(0, 5).map((x) => ({ s: x.s, min: Math.round((x.t - i.at) / MIN), href: x.slug ? `/status/${x.s.id}/${x.slug}` : href(x.s) }));
   }
 
-  const api = { href, near, beside, watched: watched.length, byId: (id) => byId.get(id), countOf: (c) => cats.get(c)?.length || 0, rev: (v) => v.rev || '', revAll: () => hash(services.map((s) => sum.get(s.id)?.state || '').join()),
+  const api = { href, near, beside, watched: (t) => watched.filter((s) => { const x = sum.get(s.id); return x && x.from !== null && x.from !== undefined && x.from <= t; }).length, byId: (id) => byId.get(id), countOf: (c) => cats.get(c)?.length || 0, rev: (v) => v.rev || '', revAll: () => hash(services.map((s) => sum.get(s.id)?.state || '').join()),
     // said only after a week of our own checks
     proof: (s) => { const c = counts[s.id]; return c && c[0] >= 2000 ? { n: c[0], share: (Math.floor((c[1] / c[0]) * 1000) / 10).toFixed(1) } : null; } };
   const pages = createPages({ siteUrl, bot, book, api });

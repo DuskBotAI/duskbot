@@ -45,7 +45,9 @@ Never on the production server.
 ```sh
 node statusbook/tools/build.mjs <folder>/status        # about 25 minutes; can be stopped and started again
 DUSK_CATALOG_DIR=<folder> node catalog/audit.mjs status
+rsync -a --chmod=D755,F644 <folder>/status/ contabo:/var/lib/dusk-catalog/status/   # step 2 of the catalog's runbook; needs the owner's yes
 ```
 
-Then copy it up as in the catalog's runbook. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
+`<folder>/status` holds `s/<feed>.json` (parts and notices of each feed) and `state.json` (when each was asked). Data older than a few hours is fine:
+the first round of checks, about 5 minutes after the start, brings every answer up to date, and until then a page says it cannot tell. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
 `node statusbook/tools/bots.mjs` redraws `bots.json` when the mascots change. Tests: `node --test statusbook/test/*.test.mjs`.

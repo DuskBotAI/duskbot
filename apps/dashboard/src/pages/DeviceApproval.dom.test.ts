@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   found: { device: { name: "Siddharth's Mac", platform: "macOS" }, userCode: "ABCD-1234", expiresAt: 0 } as Record<string, unknown>,
-  approve: vi.fn(async (_code: string) => ({})),
+  approve: vi.fn(async (_code: string, _scope?: string) => ({})),
   deny: vi.fn(async (_code: string) => ({})),
   moved: [] as string[],
   query: "code=ABCD-1234",
@@ -126,5 +126,21 @@ test("a hop the app refused, or a phone, gets the approve page and tells the ser
   expect(state.skipped).toHaveBeenCalledWith("ABCD-1234", "mobile");
   expect(state.hop).not.toHaveBeenCalled();
   expect(press(host, "approve")).toBeTruthy();
+  state.found = plain;
+});
+
+test("admin access says what it gives, asks with its own scope, and warns when it was asked for from elsewhere", async () => {
+  state.found = { ...plain, device: { name: "dusk admin mcp on mac", platform: "darwin" }, scope: "admin" };
+  let host = await open();
+  expect(host.textContent).toContain("give this tool admin access?");
+  expect(host.textContent).toContain("change plans, money and clouds as person@qa.dusk.test");
+  expect(host.querySelector("[role=alert]")).toBeNull();
+  await act(async () => press(host, "approve").click());
+  expect(state.approve).toHaveBeenCalledWith("ABCD-1234", "admin");
+  expect(host.textContent).toContain("admin access is on");
+  expect(host.querySelector("[data-back-to-app]")).toBeNull();
+  state.found = { ...state.found, elsewhere: true };
+  host = await open();
+  expect(host.querySelector("[role=alert]")?.textContent).toContain("a different network than yours");
   state.found = plain;
 });

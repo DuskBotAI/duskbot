@@ -43,6 +43,7 @@ import { quote } from "../billing/pricing.ts";
 import type { StoredSubscription } from "../billing/store.ts";
 import type { Money } from "./payments.ts";
 import { ADMIN_ROLES, type Account, type AdminRole } from "../auth/store.ts";
+import { withSource } from "./call-source.ts";
 import { forGrowth, growthMay, growthUrl, type PanelRole } from "./roles.ts";
 import { DAY, choseCloud, dayKey, dayRange, funnel, isPaying, perDay, wasPaid, workspaceTurns } from "./metrics.ts";
 
@@ -260,15 +261,16 @@ export function createAdmin(options: AdminOptions) {
     if (growthByEmail.has(account.email.toLowerCase())) return "growth";
     return account.adminRole && ADMIN_ROLES.includes(account.adminRole) ? account.adminRole : null;
   }
-  /** every admin route: a signed-in web session (401), an admin role (403), and the CSRF header on changes */
+  /** every admin route: a signed-in web session (with the CSRF header on changes) or an admin grant (401), and an admin role (403).
+   *  a grant is a full admin's or nothing */
   function gate(req: IncomingMessage, mutation: boolean) {
-    const owner = auth.requireWeb(req, { mutation });
+    const { account: owner, tool } = auth.requireAdminCaller(req, { mutation });
     const role = roleOf(owner);
-    if (!role) throw new AdminError(403, "not_admin", "This account is not an admin.");
+    if (!role || tool && role !== "owner") throw new AdminError(403, "not_admin", "This account is not an admin.");
     return { owner, role };
   }
   function audit(actor: string, action: string, target: string | null, detail: Record<string, string | number | boolean | null> = {}) {
-    return analytics.sink.audit({ id: `aud_${randomBytes(12).toString("base64url")}`, at: now(), actor, action, target, detail }).catch(() => { analytics.stats.failed++; });
+    return analytics.sink.audit({ id: `aud_${randomBytes(12).toString("base64url")}`, at: now(), actor, action, target, detail: withSource(detail) }).catch(() => { analytics.stats.failed++; });
   }
 
   const plans = createPlanEditor({ billing, now, audit });

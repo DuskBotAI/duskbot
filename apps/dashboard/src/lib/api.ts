@@ -199,7 +199,7 @@ export const api = {
   signOutEverywhere: async () => { const answer = await send(FIXTURE ? "/v1/auth/signout-everywhere" : "/v1/account/signout-everywhere", "POST"); clearSession(); return answer; },
   deleteAccount: async (email: string, options: DeleteAccountOptions = {}) => { const answer = await (FIXTURE ? send("/v1/account", "DELETE", { confirm: email, ...options }) : send("/v1/account/delete", "POST", { email, ...options })); clearSession(); return answer; },
   deviceLookup: (code: string) => call<DeviceLookupAnswer>(`/v1/auth/device?code=${encodeURIComponent(code)}`),
-  deviceApprove: (userCode: string) => send("/v1/auth/device/approve", "POST", { userCode }),
+  deviceApprove: (userCode: string, scope?: "admin") => send("/v1/auth/device/approve", "POST", { userCode, ...(scope ? { scope } : {}) }),
   deviceDeny: (userCode: string) => send("/v1/auth/device/deny", "POST", { userCode }),
   deviceHop: (userCode: string) => send<DeviceHopAnswer>("/v1/auth/device/hop", "POST", { userCode }),
   deviceHopSkipped: (userCode: string, skipped: "mobile" | "failed") => send("/v1/auth/device/hop", "POST", { userCode, skipped }),

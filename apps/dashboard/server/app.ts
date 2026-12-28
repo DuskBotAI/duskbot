@@ -54,6 +54,7 @@ import { memoryOpsStore, type OpsStore } from "./admin/ops/store.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mongoAiStashStore } from "./clouds/ai-stash.ts";
 import type { Db } from "mongodb";
+import { asTool, withSource } from "./admin/call-source.ts";
 import { AdminError, createAdmin, parseAdminEmails } from "./admin/index.ts";
 import { createErrorCounter } from "./admin/health.ts";
 import { churnThreshold, createAlerts, parseAlerts } from "./admin/alerts.ts";
@@ -267,7 +268,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const testMail = options.testMail ?? createTestMailbox({ readable: dev });
   const outbound = sinkTestMail(options.mailer, testMail);
   const mailer: Mailer = { send: message => { try { if (!isTestAddress(message.to)) noteMail(message); } catch { /* counting never stops an email */ } return outbound.send(message); } };
-  const auth = createAuth({ dataDir: options.dataDir, publicUrl, pageBase, mailPerHour: options.mailPerHour, mailPerDay: options.mailPerDay, mailer: mailer, isAdmin: account => admin.roleOf(account) !== null,
+  const auth = createAuth({ dataDir: options.dataDir, publicUrl, pageBase, mailPerHour: options.mailPerHour, mailPerDay: options.mailPerDay, mailer: mailer, isAdmin: account => admin.roleOf(account) !== null, isOwner: account => admin.isAdmin(account.email),
     // one incident a day, whichever limit it was: someone (or a bot) is asking for sign-in codes faster than we will send them
     onMailLimit: kind => incidents.report({ source: "server", name: "SignInMailLimit", key: `auth-mail-${new Date(now()).toISOString().slice(0, 10)}`,
       message: `sign-in emails reached ${mailLimitSay[kind]} limit, so more codes are refused until it resets. a spike of signups or someone spraying addresses; check admin > health for rate-limited ips` }), now, fetch: options.fetch, oauth: options.oauth,
@@ -516,15 +517,23 @@ export function createDashboardApp(options: DashboardAppOptions) {
   analytics.onTrack((name, input = {}) => {
     if (name === "checkout_paid" && input.accountId && !isTestAccount(auth.account(input.accountId)?.email)) alerts.paid(input.accountId, auth.account(input.accountId)?.email ?? null, Number(input.props?.amountCents) || 0);
   });
+  const ownerId = (req: IncomingMessage, mutation: boolean) => {
+    const { account: owner } = auth.requireAdminCaller(req, { mutation });
+    if (!admin.isAdmin(owner.email)) throw new AdminError(403, "not_admin", "This account is not an admin.");
+    return owner.id;
+  };
+  const auditAs = (actor: string, action: string, target: string, detail: Record<string, string | number | boolean | null>) => {
+    void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor, action, target, detail: withSource(detail) }).catch(() => { analytics.stats.failed++; });
+  };
+  auth.onAdminGrant((event, grant) => auditAs(grant.accountId, `admin.access.${event}`, grant.accountId, { name: grant.name }));
   const incidentRoutes = createIncidentRoutes({ incidents, json, readBody, bodyObject, rate, onClientError: (error, page) => { errorsSeen.note("page"); options.errors?.page.capture(error, { tags: { page } }); },
-    admin: (req, mutation) => { const owner = auth.requireWeb(req, { mutation }); if (!admin.isAdmin(owner.email)) throw new AdminError(403, "not_admin", "This account is not an admin."); } });
+    admin: ownerId, audit: auditAs });
   const reportMail = options.bugReports?.mail;
   const cloudSealer = createSealer((options.admin?.env ?? process.env).DUSK_CLOUD_SEAL_KEY ? parseSealKey((options.admin?.env ?? process.env).DUSK_CLOUD_SEAL_KEY!) : null);
   const desktopLink = createDesktopLink({ mailer, email: emailCfg, json, readJson: async req => bodyObject(await readBody(req)), ip: req => rateIp(clientIp(req, options.trustProxy ?? false)),
     now, daily: Number(process.env.DUSK_DESKTOP_LINK_DAILY) || undefined });
   const bugReports = createBugReports({ store: bugReportStore, now, json, bodyObject, ip: req => rateIp(clientIp(req, options.trustProxy ?? false)),
-    admin: (req, mutation) => { const owner = auth.requireWeb(req, { mutation }); if (!admin.isAdmin(owner.email)) throw new AdminError(403, "not_admin", "This account is not an admin."); return owner.id; },
-    audit: (actor, action, target, detail) => { void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor, action, target, detail }).catch(() => {}); },
+    admin: ownerId, audit: auditAs,
     clouds: { get: id => billing.clouds.get(id), unseal: sealed => cloudSealer.unseal(sealed) },
     // test addresses (@qa.dusk.test) never leave this service, whichever mailer is first
     mail: reportMail ? { on: reportMail.on, to: reportMail.to, mailers: reportMail.mailers.map(mailer => sinkTestMail(mailer, testMail)), email: emailCfg, panelUrl: `${publicUrl}${ADMIN_PATH}/bug-reports` } : undefined });
@@ -1272,7 +1281,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
         if (res.statusCode >= 500 && !reported.has(res) && !(res.statusCode === 503 && (closed || HOME_DID_NOT_ANSWER.test(req.url ?? ""))))
           incidents.report({ source: "server", name: `Http${res.statusCode}`, message: `${req.method ?? "GET"} answered ${res.statusCode}`, key: `http-${res.statusCode}`, route: req.url, status: res.statusCode, requestId });
       });
-      return requestIp.run(clientIp(req, options.trustProxy ?? false), () => route(req, res)).catch(error => {
+      return requestIp.run(clientIp(req, options.trustProxy ?? false), () => auth.bearsAdminGrant(req) ? asTool(() => route(req, res)) : route(req, res)).catch(error => {
         if (error instanceof RequestError || error instanceof AuthError || error instanceof AdminError || error instanceof IncidentRouteError) json(res, error.status, req.url?.startsWith("/api/cloud/") ? { error: error.code } : { error: error.message, code: error.code });
         else {
           reported.add(res);

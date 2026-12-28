@@ -14,7 +14,7 @@ import { setFlowNote } from "../lib/flow-note";
 /** the app's sign-in from linking its own server (electron/vps-link-main) */
 export const SERVER_LINK_SOURCE = "server_link";
 
-type Device = { created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; intent?: { kind: string; source?: string }; next?: string; hop?: true };
+type Device = { created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; intent?: { kind: string; source?: string }; next?: string; hop?: true; scope?: "admin"; elsewhere?: true };
 /** what the page goes on to once the app took the sign-in through its own listener and sent the browser back here */
 const HOP_KEY = "dusk.desktopHop";
 type HopNote = { code: string; device: Device["device"]; created?: true; next?: string };
@@ -89,11 +89,13 @@ export function DeviceApprovalPage() {
     return () => setFlowNote(null);
   }, [linking]);
 
+  const admin = found?.scope === "admin";
   const answer = async (yes: boolean) => {
     if (!found) return;
     setBusy(true); setError(null);
     try {
-      if (yes) { await api.deviceApprove(found.userCode); toast(`${found.device.name} is signed in`); await signedIn(found); }
+      if (yes && admin) { await api.deviceApprove(found.userCode, "admin"); setState("approved"); }
+      else if (yes) { await api.deviceApprove(found.userCode); toast(`${found.device.name} is signed in`); await signedIn(found); }
       else { await api.deviceDeny(found.userCode); setState("denied"); }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
@@ -109,6 +111,11 @@ export function DeviceApprovalPage() {
           <p className="text-14 text-ink-3" aria-busy="true">looking up the device</p>
         ) : state === "hopping" ? (
           <p className="text-14 text-ink-3" aria-busy="true">signing in {found.device.name}</p>
+        ) : state === "approved" && admin ? (
+          <>
+            <h1 className="text-20 font-medium text-ink">admin access is on</h1>
+            <p className="mt-1.5 text-14 leading-[1.55] text-ink-3">{found.device.name} has it for 30 days. go back to your terminal, or close this tab. to end it sooner, sign the tool out, or sign out everywhere on your account page.</p>
+          </>
         ) : state === "approved" ? (
           <>
             <h1 className="text-20 font-medium text-ink">you're signed in</h1>
@@ -120,11 +127,11 @@ export function DeviceApprovalPage() {
         ) : state === "denied" ? (
           <>
             <h1 className="text-20 font-medium text-ink">sign-in denied</h1>
-            <p className="mt-1.5 text-14 leading-[1.55] text-ink-3">{found.device.name} was not signed in. if that was not you, nothing else is needed.</p>
+            <p className="mt-1.5 text-14 leading-[1.55] text-ink-3">{found.device.name} {admin ? "got no admin access" : "was not signed in"}. if that was not you, nothing else is needed.</p>
           </>
         ) : (
           <>
-            <h1 className="text-20 font-medium text-ink">sign in the app on this device?</h1>
+            <h1 className="text-20 font-medium text-ink">{admin ? "give this tool admin access?" : "sign in the app on this device?"}</h1>
             <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-btn px-4 py-3">
               <Monitor size={18} strokeWidth={1.5} className="shrink-0 text-ink-2" aria-hidden />
               <div className="min-w-0">
@@ -132,7 +139,12 @@ export function DeviceApprovalPage() {
                 <div className="truncate text-13 text-ink-3">{found.device.platform} · code <span className="num">{found.userCode}</span></div>
               </div>
             </div>
-            <p className="mt-3 text-13 leading-[1.5] text-ink-3">it signs in as <span className="text-ink-2">{account?.email}</span>. only approve if you started this from the app just now and the code matches.</p>
+            {admin ? (
+              <p className="mt-3 text-13 leading-[1.5] text-ink-3">for 30 days it can read everyone's data and change plans, money and clouds as <span className="text-ink-2">{account?.email}</span>. only approve if you started this just now and the code matches the one in your terminal.</p>
+            ) : (
+              <p className="mt-3 text-13 leading-[1.5] text-ink-3">it signs in as <span className="text-ink-2">{account?.email}</span>. only approve if you started this from the app just now and the code matches.</p>
+            )}
+            {found.elsewhere && <p role="alert" className="mt-3 text-13 text-bad">this was asked for from a different network than yours. deny it unless you started it on another machine.</p>}
             {error && <p role="alert" className="mt-3 text-13 text-bad">{error}</p>}
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Button variant="primary" onClick={() => void answer(true)} disabled={busy}>{busy ? "approving" : "approve"}</Button>

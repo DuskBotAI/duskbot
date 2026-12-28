@@ -26,11 +26,14 @@ export interface StoredCode { id: string; email: string; codeHash: string; pendi
 /** a desktop sign-in waiting for its approval, keyed by the device code's hash, kept so a restart between the app opening the
  *  approve page and the person approving it does not end it */
 export interface StoredDevice { id: string; userCode: string; device: { name: string; platform: string; appVersion: string | null }; expiresAt: number; interval: number; lastPollAt: number | null; accountId: string | null; denied: boolean; intent?: AccountIntent; createdAt?: number;
-  loopback?: number; emailed?: true; network?: string; v6?: true; hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true }
+  loopback?: number; emailed?: true; network?: string; v6?: true; hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true; scope?: "admin" }
+/** admin access an owner approved for a tool. security: kept apart from sessions, so no app or web sign-in ever reads as one and
+ *  it opens nothing but the admin routes; `expiresAt` never moves */
+export interface AdminGrant { id: string; accountId: string; tokenHash: string; name: string; platform: string; createdAt: number; lastSeenAt: number; expiresAt: number }
 /** a phone sign-in code a desktop session made: only its hmac. kept past its end (and once used) for a while, so the phone
  *  can say expired or used rather than wrong */
 export interface StoredPhoneCode { codeHash: string; accountId: string; sessionId: string; expiresAt: number; purgeAt: number; usedAt?: number }
-interface AuthState { accounts: Account[]; identities: Identity[]; sessions: Session[]; codes?: StoredCode[]; devices?: StoredDevice[]; phoneCodes?: StoredPhoneCode[] }
+interface AuthState { accounts: Account[]; identities: Identity[]; sessions: Session[]; codes?: StoredCode[]; devices?: StoredDevice[]; phoneCodes?: StoredPhoneCode[]; adminGrants?: AdminGrant[] }
 
 export function createAuthStore(dataDir: string) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });

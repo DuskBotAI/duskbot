@@ -31,7 +31,7 @@ export interface PlanSubscriptionRow {
 }
 export interface PlanBillingInfo { grants: boolean; provider: "preview" | "fake" | "dodo" | "off"; mode: "test" | "live"; plans: Array<{ id: string; label: string; monthlyCents: number }> }
 /** what a plan-length change will do, before it is made: the confirm step shows exactly this */
-export interface PlanPreview { action: "interval" | "set_end"; subscription: string; before: string; after: string; chargeNowCents: number | null; effects: string[] }
+export interface PlanPreview { action: "interval" | "set_end" | "change"; subscription: string; before: string; after: string; chargeNowCents: number | null; effects: string[] }
 
 const labelOf = (bundle: string | null) => BILLING_CONFIG.bundles.find(item => item.id === bundle)?.label.toLowerCase() ?? (bundle ? "custom" : null);
 const openEnded = (sub: Pick<StoredSubscription, "currentPeriodEnd">) => sub.currentPeriodEnd !== null && sub.currentPeriodEnd >= OPEN_ENDED_AT;
@@ -116,6 +116,16 @@ export function createPlanEditor(deps: { billing: Billing; now: () => number; au
         effects: shown.timing === "trial" ? ["they are in their trial: nothing is charged now.", `the trial still ends ${on(shown.nextChargeAt)}, and the first charge is ${money(next.totalCents)}.`]
           : shown.timing === "scheduled" ? ["nothing is charged now; they keep the year they paid for.", `it switches on ${on(shown.effectiveAt)}, and ${money(next.totalCents)} is charged then.`]
           : [`${money(charge)} is charged now, tax included: the year, less the unused part of this month.`, `the billing date resets to today, and the plan renews ${on(shown.nextChargeAt)}.`] };
+    }
+    if (input.action === "change") {
+      const bundle = PAID_BUNDLES.includes(input.plan as (typeof PAID_BUNDLES)[number]) ? BILLING_CONFIG.bundles.find(item => item.id === input.plan)! : invalid();
+      const next = billing.service.quote({ ...bundle.cart, interval: sub.cart.interval }), shown = await billing.service.previewChange(account, sub.id, next.cart);
+      const comp = sub.source === "admin_comp", per = (cents: number) => comp ? "free (a comp)" : `${money(cents)} a ${sub.cart.interval}`, on = shown.nextChargeAt === null || openEnded(sub) ? "no date" : isoDay(shown.nextChargeAt);
+      return { action: "change", subscription: sub.id, before: `${plan}, ${per(sub.totalCents)}, renews ${renews}`, after: `${labelOf(bundle.id)}, ${per(next.totalCents)}`, chargeNowCents: shown.chargeNowCents,
+        effects: [...shown.timing === "trial" ? ["they are in their trial: nothing is charged now.", `the first charge is ${money(next.totalCents)} on ${on}.`]
+          : shown.timing === "undo" ? ["this undoes the smaller plan they had scheduled. nothing is charged now."]
+          : shown.timing === "scheduled" ? ["nothing is charged now; they keep what they paid for.", `it switches on ${shown.effectiveAt === null ? "no date" : isoDay(shown.effectiveAt)}.`]
+          : [shown.chargeNowCents > 0 ? `${money(shown.chargeNowCents)} is charged now, tax included.` : "nothing is charged now.", `the next charge is ${on}.`], ...(sub.cloudId && (shown.timing === "now" || shown.timing === "trial") ? ["their cloud is resized to the new plan, which can restart it."] : [])] };
     }
     if (input.action === "set_end") {
       const end = until(input.until, now());

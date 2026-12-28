@@ -121,7 +121,7 @@
   "sections": [
     {
       "h": "why did claude give me code instead of a picture?",
-      "md": "**the code may already contain your drawing.** claude builds its visuals with html and svg, the same formats a browser can display.[^commands.claude-images.visual_rendering]\n\nif you asked for an icon and got a block of code, try this follow-up.\n\n```\nturn the drawing above into a standalone svg artifact and show me the preview. keep the background transparent. leave a little space around the edges so the outline doesn’t touch the frame.\n```\n\nyou can ask for a wider rim or a thinner outline in the same chat.[^1]\n\nif you already have a complete svg, copy everything from the opening `<svg` tag through the final `</svg>` tag. paste it into a plain text file, save it as `bowl.svg` and open it in a browser.[^5] leave out the backticks around the code."
+      "md": "**the code may already contain your drawing.** claude builds its visuals with html and svg, the same formats a browser can display.[^commands.claude-images.visual_rendering]\n\nif you asked for an icon and got a block of code, try this follow-up.\n\n```\nturn the drawing above into a standalone svg artifact and show me the preview. keep the background transparent. leave a little space around the edges so the outline doesn’t touch the frame.\n```\n\nyou can ask for a wider rim or a thinner outline in the same chat.[^1]\n\nif you already have a complete svg, copy everything from the opening `svg` tag through the closing `svg` tag. paste it into a plain text file, save it as `bowl.svg` and open it in a browser.[^5] leave out the backticks around the code."
     },
     {
       "h": "how do i get claude to show a chart or diagram in chat?",

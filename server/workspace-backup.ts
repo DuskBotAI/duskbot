@@ -45,6 +45,8 @@ const EXCLUDED = new Set([
   "claude-user-skills",
   // The bot box's live sockets and seccomp filter (bot-box/box.ts), made again each time the server starts.
   "box",
+  // A Cloud home's own settings for docker and npm (host-programs.ts), made again when they are needed.
+  "host",
   // A Team Cloud's engine homes (engine-homes/layout.ts): CLI login homes, each audience's own transcripts and the held
   // folder, which no admin reads.
   "engine-homes",

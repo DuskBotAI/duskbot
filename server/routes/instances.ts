@@ -14,6 +14,8 @@ import type { InstanceConfigMap, ModelSelection, ProviderInstance } from "../con
 import { removeAntigravityProfile } from "../drivers/antigravity-acp.ts";
 import { BUILT_IN_DRIVERS } from "../drivers/builtIn.ts";
 import { findCliCandidates, resetPathCache } from "../env-path.ts";
+import { botBox } from "../bot-box/box.ts";
+import { engineProgramNames, engineProgramRefusal, offeredPrograms } from "../host-programs.ts";
 import type { ProviderRegistry } from "../harness/registry.ts";
 import { checkEngine, type EngineCheck } from "../engine-check.ts";
 import type { ProviderAuthSessions } from "../provider-auth-sessions.ts";
@@ -322,7 +324,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
     if (method === "GET" && path === "/api/cli-candidates") {
       const name = url.searchParams.get("name") ?? "";
       resetPathCache();
-      return json(res, 200, { candidates: findCliCandidates(name) });
+      return json(res, 200, { candidates: offeredPrograms(findCliCandidates(name), engineProgramNames(BUILT_IN_DRIVERS), botBox.enabled()) });
     }
 
     // POST {cli, driver} → spawn `<cli> --version` with the PATH a turn would use.
@@ -335,6 +337,8 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       const cli = typeof body?.cli === "string" ? body.cli.trim() : "";
       if (!cli || /[\n\r]/.test(cli)) return json(res, 400, { error: "cli must be a non-empty path" });
       const driver = typeof body?.driver === "string" ? BUILT_IN_DRIVERS.find((d) => d.driverKind === body.driver) : undefined;
+      const refusal = engineProgramRefusal(cli, engineProgramNames(driver ? [driver] : BUILT_IN_DRIVERS), botBox.enabled());
+      if (refusal) return json(res, 200, { ok: false, message: refusal });
       // testCliBinary uses a credential-redacted environment, so wrapper arguments cannot read inherited secrets.
       const probe = await testCliBinary(cli, driver);
       return json(res, 200, probe);
@@ -386,6 +390,11 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!parsed.success) return json(res, 400, { error: "Supply a valid CLI path, account name, configuration directory, boolean tools setting or a reply wait of 1 to 60 minutes." });
       const body = parsed.data;
       const instanceId = instancePatch[1];
+      if (body.cli) {
+        const driver = BUILT_IN_DRIVERS.find((d) => d.driverKind === registry.cliTarget(instanceId)?.driverKind);
+        const refusal = engineProgramRefusal(body.cli, engineProgramNames(driver ? [driver] : []), botBox.enabled());
+        if (refusal) return json(res, 403, { error: refusal });
+      }
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (busyProviderSelections().some((selection) => selection.instanceId === instanceId)) {
         return json(res, 409, { error: "Wait for bots using this account to finish before changing its settings." });

@@ -19,6 +19,7 @@ import { declareTypedOpenCodeModel } from "./opencode-typed-model.ts";
 import { parseOpenCodeLogLine } from "./quiet-status.ts";
 import type { ModelCatalog, ModelVariantOption, ProviderDriver, ProviderErrorCode } from "../../contracts.ts";
 import { titleCaseModelId } from "../../contracts.ts";
+import { guardsPrograms } from "../../host-programs.ts";
 import { execCli, killCliTree, spawnCli } from "../../procs.ts";
 
 /** "0" turns off the start-up probe of the free models. */
@@ -253,7 +254,8 @@ function sameModelIds(left: ModelCatalog | undefined, right: ModelCatalog): bool
 function runGit(directory: string, args: string[]): Promise<void> {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
   return new Promise((resolveRun, rejectRun) => {
-    execFile("git", [
+    const run = guardsPrograms() ? execCli : execFile;
+    run("git", [
       "-c", "user.name=dusk bot", "-c", "user.email=model-discovery@dusk.invalid",
       "-c", "commit.gpgsign=false", "-c", `core.hooksPath=${join(directory, ".git", "no-hooks")}`,
       ...args,

@@ -41,7 +41,7 @@
   },
   "og_line": "read the scene before editing it.",
   "answer": "blender lab makes the official blender mcp server for 5.1+, and both servers run python that can delete your work.[^1][^2] your app starts siddharth ahuja’s community server with `{{mcp.blender.command}}` without a blender login.[^mcp.blender.command][^mcp.blender.sign_in]\n\nthe setup below uses the community server. it supports blender 3.0 and newer and can import poly haven assets. connect one ai app at a time.[^18][^3]",
-  "before": "save a copy of your `.blend` first. by default, python can reach your files. the settings below turn on safe mode and turn off telemetry. safe mode still allows edits and saves.[^mcp.blender.python_access][^4]\n\n1. you need python 3.10 or newer. if you need `uv`, on mac or linux run `curl -LsSf https://astral.sh/uv/install.sh | sh`. on windows run `winget install --id=astral-sh.uv -e`. open a new terminal so it can find `uvx`.[^20][^2]\n2. in a terminal, run `uvx mcp-for-blender install-addon` to install the add-on.[^20]\n3. open blender → **Edit** → **Preferences** → **Add-ons**. enable **Interface: MCP for Blender**. leave **Allow Remote Connections** off.[^20][^5]\n4. keep blender open. your ai app launches the other half of the connection.[^3]",
+  "before": "save a copy of your `.blend` first. by default, python can reach your files. the settings below turn on safe mode and turn off telemetry. safe mode still allows edits and saves.[^mcp.blender.python_access][^4]\n\nfor scene inspection alone, approve only `get_scene_info`. decline python scripts, imports and paid tools.[^6][^2]\n\n1. you need python 3.10 or newer. if you need `uv`, on mac or linux run `curl -LsSf https://astral.sh/uv/install.sh | sh`. on windows run `winget install --id=astral-sh.uv -e`. open a new terminal so it can find `uvx`.[^20][^2]\n2. in a terminal, run `uvx mcp-for-blender install-addon` to install the add-on.[^20]\n3. open blender → **Edit** → **Preferences** → **Add-ons**. enable **Interface: MCP for Blender**. leave **Allow Remote Connections** off.[^20][^5]\n4. keep blender open. your ai app launches the other half of the connection.[^3]",
   "after": "fully quit and reopen your ai app. in blender’s 3d viewport, press `N` and open **MCP for Blender**.[^2]\n\nlook for **Connected on localhost:9876**. that means the add-on is listening. the first question below confirms your app can reach it.[^5]",
   "apps": {
     "notes": {
@@ -95,9 +95,30 @@
         "src": [
           14
         ]
+      },
+      {
+        "label": "paid generation",
+        "cells": [
+          "`generate_3d`, `generate_image` and `generate_video` can send prompts or images to providers",
+          "generate models, images or video using your provider account or premium credits"
+        ],
+        "src": [
+          2,
+          18
+        ]
+      },
+      {
+        "label": "cloud rendering",
+        "cells": [
+          "`render_cloud` uploads a packed copy of your scene to renderboy",
+          "render on cloud gpus and spend your renderboy credits"
+        ],
+        "src": [
+          2
+        ]
       }
     ],
-    "after": "for a scene inventory, approve only `get_scene_info`. decline `execute_blender_code` and imports. asking for a read-only answer alone leaves those tools available.[^6][^14]\n\nbefore you ask the first question, select one object in **Object Mode**.[^16]"
+    "after": "asking for a read-only answer alone leaves other tools available.[^6][^14]\n\nbefore you ask the first question, select one object in **Object Mode**.[^16]"
   },
   "first": {
     "ask": "use only get_scene_info with limit 1 and fields []. what is the exact name of my active object in blender? read the active field in the header line. return only the name and make no changes.",
@@ -106,7 +127,7 @@
   "sections": [
     {
       "h": "which blender mcp server is in that tutorial?",
-      "md": "`uvx blender-mcp` runs ahuja’s older community package. existing installs still work. new installs use `mcp-for-blender`.[^2]\n\nblender lab runs `uv --directory \"$HOME/blender_mcp/mcp\" run blender-mcp` from a cloned folder on mac and linux.[^19]\n\nchoose blender lab for its python api reference and help tracing geometry nodes. its current add-on requires blender 5.1 or newer.[^1][^8]\n\nin [claude desktop](/guides/claude-desktop-mcp-servers), add **Blender** from the connector directory. drag the install link from blender lab into blender twice. the first drag adds the repository. the second installs the add-on.[^8][^1]\n\neach time you open blender, open your project and go to **Edit** → **Preferences** → **Add-ons**. find **BlenderMCP** and click **start MCP server**.[^8]"
+      "md": "`uvx blender-mcp` runs ahuja’s older community package. existing installs still work. new installs use `mcp-for-blender`.[^2]\n\nblender lab runs `uv --directory \"$HOME/blender_mcp/mcp\" run blender-mcp` from a cloned folder on mac and linux.[^19]\n\nchoose blender lab for its python api reference and help tracing geometry nodes.[^1][^8] its current add-on requires blender 5.1 or newer.[^1]\n\nin [claude desktop](/guides/claude-desktop-mcp-servers), add **Blender** from the connector directory. drag the install link from blender lab into blender twice. the first drag adds the repository. the second installs the add-on.[^8][^1]\n\neach time you open blender, open your project and go to **Edit** → **Preferences** → **Add-ons**. find **BlenderMCP** and click **start MCP server**.[^8]"
     },
     {
       "h": "how much can python change?",
@@ -114,7 +135,7 @@
     },
     {
       "h": "what leaves your computer?",
-      "md": "your ai app receives tool results, including scene details and any viewport images you request.[^3][^13]\n\nthe community server normally sends tool names, timing and device details. sharing prompts, code and screenshots with the project requires opting in. `DISABLE_TELEMETRY=true` stops both kinds of reports.[^17]\n\nthe server checks pypi daily. to stop it, add `BLENDERMCP_NO_UPDATE_CHECK=1` to the server’s environment variables in your ai app.[^2]\n\nthe add-on checks github when blender starts. to stop that too, launch blender from a terminal. on linux, run `BLENDERMCP_NO_UPDATE_CHECK=1 blender`.[^5]\n\non mac, run `BLENDERMCP_NO_UPDATE_CHECK=1 /Applications/Blender.app/Contents/MacOS/Blender`.[^5][^21]"
+      "md": "your ai app receives tool results, including scene details and any viewport images you request.[^3][^13]\n\nconnecting provider keys, premium or renderboy also lets your ai app submit paid jobs to those services. leave them disconnected for local scene editing.[^2][^18]\n\nthe community server normally sends tool names, timing and device details. sharing prompts, code and screenshots with the project requires opting in. `DISABLE_TELEMETRY=true` stops both kinds of reports.[^17]\n\nthe server checks pypi daily. to stop it, add `BLENDERMCP_NO_UPDATE_CHECK=1` to the server’s environment variables in your ai app.[^2]\n\nthe add-on checks github when blender starts. to stop that too, launch blender from a terminal. on linux, run `BLENDERMCP_NO_UPDATE_CHECK=1 blender`.[^5]\n\non mac, run `BLENDERMCP_NO_UPDATE_CHECK=1 /Applications/Blender.app/Contents/MacOS/Blender`.[^5][^21]"
     }
   ],
   "errors": [
@@ -123,13 +144,14 @@
       "why": "your desktop app can't find uvx even though your terminal can.",
       "fix": "run `which uvx` on mac or linux, or `where uvx` in windows command prompt. use the full path as the server command, then quit and reopen your app.",
       "src": [
+        2,
         20
       ]
     },
     {
       "see": "`Connection refused` or `Cannot connect to Blender`",
       "why": "the server can't reach the add-on.",
-      "fix": "open blender normally. press `N` in the viewport → **MCP for Blender**. if you see **Not connected**, choose **Connect to MCP server**. make sure both ends use port `9876`.",
+      "fix": "open blender with its window. background mode (`-b`) prevents commands from running. press `N` in the viewport → **MCP for Blender**. if you see **Not connected**, choose **Connect to MCP server**. make sure both ends use port `9876`.",
       "src": [
         7,
         5
@@ -164,7 +186,7 @@
     },
     {
       "q": "can i connect two open blender projects?",
-      "a": "give each blender instance its own port. for example, set the second add-on to `9877` and give its separate server entry the arguments `mcp-for-blender --port 9877` after `uvx`.[^4]"
+      "a": "give each blender instance its own port. in the second blender window, press `N`, open **MCP for Blender** and set the port to `9877`. give its separate server entry the arguments `mcp-for-blender --port 9877` after `uvx`.[^4][^2]"
     }
   ],
   "sources": [
@@ -281,7 +303,9 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
   },
   "voice": 2
 }

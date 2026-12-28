@@ -1188,6 +1188,12 @@
   "hash": "240691bbf8c1b439"
  },
  {
+  "id": "guides--claude-desktop-mcp-servers",
+  "seo": "/guides/claude-desktop-mcp-servers",
+  "alt": "claude desktop mcp: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "83f50c15307f0a75"
+ },
+ {
   "id": "guides--claude-md-vs-agents-md",
   "seo": "/guides/claude-md-vs-agents-md",
   "alt": "claude.md vs agents.md: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
@@ -1456,6 +1462,12 @@
   "seo": "/guides/how-much-water-does-chatgpt-use",
   "alt": "how much water does chatgpt use?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
   "hash": "5303fde3a081a5fa"
+ },
+ {
+  "id": "guides--how-to-build-an-mcp-server",
+  "seo": "/guides/how-to-build-an-mcp-server",
+  "alt": "build an mcp server: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "93c5165121544473"
  },
  {
   "id": "guides--how-to-use-grok",
@@ -2814,6 +2826,84 @@
   "hash": "02c67a4a0372343a"
  },
  {
+  "id": "mcp--blender",
+  "seo": "/mcp/blender",
+  "alt": "connect the blender mcp server: an indigo pixel bot standing beside the Blender mark on a hill under a blue pixel sky",
+  "hash": "879f9eb5c9ff492a"
+ },
+ {
+  "id": "mcp--chrome-devtools",
+  "seo": "/mcp/chrome-devtools",
+  "alt": "connect the chrome devtools mcp server: a blue pixel bot standing beside the Chrome DevTools mark on a hill under a blue pixel sky",
+  "hash": "f6298f1e50832854"
+ },
+ {
+  "id": "mcp--figma",
+  "seo": "/mcp/figma",
+  "alt": "connect the figma mcp server: a purple pixel bot standing beside the Figma mark on a hill under a blue pixel sky",
+  "hash": "d9ad8932bf0ad89d"
+ },
+ {
+  "id": "mcp--github",
+  "seo": "/mcp/github",
+  "alt": "connect the github mcp server: a blue pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
+  "hash": "1a5f7035e62285b9"
+ },
+ {
+  "id": "mcp--kubernetes",
+  "seo": "/mcp/kubernetes",
+  "alt": "connect the kubernetes mcp server: a pink pixel bot standing beside the Kubernetes mark on a hill under a blue pixel sky",
+  "hash": "9e59b3d21ea6b3a7"
+ },
+ {
+  "id": "mcp--notion",
+  "seo": "/mcp/notion",
+  "alt": "connect the notion mcp server: a blue pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
+  "hash": "7d916e164156e52b"
+ },
+ {
+  "id": "mcp--playwright",
+  "seo": "/mcp/playwright",
+  "alt": "connect the playwright mcp server: a coral pixel bot standing beside the Playwright mark on a hill under a blue pixel sky",
+  "hash": "c9d8e6ee7924449e"
+ },
+ {
+  "id": "mcp--power-bi",
+  "seo": "/mcp/power-bi",
+  "alt": "connect the power bi mcp server: a purple pixel bot standing beside the Power BI mark on a hill under a blue pixel sky",
+  "hash": "e9e490c578feef13"
+ },
+ {
+  "id": "mcp--servicenow",
+  "seo": "/mcp/servicenow",
+  "alt": "connect the servicenow mcp server: an orange pixel bot standing beside the ServiceNow mark on a hill under a blue pixel sky",
+  "hash": "4162884980795c90"
+ },
+ {
+  "id": "mcp--slack",
+  "seo": "/mcp/slack",
+  "alt": "connect the slack mcp server: a mint pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
+  "hash": "8cf5af039bc44bff"
+ },
+ {
+  "id": "mcp--stripe",
+  "seo": "/mcp/stripe",
+  "alt": "connect the stripe mcp server: a blue pixel bot standing beside the Stripe mark on a hill under a blue pixel sky",
+  "hash": "ad9b29dda0dc276d"
+ },
+ {
+  "id": "mcp--supabase",
+  "seo": "/mcp/supabase",
+  "alt": "connect the supabase mcp server: an indigo pixel bot standing beside the Supabase mark on a hill under a blue pixel sky",
+  "hash": "08b6a9a10a73e224"
+ },
+ {
+  "id": "mcp--unity",
+  "seo": "/mcp/unity",
+  "alt": "connect the unity mcp server: a yellow pixel bot standing beside the Unity mark on a hill under a blue pixel sky",
+  "hash": "8b918ab8412202b2"
+ },
+ {
   "id": "personal-ai-agent",
   "seo": "/personal-ai-agent",
   "alt": "a personal ai agent, done right: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
@@ -3570,6 +3660,12 @@
   "hash": "dd05796b76b4065f"
  },
  {
+  "id": "mcp",
+  "seo": "/mcp",
+  "alt": "mcp servers, one at a time: an indigo pixel bot beside a plug, a friend next to it, on a hill under a blue pixel sky",
+  "hash": "c4a92a5118564025"
+ },
+ {
   "id": "tools",
   "seo": "/tools",
   "alt": "free tools for planning bots: a pink pixel bot working something out beside a chart, on a hill under a blue pixel sky",
@@ -3823,179 +3919,5 @@
   "status": "/tools/token-counter",
   "alt": "how many tokens is this? a purple owl bot reading a long paper receipt on a hill",
   "hash": "dae9b84b3b8cc10b"
- },
- {
-  "id": "guides--claude-desktop-mcp-servers",
-  "seo": "/guides/claude-desktop-mcp-servers",
-  "alt": "claude desktop mcp: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "83f50c15307f0a75"
- },
- {
-  "id": "guides--how-to-build-an-mcp-server",
-  "seo": "/guides/how-to-build-an-mcp-server",
-  "alt": "build an mcp server: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
-  "hash": "93c5165121544473"
- },
- {
-  "id": "mcp--blender",
-  "seo": "/mcp/blender",
-  "alt": "connect the blender mcp server: an indigo pixel bot standing beside the Blender mark on a hill under a blue pixel sky",
-  "hash": "879f9eb5c9ff492a"
- },
- {
-  "id": "mcp--chrome-devtools",
-  "seo": "/mcp/chrome-devtools",
-  "alt": "connect the chrome devtools mcp server: a blue pixel bot standing beside the Chrome DevTools mark on a hill under a blue pixel sky",
-  "hash": "f6298f1e50832854"
- },
- {
-  "id": "mcp--context7",
-  "seo": "/mcp/context7",
-  "alt": "connect the context7 mcp server: a green pixel bot standing beside the Context7 mark on a hill under a blue pixel sky",
-  "hash": "ba764bce9957cff5"
- },
- {
-  "id": "mcp--figma",
-  "seo": "/mcp/figma",
-  "alt": "connect the figma mcp server: a purple pixel bot standing beside the Figma mark on a hill under a blue pixel sky",
-  "hash": "d9ad8932bf0ad89d"
- },
- {
-  "id": "mcp--filesystem",
-  "seo": "/mcp/filesystem",
-  "alt": "connect the filesystem mcp server: a green pixel bot standing beside the Filesystem mark on a hill under a blue pixel sky",
-  "hash": "128ad60c60c99436"
- },
- {
-  "id": "mcp--github",
-  "seo": "/mcp/github",
-  "alt": "connect the github mcp server: a blue pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "1a5f7035e62285b9"
- },
- {
-  "id": "mcp--godot",
-  "seo": "/mcp/godot",
-  "alt": "connect the godot mcp server: a yellow pixel bot standing beside the Godot mark on a hill under a blue pixel sky",
-  "hash": "56a6eaa6a5805699"
- },
- {
-  "id": "mcp--grafana",
-  "seo": "/mcp/grafana",
-  "alt": "connect the grafana mcp server: an indigo pixel bot standing beside the Grafana mark on a hill under a blue pixel sky",
-  "hash": "4e4977514ece44a3"
- },
- {
-  "id": "mcp--jira",
-  "seo": "/mcp/jira",
-  "alt": "connect the jira mcp server: an orange pixel bot standing beside the Jira mark on a hill under a blue pixel sky",
-  "hash": "c889b720a8bc6727"
- },
- {
-  "id": "mcp--kubernetes",
-  "seo": "/mcp/kubernetes",
-  "alt": "connect the kubernetes mcp server: a pink pixel bot standing beside the Kubernetes mark on a hill under a blue pixel sky",
-  "hash": "9e59b3d21ea6b3a7"
- },
- {
-  "id": "mcp--linear",
-  "seo": "/mcp/linear",
-  "alt": "connect the linear mcp server: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
-  "hash": "2ea2ff2a80ac06da"
- },
- {
-  "id": "mcp--linkedin",
-  "seo": "/mcp/linkedin",
-  "alt": "connect the linkedin mcp server: a mint pixel bot standing beside the LinkedIn mark on a hill under a blue pixel sky",
-  "hash": "3b7e6140960b1a93"
- },
- {
-  "id": "mcp--microsoft-learn",
-  "seo": "/mcp/microsoft-learn",
-  "alt": "connect the microsoft learn mcp server: a blue pixel bot standing beside the Microsoft Learn mark on a hill under a blue pixel sky",
-  "hash": "2911de67a8403892"
- },
- {
-  "id": "mcp--notion",
-  "seo": "/mcp/notion",
-  "alt": "connect the notion mcp server: a blue pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "7d916e164156e52b"
- },
- {
-  "id": "mcp--obsidian",
-  "seo": "/mcp/obsidian",
-  "alt": "connect the obsidian mcp server: a green pixel bot standing beside the Obsidian mark on a hill under a blue pixel sky",
-  "hash": "7f661a5ab2f02212"
- },
- {
-  "id": "mcp--okta",
-  "seo": "/mcp/okta",
-  "alt": "connect the okta mcp server: an orange pixel bot standing beside the Okta mark on a hill under a blue pixel sky",
-  "hash": "f038a520ff326046"
- },
- {
-  "id": "mcp--playwright",
-  "seo": "/mcp/playwright",
-  "alt": "connect the playwright mcp server: a coral pixel bot standing beside the Playwright mark on a hill under a blue pixel sky",
-  "hash": "c9d8e6ee7924449e"
- },
- {
-  "id": "mcp--salesforce",
-  "seo": "/mcp/salesforce",
-  "alt": "connect the salesforce mcp server: a mint pixel bot standing beside the Salesforce mark on a hill under a blue pixel sky",
-  "hash": "093aaf67cb48adb1"
- },
- {
-  "id": "mcp--salesforce-dx",
-  "seo": "/mcp/salesforce-dx",
-  "alt": "connect the salesforce dx mcp server: a green pixel bot standing beside the Salesforce DX mark on a hill under a blue pixel sky",
-  "hash": "dc9d2fe97b15f366"
- },
- {
-  "id": "mcp--sharepoint",
-  "seo": "/mcp/sharepoint",
-  "alt": "connect the sharepoint mcp server: an orange pixel bot standing beside the SharePoint mark on a hill under a blue pixel sky",
-  "hash": "25a3f42f23222e6c"
- },
- {
-  "id": "mcp--slack",
-  "seo": "/mcp/slack",
-  "alt": "connect the slack mcp server: a mint pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "8cf5af039bc44bff"
- },
- {
-  "id": "mcp--splunk",
-  "seo": "/mcp/splunk",
-  "alt": "connect the splunk mcp server: a purple pixel bot standing beside the Splunk mark on a hill under a blue pixel sky",
-  "hash": "c2bfc89c5111eea1"
- },
- {
-  "id": "mcp--supabase",
-  "seo": "/mcp/supabase",
-  "alt": "connect the supabase mcp server: an indigo pixel bot standing beside the Supabase mark on a hill under a blue pixel sky",
-  "hash": "08b6a9a10a73e224"
- },
- {
-  "id": "mcp--terraform",
-  "seo": "/mcp/terraform",
-  "alt": "connect the terraform mcp server: an indigo pixel bot standing beside the Terraform mark on a hill under a blue pixel sky",
-  "hash": "6a8eee3c77af41dd"
- },
- {
-  "id": "mcp--unity",
-  "seo": "/mcp/unity",
-  "alt": "connect the unity mcp server: a yellow pixel bot standing beside the Unity mark on a hill under a blue pixel sky",
-  "hash": "8b918ab8412202b2"
- },
- {
-  "id": "mcp--zapier",
-  "seo": "/mcp/zapier",
-  "alt": "connect the zapier mcp server: an orange pixel bot standing beside the Zapier mark on a hill under a blue pixel sky",
-  "hash": "27cd83c19a270940"
- },
- {
-  "id": "mcp",
-  "seo": "/mcp",
-  "alt": "mcp servers, one at a time: an indigo pixel bot beside a plug, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "c4a92a5118564025"
  }
 ]

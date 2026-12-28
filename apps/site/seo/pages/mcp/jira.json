@@ -42,14 +42,14 @@
   },
   "og_line": "find your ticket. leave the sprint alone.",
   "answer": "use atlassian’s official jira mcp server at `{{mcp.jira.address}}` for jira cloud.[^mcp.jira.made_by][^mcp.jira.address] sign in to atlassian with oauth 2.1 in your browser.[^mcp.jira.sign_in]\n\nby default, your app inherits your permissions.[^mcp.jira.permissions] unless your admin blocks writes, it can move tickets, make [confluence](/integrations/confluence) pages or loom videos public, and merge bitbucket pull requests if you can.[^2][^3]",
-  "before": "for read-only access, ask your organization admin to open **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Permissions** → **Write**. uncheck **Jira** and every other app that needs no writes.[^3]\n\nturn off **Allow all, apply permissions to future additions automatically** so new write permissions need review. save. this affects the whole organization.[^3]\n\na separate read-only jira user needs a license.[^30] in codex, you can limit tools yourself using the setting below.[^9]\n\nselect only the jira site you need at sign-in. leave unused bitbucket workspaces unselected.[^mcp.jira.sites] running pipelines can incur extra build charges.[^28]\n\nleave `delete_jira` and `manage_jira` off. both start off by default. enabling deletion lets your app permanently delete issues, comments and attachments within your permissions.[^2][^mcp.jira.deletion]",
+  "before": "for read-only access, ask your organization admin to open **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Permissions** → **Write**. uncheck **Jira** and every other app that needs no writes.[^3]\n\nturn off **Allow all, apply permissions to future additions automatically** so new write permissions need review. save. this affects the whole organization.[^3]\n\na separate read-only jira user needs a license.[^30] codex can limit tools locally.[^9]\n\nselect only the jira site you need at sign-in. skip unused bitbucket workspaces.[^mcp.jira.sites] pipelines can incur extra build charges.[^28]\n\nleave `delete_jira` and `manage_jira` off. both start off by default. deletion permanently removes issues, comments and attachments.[^2][^31]",
   "after": "ask your app to list sites with `getAccessibleAtlassianResources`. look for the site in your jira tab. to change your selection, disconnect and reconnect.[^2][^1]",
   "apps": {
     "notes": {
-      "claude-code": "if your sandbox loads tickets but misses attachments, review `network.allowedDomains`. atlassian lists `api.media.atlassian.com` and `*.frontend.public.atl-paas.net` for media access.[^7]",
+      "claude-code": "missing attachments? review `network.allowedDomains` in your sandbox. atlassian lists `api.media.atlassian.com` and `*.frontend.public.atl-paas.net` for media access.[^7]",
       "claude": "upgrading from v1? disable the old **Custom Web** connection before reinstalling.[^8]\n\non team or enterprise, auto-connect can skip your individual atlassian sign-in and consent screen. ask your admin which sites you get.[^6][^22]",
       "codex": "for ticket lookups and jql searches only, add this under `[mcp_servers.atlassian]` in `~/.codex/config.toml` before your first request.[^2][^9]\n\n`enabled_tools = [\"getAccessibleAtlassianResources\", \"searchJiraIssuesUsingJql\", \"getJiraIssue\"]`",
-      "cursor": "if sign-in stops at an unauthorized redirect, ask your admin to add `https://www.cursor.com/agents/mcp/oauth/callback` under **Domains** → **Add domain**.[^10][^14]\n\ngrok build asks before running tools by default. expand the arrow beside `transitionJiraIssue` to review the ticket key and requested transition before approving a move.[^10][^2]"
+      "cursor": "using grok build web or agents? ask your admin to add `https://www.cursor.com/agents/mcp/oauth/callback` under **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Add domain**.[^32][^14]\n\ndesktop uses `localhost`, which atlassian allows by default. if desktop sign-in stops at an unauthorized redirect, ask your admin to add the web callback above too.[^32][^26]\n\ngrok build asks before running tools by default. expand `transitionJiraIssue` to review the ticket and transition.[^10][^2]"
     },
     "steps": {
       "claude": [
@@ -59,7 +59,7 @@
       ],
       "dusk": [
         {
-          "text": "local sign-in returns to `127.0.0.1`, which atlassian allows by default.[^26][^27] for a hosted workspace, ask your admin to allow `https://YOUR_WORKSPACE_HOST/mcp-oauth/callback` under **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Add domain** first.[^14][^27]"
+          "text": "atlassian allows local sign-in through `127.0.0.1` by default.[^26][^27] for a hosted workspace, ask your admin to add `https://YOUR_WORKSPACE_HOST/mcp-oauth/callback` under **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Add domain** first.[^14][^27]"
         },
         {
           "text": "open **Plugins** → **MCP servers** → **Add server** and paste this address.[^27]"
@@ -69,18 +69,18 @@
           "label": "server address"
         },
         {
-          "text": "choose **Add**, then **Sign in** when prompted. bots can use the server once it passes its connection test.[^27]"
+          "text": "choose **Add**, then **Sign in** when prompted.[^27]"
         }
       ]
     }
   },
   "can": {
-    "intro": "the first oauth authorization installs the atlassian mcp app for your organization.[^21] your ai app controls approval. claude’s **Research** can run connector tools without asking again. disable unwanted tools under **Search and tools** first.[^5]",
+    "intro": "your ai app controls tool approval. claude’s **Research** can run connector tools without asking again. disable unwanted tools under **Search and tools** first.[^5]",
     "rows": [
       {
         "label": "work items",
         "cells": [
-          "find a ticket by key or search with jql",
+          "find a ticket by key or jql",
           "create tickets, edit fields or change status"
         ],
         "src": [
@@ -90,7 +90,7 @@
       {
         "label": "comments and time",
         "cells": [
-          "read the discussion and logged hours",
+          "read discussions and logged hours",
           "post or edit comments and log time"
         ],
         "src": [
@@ -101,7 +101,7 @@
         "label": "boards and sprints",
         "cells": [
           "see the active sprint, backlog and board filters",
-          "move tickets into a sprint, start it or close it"
+          "move tickets, start or close sprints"
         ],
         "src": [
           2
@@ -120,8 +120,8 @@
       {
         "label": "confluence",
         "cells": [
-          "read a linked spec and its version history",
-          "edit pages, comment or enable anonymous public links"
+          "read a linked spec and its history",
+          "edit pages, comment or enable public links"
         ],
         "src": [
           2
@@ -131,7 +131,7 @@
         "label": "bitbucket",
         "cells": [
           "read pull requests, diffs and pipeline logs",
-          "merge pull requests, create branches and commits, run pipelines"
+          "merge pull requests, commit changes or run pipelines"
         ],
         "src": [
           2
@@ -151,44 +151,44 @@
   },
   "first": {
     "ask": "in jira, run this jql with maxResults set to 1. return only the first ticket’s key, summary and status. say if nothing matches. make no changes.\n\nassignee = currentUser() ORDER BY updated DESC, key ASC",
-    "why": "open **Filters** → **Search work items** → **JQL**. paste the query and press **Enter**. the first row should match.[^11][^12]\n\nif it differs, compare the site and signed-in account. `currentUser()` means whoever ran the search.[^13][^23]"
+    "why": "open **Filters** → **Search work items** → **JQL**. paste the query and press **Enter**. the first row should match.[^11][^12]\n\nif it differs, compare the site and account. `currentUser()` means whoever ran the search.[^13][^23]"
   },
   "sections": [
     {
       "h": "what happened to `/v1/sse`?",
-      "md": "atlassian ended support after 30 june 2026. use streamable http at `{{mcp.jira.address}}`[^mcp.jira.legacy_sse][^4]\n\n`/v1/mcp` and `/v1/mcp/authv2` still work. on 1 march 2027, atlassian plans to switch existing v1 connections to v2 tools automatically.[^4][^8]"
+      "md": "atlassian ended support after 30 june 2026. use streamable http at `{{mcp.jira.address}}`[^mcp.jira.legacy_sse][^4]\n\natlassian plans to switch existing v1 connections to v2 tools automatically on 1 march 2027.[^8]"
     },
     {
       "h": "can i use a jira api token?",
-      "md": "yes, for unattended jobs. your admin must enable **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Authentication** → **API token**.[^14]\n\na personal token acts as you across accessible sites. it skips oauth domain rules. audit logs name the token owner.[^15][^21]\n\nopen [api tokens](https://id.atlassian.com/manage-profile/security/api-tokens) → **Create API token with scopes**. choose `read:jira:agent-interface` and `search:jira:agent-interface` for lookups and jql.[^16][^2]\n\nstore `Basic ` followed by base64-encoded `email:api_token` in `ATLASSIAN_BASIC`. keep both secrets out of chat and git. choose **Revoke** beside a leaked token.[^15][^16]\n\nuse your personal configuration, never a shared project file.[^17]\n\n- claude code, in your terminal[^29]\n\nif you already added `atlassian` with oauth, run `claude mcp remove atlassian -s local` first. or give the token server another name, such as `atlassian-token`. a local server with the same name takes priority.[^29][^8]\n\n`claude mcp add --transport http --scope user atlassian https://mcp.atlassian.com/v2/mcp --header 'Authorization: ${ATLASSIAN_BASIC}'`\n\n- codex, under `[mcp_servers.atlassian]` in `~/.codex/config.toml`[^9]\n\n`env_http_headers = { Authorization = \"ATLASSIAN_BASIC\" }`\n\n- grok build, inside the server entry in `~/.cursor/mcp.json`[^10]\n\n`\"headers\": {\"Authorization\": \"${env:ATLASSIAN_BASIC}\"}`\n\non claude team or enterprise, an owner adds the custom connector. enterprise also allows roles with **Manage access to Libraries**. everyone using it shares the key’s access. never enter your personal token there.[^5]\n\nfor shared access, ask for a limited service account key with `read:me`, `read:account` and the jira scopes above. choose **API key** → **Authorization: Bearer**.[^15][^5] admins revoke it under **Directory** → **Service accounts** → your account → **Credentials** → **Revoke**.[^19]\n\non claude pro or max, add a custom connector. choose **API key** → **Authorization (no prefix)** and paste the full value including `Basic`.[^5]\n\nin dusk bot, which we make, choose **Sign out** first. a signed-in server replaces your `Authorization` header. enter the full `Basic` value under **Edit details** and skip browser sign-in.[^27]"
+      "md": "yes, for unattended jobs. your admin must enable **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Authentication** → **API token**.[^14]\n\na personal token acts as you across accessible sites. it skips oauth domain rules.[^15]\n\nopen [api tokens](https://id.atlassian.com/manage-profile/security/api-tokens) → **Create API token with scopes**. name it, set an expiry and select the atlassian mcp app (`mcp-v2`).[^15][^16]\n\natlassian’s pre-filled link selects all scopes, including write and delete, and the longest expiry. choose **Back** and clear the extra scopes.[^15][^2]\n\nfor lookups and jql, keep only `read:jira:agent-interface` and `search:jira:agent-interface`.[^2]\n\npersonal and service account tokens last 1 to 365 days. rotate before expiry.[^16][^19]\n\nstore `Basic ` followed by base64-encoded `email:api_token` in `ATLASSIAN_BASIC`. keep both secrets out of chat and git. choose **Revoke** beside a leaked token.[^15][^16]\n\nuse personal settings, never a shared project file.[^17]\n\n**claude code**\n\nalready added `atlassian` with oauth? run `claude mcp remove atlassian -s local` first or name the token server `atlassian-token`. a local entry takes priority over a user entry with the same name.[^29]\n\n`claude mcp add --transport http --scope user atlassian https://mcp.atlassian.com/v2/mcp --header 'Authorization: ${ATLASSIAN_BASIC}'`\n\n**codex** under `[mcp_servers.atlassian]` in `~/.codex/config.toml`[^9]\n\n`env_http_headers = { Authorization = \"ATLASSIAN_BASIC\" }`\n\n**grok build** inside the server entry in `~/.cursor/mcp.json`[^10]\n\n`\"headers\": {\"Authorization\": \"${env:ATLASSIAN_BASIC}\"}`\n\n**claude pro or max**\n\nremove the atlassian directory connector first if you added it. claude rejects duplicate urls.[^5][^31] choose **Add custom connector** and enter `{{mcp.jira.address}}`[^5]\n\nchoose **API key** → **Authorization (no prefix)** and paste the full value including `Basic`.[^5]\n\n**claude team or enterprise**\n\neveryone using a shared connector gets the key’s access. never enter your personal token there.[^5]\n\nask your atlassian admin for a service account key with `read:me`, `read:account` and the jira scopes above.[^15] a claude owner then adds the connector with **API key** → **Authorization: Bearer**.[^5]\n\nadmins revoke it under **Directory** → **Service accounts** → your account → **Credentials** → **Revoke**.[^19]\n\nin dusk bot, which we make, choose **Sign out** first. browser sign-in overrides `Authorization`. enter the full `Basic` value under **Edit details** and skip browser sign-in.[^27]"
     },
     {
       "h": "how many calls does your plan allow?",
-      "md": "genai brief reported these hourly limits per site in october 2026. treat them as estimates for v2.[^18]\n\n- free gets 500 calls\n- standard gets 1,000\n- premium and enterprise get 1,000 plus 20 per user, capped at 10,000\n\nrovo credits count separately. a cross-app `search` typically uses 1 to 10 credits. for a known ticket key, ask for `getJiraIssue` instead.[^2][^7]"
+      "md": "genai brief reported these hourly limits per site in october 2026. treat them as estimates for v2.[^18]\n\n- free gets 500 calls\n- standard gets 1,000\n- premium and enterprise get 1,000 plus 20 per user, up to 10,000\n\nrovo credits count separately. enriched calls typically use 1 to 10 credits. for a known ticket key, ask for `getJiraIssue` instead.[^2][^7]"
     }
   ],
   "errors": [
     {
       "see": "sign-in stops at an unauthorized redirect address",
       "why": "your organization blocks the app’s oauth callback.",
-      "fix": "send the callback address from the error to your admin. ask them to review **Domains** → **Add domain**.",
+      "fix": "send the callback address to your admin for review under **Domains** → **Add domain**.",
       "src": [
-        3,
-        14
+        14,
+        26
       ]
     },
     {
-      "see": "`Access denied: Your organization admin has not authorized the write permission.`",
-      "why": "your organization’s write block is working.",
-      "fix": "keep it for read-only access. if you need edits, ask your admin to review **Permissions** → **Write** → **Jira**.",
+      "see": "jira reads work but writes fail",
+      "why": "your organization may block writes.",
+      "fix": "keep the block for read-only access. for edits, ask your admin to review **Permissions** → **Write** → **Jira**.",
       "src": [
         3
       ]
     },
     {
       "see": "sign-in works but ticket requests return `403`",
-      "why": "missing scopes, jira permissions, external user restrictions or ip rules can block requests.",
-      "fix": "read the denial before changing ip rules. for an ip block, compare claude web or desktop’s outbound ips with the allowlist. for local connections, compare your network or vpn’s outbound ip.",
+      "why": "jira permissions, missing scopes or ip rules can block requests.",
+      "fix": "review the denial first. for ip blocks, compare anthropic’s outbound ips for claude web or desktop, or your network’s outbound ip for local connections.",
       "src": [
         4,
         5,
@@ -198,33 +198,33 @@
     {
       "see": "the ticket key matches but the summary belongs to another team",
       "why": "two connected sites can use the same key.",
-      "fix": "paste the full jira ticket link or name the site in your request.",
+      "fix": "paste the full jira ticket link or name the site.",
       "src": [
         13
       ]
     },
     {
-      "see": "only a few tools appear after connecting",
-      "why": "v2 shows common tools first and finds others on demand.",
-      "fix": "ask for the action by name. if your gateway needs the full list, use `https://mcp.atlassian.com/v2/mcp?tools=all`",
+      "see": "only a few tools appear",
+      "why": "v2 finds less common tools on demand.",
+      "fix": "ask for the action by name. gateways needing the full list can use `https://mcp.atlassian.com/v2/mcp?tools=all`",
       "src": [
         2
       ]
     }
   ],
-  "simpler": "writing a one-off sprint report? run your jira filter and keep only the columns you need. choose **•••** → **Export** → **Export Excel CSV (current fields)**. review the rows before sharing the file.[^20]",
+  "simpler": "writing a one-off sprint report? run your jira filter and keep only the columns you need. choose **•••** → **Export** → **Export Excel CSV (current fields)**. review the rows before sharing.[^20]",
   "faq": [
     {
       "q": "does this work with jira data center?",
-      "a": "the official mcp server requires atlassian cloud. it doesn’t connect directly to a self-managed jira data center instance.[^4][^18]\n\natlassian’s separate data center connector brings jira content into rovo search. it requires a qualifying cloud standard, premium or enterprise plan.[^24]"
+      "a": "the official server requires atlassian cloud.[^4][^18] atlassian’s separate data center connector brings jira content into rovo search.[^24]"
     },
     {
       "q": "can my admin see which jira tools ran?",
-      "a": "yes. on every tier, admins can open **Atlassian Administration** → **Insights** → **Audit log** and filter for **Atlassian MCP User Actions**. each entry shows the tool, action and user.[^21]"
+      "a": "yes. on every tier, admins can open **Atlassian Administration** → **Insights** → **Audit log** and filter for **Atlassian MCP User Actions**. entries show the tool, action and user.[^21]"
     },
     {
       "q": "how do i withdraw my oauth permission?",
-      "a": "open **Manage account** → **Connected apps** in atlassian. find the connection and revoke its access.[^25][^4]"
+      "a": "open **Manage account** → **Connected apps** in atlassian. find the connection and revoke access.[^25][^4]"
     }
   ],
   "sources": [
@@ -274,7 +274,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "grok build: mcp tool approval and environment variables",
+      "label": "grok build: mcp callbacks, tool approval and environment variables",
       "url": "https://cursor.com/docs/mcp.md",
       "checked": "2026-12-29"
     },
@@ -299,7 +299,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "atlassian: personal api token authentication for mcp",
+      "label": "atlassian: personal api token authentication and pre-filled mcp token link",
       "url": "https://support.atlassian.com/atlassian-ai-gateway/docs/configure-authentication-via-api-token/",
       "checked": "2026-12-29"
     },
@@ -319,7 +319,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "atlassian: revoke service account tokens",
+      "label": "atlassian: service account token expiry and revocation",
       "url": "https://support.atlassian.com/user-management/docs/manage-api-tokens-for-service-accounts/",
       "checked": "2026-12-29"
     },
@@ -369,7 +369,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "anthropic: claude code mcp headers and user scope",
+      "label": "anthropic: claude code mcp headers and scope precedence",
       "url": "https://code.claude.com/docs/en/mcp.md",
       "checked": "2026-12-29"
     },
@@ -381,6 +381,11 @@
     {
       "label": "anthropic: atlassian connector for claude",
       "url": "https://claude.com/marketplace/plugins/atlassian-connector",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: desktop and web oauth callback addresses",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     }
   ],

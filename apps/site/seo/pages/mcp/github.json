@@ -42,16 +42,30 @@
   },
   "og_line": "review the diff without a merge button.",
   "answer": "github runs its official mcp server at `{{mcp.github.address}}` on every github plan.[^mcp.github.address][^mcp.github.cost] sign in with a fine-grained personal access token (pat).[^5][^6]\n\nthe default tools can merge pull requests and delete files if your token allows it.[^1] repo deletion requires admin access and **Administration** write on your token. organization policy can still block it.[^10]",
-  "before": "reviewing a pull request? replace the address below with `https://api.githubcopilot.com/mcp/x/pull_requests/readonly` for read-only pr tools.[^2]\n\non claude team or enterprise, only owners and enterprise roles with **Manage access to Libraries** can add connectors. everyone using one shares its api key’s access. limit a dedicated account’s read-only token to repos everyone may see. use claude code for personal access.[^7][^19]\n\nif your organization requires sso, sign in before creating the token.[^mcp.github.sso]\n\n1. in github, click your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.[^3]\n2. name it and set an expiration. keep public repositories only for the example.[^mcp.github.public_reads]\n3. private repo? choose its **Resource owner**. under **Repository access**, pick **Only select repositories** and select that repo.[^3]\n4. under **Permissions**, give **Pull requests** read-only access for that private repo. click **Generate token**.[^3][^4] an organization can hold the token as pending until an administrator reviews it.[^3]\n\nthe token acts as you. keep it out of chat and git. revoke it under **Fine-grained tokens** with **Delete**.[^3][^6]",
+  "before": "reviewing a pull request? replace the address below with `https://api.githubcopilot.com/mcp/x/pull_requests/readonly` for read-only pr tools.[^2]\n\non claude team or enterprise, only owners and enterprise roles with **Manage access to Libraries** can add connectors. everyone using one shares its api key’s access. limit a dedicated account’s read-only token to repos everyone may see. use claude code for personal access.[^7][^19]\n\nif your organization requires sso, sign in before creating the token.[^mcp.github.sso]\n\n1. in github, click your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.[^3]\n2. name it and set an expiration. keep public repositories only for the example.[^mcp.github.public_reads]\n3. private repo? choose its **Resource owner**. under **Repository access**, pick **Only select repositories** and select that repo.[^3]\n4. under **Permissions**, give **Pull requests** read-only access for that private repo. click **Generate token**.[^3][^4] your organization may require approval.[^mcp.github.approval]\n\nthe token acts as you. keep it out of chat and git. revoke it under **Fine-grained tokens** with **Delete**.[^3][^6]",
   "after": "for read-only prs, look for `pull_request_read` in github’s tools and confirm `merge_pull_request` is absent.[^1][^13]",
   "apps": {
     "notes": {
-      "claude-code": "github recommends `add-json` from version 2.1.1, while anthropic also lists the http command above. confirm the checkmark beside `github` in `/mcp` since setup skips token validation.[^5][^19]",
+      "claude-code": "github recommends `add-json` from version 2.1.1. anthropic also lists the http command above.[^5][^19]",
       "claude": "skip the built-in github integration for prs and try a [custom connector](/guides/claude-connectors).[^18] neither maker confirms the bearer token route for github in claude. github recommends local docker on desktop because remote oauth needs a registered app.[^7][^19]",
       "codex": "make `GITHUB_PAT_TOKEN` available to the process that starts codex. bearer authentication skips browser login.[^6][^16]",
       "cursor": "remote http needs cursor 0.48.0 or later. set `GITHUB_PAT_TOKEN` in the environment grok build starts from, then restart it so it can fill in the header.[^8][^9]"
     },
-    "unlisted": true
+    "unlisted": true,
+    "steps": {
+      "claude-code": [
+        {
+          "text": "set `GITHUB_PAT_TOKEN` in your shell first. your shell fills in the token. claude code saves the full header, including the token, in plain text in `~/.claude.json`[^5][^19]\n\navoid `--scope project` because it writes the token to your repo’s `.mcp.json`[^5]"
+        },
+        {
+          "code": "claude mcp add --transport http github https://api.githubcopilot.com/mcp/ --header \"Authorization: Bearer $GITHUB_PAT_TOKEN\"",
+          "label": "run in your project’s terminal"
+        },
+        {
+          "text": "restart claude code. run `/mcp` and look for the checkmark beside `github`[^5][^19]"
+        }
+      ]
+    }
   },
   "can": {
     "intro": "github’s api rejects writes your token lacks permission for.[^14][^15]",
@@ -107,7 +121,7 @@
   "sections": [
     {
       "h": "how do i read both issues and pull requests?",
-      "md": "use `https://api.githubcopilot.com/mcp/readonly` for all five default toolsets without writes or extra headers.[^2][^mcp.github.defaults]\n\nfor issues and prs alone, keep `Authorization` at the base address and add both headers.[^13]\n\n```http\nX-MCP-Toolsets: issues,pull_requests\nX-MCP-Readonly: true\n```\n\n- claude code: if you already added github, run `claude mcp remove github` first, then append `--header \"X-MCP-Toolsets: issues,pull_requests\" --header \"X-MCP-Readonly: true\"` to the setup command.[^5]\n- codex: under `[mcp_servers.github]` in `~/.codex/config.toml` add `http_headers = { \"X-MCP-Toolsets\" = \"issues,pull_requests\", \"X-MCP-Readonly\" = \"true\" }`[^16]\n- claude: use **Other options** → **Add extra header** for each.[^7]\n- grok build: add both to `headers` in `mcp.json` alongside `Authorization`[^9]\n\nfor private issues, grant **Issues** read access too.[^20]"
+      "md": "use `https://api.githubcopilot.com/mcp/readonly` for all five default toolsets without writes or extra headers.[^2][^mcp.github.defaults]\n\nfor issues and prs alone, keep `Authorization` at the base address and add both headers.[^13]\n\n```http\nX-MCP-Toolsets: issues,pull_requests\nX-MCP-Readonly: true\n```\n\n- claude code: if you already added github, run `claude mcp remove github` first, then append `--header \"X-MCP-Toolsets: issues,pull_requests\" --header \"X-MCP-Readonly: true\"` to the setup command.[^5]\n- codex: under `[mcp_servers.github]` in `~/.codex/config.toml` add `http_headers = { \"X-MCP-Toolsets\" = \"issues,pull_requests\", \"X-MCP-Readonly\" = \"true\" }`[^16]\n- claude: remove the existing connector first. when you add it again, use **Other options** → **Add extra header** for each. on team or enterprise, ask an owner to do this in **Organization settings** → **Connectors**.[^7]\n- grok build: add both to `headers` in `mcp.json` alongside `Authorization`[^9]\n\nfor private issues, grant **Issues** read access too.[^20]"
     },
     {
       "h": "why can i see a merge tool with a read-only token?",
@@ -115,7 +129,7 @@
     },
     {
       "h": "will the app ask before posting a comment?",
-      "md": "grok build asks by default.[^9] claude code 2.1.283 and later defaults to auto mode in interactive terminal and vs code sessions. a second model can approve actions for you.[^22] codex’s default, `auto`, prompts for some tools and lets others through.[^23][^24]\n\nin claude, **Allow always** skips future prompts for that tool. **Research** can run connector tools without further approval. use a `/readonly` address first.[^7]\n\n`X-MCP-Lockdown: true` filters public contributions from people without push access. it reduces [prompt injection](/glossary/prompt-injection) risk without changing token permissions.[^13]"
+      "md": "grok build asks by default.[^9] claude code 2.1.283 and later defaults to auto mode in interactive terminal and vs code sessions. a second model can approve actions for you.[^22] codex’s default, `auto`, prompts for some tools and lets others through.[^23][^24]\n\nin claude, **Allow always** skips future prompts for that tool. **Research** can run connector tools without further approval. use a `/readonly` address first.[^7]\n\n`X-MCP-Lockdown: true` filters public contributions from people without push access to reduce [prompt injection](/glossary/prompt-injection) risk. it’s a best-effort filter. other tools can still retrieve hidden content. lockdown leaves token permissions unchanged, so keep your token read-only.[^13]"
     }
   ],
   "errors": [
@@ -150,8 +164,8 @@
     },
     {
       "see": "github connects but workflow runs are missing",
-      "why": "the default toolsets leave out github actions.",
-      "fix": "use `https://api.githubcopilot.com/mcp/x/actions/readonly` with **Actions** read access.",
+      "why": "the default toolsets leave out github actions. the actions address serves only that toolset.",
+      "fix": "keep your existing server. add `https://api.githubcopilot.com/mcp/x/actions/readonly` as a second server named `github-actions`. grant the token **Actions** read access for private repos.",
       "src": [
         2,
         13,
@@ -312,7 +326,9 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
   },
   "voice": 2
 }

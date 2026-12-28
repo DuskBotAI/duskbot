@@ -30,7 +30,7 @@ export function setups(item, apps = {}) {
   const out = {
     'claude-code': remote
       ? [code(`claude mcp add --transport http ${name} ${typed}${keyed ? ` --header "${header}: ${prefix}$${s.env}"` : ''}${c.auth === 'client' ? ' --client-id YOUR_CLIENT_ID --client-secret' : ''}`, 'run this in a terminal'),
-        ...(['oauth', 'client'].includes(c.auth) ? [text(`then open claude code, type \`/mcp\`, pick **${name}** and sign in.`)] : keyed ? [text(`put your key in \`${s.env}\` first. claude code saves the finished header in your own settings file.`)] : [])]
+        ...(['oauth', 'client'].includes(c.auth) ? [text(`then open claude code, type \`/mcp\`, pick **${name}** and sign in.`)] : keyed ? [text(`put your key in \`${s.env}\` first, written \`$env:${s.env}\` in powershell. claude code saves the finished header in your own settings file.`)] : [])]
       : [code(`claude mcp add ${name}${flags} -- ${line}`, 'run this in a terminal'), ...(env.length ? [text('swap the example values for your own.')] : [])],
     claude: remote
       ? [text(`${apps.unlisted ? 'open the connectors page, press' : `if the connectors page already lists ${item.name.toLowerCase()} and its tools cover your job, connect it there. for this exact address, press`} **+ add**, then **add custom connector**, and paste ${apps.unlisted ? 'this address' : 'it'}.${c.auth === 'client' ? ' under sign-in method choose **your own oauth client** and enter your client id and secret.' : keyed ? ` under sign-in method choose **api key**, and send it as **${header}${prefix.trim() === 'Bearer' ? ': Bearer' : ''}**.` : ''}`), code(at, 'server address'),

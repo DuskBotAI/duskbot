@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 231,
+ "ready": 241,
  "pages": [
   {
    "order": 1,
@@ -6062,7 +6062,7 @@
    "search": "blender mcp",
    "volume": 8100,
    "difficulty": 45,
-   "ready": false,
+   "ready": true,
    "also": [
     "blender mcp server 880/14"
    ],
@@ -6070,7 +6070,8 @@
    "facts": [
     "mcp.blender"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 241,
@@ -6081,7 +6082,7 @@
    "search": "chrome devtools mcp",
    "volume": 4400,
    "difficulty": 27,
-   "ready": false,
+   "ready": true,
    "also": [
     "chrome devtools mcp server"
    ],
@@ -6089,7 +6090,8 @@
    "facts": [
     "mcp.chrome-devtools"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 242,
@@ -6100,7 +6102,7 @@
    "search": "github mcp",
    "volume": 6600,
    "difficulty": 32,
-   "ready": false,
+   "ready": true,
    "also": [
     "github mcp server 4400/40"
    ],
@@ -6108,7 +6110,8 @@
    "facts": [
     "mcp.github"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 243,
@@ -6119,7 +6122,7 @@
    "search": "notion mcp",
    "volume": 3600,
    "difficulty": 30,
-   "ready": false,
+   "ready": true,
    "also": [
     "notion mcp server 720/28"
    ],
@@ -6127,7 +6130,8 @@
    "facts": [
     "mcp.notion"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 244,
@@ -6196,7 +6200,7 @@
    "search": "slack mcp",
    "volume": 4400,
    "difficulty": 34,
-   "ready": false,
+   "ready": true,
    "also": [
     "slack mcp server 1600/29"
    ],
@@ -6204,7 +6208,8 @@
    "facts": [
     "mcp.slack"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 248,
@@ -6235,7 +6240,7 @@
    "search": "unity mcp",
    "volume": 2900,
    "difficulty": 29,
-   "ready": false,
+   "ready": true,
    "also": [
     "unity mcp server 390/22"
    ],
@@ -6243,7 +6248,8 @@
    "facts": [
     "mcp.unity"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 250,
@@ -6368,7 +6374,7 @@
    "search": "supabase mcp",
    "volume": 2900,
    "difficulty": 27,
-   "ready": false,
+   "ready": true,
    "also": [
     "supabase mcp server 390/15"
    ],
@@ -6376,7 +6382,8 @@
    "facts": [
     "mcp.supabase"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 257,
@@ -6491,7 +6498,67 @@
     "mcp.filesystem"
    ],
    "written": true
+  },
+  {
+   "order": 263,
+   "page": "/mcp/stripe",
+   "type": "mcp",
+   "record": "seo/pages/mcp/stripe.json",
+   "cluster": "mcp",
+   "search": "stripe mcp",
+   "volume": 1300,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "stripe mcp server 260/6"
+   ],
+   "must_have": "money moves here: refunds and invoices. restricted keys, test mode or sandbox first, admins",
+   "facts": [
+    "mcp.stripe"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 264,
+   "page": "/mcp/power-bi",
+   "type": "mcp",
+   "record": "seo/pages/mcp/power-bi.json",
+   "cluster": "mcp",
+   "search": "power bi mcp",
+   "volume": 590,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "power bi mcp server 480/15"
+   ],
+   "must_have": "two servers: the remote one that asks questions of a semantic model, the local modeling one that changes models. which fits which app, tenant setting",
+   "facts": [
+    "mcp.power-bi"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 265,
+   "page": "/mcp/servicenow",
+   "type": "mcp",
+   "record": "seo/pages/mcp/servicenow.json",
+   "cluster": "mcp",
+   "search": "servicenow mcp",
+   "volume": 880,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "servicenow mcp server 590/21"
+   ],
+   "must_have": "mcp server console: release needed, roles, the address pattern on your own instance, oauth client, licence or assists. an admin does this",
+   "facts": [
+    "mcp.servicenow"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 254
+ "written": 257
 }

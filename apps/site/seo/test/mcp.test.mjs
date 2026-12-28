@@ -6,6 +6,7 @@ import { setups, splitCommand, glanceFacts, CLIENTS, KINDS } from '../mcp.mjs';
 import { resolveFacts, serverFacts } from '../facts.mjs';
 import { namesFacts } from '../loop/truth.mjs';
 import { inGroup } from '../templates.mjs';
+import { lint } from '../factory/gate.mjs';
 import { HUBS, loadRecords } from '../records.mjs';
 
 const book = JSON.parse(fs.readFileSync(new URL('../facts/mcp.json', import.meta.url), 'utf8')).items;
@@ -60,6 +61,11 @@ test('a page names its server once, and the daily loop knows which facts it rest
   assert.ok(r.mcp.glance.every((row) => r.sources[row.src[0] - 1]?.url.startsWith('https://')));
   assert.deepEqual([...namesFacts({ server: id })].sort(), serverFacts(id).map((f) => `mcp.${id}.${f}`).sort());
   assert.throws(() => resolveFacts({ path: '/mcp/nope', server: 'nope' }), /no server called nope/);
+});
+test('the row about dusk bot may name it, the rest of the page once and with we make it', () => {
+  const page = { type: 'mcp', review: { status: 'needs_review' }, apps: { notes: { dusk: 'dusk bot asks. dusk bot waits.', codex: 'plain.' } } };
+  assert.deepEqual(lint(page), []);
+  assert.match(lint({ ...page, answer: 'use dusk bot.' }).join(), /without saying we make it/);
 });
 test('every server page sits in exactly one group of the hub', () => {
   for (const r of loadRecords().filter((x) => x.type === 'mcp')) assert.equal(HUBS.mcp.groups.filter((g) => inGroup(g, r)).length, 1, r.path);

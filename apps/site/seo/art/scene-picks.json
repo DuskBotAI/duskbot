@@ -23,6 +23,7 @@
  "/guides/best-chatgpt-apps": {"group":"pick","v":2,"look":0,"frame":2,"cast":8},
  "/guides/best-computer-use-agent": {"group":"pick","v":2,"look":10,"frame":1,"cast":6},
  "/guides/best-free-ai-agent": {"group":"pick","v":0,"look":11,"frame":2,"cast":14},
+ "/guides/best-mcp-servers": {"group":"plugs","v":0,"look":3,"frame":2,"cast":12},
  "/guides/best-model-for-hermes-agent": {"group":"thing","v":0,"look":13,"frame":0,"cast":1},
  "/guides/best-private-ai": {"group":"guard","v":1,"look":4,"frame":0,"cast":7},
  "/guides/best-terminal-for-claude-code": {"group":"pick","v":1,"look":5,"frame":0,"cast":11},

@@ -40,7 +40,7 @@
   },
   "og_line": "read the backlog without changing it.",
   "answer": "linear’s official mcp server at `{{mcp.linear.address}}` allows reads and writes by default.[^mcp.linear.address] sign in to linear with oauth in your browser.[^mcp.linear.sign_in]\n\nyour app can edit issues. if it lists an issue deletion tool, it can delete them too.[^2] choose read-only access and select the teams you need at sign-in. workspace data stays visible.[^mcp.linear.team_access]",
-  "before": "for read-only tools, replace the address below with `https://mcp.linear.app/mcp/readonly` before connecting.[^mcp.linear.read_only]\n\ncodex starts sign-in automatically. for read-only access, run this instead of both codex lines below.[^1][^5]\n\n```sh\ncodex mcp add linear --url https://mcp.linear.app/mcp/readonly\n```",
+  "before": "for read-only tools, replace the address below with `https://mcp.linear.app/mcp/readonly` before connecting.[^mcp.linear.read_only] at sign-in, select only the teams you need.[^mcp.linear.team_access]\n\ncodex starts sign-in automatically. for read-only access, run this instead of both codex lines below.[^1][^5]\n\n```sh\ncodex mcp add linear --url https://mcp.linear.app/mcp/readonly\n```",
   "after": "review permissions in linear under **Settings** → **Account** → **Security & Access** → **Authorized applications**.[^10][^11]",
   "apps": {
     "notes": {
@@ -120,7 +120,7 @@
     },
     {
       "h": "will it ask before posting a comment?",
-      "md": "linear normally puts your name on the comment. if your app automatically approves the tool, it can post without asking.[^mcp.linear.acts_as][^8]\n\nin claude, **Research** can run connector tools without further approval. first disable linear’s write tools under **Search and tools** or use the read-only address. **Allow always** also skips future prompts for that tool.[^4][^1]\n\ngrok build asks by default. expand the arrow beside the tool name to inspect the issue id and comment.[^9]\n\nin codex, put `default_tools_approval_mode = \"writes\"` under `[mcp_servers.linear]` in `~/.codex/config.toml` to require approval for tools that lack a read-only label.[^5]"
+      "md": "linear normally puts your name on the comment. if your app automatically approves the tool, it can post without asking.[^mcp.linear.acts_as][^8]\n\nin claude, **Research** can run connector tools without further approval. first disable linear’s write tools under **Search and tools** or use the read-only address. **Allow always** also skips future prompts for that tool.[^4][^1]\n\ngrok build’s default **Auto-review** mode runs allowlisted mcp tools immediately. a classifier reviews the rest, so linear writes can run without asking.[^9][^17] to block writes, use the read-only address.[^1]\n\nin codex, put `default_tools_approval_mode = \"writes\"` under `[mcp_servers.linear]` in `~/.codex/config.toml` to require approval for tools that lack a read-only label.[^5]"
     },
     {
       "h": "how do i take back write access?",
@@ -165,7 +165,7 @@
   "faq": [
     {
       "q": "can i use a linear api key instead of oauth?",
-      "a": "yes, if your app supports bearer tokens.[^1] a personal key acts as you. keep it out of chat, shared configs and git.[^14][^16]\n\nnever put a personal key in a claude team or enterprise custom connector. everyone who uses the connector gets that key’s access. use oauth instead.[^4]\n\nin codex, store the key in an environment variable and set `bearer_token_env_var = \"LINEAR_API_KEY\"` under `[mcp_servers.linear]`.[^5]\n\nif permitted, create a key under **Settings** → **Account** → **Security & Access**. choose only **Read** and the teams you need. linear accepts the key in the `Authorization` header with the `Bearer` prefix.[^1][^11]\n\nif it leaks, ask an admin to revoke it under **Settings** → **Administration** → **API**.[^11]"
+      "a": "yes, if your app supports bearer tokens.[^1] a personal key acts as you. keep it out of chat, shared configs and git.[^14][^16]\n\non claude team or enterprise, everyone using a custom connector shares its api key’s access. linear attributes changes made with your personal key to you.[^4][^14] prefer oauth. if you use a shared key, grant only **Read** and limit it to teams members should see.[^11]\n\nin codex, store the key in an environment variable and set `bearer_token_env_var = \"LINEAR_API_KEY\"` under `[mcp_servers.linear]`.[^5]\n\nif permitted, create a key under **Settings** → **Account** → **Security & Access**. choose only **Read** and the teams you need. linear accepts the key in the `Authorization` header with the `Bearer` prefix.[^1][^11]\n\nif it leaks, ask an admin to revoke it under **Settings** → **Administration** → **API**.[^11]"
     },
     {
       "q": "do i have to reconnect every 25 days?",
@@ -256,13 +256,16 @@
       "label": "openai: api key safety",
       "url": "https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: run modes and auto-review",
+      "url": "https://docs.grok.com/build/agents-window/agent/security/run-modes.md",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
+    "status": "needs_review"
   },
   "voice": 2
 }

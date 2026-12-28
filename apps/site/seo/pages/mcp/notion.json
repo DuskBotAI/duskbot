@@ -42,8 +42,8 @@
   },
   "og_line": "know which pages your ai can edit.",
   "answer": "notion hosts its official mcp server at `{{mcp.notion.address}}`.[^mcp.notion.address] sign in to notion with oauth in your browser and choose a workspace.[^mcp.notion.sign_in][^1]\n\nyour app gets your full permissions there, including access to private pages.[^mcp.notion.access][^13] wherever your permissions allow, it can edit pages and delete whole databases, rows included.[^4][^5]",
-  "before": "**need one page only?** skip sign-in and export that page.[^17] personal oauth gives your app everything you can access in that workspace.[^mcp.notion.access]\n\n**need read-only tools?** the token setup below covers codex only. in other apps, use personal oauth.[^1] on business or enterprise, ask a workspace owner to open **Developer portal** → **New MCP token**. for this workspace-owned connection, select only `notion-search` and `notion-fetch`.[^mcp.notion.mcp_tokens][^mcp.notion.read_only]\n\nanyone with the token can use its permissions. keep it out of chat and git. if it leaks, tell the workspace owner right away and contact notion support.[^16]\n\n**workspace token setup for codex only.** in zsh, run `read -rs NOTION_MCP_TOKEN` then paste the token and press enter. the terminal hides your input.[^20]\n\nrun both lines below, then start codex in the same shell. skip the oauth setup below.[^1][^19]\n\n```sh\nexport NOTION_MCP_TOKEN\ncodex mcp add notion --url {{mcp.notion.address}} --bearer-token-env-var NOTION_MCP_TOKEN\n```\n\n**in each new terminal**, repeat only the `read` and `export` lines before starting codex.[^19][^20] if notion won’t connect, don’t run `codex mcp login notion` to fix it. without `NOTION_MCP_TOKEN`, codex can use saved oauth credentials with your full notion permissions.[^8][^2]\n\n**using personal oauth in codex?** for a read-only start, put this in `~/.codex/config.toml` instead of running the add command. codex allows only workspace identification and sidebar listings.[^3][^8] both tools still use your full notion permissions.[^mcp.notion.access]\n\n```toml\n[mcp_servers.notion]\nurl = \"{{mcp.notion.address}}\"\nenabled_tools = [\"notion-get-self\", \"notion-list-pages\"]\n```\n\nthen run `codex mcp login notion`[^1]",
-  "after": "**personal oauth:** ask “which workspace does `notion-get-self` report? return only the workspace name.” if it’s the wrong one, disconnect and sign in again.[^3][^1]\n\n**workspace token:** skip the workspace and favorites questions. ask “use `notion-search` to find a page titled ‘project brief’. return one title and link only.” use a title you know and compare it with **Search** in notion’s sidebar.[^3][^13]",
+  "before": "**need one page only?** skip sign-in and export that page.[^17] personal oauth gives your app everything you can access in that workspace.[^mcp.notion.access]\n\n**need read-only tools?** on business or enterprise, ask a workspace owner to open **Developer portal** → **New MCP token**. select only `notion-search` and `notion-fetch`.[^mcp.notion.mcp_tokens][^mcp.notion.read_only]\n\nnotion doesn’t say which pages an mcp token can reach. ask the owner to verify page access before sharing it.[^1][^3]\n\nanyone with the token can use its permissions. keep it out of chat and git. if it leaks, ask the owner to revoke it immediately and review recent page changes. notion doesn’t publish revocation steps for mcp tokens. contact notion support for help.[^1][^16]\n\n**workspace token setup for codex.** other apps that accept bearer headers can send the same token without browser sign-in.[^1] in zsh, run `read -rs NOTION_MCP_TOKEN` then paste the token and press enter. the terminal hides your input.[^20]\n\nrun both lines below, then start codex in the same shell. skip the oauth setup below.[^1][^19]\n\n```sh\nexport NOTION_MCP_TOKEN\ncodex mcp add notion --url {{mcp.notion.address}} --bearer-token-env-var NOTION_MCP_TOKEN\n```\n\n**in each new terminal**, repeat only the `read` and `export` lines before starting codex.[^19][^20] if notion won’t connect, don’t run `codex mcp login notion` to fix it. without `NOTION_MCP_TOKEN`, codex can use saved oauth credentials with your full notion permissions.[^8][^2]\n\n**using personal oauth in codex?** for a read-only start, put this in `~/.codex/config.toml` instead of running the add command. codex allows only workspace identification and sidebar listings.[^3][^8] both tools still use your full notion permissions.[^mcp.notion.access]\n\n```toml\n[mcp_servers.notion]\nurl = \"{{mcp.notion.address}}\"\nenabled_tools = [\"notion-get-self\", \"notion-list-pages\"]\n```\n\nthen run `codex mcp login notion`[^1]",
+  "after": "**personal oauth** · ask “which workspace does `notion-get-self` report? return only the workspace name.” if it’s the wrong one, disconnect and sign in again.[^3][^1]\n\n**workspace token** · skip the workspace and favorites questions. ask “use `notion-search` to find a page titled ‘project brief’. return one title and link only.” use a title you know and compare it with **Search** in notion’s sidebar.[^3][^13]",
   "apps": {
     "notes": {
       "claude-code": "using a claude.ai subscription login? look for notion in `/mcp` first. adding the same address locally hides the claude.ai connector.[^10]",
@@ -217,7 +217,7 @@
     },
     {
       "label": "grok build: mcp tool approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -263,7 +263,9 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
   },
   "voice": 2
 }

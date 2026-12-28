@@ -2,6 +2,96 @@
  "checked": "2026-12-29",
  "_about": "mcp servers, read on their makers own docs or repositories, one entry per page under /mcp. connect is how the setup lines are worked out (seo/mcp.mjs)",
  "items": {
+  "azure-devops": {
+   "name": "Azure DevOps",
+   "maker": "Microsoft",
+   "kind": "official",
+   "url": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+   "connect": {
+    "via": "command",
+    "name": "azure-devops",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "microsoft",
+     "source": "https://github.com/microsoft/azure-devops-mcp/blob/main/package.json",
+     "label": "microsoft: azure devops mcp package",
+     "checked": "2026-12-29",
+     "quote": "\"author\": \"Microsoft Corporation\""
+    },
+    "command": {
+     "value": "npx -y @azure-devops/mcp YOUR_ORGANIZATION -d core work work-items",
+     "source": "https://github.com/microsoft/azure-devops-mcp",
+     "label": "microsoft: local server with work item tools",
+     "checked": "2026-12-29",
+     "quote": "\"command\": \"npx\",\n      \"args\": [\"-y\", \"@azure-devops/mcp\", \"{organization}\", \"-d\", \"core\", \"work\", \"work-items\"]"
+    },
+    "runs": {
+     "value": "on your machine",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+     "label": "microsoft: local and remote servers",
+     "checked": "2026-12-29",
+     "quote": "The local server runs on your machine"
+    },
+    "sign_in": {
+     "value": "microsoft account in your browser when you first use a tool",
+     "source": "https://github.com/microsoft/azure-devops-mcp/blob/main/docs/GETTINGSTARTED.md",
+     "label": "microsoft: interactive authentication",
+     "checked": "2026-12-29",
+     "quote": "On first use of an Azure DevOps tool, the MCP server opens a browser window for Microsoft account sign-in."
+    },
+    "needs": {
+     "value": "node.js 20 or later and an active azure devops organization",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+     "label": "microsoft: local server requirements",
+     "checked": "2026-12-29",
+     "quote": "System requirements: Node.js 20.0+ and an active Azure DevOps organization."
+    },
+    "read_only": {
+     "value": "locally, use an account with only readers access to the project",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/organizations/security/add-users-team-project?view=azure-devops",
+     "label": "microsoft: project security groups",
+     "checked": "2026-12-29",
+     "quote": "Readers: Read-only access to the project."
+    },
+    "cost": {
+     "value": "the server is free. standard azure devops charges still apply",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+     "label": "microsoft: azure devops mcp pricing",
+     "checked": "2026-12-29",
+     "quote": "The Azure DevOps MCP Server is free to use. However, standard Azure DevOps pricing applies to your organization and any data access through the service."
+    },
+    "access": {
+     "value": "tools use the permissions of the account you sign in with",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+     "label": "microsoft: mcp security and privacy",
+     "checked": "2026-12-29",
+     "quote": "The Azure DevOps MCP Server accesses Azure DevOps data using the signed-in user's permissions."
+    },
+    "domains": {
+     "value": "without -d the local server loads every tool group",
+     "source": "https://github.com/microsoft/azure-devops-mcp",
+     "label": "microsoft: local tool groups",
+     "checked": "2026-12-29",
+     "quote": "If you omit `-d`, the server loads all domains."
+    },
+    "remote_clients": {
+     "value": "claude code and grok build need a custom entra app registration for remote access",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server?view=azure-devops",
+     "label": "microsoft: remote client requirements",
+     "checked": "2026-12-29",
+     "quote": "Cursor and Claude Code require a custom Microsoft Entra app registration to authenticate."
+    },
+    "hosting": {
+     "value": "both servers require azure devops services in the cloud",
+     "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server-troubleshooting?view=azure-devops",
+     "label": "microsoft: on-premises support",
+     "checked": "2026-12-29",
+     "quote": "Both servers require Azure DevOps Services (cloud)."
+    }
+   }
+  },
   "blender": {
    "name": "Blender",
    "maker": "Siddharth Ahuja and contributors",
@@ -283,6 +373,117 @@
     }
    }
   },
+  "databricks": {
+   "name": "Databricks",
+   "maker": "Databricks",
+   "kind": "official",
+   "url": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services",
+   "connect": {
+    "via": "url",
+    "name": "databricks",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "databricks",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services",
+     "label": "databricks: provided mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Databricks provides MCPs in the system.ai schema for data and external services."
+    },
+    "address": {
+     "value": "https://YOUR_WORKSPACE_HOSTNAME/ai-gateway/mcp-services/system.ai.genie_one_mcp?o=YOUR_WORKSPACE_ID",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/genie-mcp",
+     "label": "databricks: genie one mcp server",
+     "checked": "2026-12-29",
+     "quote": "https://<workspace-hostname>/ai-gateway/mcp-services/system.ai.genie_one_mcp?o=<workspace-id>"
+    },
+    "runs": {
+     "value": "genie one runs through unity gateway in your databricks workspace",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services",
+     "label": "databricks: provided mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Each system.ai MCP is a Unity Catalog securable invoked through Unity Gateway."
+    },
+    "sign_in": {
+     "value": "oauth with a preconfigured client id",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/coding-agent-mcp-skills",
+     "label": "databricks: oauth for other mcp clients",
+     "checked": "2026-12-29",
+     "quote": "Databricks MCP endpoints don't support dynamic client registration, so the client must accept a preconfigured client ID."
+    },
+    "needs": {
+     "value": "workspace assignment plus execute, use catalog and use schema privileges",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service.md",
+     "label": "databricks: mcp permissions and policies",
+     "checked": "2026-12-29",
+     "quote": "Callers need `EXECUTE` on the MCP, `USE CATALOG` and `USE SCHEMA` on its parents, and assignment to the workspace."
+    },
+    "read_only": {
+     "value": "apply a read-only policy to genie one to block ontology drafts and feedback",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology.md",
+     "label": "databricks: unity ontology mcp tools",
+     "checked": "2026-12-29",
+     "quote": "If a read-only policy applies to the MCP, `ontology_create_page` and `ontology_submit_feedback` aren't available."
+    },
+    "cost": {
+     "value": "ontology reads are free within limits. genie questions count toward genie usage",
+     "source": "https://www.databricks.com/product/pricing/unity-ontology",
+     "label": "databricks: unity ontology and search pricing",
+     "checked": "2026-12-29",
+     "quote": "Reading Unity Ontology through its MCP tools is free, subject to usage limits. Questions your agent asks Genie through MCP are billed as Genie usage."
+    },
+    "compute": {
+     "value": "databricks bills sql warehouse compute separately",
+     "source": "https://www.databricks.com/product/pricing/genie",
+     "label": "databricks: genie pricing",
+     "checked": "2026-12-29",
+     "quote": "Running Genie's queries and dashboards also uses compute (for example, a SQL warehouse), which is billed separately as usual."
+    },
+    "sql_access": {
+     "value": "genie one runs read-only sql against data you can access",
+     "source": "https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust/",
+     "label": "databricks: how genie runs sql",
+     "checked": "2026-12-29",
+     "quote": "it generates and runs only read-only SQL queries against data you have permission to access."
+    },
+    "scope": {
+     "value": "genie one uses the ai-gateway oauth scope",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/genie-mcp.md",
+     "label": "databricks: genie one oauth scope",
+     "checked": "2026-12-29",
+     "quote": "include the `ai-gateway` OAuth scope"
+    },
+    "default_apps": {
+     "value": "databricks provides client ids for claude, claude code, codex and cursor",
+     "source": "https://docs.databricks.com/aws/en/partner-connect/ai-agents",
+     "label": "databricks: default oauth client ids",
+     "checked": "2026-12-29",
+     "quote": "Use these client IDs to connect Claude on the desktop and web, Claude Code, ChatGPT on the desktop and web, Codex, and Cursor"
+    },
+    "genie_agent": {
+     "value": "a single genie agent queries its tables without writing to them",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/genie-agent",
+     "label": "databricks: genie agent mcp limitations",
+     "checked": "2026-12-29",
+     "quote": "Read-only. The Genie Agent MCP server queries data"
+    },
+    "sql_writes": {
+     "value": "the sql server allows reads and writes",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/databricks-sql",
+     "label": "databricks: sql mcp server",
+     "checked": "2026-12-29",
+     "quote": "The MCP permits reads and writes."
+    },
+    "index": {
+     "value": "ai search requires databricks-managed embeddings",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/ai-search",
+     "label": "databricks: ai search mcp requirements",
+     "checked": "2026-12-29",
+     "quote": "Querying an index requires Databricks managed embeddings."
+    }
+   }
+  },
   "figma": {
    "name": "Figma",
    "maker": "Figma",
@@ -342,6 +543,13 @@
      "label": "figma: write to canvas pricing",
      "checked": "2026-12-29",
      "quote": "Writing to the canvas is free during the beta period and will eventually become a usage-based paid feature."
+    },
+    "weave_cost": {
+     "value": "weave runs spend weave credits and require a paid standalone weave account",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/",
+     "label": "figma: weave accounts and credits",
+     "checked": "2026-12-29",
+     "quote": "You need a paid standalone Figma Weave account to run Weave tools. Runs use your Weave credits, not your Figma AI credits."
     },
     "canvas": {
      "value": "remote only. you need a full seat to edit designs outside your drafts",
@@ -626,7 +834,7 @@
      "quote": "\"https://www.googleapis.com/auth/gmail.messages.readonly\": {\n\"description\": \"Read your emails\""
     },
     "cost": {
-     "value": "standard tier: 5,000 free requests per project daily. one thread search uses 10",
+     "value": "standard tier includes 5,000 free requests per project daily",
      "source": "https://developers.google.com/workspace/gmail/api/guides/quotas",
      "label": "google: gmail mcp quotas and billing",
      "checked": "2026-12-29",
@@ -853,6 +1061,96 @@
      "label": "gong: manual integration permissions",
      "checked": "2026-12-29",
      "quote": "If you leave the scope field empty, Gong grants the scopes configured on the integration."
+    },
+    "agent_cost": {
+     "value": "each successful agent run spends company credits under your name",
+     "source": "https://help.gong.io/docs/how-mcp-server-tools-and-apis-consume-credits",
+     "label": "gong: credits for agent runs",
+     "checked": "2026-12-29",
+     "quote": "The run consumes your company's credits and is recorded against the team member who ran the agent. Runs that fail or don't start don't consume credits."
+    }
+   }
+  },
+  "google-drive": {
+   "name": "Google Drive",
+   "maker": "Google",
+   "kind": "official",
+   "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+   "connect": {
+    "via": "url",
+    "name": "drive",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "google",
+     "source": "https://developers.google.com/workspace/drive/api/reference/mcp",
+     "label": "google: drive mcp reference",
+     "checked": "2026-12-29",
+     "quote": "This is an MCP server provided by Drive API."
+    },
+    "address": {
+     "value": "https://drivemcp.googleapis.com/mcp/v1",
+     "source": "https://developers.google.com/workspace/drive/api/reference/mcp",
+     "label": "google: drive mcp endpoints",
+     "checked": "2026-12-29",
+     "quote": "https://drivemcp.googleapis.com/mcp/v1"
+    },
+    "runs": {
+     "value": "google hosts the remote server",
+     "source": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt",
+     "label": "google: remote drive mcp server",
+     "checked": "2026-12-29",
+     "quote": "Drive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver"
+    },
+    "sign_in": {
+     "value": "google oauth 2.0 with a client id and secret you register first",
+     "source": "https://developers.google.com/workspace/guides/configure-mcp-servers.md.txt",
+     "label": "google: workspace mcp client registration",
+     "checked": "2026-12-29",
+     "quote": "a static Google Cloud OAuth 2.0 client ID\nand client secret."
+    },
+    "needs": {
+     "value": "a google cloud project with an ai-agent oauth client",
+     "source": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt",
+     "label": "google: drive mcp prerequisites",
+     "checked": "2026-12-29",
+     "quote": "set up a Google Cloud project\nwith an AI-agent OAuth 2.0 client"
+    },
+    "read_only": {
+     "value": "grant only drive.readonly to view and download files across your drive",
+     "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth.md.txt",
+     "label": "google: drive read-only scope",
+     "checked": "2026-12-29",
+     "quote": "`https://www.googleapis.com/auth/drive.readonly` | View and download all your Drive files."
+    },
+    "cost": {
+     "value": "standard tier includes 5,000 free drive mcp requests per day per project",
+     "source": "https://developers.google.com/workspace/drive/api/guides/quotas",
+     "label": "google: drive mcp quotas and billing",
+     "checked": "2026-12-29",
+     "quote": "Projects on the Standard Tier never incur Google Cloud charges (GA MCP\nservers are capped at 5,000 no-cost requests per day, per project)."
+    },
+    "permissions": {
+     "value": "your drive permissions and organisation policies still apply",
+     "source": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+     "label": "google: drive access controls",
+     "checked": "2026-12-29",
+     "quote": "Inherit the same permissions and data governance controls as the user."
+    },
+    "trash": {
+     "value": "the trash tool moves files to trash without permanently deleting them",
+     "source": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/trash_file",
+     "label": "google: trash a drive file",
+     "checked": "2026-12-29",
+     "quote": "Moves a Google Drive file to the user's trash. It does not permanently delete the file."
+    },
+    "comments": {
+     "value": "read comments on google docs, sheets and slides only",
+     "source": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/read_file_content",
+     "label": "google: file content and comment support",
+     "checked": "2026-12-29",
+     "quote": "Comments are only supported for Google Docs, Slides, and Sheets."
     }
    }
   },
@@ -993,7 +1291,7 @@
      "quote": "New setups expose everything Home Assistant has to offer, including anything added later, and only allow administrator accounts to connect."
     },
     "read_only": {
-     "value": "turn on read-only in the main url settings",
+     "value": "turn on read-only in the main url settings to limit mcp tools",
      "source": "https://www.home-assistant.io/integrations/mcp_server/",
      "label": "home assistant: read-only tools",
      "checked": "2026-12-29",
@@ -1055,18 +1353,18 @@
      "quote": "A modern browser to complete the OAuth 2.1 authorization flow"
     },
     "needs": {
-     "value": "your organization must allow your app’s oauth callback domain",
-     "source": "https://support.atlassian.com/security-and-access-policies/docs/understand-atlassian-mcp-server/",
-     "label": "atlassian: oauth domain controls",
+     "value": "a jira cloud site. atlassian allows supported oauth callback domains by default",
+     "source": "https://support.atlassian.com/security-and-access-policies/docs/available-atlassian-mcp-server-domains/",
+     "label": "atlassian: default oauth domains",
      "checked": "2026-12-29",
-     "quote": "If the tool is using OAuth 2.1, its domain is allowed in the Atlassian MCP server settings (on the Domains tab)."
+     "quote": "By default, we automatically allow Atlassian-supported domains to access apps in your organization."
     },
     "read_only": {
      "value": "ask your admin to block jira writes and turn off automatic approval for future write permissions",
      "source": "https://support.atlassian.com/security-and-access-policies/docs/configure-atlassian-mcp-server-permissions/",
      "label": "atlassian: mcp permissions by app",
      "checked": "2026-12-29",
-     "quote": "Optionally turn on Allow all, apply permissions to future additions automatically so new apps or permission sets inherit these settings."
+     "quote": "In the dialog box, review each app row and use the checkboxes to allow or block that permission for that app."
     },
     "cost": {
      "value": "enriched tools use rovo credits even if your site has ai turned off",
@@ -1101,7 +1399,7 @@
      "source": "https://support.atlassian.com/rovo/kb/troubleshooting-invalid-token-or-invalid-context-errors-when-connecting-to-the-atlassian-remote-mcp-server/",
      "label": "atlassian: retired sse endpoint",
      "checked": "2026-12-29",
-     "quote": "After 30 June 2026, the old SSE endpoint `https://mcp.atlassian.com/v1/sse` is no longer supported."
+     "quote": "After 30 June 2026, the old SSE endpoint https://mcp.atlassian.com/v1/sse is no longer supported."
     }
    }
   },
@@ -1726,10 +2024,10 @@
     },
     "sign_in": {
      "value": "none for the local server",
-     "source": "https://agentndx.ai/blog/spotlight-playwright-mcp-browser-automation-for-ai-agents/",
-     "label": "agentndx: playwright mcp authentication",
+     "source": "https://playwright.dev/mcp/installation",
+     "label": "playwright: local server configuration",
      "checked": "2026-12-29",
-     "quote": "It runs entirely locally with no authentication."
+     "quote": "\"command\": \"npx\",\n          \"args\": [\"@playwright/mcp@latest\"]"
     },
     "needs": {
      "value": "node.js 20 or newer",
@@ -1922,7 +2220,7 @@
      "quote": "You need permission and licensed access to the report or semantic model that you ask about."
     },
     "read_only": {
-     "value": "always read-only through fabric iq",
+     "value": "fabric iq tools always read only. the fabric access token can also authorize jobs",
      "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/governance",
      "label": "microsoft: fabric iq governance",
      "checked": "2026-12-29",
@@ -1940,7 +2238,7 @@
      "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/overview",
      "label": "microsoft: power bi query execution",
      "checked": "2026-12-29",
-     "quote": "If the semantic model is hosted on Premium or Fabric capacity, query execution consumes that model's capacity as interactive usage. If the semantic model is hosted on shared capacity, as Pro models are, the query doesn't introduce an additional customer capacity charge."
+     "quote": "If the semantic model is hosted on Premium or Fabric capacity, query execution consumes that model's capacity as interactive usage.\nIf the semantic model is hosted on shared capacity, as Pro models are, the query doesn't introduce an additional customer capacity charge."
     },
     "region": {
      "value": "your tenant’s home region must support all fabric workloads",
@@ -1951,10 +2249,10 @@
     },
     "build": {
      "value": "no workspace role or build permission needed to connect",
-     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/overview",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp",
      "label": "microsoft: fabric iq access requirements",
      "checked": "2026-12-29",
-     "quote": "You don't need a workspace role or Build permission solely to connect."
+     "quote": "You don't need a workspace role or Build permission on the semantic model."
     },
     "security": {
      "value": "power bi still enforces row-level and object-level security",
@@ -1962,6 +2260,13 @@
      "label": "microsoft: identity and source permissions",
      "checked": "2026-12-29",
      "quote": "Existing permissions, RLS, and OLS restrict the returned data."
+    },
+    "job_access": {
+     "value": "the fabric api can run jobs on items you have permission to execute",
+     "source": "https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/run-on-demand-item-job",
+     "label": "microsoft: run an on-demand fabric item job",
+     "checked": "2026-12-29",
+     "quote": "The caller must have execute permissions for the item."
     }
    }
   },
@@ -2152,6 +2457,110 @@
     }
    }
   },
+  "sentry": {
+   "name": "Sentry",
+   "maker": "Sentry",
+   "kind": "official",
+   "url": "https://mcp.sentry.dev/",
+   "connect": {
+    "via": "url",
+    "name": "sentry",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "sentry",
+     "source": "https://blog.sentry.io/yes-sentry-has-an-mcp-server-and-its-pretty-good/",
+     "label": "sentry: why we built the mcp server",
+     "checked": "2026-12-29",
+     "quote": "When we started building the Sentry MCP server"
+    },
+    "address": {
+     "value": "https://mcp.sentry.dev/mcp",
+     "source": "https://mcp.sentry.dev/",
+     "label": "sentry: mcp server address",
+     "checked": "2026-12-29",
+     "quote": "https://mcp.sentry.dev/mcp"
+    },
+    "runs": {
+     "value": "sentry hosts the server in the cloud",
+     "source": "https://sentry.io/cookbook/debug-with-sentry-mcp-claude-code/",
+     "label": "sentry: connect claude code",
+     "checked": "2026-12-29",
+     "quote": "The Sentry MCP server is a cloud-hosted service with no package to maintain."
+    },
+    "sign_in": {
+     "value": "oauth with your sentry account on the first connection",
+     "source": "https://mcp.sentry.dev/",
+     "label": "sentry: mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "All connections use OAuth. The first connection will trigger an authentication flow to connect to your Sentry account."
+    },
+    "needs": {
+     "value": "access to the sentry organization and project you want to inspect",
+     "source": "https://raw.githubusercontent.com/getsentry/toolkit/main/docs/testing/remote.md",
+     "label": "sentry: organization and project access",
+     "checked": "2026-12-29",
+     "quote": "Verify you have access to that org/project"
+    },
+    "read_only": {
+     "value": "keep only inspect issues & events selected at sign-in",
+     "source": "https://sentry.io/cookbook/telemetry-gardener-codex/",
+     "label": "sentry: read-only mcp permissions",
+     "checked": "2026-12-29",
+     "quote": "On Sentry’s permission page, keep only Inspect Issues & Events ticked so it can’t change anything."
+    },
+    "cost": {
+     "value": "optional seer analysis uses credit. paid sentry plans include $5 each billing cycle",
+     "source": "https://docs.sentry.io/product/ai-in-sentry/seer/",
+     "label": "sentry: seer availability and credit",
+     "checked": "2026-12-29",
+     "quote": "All paid Sentry plans include Seer and $5 in Seer credit each billing cycle."
+    },
+    "default_access": {
+     "value": "the first approval screen selects all available permissions, including writes",
+     "source": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-cloudflare/src/server/lib/approval-dialog.ts",
+     "label": "sentry: hosted oauth permission defaults",
+     "checked": "2026-12-29",
+     "quote": "Access IDs to preselect. When omitted, all approvable access is selected."
+    },
+    "project_scope": {
+     "value": "add your organization and project slugs to the address to narrow the connection",
+     "source": "https://mcp.sentry.dev/",
+     "label": "sentry: organization and project urls",
+     "checked": "2026-12-29",
+     "quote": "When scoped, tools automatically default to the constrained org/project and unnecessary discovery tools are hidden."
+    },
+    "traces": {
+     "value": "a trace can include spans from other projects you can access in the same organization",
+     "source": "https://raw.githubusercontent.com/getsentry/toolkit/main/docs/operations/security.md",
+     "label": "sentry: project limits on distributed traces",
+     "checked": "2026-12-29",
+     "quote": "a project-scoped session\n  can receive spans from other projects the user can access"
+    },
+    "deletion": {
+     "value": "dashboard deletion removes every widget. there is no undo",
+     "source": "https://raw.githubusercontent.com/getsentry/toolkit/main/packages/mcp-core/src/tools/catalog/delete-dashboard.ts",
+     "label": "sentry: delete dashboard tool",
+     "checked": "2026-12-29",
+     "quote": "Permanently delete a Sentry dashboard and all of its widgets. It cannot be restored."
+    },
+    "self_hosted": {
+     "value": "run the local stdio server with sentry mcp for self-hosted sentry",
+     "source": "https://mcp.sentry.dev/",
+     "label": "sentry: local mcp server",
+     "checked": "2026-12-29",
+     "quote": "Install the Sentry CLI and log in, then register sentry mcp as a stdio MCP server."
+    },
+    "self_hosted_oauth": {
+     "value": "self-hosted oauth needs sentry 26.1.0 or later and a public oauth app",
+     "source": "https://cli.sentry.dev/self-hosted/",
+     "label": "sentry: self-hosted cli authentication",
+     "checked": "2026-12-29",
+     "quote": "The OAuth device flow requires Sentry 26.1.0 or later and a public OAuth application registered on your instance."
+    }
+   }
+  },
   "servicenow": {
    "name": "ServiceNow",
    "maker": "ServiceNow",
@@ -2173,7 +2582,7 @@
     "address": {
      "value": "https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default",
      "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/servicenow-admin-published-federated-connector",
-     "label": "microsoft: servicenow itsm mcp endpoint",
+     "label": "microsoft: default servicenow itsm mcp endpoint",
      "checked": "2026-12-29",
      "quote": "https://<your-instance>.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default"
     },
@@ -2206,11 +2615,18 @@
      "quote": "sn_mcp_server.viewer for every MCP server, plus the roles that each tool needs."
     },
     "read_only": {
-     "value": "ask an admin to expose only lookup tools in mcp server console",
+     "value": "ask an admin to expose only lookup tools. this limits mcp tools only",
      "source": "https://www.servicenow.com/community/servicenow-otto-articles/what-s-new-in-mcp-server-console-from-skills-to-full-platform/ta-p/3541621",
      "label": "servicenow: mcp server console tool controls",
      "checked": "2026-12-29",
      "quote": "Activate, deactivate, and curate exactly which tools each client can access"
+    },
+    "token_access": {
+     "value": "without token restrictions, other rest apis remain accessible under your account permissions",
+     "source": "https://www.servicenow.com/docs/r/platform-security/authentication/configure-an-oauth-authorization-code-grant.html",
+     "label": "servicenow: oauth token restrictions",
+     "checked": "2026-12-29",
+     "quote": "If you unselect it, the client can access other REST APIs based on the user ACL permissions."
     },
     "cost": {
      "value": "external mcp tool calls consume servicenow assists",
@@ -2235,10 +2651,10 @@
     },
     "activation": {
      "value": "activation exposes all registered tools to connected apps",
-     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/servicenow-admin-published-federated-connector",
-     "label": "microsoft: activating the servicenow itsm mcp server",
+     "source": "https://www.servicenow.com/docs/r/it-service-management/set-up-itsm-mcp-server.html",
+     "label": "servicenow: activating the itsm mcp server",
      "checked": "2026-12-29",
-     "quote": "Activating the ITSM MCP Server in ServiceNow makes all of its registered tools available to connected MCP clients."
+     "quote": "Activating the server automatically makes all registered tools available to connected MCP clients."
     },
     "acts_as": {
      "value": "tool calls run as the signed-in servicenow user",
@@ -2252,7 +2668,14 @@
      "source": "https://www.servicenow.com/docs/r/platform-security/authentication/authorization-workflow.html",
      "label": "servicenow: oauth refresh tokens by client type",
      "checked": "2026-12-29",
-     "quote": "Make a POST request to refresh the access token (private clients only)"
+     "quote": "Make a POST request to refresh the access token (private clients only) with the following parameters:"
+    },
+    "token_lifespan": {
+     "value": "access tokens last 30 minutes by default",
+     "source": "https://www.servicenow.com/docs/r/platform-security/authentication/configure-an-oauth-authorization-code-grant.html",
+     "label": "servicenow: default access token lifespan",
+     "checked": "2026-12-29",
+     "quote": "The default value is 1800 seconds."
     }
    }
   },
@@ -2683,6 +3106,110 @@
     }
    }
   },
+  "tableau": {
+   "name": "Tableau",
+   "maker": "Tableau",
+   "kind": "official",
+   "url": "https://tableau.github.io/tableau-mcp/docs/hosted-tableau-mcp",
+   "connect": {
+    "via": "url",
+    "name": "tableau",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "tableau",
+     "source": "https://tableau.github.io/tableau-mcp/docs/intro",
+     "label": "tableau: official mcp server introduction",
+     "checked": "2026-12-29",
+     "quote": "Tableau's official MCP Server."
+    },
+    "address": {
+     "value": "https://mcp.tableau.com",
+     "source": "https://tableau.github.io/tableau-mcp/docs/hosted-tableau-mcp",
+     "label": "tableau: hosted mcp address",
+     "checked": "2026-12-29",
+     "quote": "https://mcp.tableau.com"
+    },
+    "runs": {
+     "value": "tableau hosts it on every tableau cloud pod",
+     "source": "https://tableau.github.io/tableau-mcp/docs/intro",
+     "label": "tableau: mcp introduction",
+     "checked": "2026-12-29",
+     "quote": "Tableau MCP is also a managed service on every Tableau Cloud pod"
+    },
+    "sign_in": {
+     "value": "oauth 2.1 with your tableau cloud account",
+     "source": "https://github.com/tableau/tableau-mcp",
+     "label": "tableau: hosted mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "It uses OAuth 2.1 so every user signs in with their own Tableau Cloud identity"
+    },
+    "needs": {
+     "value": "any tableau cloud edition",
+     "source": "https://tableau.github.io/tableau-mcp/docs/hosted-tableau-mcp",
+     "label": "tableau: hosted mcp availability",
+     "checked": "2026-12-29",
+     "quote": "Available to Tableau Cloud customers on any SKU."
+    },
+    "read_only": {
+     "value": "an admin can restrict site tools to list-workbooks. this leaves oauth permissions unchanged",
+     "source": "https://tableau.github.io/tableau-mcp/docs/configuration/mcp-config/env-vars",
+     "label": "tableau: include_tools setting",
+     "checked": "2026-12-29",
+     "quote": "A comma-separated list of tool or tool group names to include in the server. Only these tools will be available."
+    },
+    "permissions": {
+     "value": "your existing site role and permissions apply",
+     "source": "https://tableau.github.io/tableau-mcp/docs/hosted-tableau-mcp",
+     "label": "tableau: per-user access",
+     "checked": "2026-12-29",
+     "quote": "Hosted MCP respects each user's existing site role and permissions"
+    },
+    "server_version": {
+     "value": "tableau server 2025.3 or later for tableau oauth, any supported version for a personal token",
+     "source": "https://tableau.github.io/tableau-mcp/docs/enterprise/tableau-server",
+     "label": "tableau: server deployment prerequisites",
+     "checked": "2026-12-29",
+     "quote": "If enabling OAuth, Tableau Server 2025.3 or newer. Otherwise, any supported version is fine."
+    },
+    "data_queries": {
+     "value": "vizql data queries require tableau server 2025.1 or later",
+     "source": "https://help.tableau.com/current/api/vizql-data-service/en-us/index.html",
+     "label": "tableau: vizql data service availability",
+     "checked": "2026-12-29",
+     "quote": "To use VDS with Tableau Server, you must be on Tableau Server 2025.1 or later."
+    },
+    "api_access": {
+     "value": "you need api access on a published data source to query it",
+     "source": "https://help.tableau.com/current/api/vizql-data-service/en-us/docs/vds_configuration.html",
+     "label": "tableau: vizql data source permissions",
+     "checked": "2026-12-29",
+     "quote": "To query a data source with VizQL Data Service (VDS), you must first assign the API Access capability"
+    },
+    "site_settings": {
+     "value": "mcp site settings require tableau 2026.2 or later",
+     "source": "https://tableau.github.io/tableau-mcp/docs/configuration/mcp-config/site-settings",
+     "label": "tableau: mcp site settings",
+     "checked": "2026-12-29",
+     "quote": "Site settings are enabled by default, and are only available in Tableau versions 2026.2 or higher."
+    },
+    "embedded_queries": {
+     "value": "querying data sources inside a workbook requires tableau 2026.3 or later",
+     "source": "https://tableau.github.io/tableau-mcp/docs/web-tools/data-qna/query-datasource",
+     "label": "tableau: embedded data source queries",
+     "checked": "2026-12-29",
+     "quote": "Version: requires Tableau 2026.3+ (REST API 3.30 or later)"
+    },
+    "token_access": {
+     "value": "a personal access token carries its owner’s permissions",
+     "source": "https://help.tableau.com/current/server/en-us/security_personal_access_tokens.htm",
+     "label": "tableau: personal access token privileges",
+     "checked": "2026-12-29",
+     "quote": "the Tableau Server session that is authenticated with a PAT has the same access and privileges as the PAT owner."
+    }
+   }
+  },
   "terraform": {
    "name": "Terraform",
    "maker": "HashiCorp",
@@ -3012,6 +3539,13 @@
      "label": "zendesk: plugin permissions and confirmation",
      "checked": "2026-12-29",
      "quote": "Actions that create or change Zendesk data remain subject to Zendesk permissions and the confirmation controls provided by the external AI provider."
+    },
+    "provider_limit": {
+     "value": "one connection per pre-built provider per account during early access",
+     "source": "https://support.zendesk.com/hc/en-us/articles/11400026079130-Connecting-external-AI-agents-to-the-Zendesk-MCP-server-or-Zendesk-AI-agents-EAP",
+     "label": "zendesk: pre-built provider limit",
+     "checked": "2026-12-29",
+     "quote": "For the EAP, you can only have one connection of each supported built-in provider."
     }
    }
   }

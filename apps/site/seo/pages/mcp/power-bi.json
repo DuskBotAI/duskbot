@@ -1,0 +1,404 @@
+{
+  "path": "/mcp/power-bi",
+  "type": "mcp",
+  "server": "power-bi",
+  "part": "data",
+  "title": "Power BI MCP server setup for read-only queries",
+  "nav": "power bi",
+  "h1": "how to connect power bi mcp with fabric iq",
+  "description": "Connect Power BI MCP to Claude, Codex or Grok Build. Get the Fabric IQ URL, Entra permissions and the switch that controls reader access.",
+  "keyword": "power bi mcp",
+  "keywords": [
+    "power bi mcp server",
+    "power bi remote mcp server",
+    "fabric iq mcp server",
+    "power bi modeling mcp",
+    "power bi mcp claude",
+    "power bi mcp codex",
+    "power bi mcp tenant setting"
+  ],
+  "tags": [
+    "mcp",
+    "power bi",
+    "microsoft fabric",
+    "analytics"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/tableau",
+    "/mcp/databricks",
+    "/mcp/grafana",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "label": "Power BI",
+    "props": [
+      "p-chart",
+      "p-shield"
+    ],
+    "bubble": "read the numbers"
+  },
+  "og_line": "ask about sales without editing the model.",
+  "answer": "microsoft’s official read-only power bi mcp server is fabric iq at `{{mcp.power-bi.address}}`.[^mcp.power-bi.address] sign in through microsoft entra with your work or school account.[^1] if your organization uses private links, use `https://api.fabric.microsoft.com/v1/mcp/fabriciq` instead.[^1]\n\nyour tenant’s home region must support all fabric workloads.[^mcp.power-bi.region] you need access to the report or semantic model. you can leave **Build** off.[^mcp.power-bi.build]",
+  "before": "a report link guides your question. your app can still search other reports and models you can access.[^1][^25] your app can send results to its ai provider.[^15]\n\nfabric iq only reads. its required `Item.Execute.All` permission also lets a fabric api token start jobs across workspaces on items you can execute.[^1][^26] keep tokens, client secrets and sign-in redirect urls out of chat and git.[^9][^12]\n\nqueries use premium or fabric capacity like report clicks. shared capacity adds no charge.[^mcp.power-bi.capacity] your ai app bills separately.[^mcp.power-bi.cost]\n\nskip registration for local codex or an existing claude connector you can access through your claude.ai account.[^9][^6] for grok build or dusk, read the sign-in warning below first. otherwise, register an app in the entra admin center. ask an entra admin if **New registration** is unavailable.[^4][^3]\n\n1. open **Entra ID** → **App registrations** → **New registration**. name your app.[^4]\n2. choose **Multiple Entra ID tenants**.[^4] microsoft’s setup guide says single-tenant.[^1] its plugin guide says fabric iq uses `/organizations`, which rejects single-tenant apps.[^3]\n3. select **Register**. replace `YOUR_CLIENT_ID` with **Overview** → **Application (client) ID**.[^4]\n4. open **API permissions** → **Add a permission** → **APIs my organization uses** → **Power BI Service** → **Delegated permissions**. select `Item.Read.All` and `Item.Execute.All` → **Add permissions**.[^1]\n5. register your app’s callback below under **Authentication** → **Add Redirect URI**, unless the instructions call for the manifest.[^5][^13]",
+  "after": "open a power bi report. copy the url from your browser’s address bar for the first question. avoid share links.[^1]",
+  "apps": {
+    "unlisted": true,
+    "steps": {
+      "claude-code": [
+        {
+          "text": "if you signed in to claude code with your claude.ai account, reuse an existing [claude connector](/guides/claude-connectors) in `/mcp`.[^6] otherwise register **Mobile and desktop applications** → `http://localhost:8080/callback`[^3]"
+        },
+        {
+          "label": "run in your project folder",
+          "code": "claude mcp add --transport http --client-id YOUR_CLIENT_ID --callback-port 8080 fabriciq https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq"
+        },
+        {
+          "text": "restart claude code. sign in through `/mcp` → **fabriciq** → **Authenticate**.[^3]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "claude connects from anthropic’s cloud, even on desktop. if your tenant only accepts private network traffic, use a local client on that network.[^7]"
+        },
+        {
+          "text": "on team and enterprise, members choose **Connectors** → **Microsoft Fabric IQ** → **Connect** after an owner adds it. **Auto-connect** skips individual sign-in when available and configured.[^7]"
+        },
+        {
+          "text": "register **Web** → `https://claude.ai/api/mcp/auth_callback` and add `offline_access` under **API permissions** for token renewal.[^3][^21]"
+        },
+        {
+          "text": "open **Certificates & secrets** → **Client secrets** → **New client secret**. copy the value. delete it there if exposed.[^8]"
+        },
+        {
+          "text": "on free (one custom connector), pro, max or ultra, choose **Connectors** → **+ Add** → **Add custom connector**. on team or enterprise, an owner chooses **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**.[^7]"
+        },
+        {
+          "label": "remote server url",
+          "code": "https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq"
+        },
+        {
+          "text": "choose **Continue**. name it **Microsoft Fabric IQ**. select **OAuth** → **Your own OAuth client**. enter the id and secret. select **Add** → **Connect** and sign in.[^7][^3]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "local codex 0.153.4 or newer can reuse an azure cli sign-in in the same environment.[^9][^10] the helper requests a fabric api token. its permissions can extend beyond the two above.[^9][^21]"
+        },
+        {
+          "label": "only if you need to sign in",
+          "code": "az login --tenant YOUR_TENANT_ID --allow-no-subscriptions"
+        },
+        {
+          "text": "merge this into `~/.codex/config.toml` and let codex run the helper. running it separately prints a token.[^9] the routing header pins the current v2 toolset.[^1][^10]"
+        },
+        {
+          "label": "fabric iq with the v2 toolset",
+          "code": "[mcp_servers.fabriciq]\nurl = \"https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq\"\nhttp_headers = { \"X-Variants\" = \"Fabric.Routing.FabricIQ.V2\" }\nhttp_headers_helper = '''az account get-access-token --resource https://api.fabric.microsoft.com --query \"{Authorization: join(' ', ['Bearer', accessToken])}\" --output json --only-show-errors'''"
+        },
+        {
+          "text": "restart codex. look for fabric iq in `/mcp`[^9]"
+        },
+        {
+          "text": "microsoft’s codex example pins v1. if calls fail or the tools differ, check the routing header and restart codex.[^9][^1]"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "direct sign-in remains unverified. grok build reads fabric iq’s advertised resource, which entra can reject with `AADSTS9010010`.[^11][^3] local codex with azure cli avoids that exchange.[^9]"
+        },
+        {
+          "text": "for desktop, register **Mobile and desktop applications** → `http://localhost:8787/callback`[^11][^5]"
+        },
+        {
+          "label": "merge into .cursor/mcp.json for this project",
+          "code": "{\n  \"mcpServers\": {\n    \"fabriciq\": {\n      \"url\": \"https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq\",\n      \"auth\": {\n        \"CLIENT_ID\": \"YOUR_CLIENT_ID\",\n        \"scopes\": [\"https://api.fabric.microsoft.com/.default\"]\n      }\n    }\n  }\n}"
+        },
+        {
+          "text": "sign in through your browser. add `offline_access` to `scopes` if you want automatic renewal.[^11][^3]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "direct sign-in remains unverified. entra can reject fabric iq’s advertised resource with `AADSTS9010010`.[^3] local codex with azure cli avoids that exchange.[^9]"
+        },
+        {
+          "text": "existing bots inherit enabled servers by default. narrow **Tools** → **Access** → **MCP servers** first.[^12]"
+        },
+        {
+          "text": "open **Plugins** → **MCP servers** → **Add server**. paste the url. enter your client id under **Edit details** → **Sign-in app**.[^12]"
+        },
+        {
+          "label": "server url",
+          "code": "https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq"
+        },
+        {
+          "label": "scopes",
+          "code": "https://api.fabric.microsoft.com/.default"
+        },
+        {
+          "text": "add `offline_access` after a space if you want automatic renewal.[^12][^21]"
+        },
+        {
+          "text": "save. add the displayed `127.0.0.1` callback to `publicClient.redirectUris` in entra’s **Manifest**.[^13][^14] use that callback even over https. choose **Sign in**.[^12]"
+        },
+        {
+          "text": "if the browser lands on an error page, copy the entire address-bar url. paste it into **Redirect URL** → **Complete sign-in** in the same session within five minutes. keep that url private.[^12]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "your app writes the dax. fabric iq runs it read-only.[^1] the table covers fabric iq tools. the token can authorize other fabric api operations.[^26]",
+    "rows": [
+      {
+        "label": "reports",
+        "cells": [
+          "find a report by name or browser url",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "report pages",
+        "cells": [
+          "inspect pages and visuals, sometimes only a subset",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "semantic models",
+        "cells": [
+          "read the schema and find stored values",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "query results",
+        "cells": [
+          "run dax against one model at a time",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "use fabric iq to read only the metadata for YOUR_REPORT_URL. what’s the name of one report page? skip dax and data rows.",
+    "why": "match the name to a side or bottom tab in **Reading view**.[^19] confirm the report url if it differs. metadata can omit pages.[^1]"
+  },
+  "sections": [
+    {
+      "h": "which switch controls reader access?",
+      "md": "hosted authoring needs **Users can use the Power BI Model Context Protocol server endpoint (preview)**. fabric iq ignores it.[^18][^1]\n\nif sign-in works but read-only users can’t find or query one model, ask someone with **Write** on it to turn **Copilot and Microsoft's MCP tools** back on under **Explore and AI access**. it’s on by default.[^2][^25]"
+    },
+    {
+      "h": "which server can edit a measure?",
+      "md": "power bi authoring needs **Write** for edits. use hosted authoring for fabric workspaces, including on mac. for power bi desktop or pbip files, use local authoring with a client like [claude desktop](/guides/claude-desktop-mcp-servers) on windows.[^16][^24]\n\nlocal authoring enables writes by default and asks once per database. it can delete tables or measures. back up first. use `--readonly` to block writes.[^17][^16]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "**Admin approval required**",
+      "why": "your tenant restricts app consent.",
+      "fix": "ask an entra admin to review both delegated permissions. reconnect after approval.",
+      "src": [
+        1,
+        3
+      ]
+    },
+    {
+      "see": "`AADSTS50011`",
+      "why": "the callback differs from the address in entra.",
+      "fix": "match the redirect uri exactly, including the hostname and path.",
+      "src": [
+        13
+      ]
+    },
+    {
+      "see": "`AADSTS9010010`",
+      "why": "entra rejects the resource path that fabric iq advertises during token exchange.",
+      "fix": "use the local codex setup above. its azure cli helper requests `https://api.fabric.microsoft.com` directly.",
+      "src": [
+        3,
+        9
+      ]
+    },
+    {
+      "see": "fabric iq can’t find your report",
+      "why": "you lack access, the name is ambiguous, or it’s a dashboard, paginated report or power bi app.",
+      "fix": "check that you can open the standard report in power bi. paste its browser url.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "your colleague gets a different total",
+      "why": "power bi still applies row-level and object-level security.",
+      "fix": "ask the model owner which rows each account can read.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "simpler": "need one chart’s numbers? select **More options** → **Show as a table** on the visual.[^20]",
+  "faq": [
+    {
+      "q": "why do older setups require build permission?",
+      "a": "the consumption preview at `/v1/mcp/powerbi` requires **Build**. microsoft now recommends fabric iq.[^22]"
+    },
+    {
+      "q": "why did my query stop at 250 rows?",
+      "a": "`ExecuteQuery` defaults to 250 rows. request a higher `maxRows` or group sales by month.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft: fabric iq mcp setup and tools",
+      "url": "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: fabric iq governance and model access",
+      "url": "https://learn.microsoft.com/en-us/fabric/iq/connectors/governance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: fabric iq setup for claude and third-party clients",
+      "url": "https://github.com/microsoft/fabriciq-thirdparty-plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: register an entra application",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: add a redirect uri",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp and oauth",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: remote custom connectors",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: create and manage client secrets",
+      "url": "https://learn.microsoft.com/en-us/entra/msidweb/authentication/client-secrets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: fabric mcp setup for local codex",
+      "url": "https://github.com/microsoft/skills-for-fabric/blob/main/mcp-setup/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp configuration and header helpers",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: static oauth and desktop callbacks",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "our docs: custom mcp servers and sign-in apps",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: loopback redirect uri restrictions",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reply-url",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: public client redirect uris in the app manifest",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-microsoft-graph-app-manifest",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: power bi mcp server choices and data handling",
+      "url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/mcp-servers-overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: hosted and local power bi authoring",
+      "url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/power-bi-authoring-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: local modeling server write defaults",
+      "url": "https://github.com/microsoft/powerbi-modeling-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: fabric integration tenant settings",
+      "url": "https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-integration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: report page tabs in reading view",
+      "url": "https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-report-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: show a visual’s data in reading view",
+      "url": "https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-reading-view",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: oauth scopes and offline access",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: earlier power bi consumption endpoint",
+      "url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/remote-mcp-server-get-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: tenant and organizations sign-in audiences",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/msal-client-application-configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local mcp servers on claude desktop",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: fabric iq item search and ai access controls",
+      "url": "https://learn.microsoft.com/en-us/fabric/iq/connectors/item-search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: delegated permissions for running fabric jobs",
+      "url": "https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/run-on-demand-item-job",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

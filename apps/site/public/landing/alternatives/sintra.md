@@ -112,6 +112,8 @@ set **Sending on your behalf** to **Ask every time** to review each send through
 
 ordinary edits can also go through without asking. give the writer read-only access to the app or choose **Ask for approval** to review changes. [9] [12]
 
+see also: [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business)
+
 ![A dusk bot’s Permissions panel with Ask for approval selected for actions and Ask every time selected for sends.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
 the settings to review edits and sends through connected apps. select both for each bot you want to supervise.

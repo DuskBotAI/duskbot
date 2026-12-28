@@ -83,6 +83,21 @@ export function loadConfig() { return readJson(path.join(seoDir, 'config.json'))
 export function loadRelease() { return readJson(path.join(seoDir, 'release.json')); }
 export function saveRelease(release) { fs.writeFileSync(path.join(seoDir, 'release.json'), JSON.stringify(release, null, 2) + '\n'); }
 
+// words that stop being true on a known day, such as an offer that ends: a record lists them as "until": [{ "day": the last day
+// they hold, "text": exactly those words }], and the first build after that day leaves them out
+export function dropPast(rec, today = new Date().toLocaleDateString('sv')) {
+  if (!rec.until) return rec;
+  const { until, ...rest } = rec;
+  for (const { day, text } of until) {
+    let found = 0;
+    const cut = (v) => (typeof v === 'string' ? (v.includes(text) ? (found++, v.replace(text, () => '')) : v) : Array.isArray(v) ? v.map(cut) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cut(x)])) : v);
+    const without = /^\d{4}-\d\d-\d\d$/.test(day || '') && text ? cut(rest) : null;
+    if (found !== 1) throw new Error(`${rec.path}: "until" needs a day and words that stand on the page exactly once`);
+    if (today > day) Object.assign(rest, without);
+  }
+  return rest;
+}
+
 export function loadRecords() {
   const root = path.join(seoDir, 'pages'), out = [];
   for (const type of fs.existsSync(root) ? fs.readdirSync(root) : []) {
@@ -96,6 +111,7 @@ export function loadRecords() {
       }
       if (rec.type !== type) throw new Error(`seo/pages/${type}/${file}: type is "${rec.type}" but the file sits in ${type}/`);
       if (!/^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,2}$/.test(rec.path || '')) throw new Error(`seo/pages/${type}/${file}: path "${rec.path}" is not a lowercase /address`);
+      rec = dropPast(rec);
       try { rec = TYPES[type].kind === 'plan' ? resolvePlanRecord(rec) : resolveFacts(rec); } catch (err) {
         if (process.env.SEO_CHECK === '1' && !(process.env.SEO_CHECK_ONLY || '').includes(rec.path)) { console.log(`warning: skipped seo/pages/${type}/${file}: ${err.message}`); continue; }
         throw err;

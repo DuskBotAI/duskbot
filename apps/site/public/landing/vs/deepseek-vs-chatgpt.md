@@ -42,8 +42,6 @@ pick chatgpt if you make images or want several chats to share files and instruc
 | peak api hours [13] [14] | 01:00 to 04:00 and 06:00 to 10:00 utc, monday through friday except chinese public holidays | no peak hours for gpt-6.2 sol |
 | age rules in the us [15] [2] | if you're under 18, read the terms with a legal guardian and get their consent | at least 13, with a parent or guardian's permission if you're under 18 |
 
-see also: [chatgpt alternatives](https://dusk.bot/alternatives/chatgpt)
-
 ## where do deepseek and chatgpt store your chats?
 
 deepseek stores your personal data in china, including prompts, uploaded files and chat history. [1] openai's us policy says chatgpt data can stay in the us or go to countries where its partners or providers operate. [2] neither personal chat app guarantees us-only storage.
@@ -68,6 +66,8 @@ the catch is size. hugging face lists 510 gb for deepseek's full v4.1 flash rele
 look at where the app sends your prompt. if a desktop app calls deepseek's api, deepseek still receives the text. [19] to keep a document on your machine, use the local model, keep logs there and leave external tools like web search off.
 
 openai doesn't offer a download of gpt-6.2 sol, one of the models in chatgpt. [12] [26] you can download openai's separate gpt-oss models. [27]
+
+see also: [qwen vs deepseek](https://dusk.bot/vs/qwen-vs-deepseek)
 
 ## which is better for long documents?
 
@@ -172,11 +172,11 @@ deepseek offers experimental scheduling in harness, a separate app. [7] you can 
 
 ## read next
 
+- [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**how do i find archived chats in chatgpt?** your archived chats still show up in search.](https://dusk.bot/guides/chatgpt-archived-chats)
+- [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

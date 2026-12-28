@@ -24,8 +24,6 @@ mcp gives those pieces a common connection standard. [1] anthropic introduced an
 
 on 9 december 2025, anthropic donated mcp to the agentic ai foundation under the linux foundation. [3] the name describes the connection; each server decides what it offers.
 
-see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp)
-
 ## name the task before choosing the connection
 
 **start with the file or service you keep going back to.** name the task, then see whether your app already reaches that material. an existing connection may be enough.
@@ -42,7 +40,7 @@ for a trusted mcp server, open plugins, then mcp servers. [4] that is a separate
 
 [claude connectors](https://dusk.bot/guides/claude-connectors) explains how anthropic’s connections also differ from dusk’s sign-in.
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [claude code plugins](https://dusk.bot/guides/claude-code-plugins)
 
 ## five questions before adding one
 
@@ -55,8 +53,6 @@ see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [skip 
 - **how do you remove access?** find the route before you need it
 
 mcp does not certify a server or promise an approval pause. if those answers are unclear, use files you intentionally attach while you find out.
-
-see also: [uninstall claude code](https://dusk.bot/guides/uninstall-claude-code)
 
 ## sometimes you need a method instead
 
@@ -112,11 +108,11 @@ find a narrower option before connecting it.
 
 ## read next
 
-- [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
+- [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
+- [**how do i install and enable hermes agent plugins?** see which plugins can run and when.](https://dusk.bot/guides/hermes-agent-plugins)
+- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,0 +1,107 @@
+{
+ "path": "/ja/claude-ryokin",
+ "en": "/ai-plans/claude",
+ "title": "Claudeの料金プラン比較｜Pro・Maxは日本円でいくら？",
+ "nav": "Claudeの料金",
+ "h1": "Claudeの料金プランを日本円で比較",
+ "description": "Claudeの無料版とPro・Max・Ultraの違いを解説。Webの税込額を1ドル160円で換算し、日本のApp Storeの料金と比較します。年払いの割引、支払い方法と請求書の確認手順、適格請求書についても紹介します。",
+ "keywords": [
+  "Claude 料金",
+  "Claude プラン",
+  "Claude Pro 料金",
+  "Claude Max 料金",
+  "Claude Ultra 料金",
+  "Claude 支払い方法",
+  "Claude 年払い",
+  "Claude 日本円"
+ ],
+ "answer": "Claudeは無料で使えます。[^claude-jp]Proの月払いは日本のApp Storeで{{local.jp.claude_app.pro.month}}、Webは1ドル160円で換算すると税込{{yen claude.pro.month 160 10}}です。[^claude-app-jp][^claude-jp][^jct-ja]この条件ならProはApp Store、MaxとUltraはWebのほうが安くなります。",
+ "sections": [
+  {
+   "h": "WebとApp Storeの月額を比較",
+   "md": "**Webの料金表は米ドル建てで、日本の消費税は別途かかります。**[^claude-jp]\n\nAnthropicは2026年4月1日から、日本向けの全プランに消費税10%を加算しています。[^jct-ja]たとえばProの月払いは、税抜{{claude.pro.month}}に10%を加えて{{tax claude.pro.month 10}}です。[^claude-jp][^jct-ja]\n\nWebの税込額を1ドル160円で換算し、2026年12月29日時点で日本のApp Storeの「アプリ内購入」に載っている金額と比べます。Appleの掲載ページには税込か税別かの記載がないため、掲載額をそのまま使っています。[^claude-app-jp]\n\n| プラン | Webの円換算例 | App Store |\n| --- | --- | --- |\n| Pro | {{yen claude.pro.month 160 10}} | {{local.jp.claude_app.pro.month}} |\n| Max | {{yen claude.max.month 160 10}} | {{local.jp.claude_app.max.month}} |\n| Ultra | {{yen claude.ultra.month 160 10}} | {{local.jp.claude_app.ultra.month}} |\n\n1ドル160円は比較用の仮定です。実際の円での負担額は為替レートによって変わります。"
+  },
+  {
+   "h": "Proの年払いはどれくらいお得？",
+   "md": "**WebでProを11か月以上使うなら、ドル建てでは年払いのほうが割安です。**[^claude-jp]\n\n公式料金表でProの欄に大きく表示される金額は、年払いを選んだ場合の月額換算です。実際には1年分をまとめて支払います。[^claude-jp]\n\nWebの税抜価格で計算すると、次のようになります。[^claude-jp]\n\n- 月払いを12か月続けた場合：{{claude.pro.month}}×12＝{{year12 claude.pro}}\n- 年払いの一括請求額：{{claude.pro.year}}\n- 年払いで節約できる金額：{{save claude.pro}}\n\n年払いの税込額は{{tax claude.pro.year 10}}で、1ドル160円なら{{yen claude.pro.year 160 10}}です。[^claude-jp][^jct-ja]日本のApp Storeの年払いは{{local.jp.claude_app.pro.year}}です。[^claude-app-jp]1ドル160円の条件では、年払いもApp Storeのほうがわずかに安くなります。\n\n数か月だけ使う予定なら、月払いを選ぶほうが出費を抑えられます。"
+  },
+  {
+   "h": "Free・Pro・Max・Ultraの選び方",
+   "md": "**調べ物や文章の下書きが中心なら、まずは無料版で十分です。**\n\n無料版でもWeb検索やファイル作成が使えます。個人向けの有料プランでは、選べるモデルや機能が増え、使用量の上限も上がります。[^claude-jp]\n\n| プラン | Webの税抜料金 | 主な機能・特典 |\n| --- | --- | --- |\n| Free | 無料 | Web検索、ファイル作成 |\n| Pro | {{claude.pro.month}} | Opus、Claude Code |\n| Max | {{claude.max.month}} | 混雑時の優先利用 |\n| Ultra | {{claude.ultra.month}} | 認証済みなら5時間制限なし |\n\nFreeで送れるメッセージ数は混雑状況によって変わります。[^claude-free-ja]たまに上限に達しても再開まで待てるなら、急いで課金する必要はありません。[Claude無料版の範囲と制限](/ja/claude-muryo)も参考にしてください。\n\n開発にClaude Codeを使いたいなら、Proから始められます。[^claude-jp]チャットと併用する場合は、[Claude Codeの料金](/ja/claude-code-ryokin)も確認しておきましょう。\n\nProで作業が頻繁に止まるならMaxが候補です。5時間ごとの上限と週間上限は、どちらもProの5倍です。Ultraは週間上限がProの10倍で、認証済みアカウントなら5時間ごとの制限がなくなります。[^claude-jp]"
+  },
+  {
+   "h": "使用量の上限に達したときの確認方法",
+   "md": "**プランを上げる前に、使用量が尽きたのか、会話が長くなりすぎたのかを確認しましょう。**\n\n「設定」→「使用量」を開くと、「現在のセッション」に使用量と残り時間が表示されます。週間上限の次回リセット日時も同じ画面で確認できます。[^limits-ja]\n\n- 5時間の上限は、最初のメッセージを送ってから5時間後にリセットされます。[^limits-ja]\n- 週間上限は、アカウントごとに決まった曜日と時刻にリセットされます。[^limits-ja]\n- 1つの会話で扱える情報量の上限に達した場合は、新しい会話を始めます。[^limits-ja]\n\n上限に達するのが長い資料を添付したときだけなら、ファイルの大きさや会話の長さも確認してください。使うモデルによっても上限に達するまでの回数は変わります。[^claude-jp]"
+  },
+  {
+   "h": "支払い方法と領収書の確認手順",
+   "md": "**Webで個人プランを契約する場合、使えるのはクレジットカードとデビットカードです。**[^claude-ios]\n\nWebで購入したPro・Max・Ultraの請求書は、次の手順で開けます。[^claude-ios]\n\n1. 画面左下のイニシャルか名前をクリックします。\n2. 「設定」→「請求」を開きます。\n3. 「請求書」で該当する請求書の横にある「表示」をクリックします。\n\nカードを変更するには、同じ画面でデフォルトの支払い方法の横にある「更新」を押します。新しいカード情報を入力し、もう一度「更新」を押すと、次回の請求から反映されます。前のカードは保存されたままで、デフォルトのカードが拒否された場合に請求されることがあります。使わないカードは「設定」→「請求」の3点メニューから削除してください。[^claude-ios]\n\niPhoneやAndroidのアプリ内で契約した場合は、App StoreまたはGoogle Playのアカウントで支払い方法と領収書を管理します。利用できる決済手段も各ストアが決めます。[^claude-ios]"
+  },
+  {
+   "h": "法人向けのTeamと適格請求書",
+   "md": "**Anthropicの適格請求書には、消費税額が日本円で記載されます。**[^jct-ja]\n\nTeamは2人から150人までで契約できるプランです。標準シートの1人あたりの税抜料金は、月払いで{{claude.team.month}}、年払いの月額換算で{{claude.team.year_month}}です。[^claude-pricing]\n\nAnthropicの適格請求書発行事業者登録番号は`T7700150134388`です。消費税の加算が始まった後も、請求通貨は変わっていません。[^jct-ja]\n\n同社によると、課税事業者である法人顧客は、同社が発行する適格請求書で仕入税額控除を受けられます。請求書についてはAnthropicのサポートへ、税務上の取り扱いは自社の税務担当者や会計士に問い合わせるよう案内しています。[^jct-ja]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Claude MaxやUltraにも年払いはありますか？",
+   "a": "Webの個人向けプランで年払いを選べるのはProだけです。MaxとUltraは月払いです。[^claude-jp]日本のApp Storeでも、年払いの掲載があるのはProだけです。[^claude-app-jp]"
+  },
+  {
+   "q": "Claude Codeを使うとチャットの残り使用量も減りますか？",
+   "a": "はい。Webのチャット、Claude Code、Claude Desktopなどは使用量の上限を共有します。Claude Codeで長時間作業すると、その分チャットで使える量も減ります。[^limits-ja]"
+  },
+  {
+   "q": "Claudeの請求書の宛名を会社名に変更できますか？",
+   "a": "はい。Webの「設定」→「請求」で支払い方法を追加または更新する際に、「請求書に別の名前を使用する」にチェックを入れます。支払い済みの請求書は変更も再発行もできないため、決済前に宛名を確認してください。[^claude-ios]"
+  },
+  {
+   "q": "Proの料金を払ったのに無料版のままなのはなぜですか？",
+   "a": "まず、契約時と同じメールアドレスでログインしているか確認してください。Webで契約した場合は「設定」→「請求」で直近の支払い状況も確認します。決済に失敗して無料版に戻っている場合は、支払い方法や請求情報を更新してください。[^claude-ios]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "claude-jp": {
+   "label": "Claude公式の料金プランと機能比較",
+   "url": "https://claude.com/ja/pricing",
+   "checked": "2026-12-29"
+  },
+  "jct-ja": {
+   "label": "Anthropicの日本の顧客向け消費税に関するお知らせ",
+   "url": "https://support.claude.com/ja/articles/14051822",
+   "checked": "2026-12-29"
+  },
+  "claude-app-jp": {
+   "label": "日本のApp Storeに掲載されたClaudeのアプリ内購入価格",
+   "url": "https://apps.apple.com/jp/app/claude-by-anthropic/id6473753684",
+   "checked": "2026-12-29"
+  },
+  "limits-ja": {
+   "label": "Claudeの使用量制限と会話の長さの制限",
+   "url": "https://support.claude.com/ja/articles/11647753",
+   "checked": "2026-12-29"
+  },
+  "claude-ios": {
+   "label": "Claudeの有料プランの請求と支払い方法に関するよくある質問",
+   "url": "https://support.claude.com/ja/articles/8325618",
+   "checked": "2026-12-29"
+  },
+  "claude-free-ja": {
+   "label": "Claudeの始め方と無料プランの使用制限",
+   "url": "https://support.claude.com/ja/articles/8114491",
+   "checked": "2026-12-29"
+  },
+  "claude-pricing": {
+   "label": "Claude公式のTeamプラン料金（英語）",
+   "url": "https://claude.com/pricing",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

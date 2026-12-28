@@ -31,7 +31,7 @@ the api charges for incoming and outgoing text separately. rates per million tex
 
 output costs more. pricing everything at the input rate makes your estimate look pleasantly wrong.
 
-see also: [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude), [api or subscription](https://dusk.bot/ai-plans/api-or-plan)
+see also: [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [api or subscription](https://dusk.bot/ai-plans/api-or-plan)
 
 ## three invented bills, with the sums shown
 

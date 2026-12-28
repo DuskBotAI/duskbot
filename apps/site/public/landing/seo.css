@@ -264,3 +264,17 @@
   .seo-fig-lanes p b { margin: 0; }
   .seo-fig-lanes ul { grid-column: 1 / -1; margin-top: 6px; }
 }
+
+/* japanese: the brand face has no kana or kanji, so latin letters keep it and the rest comes from the reader's system. tight
+   tracking and leading made for latin squash it, headings break between phrases where the browser can, and strict line
+   breaking keeps small kana and closing marks off the start of a line */
+html:lang(ja) { --sans: "General Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif; --mono: "Geist Mono", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, monospace; }
+html:lang(ja) body { line-break: strict; }
+html:lang(ja) main :is(h1, h2, h3, p, li, td, th, a, b, .lede), html:lang(ja) .foot * { letter-spacing: 0; }
+html:lang(ja) main :is(h1, h2, h3, th) { word-break: auto-phrase; }
+html:lang(ja) .seo-top h1 { font-size: clamp(28px, 3.7vw, 44px); line-height: 1.32; letter-spacing: -0.01em; }
+html:lang(ja) .prose h2 { font-size: 25px; line-height: 1.42; }
+html:lang(ja) .prose h3 { line-height: 1.5; }
+html:lang(ja) .prose :is(p, li, td), html:lang(ja) .seo-top .seo-answer { line-height: 1.85; text-wrap: wrap; }
+html:lang(ja) .prose :is(td, th) { line-height: 1.6; }
+html:lang(ja) .prose sup { line-height: 0; }

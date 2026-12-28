@@ -37,7 +37,7 @@ if you're choosing a chat app, compare gemini with chatgpt. [4] google ai plus, 
 | how plans affect search [1] [2] [5] | google ai plus, pro and ultra raise gemini app limits. pro and ultra also add models in ai mode | you can search on any plan or without signing in. usage limits vary by plan |
 | what can go wrong [1] [2] | ai mode can miss context on a page it links to | a search citation can be out of date or wrong |
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+see also: [notebooklm vs chatgpt](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 
 ## is google ai mode the same as the gemini app?
 
@@ -46,6 +46,8 @@ no. ai mode is part of google search. google uses the name gemini for both its c
 - **in google search**, the summary above some results is an ai overview. you can ask a follow-up there and move into ai mode without repeating the original question. [6]
 - **in the gemini app**, you can ask the assistant to summarize gmail threads or add events to google calendar. those connections need your permission. on the web and on iphone, they stop working if you turn off gemini history. [4]
 - **on a subscription screen**, compare [google ai plans](https://dusk.bot/ai-plans/gemini) with [chatgpt plans](https://dusk.bot/ai-plans/chatgpt). google includes extra storage for drive, gmail and photos. [5] count that storage only if you'd pay for it separately.
+
+see also: [google ai mode vs gemini](https://dusk.bot/vs/google-ai-mode-vs-gemini)
 
 ## does chatgpt search the web every time?
 
@@ -125,11 +127,11 @@ both can. ai mode can alert you to price drops in the google app. you must be 18
 
 ## read next
 
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+- [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
+- [**is perplexity better than gemini for research?** find the source or work inside google docs.](https://dusk.bot/vs/perplexity-vs-gemini)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**how much water does chatgpt use?** cooling is only part of the water bill.](https://dusk.bot/guides/how-much-water-does-chatgpt-use)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

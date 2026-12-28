@@ -952,5 +952,1244 @@
   "file": "seo/pages/pillar/use-your-ai-subscription.json",
   "after": "962988e6f5a7715cdb866884c6c8d14e30314e27",
   "note": "By hand: opens with a plain answer that names dusk bot, who it fits and when another app is better."
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--chatgpt-go-vs-plus",
+  "path": "/ai-plans/chatgpt-go-vs-plus",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--is-chatgpt-pro-worth-it",
+  "path": "/ai-plans/is-chatgpt-pro-worth-it",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-chatgpt-apps",
+  "path": "/guides/best-chatgpt-apps",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--can-chatgpt-analyze-videos",
+  "path": "/guides/can-chatgpt-analyze-videos",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--can-chatgpt-edit-photos",
+  "path": "/guides/can-chatgpt-edit-photos",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--can-chatgpt-make-videos",
+  "path": "/guides/can-chatgpt-make-videos",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-chatgpt-subscription",
+  "path": "/guides/cancel-chatgpt-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-archived-chats",
+  "path": "/guides/chatgpt-archived-chats",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-canvas",
+  "path": "/guides/chatgpt-canvas",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-cover-letter",
+  "path": "/guides/chatgpt-cover-letter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-email",
+  "path": "/guides/chatgpt-email",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-family-plan",
+  "path": "/guides/chatgpt-family-plan",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-flyer",
+  "path": "/guides/chatgpt-flyer",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-for-brainstorming",
+  "path": "/guides/chatgpt-for-brainstorming",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-for-content-creation",
+  "path": "/guides/chatgpt-for-content-creation",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-for-small-business",
+  "path": "/guides/chatgpt-for-small-business",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-free-trial",
+  "path": "/guides/chatgpt-free-trial",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-gift-card",
+  "path": "/guides/chatgpt-gift-card",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-grammar-check",
+  "path": "/guides/chatgpt-grammar-check",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-image-limit",
+  "path": "/guides/chatgpt-image-limit",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-not-working",
+  "path": "/guides/chatgpt-not-working",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-prompts",
+  "path": "/guides/chatgpt-prompts",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-resume-prompts",
+  "path": "/guides/chatgpt-resume-prompts",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-student-discount",
+  "path": "/guides/chatgpt-student-discount",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-translate",
+  "path": "/guides/chatgpt-translate",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-unusual-activity",
+  "path": "/guides/chatgpt-unusual-activity",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-watermark",
+  "path": "/guides/chatgpt-watermark",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-without-login",
+  "path": "/guides/chatgpt-without-login",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--chatgpt-wrapped",
+  "path": "/guides/chatgpt-wrapped",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--delete-chatgpt-account",
+  "path": "/guides/delete-chatgpt-account",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--delete-chatgpt-history",
+  "path": "/guides/delete-chatgpt-history",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--does-copilot-use-chatgpt",
+  "path": "/guides/does-copilot-use-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--export-chatgpt",
+  "path": "/guides/export-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--how-accurate-is-chatgpt",
+  "path": "/guides/how-accurate-is-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--how-much-water-does-chatgpt-use",
+  "path": "/guides/how-much-water-does-chatgpt-use",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--is-chatgpt-safe",
+  "path": "/guides/is-chatgpt-safe",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--things-to-never-tell-chatgpt",
+  "path": "/guides/things-to-never-tell-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--why-is-chatgpt-so-slow",
+  "path": "/guides/why-is-chatgpt-so-slow",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-model-for-hermes-agent",
+  "path": "/guides/best-model-for-hermes-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-connectors",
+  "path": "/guides/grok-bot-connectors",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-for-teams",
+  "path": "/guides/grok-bot-for-teams",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-for-windows",
+  "path": "/guides/grok-bot-for-windows",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-not-working",
+  "path": "/guides/grok-bot-not-working",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-prompts",
+  "path": "/guides/grok-bot-prompts",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-review",
+  "path": "/guides/grok-bot-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-dashboard",
+  "path": "/guides/hermes-agent-dashboard",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-discord",
+  "path": "/guides/hermes-agent-discord",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-kanban",
+  "path": "/guides/hermes-agent-kanban",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-mobile",
+  "path": "/guides/hermes-agent-mobile",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-plugins",
+  "path": "/guides/hermes-agent-plugins",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-review",
+  "path": "/guides/hermes-agent-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-use-cases",
+  "path": "/guides/hermes-agent-use-cases",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-vps",
+  "path": "/guides/hermes-agent-vps",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--is-grok-bot-safe",
+  "path": "/guides/is-grok-bot-safe",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-change-model",
+  "path": "/guides/openclaw-change-model",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-codex",
+  "path": "/guides/openclaw-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-command-not-found",
+  "path": "/guides/openclaw-command-not-found",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-commands",
+  "path": "/guides/openclaw-commands",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-discord",
+  "path": "/guides/openclaw-discord",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-docker",
+  "path": "/guides/openclaw-docker",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-gemini",
+  "path": "/guides/openclaw-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-gui-501-gateway-error",
+  "path": "/guides/openclaw-gui-501-gateway-error",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-heartbeat",
+  "path": "/guides/openclaw-heartbeat",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-home-assistant",
+  "path": "/guides/openclaw-home-assistant",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-imessage",
+  "path": "/guides/openclaw-imessage",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-ios",
+  "path": "/guides/openclaw-ios",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-macos-app",
+  "path": "/guides/openclaw-macos-app",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-memory",
+  "path": "/guides/openclaw-memory",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-ollama",
+  "path": "/guides/openclaw-ollama",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-openrouter",
+  "path": "/guides/openclaw-openrouter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-pairing-required",
+  "path": "/guides/openclaw-pairing-required",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-raspberry-pi",
+  "path": "/guides/openclaw-raspberry-pi",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-review",
+  "path": "/guides/openclaw-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-sandbox",
+  "path": "/guides/openclaw-sandbox",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-system-requirements",
+  "path": "/guides/openclaw-system-requirements",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-tutorial",
+  "path": "/guides/openclaw-tutorial",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-whatsapp",
+  "path": "/guides/openclaw-whatsapp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--uninstall-hermes-agent",
+  "path": "/guides/uninstall-hermes-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-bot-vs-chatgpt",
+  "path": "/vs/grok-bot-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-bot-vs-grok",
+  "path": "/vs/grok-bot-vs-grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-bot-vs-hermes-agent",
+  "path": "/vs/grok-bot-vs-hermes-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--hermes-agent-vs-claude-code",
+  "path": "/vs/hermes-agent-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--hermes-agent-vs-opencode",
+  "path": "/vs/hermes-agent-vs-opencode",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-openrouter",
+  "path": "/guides/claude-code-openrouter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-settings",
+  "path": "/guides/claude-code-settings",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--install-claude-code-ubuntu",
+  "path": "/guides/install-claude-code-ubuntu",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--chatgpt-work-vs-codex",
+  "path": "/vs/chatgpt-work-vs-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--cline-vs-claude-code",
+  "path": "/vs/cline-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--devin-vs-claude-code",
+  "path": "/vs/devin-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--perplexity-computer-vs-claude-cowork",
+  "path": "/vs/perplexity-computer-vs-claude-cowork",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--gpt-5-6-sol-vs-fable-5",
+  "path": "/vs/gpt-5-6-sol-vs-fable-5",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-themes",
+  "path": "/guides/claude-code-themes",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--restart-claude-code",
+  "path": "/guides/restart-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--replit-vs-claude-code",
+  "path": "/vs/replit-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-exited-with-code-1",
+  "path": "/guides/claude-code-exited-with-code-1",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-cheat-sheet",
+  "path": "/guides/claude-code-cheat-sheet",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-md-vs-agents-md",
+  "path": "/guides/claude-md-vs-agents-md",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--reduce-claude-code-token-usage",
+  "path": "/guides/reduce-claude-code-token-usage",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-subagents",
+  "path": "/guides/claude-code-subagents",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-mcp-servers",
+  "path": "/guides/claude-code-mcp-servers",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-rules",
+  "path": "/guides/claude-code-rules",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--pi-vs-claude-code",
+  "path": "/vs/pi-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--codex-vs-copilot",
+  "path": "/vs/codex-vs-copilot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--qwen-vs-deepseek",
+  "path": "/vs/qwen-vs-deepseek",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-tmux",
+  "path": "/guides/claude-code-tmux",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--lovable-vs-claude-code",
+  "path": "/vs/lovable-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-terminal-for-claude-code",
+  "path": "/guides/best-terminal-for-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--cursor-vs-claude-code-vs-codex",
+  "path": "/vs/cursor-vs-claude-code-vs-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--meta-ai-vs-chatgpt",
+  "path": "/vs/meta-ai-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--notebooklm-vs-chatgpt",
+  "path": "/vs/notebooklm-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-vs--opencode-vs-cursor",
+  "path": "/vs/opencode-vs-cursor",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-compact",
+  "path": "/guides/claude-code-compact",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--openrouter",
+  "path": "/ai-plans/openrouter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--perplexity",
+  "path": "/ai-plans/perplexity",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-alternatives--cursor",
+  "path": "/alternatives/cursor",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-agent-you-can-text",
+  "path": "/guides/ai-agent-you-can-text",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-agents-for-ecommerce",
+  "path": "/guides/ai-agents-for-ecommerce",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-agents-for-small-business",
+  "path": "/guides/ai-agents-for-small-business",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-assistant-for-linux",
+  "path": "/guides/ai-assistant-for-linux",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-assistant-for-mac",
+  "path": "/guides/ai-assistant-for-mac",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-assistant-for-windows",
+  "path": "/guides/ai-assistant-for-windows",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-for-real-estate-agents",
+  "path": "/guides/ai-for-real-estate-agents",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-project-manager",
+  "path": "/guides/ai-project-manager",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-sales-agent",
+  "path": "/guides/ai-sales-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-app-for-android",
+  "path": "/guides/best-ai-app-for-android",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-app-for-iphone",
+  "path": "/guides/best-ai-app-for-iphone",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-for-data-analysis",
+  "path": "/guides/best-ai-for-data-analysis",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-computer-use-agent",
+  "path": "/guides/best-computer-use-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-free-ai-agent",
+  "path": "/guides/best-free-ai-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--best-private-ai",
+  "path": "/guides/best-private-ai",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--discord-ai-bot",
+  "path": "/guides/discord-ai-bot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--open-source-ai-assistant",
+  "path": "/guides/open-source-ai-assistant",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--telegram-ai-agent",
+  "path": "/guides/telegram-ai-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--claude-code-vs-gemini-cli",
+  "path": "/ai-plans/claude-code-vs-gemini-cli",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--codex-vs-opencode",
+  "path": "/ai-plans/codex-vs-opencode",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-alternatives--grok",
+  "path": "/alternatives/grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-alternatives--notebooklm",
+  "path": "/alternatives/notebooklm",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-glossary--what-does-grok-mean",
+  "path": "/glossary/what-does-grok-mean",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--can-perplexity-generate-images",
+  "path": "/guides/can-perplexity-generate-images",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-copilot-subscription",
+  "path": "/guides/cancel-copilot-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-gemini-subscription",
+  "path": "/guides/cancel-gemini-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-grok-subscription",
+  "path": "/guides/cancel-grok-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--cancel-perplexity-subscription",
+  "path": "/guides/cancel-perplexity-subscription",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--copilot-for-powerpoint",
+  "path": "/guides/copilot-for-powerpoint",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--delete-grok-account",
+  "path": "/guides/delete-grok-account",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--gemini-gems",
+  "path": "/guides/gemini-gems",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--gemini-in-google-messages",
+  "path": "/guides/gemini-in-google-messages",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-5-release-date",
+  "path": "/guides/grok-5-release-date",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-cli",
+  "path": "/guides/grok-cli",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-free-trial",
+  "path": "/guides/grok-free-trial",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-heavy",
+  "path": "/guides/grok-heavy",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-high-demand",
+  "path": "/guides/grok-high-demand",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-login",
+  "path": "/guides/grok-login",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-not-working",
+  "path": "/guides/grok-not-working",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-video-generator",
+  "path": "/guides/grok-video-generator",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-video-limit",
+  "path": "/guides/grok-video-limit",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--how-to-use-grok",
+  "path": "/guides/how-to-use-grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--is-grok-free",
+  "path": "/guides/is-grok-free",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--is-perplexity-free",
+  "path": "/guides/is-perplexity-free",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-api",
+  "path": "/guides/notebooklm-api",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-for-studying",
+  "path": "/guides/notebooklm-for-studying",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-mcp",
+  "path": "/guides/notebooklm-mcp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--notebooklm-pricing",
+  "path": "/guides/notebooklm-pricing",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--perplexity-finance",
+  "path": "/guides/perplexity-finance",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--perplexity-mcp",
+  "path": "/guides/perplexity-mcp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--perplexity-review",
+  "path": "/guides/perplexity-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--turn-off-gemini",
+  "path": "/guides/turn-off-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--turn-off-gemini-in-google-docs",
+  "path": "/guides/turn-off-gemini-in-google-docs",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--youtube-to-notebooklm",
+  "path": "/guides/youtube-to-notebooklm",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--github-copilot-vs-microsoft-copilot",
+  "path": "/vs/github-copilot-vs-microsoft-copilot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--google-ai-mode-vs-gemini",
+  "path": "/vs/google-ai-mode-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--google-assistant-vs-gemini",
+  "path": "/vs/google-assistant-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-vs-gemini",
+  "path": "/vs/grok-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--groq-vs-grok",
+  "path": "/vs/groq-vs-grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--notebooklm-vs-gemini",
+  "path": "/vs/notebooklm-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--perplexity-vs-chatgpt-vs-claude",
+  "path": "/vs/perplexity-vs-chatgpt-vs-claude",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--perplexity-vs-gemini",
+  "path": "/vs/perplexity-vs-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
  }
 ]

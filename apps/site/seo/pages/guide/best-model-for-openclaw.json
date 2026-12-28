@@ -31,7 +31,8 @@
     "/guides/is-openclaw-safe",
     "/guides/self-hosted-ai-agent",
     "/alternatives/openclaw",
-    "/guides/claude-subscription-vs-api"
+    "/guides/claude-subscription-vs-api",
+    "/guides/openclaw-ollama"
   ],
   "art": {
     "label": "OpenClaw",

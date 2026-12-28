@@ -3,6 +3,7 @@
 // build. each page names its english counterpart ("en"), and both name each other with hreflang.
 //   {{claude.pro.month}} {{local.de.chatgpt.plus.month}}   a value, written the way the language writes money
 //   {{year12 claude.pro}} {{save claude.pro}} {{months claude.pro}} {{times ref 2}} {{sum a b}} {{diff a b}} {{less month 12 year}}   sums
+//   {{tax claude.pro.month 10}} {{yen claude.pro.month 150 10}}   with 10% tax added; the same at 150 yen to the dollar
 //   [^claude-pricing]   a source by its name in plans.json, or in the record's own "sources"
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,7 +45,8 @@ const cents = (v) => Math.round(v * 100) / 100;
 export function resolve(rec) {
   const { locale } = LANGS[rec.lang];
   const count = (v) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(v);
-  const money = (v, currency) => new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: Number.isInteger(cents(v)) ? 0 : 2, maximumFractionDigits: 2 }).format(cents(v)).replace(/ /g, ' ');
+  // japanese puts the unit after the number, as a word
+  const money = (v, currency) => rec.lang === 'ja' && ['JPY', 'USD'].includes(currency) ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: Number.isInteger(cents(v)) ? 0 : 2, maximumFractionDigits: currency === 'JPY' ? 0 : 2 }).format(cents(v))}${currency === 'JPY' ? '円' : 'ドル'}` : new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: Number.isInteger(cents(v)) ? 0 : 2, maximumFractionDigits: 2 }).format(cents(v)).replace(/ /g, ' ');
   const isMoney = (ref) => ref.startsWith('local.') ? Boolean(local(ref).currency) : /\.(?:month|year|year_month|api_credit|in|out)$/.test(ref);
   const num = (ref) => { const v = valueOf(ref); if (typeof v !== 'number') throw new Error(`${rec.file}: ${ref} is words in english; say it in ${rec.lang}`); return v; };
   const FN = {
@@ -56,6 +58,8 @@ export function resolve(rec) {
     sum: (...r) => money(r.reduce((t, x) => t + num(x), 0), currencyOf(r[0])),
     diff: (a, b) => money(num(a) - num(b), currencyOf(a)),
     less: (a, k, b) => money(num(a) * Number(k) - num(b), currencyOf(a)),
+    tax: (a, pct) => money(num(a) * (1 + Number(pct) / 100), currencyOf(a)),
+    yen: (a, rate, pct = 0) => money(Math.round(num(a) * (1 + Number(pct) / 100) * Number(rate)), 'JPY'),
     ratio: (a, b) => count(Math.round(num(a) / num(b) * 10) / 10),
   };
   const order = [], own = rec.sources || {};
@@ -78,10 +82,12 @@ const BANNED = /\u2014|open[- ]source-app|quelloffene App/i;
 export function problems(raw, page, { builtPaths }) {
   const out = [], say = (t) => out.push(`${raw.path}: ${t}`), all = JSON.stringify([raw.title, raw.description, raw.h1, raw.answer, raw.sections, raw.faq]);
   if (!raw.path.startsWith(`/${raw.lang}/`)) say(`its address must start with /${raw.lang}/`);
-  if (page.title.length < 30 || page.title.length > 65) say(`title is ${page.title.length} characters (30 to 65)`);
-  if (page.description.length < 70 || page.description.length > 165) say(`description is ${page.description.length} characters (70 to 165)`);
+  const [tMin, tMax, dMin, dMax] = raw.lang === 'ja' ? [15, 40, 45, 125] : [30, 65, 70, 165];
+  if (page.title.length < tMin || page.title.length > tMax) say(`title is ${page.title.length} characters (${tMin} to ${tMax})`);
+  if (page.description.length < dMin || page.description.length > dMax) say(`description is ${page.description.length} characters (${dMin} to ${dMax})`);
   if (BANNED.test(all)) say('an em dash or a banned word');
-  const typed = all.replace(/\{\{[^}]+\}\}/g, '').match(/(?:US\$|R\$|[$€]) ?\d[\d.,]*|\d[\d.,]* ?(?:[$€]|US-Dollar|Euro\b|dólares|reais)/);
+  // 1ドル160円 is the rate a worked sum uses, not a price
+  const typed = all.replace(/\{\{[^}]+\}\}/g, '').replace(/1ドル(?:=|＝|約|が)?\d+(?:\.\d+)?円/g, '').match(/(?:US\$|R\$|[$€¥￥]) ?\d[\d.,]*|\d[\d.,]* ?(?:[$€円]|ドル|US-Dollar|Euro\b|dólares|reais)/);
   if (typed && !(raw.typed || []).some((t) => t.text === typed[0])) say(`"${typed[0]}" is typed; name the value in seo/facts/plans.json`);
   if (/\{\{|\[\^[a-z]/.test(JSON.stringify([page.answer, page.sections, page.faq]))) say('a mark was not filled in');
   if (!page.sources.length) say('no sources');
@@ -91,6 +97,8 @@ export function problems(raw, page, { builtPaths }) {
 }
 
 const day = (iso, lang) => new Intl.DateTimeFormat(LANGS[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+// a japanese heading has no letters an address can use, so its place on the page names it
+const anchor = (lang, kind, i, s) => (lang === 'ja' ? `${kind}-${i + 1}` : slug(s));
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // pages: every record, as loadPages gives them. approved ones are written and go in the sitemap. SEO_PREVIEW=1 writes the
@@ -104,12 +112,12 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
   for (const { raw, p } of ready) {
     const L = LANGS[p.lang];
     for (const f of problems(raw, p, { builtPaths: known })) console.warn(`language warning: ${f}`);
-    const md = (s) => stacked(markdown(s)).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
+    const md = (s) => stacked(markdown(s)).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `${p.lang === 'ja' ? '\u2060' : ''}<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
     const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
     const side = `<div role="group" aria-label="${L.all}"><p class="nh" aria-hidden="true">${L.all}</p><ul>${ready.filter((x) => x.p.lang === p.lang).map(({ p: x }) => `<li><a href="${x.path}"${x.path === p.path ? ' aria-current="page"' : ''}>${esc(x.nav)}</a></li>`).join('')}</ul></div>`;
     const read = p.sources.map((s) => s.checked).filter(Boolean).sort()[0];
     const time = (iso) => `<time datetime="${iso}">${day(iso, p.lang)}</time>`;
-    const secs = p.sections.map((s) => `<section class="seo-sec" aria-labelledby="${slug(s.h)}"><h2 id="${slug(s.h)}">${esc(s.h)}</h2>\n${md(s.md)}\n</section>`).join('\n');
+    const secs = p.sections.map((s, i) => `<section class="seo-sec" aria-labelledby="${anchor(p.lang, 'section', i, s.h)}"><h2 id="${anchor(p.lang, 'section', i, s.h)}">${esc(s.h)}</h2>\n${md(s.md)}\n</section>`).join('\n');
     const link = (s) => (s.url.startsWith('/') ? `<a href="${s.url}">${esc(s.label)}</a>` : `<a href="${esc(s.url)}" rel="nofollow noopener">${esc(s.label)}</a>`);
     const body = `<div class="docs wrap seo">
 <aside class="docs-side"><nav class="docs-nav" aria-label="${L.all}">${side}</nav></aside>
@@ -120,12 +128,12 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
 <p class="lede seo-answer">${inline(p.answer)}</p>
 <p class="seo-meta seo-boiler">${L.by} <a href="/about">dusk bot</a> · ${L.edited} ${time(p.updated)}${read ? ` · ${L.sourcesRead} ${time(read)}` : ''}</p></header>
 ${secs}
-${p.faq?.length ? `<section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">${L.questionsH}</h2>${p.faq.map((q) => `<h3 id="${slug(q.q)}">${esc(q.q)}</h3>\n${md(q.a)}`).join('\n')}</section>` : ''}
+${p.faq?.length ? `<section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">${L.questionsH}</h2>${p.faq.map((q, i) => `<h3 id="${anchor(p.lang, 'question', i, q.q)}">${esc(q.q)}</h3>\n${md(q.a)}`).join('\n')}</section>` : ''}
 <aside class="seo-cta seo-boiler" aria-label="dusk bot">${bot('kit', 'violet')}<div><p>${esc(L.cta)}</p><a class="btn dark" href="/download">${esc(L.button)}</a></div></aside>
-<section class="seo-sources seo-boiler" aria-labelledby="sources"><h2 id="sources">${L.sources}</h2><ol>${p.sources.map((s, i) => `<li id="src-${i + 1}">${link(s)}${s.checked ? `, ${L.read} ${time(s.checked)}` : ''}</li>`).join('')}</ol></section>
+<section class="seo-sources seo-boiler" aria-labelledby="sources"><h2 id="sources">${L.sources}</h2><ol>${p.sources.map((s, i) => `<li id="src-${i + 1}">${link(s)}${s.checked ? `${L.comma || ', '}${L.read} ${time(s.checked)}` : ''}</li>`).join('')}</ol></section>
 <p class="seo-made seo-boiler" id="how-made">${esc(L.made)}</p>
 </article>
-<aside class="doc-toc"><nav aria-label="${L.onPage}"><h2>${L.onPage}</h2><ol>${p.sections.map((s) => `<li><a href="#${slug(s.h)}">${esc(s.h)}</a></li>`).join('')}${p.faq?.length ? `<li><a href="#questions">${L.questionsH}</a></li>` : ''}<li><a href="#sources">${L.sources}</a></li></ol></nav></aside>
+<aside class="doc-toc"><nav aria-label="${L.onPage}"><h2>${L.onPage}</h2><ol>${p.sections.map((s, i) => `<li><a href="#${anchor(p.lang, 'section', i, s.h)}">${esc(s.h)}</a></li>`).join('')}${p.faq?.length ? `<li><a href="#questions">${L.questionsH}</a></li>` : ''}<li><a href="#sources">${L.sources}</a></li></ol></nav></aside>
 </div>`;
     const plain = (s) => text(markdown(String(s).replace(/\[\^\d+\]/g, '')));
     const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['dusk bot', '/'], [p.nav, p.path]].map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${at}` })) },

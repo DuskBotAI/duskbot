@@ -26,6 +26,8 @@ web and mobile support lists pro, max, ultra and team, with team in beta there. 
 
 match your distribution and plan to those options before installing.
 
+see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
+
 ## the desktop window doesn't keep new tasks local
 
 **new cowork tasks keep running in the cloud.** since 6 october 2026, new cowork tasks on pro, max and ultra run in the cloud. anthropic removed **only on your computer**. you can't switch it back. [1]
@@ -34,7 +36,7 @@ for files that must stay local, this is the decision to make before starting. wh
 
 the [laptop-closed guide](https://dusk.bot/agents-when-laptop-closed) explains which computer has to stay awake.
 
-see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork), [perplexity computer vs claude cowork](https://dusk.bot/vs/perplexity-computer-vs-claude-cowork)
 
 ## cowork is becoming part of claude
 
@@ -113,11 +115,11 @@ match the named distribution and keep the beta label visible.
 
 ## read next
 
+- [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
+- [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
+- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

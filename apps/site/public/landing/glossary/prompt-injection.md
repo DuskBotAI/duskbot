@@ -16,8 +16,6 @@ an email you asked it to summarize can tell it to do something else. if the bot 
 
 prompt injection is an attempt to make an ai follow instructions from someone who has no authority over its task.
 
-see also: [openclaw web search](https://dusk.bot/guides/openclaw-web-search)
-
 ## an example
 
 **loretta wants the delivery window from a warehouse email.** in this example, the email also asks her assistant to send back the staff rota. a useful answer gives the delivery window and flags the unrelated request. the warehouse can request the rota. only loretta can decide to share it.

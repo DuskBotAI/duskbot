@@ -1,0 +1,248 @@
+{
+  "path": "/guides/is-perplexity-free",
+  "type": "guide",
+  "title": "Is Perplexity free? Search limits and when to pay",
+  "nav": "is perplexity free?",
+  "h1": "is perplexity free?",
+  "description": "Perplexity Free includes 3 Pro Searches a day and 1 Research query a month. Compare upload limits, see what costs credits and turn off AI training.",
+  "keyword": "is perplexity free",
+  "keywords": [
+    "is perplexity free",
+    "is perplexity ai free",
+    "perplexity free vs pro",
+    "perplexity free plan limits"
+  ],
+  "answer": "yes, perplexity gives you 3 pro searches a day and 1 research query a month for free.[^1] ordinary web searches cost nothing and use no computer credits.[^2][^8] perplexity calls basic searches “practically unlimited” and gives no daily count.[^1] techpilot reports that you can search while signed out.[^10] some accounts outside the us now get one weekly allowance in place of those counts.[^11]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "perplexity",
+    "search",
+    "pricing",
+    "research"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/perplexity",
+    "/guides/can-perplexity-generate-images",
+    "/guides/perplexity-review"
+  ],
+  "art": {
+    "props": [
+      "p-magnifier",
+      "s-coins"
+    ],
+    "bubble": "does this cost extra?",
+    "label": "Perplexity"
+  },
+  "og_line": "what you get before you pay for pro.",
+  "sections": [
+    {
+      "h": "how do i ask a question without spending computer credits?",
+      "md": "**look for the magnifying glass before you send your question.** the web home page remembers which mode you last used there.[^8]\n\n1. open the home page or select **New session** in the sidebar.[^8]\n2. choose **Search** in the message box. that's the magnifying glass.[^8]\n\n```\ncan i take a folding bike on a weekday morning train from london to brighton, and can you link to each operator's bike policy?\n```\n\nyou also get links to the original sources behind each web answer.[^3]\n\nperplexity can apply pro search automatically on eligible plans.[^3] if you started a computer task by mistake, open a new session. you can't switch an active computer session to search.[^8]\n\n**see an effort menu that says Instant?** perplexity is merging search and computer on the web for free and pro accounts outside the us.[^11] **Instant** does what search did.[^11]\n\nfree accounts get a weekly instant allowance, and perplexity says it isn't unlimited.[^11] research reports draw from it too, with no monthly count of their own.[^11] see what's left in **Settings** → **Usage and credits**.[^11]"
+    },
+    {
+      "h": "when is perplexity pro worth paying for?",
+      "md": "**stay on free if you mainly want answers with sources.** even after you use all 3 pro searches for the day, you can still run basic searches.[^1]\n\nconsider pro if you regularly need more than one research report a month or larger file uploads.[^1][^5]\n\nbefore paying, look at the plan name beside any search count. perplexity quotes 400 pro searches a week for **enterprise pro**.[^1] it gives no exact weekly search count or monthly research count for individual pro.[^1]\n\nif you need a particular model for your work, that's a separate reason to pay. free lets perplexity choose. pro lets you pick from advanced models.[^1][^2]"
+    },
+    {
+      "h": "why does a small pdf trigger an upgrade prompt?",
+      "md": "**even a tiny pdf can hit your weekly upload limit.** click **+ Attach** in the search bar when starting a session. an upgrade prompt can mean you've used your allowance.[^5]\n\n- **what counts?** pasted screenshots and files you attach from google drive use the same allowance as pdfs.[^5]\n- **when can you retry?** each upload stops counting after {{products.perplexity-uploads.upload_window}}.[^5] a monday upload frees up space before a friday upload from the same week.[^5]\n- **where's the counter?** settings doesn't show how many uploads you have left. search uploads use no computer credits, so the usage page leaves them out.[^5]\n\nif the pdf goes through but the answer misses a detail, name the section in your next question. perplexity extracts selected passages from long files.[^5]"
+    },
+    {
+      "h": "how many images can i make for free?",
+      "md": "**perplexify me has its own daily allowance.** sign in at [perplexify me](https://www.perplexity.ai/perplexify_me) to make {{products.perplexity-posters.free_daily_limit}} without a subscription. the posters all use the same illustration style.[^9]\n\nfor [image generation in search](/guides/can-perplexity-generate-images), perplexity gives conflicting answers. its image help says free includes limited generations.[^4] its plan comparison says free includes none.[^1]\n\nif you have access, editing an image or clicking **Regenerate** uses another generation.[^4] even a failed request can count if perplexity processed it. access returns as older requests leave the rolling window.[^4]\n\nimages you generate on free, individual pro and max are for {{products.perplexity.individual_image_use}}.[^4]"
+    },
+    {
+      "h": "what happens when free computer turns run out?",
+      "md": "**computer stops the task. changes it already made in connected apps stay in place.**[^8] check those changes before upgrading. you need a paid plan to resume the task, and it may restart automatically after the upgrade.[^8]\n\nfree turns never reset.[^products.perplexity-computer.free_turns_reset] every message costs a turn, including your replies to computer's questions.[^8] put the details in your first message. for changes to a live shop, ask for a plan first.\n\npaid individual pro includes some computer usage each week. it has no monthly credits.[^12] after the weekly usage runs out, tasks use credits.[^12] trials and free promotional pro plans don't get the weekly usage.[^12]\n\nperplexity also offers paid pro subscribers {{plans.perplexity.pro.bonus_credits}} bonus credits once, for a limited time.[^8] they expire in {{products.perplexity-computer.pro_bonus_expiry}}.[^8]\n\nhow many credits a task uses depends on its complexity.[^8] if you run out of credits, computer pauses active tasks. once you have credits again, open the paused task and select **Resume**.[^8]\n\nview your balance at [perplexity's usage screen](https://www.perplexity.ai/account/usage). auto-refill starts off.[^8] leave it off to avoid automatic credit purchases. on pro, turning it on authorizes purchases when your balance falls below {{products.perplexity-computer.pro_auto_refill_threshold}}.[^8]"
+    },
+    {
+      "h": "how do i stop perplexity using my searches for training?",
+      "md": "**AI data retention starts on for free, pro and max.** you can turn it off without losing the core search features.[^6]\n\nopen **Settings** → **Preferences** → **Artificial Intelligence**. switch off **AI data retention**.[^6]\n\nthe change covers only {{products.perplexity-privacy.training_opt_out_scope}}.[^6] perplexity says it can't remove training data it already collected. it can still process data to run and improve the service.[^6]\n\nif an old trip keeps turning up in new answers, open **Settings** → **Memory**. on free, turn off **Use search history** to keep past searches out of new answers.[^7] if you're happy to remove the trip's session from your history, delete that session instead.[^7]\n\non pro or max, also check **Settings** → **Memory** → **Manage memories** for saved details about the trip. you can delete individual entries there.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what does a free perplexity account give me?",
+      "a": "a free account includes access to your search history.[^1]"
+    },
+    {
+      "q": "is perplexity pro free for students?",
+      "a": "no. education pro costs {{plans.perplexity.facts.edu}} a month for verified students and educators.[^1] perplexity requires you to be at least {{products.perplexity.minimum_age}} and legally an adult where you live.[^products.perplexity.minimum_age] eligible students and educators can verify through sheerid. the paid plan includes pro features and extra study tips.[^1]"
+    },
+    {
+      "q": "will a free perplexity trial charge my card?",
+      "a": "perplexity requires a credit or debit card for trials and partner promotions. it charges nothing during the offer.[^1] cancel before the trial ends or your subscription renews at the regular rate for the billing period you chose.[^1]"
+    },
+    {
+      "q": "does perplexity free include api credits?",
+      "a": "no. the api has separate pay-as-you-go billing.[^1] perplexity says some new api accounts get a one-time $10 signup credit that expires after 60 days.[^13] after that, developers buy credits.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity help on individual plans, limits and trials",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity pricing and plan features",
+      "url": "https://www.perplexity.ai/hub/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on web answers and automatic pro search",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on image generation and rolling limits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on file sizes and weekly upload allowances",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on data collection and training choices",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on memory and search history",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10968016-memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on computer turns, credits and unfinished tasks",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on free perplexify me posters",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11393701-image-generation-perplexify-me",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "techpilot on searching without an account",
+      "url": "https://techpilot.ai/is-perplexity-ai-free/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on search and computer merging, instant and weekly usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on credits and weekly computer usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on api credits and automatic top-ups",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "perplexity free vs pro by task",
+    "intro": "[perplexity pro](/ai-plans/perplexity) costs {{plans.perplexity.pro.month}} a month or {{plans.perplexity.pro.year}} a year.[^plans.perplexity.pro.month] the advertised {{plans.perplexity.pro.year_month}} monthly rate assumes annual billing.[^2]",
+    "cols": [
+      "what you want to do",
+      "free",
+      "pro"
+    ],
+    "rows": [
+      {
+        "label": "ask a quick question",
+        "cells": [
+          "cited answer, automatic model",
+          "cited answer, model choice"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "run a pro search",
+        "cells": [
+          "3 a day",
+          "weekly limit"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "get a research report",
+        "cells": [
+          "1 query a month",
+          "monthly limit"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "attach a file in search",
+        "cells": [
+          "{{products.perplexity-uploads.free_file_size}} per file",
+          "{{products.perplexity-uploads.pro_file_size}} per file"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "generate an image",
+        "cells": [
+          "help articles disagree",
+          "yes, with limits"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "generate a video[^products.perplexity.video_generation]",
+        "cells": [
+          "no",
+          "up to {{products.perplexity.video_length}} per clip, {{products.perplexity.video_window}} limit, no top-ups"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "give computer a task",
+        "cells": [
+          "one-time turns on some accounts",
+          "weekly usage on paid pro, then credits"
+        ],
+        "src": [
+          2,
+          8,
+          12
+        ]
+      },
+      {
+        "label": "use voice mode in a desktop browser or the mac app[^products.perplexity.voice]",
+        "cells": [
+          "no",
+          "yes"
+        ],
+        "src": []
+      }
+    ]
+  }
+}

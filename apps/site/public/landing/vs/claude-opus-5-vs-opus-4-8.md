@@ -24,7 +24,7 @@ the claude api charges the same per token for both. [12] opus 5 can spend more t
 - you want short answers to simple lookups and more detail on open questions. [2]
 - you want to turn thinking off in the claude app. [7]
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## what changes on the claude api?
 
@@ -151,7 +151,7 @@ usually no. as of claude code v2.1.354, `opus` points to opus 5.6 on the anthrop
 - [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 - [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

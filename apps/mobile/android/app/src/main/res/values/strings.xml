@@ -18,8 +18,4 @@
     <string name="notification_action_answer">Answer</string>
     <string name="notification_new_message">New message</string>
     <string name="notification_you">You</string>
-    <plurals name="notification_summary">
-        <item quantity="one">%d new message</item>
-        <item quantity="other">%d new messages</item>
-    </plurals>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">Wiadomości</string>
+    <string name="notification_channel_messages_desc">Wiadomości bezpośrednie, wzmianki i podsumowania od botów</string>
+    <string name="notification_channel_approvals">Wymaga Twojej reakcji</string>
+    <string name="notification_channel_approvals_desc">Zgody, pytania, logowania i dane dostępu, które czekają na Ciebie</string>
+    <string name="notification_channel_alerts">Rutyny i alerty</string>
+    <string name="notification_channel_alerts_desc">Nieudane rutyny, błędy, ostrzeżenia o wydatkach i powiadomienia</string>
+    <string name="notification_action_reply">Odpowiedz</string>
+    <string name="notification_action_reply_hint">Wiadomość do bota %1$s</string>
+    <string name="notification_action_approve">Zatwierdź</string>
+    <string name="notification_action_deny">Odrzuć</string>
+    <string name="notification_action_answer">Odpowiedz na pytanie</string>
+</resources>

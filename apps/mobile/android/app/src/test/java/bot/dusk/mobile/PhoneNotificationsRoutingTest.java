@@ -39,4 +39,13 @@ public class PhoneNotificationsRoutingTest {
         assertNull(PhoneNotifications.actionCategoryFor("mention", "", "room-1"));
         assertNull(PhoneNotifications.actionCategoryFor("routine-failed", "", ""));
     }
+
+    @Test
+    public void aButtonPressWithoutThisInstallsKeyOnlyOpensTheChat() {
+        assertEquals("dusk.approve", PhoneNotifications.trustedAction("dusk.approve", "key", "key"));
+        assertEquals("tap", PhoneNotifications.trustedAction("dusk.approve", null, "key"));
+        assertEquals("tap", PhoneNotifications.trustedAction("dusk.reply", "other", "key"));
+        assertEquals("tap", PhoneNotifications.trustedAction("dusk.reply", "", ""));
+        assertEquals("tap", PhoneNotifications.trustedAction(null, "key", "key"));
+    }
 }

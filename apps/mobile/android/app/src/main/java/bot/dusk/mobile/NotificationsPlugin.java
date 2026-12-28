@@ -56,21 +56,22 @@ public class NotificationsPlugin extends Plugin {
     private void take(Intent intent) {
         if (intent == null || !PhoneNotifications.TAP_ACTION.equals(intent.getAction())) return;
         String tap = intent.getStringExtra(PhoneNotifications.TAP_EXTRA);
-        String actionId = intent.getStringExtra(PhoneNotifications.ACTION_EXTRA);
+        String actionId = PhoneNotifications.trustedAction(intent.getStringExtra(PhoneNotifications.ACTION_EXTRA),
+            intent.getStringExtra(PhoneNotifications.ACTION_KEY_EXTRA), PhoneNotifications.actionKey(getContext()));
         Bundle remote = RemoteInput.getResultsFromIntent(intent);
         CharSequence reply = remote != null ? remote.getCharSequence(PhoneNotifications.REPLY_INPUT_KEY) : null;
         // consumed once, so a recreated activity does not replay the tap or button action
         intent.removeExtra(PhoneNotifications.TAP_EXTRA);
         intent.removeExtra(PhoneNotifications.ACTION_EXTRA);
+        intent.removeExtra(PhoneNotifications.ACTION_KEY_EXTRA);
         if (tap == null) return;
-        String effectiveAction = actionId == null || actionId.isEmpty() ? "tap" : actionId;
         JSObject action = new JSObject();
         try {
             JSObject dusk = new JSObject(tap);
-            action.put("actionId", effectiveAction);
+            action.put("actionId", actionId);
             action.put("data", new JSObject().put("dusk", dusk));
-            if (reply != null && reply.length() > 0) action.put("inputValue", reply.toString());
-            if (!"tap".equals(effectiveAction)) {
+            if (PhoneNotifications.ACTION_REPLY.equals(actionId) && reply != null && reply.length() > 0) action.put("inputValue", reply.toString());
+            if (!"tap".equals(actionId)) {
                 String threadId = dusk.optString("threadId", "");
                 NotificationManager manager = getContext().getSystemService(NotificationManager.class);
                 if (manager != null && !threadId.isEmpty()) manager.cancel(threadId, PhoneNotifications.MESSAGE_ID);

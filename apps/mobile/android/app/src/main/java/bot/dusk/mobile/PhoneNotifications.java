@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.Bitmap;
@@ -35,6 +36,7 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.SecureRandom;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
@@ -53,7 +55,7 @@ import org.json.JSONObject;
 
 /**
  * The conversation notifications the app draws itself from data-only dusk pushes: one MessagingStyle notification per
- * thread that stacks lines, a group summary once two or more are shown, the sealed preview opened with the phone's own
+ * thread that stacks lines, grouped by bot or room, the sealed preview opened with the phone's own
  * X25519 key, and the bot's cached avatar (or its letter).
  */
 public final class PhoneNotifications {
@@ -61,6 +63,7 @@ public final class PhoneNotifications {
     public static final String TAP_ACTION = "bot.dusk.mobile.NOTIFICATION_TAP";
     public static final String TAP_EXTRA = "dusk.tap";
     public static final String ACTION_EXTRA = "dusk.actionId";
+    static final String ACTION_KEY_EXTRA = "dusk.actionKey";
     public static final String REPLY_INPUT_KEY = "dusk.reply.text";
     public static final String ACTION_APPROVE = "dusk.approve";
     public static final String ACTION_DENY = "dusk.deny";
@@ -130,7 +133,7 @@ public final class PhoneNotifications {
         count++;
 
         BotNotificationIcons.Meta meta = notEmpty(botId) ? BotNotificationIcons.loadMeta(context, botId) : null;
-        String bodyId = notEmpty(data.get("body")) ? data.get("body") : (meta != null ? meta.body : null);
+        String bodyId = meta != null ? meta.body : null;
         Integer accentColor = meta != null ? BotNotificationIcons.parseColor(meta.color) : null;
         Bitmap avatarBitmap = avatar(context, botId, botName, accentColor);
         IconCompat avatar = IconCompat.createWithBitmap(avatarBitmap);
@@ -314,8 +317,25 @@ public final class PhoneNotifications {
         return PendingIntent.getActivity(context, threadId.hashCode(), tapLaunch(context, tap), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    /** Security: MainActivity is exported, so any app can send it a button's intent. Only the notifications drawn here
+     * carry this install's key, and a press without it opens the chat and does nothing else. */
+    static synchronized String actionKey(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences("dusk_notification_actions", Context.MODE_PRIVATE);
+        String key = prefs.getString("key", null);
+        if (key != null) return key;
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        key = Base64.encodeToString(random, Base64.NO_WRAP);
+        prefs.edit().putString("key", key).commit();
+        return key;
+    }
+
+    static String trustedAction(String actionId, String presented, String expected) {
+        return notEmpty(actionId) && notEmpty(expected) && expected.equals(presented) ? actionId : "tap";
+    }
+
     private static PendingIntent actionIntent(Context context, String threadId, String tap, String actionId, boolean mutable) {
-        Intent launch = tapLaunch(context, tap).putExtra(ACTION_EXTRA, actionId);
+        Intent launch = tapLaunch(context, tap).putExtra(ACTION_EXTRA, actionId).putExtra(ACTION_KEY_EXTRA, actionKey(context));
         // Android 12+ requires FLAG_MUTABLE for RemoteInput; explicit component (MainActivity) satisfies Android 14+ rules.
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (mutable && Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : PendingIntent.FLAG_IMMUTABLE);
         return PendingIntent.getActivity(context, (threadId + ":" + actionId).hashCode(), launch, flags);

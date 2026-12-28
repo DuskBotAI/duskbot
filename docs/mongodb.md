@@ -54,7 +54,7 @@ claim a success). Tests and local fixtures keep JSON files in the data folder.
 | `sessions` | web and app sessions (token hashes only) | `id` | `tokenHash` unique, `accountId`, `expiresAt` |
 | `workspaces`, `workspace_accounts` | linked workspaces and their latest report | `id` | `ownerAccountId`, `publicKey` |
 | `billing_*` | customers, checkouts, subscriptions, licenses, invoices, credits, webhook events, feedback, closures, refunds, provider cancels, ledger (immutable money and subscription moments) | `id` (customers: `accountId`) | `accountId`; `providerPaymentId` unique; `(reason, ref)` unique; `providerSubscriptionId` unique when set; ledger `key` unique, `(accountId, at)`, `at` |
-| `billing_trial_checks` | the trial rules' record of an account: keyed hashes of its mailbox, sign-ins, network, mail domain and payer name (never the values), each with its own end (14 to 365 days), its risk and what was decided | `id` | `accountId`, `expiresAt` TTL |
+| `billing_trial_checks` | the trial rules' record of an account: keyed hashes of its mailbox, sign-ins, network, mail domain and payer name (never the values), each with its own end (14 to 365 days), its risk and what was decided, and `use`: the newest look at its running trial's machine (points, facts by name, one percentage; never what anyone writes to a bot) | `id` | `accountId`, `expiresAt` TTL |
 | `clouds` | dusk cloud records with the managed lifecycle | `id` | `accountId`, `status` |
 | `pages`, `slack_edge_regs`, `slack_edge_events` | published pages, Slack wake edge | `id` / `cloudId` | |
 | `stores` | each module's small fields (queues, counters, provider start ledger, sweep) | module name | |
@@ -67,6 +67,12 @@ claim a success). Tests and local fixtures keep JSON files in the data folder.
 | `health_watch` | the customer health watch: one row per paying or trial cloud and signal, its incident state and heals (`docs/customer-health.md`); written outside the writer lease | `cloudId\|signal` | `state`, `cloudId` |
 | `infra_usage_daily` | each managed cloud's InstaBox usage and cost per UTC day, collected hourly (yesterday and today rewritten in place); written outside the writer lease | `day\|cloudId` | `day`, `(cloudId, day)` |
 | `locks` | the writer lease | | |
+
+A free trial paused by the trial rules is on its `billing_subscriptions` row: `status: "payment_problem"` with a trial's
+`paymentProblem` and `trialHold` (`since`, points, facts). `trialResumed` says an operator's allow lifted it, when, and how
+much time was given back; `pending` stays until the payment provider renews it again. A card's kind is `card.country`,
+`card.network` and `card.type` on `billing_checkouts` (`network` is absent on older rows). None of these needs a migration
+or an index, and a build that does not know them still loads the rows: it treats a paused trial as an unpaid one.
 
 Every row carries `_n`, its insertion number, so arrays load back in order. Sessions expire in the service itself
 (`expiresAt` is a number, not a TTL date).

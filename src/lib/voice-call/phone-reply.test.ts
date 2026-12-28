@@ -23,7 +23,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 /** A phone whose page hears and whose own voice speaks, 1 s a sentence, with a microphone that takes 200 ms to open. */
 async function call() {
   const events: string[] = [];
-  const session = new VoiceCallSession({ id: "b", threadId: "t" }, { send: () => {}, decide: () => {}, answer: () => {} }, {
+  const session = new VoiceCallSession({ id: "b", threadId: "t" }, { send: () => {}, decide: () => {}, answer: () => {}, ended: () => {} }, {
     voice: "af_heart", speed: 1, io: {
       oneMic: () => true,
       pollMs: 60_000,

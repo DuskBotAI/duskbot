@@ -80,6 +80,9 @@ const support: AcpSupport = {
   spawnArgs: (config, turn) => ["--acp", ...geminiApprovalArgs(config.fullAuto, turn.approvalMode), ...(turn.model ? ["-m", turn.model] : [])],
   credentialEnv: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
 
+  // Gemini CLI 0.54 starts no MCP server and drops --yolo in a folder nobody marked trusted, without saying so over ACP.
+  applyTurnEnv: (env) => { env.GEMINI_CLI_TRUST_WORKSPACE = "true"; },
+
   pickAuthMethod: geminiAuthMethod,
   authFailure: "continue",
 

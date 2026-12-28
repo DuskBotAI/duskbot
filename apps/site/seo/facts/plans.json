@@ -685,6 +685,134 @@
    "min": 2000,
    "country": "BR",
    "locale": "pt-BR"
+  },
+  "chatgpt-pricing-jp": {
+   "url": "https://chatgpt.com/ja-JP/pricing/",
+   "label": "ChatGPTの料金ページ（日本向け）",
+   "must": [
+    "Plus をはじめる",
+    "Pro をはじめる"
+   ],
+   "min": 2000,
+   "country": "JP",
+   "locale": "ja-JP"
+  },
+  "chatgpt-business-jp": {
+   "url": "https://chatgpt.com/ja-JP/business/pricing/",
+   "label": "ChatGPT Businessの料金ページ（日本向け）",
+   "must": [
+    "年払いの場合"
+   ],
+   "min": 1500,
+   "tries": 6,
+   "country": "JP",
+   "locale": "ja-JP"
+  },
+  "claude-app-jp": {
+   "url": "https://apps.apple.com/jp/app/claude-by-anthropic/id6473753684",
+   "label": "App Store（日本）：Claudeのアプリ内購入",
+   "must": [
+    "Claude Pro - Monthly"
+   ],
+   "min": 1500,
+   "country": "JP",
+   "locale": "ja-JP"
+  },
+  "google-plans-jp": {
+   "url": "https://gemini.google/jp/subscriptions/?hl=ja",
+   "label": "Google AIプランの料金ページ（日本向け）",
+   "must": [
+    "Google AI Plus",
+    "Google AI Ultra"
+   ],
+   "min": 5000,
+   "tries": 6,
+   "country": "JP",
+   "locale": "ja-JP"
+  },
+  "google-plans-de": {
+   "url": "https://gemini.google/de/subscriptions/?hl=de",
+   "label": "Google: Preise der KI-Abos in Deutschland",
+   "must": [
+    "Google AI Plus",
+    "Google AI Ultra"
+   ],
+   "min": 5000,
+   "tries": 6,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "google-plans-br": {
+   "url": "https://gemini.google/br/subscriptions/?hl=pt-BR",
+   "label": "Google: preços dos planos de IA no Brasil",
+   "must": [
+    "Google AI Plus",
+    "Google AI Ultra"
+   ],
+   "min": 5000,
+   "tries": 6,
+   "country": "BR",
+   "locale": "pt-BR"
+  },
+  "perplexity-app-de": {
+   "url": "https://apps.apple.com/de/app/perplexity-ask-anything/id1668000334",
+   "label": "App Store Deutschland: In-App-Käufe von Perplexity",
+   "must": [
+    "In-App-Käufe"
+   ],
+   "min": 1500,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "perplexity-app-br": {
+   "url": "https://apps.apple.com/br/app/perplexity-ask-anything/id1668000334",
+   "label": "App Store Brasil: compras no app da Perplexity",
+   "must": [
+    "Compras dentro do app"
+   ],
+   "min": 1500,
+   "country": "BR",
+   "locale": "pt-BR"
+  },
+  "microsoft-plans-de": {
+   "url": "https://www.microsoft.com/de-de/copilot/pricing/individuals",
+   "label": "Microsoft: Copilot-Preise für Einzelpersonen in Deutschland",
+   "must": [
+    "Microsoft 365 Premium"
+   ],
+   "min": 5000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "microsoft-business-de": {
+   "url": "https://www.microsoft.com/de-de/copilot/pricing/business",
+   "label": "Microsoft: Copilot-Preise für Unternehmen in Deutschland",
+   "must": [
+    "Microsoft 365 Copilot Business"
+   ],
+   "min": 5000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "microsoft-compare-de": {
+   "url": "https://www.microsoft.com/de-de/microsoft-365/buy/compare-all-microsoft-365-products",
+   "label": "Microsoft: Microsoft-365-Abos für Privatkunden im Vergleich",
+   "must": [
+    "Microsoft 365 Premium"
+   ],
+   "min": 5000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "mistral-pricing-de": {
+   "url": "https://mistral.ai/pricing",
+   "label": "Mistral: Preise für Vibe (Englisch)",
+   "must": [
+    "Full access to Vibe"
+   ],
+   "min": 3000,
+   "country": "DE",
+   "locale": "de-DE"
   }
  },
  "vendors": {
@@ -5285,6 +5413,184 @@
      "source": "claude-pricing-de",
      "checked": "2026-12-28"
     }
+   },
+   "gemini": {
+    "plus": {
+     "month": {
+      "value": 4.99,
+      "currency": "EUR",
+      "source": "google-plans-de",
+      "checked": "2026-12-29",
+      "read": "Google AI Plus .{0,160}?€([\\d.,]+) EUR",
+      "comma": true
+     }
+    },
+    "pro": {
+     "month": {
+      "value": 21.99,
+      "currency": "EUR",
+      "source": "google-plans-de",
+      "checked": "2026-12-29",
+      "read": "Google AI Pro .{0,200}?€([\\d.,]+) EUR",
+      "comma": true
+     }
+    },
+    "ultra_5x": {
+     "month": {
+      "value": 99.99,
+      "currency": "EUR",
+      "source": "google-plans-de",
+      "checked": "2026-12-29",
+      "read": "€([\\d.,]+) EUR / Monat: 5.mal",
+      "comma": true
+     }
+    },
+    "ultra_20x": {
+     "month": {
+      "value": 219.99,
+      "currency": "EUR",
+      "source": "google-plans-de",
+      "checked": "2026-12-29",
+      "read": "€([\\d.,]+) EUR / Monat: 20.mal",
+      "comma": true
+     }
+    }
+   },
+   "perplexity_app": {
+    "pro": {
+     "month": {
+      "value": 22,
+      "currency": "EUR",
+      "source": "perplexity-app-de",
+      "checked": "2026-12-29",
+      "read": "Perplexity Pro (\\d{2},\\d{2}) ?€",
+      "comma": true
+     },
+     "year": {
+      "value": 229,
+      "currency": "EUR",
+      "source": "perplexity-app-de",
+      "checked": "2026-12-29",
+      "read": "Perplexity Pro (\\d{3},\\d{2}) ?€",
+      "comma": true
+     }
+    },
+    "max": {
+     "month": {
+      "value": 229,
+      "currency": "EUR",
+      "source": "perplexity-app-de",
+      "checked": "2026-12-29",
+      "read": "Perplexity Max ([\\d.,]+) ?€",
+      "comma": true
+     }
+    }
+   },
+   "microsoft": {
+    "single": {
+     "month": {
+      "value": 10,
+      "currency": "EUR",
+      "source": "microsoft-compare-de",
+      "checked": "2026-12-29",
+      "read": "([\\d.,]+) ?€ [\\d.,]+ ?€/erster Monat",
+      "comma": true
+     },
+     "year": {
+      "value": 99,
+      "currency": "EUR",
+      "source": "microsoft-compare-de",
+      "checked": "2026-12-29",
+      "read": "([\\d.,]+) ?€ [\\d.,]+ ?€/erstes Jahr",
+      "comma": true
+     }
+    },
+    "family": {
+     "month": {
+      "value": 13,
+      "currency": "EUR",
+      "source": "microsoft-compare-de",
+      "checked": "2026-12-29",
+      "read": "([\\d.,]+) ?€/Monat",
+      "comma": true
+     },
+     "year": {
+      "value": 129,
+      "currency": "EUR",
+      "source": "microsoft-compare-de",
+      "checked": "2026-12-29",
+      "read": "([\\d.,]+) ?€/Jahr",
+      "comma": true
+     }
+    },
+    "premium": {
+     "month": {
+      "value": 22,
+      "currency": "EUR",
+      "source": "microsoft-compare-de",
+      "checked": "2026-12-29",
+      "read": "(2\\d,\\d{2}) ?€ [\\d.,]+ ?€/erster Monat",
+      "comma": true
+     },
+     "year": {
+      "value": 219,
+      "currency": "EUR",
+      "source": "microsoft-compare-de",
+      "checked": "2026-12-29",
+      "read": "(2\\d\\d,\\d{2}) ?€ [\\d.,]+ ?€/erstes Jahr",
+      "comma": true
+     }
+    },
+    "pro": {
+     "month": {
+      "value": 110,
+      "currency": "EUR",
+      "source": "microsoft-plans-de",
+      "checked": "2026-12-29",
+      "read": "Microsoft 365 Pro ([\\d.,]+) ?€",
+      "comma": true
+     }
+    },
+    "copilot_business": {
+     "year_month": {
+      "value": 18.2,
+      "currency": "EUR",
+      "source": "microsoft-business-de",
+      "checked": "2026-12-29",
+      "read": "Apps sind nicht enthalten.{0,60}?([\\d.,]+) ?€",
+      "comma": true
+     }
+    },
+    "business_standard": {
+     "year_month": {
+      "value": 20.36,
+      "currency": "EUR",
+      "source": "microsoft-business-de",
+      "checked": "2026-12-29",
+      "read": "Business Standard mit Copilot .{0,200}?([\\d.,]+) ?€",
+      "comma": true
+     }
+    }
+   },
+   "mistral": {
+    "pro": {
+     "month": {
+      "value": 14.99,
+      "currency": "USD",
+      "source": "mistral-pricing-de",
+      "checked": "2026-12-29",
+      "read": "long-running tasks\\. \\$([\\d.]+)"
+     }
+    },
+    "max": {
+     "month": {
+      "value": 74.99,
+      "currency": "USD",
+      "source": "mistral-pricing-de",
+      "checked": "2026-12-29",
+      "read": "all-day use of Vibe\\. \\$([\\d.]+)"
+     }
+    }
    }
   },
   "br": {
@@ -5393,6 +5699,223 @@
       "checked": "2026-12-28",
       "read": "o Ultra, R\\$ ?([\\d.,]+) por mês",
       "comma": true
+     }
+    }
+   },
+   "gemini": {
+    "plus": {
+     "month": {
+      "value": 24.99,
+      "currency": "BRL",
+      "source": "google-plans-br",
+      "checked": "2026-12-29",
+      "read": "Google AI Plus .{0,160}?R\\$ ?([\\d.,]+) BRL",
+      "comma": true
+     }
+    },
+    "pro": {
+     "month": {
+      "value": 96.99,
+      "currency": "BRL",
+      "source": "google-plans-br",
+      "checked": "2026-12-29",
+      "read": "Google AI Pro .{0,200}?R\\$ ?([\\d.,]+) BRL",
+      "comma": true
+     }
+    },
+    "ultra_5x": {
+     "month": {
+      "value": 779.9,
+      "currency": "BRL",
+      "source": "google-plans-br",
+      "checked": "2026-12-29",
+      "read": "R\\$ ?([\\d.,]+) BRL / mês: limites de uso 5x",
+      "comma": true
+     }
+    },
+    "ultra_20x": {
+     "month": {
+      "value": 999.9,
+      "currency": "BRL",
+      "source": "google-plans-br",
+      "checked": "2026-12-29",
+      "read": "R\\$ ?([\\d.,]+) BRL / mês: limites de uso 20x",
+      "comma": true
+     }
+    }
+   },
+   "perplexity_app": {
+    "pro": {
+     "month": {
+      "value": 129.9,
+      "currency": "BRL",
+      "source": "perplexity-app-br",
+      "checked": "2026-12-29",
+      "read": "Perplexity Pro R\\$ ?(1\\d{2},\\d{2})",
+      "comma": true
+     },
+     "year": {
+      "value": 1299.9,
+      "currency": "BRL",
+      "source": "perplexity-app-br",
+      "checked": "2026-12-29",
+      "read": "Perplexity Pro R\\$ ?(\\d\\.\\d{3},\\d{2})",
+      "comma": true
+     },
+     "other": {
+      "value": 99.9,
+      "currency": "BRL",
+      "source": "perplexity-app-br",
+      "checked": "2026-12-29",
+      "read": "Perplexity Pro R\\$ ?(\\d{2},\\d{2})",
+      "comma": true
+     }
+    },
+    "max": {
+     "month": {
+      "value": 1299.9,
+      "currency": "BRL",
+      "source": "perplexity-app-br",
+      "checked": "2026-12-29",
+      "read": "Perplexity Max R\\$ ?([\\d.,]+)",
+      "comma": true
+     }
+    }
+   }
+  },
+  "jp": {
+   "chatgpt": {
+    "go": {
+     "month": {
+      "value": 1400,
+      "currency": "JPY",
+      "source": "chatgpt-pricing-jp",
+      "checked": "2026-12-29",
+      "read": "利用枠の拡大 [¥￥]([\\d,]+)"
+     }
+    },
+    "plus": {
+     "month": {
+      "value": 3000,
+      "currency": "JPY",
+      "source": "chatgpt-pricing-jp",
+      "checked": "2026-12-29",
+      "read": "できることをもっと多く [¥￥]([\\d,]+)"
+     }
+    },
+    "pro_100": {
+     "month": {
+      "value": 16800,
+      "currency": "JPY",
+      "source": "chatgpt-pricing-jp",
+      "checked": "2026-12-29",
+      "read": "最低料金 [¥￥]([\\d,]+)"
+     }
+    },
+    "business": {
+     "month": {
+      "value": 3850,
+      "currency": "JPY",
+      "source": "chatgpt-business-jp",
+      "checked": "2026-12-29",
+      "read": "月額 [¥￥]3,?\\d+。月払いの場合、月額 [¥￥]([\\d,]+)"
+     },
+     "year_month": {
+      "value": 3050,
+      "currency": "JPY",
+      "source": "chatgpt-business-jp",
+      "checked": "2026-12-29",
+      "read": "年払いの場合、月額 [¥￥]([\\d,]+)"
+     }
+    },
+    "business_premium": {
+     "month": {
+      "value": 19250,
+      "currency": "JPY",
+      "source": "chatgpt-business-jp",
+      "checked": "2026-12-29",
+      "read": "月額 [¥￥]1\\d,\\d+。月払いの場合、月額 [¥￥]([\\d,]+)"
+     },
+     "year_month": {
+      "value": 15250,
+      "currency": "JPY",
+      "source": "chatgpt-business-jp",
+      "checked": "2026-12-29",
+      "read": "年払いの場合、月額 [¥￥](1\\d,\\d+)"
+     }
+    }
+   },
+   "claude_app": {
+    "pro": {
+     "month": {
+      "value": 3000,
+      "currency": "JPY",
+      "source": "claude-app-jp",
+      "checked": "2026-12-29",
+      "read": "Claude Pro - Monthly [¥￥]([\\d,]+)"
+     },
+     "year": {
+      "value": 35000,
+      "currency": "JPY",
+      "source": "claude-app-jp",
+      "checked": "2026-12-29",
+      "read": "Claude Pro - Annual [¥￥]([\\d,]+)"
+     }
+    },
+    "max": {
+     "month": {
+      "value": 20000,
+      "currency": "JPY",
+      "source": "claude-app-jp",
+      "checked": "2026-12-29",
+      "read": "Claude Max - Monthly [¥￥]([\\d,]+)"
+     }
+    },
+    "ultra": {
+     "month": {
+      "value": 40000,
+      "currency": "JPY",
+      "source": "claude-app-jp",
+      "checked": "2026-12-29",
+      "read": "Claude Ultra - Monthly [¥￥]([\\d,]+)"
+     }
+    }
+   },
+   "gemini": {
+    "plus": {
+     "month": {
+      "value": 725,
+      "currency": "JPY",
+      "source": "google-plans-jp",
+      "checked": "2026-12-29",
+      "read": "Google AI Plus .{0,120}?[¥￥]([\\d,]+) JPY"
+     }
+    },
+    "pro": {
+     "month": {
+      "value": 2900,
+      "currency": "JPY",
+      "source": "google-plans-jp",
+      "checked": "2026-12-29",
+      "read": "Google AI Pro .{0,200}?[¥￥]([\\d,]+) JPY"
+     }
+    },
+    "ultra_5x": {
+     "month": {
+      "value": 14500,
+      "currency": "JPY",
+      "source": "google-plans-jp",
+      "checked": "2026-12-29",
+      "read": "[¥￥]([\\d,]+) JPY ?/月: AI Pro の 5 倍"
+     }
+    },
+    "ultra_20x": {
+     "month": {
+      "value": 32000,
+      "currency": "JPY",
+      "source": "google-plans-jp",
+      "checked": "2026-12-29",
+      "read": "[¥￥]([\\d,]+) JPY ?/月: AI Pro の 20 倍"
      }
     }
    }

@@ -403,6 +403,20 @@ Every page is also served as markdown at its address with .md on the end.
 - [Claude oder ChatGPT? Gratisversionen und Preise im Vergleich](https://dusk.bot/de/claude-oder-chatgpt): Claude für die Hausarbeit, ChatGPT fürs Referat zu zweit? So unterscheiden sich die Gratisversionen, die Preise in Deutschland und der Datenschutz.
 - [Was kostet Grok? Alle Tarife von Free bis Ultra](https://dusk.bot/de/grok-kosten): Grok Plus kostet 8 $ im Monat, Premium mit Grok Bot 30 $. Mit dem Jahresabo sparst du bei Premium 60 $. Alle Preise in US-Dollar vor Steuern.
 - [OpenClaw-Alternativen: Sechs KI-Agenten im Vergleich](https://dusk.bot/de/openclaw-alternative): Welche OpenClaw-Alternative passt zu deinem Messenger? Sechs KI-Agenten mit Tipps zum Umzug deiner Routinen und zu den Senderechten.
+- [Gemini・Claude・ChatGPTの学割は日本で使える？](https://dusk.bot/ja/ai-gakuwari): Geminiの学割を個人のGoogleアカウントで確認する手順を解説。Claudeの大学契約やChatGPTの米国限定特典、GitHub Copilotの無料利用など、5サービスの条件を比べます。
+- [ChatGPT GoとPlusの違い｜料金と機能で選ぶ](https://dusk.bot/ja/chatgpt-go-plus): ChatGPT GoとPlusの日本での料金、広告、推論モデル、画像生成、Codex、Workを一覧で比較。無料版で十分な人の目安や、PlusからGoに変更する際の注意点も解説します。
+- [ChatGPTの解約方法とアカウント削除の違い](https://dusk.bot/ja/chatgpt-kaiyaku): ChatGPT Plusの解約手順をWeb、iPhone、Androidの購入先別に解説します。次回請求を止める期限、解約ボタンが見つからないときの対処法、返金の条件、退会時の注意点も紹介します。
+- [ChatGPT無料版の回数制限とリセット時刻の見方](https://dusk.bot/ja/chatgpt-muryo): ChatGPT無料版の通常のテキストチャットに回数制限はありません。画像生成やファイル添付の上限、再開時刻の見方、チャットがいっぱいになったときの対処法、学習させない設定を紹介します。
+- [ChatGPTの料金を日本円で比較｜無料版・Go・Plus・Pro](https://dusk.bot/ja/chatgpt-ryokin): ChatGPTの無料版、Go、Plus、Proの料金を日本円で比較。画像生成やファイル添付の上限、広告の有無、Plusを12か月使った合計額、Businessの月払いと年払いの違いを解説します。
+- [Claude Codeのインストール方法（Windows・Mac）](https://dusk.bot/ja/claude-code-install): Windows、Mac、Linux、WSLで使えるClaude Codeのインストールコマンドを掲載。PowerShellとCMDの見分け方、初回ログイン、PATHの直し方、アップデートの手順を解説します。
+- [Claude Codeの料金とProの制限｜日本円で比較](https://dusk.bot/ja/claude-code-ryokin): Claude Codeの料金をPro、Max、Ultraで比較。Webの税込額を1ドル160円で換算し、日本のApp Storeの価格と並べました。Proの使用上限や、APIで別料金が発生しないようにする設定も解説します。
+- [Claude Coworkとは？料金と使い方、チャットとの違い](https://dusk.bot/ja/claude-cowork): Claude Coworkで会議メモから担当者と期限を抜き出し、Excelにまとめる手順を紹介します。日本でのProの税込料金や対応端末、ファイルの削除前に確認が出ないケースも解説します。
+- [Claude無料版は何回まで？5時間制限と上限時の対処法](https://dusk.bot/ja/claude-muryo): Claude無料版で質問できる回数が変わる理由と、5時間ごと・週ごとの上限を確認する手順を解説。使用量を抑えるコツや、Proとの機能の違い、日本での税込料金も紹介します。
+- [Claudeの料金プラン比較｜Pro・Maxは日本円でいくら？](https://dusk.bot/ja/claude-ryokin): Claudeの無料版とPro・Max・Ultraの違いを解説。Webの税込額を1ドル160円で換算し、日本のApp Storeの料金と比較します。年払いの割引、支払い方法と請求書の確認手順、適格請求書についても紹介します。
+- [Codexの料金と無料枠｜プラン別の月額と5時間の制限](https://dusk.bot/ja/codex-ryokin): CodexはChatGPT無料版でも使えます。Go・Plus・Proの日本円での月額、Plusで5時間に送れるメッセージ数の目安、上限に達したときの対処法とAPIキー利用時の料金を解説します。
+- [GitHub Copilotの料金と無料版の上限、Proの選び方](https://dusk.bot/ja/github-copilot-ryokin): GitHub Copilotの無料版とPro・Pro+・Maxの月額、AIクレジット数を比較。Proの円換算例、追加課金を防ぐ設定、学生・教員の無料特典、法人向けの料金も紹介します。
+- [Google AI Proの料金とPlusとの違い、解約方法](https://dusk.bot/ja/google-ai-pro-ryokin): Geminiの無料版とGoogle AI Plus、Pro、Ultraを日本の料金、使用量上限、保存容量で比較。Google Oneの2TBを契約中の人が確認したい特典と、解約後にGmailが止まる条件も解説します。
+- [OpenClawとは？できること、料金とインストール方法](https://dusk.bot/ja/openclaw-toha): OpenClawで自分のPCに作業を任せる方法を紹介します。AIの利用料、Mac・Windows・Linuxへのインストール手順、LINEへの対応状況、権限の設定と削除方法まで解説します。
 - [Planos e preços do ChatGPT no Brasil](https://dusk.bot/pt-br/chatgpt-preco): O ChatGPT Plus custa R$ 99,90 por mês no Brasil. Compare os planos, veja o que muda do Free para o Go e quando vale a pena pagar pelo Pro.
 - [Claude Code: preço por plano em reais e dólares](https://dusk.bot/pt-br/claude-code-preco): Compare os preços do Pro, Max e Ultra em reais e dólares. Veja como usar o Claude Code pela assinatura e evitar cobranças extras da API.
 - [Claude ou ChatGPT: qual escolher e quanto custam no Brasil](https://dusk.bot/pt-br/claude-ou-chatgpt): Compare o Claude e o ChatGPT para estudar, escrever e criar imagens. Veja preços em reais, limites dos planos grátis e como controlar o uso das suas conversas.

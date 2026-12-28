@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/gemini
 
 in the us, gemini costs $0 a month with a google account. google ai plus costs $4.99 a month, pro $19.99 and ultra $99.99 or $199.99. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/gemini#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/gemini#how-made) · [日本語](https://dusk.bot/ja/google-ai-pro-ryokin)
 
 move to plus if you keep hitting the free plan's chat limit. choose pro if you need gemini neon or 5 tb of storage. [1]
 

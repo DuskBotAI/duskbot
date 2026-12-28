@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/codex
 
 codex has no separate subscription. in the us, chatgpt plus includes the codex cli and editor extension for $20 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/codex#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/codex#how-made) · [日本語](https://dusk.bot/ja/codex-ryokin)
 
 free ($0) and go ($8 a month) offer a limited desktop trial. [2] for longer sessions, pro starts at $100 a month. [3] sign in with chatgpt to use your plan. if you use an api key, openai charges separately for each token. [1]
 

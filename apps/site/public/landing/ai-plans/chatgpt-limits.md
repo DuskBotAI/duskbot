@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/chatgpt-limits
 
 on chatgpt plus ($20 a month), openai is rolling out a 5-hour limit and a weekly limit, shared with codex. you need usage left in both. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt-limits#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt-limits#how-made) · [日本語](https://dusk.bot/ja/chatgpt-muryo)
 
 text replies on instant don't count. higher reasoning, voice and image generation do. [1] for the shorter window, openai estimates 17 to 180 local codex messages on gpt-6.2 sol. [2] chatgpt pro has only the weekly limit. [3]
 

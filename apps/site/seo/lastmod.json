@@ -1357,7 +1357,7 @@
  },
  "/integrations": {
   "hash": "e6f1f614f11fa796",
-  "lastmod": "2026-12-28"
+  "lastmod": "2026-12-29"
  },
  "/use-cases": {
   "hash": "1e3b6e40ba1f6b3f",
@@ -1493,6 +1493,62 @@
  },
  "/pt-br/claude-preco": {
   "hash": "f9381e13f89800ec",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/ai-gakuwari": {
+  "hash": "99eb862fabcad7b7",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-go-plus": {
+  "hash": "e8dac9ac3f91b02f",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-kaiyaku": {
+  "hash": "78072c16b441c35d",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-muryo": {
+  "hash": "293f62b40f1ac118",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-ryokin": {
+  "hash": "f2a97aa0d46174a1",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-code-install": {
+  "hash": "2a50be76f211d970",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-code-ryokin": {
+  "hash": "ab4cf16e9aab0158",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-cowork": {
+  "hash": "92ee4e461b4507c9",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-muryo": {
+  "hash": "5a791a36d5564e92",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-ryokin": {
+  "hash": "c3234e40029aefe4",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/codex-ryokin": {
+  "hash": "90fcaa964347d973",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/github-copilot-ryokin": {
+  "hash": "624326a9b318eda6",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/google-ai-pro-ryokin": {
+  "hash": "9a8586525d3a86fe",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/openclaw-toha": {
+  "hash": "327b783b3637e3d2",
   "lastmod": "2026-12-29"
  }
 }

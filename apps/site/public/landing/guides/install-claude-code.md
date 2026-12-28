@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/install-claude-code
 
 to install claude code, anthropic's coding assistant, run `curl -fsSL https://claude.ai/install.sh | bash` in your terminal on mac, linux or wsl. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/install-claude-code#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/install-claude-code#how-made) · [日本語](https://dusk.bot/ja/claude-code-install)
 
 on windows, run `irm https://claude.ai/install.ps1 | iex` in powershell. [2] once `claude --version` prints a number in a new terminal, run `claude` in your project folder to sign in. [3]
 

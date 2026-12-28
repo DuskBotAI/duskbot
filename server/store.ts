@@ -17,6 +17,7 @@ import { rebaseStoredFolders } from "./own-folders.ts";
 import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from "./config.ts";
 import * as mdb from "./message-db.ts";
 import { pruneScreenFrames } from "./screen-frames.ts";
+import { selectBranchLeaf } from "./select-branch.ts";
 import { truncateLeaf } from "./truncate-branch.ts";
 import { forgetBotMemoryJournal, journalFile, rotatedJournalFile } from "./memory-journal.ts";
 import { runCommand, type Command } from "./commands.ts";
@@ -1278,13 +1279,8 @@ export class Store {
   setActiveLeaf(threadId: string, messageId: string): string | null {
     threadId = this.roomThreadOf(threadId);
     const t = this.thread(threadId);
-    if (!t.messages.some((m) => m.id === messageId)) return null;
-    let cur = messageId;
-    for (;;) {
-      const children = t.messages.filter((m) => m.parentId === cur);
-      if (!children.length) break;
-      cur = children.reduce((a, b) => (b.at >= a.at ? b : a)).id;
-    }
+    const cur = selectBranchLeaf(t.messages, messageId);
+    if (cur === null) return null;
     t.activeLeafId = cur;
     mdb.setActiveLeaf(threadId, cur);
     this.emit({ type: "thread", threadId, activeLeafId: cur });

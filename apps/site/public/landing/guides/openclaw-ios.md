@@ -25,7 +25,7 @@ for chat without administrator rights, run `openclaw qr --limited` on that compu
 | `NODE_BACKGROUND_UNAVAILABLE` [2] [12] | the app is in the background | bring openclaw back on screen and retry the camera or screen request |
 | reconnect fails after reinstalling the iphone app [2] | the reinstall cleared the pairing token from keychain | pair your iphone again with a fresh setup code |
 
-see also: [codex mobile](https://dusk.bot/guides/codex-mobile), [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required)
+see also: [codex mobile](https://dusk.bot/guides/codex-mobile)
 
 ## what do i set up on the computer first?
 
@@ -191,11 +191,11 @@ no. the gateway sends daily update checks, installation counts and update result
 
 ## read next
 
+- [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
 - [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
 - [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
 - [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
 - [**how do i connect openclaw to imessage?** keep system integrity protection on.](https://dusk.bot/guides/openclaw-imessage)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -28,8 +28,6 @@ these are the defaults before agent or chat overrides. [4] [1] a role with `sand
 | `non-main` [1] [2] | host | sandbox | host |
 | `all` [1] [2] | sandbox | sandbox | host |
 
-see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
-
 ## how do i build the openclaw sandbox image?
 
 **build `openclaw-sandbox:trixie-slim` on the machine that runs the gateway.** [27] docker is the default backend. make sure the `docker` command works there. [6] if the gateway itself runs in docker, use the compose instructions below. [8]
@@ -57,6 +55,8 @@ scripts/sandbox-setup.sh
 ```
 
 **skills that need node fail in the default image.** it doesn't include node. [27] from a source checkout, run `scripts/sandbox-common-setup.sh` and set `agents.defaults.sandbox.docker.image` to `"openclaw-sandbox-common:trixie-slim"`. [27] [27] or install node with `docker.setupCommand` if your sandbox allows package installs. [7] [21]
+
+see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
 
 ## what if the gateway already runs in docker?
 
@@ -253,11 +253,11 @@ openclaw normally stops the docker container after 15 idle minutes. temporary fi
 
 ## read next
 
-- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

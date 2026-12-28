@@ -74,7 +74,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 a coding agent can send the same files back to claude at each step. on sonnet, a cache read costs 5% of the usual input price. [1] set **percent of those from cache** to zero to see what repeated reading would cost without caching.
 
-see also: [deepseek vs chatgpt](https://dusk.bot/vs/deepseek-vs-chatgpt), [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
+see also: [qwen vs deepseek](https://dusk.bot/vs/qwen-vs-deepseek), [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
 
 ## what if i already pay for claude pro?
 
@@ -142,10 +142,10 @@ current prices come from each vendor. older models at the bottom use our own pri
 ## read next
 
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

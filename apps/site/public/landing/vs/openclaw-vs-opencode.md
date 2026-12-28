@@ -37,7 +37,7 @@ choose opencode for a coding agent that can track down bugs and edit your projec
 | model costs [6] [13] [16] | run a local model or use a provider's plan or api key | some chat models cost nothing inside opencode. that offer doesn't carry over to other apps |
 | open source? [25] [26] | yes, mit licence | yes, mit licence |
 
-see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode), [claude code harness](https://dusk.bot/guides/claude-code-harness), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
+see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode), [claude code harness](https://dusk.bot/guides/claude-code-harness), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor)
 
 ## can i start opencode from an openclaw chat?
 
@@ -133,11 +133,11 @@ both read `AGENTS.md`, but the location matters. openclaw reads the copy in the 
 
 ## read next
 
+- [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**should i use codex or opencode with chatgpt plus?** switching tools won't reset your limit.](https://dusk.bot/ai-plans/codex-vs-opencode)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
+- [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

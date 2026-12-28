@@ -124,7 +124,7 @@ no. openclaw saves servers directly under `mcp.servers`. its built-in commands s
 
 ### can i give claude code access to just one openclaw session?
 
-partly. the `attach` command gives claude code temporary access to one session's tools. openclaw's page doesn't say those tools stay inside that chat. openclaw picks the main session unless you choose another. access ends when claude code exits. your other claude code mcp servers won't load for that run. [13]
+partly. the `attach` command gives claude code temporary access to one session's tools. openclaw's page doesn't say those tools stay inside that chat. openclaw picks the main session unless you choose another. access ends when claude code exits. your [other claude code mcp servers](https://dusk.bot/guides/claude-code-mcp-servers) won't load for that run. [13]
 
 ### why is a chat missing from the openclaw mcp server?
 

@@ -166,7 +166,7 @@ use only your own account details. leave out passwords, one-time codes and full 
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
+- [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
 - [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
-- [**how do i find archived chats in chatgpt?** your archived chats still show up in search.](https://dusk.bot/guides/chatgpt-archived-chats)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

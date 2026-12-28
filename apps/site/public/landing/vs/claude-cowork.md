@@ -39,6 +39,8 @@ cloud tasks in claude cowork and claude code can keep running. [2] [12] for a sc
 | dusk bot on your computer [6] [11] | bots with separate jobs and memories | routines need the computer awake and the app open [8] | $0 for personal use. a work license costs $12 |
 | dusk cloud plus [9] [11] | running those bots while your computer is off | dusk cloud wakes up to run the routine | $20 for personal use. ai charges are separate |
 
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+
 ## can i use claude code for non-coding work?
 
 **yes. claude code can write release notes from changes in a project.** [14] for a report based on documents, start in cowork. cowork uses the same technology as claude code to work through a task without a terminal. [3]
@@ -164,8 +166,8 @@ say a weekly review was due on friday and you open the app on monday. claude cod
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

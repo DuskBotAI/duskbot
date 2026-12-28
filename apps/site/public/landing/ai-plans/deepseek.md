@@ -40,8 +40,6 @@ say you send the same report with a new question each day. if deepseek finds the
 
 suppose your flash requests add up to a million uncached input tokens and a million output tokens. the batch costs $0.75 off-peak or $1.50 at peak.
 
-see also: [kimi pricing](https://dusk.bot/ai-plans/kimi)
-
 ## when are deepseek peak hours in my time zone?
 
 **"Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese public holidays." [1]**
@@ -79,7 +77,7 @@ a weekday briefing at 7 am runs off-peak in new york. in delhi, 7 am falls in th
 
 the estimate assumes deepseek can reuse most of the input. if your bot reads a different report each day, try the [cost calculator](https://dusk.bot/ai-plans/api-or-plan) with the cached share set to zero.
 
-see also: [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude)
+see also: [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude), [qwen vs deepseek](https://dusk.bot/vs/qwen-vs-deepseek)
 
 ## should i use deepseek flash or v4 pro?
 
@@ -125,11 +123,11 @@ deepseek currently routes `deepseek-flash` to `DeepSeek-V4.1-Flash-1214`. the ve
 
 ## read next
 
+- [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

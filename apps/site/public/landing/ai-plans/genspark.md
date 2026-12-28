@@ -41,7 +41,7 @@ team rates are per seat. enterprise customers get a custom quote. [1]
 
 a top-up can cover an unusually busy week. [3] if you run short every month, open **manage plan** and click the credit amount under plus. compare the higher plus tiers with pro before you switch. [2]
 
-see also: [manus pricing](https://dusk.bot/ai-plans/manus)
+see also: [manus pricing](https://dusk.bot/ai-plans/manus), [perplexity pricing](https://dusk.bot/ai-plans/perplexity)
 
 ## when does genspark start using my credits?
 
@@ -77,8 +77,6 @@ monthly total        $104.99
 ```
 
 to stop a personal plan you bought on the web, choose **settings > billing > cancel subscription**. for app store or google play purchases, cancel in the store. [2]
-
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
 
 ## do i need genspark if i already pay for claude or chatgpt?
 
@@ -117,11 +115,11 @@ genspark charges for a full year of plus at checkout if you select annual billin
 
 ## read next
 
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

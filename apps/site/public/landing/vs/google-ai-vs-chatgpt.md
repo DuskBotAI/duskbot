@@ -37,7 +37,7 @@ if you're choosing a chat app, compare gemini with chatgpt. [4] google ai plus, 
 | how plans affect search [1] [2] [5] | google ai plus, pro and ultra raise gemini app limits. pro and ultra also add models in ai mode | you can search on any plan or without signing in. usage limits vary by plan |
 | what can go wrong [1] [2] | ai mode can miss context on a page it links to | a search citation can be out of date or wrong |
 
-see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
+see also: [notebooklm vs chatgpt](https://dusk.bot/vs/notebooklm-vs-chatgpt), [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 ## is google ai mode the same as the gemini app?
 
@@ -129,7 +129,7 @@ both can. ai mode can alert you to price drops in the google app. you must be 18
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how much water does chatgpt use?** cooling is only part of the water bill.](https://dusk.bot/guides/how-much-water-does-chatgpt-use)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

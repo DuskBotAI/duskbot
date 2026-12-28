@@ -229,10 +229,10 @@ yes, if the move will remove your personal workspace. download and open the zip 
 ## read next
 
 - [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
+- [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
 - [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
 - [**how do i use chatgpt translate?** tell it who will read the translation.](https://dusk.bot/guides/chatgpt-translate)
 - [**does chatgpt have a watermark?** a watermark can’t tell you who wrote it.](https://dusk.bot/guides/chatgpt-watermark)
 - [**can i use chatgpt without logging in?** copy your answer before starting another chat.](https://dusk.bot/guides/chatgpt-without-login)
-- [**does copilot use chatgpt?** a shared model doesn't share your chats.](https://dusk.bot/guides/does-copilot-use-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

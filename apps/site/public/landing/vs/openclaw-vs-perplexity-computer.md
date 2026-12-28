@@ -24,7 +24,7 @@ choose perplexity computer for a research agent that can compare companies and w
 - you want to turn web research into a spreadsheet without setting up any software. [1] [3]
 - you want a weekly report in your inbox without looking after a server. [4]
 
-see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+see also: [perplexity computer vs claude cowork](https://dusk.bot/vs/perplexity-computer-vs-claude-cowork), [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 
 ## what still sets openclaw and perplexity computer apart?
 
@@ -59,8 +59,6 @@ perplexity computer stops when free turns run out, even halfway through a task. 
 
 say you're changing prices across an online shop. ask for a spreadsheet showing the old and proposed prices side by side. keep the shop disconnected and publish the changes yourself after review.
 
-see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet)
-
 ## will the report arrive if my laptop is closed?
 
 perplexity computer can run a cloud automation with your laptop asleep. openclaw can do the same if you [keep the gateway running elsewhere](https://dusk.bot/agents-when-laptop-closed). [4] [5]
@@ -71,7 +69,7 @@ perplexity computer can miss a run if you run out of credits. after repeated ski
 
 ## which one costs less for research?
 
-a report within the weekly allowance on paid perplexity pro costs nothing extra. [7] without credits, that allowance runs only on the light effort setting. [7] perplexity says each scheduled run uses credits, so budget for a weekly report. [4] with [openclaw](https://dusk.bot/ai-plans/openclaw), the model provider and the search service can each bill you for that report. [6]
+a report within the weekly allowance on [paid perplexity pro](https://dusk.bot/ai-plans/perplexity) costs nothing extra. [7] without credits, that allowance runs only on the light effort setting. [7] perplexity says each scheduled run uses credits, so budget for a weekly report. [4] with [openclaw](https://dusk.bot/ai-plans/openclaw), the model provider and the search service can each bill you for that report. [6]
 
 once you use up your allowance, perplexity estimates 350 to 950 credits for a multi-step research report. [7]
 

@@ -110,7 +110,7 @@ no. openai lists mobile remote control and codex cloud for chatgpt plus, pro, bu
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
-- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
-- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
+- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

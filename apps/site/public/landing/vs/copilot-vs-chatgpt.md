@@ -40,7 +40,7 @@ start with where your files live. if the document and the conversation disagree,
 | can you see web sources? [19] [20] | yes, a sources button under answers that used the web | yes, search answers can carry citations and a sources list |
 | where answers go wrong [14] [21] | can misstate what even good web sources say | can sound confident when wrong, and can make up quotes or citations |
 
-see also: [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
+see also: [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot), [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
 
 ## which copilot do i have?
 
@@ -131,6 +131,6 @@ microsoft doesn't train its foundation models on copilot chat prompts, attachmen
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

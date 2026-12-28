@@ -74,7 +74,7 @@ find my last exchange with [person] about [event] in apple messages. which meeti
 
 on a mac, choose **Allow once** if you decide to send a reply. **Always allow sending to this chat** lets future messages go out without another send approval. [2]
 
-see also: [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business)
+see also: [chatgpt prompts](https://dusk.bot/guides/chatgpt-prompts)
 
 ## how do i find out what my team agreed to?
 
@@ -204,7 +204,7 @@ it can disconnect every account attached through that plugin. read the warning b
 
 ## read next
 
-- [**what are the best chatgpt prompts for work?** give it the job and the finish line.](https://dusk.bot/guides/chatgpt-prompts)
+- [**how do i use chatgpt for my small business?** five jobs to try before you buy a plan.](https://dusk.bot/guides/chatgpt-for-small-business)
 - [**does copilot use chatgpt?** a shared model doesn't share your chats.](https://dusk.bot/guides/does-copilot-use-chatgpt)
 - [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
 - [**can chatgpt edit photos?** change the background. keep the freckles.](https://dusk.bot/guides/can-chatgpt-edit-photos)

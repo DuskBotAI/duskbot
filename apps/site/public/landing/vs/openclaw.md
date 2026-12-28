@@ -39,8 +39,6 @@ openclaw runs a program called the gateway. it uses rules called bindings to rou
 | recurring jobs [9] [4] | ask in chat. the bot’s side panel lists routines and recent runs | automations can send results to a chat channel or a webhook |
 | who runs the computer [12] [15] | run it on your computer or server, or let us manage it on dusk cloud | you or a [third-party host](https://dusk.bot/alternatives/openclaw-hosting). openclaw offers no hosting plan |
 
-see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
-
 ## what happens if my laptop sleeps through a 9 am report?
 
 **neither app can run the report on a sleeping laptop.** [9] [23]

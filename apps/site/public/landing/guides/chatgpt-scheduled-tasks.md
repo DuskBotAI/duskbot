@@ -72,6 +72,8 @@ keep them separate if you’d want to pause one without losing the other.
 
 the number of slots and your [chatgpt usage allowance](https://dusk.bot/ai-plans/chatgpt-limits) are separate limits. a task in chat can use your allowance even when it finds nothing worth sending. run it less often to reduce usage. [1]
 
+see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
+
 ## can chatgpt alert me only when something changes?
 
 **yes. ask chatgpt to monitor a source, say which change matters and tell it when to stop.** a monitoring task can use earlier results to spot a change. [1]
@@ -151,8 +153,6 @@ if a monitoring task ran successfully, it may have found no change that matched 
 3. when someone posts in #support, classify the message as a bug, question or refund request. quote the key sentence.
 4. when a pull request opens in [repository], flag changes to payments or permissions. name the files to review first.
 5. when a pull request labelled [release] merges in [repository], draft a release note here. leave out internal changes.
-
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## when should i use another scheduler?
 

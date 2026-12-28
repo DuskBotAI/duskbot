@@ -94,7 +94,7 @@ gpt-6.2 sol        $1
 
 use the [api cost calculator](https://dusk.bot/ai-plans/api-or-plan) to try your own mix of input, cache hits and output.
 
-see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek)
+see also: [openrouter pricing](https://dusk.bot/ai-plans/openrouter)
 
 ## does a kimi membership cover api calls?
 
@@ -136,11 +136,11 @@ yes. kimi still lets you renew these older plans. your benefits and auto-renewal
 
 ## read next
 
+- [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -42,7 +42,7 @@ pick claude to revise a report in word or trace a bug across files with claude c
 | large api requests [5] [7] | rates double for the whole request when the prompt reaches 200,000 tokens | same price across the whole 1 million token window |
 | coding hour with 50,000 tokens in and 15,000 out [5] [7] | $0.19 without caching | $0.50 without caching |
 
-see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [claude code pricing](https://dusk.bot/ai-plans/claude-code)
+see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
 
 ## what does an hour of coding cost on each api?
 

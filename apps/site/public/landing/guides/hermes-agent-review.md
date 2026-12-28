@@ -34,8 +34,6 @@ before connecting a team chat, give hermes last week's notes with a deadline lef
 
 once the draft looks right, type `/learn` followed by a description of the process in that chat. hermes can turn it into a skill. [5] try the skill with another week's notes. if you still have to explain the format, hold off on scheduling it.
 
-see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode)
-
 ## what can hermes change without asking me?
 
 **by default, the local terminal has your account's file access.** [17]
@@ -138,6 +136,8 @@ you can also pay as you go. model use, api calls and extra cloud machines draw f
 
 nous sets a minimum age of 13 or the higher local age of digital consent. ages 13 to 17 need a parent or guardian's permission, supervision and payment details. [9]
 
+see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot)
+
 ## questions
 
 ### can i recover a file hermes changed?
@@ -190,11 +190,11 @@ no. cancelling through apple or google leaves your cloud agent running. after th
 
 ## read next
 
+- [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i install and enable hermes agent plugins?** see which plugins can run and when.](https://dusk.bot/guides/hermes-agent-plugins)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

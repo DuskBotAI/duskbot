@@ -95,7 +95,7 @@ if you [upgrade midmonth](https://docs.github.com/en/copilot/concepts/billing-an
 
 if you regularly run out in the first week, consider [claude code on claude pro](https://dusk.bot/ai-plans/claude-code-vs-github-copilot) or [codex on chatgpt plus](https://dusk.bot/ai-plans/codex). both have weekly resets and shorter session limits. chatgpt is rolling out a shared allowance for chat and codex. [3] [4]
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 ## how do i avoid extra charges on copilot business or enterprise?
 

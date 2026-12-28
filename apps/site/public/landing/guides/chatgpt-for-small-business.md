@@ -149,7 +149,7 @@ if an answer depends on a rule you didn’t provide, ask where it came from. fin
 
 for a weekly reminder, try [chatgpt scheduled tasks](https://dusk.bot/guides/chatgpt-scheduled-tasks). on free, a recurring task can run at most once a day in a flexible time window. [14] on eligible paid plans, tasks can repeat hourly and start at a specific time. [14]
 
-if you want the job itself to run on a schedule, see ai agents for small business. a [routine](https://dusk.bot/docs/routines) in dusk bot, which we make, needs your computer awake and the app open to run locally. [6] business use requires a work license. [7]
+if you want the job itself to run on a schedule, see [ai agents for small business](https://dusk.bot/guides/ai-agents-for-small-business). a [routine](https://dusk.bot/docs/routines) in dusk bot, which we make, needs your computer awake and the app open to run locally. [6] business use requires a work license. [7]
 
 ## questions
 
@@ -188,7 +188,7 @@ sign in on the web and open **Business Hub** in the sidebar. search for your sho
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
-- [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -64,7 +64,7 @@ create this draft?
 
 if the team needs an audited report with signed figures, use its reporting process. dusk bot can prepare prose for review.
 
-see also: [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
+see also: [ai project manager](https://dusk.bot/guides/ai-project-manager), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
 
 ## questions
 

@@ -196,10 +196,10 @@ no. the terminal defaults to **No thanks**. if you previously chose **Share with
 ## read next
 
 - [**how do i keep hermes agent running on a vps?** log out, then text your bot.](https://dusk.bot/guides/hermes-agent-vps)
+- [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
 - [**how do i open the hermes agent dashboard?** your old port can open the new webapp.](https://dusk.bot/guides/hermes-agent-dashboard)
 - [**how do i use kanban in hermes agent?** give the reviewer the brief and the draft.](https://dusk.bot/guides/hermes-agent-kanban)
 - [**how do i install and enable hermes agent plugins?** see which plugins can run and when.](https://dusk.bot/guides/hermes-agent-plugins)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -141,10 +141,10 @@ each bot uses the ai you sign it in to, so a claude bot needs a claude plan or k
 ## read next
 
 - [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
+- [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
 - [**how does claude code memory work?** your instructions and the notes claude keeps.](https://dusk.bot/guides/claude-code-memory)
 - [**how do i delete my chatgpt history?** an empty sidebar can still leave memories.](https://dusk.bot/guides/delete-chatgpt-history)
 - [**how does openclaw memory work?** a missing search result can still be on disk.](https://dusk.bot/guides/openclaw-memory)
 - [**how do i use openclaw with obsidian?** keep your originals read-only.](https://dusk.bot/guides/openclaw-obsidian)
-- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

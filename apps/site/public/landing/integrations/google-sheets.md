@@ -49,7 +49,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [mailchimp](https://dusk.bot/integrations/mailchimp), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis), [mailchimp](https://dusk.bot/integrations/mailchimp), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ## more things a bot can do in Google Sheets
 
@@ -96,7 +96,7 @@ every friday at 2 pm, read the weekly totals table in my sales sheet. report the
 
 fridays at 14:00 · a date range, missing weeks and a proposed chart
 
-see also: [airtable](https://dusk.bot/integrations/airtable)
+see also: [typeform](https://dusk.bot/integrations/typeform)
 
 ## what it asks you first
 
@@ -105,8 +105,6 @@ see also: [airtable](https://dusk.bot/integrations/airtable)
 on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first. [3]
 
 that rule doesn't cover a **Send** button the bot clicks on a web page.
-
-see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 

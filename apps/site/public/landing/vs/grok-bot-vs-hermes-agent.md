@@ -35,6 +35,8 @@ choose hermes agent to pick a provider or run a local model. [8] [7] keep the he
 | what you maintain [11] [9] [3] | renew expired logins and reinstall packages removed by a full computer update | keep the gateway running and fix problems with disk space or model credentials |
 | when a step needs approval [11] [20] | a routine's approval expires after about 30 minutes | a scheduled command that needs human approval is blocked by default |
 
+see also: [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code)
+
 ## can i close my laptop before the morning brief runs?
 
 **yes, if the whole job runs on grok bot's cloud computer or in hermes cloud.** [1] [4]
@@ -98,8 +100,6 @@ hermes stores each agent's chats, memory and keys in a separate folder on its ho
 prompts go to the provider you choose. [24] if you want to keep them local, review **Settings → Model → Auxiliary models** too. hermes can use a different provider for summaries. [6]
 
 in nous portal, enable **Privacy Mode** in **Portal Account Settings** to opt out of storing model requests and responses and using them for training. [14]
-
-see also: [hermes models](https://dusk.bot/guides/best-model-for-hermes-agent)
 
 ## what can run without waiting for my approval?
 
@@ -193,11 +193,11 @@ sharing is off by default. choose **No thanks** during setup to keep it off. to 
 
 ## read next
 
+- [**what’s the best model for hermes agent?** side jobs go on the bill too.](https://dusk.bot/guides/best-model-for-hermes-agent)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
-- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -25,6 +25,8 @@ commands from the docs, read 28 december 2026. [4] [5]
 | browser review [3] | at `claude.ai/code`, pick the repository and branch, then **+**, **permission mode**, **plan** | claude drafts the plan in the cloud. approve it there to start editing on the cloud branch |
 | a local copy of the cloud session [4] | `claude --teleport` from the same repository | pick the conversation. further messages in your terminal stay local |
 
+see also: [restart claude code](https://dusk.bot/guides/restart-claude-code)
+
 ## how do i get the old ultraplan browser review?
 
 the closest match is a cloud session in **plan** mode. [2] ultraplan used to send your task from the terminal to the cloud. [7] now you can start in the browser and close your laptop while claude drafts the plan. [4]
@@ -120,8 +122,8 @@ you can move the plan by saving it in the repository and pushing it to your bran
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
+- [**claude code exited with code 1. what went wrong?** find the error behind the number.](https://dusk.bot/guides/claude-code-exited-with-code-1)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -22,7 +22,7 @@ if your number is already on the allowlist, expect a reply without a pairing cod
 | 8 characters in a private chat [1] [4] | the sender gets the code. you review the request in openclaw | approval lets that sender chat privately. codes last 1 hour, with up to 3 requests pending per account |
 | qr from `openclaw qr` [1] [5] | the openclaw mobile app scans this one. keep it private | it connects the mobile app to your gateway. you can skip it for whatsapp setup |
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [openclaw on discord](https://dusk.bot/guides/openclaw-discord), [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
+see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw on discord](https://dusk.bot/guides/openclaw-discord), [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
 
 ## what do whatsapp’s terms say about bots and business use?
 
@@ -200,10 +200,10 @@ no. openclaw collects update details and installation counts by default. feature
 ## read next
 
 - [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
-- [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
 - [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
 - [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
 - [**how do i set up openclaw on my iphone?** your phone still needs a running gateway.](https://dusk.bot/guides/openclaw-ios)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
+- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -42,7 +42,7 @@ codex runs natively with its sandbox on and network access off by default. claud
 
 on chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation. [3]
 
-see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code)
 
 ## how many messages do i get with claude code or codex?
 
@@ -59,6 +59,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 **openai estimates 17 to 180 local codex messages on gpt-6.2 sol.** that range covers the shorter usage window on chatgpt plus. cloud tasks draw on that allowance and can use more per request. [2] anthropic gives no comparable message count for claude code on pro. [5]
 
 on chatgpt plus, openai is rolling out a 5-hour limit and a weekly limit, shared with codex. you need room in both. if a feature still shows a separate reset time, follow that notice. [3]
+
+see also: [gpt-5.6 sol vs fable 5](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 ## should i upgrade or pay for both?
 
@@ -161,9 +163,9 @@ yes. commit the fix from claude code, then ask `@Codex` to review the pull reque
 
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

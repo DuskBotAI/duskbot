@@ -25,7 +25,7 @@ if you're deleting data, make a private backup first. do the data cleanup while 
 | remove the windows package [1] [5] | **Windows Settings → Apps → Installed apps** | the store or msix app | look for saved data in `%LOCALAPPDATA%\hermes` unless you changed it |
 | remove the mac package [1] [3] | quit hermes and move the app to **Trash** | the app you picked | look for saved data in `~/.hermes` unless you changed it |
 
-see also: [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
+see also: [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent), [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode)
 
 ## how can i tell which copy of hermes i installed?
 
@@ -188,10 +188,10 @@ on a source build, the terminal and dashboard share the top-level `node_modules`
 ## read next
 
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
-- [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**what’s the best model for hermes agent?** side jobs go on the bill too.](https://dusk.bot/guides/best-model-for-hermes-agent)
 - [**how do i open the hermes agent dashboard?** your old port can open the new webapp.](https://dusk.bot/guides/hermes-agent-dashboard)
+- [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

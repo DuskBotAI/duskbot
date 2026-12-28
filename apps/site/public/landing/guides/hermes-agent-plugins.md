@@ -161,8 +161,6 @@ on desktop, choose **Hermes Market** > **Plugins** or **Capabilities** > **Plugi
 
 you can reinstall if the source remains available. hermes gives no undo instructions for local edits. [1] [2]
 
-see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins)
-
 ## questions
 
 ### why doesn't hermes use the memory plugin i installed?
@@ -208,11 +206,11 @@ sharing is off by default. **Share with Nous** includes catalog plugin names, in
 
 ## read next
 
+- [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
 - [**how do i install openclaw plugins safely?** see what runs before you install.](https://dusk.bot/guides/openclaw-plugins)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -16,7 +16,7 @@ after each action, it looks again to decide what comes next. that helps with fid
 
 a computer-use agent is an ai that uses the visible controls on a computer to carry out a task.
 
-see also: [browser agent](https://dusk.bot/glossary/browser-agent), [a bot's computer](https://dusk.bot/ai-agent-that-controls-your-computer), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
 
 ## an example
 
@@ -54,11 +54,11 @@ a screenshot can answer a question about a visible detail. to open a menu or com
 
 ## read next
 
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
-- [**can i use grok bot on windows?** each command on your pc needs a yes by default.](https://dusk.bot/guides/grok-bot-for-windows)
-- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
+- [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
+- [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

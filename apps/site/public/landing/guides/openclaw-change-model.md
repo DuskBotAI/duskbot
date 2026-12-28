@@ -27,7 +27,7 @@ openclaw added the choice of chat, agent or shared default in 2026.8.1. [14] cha
 | set the shared default from the terminal [1] [3] | terminal | `openclaw models set <provider/model>` | the shared default. chats with their own model keep it |
 | see the backups [1] [3] | terminal | `openclaw models fallbacks list` | shows the shared list in order without editing it |
 
-see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands), [openclaw home assistant](https://dusk.bot/guides/openclaw-home-assistant)
+see also: [openclaw home assistant](https://dusk.bot/guides/openclaw-home-assistant), [openclaw commands](https://dusk.bot/guides/openclaw-commands)
 
 ## how do i switch models for one chat?
 
@@ -172,7 +172,7 @@ after a rate limit, openclaw tries the working backup first for 10 minutes after
 - [**what is claude code router and do i need it?** see which provider got your request.](https://dusk.bot/guides/claude-code-router)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

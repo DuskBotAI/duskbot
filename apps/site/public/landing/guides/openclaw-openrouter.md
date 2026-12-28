@@ -78,7 +78,7 @@ if setup asks **Keep OpenClaw running in the background?**, the default is yes. 
 openclaw models auth login --provider openrouter --method api-key
 ```
 
-see also: [openclaw requirements](https://dusk.bot/guides/openclaw-system-requirements), [openclaw gateway token](https://dusk.bot/guides/openclaw-gateway-token)
+see also: [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter), [openclaw requirements](https://dusk.bot/guides/openclaw-system-requirements)
 
 ## should i use oauth or my api key?
 
@@ -205,10 +205,10 @@ openclaw sends update checks, install counts and update results to its telemetry
 ## read next
 
 - [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
+- [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

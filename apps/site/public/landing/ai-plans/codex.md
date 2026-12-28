@@ -29,7 +29,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 for a few coding sessions a week in your terminal or editor, start with plus and gpt-6.2 sol. plus also covers automatic github code reviews and the slack integration. [1]
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
+see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
 
 ## how many codex messages does plus include?
 
@@ -63,6 +63,8 @@ the example counts tokens by the hour. openai applies higher rates when a single
 
 we chose the starting figures and left out cache writes and tool fees. plus or pro only beats a higher api bill if the work fits your limits. [4] [3]
 
+see also: [chatgpt work vs codex](https://dusk.bot/vs/chatgpt-work-vs-codex)
+
 ## how much does codex cost with an api key?
 
 | model | one chat question, by api | one morning briefing, by api | one hour of a coding agent, by api | briefings for $20 | coding hours for $20 |
@@ -94,6 +96,8 @@ plus and five runs on astra  $43.12
 
 at api rates, $20 buys 17 full hours like that on sol. openai doesn't promise a set number of hours on plus. [1]
 
+see also: [gpt-5.6 sol vs fable 5](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
+
 ## how many credits does a codex task use?
 
 **openai estimates 2 to 15 credits for a typical task on gpt-6.2 sol.** the price you pay per credit depends on your plan and any discounts. [1]
@@ -101,8 +105,6 @@ at api rates, $20 buys 17 full hours like that on sol. openai doesn't promise a 
 on plus and pro, eligible requests can automatically use credits you already have once you reach a limit. you can buy more without changing plans. [1]
 
 on plus, fast mode doubles credit use for the same tokens on gpt-6.2 sol and gpt-6.3 astra. [1] higher reasoning can use more of your included allowance. [6]
-
-see also: [genspark pricing](https://dusk.bot/ai-plans/genspark)
 
 ## when is chatgpt pro worth it for codex?
 
@@ -156,9 +158,9 @@ no. openai support can't reset codex or chatgpt usage limits. [3] if you don't w
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

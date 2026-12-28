@@ -34,7 +34,7 @@ see also: [grok bot safety](https://dusk.bot/guides/is-grok-bot-safe)
 2. choose **Authorize** or **Authenticate** when asked. finish signing in through your browser. look for the app under **Installed**. [3]
 3. select your bot in the sidebar. type `@` to attach the app, then paste your prompt. [4] [13]
 
-see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
+see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace), [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
 
 ## how do i get a morning brief with only overnight changes?
 
@@ -178,11 +178,11 @@ premium, super and ultra include grok bot. plus doesn’t. [10] each routine run
 
 ## read next
 
-- [**where is the grok bot marketplace?** read the jobs that run on their own.](https://dusk.bot/guides/grok-bot-marketplace)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**what can hermes agent do?** start with tomorrow's plans.](https://dusk.bot/guides/hermes-agent-use-cases)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
+- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

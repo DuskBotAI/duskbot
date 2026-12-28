@@ -92,8 +92,6 @@ that attachment leaves your pc. spacexsi stores chats and attachments on its ser
 
 if setup flags **Privacy Mode (Legacy)**, switch to **Privacy Mode** or ask your team admin to do it. grok bot needs cloud storage. [2]
 
-see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
-
 ## how do i let grok bot run a command on my pc?
 
 **read the exact command before you approve it.** a local command runs on your pc and can move files between windows and the cloud. [8] grok bot's cloud backup won't restore a file that existed only on your pc. [6]
@@ -172,11 +170,11 @@ on windows and linux AppImage, choose **Settings → Updates → Check for Updat
 
 ## read next
 
+- [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
+- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
-- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

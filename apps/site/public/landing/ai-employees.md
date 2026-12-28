@@ -25,7 +25,7 @@ dusk bot, the desktop app we make, costs $12 a month for work on your computer. 
 | sintra [3] [10] | $48.50 month to month, $23.60 a month billed quarterly or $15.60 a month billed yearly. these are sale prices. sintra shows $97 as the full monthly rate | 250 credits a month per workspace. sintra estimates about one credit for a simple social post |
 | lindy team [4] | from $49.99 per active user | each active user adds 5,000 credits to the team pool. unused monthly credits expire |
 
-see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business)
+see also: [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 ## what can an ai employee do for a small business?
 
@@ -158,11 +158,11 @@ yes. work at or for a business requires a dusk bot work license, even on your ow
 
 ## read next
 
-- [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
-- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

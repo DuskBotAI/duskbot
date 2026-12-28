@@ -25,7 +25,7 @@ these are direct api rates in us dollars per million tokens on 28 december 2026.
 | deepseek flash [1] | long computer tasks on a budget [24] | $0.15 off-peak, $0.30 peak | $0.003 off-peak, $0.006 peak | $0.60 off-peak, $1.20 peak | $0.027 off-peak, $0.054 peak [21] |
 | kimi k3.1 pro [1] | financial research and modelling [25] | $2 | $0.20 | $10 | $0.40 [26] |
 
-see also: [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude), [hermes vs claude code](https://dusk.bot/vs/hermes-agent-vs-claude-code)
+see also: [hermes vs claude code](https://dusk.bot/vs/hermes-agent-vs-claude-code), [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude)
 
 ## when does a long prompt change the price?
 

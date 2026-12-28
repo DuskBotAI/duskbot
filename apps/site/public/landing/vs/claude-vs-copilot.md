@@ -37,7 +37,7 @@ on eligible plans, copilot can run claude models in both word and excel. [4] [5]
 | excel limits [1] [5] | the add-in can't run macros or edit vba code | editing requires automatic calculation. others can see saved changes before you review them |
 | where answers can go wrong [18] [19] | can show quotes that look real but are not grounded in fact | can misstate what even good web sources say |
 
-see also: [excel](https://dusk.bot/integrations/excel), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt)
+see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt)
 
 ## can i use claude inside microsoft copilot?
 

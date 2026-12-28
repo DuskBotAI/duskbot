@@ -1533,5 +1533,369 @@
   "kind": "new",
   "at": "2026-12-29",
   "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-openrouter",
+  "path": "/guides/claude-code-openrouter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-settings",
+  "path": "/guides/claude-code-settings",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--install-claude-code-ubuntu",
+  "path": "/guides/install-claude-code-ubuntu",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--chatgpt-work-vs-codex",
+  "path": "/vs/chatgpt-work-vs-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--cline-vs-claude-code",
+  "path": "/vs/cline-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--devin-vs-claude-code",
+  "path": "/vs/devin-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--perplexity-computer-vs-claude-cowork",
+  "path": "/vs/perplexity-computer-vs-claude-cowork",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--gpt-5-6-sol-vs-fable-5",
+  "path": "/vs/gpt-5-6-sol-vs-fable-5",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-themes",
+  "path": "/guides/claude-code-themes",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--restart-claude-code",
+  "path": "/guides/restart-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--replit-vs-claude-code",
+  "path": "/vs/replit-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-exited-with-code-1",
+  "path": "/guides/claude-code-exited-with-code-1",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-cheat-sheet",
+  "path": "/guides/claude-code-cheat-sheet",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-md-vs-agents-md",
+  "path": "/guides/claude-md-vs-agents-md",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--reduce-claude-code-token-usage",
+  "path": "/guides/reduce-claude-code-token-usage",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-subagents",
+  "path": "/guides/claude-code-subagents",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-mcp-servers",
+  "path": "/guides/claude-code-mcp-servers",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-rules",
+  "path": "/guides/claude-code-rules",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--pi-vs-claude-code",
+  "path": "/vs/pi-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--codex-vs-copilot",
+  "path": "/vs/codex-vs-copilot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--qwen-vs-deepseek",
+  "path": "/vs/qwen-vs-deepseek",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-tmux",
+  "path": "/guides/claude-code-tmux",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--lovable-vs-claude-code",
+  "path": "/vs/lovable-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-terminal-for-claude-code",
+  "path": "/guides/best-terminal-for-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--cursor-vs-claude-code-vs-codex",
+  "path": "/vs/cursor-vs-claude-code-vs-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--meta-ai-vs-chatgpt",
+  "path": "/vs/meta-ai-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--notebooklm-vs-chatgpt",
+  "path": "/vs/notebooklm-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--opencode-vs-cursor",
+  "path": "/vs/opencode-vs-cursor",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--claude-code-compact",
+  "path": "/guides/claude-code-compact",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--openrouter",
+  "path": "/ai-plans/openrouter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--perplexity",
+  "path": "/ai-plans/perplexity",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-alternatives--cursor",
+  "path": "/alternatives/cursor",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-agent-you-can-text",
+  "path": "/guides/ai-agent-you-can-text",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-agents-for-ecommerce",
+  "path": "/guides/ai-agents-for-ecommerce",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-agents-for-small-business",
+  "path": "/guides/ai-agents-for-small-business",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-assistant-for-linux",
+  "path": "/guides/ai-assistant-for-linux",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-assistant-for-mac",
+  "path": "/guides/ai-assistant-for-mac",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-assistant-for-windows",
+  "path": "/guides/ai-assistant-for-windows",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-for-real-estate-agents",
+  "path": "/guides/ai-for-real-estate-agents",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-project-manager",
+  "path": "/guides/ai-project-manager",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--ai-sales-agent",
+  "path": "/guides/ai-sales-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-app-for-android",
+  "path": "/guides/best-ai-app-for-android",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-app-for-iphone",
+  "path": "/guides/best-ai-app-for-iphone",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-ai-for-data-analysis",
+  "path": "/guides/best-ai-for-data-analysis",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-computer-use-agent",
+  "path": "/guides/best-computer-use-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-free-ai-agent",
+  "path": "/guides/best-free-ai-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-private-ai",
+  "path": "/guides/best-private-ai",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--discord-ai-bot",
+  "path": "/guides/discord-ai-bot",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--open-source-ai-assistant",
+  "path": "/guides/open-source-ai-assistant",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--telegram-ai-agent",
+  "path": "/guides/telegram-ai-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--claude-code-vs-gemini-cli",
+  "path": "/ai-plans/claude-code-vs-gemini-cli",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-ai-plans--codex-vs-opencode",
+  "path": "/ai-plans/codex-vs-opencode",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
  }
 ]

@@ -61,7 +61,7 @@ choose manual mode to review most edits and shell commands first. claude treats 
 
 opencode, an open source coding agent, can give claude different instructions before you type a word. [15] [8]
 
-consider a project with both `CLAUDE.md` and `AGENTS.md` at the root. with default settings and no imports, claude code reads `CLAUDE.md` there. opencode picks `AGENTS.md` from that same folder. [14] [16]
+consider a project with both [`CLAUDE.md` and `AGENTS.md`](https://dusk.bot/guides/claude-md-vs-agents-md) at the root. with default settings and no imports, claude code reads `CLAUDE.md` there. opencode picks `AGENTS.md` from that same folder. [14] [16]
 
 with opencode's **claude agent** connection, claude code still contacts the model. opencode handles tool calls and permissions. your claude code hooks and auto memory stay behind. [8]
 
@@ -73,7 +73,7 @@ press CtrlO in the claude code terminal to open the transcript. the viewer shows
 
 find the edit you care about and read the tool's reply. a single extra space can keep `Edit` from matching the old text. [6] if you see a mismatch, look for a later successful edit before you trust the final summary.
 
-to see which instruction files claude code loaded at startup, use this claude code command in fullscreen mode. from the docs, read 28 december 2026. [10]
+to see which instruction files claude code loaded at startup, use this [claude code command](https://dusk.bot/guides/claude-code-cheat-sheet) in fullscreen mode. from the docs, read 28 december 2026. [10]
 
 ```
 /context all
@@ -122,10 +122,10 @@ no. a claude code checkpoint can restore a file the built-in editor changed. a f
 ## read next
 
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
-- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
-- [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

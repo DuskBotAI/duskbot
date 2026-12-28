@@ -25,7 +25,7 @@ ask chatgpt to turn your reply into an article, a short video script, three soci
 | newsletter [2] | a subject line and a note readers can save | the one thing you want readers to do |
 | fact check [3] | a line from the original reply for each claim | reading the evidence and fixing mistakes |
 
-see also: [chatgpt for brainstorming](https://dusk.bot/guides/chatgpt-for-brainstorming), [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business)
+see also: [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business), [chatgpt for brainstorming](https://dusk.bot/guides/chatgpt-for-brainstorming)
 
 ## how do i get chatgpt to write in my voice?
 

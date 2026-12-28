@@ -27,7 +27,7 @@ start with what runs on its own. even at local scope, a plugin's scripts can rea
 | team install [2] [5] | **project** | commit `.claude/settings.json` to share the setting. each teammate still installs the plugin |
 | removal [1] [4] | **installed** in `/plugin` | back up saved data before uninstalling at each scope. restart open sessions, then look for unused dependencies and cached files |
 
-see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
+see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins), [claude code harness](https://dusk.bot/guides/claude-code-harness)
 
 ## what can a claude code plugin change without asking?
 
@@ -116,9 +116,7 @@ for the user install of `security-guidance`, run this inside claude code. [10]
 
 for any scope, open **installed** in the plugin panel, select the matching entry and choose **uninstall**. for a shared plugin, **uninstall for everyone** changes the team's settings. choose **disable for me** to opt out privately. [2]
 
-restart claude code in every open session. running monitors can stay active until the session ends. [1] [3] repeat the listing in each affected repository. the plugin id should disappear. even a disabled copy keeps the plugin's data. [4]
-
-see also: [claude code channels](https://dusk.bot/guides/claude-code-channels)
+[restart claude code](https://dusk.bot/guides/restart-claude-code) in every open session. running monitors can stay active until the session ends. [1] [3] repeat the listing in each affected repository. the plugin id should disappear. even a disabled copy keeps the plugin's data. [4]
 
 ## what files can stay after uninstall?
 
@@ -177,11 +175,11 @@ no. removing the catalog from its last scope uninstalls all its plugins and can 
 
 ## read next
 
+- [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 - [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

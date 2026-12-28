@@ -93,6 +93,12 @@ function windowLabel(label: string): string {
   if (label === "Weekly") return t("planUsage.weekly");
   if (label === "Monthly") return t("planUsage.monthly");
   if (label === "Monthly spend") return t("planUsage.monthlySpend");
+  const duration = /^([1-9]\d*)-(day|hour|minute)$/.exec(label);
+  if (!duration) return label;
+  const [, count, unit] = duration;
+  if (unit === "day") return t("planUsage.days", { count });
+  if (unit === "hour") return t("planUsage.hours", { count });
+  if (unit === "minute") return t("planUsage.minutes", { count });
   return label;
 }
 

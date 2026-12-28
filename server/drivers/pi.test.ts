@@ -278,6 +278,21 @@ describe("PiDriver catalog (fake CLI)", () => {
     expect(catalog.default).toBe("ollama-cloud/glm-5.2");
   });
 
+  it("never defaults to a saved model Pi no longer offers, which it would refuse on every turn", async () => {
+    const home = mkdtempSync(join(tmpdir(), "dusk-pi-stale-default-"));
+    mkdirSync(join(home, ".pi", "agent"), { recursive: true });
+    const saved = (defaultProvider: string, defaultModel: string) => writeFileSync(join(home, ".pi", "agent", "settings.json"), JSON.stringify({ defaultProvider, defaultModel }));
+    const listed = () => fetchPiModels(FAKE_CLI, { PATH: process.env.PATH ?? "", HOME: home });
+    try {
+      saved("anthropic", "signed-out");
+      expect((await listed()).default).toBe("ollama-cloud/glm-5.2");
+      saved("openai", "gpt-4o");
+      expect((await listed()).default).toBe("openai/gpt-4o");
+    } finally {
+      await removeTempDir(home);
+    }
+  });
+
   it("keeps an empty catalog when the probe reports no models", async () => {
     const catalog = await fetchPiModels(FAKE_CLI, {
       PATH: process.env.PATH ?? "",

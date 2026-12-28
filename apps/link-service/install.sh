@@ -1141,7 +1141,7 @@ do_app() {
   if [ -n "$DUSK_PACKAGE" ]; then
     # explicit only: an npm spec or tarball url instead of our build
     if [ -x "$bin" ] && [ "$(state_get package)" = "npm:$DUSK_PACKAGE" ]; then echo "already installed: $DUSK_PACKAGE"; return 0; fi
-    retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$DUSK_PACKAGE"
+    ONNXRUNTIME_NODE_INSTALL=skip retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$DUSK_PACKAGE"
     [ -x "$bin" ] || { echo "duskbot is missing after install"; return 1; }
     state_set package "npm:$DUSK_PACKAGE"
     return 0
@@ -1184,7 +1184,8 @@ do_app() {
 install_build() { # sha256:<hex> root's verified file
   state_set app-installing "$1"
   _theirs=$(hand_over "$2") || { echo "could not hand the build to $SVC_USER"; return 1; }
-  retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$_theirs" || return 1
+  # ONNX Runtime 1.31.1 bundles the CPU binding and downloads CUDA separately on Linux x64.
+  ONNXRUNTIME_NODE_INSTALL=skip retry as_user npm install --global --no-fund --no-audit --prefix "$SVC_HOME/.local" "$_theirs" || return 1
   [ -x "$SVC_HOME/.local/bin/duskbot" ] || { echo "duskbot is missing after install"; return 1; }
   state_set package "$1"
   state_set app-installing ""
@@ -1731,8 +1732,10 @@ address_tailscale() {
   echo "https://$dns serves dusk bot on your tailnet"
 }
 
+CLOUDFLARED=/usr/bin/cloudflared
+# the unit runs the package's binary as a user of its own: one the person put elsewhere (/usr/local/bin, a home) does not count
 cloudflared_install() {
-  command -v cloudflared >/dev/null 2>&1 && return 0
+  [ -x "$CLOUDFLARED" ] && return 0
   apt_install ca-certificates curl gnupg
   new_file /usr/share/keyrings/cloudflare-main.gpg; new_file /etc/apt/sources.list.d/cloudflared.list
   fetch https://pkg.cloudflare.com/cloudflare-main.gpg "$TMP/cf.gpg"
@@ -1753,7 +1756,7 @@ Wants=network-online.target
 DynamicUser=yes
 EnvironmentFile=-$ETC/cloudflared.env
 ${2:+LoadCredential=tunnel.json:$2
-}ExecStart=/usr/bin/cloudflared --no-autoupdate $1
+}ExecStart=$CLOUDFLARED --no-autoupdate $1
 Restart=always
 RestartSec=5
 $HARDENING
@@ -1780,7 +1783,8 @@ address_cloudflare() {
   else
     state_set cf-named ""
     rm -f "$ETC/cloudflared.env"
-    cloudflared_unit "tunnel --metrics 127.0.0.1:$CF_METRICS --url http://127.0.0.1:$PORT"
+    # cloudflared gives a quick tunnel the rules of any config.yml it finds (/etc/cloudflared), so every page is a 404
+    cloudflared_unit "tunnel --config /dev/null --metrics 127.0.0.1:$CF_METRICS --url http://127.0.0.1:$PORT"
     host="" i=0
     while [ -z "$host" ]; do
       i=$((i + 1)); [ "$i" -lt 60 ] || { relay_address "the quick tunnel did not start; using the private relay"; return 11; }
@@ -1823,7 +1827,7 @@ do_address() {
   esac
   # every server keeps a cloudflare quick tunnel as a backup path, run by the link agent (no account, no login): the
   # package comes from cloudflare's signed apt repository here, best effort (the agent fetches a pinned one otherwise)
-  [ "$WANT" = cloudflare ] || [ "${DUSK_LINK_BACKUP:-}" = off ] || ( cloudflared_install ) >/dev/null 2>&1 || true
+  [ "$WANT" = cloudflare ] || [ "${DUSK_LINK_BACKUP:-}" = off ] || command -v cloudflared >/dev/null 2>&1 || ( cloudflared_install ) >/dev/null 2>&1 || true
 }
 
 install_output() {

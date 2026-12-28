@@ -72,7 +72,8 @@ afterEach(async () => {
   for (const folder of folders.splice(0)) await removeTempDir(folder);
 });
 
-async function serve({ attach, current = () => true, download, audience = () => "team", close }: {
+async function serve({ attach, current = () => true, download, audience = () => "team", close, asleep }: {
+  asleep?: (wake: boolean) => boolean;
   attach?: (options: ViewerOptions, push: (output: ViewerOutput) => void) => Promise<Viewer>;
   current?: () => boolean;
   download?: (id: string) => Download | undefined;
@@ -120,8 +121,9 @@ async function serve({ attach, current = () => true, download, audience = () => 
       download: (_browser, id) => download?.(id),
     },
     audience: (_auth, threadId) => audience(threadId),
-    browser: async (botId, opened) => {
+    browser: async (botId, opened, wake) => {
       fixture.opened.push(opened);
+      if (asleep?.(wake)) return { status: 409, error: "Asleep", asleep: true };
       return botId === "pepper" ? { botId, session: "bot-pepper", spec: { command: "dusk-cdp", args: ["bot:pepper"], env: {} } } : { status: 404, error: "no such bot" };
     },
     authorize: async () => null,
@@ -441,6 +443,21 @@ describe("the page's file picker and downloads", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(await response.text()).toBe("report contents");
     expect((await fetch(`http://${fixture.origin}/api/bots/pepper/browser/download/other`)).status).toBe(404);
+  });
+});
+
+describe("a browser whose desktop is asleep", () => {
+  it("tells the live view so in its stream, and starts the desktop only when the person asks", async () => {
+    const woken: boolean[] = [];
+    const fixture = await serve({ asleep: (wake) => { woken.push(wake); return true; } });
+    const view = await fetch(`http://${fixture.origin}/api/bots/pepper/browser/live`);
+    expect(view.status).toBe(200);
+    expect(view.headers.get("content-type")).toBe("text/event-stream");
+    expect(await view.text()).toMatch(/^event: error\ndata: .*"retryable":false,"asleep":true/);
+    await (await fetch(`http://${fixture.origin}/api/bots/pepper/browser/live?wake=1`)).text();
+    const action = await fetch(`http://${fixture.origin}/api/bots/pepper/browser/action?wake=1`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    expect(action.status).toBe(409);
+    expect(woken).toEqual([false, true, false]);
   });
 });
 

@@ -58,6 +58,15 @@ describe("icon set", () => {
     }
   });
 
+  it("strokes each icon in one pass, so crossing lines keep one tone in a see-through ink", () => {
+    for (const [name, Glyph] of Object.entries(exported)) {
+      if (typeof Glyph !== "function") continue;
+      const html = renderToStaticMarkup(createElement(Glyph));
+      expect(html, name).not.toMatch(/<g [^>]*stroke=/);
+      expect(html.match(/ stroke="currentColor"/g)?.length ?? 0, name).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("ships no page-global ids, which collide between copies of an icon", () => {
     for (const [name, Glyph] of Object.entries(exported)) {
       if (typeof Glyph !== "function") continue;

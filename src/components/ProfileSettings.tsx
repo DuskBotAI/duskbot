@@ -199,7 +199,7 @@ export function ProfileFields({ face }: { face?: PersonFace | null }) {
       <div className={row}><span className={label}>{t("settings.w6.profile.photo")}</span><ProfilePhoto face={face} /></div>
       <div className={row}>
         <span className={label}>{t("settings.profile.name")}</span>
-        <input aria-label={t("settings.profile.name")} maxLength={PROFILE_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} onBlur={save} placeholder={t("settings.profile.name")} className={inputClass} />
+        <input aria-label={t("settings.profile.name")} maxLength={PROFILE_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} onBlur={save} placeholder={t("settings.profile.namePlaceholder")} className={inputClass} />
       </div>
       <div className={row}>
         <span className={label}>{t("phone.signIn.email")}</span>

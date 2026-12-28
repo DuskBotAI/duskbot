@@ -166,7 +166,7 @@ export function CloudDataProvider({ children, signedIn }: { children: ReactNode;
       } catch (e) {
         const failed = apiError(e);
         const kept = failed.code?.startsWith("trial_") === true;
-        setRefusal(kept ? failed.message : null);
+        setRefusal(kept ? failed.message : null, failed.terms);
         if (kept) { catalogRequest.current = null; refresh(); } else setError(failed.message);
         opening.current = null; return false;
       }

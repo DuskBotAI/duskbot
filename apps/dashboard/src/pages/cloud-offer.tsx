@@ -5,7 +5,7 @@ import cloudPink from "../art/cloud-pink.png";
 import computer from "../art/s-computer.webp";
 import poster from "../art/wide-layers.webp";
 import { useCloud } from "../data/cloud";
-import { checkoutProblem } from "../lib/checkout-problem";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import type { CheckoutSource, PlanCatalog } from "../data/contracts";
 import { bundleOf, dollars } from "../data/pricing";
 import { useSession } from "../data/session";
@@ -97,7 +97,7 @@ export function CloudHero({ source = "dash_home" }: { source?: CheckoutSource })
         <div className="pop rounded-[20px] bg-pop p-6 text-ink max-md:order-last max-sm:p-5">
           <h2 id="cloud-hero-title" className="text-28 font-medium tracking-[-0.04em] text-balance">give your bots a computer that never sleeps.</h2>
           <Points className="mt-5" />
-          {error && <p role="alert" className="mt-4 text-14 text-bad">{error}</p>}
+          {error && <p role={problemLook(error).role} className={`mt-4 text-14 ${problemLook(error).tone}`}>{error}</p>}
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="primary" onClick={() => void buy("starter")} disabled={busy || !catalog}>
               {busy ? <><LoaderCircle size={17} strokeWidth={2} className="spin" aria-hidden />opening checkout</> : trialAction(catalog) ?? "get dusk cloud"}

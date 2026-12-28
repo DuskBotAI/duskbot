@@ -397,7 +397,7 @@ export interface BillingOverview {
  *   POST /v1/clouds/:id/power       { action: PowerAction } -> { cloud: CloudDesktopView }
  * apps (Authorization: Bearer): GET /api/cloud/desktop/license -> LicenseCheck; the session carries it as `license`.
  * provider webhooks: POST /v1/billing/webhooks/dodo (standard webhooks signature).
- * errors: { error, code } with codes below.
+ * errors: { error, code } with codes below. `terms: true`: the answer is what this checkout charges, said before its page opens, not a failure
  */
 export const BILLING_ERROR_CODES = ["billing_active", "signed_out", "invalid_request", "not_found", "forbidden", "rate_limited", "already_subscribed", "checkout_open", "cap",
   "confirmation_required", "price_changed", "not_subscribed", "already_on_plan", "plan_change_unavailable", "change_in_progress", "payment_failed", "seats_full", "invite_invalid", "invite_other_email", "already_in_team", "discount_used", "discount_unavailable", "unavailable", "checkout_soon", "trial_unavailable", "trial_smaller", "bad_signature", "admin_owned", "failed"] as const;

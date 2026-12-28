@@ -195,7 +195,7 @@ export function createBillingRoutes(ctx: BillingContext) {
       const known = error instanceof BillingError || error instanceof CloudError || error instanceof AuthError;
       const code = known ? error.code : "failed";
       const status = webhook ? code === "bad_signature" ? 401 : known && error.status === 400 ? 400 : 500 : known ? error.status : 500;
-      json(res, status, { error: (error instanceof BillingError ? error.said : undefined) ?? messages[code] ?? "Request failed.", code, ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });
+      json(res, status, { error: (error instanceof BillingError ? error.said : undefined) ?? messages[code] ?? "Request failed.", code, ...(error instanceof BillingError && error.said ? { terms: true } : {}), ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });
       return true;
     }
   };

@@ -208,9 +208,15 @@ test("with no name from the sign-in, the field offers one from the email address
 });
 
 test("what the payment page's opening said about a picked plan waits for the plan step; the name field is not marked wrong", async () => {
-  sessionStorage.clear(); state.query = "plan=plus&step=name"; state.profileName = ""; state.checkout.mockResolvedValueOnce(false); setRefusal("this starts plus with 3 days for $1.");
+  sessionStorage.clear(); state.query = "plan=plus&step=name"; state.profileName = ""; state.checkout.mockResolvedValueOnce(false); setRefusal("this starts plus with 3 days for $1.", true);
   const host = await open();
   expect(state.checkout).toHaveBeenCalled(); expect(host.querySelector("#onb-name")!.getAttribute("aria-invalid")).toBe("false"); expect(host.textContent).not.toContain("3 days for $1");
   const { Onboarding } = await import("./Onboarding"); state.query = "plan=plus&step=plan"; await act(async () => roots.at(-1)!.render(createElement(Onboarding)));
-  expect(host.querySelector("[role=alert]")!.textContent).toBe("this starts plus with 3 days for $1."); setRefusal(null);
+  const said = host.querySelector("[role=status]")!; expect(said.textContent).toBe("this starts plus with 3 days for $1."); expect(said.className).toContain("text-ink-3"); expect(said.className).not.toContain("text-bad"); setRefusal(null);
+});
+
+test("a checkout that really failed stays red", async () => {
+  setRefusal("this starts plus with 3 days for $1.", true); setRefusal(null); state.checkout.mockResolvedValueOnce(false);
+  const host = await open(); await act(async () => press(host, "checkout").click());
+  const failed = host.querySelector("[role=alert]")!; expect(failed.textContent).toBe("checkout didn't open. try again."); expect(failed.className).toContain("text-bad");
 });

@@ -33,6 +33,8 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string | null;
   readonly blockers: DeletionBlocker[];
+  /** what a checkout charges, said before its page opens: information, not a failure */
+  terms = false;
   constructor(message: string, status: number, code: string | null, blockers: DeletionBlocker[] = []) { super(message); this.status = status; this.code = code; this.blockers = blockers; }
 }
 
@@ -82,8 +84,8 @@ async function call<T>(path: string, init?: { method?: string; body?: unknown; s
     throw new ApiError("can't reach dusk bot. check your connection.", 0, "offline");
   }
   let unread: unknown = null;
-  const data = (await res.json().catch((error: unknown) => { unread = error; return null; })) as (T & { error?: string; code?: string; blockers?: DeletionBlocker[] }) | null;
-  if (!res.ok) throw new ApiError(lowercase(data?.error) ?? "something went wrong on our side. try again.", res.status, data?.code ?? null, data?.blockers);
+  const data = (await res.json().catch((error: unknown) => { unread = error; return null; })) as (T & { error?: string; code?: string; blockers?: DeletionBlocker[]; terms?: boolean }) | null;
+  if (!res.ok) throw Object.assign(new ApiError(lowercase(data?.error) ?? "something went wrong on our side. try again.", res.status, data?.code ?? null, data?.blockers), { terms: data?.terms === true });
   if (data === null && res.status !== 204) {
     if ((unread as Error | null)?.name === "AbortError") throw unread;
     throw new ApiError("something went wrong on our side. try again.", 502, "bad_response");

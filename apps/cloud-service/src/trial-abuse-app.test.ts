@@ -141,7 +141,7 @@ it("a page that still promised a trial is told once, in plain words, and the nex
   const f = await fixture();
   const cookie = await f.login("ana@verve.family");
   const refused = await f.checkout(cookie, "pro");
-  expect(refused).toMatchObject({ status: 409, body: { code: "trial_smaller" } });
+  expect(refused).toMatchObject({ status: 409, body: { code: "trial_smaller" } }); expect(refused.body).not.toHaveProperty("terms");
   expect(refused.body.error).toContain("hello@dusk.bot"); expect(refused.body.error).not.toMatch(/domain|risk|abuse|address|score/i);
   expect(f.state().checkouts).toHaveLength(0);
   f.advance(4_000);
@@ -1028,7 +1028,7 @@ describe("a paid trial for whoever gets no free one", () => {
   it("a button that said $1 never opens another price: the answer says what is true, for the switch gone off, a free trial back and a plan beside a running one", async () => {
     const ask = (f: Fixture, cookie: string, plan: "plus" | "pro", trialPaid: unknown) => f.page("/v1/billing/checkout", { kind: "cart", cart: { interval: "month", license: { kind: plan === "pro" ? "solo" : "none" }, desktop: { kind: plan === "pro" ? "shared_m" : "shared_s", region: "us-west-2" } }, trialPaid }, cookie);
     const f = await attacked(), t = await paid(f), made = f.state().checkouts.length;
-    for (const flag of [true, "asked", true]) { const answer = await ask(f, t.cookie, "pro", flag); expect(answer.status).toBe(409); expect(await answer.json()).toMatchObject({ code: "trial_unavailable", error: "there is no trial on this one. pro is $50 a month, charged from today, as a second plan beside the one you have. tax is added where it applies. to go on, choose the plan again." }); decides(f); }
+    for (const flag of [true, "asked", true]) { const answer = await ask(f, t.cookie, "pro", flag); expect(answer.status).toBe(409); expect(await answer.json()).toMatchObject({ code: "trial_unavailable", terms: true, error: "there is no trial on this one. pro is $50 a month, charged from today, as a second plan beside the one you have. tax is added where it applies. to go on, choose the plan again." }); decides(f); }
     expect(f.state().checkouts).toHaveLength(made);
     // refused for its card, then the switch goes off
     const g = await fixture(on); await g.trial("leo.dev@gmail.com", "plus", undefined, "4242"); const cookie = await g.login("nora.dev@gmail.com"); await g.pay((await g.checkout(cookie, "plus")).body.checkoutId!, "4242"); expect(await g.catalog(cookie)).toHaveProperty("trialPaid");
@@ -1069,9 +1069,38 @@ describe("a paid trial for whoever gets no free one", () => {
     expect(page.sub()).toBeUndefined(); expect(f.mailer.outbox).toHaveLength(mails);
     let there = false; Object.assign(fake, { list: async (what: string) => what === "subscriptions" && there ? [{ ...page.active.data, status: "active", created_at: new Date(f.now()).toISOString() }] : [] });
     const alerts = () => vi.mocked(console.warn).mock.calls.flat().filter(line => /never started/.test(String(line)));
-    f.advance(3 * MINUTE); await f.billing.service.recoverUnapplied(true); expect(page.sub()).toBeUndefined(); expect(alerts()).toEqual([]);
-    f.advance(DAY); for (let n = 0; n < 3; n++) { await f.billing.service.recoverUnapplied(true); f.advance(HOUR); } expect(alerts()).toHaveLength(1);
-    there = true; await f.billing.service.recoverUnapplied(true); expect(page.sub()).toMatchObject({ status: "active", trialFeeCents: 100 }); await vi.waitFor(() => expect(f.mailer.outbox.slice(mails).filter(mail => /3-day trial/.test(mail.text))).toHaveLength(1));
+    f.advance(3 * MINUTE); await f.billing.service.recoverUnapplied({ timer: true }); expect(page.sub()).toBeUndefined(); expect(alerts()).toEqual([]);
+    f.advance(DAY); for (let n = 0; n < 3; n++) { await f.billing.service.recoverUnapplied({ timer: true }); f.advance(HOUR); } expect(alerts()).toHaveLength(1);
+    there = true; await f.billing.service.recoverUnapplied({ timer: true }); expect(page.sub()).toMatchObject({ status: "active", trialFeeCents: 100 }); await vi.waitFor(() => expect(f.mailer.outbox.slice(mails).filter(mail => /3-day trial/.test(mail.text))).toHaveLength(1));
+  });
+
+  it("somebody who paid two pages can buy again the same day: the settled second one holds nothing up", async () => {
+    const f = await attacked(), one = await refusedOnce(f); f.billing.fake!.closeAnswer = "unavailable"; const a = await pageOf(f, one.cookie, "plus"); await f.checkout(one.cookie, "pro"); decides(f); const b = await pageOf(f, one.cookie, "pro");
+    for (const page of [a, b]) deliver(f, [sentAt(f, `p${page.id}`, page.payment, f.now()), sentAt(f, `s${page.id}`, page.active, f.now())]); await f.billing.service.drainProviderCancels(); expect(f.state().duplicates!.map(row => row.checkoutId)).toEqual([b.id]);
+    f.billing.fake!.closeAnswer = "paid"; f.advance(HOUR); expect((await f.checkout(one.cookie, "pro")).status).toBe(200); expect(f.state().checkouts.at(-1)!.replaces ?? []).not.toContain(b.id);
+  });
+  /** the provider's lists, and how often each was asked */
+  function lists(f: Fixture, subscriptions: () => unknown[], payments: () => unknown[] = () => []) { const asked: string[] = [], fake = f.billing.fake!; Object.assign(fake, { list: async (what: string) => { asked.push(what); return what === "subscriptions" ? subscriptions() : what === "payments" ? payments() : []; } }); vi.spyOn(fake, "subscription"); return asked; }
+  const live = (f: Fixture, page: { active: Sent }) => ({ ...page.active.data, status: "active", created_at: new Date(f.now()).toISOString() });
+  it("both webhooks lost: closing the page hears that it was paid, and its plan starts without a restart", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie); lists(f, () => [live(f, page)], () => [{ ...page.payment.data, status: "succeeded" }]);
+    f.billing.fake!.closeAnswer = "paid"; f.advance(2 * MINUTE); expect(await f.checkout(one.cookie, "plus")).toMatchObject({ status: 409, body: { code: "checkout_open" } });
+    await vi.waitFor(() => expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) })); f.advance(3 * MINUTE); await f.billing.service.settleFees(); expect(page.sub()).toMatchObject({ status: "active", trialFeeCents: 100 });
+  });
+  it("both webhooks lost and the person gone: the timer finds the plan, asks at most every ten minutes for all pages together, and never about old ones", async () => {
+    const f = await attacked(), one = await refusedOnce(f), page = await pageOf(f, one.cookie), asked = lists(f, () => [live(f, page)]), pass = () => f.billing.service.recoverUnapplied({ timer: true });
+    await pass(); expect(asked).toEqual([]); f.advance(3 * MINUTE); expect(await pass()).toEqual({ recovered: 0 }); expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) }); expect(asked).toEqual(["subscriptions"]);
+    const g = await attacked(), two = await refusedOnce(g); await pageOf(g, two.cookie); const quiet = lists(g, () => []); g.advance(3 * MINUTE);
+    for (let n = 0; n < 20; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(MINUTE); } expect(quiet).toHaveLength(2);
+    g.advance(DAY); await g.billing.service.recoverUnapplied({ timer: true }); expect(quiet).toHaveLength(2);
+  });
+  it("many lost at once are read a few a pass, and one that can't be applied never keeps the others waiting", async () => {
+    const f = await attacked(), pages: Array<Awaited<ReturnType<typeof pageOf>>> = [];
+    for (const name of ["ada.moor", "ben.field", "cleo.brook", "dan.stone", "eve.marsh", "finn.heath", "gwen.vale"]) { await seesPeople(f); pages.push(await pageOf(f, (await refusedOnce(f, `${name}@gmail.com`)).cookie)); }
+    const stuck = pages.slice(0, 5).map(page => ({ ...live(f, page), subscription_id: `${page.active.data.subscription_id}` })); lists(f, () => [...stuck, ...pages.slice(5).map(page => live(f, page))]);
+    const read = vi.mocked(f.billing.fake!.subscription); read.mockImplementation(async id => { const n = pages.findIndex(page => page.active.data.subscription_id === id); return { productId: n < 5 ? "another" : pages[n]!.active.data.product_id as string, addons: [], nextBillingAt: f.now() + 3 * DAY, status: "active", scheduled: null }; });
+    f.advance(3 * MINUTE); await f.billing.service.recoverUnapplied({ timer: true }); expect(read).toHaveBeenCalledTimes(5); f.advance(11 * MINUTE); await f.billing.service.recoverUnapplied({ timer: true }); expect(read).toHaveBeenCalledTimes(10);
+    expect(pages.map(page => page.sub()?.status)).toEqual([undefined, undefined, undefined, undefined, undefined, "pending", "pending"]);
   });
 
   it("only the first charge is the trial's: a small one later is money like any other", async () => {

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { LoaderCircle, Minus, Plus } from "@/icons";
 import { useCloud } from "../data/cloud";
-import { checkoutProblem } from "../lib/checkout-problem";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import type { BillingInterval, BundleId, ChangeOffer, CheckoutSource, LicenseId, PlanCatalog, Selection } from "../data/contracts";
 import { bundleOf, desktopOf, dollars, planSpecLine, licenseMonthly, licenseOf, perMonthOn, yearlyPerk } from "../data/pricing";
 import { useCart } from "../data/quote";
@@ -174,7 +174,7 @@ export function PlanSheet({ start, source, work = false, onClose }: { source: Ch
           </div>
           <p className="num mt-0.5 text-end text-13 text-ink-4">{owned ? "" : trialLead(catalog, sel?.desktop)}{interval === "year" ? "billed yearly, + tax where applicable" : "billed monthly, + tax where applicable"}</p>
           {offer !== null && owned && <OfferLine offer={offer} from={planName(catalog, billing?.subscription?.bundle)} to={b?.name ?? "the new plan"} fromInterval={owned.interval} toInterval={interval} />}
-          {(error ?? quoteError) && <p role="alert" className="mt-3 text-13 text-bad">{error ?? quoteError}</p>}
+          {(error ?? quoteError) && <p role={problemLook(error ?? quoteError).role} className={`mt-3 text-13 ${problemLook(error ?? quoteError).tone}`}>{error ?? quoteError}</p>}
           <Button variant="primary" className={cx("mt-4 w-full !h-11", busy && BUSY)} onClick={() => void go()} disabled={busy || (unchanged && !scheduled)} aria-busy={busy}>{busy ? <Working>{owned ? "switching" : "opening checkout"}</Working> : offer !== null ? offerAction(offer, b?.name ?? "it", planName(catalog, billing?.subscription?.bundle)) : unchanged ? (scheduled ? `keep ${b?.name}` : "your plan") : owned ? "review switch" : trialAction(catalog, sel?.desktop) ?? "checkout"}</Button>
           {!owned && !error && catalog.trialNote && <p className="mt-3 text-13 text-ink-3">{catalog.trialNote}</p>}
           <p className="mt-3 text-center text-12 text-ink-4">set up in about a minute.</p>

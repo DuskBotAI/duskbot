@@ -3,7 +3,7 @@ import { APP_CLOUD_LINK, fromApp, markFromApp } from "../lib/from-app";
 import { setFlowNote } from "../lib/flow-note";
 import { Check, ChevronDown } from "@/icons";
 import { useCloud } from "../data/cloud";
-import { checkoutProblem } from "../lib/checkout-problem";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import { LoadError } from "./common";
 import type { BillingInterval, ChangeOffer, LicenseId, PlanCatalog, Selection } from "../data/contracts";
 import { bundleOf, desktopOf, gb, licenseOf, perMonthOn } from "../data/pricing";
@@ -207,7 +207,7 @@ function useDirectPlan(catalog: PlanCatalog | null, interval: BillingInterval) {
   };
   /** what a card shows under its button: the charge to confirm, or what went wrong */
   const note = (id: Tier): ReactNode => {
-    if (error?.id === id) return <p role="alert" className="mt-3 text-13 text-bad">{error.text}</p>;
+    if (error?.id === id) return <p role={problemLook(error.text).role} className={`mt-3 text-13 ${problemLook(error.text).tone}`}>{error.text}</p>;
     if (charge?.id !== id || !catalog || id === "free") return null;
     const sel = selectionFor(id);
     return sel && owned && charge.key === JSON.stringify(sel)

@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Download, LoaderCircle, Monitor } from "@/icons";
 import meadow from "../art/p-meadow.webp";
 import layers from "../art/wide-layers-plain.webp";
 import { useCloud } from "../data/cloud";
-import { checkoutProblem } from "../lib/checkout-problem";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import type { BillingInterval, PlanCatalog } from "../data/contracts";
 import { bundleOf } from "../data/pricing";
 import { useSession } from "../data/session";
@@ -331,7 +331,7 @@ export function Onboarding() {
           <h1 className="t-title">where should your bots live?</h1>
           <p className="mb-6 mt-3 text-16 text-ink-2">on dusk cloud they keep working, even when your computer is off.</p>
           {catalog ? <PlanStep catalog={catalog} home={home} setHome={(h) => { setHome(h); setError(null); setPlanSaid(null); }} plan={plan === "team" ? "pro" : plan} setPlan={(p) => { setPlan(p); setError(null); setPlanSaid(null); }} /> : <div className="flex flex-col gap-2" aria-busy="true"><Skeleton className="h-[300px] !rounded-[22px]" /><Skeleton className="h-[72px] !rounded-[18px]" /></div>}
-          {(error ?? planSaid) && <p role="alert" className="mt-3 text-14 text-bad">{error ?? planSaid}</p>}
+          {(error ?? planSaid) && <p role={problemLook(error ?? planSaid).role} className={`mt-3 text-14 ${problemLook(error ?? planSaid).tone}`}>{error ?? planSaid}</p>}
           <Button variant="primary" className={cx("mt-5", big)} onClick={() => void choose(home)} disabled={busy !== null || !catalog}>{busy === "cloud" ? <Busy>opening checkout</Busy> : busy === "done" ? <Busy>opening</Busy> : home === "free" ? "continue with free" : trialAction(catalog) ?? (price ? `continue to checkout, ${price.amount}${price.unit}` : "continue to checkout")}</Button>
           <div className="mt-2 flex items-center justify-between">{back("name")}</div>
         </div>

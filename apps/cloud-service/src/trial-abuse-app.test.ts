@@ -971,6 +971,8 @@ describe("a paid trial for whoever gets no free one", () => {
       const sub = await f.pay((await f.checkout(cookie, "plus")).body.checkoutId!); expect(sub).toMatchObject({ status: "active", totalCents: 2000 }); expect(sub.trialEndsAt).toBeUndefined();
     }
     await expect(fixture({ DUSK_TRIAL_PAID: "maybe" })).rejects.toThrow("DUSK_TRIAL_PAID");
+    // the service that did not start leaves its store open: its one late write needs the folder still there
+    await new Promise(resolve => setTimeout(resolve, 1_100));
   });
   it("ordinary people keep the free trial and see nothing new", async () => {
     const f = await attacked(), cookie = await f.login("maria.lopez@gmail.com"); seen(f, "maria.lopez@gmail.com");

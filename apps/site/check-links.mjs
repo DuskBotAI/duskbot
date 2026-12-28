@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { trackingLink } from './check-index.mjs';
 import { strayBold } from './seo/quality.mjs';
+import { FAMILIES, covers } from './catalog/config.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, 'public', 'landing');
@@ -15,6 +16,10 @@ const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//, /^\/status(\/[
 // the account app (DUSK_APP_URL, the same default as build-pages.mjs) and its api are served beside the site on the same origin
 const APP_PATH = (process.env.DUSK_APP_URL || '/dashboard').replace(/\/+$/, '');
 const ELSEWHERE = APP_PATH.startsWith('/') ? [APP_PATH, '/v1'] : ['/v1'];
+// addresses the server makes from data (catalog/): the family itself says whether it has them. it needs no data for that
+const families = [];
+for (const [id, f] of Object.entries(FAMILIES)) if (!f.only && fs.existsSync(new URL(f.module, new URL('catalog/', import.meta.url)))) families.push({ ...f, made: (await import(new URL(f.module, new URL('catalog/', import.meta.url)).href)).createFamily({ dataDir: path.join(here, 'data', 'none'), siteUrl: 'https://dusk.bot', asset: (x) => x, log: { log() {}, warn() {}, error() {} }, state: () => 'stock', page: () => '', now: Date.now }) });
+const fromData = (p) => families.some((f) => f.prefixes.some((x) => covers(x, p)) && f.made.owns(p));
 const servedElsewhere = (p) => ELSEWHERE.some((pre) => p === pre || p.startsWith(`${pre}/`));
 // the app's own interface is built elsewhere and checked there
 const SKIP_DIRS = new Set(['demo']);
@@ -54,7 +59,7 @@ for (const file of pages) {
     let target = urlPath === '' ? file : null, to = urlPath;
     if (urlPath !== '') {
       if (!urlPath.startsWith('/')) { problems.push(`${from}: "${ref}" is not an absolute path`); continue; }
-      if (AT_DEPLOY.some((re) => re.test(urlPath)) || servedElsewhere(urlPath)) continue;
+      if (AT_DEPLOY.some((re) => re.test(urlPath)) || servedElsewhere(urlPath) || (!fileFor(urlPath) && fromData(urlPath))) continue;
       target = fileFor(urlPath);
       if (!target && redirects[urlPath.replace(/\/+$/, '')]) { to = redirects[urlPath.replace(/\/+$/, '')].split('#')[0]; target = fileFor(to); }
       if (!target) { problems.push(`${from}: ${ref} leads nowhere`); continue; }

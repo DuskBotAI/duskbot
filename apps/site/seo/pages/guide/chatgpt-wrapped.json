@@ -31,10 +31,10 @@
   "connectors": [],
   "related": [
     "/guides/export-chatgpt",
-    "/guides/chatgpt-prompts",
     "/guides/chatgpt-archived-chats",
+    "/guides/how-much-water-does-chatgpt-use",
     "/guides/delete-chatgpt-history",
-    "/guides/is-chatgpt-safe"
+    "/guides/chatgpt-prompts"
   ],
   "art": {
     "props": [

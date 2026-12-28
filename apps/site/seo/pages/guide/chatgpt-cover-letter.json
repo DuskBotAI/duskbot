@@ -29,9 +29,10 @@
   "connectors": [],
   "related": [
     "/guides/chatgpt-resume-prompts",
-    "/use-cases/job-applications",
     "/guides/chatgpt-grammar-check",
-    "/guides/chatgpt-watermark"
+    "/guides/chatgpt-watermark",
+    "/guides/chatgpt-email",
+    "/use-cases/job-applications"
   ],
   "art": {
     "props": [

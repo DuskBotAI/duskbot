@@ -29,11 +29,11 @@
   ],
   "connectors": [],
   "related": [
-    "/vs/chatgpt-work-vs-chat",
     "/guides/can-chatgpt-make-videos",
-    "/guides/chatgpt-prompts",
-    "/ai-plans/chatgpt-limits",
-    "/guides/how-accurate-is-chatgpt"
+    "/vs/chatgpt-work-vs-chat",
+    "/guides/how-accurate-is-chatgpt",
+    "/guides/chatgpt-translate",
+    "/ai-plans/chatgpt-limits"
   ],
   "art": {
     "props": [

@@ -32,8 +32,9 @@
   "related": [
     "/guides/is-chatgpt-safe",
     "/guides/delete-chatgpt-history",
-    "/guides/chatgpt-prompts",
-    "/guides/chatgpt-archived-chats"
+    "/guides/delete-chatgpt-account",
+    "/guides/chatgpt-archived-chats",
+    "/guides/chatgpt-email"
   ],
   "art": {
     "props": [

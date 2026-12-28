@@ -29,11 +29,11 @@
   ],
   "connectors": [],
   "related": [
-    "/use-cases/job-applications",
     "/guides/chatgpt-cover-letter",
     "/guides/chatgpt-prompts",
     "/guides/chatgpt-grammar-check",
-    "/guides/things-to-never-tell-chatgpt"
+    "/guides/things-to-never-tell-chatgpt",
+    "/use-cases/job-applications"
   ],
   "art": {
     "props": [

@@ -29,10 +29,10 @@
   "connectors": [],
   "related": [
     "/ai-plans/chatgpt",
-    "/guides/chatgpt-prompts",
-    "/guides/chatgpt-scheduled-tasks",
-    "/guides/is-chatgpt-safe",
-    "/for/small-business-owners"
+    "/guides/ai-agents-for-small-business",
+    "/guides/chatgpt-email",
+    "/guides/chatgpt-for-content-creation",
+    "/guides/chatgpt-for-brainstorming"
   ],
   "art": {
     "props": [

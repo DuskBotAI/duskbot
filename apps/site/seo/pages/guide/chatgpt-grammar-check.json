@@ -30,11 +30,11 @@
   ],
   "connectors": [],
   "related": [
-    "/guides/chatgpt-prompts",
+    "/guides/chatgpt-canvas",
     "/guides/chatgpt-email",
     "/guides/chatgpt-cover-letter",
-    "/guides/how-accurate-is-chatgpt",
-    "/guides/chatgpt-translate"
+    "/guides/chatgpt-translate",
+    "/guides/chatgpt-watermark"
   ],
   "art": {
     "props": [

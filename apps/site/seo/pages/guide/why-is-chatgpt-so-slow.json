@@ -29,9 +29,10 @@
   "connectors": [],
   "related": [
     "/guides/chatgpt-not-working",
-    "/ai-plans/chatgpt-go-vs-plus",
+    "/guides/chatgpt-unusual-activity",
+    "/guides/chatgpt-archived-chats",
     "/ai-plans/chatgpt-limits",
-    "/guides/chatgpt-prompts"
+    "/ai-plans/chatgpt-go-vs-plus"
   ],
   "art": {
     "props": [

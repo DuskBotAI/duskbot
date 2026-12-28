@@ -29,10 +29,11 @@
   ],
   "connectors": [],
   "related": [
-    "/use-cases/email-triage",
-    "/guides/chatgpt-scheduled-tasks",
     "/guides/chatgpt-prompts",
-    "/use-cases/invoice-follow-up"
+    "/guides/chatgpt-grammar-check",
+    "/guides/best-chatgpt-apps",
+    "/guides/chatgpt-scheduled-tasks",
+    "/use-cases/email-triage"
   ],
   "art": {
     "props": [

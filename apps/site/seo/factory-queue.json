@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 136,
+ "ready": 137,
  "pages": [
   {
    "order": 1,
@@ -7463,7 +7463,58 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 186,
+   "page": "/guides/best-chatgpt-apps",
+   "type": "guide",
+   "record": "seo/pages/guide/best-chatgpt-apps.json",
+   "cluster": "chatgpt help",
+   "search": "best chatgpt apps",
+   "volume": 1600,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "chatgpt apps",
+    "best apps in chatgpt",
+    "best chatgpt plugins",
+    "chatgpt app directory"
+   ],
+   "must_have": "People mean the apps (now plugins) you connect inside ChatGPT. Settle the words first in one line (apps, plugins, connectors: what OpenAI calls them today). Then a chosen list of 8 to 10 that exist in OpenAI's own sources, by job: what it does, what to ask first (a copyable request), whether it can",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 187,
+   "page": "/guides/does-copilot-use-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/does-copilot-use-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "does copilot use chatgpt",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": false,
+   "also": [
+    "is copilot chatgpt",
+    "does microsoft copilot use chatgpt",
+    "is copilot the same as chatgpt",
+    "what model does copilot use"
+   ],
+   "must_have": "Answer: Copilot uses OpenAI's models, the same family that runs ChatGPT, but it is Microsoft's own product and not ChatGPT; and for work Copilot can also use Anthropic's Claude. Be exact and dated on which model is in which Copilot, from Microsoft's own pages. Must have: table of the Copilots",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true,
+   "problems": [
+    "more than two source marks on \"**microsoft copilot and chatgpt are separate apps that use the same fa\""
+   ]
   }
  ],
- "written": 136
+ "written": 138
 }

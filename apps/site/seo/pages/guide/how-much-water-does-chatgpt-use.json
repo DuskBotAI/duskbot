@@ -29,10 +29,11 @@
   ],
   "connectors": [],
   "related": [
-    "/guides/chatgpt-prompts",
+    "/guides/how-accurate-is-chatgpt",
+    "/guides/chatgpt-wrapped",
+    "/guides/is-chatgpt-safe",
     "/guides/export-chatgpt",
-    "/vs/google-ai-vs-chatgpt",
-    "/guides/how-accurate-is-chatgpt"
+    "/vs/google-ai-vs-chatgpt"
   ],
   "art": {
     "props": [

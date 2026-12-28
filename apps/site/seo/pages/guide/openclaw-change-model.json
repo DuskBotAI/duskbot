@@ -2,7 +2,7 @@
   "path": "/guides/openclaw-change-model",
   "type": "guide",
   "title": "How to change the model in OpenClaw for one chat or for good",
-  "nav": "change models",
+  "nav": "switch openclaw models",
   "h1": "how do i change the model in openclaw?",
   "description": "Switch models in one OpenClaw chat or set a new default. Fix “model is not allowed” and add a fallback before you hit a rate limit.",
   "keyword": "openclaw change model",

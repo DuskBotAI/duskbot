@@ -1,0 +1,203 @@
+{
+  "path": "/guides/openclaw-home-assistant",
+  "type": "guide",
+  "title": "How to connect OpenClaw to Home Assistant in read-only mode",
+  "nav": "openclaw home assistant",
+  "h1": "how do i connect openclaw to home assistant?",
+  "description": "Let OpenClaw tell you if the garage door is open without giving it the opener. Pick the right Home Assistant MCP URL and verify the sensor reading.",
+  "keyword": "openclaw home assistant",
+  "keywords": [
+    "home assistant openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "home-assistant",
+    "mcp"
+  ],
+  "related": [
+    "/guides/openclaw-mcp",
+    "/guides/openclaw-hooks",
+    "/guides/openclaw-architecture"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-house",
+      "s-plug"
+    ],
+    "bubble": "is the garage open?"
+  },
+  "og_line": "share the door sensor. keep the opener.",
+  "answer": "use home assistant as the mcp server and openclaw as the client.[^1][^commands.openclaw-mcp.client] openclaw's plugin list shows no built-in home assistant connector.[^3] for the first week, choose only **Device control** and turn on **Read-only** for the **Main URL**.[^1] the separate **Device control** url ignores that switch.[^commands.openclaw-home-assistant.individual_urls]",
+  "table": {
+    "h": "do i need mcp, a webhook or a gateway hook?",
+    "intro": "**use mcp to ask if the garage door is open.** home assistant's mcp server doesn't send notifications.[^commands.openclaw-home-assistant.notifications] to tell openclaw when the door moves, you need a separate sender.[^7]",
+    "cols": [
+      "connection",
+      "what starts it",
+      "where to limit access",
+      "what to verify"
+    ],
+    "rows": [
+      {
+        "label": "mcp tools",
+        "cells": [
+          "you ask openclaw for a reading",
+          "choose the tools on home assistant's **Main URL**",
+          "compare **Get live context** with the sensor in home assistant"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "http webhook",
+        "cells": [
+          "another service sends `POST /hooks/agent`",
+          "set a dedicated `hooks.token` and restrict `hooks.allowedAgentIds`",
+          "match the `runId` to `hook agent run completed` in the log"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "internal gateway hook",
+        "cells": [
+          "an openclaw event such as `message:received`",
+          "review the code before enabling it in `hooks.internal`. it runs without a sandbox",
+          "look for the change the code should make. `ready` alone can't tell you if it ran"
+        ],
+        "src": [
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which home assistant url should i copy?",
+      "md": "**use the main address ending in `/api/mcp` for read-only access.** home assistant added mcp in 2025.2. these steps follow its 2026.12.3 menus.[^1]\n\n1. go to **Settings** > **System** > **AI**. on the **Model Context Protocol** card, select **Enable** if offered. **Model Context Protocol Client** works in the opposite direction.[^1]\n2. beside **Main URL**, choose **Configure**. new setups expose every tool set and require an administrator account. on older setups those options may be off.[^commands.openclaw-home-assistant.main_defaults][^1]\n3. turn off **Expose all AI tools**. under **AI tools**, choose only **Device control**. turn on **Read-only**, which is off by default.[^1][^commands.openclaw-home-assistant.read_only]\n4. choose **Copy URL** beside **Main URL**. skip `/api/mcp/assist` under **Individual URLs**. it offers only **Device control** but can still operate devices.[^commands.openclaw-home-assistant.individual_urls]\n\n**Read-only** keeps only tools marked as making no changes. the broader **Home Assistant** tool set can still read every entity, even those you never exposed to voice assistants.[^1][^2]"
+    },
+    {
+      "h": "which devices should i keep out of reach?",
+      "md": "**keep locks, alarm panels, garage door openers and gates out of reach even after the first week.** share the garage door's binary sensor if you have one. it reports whether the door is open. the cover is the part that can move it.[^2]\n\nby default, assist skips locks, alarm control panels and scripts. it automatically adds covers, including garage doors and gates. review scenes too, especially any that operate the door.[^commands.openclaw-home-assistant.covers][^2]\n\n- as an administrator, go to **Settings** > **Voice assistants**. on the **Assist** card, turn off **Expose new entities**. it's on by default. turning it off leaves existing entries alone.[^commands.openclaw-home-assistant.auto_exposure][^2]\n- select the exposed entity count to see the **Expose** tab. choose **Enter selection mode**, select everything you want to hide and choose **Unexpose** twice. this also removes voice access through assist.[^2]\n- missing the sensor? choose **Expose entities**, select the sensor and choose **Expose** followed by the count.[^2]"
+    },
+    {
+      "h": "how do i add home assistant to openclaw?",
+      "md": "**add the main url from a terminal on the computer running openclaw.** start with a gateway only you use. by default, everyone using it shares the mcp sign-in.[^4][^commands.openclaw-mcp.shared_login]\n\nuse openclaw 2026.12.1 or later to add a server while the gateway runs. `--no-probe` saves the connection for testing later.[^10][^5]\n\nreplace `<your_mcp_server_url>` inside the quotes with the address you copied. the command names the server `home` and selects streamable http. openclaw defaults to `sse` for urls.[^5][^commands.openclaw-mcp.url_transport]\n\nthe second command limits `home` to **Get live context**. even if someone turns off **Read-only** later, openclaw still hides the device controls on this connection.[^1][^commands.openclaw-mcp.tool_include]\n\n```sh\nopenclaw mcp add home --url '<your_mcp_server_url>' --transport streamable-http --auth oauth --no-probe\nopenclaw mcp tools home --include 'homeassistant__GetLiveContext'\nopenclaw mcp login home\n```\n\nfollow the link in your terminal and sign in to home assistant. use an administrator account if **Require an administrator account** is on.[^1][^4] approve the request and look for **You're connected.**[^6]\n\nthe read-only setting covers only that url. keep other home assistant credentials away from the agent. openclaw can run shell commands on its host without asking by default.[^1][^commands.openclaw-commands.host_exec_default]"
+    },
+    {
+      "h": "how do i know openclaw is reading the right door?",
+      "md": "**ask for the sensor by name, then compare the reply with home assistant.** run `openclaw dashboard` to open chat. ask openclaw to use **Get live context** and report the garage door sensor's current state.[^1][^13]\n\nwhen you next use the door yourself, wait until home assistant shows the change. ask again without telling openclaw what changed. repeat this over the first week. if you only want readings, leave **Read-only** on.[^1]\n\nto deny individual tools for this chat, choose **+ → Plugins → Tool access**. the limits apply from the next turn.[^commands.openclaw-mcp.session_tool_access]\n\n**sensor missing?** the tool reads the entities you expose to voice assistants. look for the sensor's name on the **Expose** tab. if you expose nothing, **Device control** has no entities to read.[^1][^2]"
+    },
+    {
+      "h": "how do i tell if openclaw can reach the mcp server?",
+      "md": "**a live probe lists the tools home assistant offers.**[^commands.openclaw-mcp.test] first run `openclaw mcp status --verbose` to see the saved sign-in without connecting. if it says `authorization-required`, repeat the login step.[^5][^6]\n\nthe probe needs the [gateway](/guides/openclaw-architecture) stopped.[^commands.openclaw-mcp.probe_offline] stopping it pauses replies across all its channels.[^commands.openclaw-memory.gateway_running][^commands.openclaw-architecture.gateway]\n\nfor a background service, run these lines in an interactive terminal. a non-interactive shell needs `openclaw gateway stop --force`. on macos, the service starts again at the next login.[^commands.openclaw-gateway-restart-stop.stop_behavior] start it again after the probe, even if the probe fails.[^commands.openclaw-gateway-restart-stop.start]\n\n```sh\nopenclaw gateway stop\nopenclaw mcp doctor home --probe\nopenclaw gateway start\n```\n\nfor a foreground gateway, press **Ctrl-C** instead, run only the middle line, then use `openclaw gateway run` to resume.[^11]\n\nlook for `homeassistant__GetLiveContext` in the tool list. openclaw can add the server name in front.[^1][^5] if you see device controls, run `openclaw mcp configure home --disable` and review **Main URL**. once it's read-only, use `openclaw mcp configure home --enable` to reconnect.[^1][^5]\n\nif the probe lists the tool but your chat can't use it, review the [mcp tool settings](/guides/openclaw-mcp). the `minimal` profile leaves mcp out. a sandboxed chat also needs the tool allowed in `tools.sandbox.tools`.[^5][^12]"
+    },
+    {
+      "h": "how can a door event start an openclaw run?",
+      "md": "**use a webhook if you have a service that can send the event.** openclaw's http webhooks are off by default.[^7]\n\n[internal hooks](/guides/openclaw-hooks) run without a sandbox and get the gateway's file, network and environment access. review their code before enabling them. you don't need one here.[^commands.openclaw-hooks.sandboxing][^commands.openclaw-hooks.webhooks]\n\nanyone with the hook token can start runs. keep the endpoint private and use https for remote calls.[^7][^8] limit `hooks.allowedAgentIds` to an agent with restricted tools. omitting the list allows all agents. `[]` allows none.[^commands.openclaw-hooks.allowed_agents]\n\nmerge this into `~/.openclaw/openclaw.json` on the gateway computer. replace `main` with your agent id and the token with a long random value you use nowhere else.[^7][^14]\n\n```json\n{\n  \"hooks\": {\n    \"enabled\": true,\n    \"token\": \"<long-random-hook-token>\",\n    \"path\": \"/hooks\",\n    \"allowedAgentIds\": [\"main\"],\n    \"allowRequestSessionKey\": false\n  }\n}\n```\n\na restart interrupts replies. let them finish and run each line separately. restart the service only if validation passes.[^7][^commands.openclaw-commands.gateway_restart]\n\n```sh\nopenclaw config validate\nopenclaw gateway restart\nopenclaw logs --follow\n```\n\nin another terminal on the gateway computer, send this test. replace the hook token, agent id and port to match your setup. without `agentId`, openclaw targets the default agent.[^7][^8]\n\n```sh\ncurl --include http://127.0.0.1:18789/hooks/agent \\\n  -H 'Authorization: Bearer <long-random-hook-token>' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Idempotency-Key: webhook-smoke-001' \\\n  --data '{\"message\":\"Summarize this test event: the sample import completed.\",\"name\":\"Webhook smoke test\",\"agentId\":\"main\",\"deliver\":false}'\n```\n\nwith `\"deliver\":false`, look for `status=ok` in the log without a chat announcement.[^commands.openclaw-hooks.silent_test] reuse the same key and body for a retry. use a new key for a new test.[^7]\n\nby default, `200` means openclaw accepted the run. add `\"waitForCompletion\": true` and look for `ok` in `completion.status`. for a chat alert, set both `channel` and `to`. without a destination, the default completion event goes to the agent's main session.[^7][^8]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does home assistant keep rejecting my sign-in?",
+      "a": "in **Settings** > **System** > **Network**, compare **Internal URL** or **External URL** with the address openclaw uses. the hostname and scheme must match. if there's a **Client ID** field, use the ai app's base url. entering home assistant's address there breaks sign-in.[^1]"
+    },
+    {
+      "q": "does home assistant need a public address if openclaw runs in the cloud?",
+      "a": "a cloud client needs to reach home assistant over the internet. home assistant suggests **Home Assistant Link** or another remote access method.[^1]"
+    },
+    {
+      "q": "will openclaw ask before switching a light if i allow control later?",
+      "a": "with codex, the default full access setting skips prompts. to have codex ask for every call on this server, run `openclaw mcp configure home --approval prompt` in your terminal. that setting applies only to codex.[^4][^5]"
+    },
+    {
+      "q": "if the connection drops, should i ask it to switch the light again?",
+      "a": "look at the light first. openclaw reports the failed call and doesn't repeat it because the device may already have changed state.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "home assistant mcp server, tools and sign-in",
+      "url": "https://www.home-assistant.io/integrations/mcp_server/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant on exposed sensors, covers and voice controls",
+      "url": "https://www.home-assistant.io/voice_control/voice_remote_expose_devices/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw's inventory of bundled and official plugins",
+      "url": "https://docs.openclaw.ai/plugins/plugin-inventory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on connecting mcp servers",
+      "url": "https://docs.openclaw.ai/tools/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mcp commands, gateway limits and approvals",
+      "url": "https://docs.openclaw.ai/cli/mcp/registry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mcp transports and oauth accounts",
+      "url": "https://docs.openclaw.ai/cli/mcp/transports",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on receiving and verifying webhooks",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/webhooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw webhook defaults and agent selection",
+      "url": "https://docs.openclaw.ai/gateway/config-hooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on internal hooks and gateway access",
+      "url": "https://docs.openclaw.ai/automation/hooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw 2026.12.1 changes to mcp setup",
+      "url": "https://docs.openclaw.ai/releases/2026.12.1",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on stopping and starting a foreground gateway",
+      "url": "https://docs.openclaw.ai/help/faq/logging-and-debugging",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw tool profiles and sandbox permissions",
+      "url": "https://docs.openclaw.ai/gateway/config-tools/tool-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard chat",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw configuration and file location",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,256 @@
+{
+  "path": "/guides/openclaw-docker",
+  "type": "guide",
+  "title": "How to run OpenClaw with Docker Compose",
+  "nav": "openclaw in docker",
+  "h1": "how do i run openclaw with docker compose?",
+  "description": "Start OpenClaw with the official Docker image, sign in with the gateway token and verify that your main chat runs commands in a separate sandbox.",
+  "keyword": "openclaw docker compose",
+  "keywords": [
+    "openclaw docker",
+    "run openclaw in docker"
+  ],
+  "tags": [
+    "openclaw",
+    "docker",
+    "sandboxing",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-gateway-token",
+    "/guides/openclaw-sandbox",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-parcel",
+      "p-shield"
+    ],
+    "bubble": "where do commands run?"
+  },
+  "og_line": "the agent sandbox has its own switch.",
+  "answer": "to run openclaw with docker compose, clone `openclaw/openclaw` and enter its folder.[^commands.openclaw-docker.checkout] run `export OPENCLAW_IMAGE=\"ghcr.io/openclaw/openclaw:latest\"` before `./scripts/docker/setup.sh` to use the official image.[^commands.openclaw-docker.official_image][^commands.openclaw-docker.setup_script] finish setup, then use the gateway token from `.env` to sign in at `http://127.0.0.1:18789/` on that computer.[^1] agent sandboxing stays off by default.[^commands.openclaw-docker.sandbox_separate]",
+  "table": {
+    "h": "do i need docker to run openclaw?",
+    "intro": "**the regular install is simpler on your own computer.**[^commands.openclaw-docker.optional] use compose to keep the [gateway](/guides/openclaw-architecture) in a container. you can sandbox the agent's tools with either install.[^1]",
+    "cols": [
+      "setup",
+      "what you need",
+      "how to start",
+      "which sessions get a sandbox?"
+    ],
+    "rows": [
+      {
+        "label": "regular install",
+        "cells": [
+          "macos, linux or windows",
+          "use the regular installer. it adds node if needed",
+          "none by default"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "docker compose",
+        "cells": [
+          "git and docker desktop or docker engine with compose v2",
+          "run the repository's docker setup script",
+          "none by default"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "docker tool sandbox",
+        "cells": [
+          "either install, docker and a sandbox image",
+          "choose `agents.defaults.sandbox.mode` after preparing the image",
+          "`non-main` skips the main session. `all` includes it"
+        ],
+        "src": [
+          6,
+          14
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start the official openclaw image?",
+      "md": "**set `OPENCLAW_IMAGE` before running setup to skip the local build.**[^commands.openclaw-docker.official_image] building from source needs at least 6 gb of ram. if your build ran out of memory with exit code `137`, switch to the prebuilt image below.[^commands.openclaw-docker.build_memory][^20]\n\nwith git installed, confirm you have docker and compose v2.[^commands.openclaw-docker.requirements][^4] get the setup files from `main` and stay in the repository root.[^1]\n\n```sh\ndocker --version\ndocker compose version\ngit clone --depth 1 --branch main https://github.com/openclaw/openclaw.git\ncd openclaw\n```\n\non linux with rootful docker, docker creates missing bind-mount folders as `root`. openclaw runs as `node` (uid 1000) and can't write to them.[^commands.openclaw-docker.mount_owner] create all three folders first. if you set custom paths only in `.env`, use those paths below.[^1]\n\n```sh\nconfig_dir=\"${OPENCLAW_CONFIG_DIR:-$HOME/.openclaw}\"\nworkspace_dir=\"${OPENCLAW_WORKSPACE_DIR:-$HOME/.openclaw/workspace}\"\nsecrets_dir=\"${OPENCLAW_AUTH_PROFILE_SECRET_DIR:-$HOME/.openclaw-auth-profile-secrets}\"\nmkdir -p -- \"$config_dir\" \"$workspace_dir\" \"$secrets_dir\"\n```\n\non linux with rootful docker, run this if docker created the folders as `root` or your host uid differs from 1000. use it only for fresh, dedicated folders. for an existing project, give uid 1000 write access without changing ownership of its files.[^1][^3]\n\n```sh\nsudo chown 1000:1000 -- \"$config_dir\" \"$workspace_dir\" \"$secrets_dir\"\n```\n\non a public server, block public access to port `18789` at the provider firewall before starting.[^4] published docker ports bypass ordinary ufw rules. put those rules in the `DOCKER-USER` chain instead.[^18]\n\n**want the tool sandbox too?** the gateway uses the host's docker socket to create sandboxes. never mount that socket inside a sandbox. it would give the agent control of the host.[^7] to opt in, run this line in the same terminal before the next block.[^commands.openclaw-docker.sandbox_setup]\n\n```sh\nexport OPENCLAW_SANDBOX=1\n```\n\nthe `latest` tag follows stable releases and gets rebuilt weekly.[^1][^commands.openclaw-docker.weekly_refresh] to choose when you upgrade, replace `latest` below with a version tag or a dated `-rYYYYMMDD` tag. neither changes.[^commands.openclaw-docker.fixed_tags]\n\n without the image setting, the script builds `openclaw:local` on your machine.[^1] on an existing install, export your original settings first. setup rewrites `.env` from your shell and the defaults.[^4][^commands.openclaw-docker.setup_rewrites_env]\n\n```sh\nexport OPENCLAW_IMAGE=\"ghcr.io/openclaw/openclaw:latest\"\n./scripts/docker/setup.sh\n```\n\nenter your [model provider](/guides/best-model-for-openclaw) key when prompted. setup generates a private gateway token and starts the gateway through compose.[^1]"
+    },
+    {
+      "h": "why does docker say healthy when chat won't work?",
+      "md": "**docker checks whether the gateway is listening. a channel can still be down.**[^1][^8]\n\nrun these on the docker host. keep the same compose files in the same order every time. if you use the base and sandbox files, insert `-f docker-compose.yml` then `-f docker-compose.sandbox.yml` after `docker compose` each time.[^3]\n\n```sh\ndocker compose ps\ncurl -fsS http://127.0.0.1:18789/healthz\ncurl -fsS http://127.0.0.1:18789/startupz\ncurl -fsS http://127.0.0.1:18789/readyz\n```\n\n**connection refused.** the port closes during startup. if it stays closed, run `docker compose logs -f openclaw-gateway` to see where startup stopped.[^8][^3]\n\n**only `/healthz` passes.** wait for `/startupz` to return `status: \"started\"` before trying chat.[^8]\n\n**only `/readyz` fails.** look for `failing` at `http://127.0.0.1:18789/readyz` in a browser on the host. if it names a channel, inspect that account's connection. a database or plugin error can also fail this last step.[^8]"
+    },
+    {
+      "h": "where do i paste the gateway token?",
+      "md": "**paste the token into the Gateway secret field in the control ui.**[^commands.openclaw-mission-control.sign_in] open `http://127.0.0.1:18789/` on the docker host.[^1] copy the value of `OPENCLAW_GATEWAY_TOKEN` from the compose project's `.env` file. `config get` hides it.[^commands.openclaw-docker.token_location][^3] keep your [gateway token](/guides/openclaw-gateway-token) private.[^commands.openclaw-docker.token]\n\nif docker runs on a server, start a tunnel from your laptop first. replace `user@host` with your ssh login and server. then open the same address on your laptop.[^21]\n\n```sh\nssh -N -L 18789:127.0.0.1:18789 user@host\n```\n\na direct local connection with the token and no proxy headers normally pairs automatically.[^9] if you see `pairing required`, leave the tab open. with the gateway running, list pending requests on the docker host.[^3][^9]\n\n```sh\ndocker compose run --rm openclaw-cli devices list\n```\n\napproval requires `operator.pairing` access. match your browser, role and requested permissions.[^10] replace `<requestId>` with that request's current id. the tab connects once you approve it.[^20][^9]\n\n```sh\ndocker compose run --rm openclaw-cli devices approve <requestId>\n```\n\non a fresh compose install, shell commands run in the gateway container without asking. they can change or delete files in writable host folders you mount.[^commands.openclaw-commands.host_exec_default][^5] back up anything you need to recover.[^19]\n\nsend a short question. if it times out, look in chat history before sending it again. if there's no reply, look for a provider error in chat.[^11]"
+    },
+    {
+      "h": "how do i sandbox every session, including my main chat?",
+      "md": "**after sandbox setup succeeds, set `agents.defaults.sandbox.mode` to `all` to include your main chat.**[^commands.openclaw-sandbox.modes][^6]\n\nif sandbox setup fails, the script sets `agents.defaults.sandbox.mode` back to `off`.[^commands.openclaw-docker.sandbox_failure] the gateway needs the same docker daemon and bind mounts for its state and workspace. named volumes won't work for those folders.[^7]\n\nafter opting in during setup, merge this into `~/.openclaw/openclaw.json` on the host before you use tools. keep the other settings. the gateway picks up valid edits automatically.[^12][^13]\n\n```json\n{\n  \"agents\": {\n    \"defaults\": {\n      \"sandbox\": {\n        \"mode\": \"all\"\n      }\n    }\n  }\n}\n```\n\nby default, sessions for the same agent share a [sandbox](/guides/openclaw-sandbox).[^6] the tool container starts with no network access. the gateway can still contact your model provider.[^commands.openclaw-sandbox.docker_network][^22] plugins and mcp tools run outside the sandbox.[^24]"
+    },
+    {
+      "h": "how can i tell the sandbox is working?",
+      "md": "**a chat reply can arrive even when the sandbox image is missing.**[^14] run the first line on the host. in the gateway shell, run the second to inspect the main session for an agent named `main`.[^3][^12]\n\n```sh\ndocker compose exec openclaw-gateway bash\nopenclaw sandbox explain --session agent:main:main\n```\n\nlook for mode `all` in the result. if it differs, look for a per-agent setting under `agents.entries.*.sandbox.mode` that overrides the default.[^12][^15]\n\nask the agent in that chat to use its shell to show its working directory. in another terminal on the docker host, look for a running sandbox.[^14][^commands.openclaw-docker.sandbox_containers]\n\n```sh\ndocker ps --filter \"name=openclaw-sbx-\"\n```\n\nan empty list before the first tool call can be normal. openclaw creates containers on demand.[^20] if the tool reports a missing image, run `scripts/sandbox-setup.sh` from the repository root on the host. retry the tool request.[^commands.openclaw-docker.sandbox_image]"
+    },
+    {
+      "h": "what survives a gateway update?",
+      "md": "**with the default mounts, your chats, settings and workspace survive container replacement.**[^5][^23] programs you install inside a running container disappear when you replace it. add those to the image instead.[^4]\n\nbefore changing images, back up all three folders. include `OPENCLAW_CONFIG_DIR`, `OPENCLAW_WORKSPACE_DIR` and `OPENCLAW_AUTH_PROFILE_SECRET_DIR`.[^commands.openclaw-docker.backup_dirs][^5] a new gateway can migrate the databases on startup. to go back, you'll need both the old image and the matching backup.[^1] protect that backup like a password. the config directory stores oauth tokens in plain text.[^5]\n\nthe gateway can take up to 325 seconds to save its state and stop. to keep docker from cutting cleanup short, set `stop_grace_period: 340s` under `openclaw-gateway` in your compose file.[^commands.openclaw-docker.stop_grace_period][^3]\n\nif you pinned a prebuilt image, first set `OPENCLAW_IMAGE` in `.env` to the new tag or digest.[^1][^4] use the same compose files as before. stop the old gateway before starting the new one. then run doctor to inspect the result.[^1]\n\n```sh\ndocker compose pull openclaw-gateway openclaw-cli\ndocker compose stop openclaw-gateway\ndocker compose up -d openclaw-gateway\ndocker compose run --rm openclaw-cli doctor --json\n```\n\nexit code `78` after an upgrade can mean the gateway couldn't migrate its state safely.[^commands.openclaw-docker.migration_exit]\n\nif you enabled the sandbox through setup, keep `.env` and `docker-compose.sandbox.yml` when updating. leave `OPENCLAW_SANDBOX` unset. setting it to `0` turns sandboxing off.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why did my changes to `.env` do nothing?",
+      "a": "a restart keeps the old environment. run `docker compose up -d openclaw-gateway` to recreate the gateway with the new values.[^commands.openclaw-docker.apply_environment]"
+    },
+    {
+      "q": "why does the dashboard disappear when i set the gateway to loopback?",
+      "a": "inside docker, loopback restricts direct access to processes sharing the container's network. keep the script's default `OPENCLAW_GATEWAY_BIND=lan` inside the container.[^commands.openclaw-docker.gateway_bind][^5] on linux docker engine's default compose bridge, put `OPENCLAW_GATEWAY_PORT=127.0.0.1:18789` in the project's `.env` file and recreate the gateway.[^1][^17]"
+    },
+    {
+      "q": "why can't openclaw reach ollama on the same computer?",
+      "a": "inside the container, `127.0.0.1` points back to the container. use `http://host.docker.internal:11434` for [ollama](/guides/openclaw-ollama) on the host. ollama must listen on an address docker can reach.[^5]"
+    },
+    {
+      "q": "does openclaw send telemetry from docker?",
+      "a": "yes. openclaw receives daily update requests, installation counts and update results by default. feature statistics start off.[^16] add `OPENCLAW_NO_AUTO_UPDATE=1` and `CLAWHUB_DISABLE_TELEMETRY=1` to the compose project's `.env` file to stop gateway and clawhub reporting.[^17] this also stops automatic update checks and installs. run `docker compose up -d openclaw-gateway` to apply the changes.[^16][^17]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw docker setup, official images and gateway upgrades",
+      "url": "https://docs.openclaw.ai/install/docker",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw regular installation and node requirements",
+      "url": "https://docs.openclaw.ai/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw compose commands, files and sandbox setup",
+      "url": "https://docs.openclaw.ai/install/docker/compose-operations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw docker setup on a server and persistent folders",
+      "url": "https://docs.openclaw.ai/install/docker-vm-runtime",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw docker networking and mounted storage",
+      "url": "https://docs.openclaw.ai/install/docker/networking-and-storage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sandbox modes and which sessions share a container",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw docker socket, sandbox mounts and network defaults",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/docker-backend",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway health, startup and readiness responses",
+      "url": "https://docs.openclaw.ai/gateway/health",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw local sign-in and browser pairing",
+      "url": "https://docs.openclaw.ai/web/control-ui/connect-and-pair",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw device approvals and required permissions",
+      "url": "https://docs.openclaw.ai/cli/devices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw first chat and model errors",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw commands for inspecting a session's sandbox",
+      "url": "https://docs.openclaw.ai/cli/sandbox",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw configuration file and how to edit it",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sandbox images and missing tools",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sandbox verification and per-agent overrides",
+      "url": "https://docs.openclaw.ai/tools/multi-agent-sandbox-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway telemetry and update requests",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw compose environment variables and telemetry controls",
+      "url": "https://docs.openclaw.ai/install/docker/environment-variables",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on published docker ports and firewall rules",
+      "url": "https://docs.openclaw.ai/gateway/security/network-exposure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what an openclaw backup protects",
+      "url": "https://docs.openclaw.ai/install/backups",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw docker build errors and device pairing fixes",
+      "url": "https://docs.openclaw.ai/install/docker/sandbox-and-troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw remote dashboard access over an ssh tunnel",
+      "url": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how the openclaw gateway connects to model providers",
+      "url": "https://docs.openclaw.ai/concepts/architecture",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where openclaw keeps conversations and transcripts",
+      "url": "https://docs.openclaw.ai/reference/database-schemas/layout",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "which openclaw tools run outside the sandbox",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/what-gets-sandboxed",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

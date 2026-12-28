@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 121,
+ "ready": 129,
  "pages": [
   {
    "order": 1,
@@ -2469,7 +2469,7 @@
    "facts": [
     "commands.hermes-discord"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to set up Hermes Agent on Discord",
     "nav": "hermes on discord",
@@ -3995,7 +3995,7 @@
    "search": "hermes agent mobile app",
    "volume": 260,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes agent ios",
     "hermes agent android",
@@ -4007,63 +4007,7 @@
     "commands.hermes-install"
    ],
    "written": true,
-   "draft": {
-    "title": "How to connect the Hermes Agent mobile app to your gateway",
-    "nav": "hermes on mobile",
-    "h1": "how do i use the hermes agent mobile app on my phone?",
-    "description": "See what needs to stay running at home, how the mobile connector handles pairing and where to start if you’re unsure which app to trust.",
-    "og_line": "the phone still needs a running gateway.",
-    "tags": [
-     "hermes",
-     "mobile",
-     "gateway"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-mobile",
-      "p-house"
-     ],
-     "bubble": "is the gateway awake?"
-    },
-    "questions": [
-     "do i need the hermes mobile app or will a chat app do?",
-     "how do i avoid look-alike apps before pairing my phone?",
-     "what needs to stay running on my home computer?",
-     "how do i check the gateway and install the pairing connector?",
-     "how do i reach my home gateway over tailscale or a cloudflare tunnel?",
-     "how is running hermes in termux on android different?"
-    ],
-    "table": "Compare the mobile app and an Android Termux install by where Hermes runs, what stays on at home, how you connect and device requirements.",
-    "risk": "A look-alike app could receive pairing details. Start at hermesagent.com and verify the app and connector names before pairing.",
-    "related": [
-     "/guides/codex-mobile",
-     "/guides/openclaw-telegram",
-     "/guides/openclaw-gateway-token"
-    ],
-    "sources": [
-     {
-      "label": "hermes: mobile",
-      "url": "https://hermesagent.com/docs/user-guide/mobile.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: webapp authentication",
-      "url": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: installation",
-      "url": "https://hermesagent.com/docs/getting-started/installation.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: official domains",
-      "url": "https://hermesagent.com/docs/getting-started/official-domains.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 132,
@@ -4446,7 +4390,7 @@
     "commands.openclaw-openrouter",
     "commands.openclaw-change-model"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to set up OpenRouter in OpenClaw with a spending cap",
     "nav": "openrouter setup",
@@ -4513,7 +4457,7 @@
    "facts": [
     "commands.hermes-uninstall"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to uninstall Hermes Agent and choose what to keep",
     "nav": "uninstall hermes",
@@ -4592,7 +4536,7 @@
    "search": "openclaw docker compose",
    "volume": 260,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw docker",
     "run openclaw in docker"
@@ -4603,58 +4547,7 @@
     "commands.openclaw-sandbox"
    ],
    "written": true,
-   "draft": {
-    "title": "How to run OpenClaw with Docker Compose",
-    "nav": "docker compose",
-    "h1": "how to set up openclaw with docker compose",
-    "description": "Decide if you need Docker, find the official OpenClaw image and setup script, and see why running in a container leaves agent sandboxing off.",
-    "og_line": "the agent sandbox has its own switch.",
-    "tags": [
-     "openclaw",
-     "docker",
-     "sandboxing"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-parcel",
-      "p-shield"
-     ],
-     "bubble": "is the agent sandboxed?"
-    },
-    "questions": [
-     "when is a regular openclaw install simpler than docker?",
-     "what do i need for docker compose v2?",
-     "does running openclaw in docker sandbox the agent?",
-     "how do i use the official image with the setup script?",
-     "where do i find the gateway token for the control panel?",
-     "how do i turn on the sandbox for all sessions?"
-    ],
-    "table": "Compare a regular install, a Compose install and the Docker agent sandbox by purpose, prerequisites, setup step and which sessions get sandboxed.",
-    "risk": "The agent sandbox is off by default even in Docker. Set its mode separately and keep the gateway token private.",
-    "related": [
-     "/guides/openclaw-architecture",
-     "/guides/openclaw-gateway-token",
-     "/vs/openclaw-vs-nemoclaw"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: docker",
-      "url": "https://docs.openclaw.ai/install/docker.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: sandboxing",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: sandbox modes",
-      "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 142,
@@ -4665,7 +4558,7 @@
    "search": "openclaw home assistant",
    "volume": 260,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "home assistant openclaw"
    ],
@@ -4676,63 +4569,7 @@
     "commands.openclaw-hooks"
    ],
    "written": true,
-   "draft": {
-    "title": "Can OpenClaw connect to Home Assistant?",
-    "nav": "home assistant",
-    "h1": "can i connect openclaw to home assistant?",
-    "description": "The docs list no built-in link. Compare MCP and webhooks, plan a read-only first week and decide which switches to keep out of reach.",
-    "og_line": "start with a week of read-only access.",
-    "tags": [
-     "openclaw",
-     "home-assistant",
-     "mcp"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "p-house",
-      "s-plug"
-     ],
-     "bubble": "can it only read?"
-    },
-    "questions": [
-     "does openclaw have a built-in home assistant integration?",
-     "when would i use an mcp server or an http webhook?",
-     "which switches should i keep off limits even after setup?",
-     "how do i keep the first week read-only?",
-     "how do i tell if openclaw can reach the mcp server?",
-     "how are gateway hooks different from webhooks?"
-    ],
-    "table": "Compare MCP tools, HTTP webhooks and gateway hooks by what triggers them, where to configure them, access to review and what still needs verification.",
-    "risk": "Keep locks and alarms out of reach. Start with read-only tools. Review gateway hooks before running them because they run without a sandbox.",
-    "related": [
-     "/guides/openclaw-mcp",
-     "/guides/openclaw-hooks",
-     "/guides/openclaw-architecture"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: connect mcp servers",
-      "url": "https://docs.openclaw.ai/tools/mcp.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: mcp cli",
-      "url": "https://docs.openclaw.ai/cli/mcp.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: hooks",
-      "url": "https://docs.openclaw.ai/automation/hooks.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: hooks cli",
-      "url": "https://docs.openclaw.ai/cli/hooks.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 143,
@@ -4743,7 +4580,7 @@
    "search": "grok bot for windows",
    "volume": 260,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "grok bot windows",
     "grok bot pc",
@@ -4755,63 +4592,7 @@
     "commands.grok-bot-security"
    ],
    "written": true,
-   "draft": {
-    "title": "Grok Bot for Windows on x64 and ARM64 PCs",
-    "nav": "grok bot for windows",
-    "h1": "can i use grok bot on windows?",
-    "description": "Find the Windows app for x64 or ARM64, compare desktop and phone support and learn when Grok Bot asks to run a command on your PC.",
-    "og_line": "by default, each command on your pc needs a yes.",
-    "tags": [
-     "grok-bot",
-     "windows",
-     "desktop"
-    ],
-    "art": {
-     "label": "Grok Bot",
-     "props": [
-      "s-computer",
-      "s-mobile"
-     ],
-     "bubble": "which computer runs it?"
-    },
-    "questions": [
-     "does grok bot run on my windows pc?",
-     "which mac and linux versions are available?",
-     "which phones and tablets can run the app?",
-     "what does the desktop app add over the phone?",
-     "what runs on the dedicated computer and what runs on my pc?",
-     "will grok bot ask every time it runs a command on my desktop?"
-    ],
-    "table": "Compare Windows, macOS, Linux, iPhone, iPad and Android by platform, supported chips, minimum OS where listed and app format.",
-    "risk": "A command on your desktop runs on your PC. Keep the default prompt for each command and review what it will do before approving.",
-    "related": [
-     "/guides/grok-bot-marketplace",
-     "/vs/grok-vs-chatgpt",
-     "/vs/grok-vs-claude"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: faq",
-      "url": "https://docs.grok.com/grok-bot/faq.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: mobile",
-      "url": "https://docs.grok.com/grok-bot/mobile.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: computer and apps",
-      "url": "https://docs.grok.com/grok-bot/computer-and-apps.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: security overview",
-      "url": "https://docs.grok.com/grok-bot/security.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 144,
@@ -4822,7 +4603,7 @@
    "search": "openclaw command not found",
    "volume": 320,
    "difficulty": 18,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw npm install failed 170/3",
     "openclaw install error",
@@ -4834,64 +4615,7 @@
     "commands.openclaw-install"
    ],
    "written": true,
-   "draft": {
-    "title": "How to fix the OpenClaw “command not found” error",
-    "nav": "command not found",
-    "h1": "how to fix openclaw command not found",
-    "description": "Find npm’s global folder and see if your shell missed OpenClaw or the install failed. Follow the fix for blocked scripts, permissions or missing Git.",
-    "og_line": "look for the command before reinstalling.",
-    "tags": [
-     "openclaw",
-     "npm",
-     "troubleshooting"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "p-magnifier",
-      "p-folder"
-     ],
-     "bubble": "did it install?"
-    },
-    "questions": [
-     "did the install fail or is openclaw missing from my path?",
-     "how do i find npm's global bin folder with one command?",
-     "how do i get zsh to find npm's global bin folder?",
-     "does my version of node work with openclaw?",
-     "what if npm blocked install scripts or reported eacces?",
-     "why does npm say “spawn git” on windows?",
-     "how do i rerun the installer with more detail?"
-    ],
-    "table": "Match each terminal error to its likely cause, the first command or folder to inspect, what to look for and the fix for that system.",
-    "risk": "Allowing install scripts runs package code. Limit permission to OpenClaw and avoid Node 26 releases before 26.15.1 because of a critical JSON parsing flaw.",
-    "related": [
-     "/guides/restart-openclaw",
-     "/guides/openclaw-architecture",
-     "/guides/openclaw-mac-mini"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: node.js troubleshooting",
-      "url": "https://docs.openclaw.ai/install/node.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: install",
-      "url": "https://docs.openclaw.ai/install.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: first run faq",
-      "url": "https://docs.openclaw.ai/help/faq-first-run/quick-start.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: installer scripts",
-      "url": "https://docs.openclaw.ai/install/installer.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 145,
@@ -4902,7 +4626,7 @@
    "search": "openclaw system requirements",
    "volume": 320,
    "difficulty": 18,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw requirements",
     "openclaw minimum specs",
@@ -4914,58 +4638,7 @@
     "commands.openclaw-raspberry-pi"
    ],
    "written": true,
-   "draft": {
-    "title": "OpenClaw system requirements by workload",
-    "nav": "system requirements",
-    "h1": "how much ram and disk space does openclaw need?",
-    "description": "Compare minimum server specs with a Raspberry Pi setup and a source build. See why 1 GB of RAM for OpenClaw tells you little about a local model.",
-    "og_line": "a source build needs more than 4 gb of ram.",
-    "tags": [
-     "openclaw",
-     "hardware",
-     "self-hosting"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-server",
-      "p-chart"
-     ],
-     "bubble": "will 1 gb do?"
-    },
-    "questions": [
-     "what are the minimum system requirements for openclaw?",
-     "how much ram should i give a small server?",
-     "does that memory estimate include a local model?",
-     "which raspberry pi can run openclaw with a cloud model?",
-     "which operating systems and node versions work?",
-     "how much memory do i need to build from source?"
-    ],
-    "table": "Compare minimum and recommended servers, a Pi with a cloud model, a source build and local inference by workload, CPU, RAM, storage and what the estimate covers.",
-    "risk": "",
-    "related": [
-     "/guides/openclaw-mac-mini",
-     "/guides/openclaw-architecture",
-     "/guides/claude-code-ollama"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: system requirements",
-      "url": "https://docs.openclaw.ai/install.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: hosting faq",
-      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: raspberry pi",
-      "url": "https://docs.openclaw.ai/install/raspberry-pi.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 146,
@@ -4976,7 +4649,7 @@
    "search": "openclaw pairing required",
    "volume": 320,
    "difficulty": 20,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw pairing",
     "openclaw disconnected 1008 pairing required",
@@ -4988,70 +4661,7 @@
     "commands.openclaw-gateway-token"
    ],
    "written": true,
-   "draft": {
-    "title": "How to fix OpenClaw error 1008 “pairing required”",
-    "nav": "pairing required",
-    "h1": "why does openclaw say “pairing required”?",
-    "description": "Tell a device request from a new chat sender, see when to refuse access and find the right fix for two different errors that share code 1008.",
-    "og_line": "pairing is an access check.",
-    "tags": [
-     "openclaw",
-     "pairing",
-     "gateway"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-key",
-      "s-mobile"
-     ],
-     "bubble": "was that your device?"
-    },
-    "questions": [
-     "what does “disconnected 1008 pairing required” mean?",
-     "am i approving a device or a person in chat?",
-     "when should i refuse a pairing request?",
-     "how do i find and approve the right device?",
-     "how do i approve a sender with a pairing code?",
-     "what if code 1008 says “invalid handshake” instead?",
-     "why does the dashboard say “unauthorized”?"
-    ],
-    "table": "Compare device pairing, sender pairing, an invalid handshake and missing credentials by message, who or what needs access, what to verify and next step.",
-    "risk": "Approving a request grants access. Refuse unfamiliar devices and unexpected sender codes, and keep dashboard output private because it can contain credentials.",
-    "related": [
-     "/guides/openclaw-gateway-token",
-     "/guides/openclaw-telegram",
-     "/guides/openclaw-slack",
-     "/guides/restart-openclaw"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: doctor recovery",
-      "url": "https://docs.openclaw.ai/cli/doctor/recovery.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: service troubleshooting",
-      "url": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: troubleshooting",
-      "url": "https://docs.openclaw.ai/gateway/troubleshooting/config-validation-and-probes.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: gateway faq",
-      "url": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: dashboard cli",
-      "url": "https://docs.openclaw.ai/cli/dashboard.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 147,
@@ -5071,7 +4681,7 @@
    "facts": [
     "commands.hermes-plugins"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to install and enable Hermes Agent plugins",
     "nav": "hermes plugins",
@@ -5136,7 +4746,7 @@
     "commands.grok-bot-slack",
     "commands.grok-bot-discord"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Grok Bot connectors for Slack, Drive and custom MCP servers",
     "nav": "grok bot connectors",
@@ -5339,7 +4949,27 @@
    "facts": [],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 153,
+   "page": "/guides/openclaw-gemini",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-gemini.json",
+   "cluster": "openclaw help",
+   "search": "openclaw gemini",
+   "volume": 260,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "openclaw gemini api key",
+    "openclaw google ai ultra",
+    "openclaw with gemini"
+   ],
+   "must_have": "three ways in (api key, ai ultra plan, vertex) in one table with who each fits, the commands, the sign-ins google no longer allows, and what a day costs on the api",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 129
+ "written": 135
 }

@@ -1014,6 +1014,12 @@
   "hash": "eaf6ce505fed7ccb"
  },
  {
+  "id": "guides--grok-bot-for-windows",
+  "seo": "/guides/grok-bot-for-windows",
+  "alt": "grok bot for windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "9c551c0454f40252"
+ },
+ {
   "id": "guides--grok-bot-marketplace",
   "seo": "/guides/grok-bot-marketplace",
   "alt": "where is the grok bot marketplace?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
@@ -1042,6 +1048,12 @@
   "seo": "/guides/hermes-agent-dashboard",
   "alt": "hermes agent dashboard: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
   "hash": "ad1a4f055f64733f"
+ },
+ {
+  "id": "guides--hermes-agent-mobile",
+  "seo": "/guides/hermes-agent-mobile",
+  "alt": "hermes on mobile: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "e5d808b38b61f635"
  },
  {
   "id": "guides--hermes-agent-use-cases",
@@ -1130,8 +1142,8 @@
  {
   "id": "guides--openclaw-change-model",
   "seo": "/guides/openclaw-change-model",
-  "alt": "change models: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
-  "hash": "9b6f3837c10d61b8"
+  "alt": "switch openclaw models: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
+  "hash": "eb0ec5bd22321860"
  },
  {
   "id": "guides--openclaw-clawdbot-moltbot-explained",
@@ -1146,6 +1158,12 @@
   "hash": "b113ee38e9687d3c"
  },
  {
+  "id": "guides--openclaw-command-not-found",
+  "seo": "/guides/openclaw-command-not-found",
+  "alt": "how do i fix “openclaw: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "7ca864f0393a3e4b"
+ },
+ {
   "id": "guides--openclaw-commands",
   "seo": "/guides/openclaw-commands",
   "alt": "openclaw commands: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
@@ -1158,10 +1176,22 @@
   "hash": "e35f81a691f0eac4"
  },
  {
+  "id": "guides--openclaw-docker",
+  "seo": "/guides/openclaw-docker",
+  "alt": "openclaw in docker: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "80c793aa85fa3f56"
+ },
+ {
   "id": "guides--openclaw-gateway-token",
   "seo": "/guides/openclaw-gateway-token",
   "alt": "openclaw gateway token: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
   "hash": "c4460faaa4e19943"
+ },
+ {
+  "id": "guides--openclaw-gemini",
+  "seo": "/guides/openclaw-gemini",
+  "alt": "openclaw with gemini: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "91e0f7e4e873db02"
  },
  {
   "id": "guides--openclaw-gmail",
@@ -1180,6 +1210,12 @@
   "seo": "/guides/openclaw-heartbeat",
   "alt": "what happened to openclaw heartbeat?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
   "hash": "18cc8adfa5901cf2"
+ },
+ {
+  "id": "guides--openclaw-home-assistant",
+  "seo": "/guides/openclaw-home-assistant",
+  "alt": "openclaw home assistant: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
+  "hash": "ee1108bb5b7b01bb"
  },
  {
   "id": "guides--openclaw-hooks",
@@ -1242,6 +1278,12 @@
   "hash": "c4e4eb3fe8febb7c"
  },
  {
+  "id": "guides--openclaw-pairing-required",
+  "seo": "/guides/openclaw-pairing-required",
+  "alt": "why does openclaw say “pairing required”?: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "2ff68f2a7b949f72"
+ },
+ {
   "id": "guides--openclaw-plugins",
   "seo": "/guides/openclaw-plugins",
   "alt": "openclaw plugins: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
@@ -1258,6 +1300,12 @@
   "seo": "/guides/openclaw-slack",
   "alt": "openclaw on slack: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
   "hash": "c5736f426ec06dfc"
+ },
+ {
+  "id": "guides--openclaw-system-requirements",
+  "seo": "/guides/openclaw-system-requirements",
+  "alt": "openclaw requirements: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "3554404ea0a6144e"
  },
  {
   "id": "guides--openclaw-telegram",

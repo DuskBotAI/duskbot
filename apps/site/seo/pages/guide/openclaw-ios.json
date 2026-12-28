@@ -1,0 +1,297 @@
+{
+  "path": "/guides/openclaw-ios",
+  "type": "guide",
+  "title": "OpenClaw for iOS and Android, from download to first chat",
+  "nav": "openclaw on iphone",
+  "h1": "how do i set up openclaw on my iphone?",
+  "description": "Find the official OpenClaw iOS app, pair it with your gateway and fix a stalled connection. See what works when your laptop sleeps and how Android differs.",
+  "keyword": "openclaw ios",
+  "keywords": [
+    "openclaw iphone app",
+    "openclaw android app",
+    "openclaw mobile app"
+  ],
+  "tags": [
+    "openclaw",
+    "iphone",
+    "android",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-tutorial",
+    "/guides/is-openclaw-safe",
+    "/alternatives/openclaw-hosting",
+    "/guides/openclaw-pairing-required",
+    "/guides/openclaw-gemini"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-mobile",
+      "s-server"
+    ],
+    "bubble": "ready to scan?"
+  },
+  "og_line": "your phone still needs a running gateway.",
+  "answer": "get **OpenClaw** by **OpenClaw Foundation** from the app store for ios 26.2 or later.[^1][^commands.openclaw-ios.minimum_os] your iphone needs a gateway it can reach on another computer.[^commands.openclaw-ios.gateway_host] for chat without administrator rights, run `openclaw qr --limited` on that computer.[^commands.openclaw-ios.limited_qr] scan the code in **Settings → Gateway** on your iphone.[^2]",
+  "table": {
+    "h": "why is openclaw stuck during iphone setup?",
+    "intro": "**the phone can connect before the agent has permission to use its camera.**[^9][^13] run these commands on the gateway computer as an administrator. replace each bracketed id with the one from that row.[^10][^9]",
+    "cols": [
+      "what you see",
+      "what it means",
+      "what to do next"
+    ],
+    "rows": [
+      {
+        "label": "**Set up secure access**",
+        "cells": [
+          "only the gateway computer can reach the dashboard",
+          "set up tailscale serve below, then reopen **Connect a device**"
+        ],
+        "src": [
+          6,
+          5
+        ]
+      },
+      {
+        "label": "**Gateway setup incomplete**",
+        "cells": [
+          "the phone needs credentials for both chat and device tools",
+          "scan a fresh mobile setup code. automatic reconnect stays paused until you try again"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "**Pending approval**",
+        "cells": [
+          "the device request expires 5 minutes after the last retry",
+          "run `openclaw devices list` and match your phone, role and requested access before running `openclaw devices approve <deviceRequestId>`"
+        ],
+        "src": [
+          7,
+          9
+        ]
+      },
+      {
+        "label": "chat works, phone commands missing",
+        "cells": [
+          "command approval has a different id and no time limit",
+          "review the commands listed by `openclaw nodes pending`. approve the whole request with `openclaw nodes approve <nodeRequestId>` or reject it with `openclaw nodes reject <nodeRequestId>`"
+        ],
+        "src": [
+          11,
+          26
+        ]
+      },
+      {
+        "label": "`NODE_BACKGROUND_UNAVAILABLE`",
+        "cells": [
+          "the app is in the background",
+          "bring openclaw back on screen and retry the camera or screen request"
+        ],
+        "src": [
+          2,
+          12
+        ]
+      },
+      {
+        "label": "reconnect fails after reinstalling the iphone app",
+        "cells": [
+          "the reinstall cleared the pairing token from keychain",
+          "pair your iphone again with a fresh setup code"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i set up on the computer first?",
+      "md": "**start the gateway and get a reply in the dashboard.** the gateway runs your agent. the iphone handles chat, voice and approvals.[^3][^2]\n\napple lists **OpenClaw Foundation** under **Seller** and `6780396132` in the app store address. the ipad app needs ipados 26.2 or later.[^1]\n\non macos, linux or windows through wsl2, this installer runs a downloaded script. it installs node.js if needed and starts [openclaw setup](/guides/openclaw-tutorial).[^commands.openclaw-install.installer_unix][^commands.openclaw-ios.gateway_host]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```\n\n**Quick start** gives the agent full access. by default, shell commands can change or delete files without asking.[^commands.openclaw-install.quick_start_access][^commands.openclaw-commands.host_exec_default] choose **Custom setup** to pick your [access settings](/guides/is-openclaw-safe).[^25]\n\nconnect a chat model. accept **Yes**, the default for **Keep OpenClaw running in the background?** so you can close the terminal.[^4][^commands.openclaw-install.background_choice] if you skipped model setup, run `openclaw onboard` to choose a provider.[^commands.openclaw-commands.onboard]\n\nalready set up? `openclaw dashboard` opens the dashboard and gives that browser administrator access, so use a trusted computer.[^commands.openclaw-commands.dashboard] send a short question. if it goes unanswered, run `openclaw models status` and look for a provider error in chat.[^4]"
+    },
+    {
+      "h": "how do i connect from home or over mobile data?",
+      "md": "**tailscale serve gives your phone a private route to the gateway on either network.** by default, even on the same wi-fi, only the computer running the gateway can reach it.[^5][^4]\n\nconnect both devices to the same tailscale network. enable `MagicDNS` and **DNS > HTTPS Certificates** in the tailscale admin console. keep gateway token or password authentication on.[^5]\n\nwith token authentication, other members of that network can open the dashboard without the token by default. set `gateway.auth.allowTailscale` to `false` to require it. phone pairing still applies.[^5]\n\nlet any replies finish first. these commands restart the gateway and can interrupt them.[^5][^commands.openclaw-gateway-restart-stop.restart]\n\n```sh\nopenclaw config set gateway.bind loopback\nopenclaw config set gateway.tailscale.mode serve\nopenclaw gateway restart\ntailscale serve status\n```\n\nif serve reports `non-interactive sudo failed`, grant tailscale operator access to the account running the gateway. in an interactive terminal on that computer, replace `$USER` with that account if it differs from yours.[^commands.openclaw-ios.serve_operator]\n\n```sh\nsudo tailscale set --operator=$USER\nopenclaw gateway restart\ntailscale serve status\n```\n\nopen the resulting `https://` address ending in `.ts.net` in your iphone browser. if the name fails, enable **Use Tailscale DNS** on the phone. if only the computer can load it, allow the phone through on tcp port `443` in tailscale.[^5]\n\n**home wi-fi only?** a local connection exposes the port to your network. use authentication and restrict the port to your phone with a firewall.[^23] on a trusted network, you can replace the tailscale steps with `openclaw config set gateway.bind lan` and restart the gateway service.[^20][^commands.openclaw-gateway-restart-stop.restart]"
+    },
+    {
+      "h": "how do i pair my iphone with the gateway?",
+      "md": "**create a mobile setup code on the gateway computer.** anyone who sees it can connect while it's valid. it works once and expires after 10 minutes.[^8][^commands.openclaw-ios.code_lifetime]\n\nsecure `wss://` connections default to **Full access (recommended)** with administrator rights. unencrypted `ws://` on home wi-fi always gives limited access.[^7][^8]\n\n1. in the dashboard as an administrator, open **Settings → Devices** and click **Connect a device**.[^7]\n2. choose **Limited access** and click **Create setup code**. you can still chat and review approval requests sent to your phone.[^7][^2]\n3. on your iphone, open **Settings → Gateway** and scan the qr code or paste the setup code. the official app connects automatically when the details match.[^2][^commands.openclaw-ios.automatic_pairing]\n\nwith **Limited access**, the **OpenClaw Share** extension needs separate approval.[^commands.openclaw-ios.limited_share] the embedded dashboard under **Settings → Advanced** needs `operator.admin`.[^commands.openclaw-ios.dashboard_access] to upgrade, choose **Upgrade access** and pair again with a full-access code over `wss://`.[^2]\n\nthe terminal shortcut for steps 1 and 2 is `openclaw qr --limited` on the gateway computer. a link from `openclaw devices join-code` won't work here.[^commands.openclaw-ios.limited_qr][^2]\n\nopenclaw calls your phone a node. run this on the computer and look for your iphone as paired and connected.[^2][^12]\n\n```sh\nopenclaw nodes status\n```\n\nask a question in a chat on the iphone. look for a fresh reply, since old chats stay visible offline.[^2]"
+    },
+    {
+      "h": "what can my agent do on my iphone?",
+      "md": "**your agent can read tomorrow's calendar without permission to add a meeting.** the gateway allows calendar reads, contact searches, reminder lists and recent photos by default. each still needs command approval and ios permission.[^13][^1]\n\n- **calendar.** adding a meeting needs `calendar.add` in `gateway.nodes.commands.allow`. a matching entry in `gateway.nodes.commands.deny` wins.[^13]\n- **camera.** the iphone app starts with **Settings → Camera → Allow Camera** on. the gateway allows listing cameras by default.[^14][^13] taking a photo needs `camera.snap` in the allow list and ios camera permission.[^commands.openclaw-ios.camera_capture][^12]\n- **screen.** the app can share a screen snapshot. camera and screen commands need openclaw on screen.[^2]\n- **location.** sharing starts off. `LOCATION_DISABLED` means the switch is off. `LOCATION_PERMISSION_REQUIRED` means ios hasn't granted the requested access.[^15]\n- **health.** summaries start off and need separate approval on the phone and gateway. when the agent asks for today's summary, your ai provider gets it. raw samples stay on the phone.[^16]\n\nnew phone commands need approval under a different id from the device request.[^commands.openclaw-ios.approve_commands] repeat the request after approving it. the gateway drops commands sent before approval.[^11]"
+    },
+    {
+      "h": "what still works when my computer at home is off?",
+      "md": "**if that computer runs the gateway, you can read recent chats and queue messages.** new replies wait until the gateway returns. putting the laptop to sleep also stops the gateway.[^2][^plans.openclaw.facts.sleep]\n\nunsent messages wait above the typing area. they expire after 48 hours. on reconnect, the app automatically sends up to 50 per gateway in order.[^commands.openclaw-ios.offline_outbox] if you see **May not have sent**, look in the chat before retrying. a second copy could go through.[^2]\n\nscheduled jobs need the gateway running. it reschedules overdue agent jobs when it starts again.[^18] if the gateway runs on an [always-on server](/alternatives/openclaw-hosting), chat and schedules can carry on while the laptop sleeps.[^17][^18] commands aimed at the offline laptop still fail.[^24]"
+    },
+    {
+      "h": "is there an official openclaw android app?",
+      "md": "**google play lists OpenClaw by OpenClaw Foundation.** the package is `ai.openclaw.app` and the app needs a running gateway too.[^19][^20]\n\noutside google play, selected github releases include a signed `OpenClaw-Android.apk`.[^commands.openclaw-android.signed_apk] verify the checksum and attestation for that release before installing.[^20] switching between google play and the apk can require uninstalling the app, which deletes its local data.[^commands.openclaw-android.switch_channels]\n\ncreate a fresh setup code. tap **Scan QR or setup code** on android, then choose your phone permissions. tap **Approve access and continue** or use **Continue to chat** to leave optional device access pending.[^20]\n\nthe google play version can't search your text messages.[^commands.openclaw-android.play_sms] the separate `thirdParty` build can request permission to read them.[^21]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use openclaw on an older iphone?",
+      "a": "the native app requires ios 26.2 or later.[^1] if your phone runs telegram, you can [connect telegram to openclaw](/guides/openclaw-telegram) for chat. your gateway still needs to be online.[^4][^3]"
+    },
+    {
+      "q": "why don't i get an alert when a reply is ready?",
+      "a": "**Agent finished** starts off. in **Settings → Notifications** turn on **Allow Notifications**, then **Agent finished** for chats you started on that iphone.[^commands.openclaw-ios.reply_alerts] reconnect the app after a gateway restart to register again.[^2]"
+    },
+    {
+      "q": "can siri start a voice chat?",
+      "a": "yes. after pairing, say **Start live voice with OpenClaw** or choose **Start Live Voice** under **Shortcuts → Apps → OpenClaw** on your iphone. allow microphone access and leave the app on screen while talk starts.[^2]"
+    },
+    {
+      "q": "does openclaw include my chats in usage reports?",
+      "a": "no. the gateway sends daily update checks, installation counts and update results to openclaw by default. these exclude prompts and messages. feature statistics start off.[^22] setting `update.checkOnStart: false` stops those reports and automatic updates. it doesn't stop requests to your model provider.[^22]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "apple app store listing, seller and compatibility",
+      "url": "https://apps.apple.com/us/app/openclaw-ai-that-does-things/id6780396132",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw iphone setup, chat and offline messages",
+      "url": "https://docs.openclaw.ai/platforms/ios",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where openclaw runs the agent",
+      "url": "https://docs.openclaw.ai/help/faq/remote-gateways-and-nodes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw setup and first reply",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tailscale serve setup and phone connection tests",
+      "url": "https://docs.openclaw.ai/gateway/stable-https-url",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard prompts for mobile pairing",
+      "url": "https://docs.openclaw.ai/web/control-ui/connect-and-pair",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw setup codes and access levels",
+      "url": "https://docs.openclaw.ai/channels/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw qr codes and administrator rights",
+      "url": "https://docs.openclaw.ai/cli/qr",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "device and command approvals, request ids and expiry",
+      "url": "https://docs.openclaw.ai/nodes/pairing-and-status",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw device approvals and required permissions",
+      "url": "https://docs.openclaw.ai/cli/devices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what happens to commands sent before approval",
+      "url": "https://docs.openclaw.ai/gateway/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw node status, permissions and errors",
+      "url": "https://docs.openclaw.ai/nodes/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "default iphone commands and gateway rules",
+      "url": "https://docs.openclaw.ai/nodes/command-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw camera settings and capture limits",
+      "url": "https://docs.openclaw.ai/nodes/camera",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw location settings and errors",
+      "url": "https://docs.openclaw.ai/nodes/location-command",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple health summaries and who receives them",
+      "url": "https://docs.openclaw.ai/platforms/ios-healthkit",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on a laptop or server",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how openclaw schedules jobs after a restart",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google play listing for openclaw",
+      "url": "https://play.google.com/store/apps/details?id=ai.openclaw.app",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw android installation and pairing",
+      "url": "https://docs.openclaw.ai/platforms/android",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mobile privacy and android sms access",
+      "url": "https://docs.openclaw.ai/platforms/mobile-privacy-disclosures",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway reporting and how to turn it off",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who can reach an openclaw gateway",
+      "url": "https://docs.openclaw.ai/gateway/security/network-exposure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "commands sent to offline computers",
+      "url": "https://docs.openclaw.ai/nodes/node-exec",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw setup choices and access defaults",
+      "url": "https://docs.openclaw.ai/start/onboarding",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw node commands and approval requests",
+      "url": "https://docs.openclaw.ai/cli/nodes",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

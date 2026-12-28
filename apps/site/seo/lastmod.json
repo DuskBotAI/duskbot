@@ -356,7 +356,7 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/hermes-agent": {
-  "hash": "55913a68f0029d92",
+  "hash": "cdd03d8415bce7d4",
   "lastmod": "2026-12-29"
  },
  "/alternatives/lindy": {
@@ -384,7 +384,7 @@
   "lastmod": "2026-12-29"
  },
  "/alternatives/openclaw-hosting": {
-  "hash": "7c0e6d3db4fc2f73",
+  "hash": "4cfec8f48b2bac5b",
   "lastmod": "2026-12-29"
  },
  "/alternatives/perplexity-comet": {
@@ -492,8 +492,8 @@
   "lastmod": "2026-12-29"
  },
  "/guides/best-model-for-openclaw": {
-  "hash": "82b739e8da3e4865",
-  "lastmod": "2026-12-28"
+  "hash": "6038bdef68ab54fe",
+  "lastmod": "2026-12-29"
  },
  "/guides/can-chatgpt-analyze-videos": {
   "hash": "20d315fce9fd667c",
@@ -724,11 +724,11 @@
   "lastmod": "2026-12-28"
  },
  "/guides/grok-bot-marketplace": {
-  "hash": "75d2e0edc8ac6131",
-  "lastmod": "2026-12-28"
+  "hash": "ecacf2a510cdd7cd",
+  "lastmod": "2026-12-29"
  },
  "/guides/grok-bot-pricing": {
-  "hash": "9cd5236189a5ac33",
+  "hash": "19f35099f5b50025",
   "lastmod": "2026-12-29"
  },
  "/guides/grok-tasks": {
@@ -768,20 +768,20 @@
   "lastmod": "2026-12-29"
  },
  "/guides/is-openclaw-safe": {
-  "hash": "598c621cf5a649fb",
-  "lastmod": "2026-12-28"
+  "hash": "1d85744b1f4b9e71",
+  "lastmod": "2026-12-29"
  },
  "/guides/move-from-grok-bot": {
-  "hash": "ce6d7ebeb8cc3244",
-  "lastmod": "2026-12-28"
+  "hash": "1670cddebfa3cde0",
+  "lastmod": "2026-12-29"
  },
  "/guides/oh-my-claude-code": {
   "hash": "b422e062b9cd6b13",
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-architecture": {
-  "hash": "a325a7e3d288224e",
-  "lastmod": "2026-12-28"
+  "hash": "d55fbaf63253c58a",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-browser-relay": {
   "hash": "4a31e3b8ef9688d1",
@@ -792,8 +792,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-gateway-token": {
-  "hash": "7c508867ebf57d06",
-  "lastmod": "2026-12-28"
+  "hash": "6bd56ad089754b2c",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-gmail": {
   "hash": "85e3b44ceef58bda",
@@ -804,8 +804,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-mac-mini": {
-  "hash": "18432460de57f07e",
-  "lastmod": "2026-12-28"
+  "hash": "a503c71256dddbba",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-mcp": {
   "hash": "6feed7cdae81fbef",
@@ -816,32 +816,32 @@
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-obsidian": {
-  "hash": "54ebe4c1ee172163",
-  "lastmod": "2026-12-28"
+  "hash": "42b4ce46711ac7bd",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-plugins": {
   "hash": "f104556e15857ad0",
   "lastmod": "2026-12-28"
  },
  "/guides/openclaw-qmd": {
-  "hash": "9d860cd0d38c8fc5",
-  "lastmod": "2026-12-28"
+  "hash": "105f49ed0c9837cb",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-slack": {
-  "hash": "a97b20d315720b6a",
-  "lastmod": "2026-12-28"
+  "hash": "28c51f5ee190c027",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-telegram": {
-  "hash": "9ba9f8b90b321869",
-  "lastmod": "2026-12-28"
+  "hash": "1eac59434da85897",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-web-search": {
   "hash": "d1766c8d273060fc",
   "lastmod": "2026-12-28"
  },
  "/guides/restart-openclaw": {
-  "hash": "67027cd28ca8f99c",
-  "lastmod": "2026-12-28"
+  "hash": "c37ca78aac72da70",
+  "lastmod": "2026-12-29"
  },
  "/guides/self-hosted-ai-agent": {
   "hash": "2b8a7cecd336c2d2",
@@ -856,8 +856,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/uninstall-openclaw": {
-  "hash": "95932c7702eee6ce",
-  "lastmod": "2026-12-28"
+  "hash": "b590f4defeeb4371",
+  "lastmod": "2026-12-29"
  },
  "/guides/update-claude-code": {
   "hash": "2d290c21d733ac46",
@@ -1384,8 +1384,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/grok-bot": {
-  "hash": "ce614f80802d6d36",
-  "lastmod": "2026-12-28"
+  "hash": "119dc40c39fe0156",
+  "lastmod": "2026-12-29"
  },
  "/vs/grok-bot-vs-claude": {
   "hash": "e40c408d38d771b0",
@@ -1436,8 +1436,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw": {
-  "hash": "28de2d9c03b4d246",
-  "lastmod": "2026-12-28"
+  "hash": "540723b14e4d835a",
+  "lastmod": "2026-12-29"
  },
  "/vs/openclaw-vs-claude": {
   "hash": "5072a8c59468bb8b",
@@ -1448,7 +1448,7 @@
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw-vs-hermes-agent": {
-  "hash": "7d8f72ebcb0b9350",
+  "hash": "3d0fc190d4461f33",
   "lastmod": "2026-12-29"
  },
  "/vs/openclaw-vs-manus": {
@@ -1464,8 +1464,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw-vs-nemoclaw": {
-  "hash": "d667d68f14e37e11",
-  "lastmod": "2026-12-28"
+  "hash": "a4dcb2f331898db1",
+  "lastmod": "2026-12-29"
  },
  "/vs/openclaw-vs-opencode": {
   "hash": "95de3a7e85a1331b",

@@ -1,0 +1,254 @@
+{
+  "path": "/guides/openclaw-discord",
+  "type": "guide",
+  "title": "OpenClaw Discord setup for DMs and server channels",
+  "nav": "openclaw on discord",
+  "h1": "how do i set up an openclaw discord bot?",
+  "description": "Connect OpenClaw to Discord, approve your first DM and limit replies to one channel. Find the exact rule blocking a server mention.",
+  "keyword": "openclaw discord",
+  "keywords": [
+    "openclaw discord bot",
+    "openclaw discord setup"
+  ],
+  "tags": [
+    "openclaw",
+    "discord",
+    "pairing",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-telegram",
+    "/guides/openclaw-slack",
+    "/guides/openclaw-plugins",
+    "/guides/openclaw-gateway-token",
+    "/guides/openclaw-whatsapp"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-plug",
+      "p-bubbles"
+    ],
+    "bubble": "can you read this?"
+  },
+  "og_line": "a working dm doesn't mean server access.",
+  "answer": "install the openclaw discord plugin, create a bot and enable **Message Content Intent** for ordinary server messages.[^commands.openclaw-discord.plugin][^commands.openclaw-discord.message_content_intent] invite it to your server, set its token privately on the openclaw machine and start the gateway.[^1] new dm senders need pairing by default.[^commands.openclaw-discord.dm_policy] allow your server separately, restrict access to your user id and @mention the bot.[^2]",
+  "table": {
+    "h": "why does the bot answer a dm but ignore a server message?",
+    "intro": "discord controls what the bot can read. openclaw decides who can get a reply.[^1][^2] approving a direct message gives that sender access in private only. openclaw ignores group dms by default.[^3][^2]",
+    "cols": [
+      "where you wrote",
+      "what discord needs",
+      "openclaw's default",
+      "what to try first"
+    ],
+    "rows": [
+      {
+        "label": "private dm",
+        "cells": [
+          "**Direct Messages** on for your server. message content access is optional here",
+          "a new sender gets a pairing code",
+          "look under **Settings** > **Channels** > **DM access requests**"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "server @mention",
+        "cells": [
+          "a direct mention works without the intent in the fallback setup below",
+          "an empty server list blocks every server",
+          "compare your server id with the entries under `guilds`"
+        ],
+        "src": [
+          1,
+          12
+        ]
+      },
+      {
+        "label": "plain server message",
+        "cells": [
+          "**Message Content Intent** to read the text",
+          "even in an allowed channel, the bot waits for a mention",
+          "ask again with an @mention or reply to the bot"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "thread or forum post",
+        "cells": [
+          "**Send Messages in Threads** to post a reply",
+          "the parent channel's rule applies unless the thread has its own entry",
+          "look for the parent channel in your server's `channels` list"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install the discord plugin?",
+      "md": "**install the plugin on the computer running your openclaw gateway.** that's what keeps your chat channels connected.[^commands.openclaw-architecture.gateway]\n\nstart with a private discord server and a working [chat model](/guides/best-model-for-openclaw). if you skipped model setup, run `openclaw onboard` and choose a provider. get a reply in the openclaw dashboard before adding discord.[^1][^7]\n\nrun `openclaw channels list --all` and look for `installed` beside discord.[^6] if it's missing, [review the plugin](/guides/openclaw-plugins) first. it runs code on your machine.[^commands.openclaw-plugins.review_first]\n\nclawhub receives a label saying where the install started. if you're signed in, openclaw also reports which plugin you installed. set `CLAWHUB_DISABLE_TELEMETRY=1` before installing to opt out.[^9]\n\nwith gateway administrator access, install the discord plugin.[^17][^commands.openclaw-discord.plugin]\n\n```sh\nopenclaw plugins install @openclaw/discord\n```"
+    },
+    {
+      "h": "which discord switch lets the bot read server messages?",
+      "md": "**turn on Message Content Intent under Bot > Privileged Gateway Intents.** without it, discord leaves out the text of ordinary messages that don't mention the bot.[^1][^2]\n\n1. open `https://discord.com/developers/applications` in your browser. click **New Application** and give it a name.[^1]\n2. select **Bot** and set **Username**. scroll to **Privileged Gateway Intents** and enable **Message Content Intent**.[^1]\n3. enable **Server Members Intent** for role restrictions or looking up people by name. **Presence Intent** is optional.[^1]\n\nopenclaw requests message content by default. if discord can't grant it, set `channels.discord.intents.messageContent` to `false` and keep `requireMention: true` on every server channel. dms and direct @mentions still work.[^5][^commands.openclaw-discord.mention_only]"
+    },
+    {
+      "h": "where do i put the discord bot token?",
+      "md": "**keep the token on the openclaw machine and out of discord, even in a dm.** on a new bot, click **Reset Token** on the **Bot** page to generate your first token. copy it.[^commands.openclaw-discord.token][^1]\n\nfor the default account, open `~/.openclaw/.env` in a text editor. add this line, replacing `YOUR_BOT_TOKEN` with the token you copied.[^1][^9]\n\n```text\nDISCORD_BOT_TOKEN=\"YOUR_BOT_TOKEN\"\n```\n\nif the gateway runs as a service, wait for active replies to finish. a plain restart interrupts them and picks up the environment change. run `openclaw gateway restart` now.[^commands.openclaw-gateway-restart-stop.restart][^20]\n\nif you run the gateway in a terminal, press **Ctrl+C** there. you'll start it again after saving the discord settings.[^7]"
+    },
+    {
+      "h": "how do i invite the bot and get my discord ids?",
+      "md": "**build the invite in the developer portal under OAuth2 > OAuth2 URL Generator.** select both `bot` and `applications.commands` under scopes.[^1]\n\nunder **Bot Permissions**, select **View Channels** in **General Permissions**. in **Text Permissions**, select **Send Messages**, **Read Message History**, **Embed Links** and **Attach Files**. add **Send Messages in Threads** for threads and forum posts.[^1]\n\nopen the generated link, select your private server and click **Continue**. the bot should appear in your server.[^1]\n\nin the discord app, turn on **User Settings** > **Developer** > **Developer Mode**. on mobile, look under **App Settings** > **Advanced**.[^1]\n\n- right-click the server icon and choose **Copy Server ID**.[^1]\n- right-click your own avatar and choose **Copy User ID**.[^1]\n- right-click the server icon again and turn on **Privacy Settings** > **Direct Messages** so the bot can send your pairing code.[^1]"
+    },
+    {
+      "h": "how do i limit the bot to my account in one channel?",
+      "md": "**list your server, your user id and the channel together.** openclaw calls a server a guild. `groupPolicy` defaults to `allowlist`, so an empty `guilds` list blocks every server.[^commands.openclaw-discord.guild_policy][^12]\n\nstart with your own account. everyone who can message the agent shares its tools. by default, it can [run commands on the gateway computer](/guides/is-openclaw-safe) without asking.[^8]\n\nthe token variable alone won't start discord in a normal setup.[^commands.openclaw-discord.token_config] for a fresh connection, save the following as `discord.patch.json5` in your current folder. replace both ids inside the quotes. change `support` to your channel name without the `#` sign.[^1][^5]\n\n```json5\n{\n  channels: {\n    discord: {\n      enabled: true,\n      token: { source: \"env\", provider: \"default\", id: \"DISCORD_BOT_TOKEN\" },\n      joinIntro: false,\n      groupPolicy: \"allowlist\",\n      guilds: {\n        \"YOUR_SERVER_ID\": {\n          users: [\"YOUR_USER_ID\"],\n          requireMention: true,\n          channels: { \"support\": { enabled: true } },\n        },\n      },\n    },\n  },\n}\n```\n\nby default, openclaw can introduce itself when it joins an allowed server. with **Read Message History**, it can use up to 100 recent messages for that post. `joinIntro: false` skips the introduction.[^commands.openclaw-discord.join_intro][^19]\n\nwithout a `channels` block, every visible channel in the allowed server qualifies. add one entry and unlisted channels are blocked.[^commands.openclaw-discord.channel_map] without a user or role restriction, any member in an allowed channel can trigger a reply.[^2]\n\nif only you use the bot, openclaw recommends a dm allowlist over pairing. under `channels.discord`, add `dmPolicy: \"allowlist\"` and `allowFrom: [\"YOUR_USER_ID\"]` with your own id. the list can't be empty.[^commands.openclaw-discord.personal_dm][^2]\n\nrun the first line to preview the patch. if it passes, run the second to save it. patches merge objects, so existing server and channel entries can remain.[^1][^10]\n\n```sh\nopenclaw config patch --file ./discord.patch.json5 --dry-run\nopenclaw config patch --file ./discord.patch.json5\n```\n\nwithout a background service, run `openclaw gateway` and leave that terminal open.[^1] in another terminal, run `openclaw channels status --probe` and look for a connected discord account.[^4][^6]\n\nif discord blocks or rate-limits the application lookup at startup, set `channels.discord.applicationId` to the application id from the developer portal.[^commands.openclaw-discord.application_id]"
+    },
+    {
+      "h": "how do i approve my first discord dm?",
+      "md": "**with the default pairing policy, message the bot privately and approve the request matching your discord user id.** openclaw sends a code and waits for approval before processing messages from a new sender.[^1][^3]\n\ndm approval alone doesn't give you owner-only commands or exec approval prompts.[^3][^13] if no owner exists, an admin can select **Also make this sender the first command owner** or add `--owner` to `openclaw pairing approve` when approving your id.[^commands.openclaw-discord.first_owner][^3]\n\nin the openclaw dashboard, go to **Settings** > **Channels** > **DM access requests**. match your id, choose **Approve** and look for **DM access approved**.[^3]\n\nor use the terminal. both commands need `operator.admin` access while the gateway runs. list requests first. replace `CODE` with the pairing code from your dm before running the second command.[^1][^11]\n\n```sh\nopenclaw pairing list discord\nopenclaw pairing approve discord CODE\n```\n\nopenclaw allows up to 3 pending dm requests per channel account.[^commands.openclaw-discord.pending_limit] repeat messages get no reply while a request is pending. the code expires after 1 hour. if it expires, message the bot again.[^3][^commands.openclaw-discord.pairing_expiry]\n\nonce approved, ask a question in private. then ask it again in your chosen server channel with an @mention. a direct reply to the bot also counts as a mention.[^1][^commands.openclaw-discord.mention_gate]\n\non a private server with **Message Content Intent** enabled, you can let the bot reply without an @mention. replace `YOUR_SERVER_ID` with your server id and run this on the gateway machine.[^commands.openclaw-discord.no_mention][^2]\n\n```sh\nopenclaw config set 'channels.discord.guilds.YOUR_SERVER_ID.requireMention' false\n```"
+    },
+    {
+      "h": "why is the bot still silent when i mention it?",
+      "md": "**ask openclaw which rule applies to that exact channel.** put your server name, channel and handle in the first command. replace `123` in the second with the numeric channel id from the result.[^6][^commands.openclaw-discord.channel_probe]\n\n```sh\nopenclaw channels resolve --channel discord \"My Server/#support\" \"@someone\"\nopenclaw channels capabilities --channel discord --target channel:123\n```\n\n- **blocked channel.** even an empty `channels.discord.accounts.default.guilds` overrides the server list you edited. put your rule in the list the account uses.[^commands.openclaw-discord.guild_override]\n- **allowed channel.** the result shows whether mentions are required. test sender access separately by mentioning the bot from the account in `users`.[^6]\n- **`Used disallowed intents`** means it's time to revisit the portal switches. enable **Message Content Intent** and [restart the gateway](/guides/restart-openclaw) after changing intents.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can openclaw read server messages that don't mention it?",
+      "a": "yes, with **Message Content Intent** on. set `requireMention: false` to let the bot reply as those messages arrive.[^2][^1] if you mention it later, openclaw needs **Read Message History** in that channel to fetch earlier messages for context.[^4][^18]\n\n`channels.discord.historyLimit` defaults to `20`. setting it to `0` stops automatic history reads. explicit reads and the message you're replying to can still reach the agent.[^4][^18]"
+    },
+    {
+      "q": "does the bot remember my dms in a server channel?",
+      "a": "each server channel has its own session. openclaw loads `MEMORY.md` automatically in discord dms only. it can still look up notes with memory tools.[^1][^13] by default, people you approve for dms share the agent's main session. set `session.dmScope` to `\"per-channel-peer\"` for separate conversations.[^14]"
+    },
+    {
+      "q": "does discord need to approve message content intent?",
+      "a": "below 10,000 users you can turn it on in the portal. at 10,000, discord requires review for continued access. it counts unique people with access across all servers where you installed the app. you have 90 days to apply.[^commands.openclaw-discord.intent_review][^15]"
+    },
+    {
+      "q": "where can i join the official openclaw discord server?",
+      "a": "open `https://openclaw.ai/install` and choose **Community** > **Discord** for the project's community server.[^16]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw discord setup, invites and bot tokens",
+      "url": "https://docs.openclaw.ai/channels/discord/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw discord server, channel and sender rules",
+      "url": "https://docs.openclaw.ai/channels/discord/access-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dm requests, approval and expiry",
+      "url": "https://docs.openclaw.ai/channels/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fixes for discord intents and blocked channels",
+      "url": "https://docs.openclaw.ai/channels/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw defaults for discord intents and channel names",
+      "url": "https://docs.openclaw.ai/gateway/config-channels/community-chat",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw channel status, name lookup and permissions",
+      "url": "https://docs.openclaw.ai/cli/channels",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw model setup and dashboard chat",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who can use an openclaw agent's tools",
+      "url": "https://docs.openclaw.ai/gateway/security/trust-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw environment files and clawhub install reports",
+      "url": "https://docs.openclaw.ai/help/environment",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how openclaw previews and applies a configuration patch",
+      "url": "https://docs.openclaw.ai/cli/config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw pairing commands and administrator access",
+      "url": "https://docs.openclaw.ai/cli/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw group access, mentions and message context",
+      "url": "https://docs.openclaw.ai/channels/groups",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw discord introductions and chat sessions",
+      "url": "https://docs.openclaw.ai/channels/discord/messaging",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how to separate private chats in openclaw",
+      "url": "https://docs.openclaw.ai/gateway/security/access-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "discord on access to privileged intents and review",
+      "url": "https://support-dev.discord.com/hc/en-us/articles/4404772028055-Message-Content-Privileged-Intent-FAQ",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw's community menu and discord invite",
+      "url": "https://openclaw.ai/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw plugin permissions and install sources",
+      "url": "https://docs.openclaw.ai/tools/plugin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw discord history and reply context",
+      "url": "https://docs.openclaw.ai/channels/discord/sessions-and-events",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what an openclaw introduction reads and where it posts",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw restarts after environment changes",
+      "url": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

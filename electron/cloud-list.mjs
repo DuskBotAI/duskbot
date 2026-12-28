@@ -157,7 +157,12 @@ export function parseCloudRenewal(clouds) {
     renewsAt: Number.isSafeInteger(own.renewsAt) && own.renewsAt > 0 ? own.renewsAt : null, endsAt, keptDays: kept, ...(team ? { team } : {}) };
 }
 
-const paymentOf = value => record(value) && Number.isSafeInteger(value.fixBy) && value.fixBy > 0 ? { fixBy: value.fixBy, ...(value.trial === true ? { trial: true } : {}) } : null;
+const trialHoldOf = value => value.trial === true && record(value.trialHold) && Number.isSafeInteger(value.trialHold.since) && value.trialHold.since > 0 ? { since: value.trialHold.since } : null;
+const paymentOf = value => {
+  if (!record(value) || !Number.isSafeInteger(value.fixBy) || value.fixBy <= 0) return null;
+  const trialHold = trialHoldOf(value);
+  return { fixBy: value.fixBy, ...(value.trial === true ? { trial: true } : {}), ...(trialHold ? { trialHold } : {}) };
+};
 
 /** My Cloud's failed charge, as the session says (additive): it is stopped, and its data is deleted at `fixBy` unless the
  * card is updated (`trial`: unless the plan starts). */

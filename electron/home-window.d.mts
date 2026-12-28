@@ -14,8 +14,9 @@ export type HomeView = { name?: string } & (
   | { screen: "plan"; machine: "stopped" | "payment-problem" | "failed"; member?: true }
   /** A Cloud the session's list says isn't running, so nothing looks up its address: it has ended (`deleteAt`: when its kept
    * files are deleted), its checkout wasn't finished, or its payment has a problem; `removable` while its owner may take it
-   * off their list; `tier`: the plan an ended one had, to buy it back. */
-  | { screen: "ended" | "checkout" | "payment"; deleteAt?: number; removable?: true; trial?: true; tier?: string }
+   * off their list; `tier`: the plan an ended one had, to buy it back; `trialHold`, with `trial`: its free trial was paused
+   * early, with nothing charged. */
+  | { screen: "ended" | "checkout" | "payment"; deleteAt?: number; removable?: true; trial?: true; trialHold?: { since: number }; tier?: string }
   /** The edge says the Cloud was deleted: nothing looks it up again. */
   | { screen: "gone"; removable?: true });
 

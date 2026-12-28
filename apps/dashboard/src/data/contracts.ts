@@ -162,6 +162,8 @@ export interface Subscription {
   fixBy?: number;
   /** with fixBy: the trial's first charge failed */
   trialUnpaid?: true;
+  /** with trialUnpaid: the trial was paused early; nothing was charged, and a new checkout brings its cloud back */
+  trialHold?: { since: number };
 }
 
 /** what switching to a plan does, before it is confirmed: `today` is charged now (tax included), the new price `next`

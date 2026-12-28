@@ -1,5 +1,6 @@
 // brings the site's release files up to the newest signed release before a landing or preview deploy: latest.json,
-// that version's SHA256SUMS, update-policy.json and releases.json's version, date and sizes. a release writes these into
+// that version's SHA256SUMS, update-policy.json and releases.json's version, date and sizes, and models.json, the model
+// list every app reads. a release writes these into
 // the checkout that published it, so a deploy from any other checkout would otherwise ship an older release and the
 // apps would hear of no update. a file only ever moves forward, and only to one a pinned
 // release key signed.
@@ -9,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PINNED_RELEASE_KEYS, parseReleaseKeys, verifyRelease, type ReleaseKey } from "../apps/cloud-service/src/release-signing.ts";
 import { verifyPolicy } from "../apps/cloud-service/src/update-policy.ts";
+import { parseDuskModels } from "../server/model-catalog/dusk-models.ts";
 
 export const SOURCES = {
   site: "https://dusk.bot/releases",
@@ -42,6 +44,12 @@ export function checkManifest(text: string | null, keys: readonly ReleaseKey[]):
 function checkPolicy(text: string | null, keys: readonly ReleaseKey[]): number | null {
   if (!text) return null;
   try { return verifyPolicy(JSON.parse(text), keys).serial; } catch { return null; }
+}
+
+/** the model list as the apps read it, or null when they would not take it */
+function checkModels(text: string | null) {
+  if (!text) return null;
+  try { return parseDuskModels(JSON.parse(text)); } catch { return null; }
 }
 
 const readOr = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : null);
@@ -103,6 +111,14 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
   if (liveSerial !== null && (localSerial === null || liveSerial > localSerial)) {
     writeFileSync(policyFile, sitePolicyText!.endsWith("\n") ? sitePolicyText! : `${sitePolicyText}\n`);
     changed.push(`update-policy.json serial ${localSerial ?? "(none)"} -> ${liveSerial}`);
+  }
+
+  // a checkout cut before a model was added would take that model away from every app
+  const modelsFile = join(dir, "models.json"), liveText = await get(`${src.site}/models.json`);
+  const listed = checkModels(readOr(modelsFile)), live = checkModels(liveText);
+  if (live && (!listed || live.updatedAt > listed.updatedAt)) {
+    writeFileSync(modelsFile, liveText!.endsWith("\n") ? liveText! : `${liveText}\n`);
+    changed.push(`models.json ${listed?.updatedAt ?? "(none)"} -> ${live.updatedAt}`);
   }
   return changed;
 }

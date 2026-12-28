@@ -1676,6 +1676,17 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.argv[seen.argv.indexOf("--autocompact") + 1]).toBe("200000");
   });
 
+  it.each([["1", "claude-opus-5-6", "claude-opus-5-5"], ["1", "claude-haiku-4-5", undefined], ["0", "claude-opus-5-6", undefined]])(
+    "names the next older model of the line for a turn whose model is refused (listed: %s, %s)", async (listed, model, fallback) => {
+      const dump = join(scratch, "fallback.json");
+      await create(undefined, { FAKE_CLAUDE_DUMP: dump, FAKE_CLAUDE_MODEL_FALLBACK: listed });
+      await instance.snapshot();
+      await instance.adapter.sendTurn({ threadId: "t-fallback", text: "hi", model });
+      await recorder.until((e) => e.type === "turn.completed");
+      const { argv } = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] };
+      expect(argv.includes("--fallback-model") ? argv[argv.indexOf("--fallback-model") + 1] : undefined).toBe(fallback);
+    });
+
   it("clamps a configured compaction window into the range the CLI accepts", () => {
     expect(autoCompactWindow({ DUSK_CLAUDE_AUTOCOMPACT: "50000" })).toBe("100000");
     expect(autoCompactWindow({ DUSK_CLAUDE_AUTOCOMPACT: "9000000" })).toBe("1000000");

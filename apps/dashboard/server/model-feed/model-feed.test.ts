@@ -170,8 +170,23 @@ describe("the job", () => {
     t.h.w.dev.anthropic!.models["claude-opus-5.5"] = row("claude-opus-5.5", "Claude Opus 5.5", "2026-12-20");
     t.h.w.pages["claude-api"] += "| Claude API ID | `claude-opus-5.5` |\n";
     await t.feed.tick();
-    expect(await bare(t)).toBe(true);
+    // two spellings of a new one in the same round
+    launch(t.h.w);
+    t.h.w.dev.anthropic!.models["claude-opus-5.6"] = row("claude-opus-5.6", "Claude Opus 5.6", "2026-12-21");
+    t.h.w.pages["claude-api"] += "| Claude API ID | `claude-opus-5.6` |\n";
+    t.h.now += HOUR;
+    await t.feed.tick();
+    expect(idsOf((await ask(t.feed)).body!, "claude").filter(id => /opus-5.6/.test(id))).toHaveLength(1);
     expect(t.reports).toEqual([]);
+  });
+
+  it("asks the owner when Factory spells a model another way, since Droid needs its exact id", async () => {
+    const t = setup();
+    t.h.w.pages.droid += "| Claude Opus 5.5 | `claude-opus-5.5` | 1.6× |\n";
+    await t.feed.tick();
+    t.h.now += 7 * HOUR;
+    await t.feed.tick();
+    expect(t.reports.map(item => item.key)).toEqual([expect.stringContaining("droid:claude-opus-5.5")]);
   });
 
   it("refuses more new models at once than a launch day has", async () => {
@@ -318,6 +333,10 @@ describe("the served file", () => {
     expect(t.h.logs.filter(line => line.includes("older than"))).toHaveLength(1);
     t.restart();
     expect((await ask(t.feed)).body).toBe(good);
+    // a date a year ahead is a slip: the list counts, its date does not
+    t.h.siteText = JSON.stringify({ ...newer, updatedAt: "2027-12-20T12:00:00.000Z" });
+    t.h.now += 20_000;
+    expect(idsOf((await ask(t.feed)).body!, "claude")).toContain("claude-fable-9");
     // a later date is an edit, also one that takes a model away
     t.h.siteText = JSON.stringify({ ...siteDoc(), updatedAt: "2026-12-21T12:00:00.000Z" });
     t.h.now += 20_000;

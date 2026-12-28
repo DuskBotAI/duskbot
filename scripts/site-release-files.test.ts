@@ -100,6 +100,12 @@ describe("the site's release files before a deploy", () => {
     expect(await after(unmarked, fresh)).toMatchObject({ changed: expect.stringContaining("claude:model-b") });
   });
 
+  it("lets no date in the future outrank a real edit", async () => {
+    const typo = list("2099-12-29T00:00:00.000Z", ["model-a", "model-b"]);
+    expect(await after(typo, fresh)).toMatchObject({ changed: expect.stringContaining("in the future"), version: "0.2.43" });
+    expect(await after(fresh, typo)).toMatchObject({ changed: [], text: fresh });
+  });
+
   it("says which model of an older checkout does not ship", async () => {
     const s = site("0.2.43", 44), said: string[] = [];
     writeFileSync(join(s.rel, "models.json"), list("2026-12-12T12:00:00.000Z", ["model-a", "model-c"]));

@@ -84,7 +84,8 @@ export function createModelFeed(options: ModelFeedOptions) {
       const date = dateOf(text), newest = state.site === null ? null : dateOf(state.site);
       if (date === null) throw new Error("it is not a model list");
       if (newest !== null && date < newest) throw new Error(`it is from ${new Date(date).toISOString()}, older than the one of ${new Date(newest).toISOString()}`);
-      state.site = text;
+      // a slip of the pen in the date must not outrank every later edit
+      if (state.site !== text && date <= now() + DAY) { state.site = text; void inTime(options.store.save(state), FEED_RULES.storeWriteMs).catch(() => {}); }
       siteTrouble = "";
       site = { at: now(), text };
       return text;

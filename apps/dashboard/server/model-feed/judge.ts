@@ -129,7 +129,7 @@ export function judge(engines: Record<string, CuratedEngine>, sources: Sources, 
       if (rule.table && !rule.looksLike.test(id)) { if (!known.has(id) && !/-(?:ultra)?fast$/.test(id)) out.unsure.push({ engine, id, why: "Factory offers it, from a vendor the job does not read" }); continue; }
       if (!rule.looksLike.test(id) || NOT_FOR_BOTS.test(id)) continue;
       // the vendor's other spelling of a model the file has
-      if (!known.has(id) && written.has(plain(id))) continue;
+      if (!known.has(id) && written.has(plain(id))) { if (rule.table) out.unsure.push({ engine, id, why: "the page spells a model the file has in another way" }); continue; }
       if (!model) { if (!known.has(id)) out.unsure.push({ engine, id, why: "the vendor lists it, models.dev does not" }); continue; }
       const by = releasedBy(model.released), recent = now - by < NEW_MS;
       if (by - DAY > now || model.status === "deprecated" || !(recent || (leads(id) && newest(id)))) continue;
@@ -147,6 +147,7 @@ export function judge(engines: Record<string, CuratedEngine>, sources: Sources, 
       else if (engine === "claude" && !says(pages[1]!, name.replace(/^Claude /, ""))) doubt("Claude Code's page does not name it yet");
       else {
         const floor = engine === "claude" ? claudeFloor(pages[1]!, name) : undefined;
+        written.add(plain(id));
         certain.push({ engine, released: model.released, row: { id, label, ...(rule.add ? { add: true as const } : {}), ...(rule.context ? { contextWindow: model.context } : {}), ...(floor ? { minVersion: floor } : {}) } });
       }
     }

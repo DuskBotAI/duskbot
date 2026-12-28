@@ -75,7 +75,10 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
   const modelsFile = join(dir, "models.json"), hereText = readOr(modelsFile);
   const here = checkModels(hereText), there = checkModels(listText);
   if (!there) throw new Error("dusk.bot did not answer with its model list, so this deploy cannot tell whether it would take a model away from every app; retry, or set DUSK_RELEASE_SYNC=0 to deploy the checkout's files as they are");
-  const takeTheirs = !here || there.updatedAt > here.updatedAt;
+  // a date in the future would outrank every later edit
+  const ahead = (stamp: string) => Date.parse(stamp) > Date.now() + 86_400_000;
+  if (here && ahead(here.updatedAt)) throw new Error(`this checkout's models.json is dated ${here.updatedAt}, in the future; set updatedAt to now in both copies`);
+  const takeTheirs = !here || there.updatedAt > here.updatedAt && !ahead(there.updatedAt);
   if (!takeTheirs) {
     const said = skipped(hereText!);
     const lost = Object.entries(there.engines).flatMap(([engine, { models }]) => models.filter(row => !here.engines[engine]?.models.some(own => own.id === row.id && (own.add || !row.add))).map(row => `${engine}:${row.id}`)).filter(key => !said.has(key));

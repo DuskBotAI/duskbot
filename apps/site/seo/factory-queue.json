@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 183,
+ "ready": 225,
  "pages": [
   {
    "order": 1,
@@ -4769,7 +4769,1192 @@
    "facts": [],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 188,
+   "page": "/guides/grok-login",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-login.json",
+   "cluster": "grok help",
+   "search": "grok log in",
+   "volume": 27100,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "grok login 27100/47",
+    "grok sign in 2400/24",
+    "grok login with x"
+   ],
+   "must_have": "The reader wants to get into Grok NOW. First words: the exact address and the sign-in buttons. Table: which button to press by how you signed up (google, x, apple, email, phone number, work sso), what you see if you pick the wrong one (a new empty free account). Subscription missing after sign in. Apple hide-my-email. Codes that do not arrive. Which web addresses are the real sign-in pages and why",
+   "facts": [
+    "products.grok-login"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 189,
+   "page": "/guides/is-grok-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-grok-free.json",
+   "cluster": "grok help",
+   "search": "is grok free",
+   "volume": 8100,
+   "difficulty": 23,
+   "ready": true,
+   "also": [
+    "is grok ai free",
+    "grok free plan",
+    "grok free limits"
+   ],
+   "must_have": "Yes with limits. Table free vs plus vs premium row by row from the pricing page (chat, images, video NOT included on free or plus, grok build, bots). What the maker does not publish (message count). Grok on X without paying. How to stay free without a surprise charge. When the $8 plan is enough, when it is not. Do not repeat /ai-plans/grok-limits; link it.",
+   "facts": [
+    "plans.grok",
+    "products.grok-account",
+    "products.grok-billing",
+    "products.grok-on-x",
+    "products.grok-plans",
+    "products.grok-trial",
+    "products.grok-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 190,
+   "page": "/glossary/what-does-grok-mean",
+   "type": "glossary",
+   "record": "seo/pages/glossary/what-does-grok-mean.json",
+   "cluster": "grok help",
+   "search": "what does grok mean",
+   "volume": 6600,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "grok meaning",
+    "grok definition",
+    "what is grok slang"
+   ],
+   "must_have": "SHORT. Meaning in one sentence, how to say it, forms (grokked, grokking), three example sentences you write yourself, where it comes from (heinlein, 1961), how programmers use it, \"grokking\" in machine learning in one line if sourced, why the chatbot has the name, grok the word vs grok the app vs groq the chip company, what \"@grok is this true\" means on x if sourced. No long quotes from dictionari",
+   "facts": [
+    "products.grok",
+    "products.grok-launch"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 191,
+   "page": "/guides/grok-free-trial",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-free-trial.json",
+   "cluster": "grok help",
+   "search": "grok free trial",
+   "volume": 5400,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "supergrok free trial",
+    "grok premium free trial",
+    "free grok premium"
+   ],
+   "must_have": "Is there one, who gets it, what it costs after. Only the official 2-week premium trial through a friend referral, US only, card needed, reminder 7 days before. We must not offer or link any referral code. A small dated example of the timeline (start 5 january, reminder, last day to cancel). What the trial includes and what happens to it if you cancel, if sourced. What is not a trial: third-party \"",
+   "facts": [
+    "plans.grok",
+    "products.grok-billing",
+    "products.grok-trial",
+    "products.grok-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 192,
+   "page": "/guides/grok-5-release-date",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-5-release-date.json",
+   "cluster": "grok help",
+   "search": "grok 5 release date",
+   "volume": 3600,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "when is grok 5 coming out",
+    "grok 5"
+   ],
+   "must_have": "Dated status page. No release date confirmed unless a source from the maker says so. Table: date, what was said, by whom, what happened. Split strictly: confirmed by the maker / said by musk / reported / rumor. What the newest Grok is today and where to use it. How to tell when it is out (maker changelog, models page, picker). Never give a prediction or betting odds. No parameters stated as fact u",
+   "facts": [
+    "models.md",
+    "products.grok-api",
+    "products.grok-build",
+    "products.grok-chat"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 193,
+   "page": "/guides/gemini-gems",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-gems.json",
+   "cluster": "google and gemini help",
+   "search": "google gemini gems",
+   "volume": 2900,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "gemini gems",
+    "what are gemini gems",
+    "how to create a gem in gemini",
+    "gemini gems vs skills"
+   ],
+   "must_have": "What gems are today AND the move to skills: what happens to your gems, when, what to do. Exact create path web and phone. One complete copyable gem instruction for a real job. Sharing and what others can see. Files in a gem. Table gem vs skill vs notebook vs saved info. Limits: age, account type. If the gem does not show or ignores its instructions.",
+   "facts": [
+    "products.gemini-gems",
+    "products.gemini-notebook",
+    "products.gemini-skills",
+    "products.notebooklm"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 194,
+   "page": "/guides/grok-video-generator",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-video-generator.json",
+   "cluster": "grok help",
+   "search": "grok video generator",
+   "volume": 2400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "can grok make videos 880/7",
+    "grok ai video generator",
+    "grok imagine video",
+    "grok image to video"
+   ],
+   "must_have": "Yes, on which plans (not free, not plus per the pricing table), where to click, text to video and photo to video, length, resolution, sound, watermark. A good prompt template for a product clip with shot, movement, sound. Common failures: 720p came out 480p, watermark, prompt refused (one neutral line only: it follows the maker rules; do NOT explain how to get around moderation, no adult content).",
+   "facts": [
+    "plans.grok",
+    "products.grok-video",
+    "products.grok-video-api"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 195,
+   "page": "/guides/grok-cli",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-cli.json",
+   "cluster": "grok help",
+   "search": "grok cli",
+   "volume": 2900,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "grok build cli",
+    "install grok cli",
+    "grok terminal"
+   ],
+   "must_have": "Several things share the name: the maker's own Grok Build terminal tool and unofficial projects called grok-cli. Say which is official first, with the exact install command per system, sign-in, first run, plan needed, free or not. Risk before any command that skips permissions. How to check you got the right package. Update, uninstall. What it can change without asking by default. Table official v",
+   "facts": [
+    "agents.cursor",
+    "plans.grok",
+    "products.grok-api",
+    "products.grok-billing",
+    "products.grok-build",
+    "products.grok-cli",
+    "products.grok-login"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 196,
+   "page": "/guides/microsoft-365-copilot-add-on-licenses",
+   "type": "guide",
+   "record": "seo/pages/guide/microsoft-365-copilot-add-on-licenses.json",
+   "cluster": "copilot help",
+   "search": "microsoft 365 copilot add-on licenses",
+   "volume": 2400,
+   "difficulty": 21,
+   "ready": false,
+   "also": [
+    "microsoft 365 copilot license",
+    "copilot add-on",
+    "copilot license requirements",
+    "copilot business add-on"
+   ],
+   "must_have": "The admin or owner deciding what to buy. Table: base plan you have -> which add-on you can buy -> price per user as published -> what it adds. Copilot Business (seat cap) vs the enterprise add-on vs plans that include it. A worked sum for 25 people (base + add-on, or bundle). What you get WITHOUT the add-on. Prices are plain numbers from the pricing page: write them as \"$30 per user, paid yearly\" ",
+   "facts": [
+    "products.copilot-licenses"
+   ],
+   "written": true,
+   "hold": "not before 1 january 2027: the page says microsoft's copilot business offer has ended, and it runs until 31 december 2026. on or after that day read microsoft's pricing page again (offer, bundle prices), correct the page, review it, then mark it reviewed"
+  },
+  {
+   "order": 197,
+   "page": "/guides/copilot-for-powerpoint",
+   "type": "guide",
+   "record": "seo/pages/guide/copilot-for-powerpoint.json",
+   "cluster": "copilot help",
+   "search": "copilot for powerpoint",
+   "volume": 2400,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "copilot in powerpoint",
+    "copilot powerpoint 590/20",
+    "how to use copilot in powerpoint"
+   ],
+   "must_have": "Which plan gets it, where the button is, then a deck from a word file or a prompt step by step. Three copyable prompts (deck from a document, tighten one slide, speaker notes). Keeping the company template. What it gets wrong and what to check before presenting (numbers, sources). Button missing: causes in order. Do not type month prices; cite pages.",
+   "facts": [
+    "products.copilot-licenses",
+    "products.copilot-powerpoint"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 198,
+   "page": "/guides/notebooklm-pricing",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-pricing.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm pricing",
+   "volume": 2400,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "notebooklm plus price",
+    "gemini notebook pricing",
+    "is notebooklm free",
+    "notebooklm pro"
+   ],
+   "must_have": "NotebookLM is now called Gemini Notebook; say so early. Free, and the paid tiers are google ai plans (use {{plans.gemini.plus.month}} etc). Table by tier: notebooks, sources per notebook, the way usage is measured now, what it adds. Which limit people hit first and which tier fixes it. Workspace and student access. What does not come with a paid plan. How to upgrade without paying twice for google",
+   "facts": [
+    "plans.gemini",
+    "products.gemini-notebook",
+    "products.notebooklm-limits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 199,
+   "page": "/guides/perplexity-finance",
+   "type": "guide",
+   "record": "seo/pages/guide/perplexity-finance.json",
+   "cluster": "perplexity help",
+   "search": "perplexity finance",
+   "volume": 4400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "perplexity ai finance",
+    "perplexity finance api",
+    "is perplexity finance free"
+   ],
+   "must_have": "What the page is, what is on it, where to open it, free vs paid, where its numbers come from, the api tool and its price. Research jobs only: read a filing, compare revenue lines, prepare for an earnings call; each with a copyable prompt that asks for the filing, the period and the link. NO stock tips, no \"buy\", no predictions, say it is not advice and why numbers must be checked in the filing. Wh",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-finance",
+    "products.perplexity-finance-api"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 200,
+   "page": "/guides/turn-off-gemini",
+   "type": "guide",
+   "record": "seo/pages/guide/turn-off-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "how to turn off gemini",
+   "volume": 8100,
+   "difficulty": 24,
+   "ready": true,
+   "also": [
+    "turn off gemini",
+    "disable gemini",
+    "turn off gemini android",
+    "turn off gemini in gmail",
+    "turn off gemini in chrome"
+   ],
+   "must_have": "Gemini sits in several places and each has its own switch. Lead with a table: where you see it -> exact path -> what else that switch turns off. Android button/assistant (assistant may no longer be an option: say what the sources say), gmail smart features, chrome, android apps access, activity history, search ai answers cannot be fully off (only if sourced), workspace admin. The trade: smart feat",
+   "facts": [
+    "products.gemini-android",
+    "products.gemini-chrome",
+    "products.gemini-history",
+    "products.gemini-messages",
+    "products.gmail-smart-features"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 201,
+   "page": "/guides/gemini-in-google-messages",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-in-google-messages.json",
+   "cluster": "google and gemini help",
+   "search": "gemini in google messages",
+   "volume": 1900,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "gemini google messages",
+    "how to use gemini in google messages",
+    "remove gemini from google messages"
+   ],
+   "must_have": "Two different things: the gemini chat inside messages, and asking the gemini app to send a text. What it can and cannot see (does it read your other chats?), privacy and encryption of that chat, requirements (country, age, rcs, phone), how to open it, how to remove or hide it, how to send a text by voice with the gemini app and what asks before sending. Missing button causes. Three useful prompts.",
+   "facts": [
+    "products.gemini-history",
+    "products.gemini-messages",
+    "products.gemini-messages-beta",
+    "products.gemini-texting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 202,
+   "page": "/guides/grok-high-demand",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-high-demand.json",
+   "cluster": "grok help",
+   "search": "grok high demand",
+   "volume": 1900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok high demand error",
+    "grok is under heavy usage",
+    "grok high demand message"
+   ],
+   "must_have": "What the message means and does not mean (capacity, not your account; not the same as hitting your own limit). Decision table: message on screen -> what it is -> what to do -> how long to wait if anyone says. Order to try: status page, lighter mode, new chat, later. What paying changes per the pricing page (priority at peak on which plans) and what it does not promise. Say plainly the maker does n",
+   "facts": [
+    "plans.grok",
+    "products.grok",
+    "products.grok-chat",
+    "products.grok-peak-access",
+    "products.grok-support",
+    "products.grok-usage",
+    "products.grok-usage-meter"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 203,
+   "page": "/guides/is-perplexity-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-perplexity-free.json",
+   "cluster": "perplexity help",
+   "search": "is perplexity free",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "is perplexity ai free",
+    "perplexity free vs pro",
+    "perplexity free plan limits"
+   ],
+   "must_have": "Yes; the counts of the free plan first. Table free vs pro by job (quick question, research report, file, image, video, computer agent, voice). What ordinary searches cost on free. Do you need an account. Data retention default on and the switch. When free is enough, when pro is not worth it. Student and partner offers only if sourced on their page today.",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-posters",
+    "products.perplexity-privacy",
+    "products.perplexity-uploads"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 204,
+   "page": "/vs/groq-vs-grok",
+   "type": "comparison",
+   "record": "seo/pages/comparison/groq-vs-grok.json",
+   "cluster": "grok help",
+   "search": "groq vs grok",
+   "volume": 1300,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok vs groq",
+    "is groq the same as grok",
+    "groq and grok difference"
+   ],
+   "must_have": "Two unrelated things one letter apart: groq with a q is a chip and inference cloud that runs open models; grok with a k is a chatbot. Table. If you typed one and wanted the other. Can you run grok on groq (check the models list). Keys and bills: a groq key does not work with grok and the reverse (gsk_ vs xai- prefixes only if sourced). The name dispute in 2 lines. Nvidia deal, dated, from the news",
+   "facts": [
+    "models.g47",
+    "plans.grok",
+    "products.grok",
+    "products.grok-api",
+    "products.grok-on-x",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.groq-cloud",
+    "products.groq-hardware"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 205,
+   "page": "/guides/grok-not-working",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-not-working.json",
+   "cluster": "grok help",
+   "search": "grok not working",
+   "volume": 1300,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "grok was unable to finish replying 880/4",
+    "grok not responding",
+    "grok not loading",
+    "why is grok not working"
+   ],
+   "must_have": "Lead: is it grok or you, in one minute. Table of messages: \"grok was unable to finish replying\", \"high demand\", limit reached, blank page, app will not open, grok in x only -> likely cause -> fix. Order of fixes with the official one first (restart app, log out, clear cache, private window with chrome or edge). Save a long prompt before you reload. When to stop and wait. How to report to the maker",
+   "facts": [
+    "products.grok-login",
+    "products.grok-troubleshooting",
+    "products.grok-uploads",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.grok-voice"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 206,
+   "page": "/guides/grok-heavy",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-heavy.json",
+   "cluster": "grok help",
+   "search": "grok heavy",
+   "volume": 1300,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "supergrok heavy",
+    "grok 4 heavy",
+    "grok heavy price",
+    "grok heavy vs ultra"
+   ],
+   "must_have": "What heavy was, whether you can still buy it, what replaced it (ultra), what happens to people still on it. Table heavy (legacy) vs ultra vs super on what is published. Several agents on one question explained plainly. When a \"team\" mode is worth it. A yearly renewal warning: the maker says large surprise invoices are often a heavy yearly plan. If a detail is only on third-party pages, say who say",
+   "facts": [
+    "models.md",
+    "plans.grok",
+    "products.grok-billing",
+    "products.grok-cancel",
+    "products.grok-chat",
+    "products.grok-heavy",
+    "products.grok-multi-agent",
+    "products.grok-plan-switch",
+    "products.grok-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 207,
+   "page": "/guides/cancel-gemini-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-gemini-subscription.json",
+   "cluster": "google and gemini help",
+   "search": "cancel gemini subscription",
+   "volume": 1300,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "how to cancel gemini subscription 1000/0",
+    "cancel google ai pro 260/34",
+    "cancel google ai ultra",
+    "cancel gemini free trial"
+   ],
+   "must_have": "Gemini is billed as a google ai plan inside google one, so that is where you cancel. Table by where you paid (web, play, app store, workspace, phone company). The part others bury: storage. If you use more than the free storage after it ends, new gmail and uploads stop: do the check first; small sum. Downgrade to a cheaper plan instead. What stays, refund rule, family members on the plan. Trial ca",
+   "facts": [
+    "plans.gemini",
+    "products.gemini-billing",
+    "products.google-one"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 208,
+   "page": "/guides/cancel-grok-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-grok-subscription.json",
+   "cluster": "grok help",
+   "search": "how to cancel grok subscription",
+   "volume": 1600,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "cancel supergrok",
+    "cancel grok",
+    "cancel grok premium",
+    "cancel grok free trial"
+   ],
+   "must_have": "Where you paid decides where you cancel. Lead with a table: the name on your card statement or receipt -> where to cancel -> exact path -> who refunds. The X Subscription on grok.com, old supergrok, bought on x, apple, google play, old grok build plan. 24 hours before renewal rule. What you keep until the end. No cancel button: causes. Refund rules. Deleting the app does not cancel. Screenshot and",
+   "facts": [
+    "products.grok-billing",
+    "products.grok-cancel",
+    "products.grok-login",
+    "products.grok-trial"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 209,
+   "page": "/guides/perplexity-review",
+   "type": "guide",
+   "record": "seo/pages/guide/perplexity-review.json",
+   "cluster": "perplexity help",
+   "search": "perplexity review",
+   "volume": 1300,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "perplexity ai review",
+    "is perplexity good",
+    "is perplexity worth it",
+    "is perplexity legit"
+   ],
+   "must_have": "An honest desk review: say in the first section that we read the maker pages, named reviews and court news, and did not run a test. Verdict: who should pay, who should stay free, who should pick something else. Table: strong / weak / what the evidence is. Praise and complaints with the named source and date (trustpilot number with date, lawsuits as allegations, never as fact). A 10-minute check th",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-plans",
+    "products.perplexity-privacy",
+    "products.perplexity-search",
+    "products.perplexity-uploads"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 210,
+   "page": "/guides/perplexity-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/perplexity-mcp.json",
+   "cluster": "perplexity help",
+   "search": "perplexity mcp",
+   "volume": 880,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "perplexity mcp server",
+    "perplexity mcp claude code",
+    "add mcp to perplexity"
+   ],
+   "must_have": "Two directions: perplexity search INSIDE claude code/codex/cursor (needs an api key that is billed apart from pro), and other mcp servers inside perplexity. Table. Exact install commands and config for claude code, codex, cursor/claude desktop from the docs. What each tool in the server costs. Keep the key out of the config that goes to git. Errors: 401, npx missing, timeouts. Check: what does pro",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-mcp",
+    "products.perplexity-plans"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 211,
+   "page": "/guides/notebooklm-api",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-api.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm api",
+   "volume": 1300,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "gemini notebook api",
+    "notebooklm api pricing",
+    "does notebooklm have an api"
+   ],
+   "must_have": "Yes there is one now; which of the two official ones (consumer gemini notebook api vs enterprise) fits, who can use it, what it can do and not (table), a first working request in curl exactly as in the docs, sign-in needed, quotas, price if published. Unofficial python library: risks first (uses your google session/cookies, can break, look-alike packages). When you do not need it: gemini api with ",
+   "facts": [
+    "products.notebooklm-api",
+    "products.notebooklm-business",
+    "products.notebooklm-limits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 212,
+   "page": "/guides/notebooklm-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-mcp.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm mcp",
+   "volume": 880,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "notebooklm mcp server",
+    "notebooklm claude code",
+    "gemini notebook mcp"
+   ],
+   "must_have": "There is an official server from google now and older community ones. Table official vs community (who runs it, sign-in, what it can do, risk). Risk before the community commands: they drive your logged-in google session. Setup of the official one in claude code (and one more client) exactly from the docs. Two prompts to try. What fails: wrong account, workspace admin off, scope missing. When uplo",
+   "facts": [
+    "products.claude",
+    "products.claude-code-mcp",
+    "products.notebooklm",
+    "products.notebooklm-api",
+    "products.notebooklm-mcp",
+    "products.notebooklm-mcp-cli",
+    "products.notebooklm-pleaseprompto"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 213,
+   "page": "/vs/google-assistant-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/google-assistant-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "google assistant vs gemini",
+   "volume": 1300,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "gemini vs google assistant",
+    "is gemini replacing google assistant",
+    "switch back to google assistant"
+   ],
+   "must_have": "The choice is mostly gone: say what ended when on phones and where assistant still runs (speakers, cars, watches, tv) as of today. Table: everyday command (timer, call, lights, routines, music, offline, lock screen) -> assistant -> gemini. What was lost, what is better, what to do if a routine stopped. Can you switch back, honest answer. Privacy of voice requests.",
+   "facts": [
+    "products.gemini-android",
+    "products.gemini-for-home",
+    "products.gemini-history",
+    "products.gemini-mobile"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 214,
+   "page": "/guides/grok-video-limit",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-video-limit.json",
+   "cluster": "grok help",
+   "search": "grok video limit",
+   "volume": 1000,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok image limit 720/3",
+    "grok imagine limit",
+    "how many videos can grok make",
+    "grok video length limit",
+    "when does grok video limit reset"
+   ],
+   "must_have": "Numbers people quote (10 a day etc) are old or guessed: the maker publishes no count today; say what it does publish: which plans have video and images at all, the shared weekly pool, relative sizes, length and resolution caps, how to see what is left and when it resets. A way to estimate your own number: note the percentage before and after one clip, small sum. What uses more (length, resolution)",
+   "facts": [
+    "plans.grok",
+    "products.grok-prepaid",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.grok-video",
+    "products.grok-video-api"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 215,
+   "page": "/guides/delete-grok-account",
+   "type": "guide",
+   "record": "seo/pages/guide/delete-grok-account.json",
+   "cluster": "grok help",
+   "search": "how to delete grok account",
+   "volume": 1300,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "delete grok account",
+    "delete grok history",
+    "delete xai account"
+   ],
+   "must_have": "Cancel first, export second, delete third: why that order. Exact path. What goes (chats, api access, grok build, bots) and what does not (your x account, an apple subscription). How long it takes and if it can be undone. Smaller steps instead: delete chats, private chat, turn off training. If you only use grok in x. Can you come back with the same email. Do not invent retention times.",
+   "facts": [
+    "products.grok-billing",
+    "products.grok-cancel",
+    "products.grok-deletion",
+    "products.grok-login",
+    "products.grok-on-x",
+    "products.grok-troubleshooting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 216,
+   "page": "/vs/perplexity-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/perplexity-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "perplexity vs gemini",
+   "volume": 880,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "gemini vs perplexity",
+    "is perplexity better than gemini"
+   ],
+   "must_have": "Checking sources vs working in google apps. Table: sources shown, deep research allowance on free and paid, price per tier (plans facts), files, images/video, model choice, phone, data default. How to run the same question through both and what to look at. When to use both for free.",
+   "facts": [
+    "plans.gemini",
+    "plans.perplexity",
+    "products.file",
+    "products.gemini-deep-research",
+    "products.gemini-limits",
+    "products.gemini-notebook",
+    "products.mobile",
+    "products.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-privacy",
+    "products.perplexity-research"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 217,
+   "page": "/alternatives/grok",
+   "type": "alternative",
+   "record": "seo/pages/alternative/grok.json",
+   "cluster": "grok help",
+   "search": "apps like grok",
+   "volume": 880,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok alternatives",
+    "grok alternative",
+    "ai like grok"
+   ],
+   "must_have": "By the reason you want to leave: live news with links, no x account, images or video without paying, privacy, writing, cost. 7 or 8 options, each with what it costs, why, and where it falls short. Decline adult or unfiltered requests by simply not covering them. How this differs from /alternatives/grok-bot (that is the agent): link it once. dusk bot may be the last row, marked \"we make it\", with i",
+   "facts": [
+    "plans.chatgpt",
+    "plans.claude",
+    "plans.gemini",
+    "plans.grok",
+    "plans.perplexity",
+    "products.chatgpt",
+    "products.claude",
+    "products.claude-projects",
+    "products.duckai-history",
+    "products.gemini-video",
+    "products.google-photos",
+    "products.grok",
+    "products.grok-deletion",
+    "products.grok-on-x",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.lumo-privacy",
+    "products.mistral-vibe",
+    "products.perplexity",
+    "products.perplexity-privacy"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 218,
+   "page": "/vs/grok-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/grok-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "grok vs gemini",
+   "volume": 1000,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "gemini vs grok",
+    "is grok better than gemini"
+   ],
+   "must_have": "Pick by where your information lives: public posts on x vs your gmail, drive and phone. Table with price per tier (use plans facts), free plan, video on which plan, connected apps, phone assistant, files, data default, coding. Same job run through both in words, not a test. One clear pick per kind of reader.",
+   "facts": [
+    "plans.gemini",
+    "plans.grok",
+    "products.file",
+    "products.gemini",
+    "products.gemini-connectors",
+    "products.gemini-history",
+    "products.gemini-usage",
+    "products.gemini-video",
+    "products.grok",
+    "products.grok-billing",
+    "products.grok-build",
+    "products.grok-connectors",
+    "products.grok-privacy",
+    "products.grok-uploads",
+    "products.grok-usage",
+    "products.grok-video",
+    "products.notebooklm",
+    "products.web"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 219,
+   "page": "/guides/how-to-use-grok",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-use-grok.json",
+   "cluster": "grok help",
+   "search": "how to use grok",
+   "volume": 720,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "how to use grok ai",
+    "grok tutorial",
+    "grok on x",
+    "grok for beginners"
+   ],
+   "must_have": "First 10 minutes with grok for someone who opened it once. Which door (grok.com, app, inside x). Modes and when to change them. Four jobs it is good at, each with a copyable prompt: what people on x say about something with links, check a claim, read a file, make an image. Settings to change first (training, memory, x data). How to check an answer. What it is bad at. Public replies when you tag @g",
+   "facts": [
+    "products.grok",
+    "products.grok-chat",
+    "products.grok-on-x",
+    "products.grok-plans",
+    "products.grok-privacy",
+    "products.grok-uploads",
+    "products.grok-voice"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 220,
+   "page": "/guides/turn-off-gemini-in-google-docs",
+   "type": "guide",
+   "record": "seo/pages/guide/turn-off-gemini-in-google-docs.json",
+   "cluster": "google and gemini help",
+   "search": "turn off gemini in google docs",
+   "volume": 720,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "remove gemini from google docs",
+    "hide gemini bar google docs",
+    "turn off ai in google docs"
+   ],
+   "must_have": "Three levels: hide the bottom bar, turn off workspace smart features, admin off. Exact menu path for each, what stays, what else breaks (table). Does it stick for every doc and every browser. Phone app. School or work account where the switch is missing. Extensions that hide it: they can read your docs, so weigh it. How to know it worked.",
+   "facts": [
+    "products.gemini-docs",
+    "products.gemini-workspace-admin",
+    "products.gmail-smart-features",
+    "products.google-workspace-smart-features"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 221,
+   "page": "/vs/github-copilot-vs-microsoft-copilot",
+   "type": "comparison",
+   "record": "seo/pages/comparison/github-copilot-vs-microsoft-copilot.json",
+   "cluster": "copilot help",
+   "search": "github copilot vs microsoft copilot",
+   "volume": 720,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "microsoft copilot vs github copilot",
+    "is github copilot the same as microsoft copilot"
+   ],
+   "must_have": "Same word, separate products, accounts and bills. Table: what for, where it runs, account, price (plans.copilot.* facts are GITHUB copilot), what a work license covers, data. The confusing middle: copilot code in microsoft 365, copilot studio, github models. \"I pay for one, do I get the other?\" answered straight. If you are the admin with a request for \"copilot\": three questions to ask.",
+   "facts": [
+    "plans.copilot",
+    "products.copilot",
+    "products.copilot-app",
+    "products.copilot-code",
+    "products.copilot-licenses",
+    "products.copilot-personal",
+    "products.github-copilot"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 222,
+   "page": "/vs/google-ai-mode-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/google-ai-mode-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "is google ai mode the same as gemini",
+   "volume": 720,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "google ai mode vs gemini",
+    "ai mode vs gemini",
+    "difference between ai mode and gemini"
+   ],
+   "must_have": "No, same models, two products. Table: ai overviews, ai mode, gemini app: where, what for, history, files, connected apps, images, limits, saved where. Two example questions sent to the right one. Do chats carry over. Does a google ai plan change both. We already have /vs/google-ai-vs-chatgpt with a short section on this; go deeper and do not repeat its wording.",
+   "facts": [
+    "products.gemini",
+    "products.gemini-connectors",
+    "products.gemini-history",
+    "products.gemini-limits",
+    "products.gemini-notebook",
+    "products.google-ai-mode",
+    "products.google-ai-overviews"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 223,
+   "page": "/alternatives/notebooklm",
+   "type": "alternative",
+   "record": "seo/pages/alternative/notebooklm.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm alternatives",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "notebooklm alternative",
+    "gemini notebook alternatives",
+    "open source notebooklm",
+    "free notebooklm alternative"
+   ],
+   "must_have": "By the reason you leave: files must stay on my computer, need audio, need more sources, need to write in it, a team, an api. 7 options with cost, what it matches (cites your files? audio?), where it falls short. Say honestly when staying with gemini notebook is right. Moving out: what you can export. NotebookLM is now called Gemini Notebook. Shape: pages/alternative/chatgpt.json. dusk bot only if ",
+   "facts": [
+    "plans.chatgpt",
+    "plans.claude",
+    "plans.gemini",
+    "plans.perplexity",
+    "products.chatgpt",
+    "products.chatgpt-projects",
+    "products.notebooklm",
+    "products.notebooklm-export",
+    "products.notebooklm-limits",
+    "products.notion",
+    "products.open-notebook",
+    "products.perplexity",
+    "products.perplexity-privacy",
+    "products.perplexity-projects",
+    "products.recall"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 224,
+   "page": "/vs/notebooklm-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/notebooklm-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm vs gemini",
+   "volume": 720,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "gemini vs notebooklm",
+    "gemini notebook vs gemini",
+    "is gemini notebook the same as notebooklm"
+   ],
+   "must_have": "Clear the naming first: notebooklm was renamed gemini notebook; gemini the app also has notebooks; how they connect. Table: answers from your sources only vs everything, citations, audio/video overviews, limits, memory, sharing, training. One job in each. What syncs between the two and what does not.",
+   "facts": [
+    "products.gemini",
+    "products.gemini-attachments",
+    "products.gemini-notebook",
+    "products.gemini-notebooks",
+    "products.notebooklm",
+    "products.notebooklm-limits",
+    "products.notebooklm-privacy"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 225,
+   "page": "/guides/can-perplexity-generate-images",
+   "type": "guide",
+   "record": "seo/pages/guide/can-perplexity-generate-images.json",
+   "cluster": "perplexity help",
+   "search": "can perplexity generate images",
+   "volume": 590,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "perplexity image generation",
+    "perplexity ai image generator",
+    "perplexity image limit"
+   ],
+   "must_have": "Yes on paid; what free users get. How to ask, choose the model, edit, where to download. A copyable prompt. Limits as published. Can you sell or use them commercially: what the terms say, in plain words, dated, not legal advice. It also shows web pictures: how to tell a found picture from a made one. Free places to make an image instead (gemini, copilot, chatgpt per our facts).",
+   "facts": [
+    "products.chatgpt",
+    "products.copilot",
+    "products.gemini",
+    "products.perplexity",
+    "products.perplexity-images",
+    "products.perplexity-plans",
+    "products.perplexity-posters",
+    "products.perplexity-privacy",
+    "products.perplexity-terms"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 226,
+   "page": "/vs/perplexity-vs-chatgpt-vs-claude",
+   "type": "comparison",
+   "record": "seo/pages/comparison/perplexity-vs-chatgpt-vs-claude.json",
+   "cluster": "perplexity help",
+   "search": "perplexity vs chatgpt vs claude",
+   "volume": 590,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "chatgpt vs claude vs perplexity",
+    "claude vs chatgpt vs perplexity"
+   ],
+   "must_have": "We already have the pairs /vs/perplexity-vs-chatgpt, /vs/perplexity-vs-claude and the four-way without perplexity. This page answers only: one subscription, which of the three; and which pair works with one paid and one free. Three columns. A small decision tree by week of work (hours of research, writing, spreadsheets). A sum: one paid at the plan price vs two. Link the pairs for detail. No repea",
+   "facts": [
+    "plans.chatgpt",
+    "plans.claude",
+    "plans.perplexity",
+    "products.chatgpt",
+    "products.chatgpt-plans",
+    "products.claude",
+    "products.claude-plans",
+    "products.claude-projects",
+    "products.perplexity",
+    "products.perplexity-billing",
+    "products.perplexity-create",
+    "products.perplexity-plans",
+    "products.perplexity-privacy",
+    "products.perplexity-research",
+    "products.perplexity-search"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 227,
+   "page": "/guides/youtube-to-notebooklm",
+   "type": "guide",
+   "record": "seo/pages/guide/youtube-to-notebooklm.json",
+   "cluster": "google and gemini help",
+   "search": "youtube to notebooklm",
+   "volume": 590,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "add youtube video to notebooklm",
+    "notebooklm youtube summary",
+    "youtube playlist to notebooklm"
+   ],
+   "must_have": "Paste the link: exact steps web and phone. What is imported (captions text only, not the picture), so what it cannot answer. Why a video fails: too new, no captions, private, language. Playlists and channels: one link at a time officially, extensions do bulk; what those extensions can read, weigh it. A prompt that asks for time stamps and the quote. Workaround when captions are missing: only your ",
+   "facts": [
+    "products.gemini-notebook",
+    "products.notebooklm-limits",
+    "products.notebooklm-mobile",
+    "products.notebooklm-web-importer",
+    "products.notebooklm-youtube",
+    "products.youtube-captions"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 228,
+   "page": "/guides/notebooklm-for-studying",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-for-studying.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm for studying",
+   "volume": 590,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "notebooklm for students",
+    "how to study with notebooklm",
+    "is notebooklm good for studying"
+   ],
+   "must_have": "One exam week, day by day: set up one notebook per exam, what to put in, quiz first, wrong answers into cards, audio on the walk, last-day closed-book check. Copyable prompts for each. Table tool -> when it helps -> when it wastes time. What it misses (pictures, handwritten notes, things not in the sources) and how to catch a wrong answer with the citation. School rules and age limit. Free limits ",
+   "facts": [
+    "products.notebooklm-limits",
+    "products.notebooklm-study",
+    "products.notebooklm-youtube"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 229,
+   "page": "/guides/cancel-perplexity-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-perplexity-subscription.json",
+   "cluster": "perplexity help",
+   "search": "how to cancel perplexity subscription",
+   "volume": 320,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "cancel perplexity subscription",
+    "cancel perplexity pro"
+   ],
+   "must_have": "Table by where you paid (web, iphone, android, through a partner offer such as a phone company or bank, enterprise). The missing cancel button people report: likely causes per the help center. Refund rules as published. What is left on the free plan after. What happens to threads and projects. API credit is separate.",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-cancellation",
+    "products.perplexity-finance-api",
+    "products.perplexity-plans",
+    "products.perplexity-projects",
+    "products.perplexity-research",
+    "products.perplexity-uploads"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 230,
+   "page": "/guides/cancel-copilot-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-copilot-subscription.json",
+   "cluster": "copilot help",
+   "search": "cancel copilot subscription",
+   "volume": 320,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "how to cancel copilot subscription 260/17",
+    "cancel github copilot 320/15",
+    "cancel copilot pro",
+    "remove copilot from microsoft 365"
+   ],
+   "must_have": "First: which copilot do you pay for? Table by the name on the bill: microsoft 365 with copilot, old copilot pro, github copilot, work add-on, and copilot money the budgeting app (one line, not microsoft). Path for each. Keeping office but dropping copilot (classic plan) and who can. Turn off auto renew vs cancel now. Refund window as published. Trial.",
+   "facts": [
+    "products.copilot-licenses",
+    "products.github-copilot-cancel",
+    "products.microsoft-cancel"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 183
+ "written": 226
 }

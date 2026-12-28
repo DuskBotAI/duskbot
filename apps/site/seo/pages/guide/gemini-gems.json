@@ -1,0 +1,205 @@
+{
+  "path": "/guides/gemini-gems",
+  "type": "guide",
+  "title": "Google Gemini Gems and the switch to skills",
+  "nav": "gemini gems",
+  "h1": "what are google gemini gems and where did mine go?",
+  "description": "Google removed Gems from adult personal accounts on 17 December 2026. Find yours under Skills, see what was lost and when work accounts switch.",
+  "keyword": "google gemini gems",
+  "keywords": [
+    "google gemini gems",
+    "gemini gems",
+    "what are gemini gems",
+    "how to create a gem in gemini",
+    "gemini gems vs skills"
+  ],
+  "answer": "google gemini gems are saved instructions that turn gemini into a helper for one recurring job.[^1] if you're 18 or over on a personal account, google removed them on 17 december 2026 and turned them into skills.[^11] find yours under **customize → skills**.[^12] audio, video and other unsupported files didn't carry over.[^11] work and school accounts keep gems until 2027.[^11]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "gemini",
+    "google",
+    "skills",
+    "custom instructions"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini",
+    "/guides/gemini-scheduled-actions",
+    "/vs/notebooklm-vs-gemini"
+  ],
+  "art": {
+    "props": [
+      "s-parcel",
+      "p-laptop"
+    ],
+    "bubble": "where's my parcel?",
+    "label": "Gemini"
+  },
+  "og_line": "find your gems and switch to skills.",
+  "sections": [
+    {
+      "h": "when will my gems turn into skills?",
+      "md": "**the date depends on which account owns the gem.**[^11]\n\n- **personal accounts, 18 or over.** gems became read-only on 17 november 2026. google removed them on 17 december 2026.[^11]\n- **personal accounts, under 18.** your gems switch later. google hasn't given a date.[^11]\n- **workspace business and enterprise.** the earliest date is {{products.gemini-gems.business_earliest}}.[^products.gemini-gems.business_earliest] google lists march 2027 for nonprofits.[^11]\n- **workspace for education.** the earliest date is {{products.gemini-gems.education_earliest}}.[^products.gemini-gems.education_earliest] skills won't replace gems in google classroom or gemini lti. google recommends gemini notebook there.[^4]\n\n**personal accounts.** open your converted skill and look for missing files. google dropped the types skills don't support: audio, video, github files, older office files (`.doc`, `.xls`, `.ppt`) and archives such as `.zip` and `.rar`.[^11] if a gem held more than 100 mb, google removed the largest files first.[^11]\n\n**you can't fetch those files from the old gem any more.** google's deadline for downloading them was 17 december.[^11] find your own copy, convert it to a supported type such as `.docx`, `.xlsx` or `.pdf`, then open the skill and click **add files → save**.[^12]\n\nmost of the default tools in gems don't work with skills yet. that includes canvas, deep research, guided learning, create video and create music.[^11]\n\n**workspace.** download any audio, video or archive files from your gems before the switch, because skills won't take them.[^11] afterwards, open **{{products.gemini-gems.draft_menu}}**. review and activate your inactive drafts before using or sharing them.[^products.gemini-gems.draft_menu] google keeps the name, description, instructions and uploaded knowledge files.[^3]\n\nthe conversion creates a skill in the gemini app only.[^3] if you need those instructions inside gmail, rebuild the skill in workspace studio.[^4]"
+    },
+    {
+      "h": "how do i create a gem in gemini and use it on my phone?",
+      "md": "**still have gems? create and edit them only on the web.**[^8]\n\n1. sign in at [gemini.google.com](https://gemini.google.com/) on the web.[^2] at the bottom, choose **{{products.gemini-gems.create_path}}**.[^products.gemini-gems.create_path]\n2. name it `where's my parcel` and paste the instructions below into **instructions**.[^2]\n3. enter a sample question in the box on the right. click **submit** to preview the reply.[^2]\n4. adjust the instructions and click **save**.[^2]\n\nopen the gemini app on your phone to use the saved gem.[^2]\n\n**already on skills?** in chat, paste `create a skill called parcel-reply using the instructions below` with the template.[^12] type `/`, or `@` if you have the updated shortcut. select `parcel-reply` and enter the customer's question.[^12] on a personal account, you must be 18 or over to use skills.[^12]"
+    },
+    {
+      "h": "gem instructions to copy for customer emails",
+      "md": "**tell the gem what to do when the tracking information runs out.** google recommends giving it specific context and a writing style.[^6]\n\ntry the fictional example first. remove names, addresses, emails, tracking numbers and other identifiers from real orders.[^9] share only questions, events and dates your shop allows.\n\n```\nyou write customer replies for an online shop.\ni'll paste a customer's question and the tracking notes.\n\ndraft a short email in plain language.\nanswer the question first. give the last confirmed tracking event and its date, if available.\n\nif the only event is label creation, say there's no pickup scan yet. don't say the carrier has the parcel.\n\nuse the shop's shipping guide for policy only.\nkeep delivery estimates tentative. never invent a date or promise a refund.\n\nif i forgot to include the tracking notes, ask me for them before drafting.\notherwise, return only the email, ready for me to review.\n```\n\ntry this in the preview.[^2]\n\n```\nthe customer asks if the parcel will arrive by friday. the only tracking event is label created.\n```\n\nthe reply should explain what's missing and leave friday open. a shipping label alone gives you no delivery date."
+    },
+    {
+      "h": "which files should i put in a gem?",
+      "md": "**put the shipping guide in knowledge. paste each customer's tracking notes into the chat for that order.**[^2]\n\nunder **knowledge → add files**, choose **upload files** for a local copy.[^2] for a notebook, choose **more uploads → notebooks**.[^2]\n\nif the shop revises its policy often, choose **add from drive**.[^2] you'll need {{products.gemini-gems.drive_requirements}}.[^products.gemini-gems.drive_requirements] the gem uses the latest version whenever you edit the guide in drive.[^2]\n\n**gemini app skills.** open the skill under **customize → skills** and click **add files**.[^12] google's personal account instructions list your device, google drive, google photos and notebooks.[^12] its workspace page, last updated in november, still says drive links aren't available yet.[^4] if you upload a copy, compare it with the current policy before promising a replacement.\n\n**workspace studio.** link drive files in the skill's instructions.[^4] studio doesn't accept local uploads.[^products.gemini-skills.studio_uploads]"
+    },
+    {
+      "h": "how do i share a gem or a skill?",
+      "md": "**anyone you share a gem with can read its instructions and uploaded files.**[^13] remove anything they shouldn't see first. if a colleague needs only the finished reply, send them that text.\n\n- **gem.** open **settings → gems** and click **share** beside it. choose **viewer** or **editor**.[^13] an editor can also change or delete the gem.[^13]\n- **skill in the gemini app.** on the web, open **customize → skills → more → share skill**.[^12] give people access to its files too. you can't share a skill that has a notebook attached.[^12]\n- **skill in workspace studio.** each recipient gets an independent copy. share any drive files it references separately.[^4]\n\nalready shared a gem? google carries its sharing permissions over to the new skill.[^11][^3]\n\n**deleting a skill can't be undone.** if you own a shared skill, deleting it removes it for everyone.[^12] choose **deactivate** if you only want gemini to stop using it.[^12]"
+    },
+    {
+      "h": "why is my gem missing or ignoring its instructions?",
+      "md": "**first make sure you've opened the right gem or skill.**[^2][^3]\n\n- **gone from the sidebar.** google moved workspace gems to settings on 17 november 2026.[^3] if you still have gems, open **settings → gems → my gems**. select yours before entering the question.[^2]\n- **missing after someone shared it.** still have gems? open the shared gem and send a prompt to add it to **my gems**.[^2] already switched? it's inactive under **customize → skills → all**. review and accept it there.[^11]\n- **wrong skill in chat.** gemini can pick skills automatically.[^12] deactivate overlapping skills for now.[^12] make sure yours is active. the limit is {{products.gemini-skills.active_limit}} active skills.[^products.gemini-skills.active_limit] repeat the question with `/parcel-reply`.[^12]\n- **still promising friday.** open the gem in **my gems**, edit its instructions and click **submit**.[^2] replace vague advice like `be accurate` with `if tracking gives no delivery date, say the delivery date is unknown`.[^6] run the same preview again and compare the opening line.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how old do you have to be to use gemini gems?",
+      "a": "where gems remain available, the minimum age on a personal account is {{products.gemini-gems.personal_age}}.[^products.gemini-gems.personal_age] skills on a personal account need you to be 18 or over.[^12] on workspace accounts, google offers skills in the gemini app to all ages.[^3]\n\nfor gmail, build skills in workspace studio on the web in english.[^4] you must be {{products.gemini-skills.workspace_age}} or older.[^products.gemini-skills.workspace_age] eligible plans include business starter, standard or plus, enterprise standard or plus, google ai pro for education or the ai expanded access add-on.[^3]"
+    },
+    {
+      "q": "can i use a gem with gemini live?",
+      "a": "no. gemini live doesn't support gems.[^2]"
+    },
+    {
+      "q": "why did my gem stop citing its files?",
+      "a": "look for **disable knowledge citations** under **knowledge**. selecting it also hides citations for files you upload during a gem chat.[^2]"
+    },
+    {
+      "q": "can i import a skill from another app into gemini?",
+      "a": "yes, on the web or in the mac app.[^11] read the instructions first. import only skills you trust. open **{{products.gemini-skills.import_path}}** and select the `SKILL.md` file or its folder.[^products.gemini-skills.import_path]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google help on getting started with gems",
+      "url": "https://support.google.com/gemini/answer/15236321?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on creating, using and sharing gems",
+      "url": "https://support.google.com/gemini/answer/15146780?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace on migration dates, eligibility and converted gems",
+      "url": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/about-the-transition-to-skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace on preparing for skills and moving files",
+      "url": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/prepare-for-the-transition-to-skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on creating skills and replacing gems",
+      "url": "https://gemini.google/overview/productivity/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's tips for writing gem instructions",
+      "url": "https://blog.google/products-and-platforms/products/gemini/google-gems-tips/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "toolspine on the personal account transition, missing files and skill imports",
+      "url": "https://toolspine.com/blog/gemini-gems-to-skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier on creating and editing gems in the web app",
+      "url": "https://zapier.com/blog/gemini-gems/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google gemini apps privacy hub on saved instructions, memory and confidential information",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on connecting notebooks and saving chats",
+      "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on when gems go away and what carries over",
+      "url": "https://support.google.com/gemini/answer/18560919?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on creating, uploading and sharing skills",
+      "url": "https://support.google.com/gemini/answer/17094296?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on sharing a gem and its files",
+      "url": "https://support.google.com/gemini/answer/16504957?hl=en",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "gemini gems vs skills, notebooks and saved info",
+    "intro": "**choose what you want to reuse.** a shop can use the same reply rules for every order. for evidence about a particular order, gemini notebook (formerly notebooklm) can cite the original document.[^products.notebooklm.sources_shown]",
+    "cols": [
+      "option",
+      "what you want",
+      "how it works"
+    ],
+    "rows": [
+      {
+        "label": "gem",
+        "cells": [
+          "a dedicated parcel reply writer",
+          "open a chat with its own instructions and files"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "skill",
+        "cells": [
+          "reply rules plus a writing style",
+          "combine skills in your current chat"
+        ],
+        "src": [
+          11
+        ]
+      },
+      {
+        "label": "notebook",
+        "cells": [
+          "the history of one order",
+          "connect gemini notebook manually in the eea.[^products.gemini-notebook.eea_connection] keep history on to save chats alongside files.[^10]"
+        ],
+        "src": []
+      },
+      {
+        "label": "instructions for gemini",
+        "cells": [
+          "a preference like british spelling",
+          "applies across your chats. some regions still call it saved info."
+        ],
+        "src": [
+          9
+        ]
+      }
+    ]
+  }
+}

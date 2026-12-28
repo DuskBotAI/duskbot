@@ -46,7 +46,7 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**how do i export my grok bot setup?** save the setup. keep chats separately.](https://dusk.bot/guides/move-from-grok-bot)
-- [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+- [**when did openclaw come out?** warelay came out in november 2025.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
 - [**how to update claude code** find your copy, then update it.](https://dusk.bot/guides/update-claude-code)

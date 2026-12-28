@@ -1,1 +1,13 @@
-[]
+[
+ {
+  "id": "2026-12-28-improve-guides--openclaw-clawdbot-moltbot-explained",
+  "path": "/guides/openclaw-clawdbot-moltbot-explained",
+  "kind": "improve",
+  "at": "2026-12-28",
+  "live_at": null,
+  "before": "10ad53dc72f1e2c613773b2a693e1cbb2d43618a",
+  "file": "seo/pages/guide/openclaw-clawdbot-moltbot-explained.json",
+  "after": "dff62c2961704c91d752297158a5d2c26fdb4b15",
+  "note": "Moved the first release dates up and added a sourced timeline to explain why OpenClaw and Clawdbot have different launch dates."
+ }
+]

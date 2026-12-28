@@ -32,8 +32,6 @@ openclaw security audit
 | open chats [6] [9] | anyone who can message the agent shares its tools. most channels send strangers a pairing code. approve only your own account. |
 | a public gateway [5] [6] | keep the gateway port off the internet. it normally listens only on its own machine. containers are an exception and need authentication. |
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
-
 ## which version of openclaw should i run?
 
 **use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable. [2]
@@ -49,6 +47,8 @@ openclaw published 723 advisories from january to 28 december 2026. all but one 
 
 use `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version. [4]
 
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+
 ## what does the openclaw security audit fix?
 
 **`openclaw security audit` reports problems without changing your settings.** it looks for open chats, exposed ports, weak file permissions and risky tools. [5]
@@ -56,8 +56,6 @@ use `openclaw update --dry-run` to preview the changes. make a backup, then run 
 `openclaw security audit --fix` limits open groups to approved senders and tightens file permissions. [5]
 
 sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default. [12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy. [15]
-
-see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 ## can an email trick openclaw if only i can message it?
 
@@ -137,9 +135,9 @@ no. an advisory tells you which versions have a flaw and which fix it. the malic
 
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

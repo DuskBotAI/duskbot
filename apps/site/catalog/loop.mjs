@@ -11,10 +11,9 @@ import { pathToFileURL } from 'node:url';
 import { loadSettings, LAG_DAYS } from '../seo/loop/config.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { gscClient, gscConfigured } from '../seo/jobs/gsc.mjs';
-import { localDay } from '../seo/quality.mjs';
 import { FAMILIES } from './config.js';
 import { readState, writeState } from './state.js';
-import { addDays, decide, perDay, reasonsToStop, toInspect } from './rules.mjs';
+import { addDays, decide, localDay, perDay, reasonsToStop, toInspect } from './rules.mjs';
 import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, locked, openHosts, pace as numbers, ping, statusText, takeBack } from './release.mjs';
 
 const pathOf = (url) => { try { return decodeURIComponent(new URL(url).pathname); } catch { return url; } };

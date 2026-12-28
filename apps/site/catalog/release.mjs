@@ -13,11 +13,11 @@ import { FAMILIES, LIMITS } from './config.js';
 import { createHost } from './host.js';
 import { readState, writeState } from './state.js';
 import { problems } from '../check-index.mjs';
-import { ENDPOINT } from '../seo/jobs/indexnow.mjs';
-import { localDay } from '../seo/quality.mjs';
+import { localDay } from './rules.mjs';
 import { State } from '../seo/loop/state.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// nothing of the written pages is loaded here: taking pages back has to work on a day when their code does not
+const here = path.dirname(fileURLToPath(import.meta.url)), ENDPOINT = 'https://api.indexnow.org/indexnow';
 export const pace = JSON.parse(fs.readFileSync(path.join(here, 'pace.json'), 'utf8'));
 export const landing = path.join(here, '..', 'public', 'landing');
 export const familyOf = (p, families = FAMILIES) => Object.keys(families).find((id) => families[id].prefixes.some((x) => (x.endsWith('/') ? p.startsWith(x) : p === x))) || null;

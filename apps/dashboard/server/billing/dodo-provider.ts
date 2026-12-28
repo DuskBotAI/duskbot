@@ -187,6 +187,11 @@ export function createDodoProvider(options: DodoProviderOptions): BillingProvide
         return ["succeeded", "processing"].includes(String((await getJson(path)).payment_status)) ? "paid" : "closed";
       }
     },
+    async paymentsOf(subscriptionId) {
+      const { items } = await getJson(`/payments?subscription_id=${encodeURIComponent(subscriptionId)}&page_size=${SYNC_PAGE}`);
+      if (!Array.isArray(items)) throw new BillingProviderError("refused");
+      return items.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && !Array.isArray(item));
+    },
     payment: id => getJson(`/payments/${encodeURIComponent(id)}`),
     async invoiceUrl() { return null; },
     invoicePdf: id => request(`/invoices/payments/${encodeURIComponent(id)}`, "GET", undefined, true),

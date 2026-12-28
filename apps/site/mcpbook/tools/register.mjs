@@ -1,0 +1,3 @@
+// tells the engine where this family is, until its config.js does (see the README): node --import ./mcpbook/tools/register.mjs ...
+import { FAMILIES } from '../../catalog/config.js';
+Object.assign(FAMILIES.mcp, { module: '../mcpbook/index.js', prefixes: ['/mcp/servers', '/mcp/servers/'] });

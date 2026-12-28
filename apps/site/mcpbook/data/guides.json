@@ -1,0 +1,94 @@
+{
+ "about": "the hand-made guides under /mcp and the registry entries they are about. a guide is only linked while its page is there",
+ "servers": {
+  "io.github.ChromeDevTools/chrome-devtools-mcp": [
+   "/mcp/chrome-devtools",
+   "chrome devtools"
+  ],
+  "com.figma.mcp/mcp": [
+   "/mcp/figma",
+   "figma"
+  ],
+  "io.github.github/github-mcp-server": [
+   "/mcp/github",
+   "github"
+  ],
+  "com.atlassian/atlassian-mcp-server": [
+   "/mcp/jira",
+   "jira"
+  ],
+  "io.github.containers/kubernetes-mcp-server": [
+   "/mcp/kubernetes",
+   "kubernetes"
+  ],
+  "app.linear/linear": [
+   "/mcp/linear",
+   "linear"
+  ],
+  "io.github.stickerdaniel/linkedin-mcp-server": [
+   "/mcp/linkedin",
+   "linkedin"
+  ],
+  "com.microsoft/microsoft-learn-mcp": [
+   "/mcp/microsoft-learn",
+   "microsoft learn"
+  ],
+  "com.notion/mcp": [
+   "/mcp/notion",
+   "notion"
+  ],
+  "io.github.microsoft/playwright-mcp": [
+   "/mcp/playwright",
+   "playwright"
+  ],
+  "com.supabase/mcp": [
+   "/mcp/supabase",
+   "supabase"
+  ],
+  "com.zapier/mcp": [
+   "/mcp/zapier",
+   "zapier"
+  ]
+ },
+ "guides": {
+  "/mcp/linear": "linear",
+  "/mcp/playwright": "playwright",
+  "/mcp/figma": "figma",
+  "/mcp/blender": "blender",
+  "/mcp/github": "github",
+  "/mcp/slack": "slack",
+  "/mcp/chrome-devtools": "chrome devtools",
+  "/mcp/notion": "notion",
+  "/mcp/jira": "jira",
+  "/mcp/unity": "unity",
+  "/mcp/supabase": "supabase",
+  "/mcp/obsidian": "obsidian",
+  "/mcp/salesforce": "salesforce",
+  "/mcp/godot": "godot",
+  "/mcp/context7": "context7",
+  "/mcp/zapier": "zapier",
+  "/mcp/linkedin": "linkedin",
+  "/mcp/grafana": "grafana",
+  "/mcp/gmail": "gmail",
+  "/mcp/sentry": "sentry",
+  "/mcp/stripe": "stripe",
+  "/mcp/tableau": "tableau",
+  "/mcp/home-assistant": "home assistant",
+  "/mcp/google-drive": "google drive",
+  "/mcp/azure-devops": "azure devops",
+  "/mcp/databricks": "databricks",
+  "/mcp/gong": "gong",
+  "/mcp/postgres": "postgres",
+  "/mcp/zendesk": "zendesk",
+  "/mcp/servicenow": "servicenow",
+  "/mcp/splunk": "splunk",
+  "/mcp/filesystem": "filesystem",
+  "/mcp/microsoft-learn": "microsoft learn",
+  "/mcp/power-bi": "power bi",
+  "/mcp/sharepoint": "sharepoint",
+  "/mcp/salesforce-dx": "salesforce dx",
+  "/mcp/terraform": "terraform",
+  "/mcp/okta": "okta",
+  "/mcp/kubernetes": "kubernetes"
+ }
+}

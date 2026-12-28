@@ -340,8 +340,12 @@ sed "s|$SVC_HOME|HOME|" "$SVC_HOME/.npmrc"
 echo "prefix = /opt/mine" > "$SVC_HOME/.npmrc"
 do_engines >/dev/null
 cat "$SVC_HOME/.npmrc"
+printf 'fund=false' > "$SVC_HOME/.npmrc"
+do_engines >/dev/null
+sed "s|$SVC_HOME|HOME|" "$SVC_HOME/.npmrc"
 `, async ({ run: execute }) => (await execute()).stdout);
-    expect(out.trim().split("\n")).toEqual(["prefix=HOME/.local", "prefix = /opt/mine"]);
+    // the last file had no final newline
+    expect(out.trim().split("\n")).toEqual(["prefix=HOME/.local", "prefix = /opt/mine", "fund=false", "prefix=HOME/.local"]);
   });
 
   it("keeps going when the free backup ai cannot be downloaded", async () => {

@@ -1224,7 +1224,7 @@ finish_interrupted() {
 # account's npm at the folder its engines live in. a prefix someone set stays
 npm_home() {
   # shellcheck disable=SC2016
-  as_user sh -c 'grep -qsE "^[[:space:]]*prefix[[:space:]]*=" "$HOME/.npmrc" || printf "prefix=%s\n" "$1" >> "$HOME/.npmrc"' npm-home "$SVC_HOME/.local" || true
+  as_user sh -c 'grep -qsE "^[[:space:]]*prefix[[:space:]]*=" "$HOME/.npmrc" || { [ -z "$(tail -c 1 "$HOME/.npmrc" 2>/dev/null)" ] || echo >> "$HOME/.npmrc"; printf "prefix=%s\n" "$1" >> "$HOME/.npmrc"; }' npm-home "$SVC_HOME/.local" || true
 }
 do_engines() {
   npm_home

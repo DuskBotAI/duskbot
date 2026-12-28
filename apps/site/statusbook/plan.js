@@ -28,7 +28,9 @@ export function planOf(s, d, now) {
       if (parts.size >= RULES.part.most) break;
       // parts that always fail together would be the same page twice: the first one stands for them
       const mark = x.list.map((i) => i.id).join(); if (seen.has(mark)) continue;
-      const twin = own.some((q) => q !== x.p && q.name === x.p.name), at = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name);
+      // the part another page of ours is already about keeps that page (s.elsewhere: its name to the address)
+      if (s.elsewhere?.has(x.p.name)) continue;
+      const twin = own.some((q) => q !== x.p && q.name === x.p.name), short = slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), full = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), at = !twin && short.length > 1 && !taken.has(short) ? short : full;
       if (!at || taken.has(at) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at);
       parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, n: x.list.length, at: x.list[0].at });
     }
@@ -40,7 +42,9 @@ export function planOf(s, d, now) {
   }
   // ---- notices ----
   for (const i of list) if (worthReading(i, now)) {
-    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; let at = base, k = 2; while (bySlug.has(at)) at = `${base}-${k++}`;
+    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; const at = base;
+    // the same words twice on one day: one page is enough, the one that says more
+    if (bySlug.has(at)) { const was = list.find((x) => x.id === bySlug.get(at)); if (ownWords(was) >= ownWords(i)) continue; incidents.delete(was.id); }
     bySlug.set(at, i.id); incidents.set(i.id, { slug: at, at: i.up[0]?.[0] || i.at, began: i.at, grave: grave(i) });
   }
   return { parts, partById: new Map([...parts.values()].map((p) => [p.id, p])), months, incidents, bySlug, names, total: list.length, named: named.length };
@@ -49,7 +53,7 @@ export function planOf(s, d, now) {
 // expected search visits a month. demand is how often people ask for a service being down, its status or an outage (measured
 // for about 230 of them in december 2026, worked out from how well known the name is for the rest); a page of ours can hope for a
 // small share of that, a part, a month or an old notice for a smaller one
-export const SHARE = { service: 0.03, part: 0.0045, month: 0.0012, incident: 0.002 };
+export const SHARE = { service: 0.03, part: 0.0045, month: 0.0012, incident: 0.0008 };
 export function scoreOf(kind, demand, x, now) {
   if (kind === 'service') return demand * SHARE.service * (x.n ? 1 : 0.6);
   if (kind === 'part') return demand * SHARE.part * (0.4 + 1.6 * x.share);

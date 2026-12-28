@@ -1,0 +1,51 @@
+# the status pages made from data
+
+About 2,000 services, each read from its company's own status page. Family `status` of the catalog (`../catalog/README.md`).
+The older pages (`/is-claude-down` and its kind, `../status/`) stay as they are and stay the page for their service: `/status/claude` goes to them.
+
+| address | what it is |
+| --- | --- |
+| `/status/all` | all of them: search, what is broken now, groups, the ones people ask about most |
+| `/status/<service>` | how it is now, part by part, 90 days, months, when it breaks, past notices, a check from the visitor's side |
+| `/status/<service>/<part>` | one part, only when at least 3 notices name it and not all of them do |
+| `/status/<service>/<2026-11>` | one month, only with 3 notices (or 2, one of them major) and when the whole month is on record |
+| `/status/<service>/<2026-11-25-title>` | one notice, only when the company wrote something of its own and it was major or lasted 45 minutes |
+| `/status/compare?a=github&b=gitlab` | two side by side; one address for search engines |
+| `/status/<service>.json .xml .svg .ics`, `/status/all.json` | data, rss, badge, calendar of planned work |
+
+`plan.js` holds the rules (`RULES`) and how a page is scored (`SHARE`): searches a month for "is x down", "x status" and "x outage" times a small share.
+About 210 services have measured numbers (`asked: 1`, US, DataForSEO, December 2026); for the rest `vol` is worked out from how well known the name is, so it is a rough order and not a count.
+
+## what we say and what we do not
+
+- We read the company's page. We do not test the service and take no reports. A feed that has not answered for 5 minutes (popular ones) or 16 stops saying "up".
+- A feed that lists only problems can never give "up", only "no open notice".
+- An open notice with no word for a week no longer counts in the answer; the page says so.
+- "down" needs half of the parts down. "having trouble" needs a third with trouble, or a critical notice with a tenth. Less is "mostly up".
+- Names only, no logos.
+
+## files
+
+`formats.js` reads each kind of feed, `reader.js` runs it in a thread of its own, `book.js` asks and stores, `facts.js` counts, `plan.js` picks the pages,
+`words.js` writes the sentences, `draw.js` the pictures, `render.js` the pages, `index.js` ties it together. `services.json` is the list: one line in `sources`
+for each feed (`k` kind, `h` host, `x` what else its address needs, `fast` asked every minute), one in `services` for each page. `only` limits a service to some
+parts of a shared feed (`group:Fortnite` for a whole group).
+
+## asking the feeds (`BUDGET` in book.js)
+
+The 100 most looked for every minute, the others every 5 minutes, at most 8 requests at once and one at a time for each host, with `If-None-Match`.
+The long list only when something moved (10 minutes apart at least) and once a day. Errors double the wait, up to 2 hours; `Retry-After` is kept.
+Statuspage's robots.txt asks crawlers to stay out of `/api/`. We read those addresses because the company's own `/api` page offers them to programs. History pages are only read where robots.txt lets us.
+`DUSK_CATALOG=still` asks nobody.
+
+## first data
+
+Never on the production server.
+
+```sh
+node statusbook/tools/build.mjs <folder>/status        # about 25 minutes; can be stopped and started again
+DUSK_CATALOG_DIR=<folder> node catalog/audit.mjs status
+```
+
+Then copy it up as in the catalog's runbook. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
+`node statusbook/tools/bots.mjs` redraws `bots.json` when the mascots change. Tests: `node --test statusbook/test/*.test.mjs`.

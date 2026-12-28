@@ -87,15 +87,22 @@ if (root) {
 
   // ---- finding one, and showing one group ----
   const find = $('[data-find]'), links = $$('[data-dir] li > a').map((a) => { const name = a.textContent.trim(); return { a, k: ` ${name} ${a.dataset.k || ''}`, name }; });
-  const filter = () => { const l = $$('[data-slot="broken"] > li[data-c]'), list = slot('broken'); if (!list) return; let n = 0; for (const li of l) { li.hidden = Boolean(group) && li.dataset.c !== group; if (!li.hidden) n++; } list.classList.toggle('is-all', Boolean(group)); const none = $('[data-none]'); if (none) none.hidden = n > 0 || !l.length; };
+  let whole = false;
+  const filter = () => {
+    const list = slot('broken'), less = slot('minor'), more = $('[data-more]'); if (!list) return; let n = 0;
+    for (const li of $$(':is([data-slot="broken"], [data-slot="minor"]) > li[data-c]')) { li.hidden = Boolean(group) && li.dataset.c !== group; if (!li.hidden && li.parentNode === list) n++; }
+    less?.classList.toggle('is-all', whole || Boolean(group)); if (more) more.hidden = whole || Boolean(group);
+    const none = $('[data-none]'); if (none) none.hidden = n > 0 || !$('li[data-c]', list);
+  };
+  $('[data-more]')?.addEventListener('click', () => { whole = true; filter(); });
   if (find) {
     const input = $('input', find), out = $('[data-found]', find), hits = $('[data-hits]', find); let at = 0, got = [];
     const mark = () => [...out.children].forEach((li, i) => li.firstChild.classList.toggle('is-at', i === at));
     const look = () => {
       const q = input.value.toLowerCase().replace(/^is\s+|\s+down\??$/g, '').trim();
       if (!q) { out.replaceChildren(); hits.textContent = ''; got = []; return; }
-      got = links.map((l) => { const i = l.k.indexOf(` ${q}`), j = i < 0 ? l.k.indexOf(q) : i; return { l, s: j < 0 ? -1 : l.name === q ? 4 : l.name.startsWith(q) ? 3 : i >= 0 ? 2 : 1 }; }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.l.name.length - b.l.name.length); at = 0;
-      hits.textContent = got.length ? `${got.length === 1 ? 'one' : got.length} found${got.length > 6 ? ', the closest six' : ''}` : `we do not read a "${input.value.trim().slice(0, 40)}". not every company has a status page a program can read.`;
+      got = links.map((l) => { const i = l.k.indexOf(` ${q}`), j = i < 0 ? l.k.indexOf(q) : i; return { l, s: j < 0 ? -1 : l.name === q ? 4 : l.name.startsWith(q) ? 3 : i >= 0 ? 2 : 1 }; }).filter((x, _, l) => x.s > (l.some((y) => y.s > 1) ? 1 : 0)).sort((a, b) => b.s - a.s || a.l.name.length - b.l.name.length); at = 0;
+      hits.textContent = got.length ? `${got.length === 1 ? 'one' : got.length} found${got.length > 6 ? ', the closest six' : ''}` : `"${input.value.trim().slice(0, 40)}" is not on the list. not every company has a status page a program can read.`;
       out.replaceChildren(...got.slice(0, 6).map(({ l }) => { const li = document.createElement('li'), a = document.createElement('a'), m = l.a.querySelector('svg').cloneNode(true), b = document.createElement('span'); a.href = l.a.href; m.setAttribute('width', 20); m.setAttribute('height', 20); b.textContent = l.name; const em = document.createElement('em'); em.textContent = { up: 'up', mostly: 'mostly up', quiet: 'no open notice', watching: 'fix being watched', degraded: 'having trouble', down: 'down', maintenance: 'being worked on', unknown: 'no word' }[/s-(\w+)/.exec(m.getAttribute('class'))?.[1]] || ''; a.append(m, b, em); li.append(a); return li; }));
       mark();
     };
@@ -105,10 +112,10 @@ if (root) {
     document.addEventListener('keydown', (e) => { if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); input.focus(); } });
     if (input.value) look();
     const chips = $('[data-chips]');
-    if (chips) { chips.hidden = false; const have = new Set($$('[data-slot="broken"] > li[data-c]').map((li) => li.dataset.c)); for (const b of $$('button', chips)) { if (b.dataset.cat && !have.has(b.dataset.cat)) b.hidden = true; b.addEventListener('click', () => { group = b.dataset.cat; for (const x of $$('button', chips)) x.setAttribute('aria-pressed', `${x === b}`); filter(); }); } }
+    if (chips) { chips.hidden = false; const have = new Set($$('.sb-broken li[data-c]').map((li) => li.dataset.c)); for (const b of $$('button', chips)) { if (b.dataset.cat && !have.has(b.dataset.cat)) b.hidden = true; b.addEventListener('click', () => { group = b.dataset.cat; for (const x of $$('button', chips)) x.setAttribute('aria-pressed', `${x === b}`); filter(); }); } }
   }
 
-  local(root); days(); moods(root);
+  local(root); days(); filter(); moods(root);
   if (live) {
     setInterval(ask, all ? 120000 : 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 45000) ask(); });

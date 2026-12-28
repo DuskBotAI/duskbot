@@ -37,7 +37,7 @@ on eligible plans, copilot can run claude models in both word and excel. [4] [5]
 | excel limits [1] [5] | the add-in can't run macros or edit vba code | editing requires automatic calculation. others can see saved changes before you review them |
 | where answers can go wrong [18] [19] | can show quotes that look real but are not grounded in fact | can misstate what even good web sources say |
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [excel](https://dusk.bot/integrations/excel)
+see also: [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 ## can i use claude inside microsoft copilot?
 
@@ -147,11 +147,11 @@ no. github copilot helps you write and review code. [20] github also offers clau
 
 ## read next
 
+- [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

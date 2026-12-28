@@ -28,6 +28,8 @@ agentmelt charges $2,000 to build an agent for one business workflow. [14] ra di
 
 prices as of 28 december 2026, except for manus (12 november 2026).
 
+see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+
 ## how much does it cost to have a custom ai agent built?
 
 **agentmelt charges $2,000 for one workflow, such as turning sales figures into a monthly report.** the price includes up to three integrations and 30 days of fixes. optional maintenance costs $99 to $250 a month. [14]
@@ -117,7 +119,7 @@ the x subscription replaced standalone supergrok for new customers on 12 october
 
 before you connect a paid account, look up your local price and your provider’s current terms for automation.
 
-see also: [zapier pricing](https://dusk.bot/ai-plans/zapier), [claude api pricing](https://dusk.bot/guides/claude-api-pricing)
+see also: [zapier pricing](https://dusk.bot/ai-plans/zapier)
 
 ## when is it worth paying for hosting?
 
@@ -200,7 +202,7 @@ add the app fee, hosting and ai charges for the month. count each expense once, 
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
+- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

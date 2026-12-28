@@ -207,11 +207,11 @@ yes. in **Scheduled**, open the **•••** menu for an eligible active or pau
 
 ## read next
 
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
-- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**how many images can i generate with chatgpt free?** your reset time is in the limit notice.](https://dusk.bot/guides/chatgpt-image-limit)
+- [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
+- [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
+- [**can chatgpt edit photos?** change the background. keep the freckles.](https://dusk.bot/guides/can-chatgpt-edit-photos)
+- [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
+- [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

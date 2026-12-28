@@ -104,8 +104,6 @@ missed monday entirely? tuesday’s list starts on monday morning. ask the bot t
 - use **Ask for approval** for the first few days, especially before allowing folder moves. [3] leave slack and your files out of this job.
 - press ⌘. on mac or Ctrl. on windows to stop a run. [4]
 
-see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
-
 ## questions
 
 ### can ai triage email as soon as it arrives?

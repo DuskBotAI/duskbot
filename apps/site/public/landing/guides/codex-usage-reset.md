@@ -23,7 +23,7 @@ on plus and business standard, codex draws from both a five-hour allowance and a
 | automatic or global reset [2] | openai decides which accounts and limits get a refill, and when | nothing to redeem or save. no tracker can predict the next offer |
 | paid instant reset [2] | as of 28 december 2026, purchases of instant resets are paused | if a past purchase didn't refill your allowance, contact openai support from the account that paid |
 
-see also: [gemini usage limits](https://dusk.bot/ai-plans/gemini-limits), [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
+see also: [gemini usage limits](https://dusk.bot/ai-plans/gemini-limits)
 
 ## how do i see my codex reset time in the terminal?
 
@@ -38,6 +38,8 @@ look for **resets** beside the percentage left. [4] the codex cli shows the time
 if the time is missing, look up the same limit in chatgpt under **settings > usage**. [1] on plus or business standard, use the reset calculator to work out when your five hours end.
 
 both slash commands are from the docs, read 28 december 2026. [7]
+
+see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
 
 ## when do the five hours start?
 
@@ -111,10 +113,10 @@ no. a new codex chat leaves your usage limits in place. [1] openai support does 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

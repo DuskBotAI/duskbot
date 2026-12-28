@@ -24,7 +24,8 @@
     "/alternatives/openclaw",
     "/tools/always-on-cost",
     "/guides/is-openclaw-safe",
-    "/vs/openclaw-vs-hermes-agent"
+    "/vs/openclaw-vs-hermes-agent",
+    "/guides/openclaw-raspberry-pi"
   ],
   "competitor": {
     "key": "openclaw-hosting",

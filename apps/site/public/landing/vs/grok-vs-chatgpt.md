@@ -26,7 +26,7 @@ for a browser that can fill out forms, chatgpt plus costs $20 a month. [2] [4] g
 - you need a browser that can look up a shipment using the tracking number in your email. [4]
 - you want a daily reminder on the free plan and don't mind a flexible delivery time. [22]
 
-see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
+see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt), [grok](https://dusk.bot/glossary/what-does-grok-mean), [groq vs grok](https://dusk.bot/vs/groq-vs-grok)
 
 ## how do grok and chatgpt compare?
 
@@ -50,6 +50,8 @@ yes, if the story starts on x. grok can search public posts as people publish th
 say customers are posting screenshots of a checkout error. ask grok for the earliest firsthand reports it can find, with links and timestamps. have grok group reposts under the original. a repost isn't another failed order.
 
 neither app can tell you how many orders failed from those posts alone. for that you need your checkout records.
+
+see also: [grok vs gemini](https://dusk.bot/vs/grok-vs-gemini)
 
 ## which is better for work?
 
@@ -76,6 +78,8 @@ grok may use regular personal chats for training. [5] openai turns sharing on by
 - in **chatgpt**, turn off **improve the model for everyone** under data controls. you keep your chat history. temporary chat skips training and history unless you save the conversation. [6]
 
 if the chat is sensitive, skip the thumbs up or down. even after you opt out, openai and x may use the conversation behind that rating for training. [6] [7]
+
+see also: [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
 
 ## is grok bot the same as grok?
 
@@ -139,11 +143,11 @@ yes. the x subscription gives grok, grok build and grok bot a shared weekly allo
 
 ## read next
 
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -286,7 +286,7 @@ const EXEC_KILL_GRACE_MS = 2_000;
 
 /** A plain `spawn` of a program already resolved, which on a Cloud home is checked and boxed like any other helper. */
 export function spawnHelper(resolved: ResolvedSpawn, opts: SpawnOptions): ChildProcess {
-  return guardsPrograms() ? spawnResolved(resolved, opts) : spawn(resolved.command, resolved.args, opts);
+  return guardsPrograms() ? spawnResolved(resolved, opts) : spawn(resolved.command, resolved.args, { ...opts, windowsHide: true });
 }
 
 /** `input` is written to the program, whose stdin then ends (a Cloud home's run only: execFile hands its caller the child). */

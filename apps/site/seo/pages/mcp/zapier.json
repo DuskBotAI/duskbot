@@ -1,0 +1,322 @@
+{
+  "path": "/mcp/zapier",
+  "type": "mcp",
+  "server": "zapier",
+  "part": "work",
+  "title": "Zapier MCP server setup, task costs and permissions",
+  "nav": "zapier",
+  "h1": "how to connect zapier mcp and limit what it can do",
+  "description": "Connect Zapier MCP to Claude, Claude Code, Codex or Grok Build. Find the shared URL, count tasks per call and restrict Gmail to starred mail.",
+  "keyword": "zapier mcp",
+  "keywords": [
+    "zapier mcp server",
+    "zapier mcp server url",
+    "zapier mcp pricing",
+    "zapier mcp tasks per call",
+    "zapier mcp claude",
+    "zapier mcp claude code",
+    "zapier mcp codex",
+    "zapier mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "zapier",
+    "automation",
+    "workflows"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/gmail",
+    "/mcp/slack",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "logo": "zapier",
+    "label": "Zapier",
+    "props": [
+      "s-mailbox",
+      "s-coins"
+    ],
+    "bubble": "what counts as a task?"
+  },
+  "og_line": "find the email without sending one.",
+  "answer": "zapier’s official mcp server uses `{{mcp.zapier.address}}` across all apps.[^mcp.zapier.address][^mcp.zapier.shared_url] sign in with oauth, or use a connection token for unlisted apps.[^2]\n\na successful standard call costs 0 tasks until noon et on january 5, 2027, then 1.[^mcp.zapier.cost][^mcp.zapier.rate_change] mcp shares your task allowance with zaps.[^1] until then, free and trial accounts get up to 250 calls per day.[^mcp.zapier.daily_limit]",
+  "before": "the default **Agentic mode** enables actions for your connected apps. without connections, you start with no app actions. your ai can add actions, send or trash mail and delete workflows or skills.[^3][^7]\n\non some servers it can also write and run custom code against your apps.[^3] session approval can let later writes run without asking.[^4]\n\nfor read-only access, limit your server first. if oauth creates it, pause after sign-in.[^2] in claude and claude code, copy the setup prompt to continue, but don’t paste it.[^11][^12] onboarding can enable apps and read across them for a live summary.[^4]\n\n1. at [zapier mcp](https://mcp.zapier.com), open your server → **Settings** → **Managed mode** → **Save changes**. only the owner can switch modes. this affects every connected client.[^5]\n2. remove writes under **Apps**. switching modes keeps existing actions.[^5][^9]\n3. keep only gmail’s **Find Email** for this example. use **+ Add tool** if needed. **Find or Send Email** can send when nothing matches.[^19][^7]\n4. to restrict searches, open **⋮** beside **Find Email** → **Configure**. set a fixed search query of `is:starred` and click **Save**.[^6][^8]",
+  "after": "refresh your tool list. look for your first gmail search in the server’s **History** tab.[^5][^1]",
+  "apps": {
+    "notes": {
+      "claude-code": "on claude team or enterprise, an owner may need to approve the server first.[^12] with a claude.ai login, look for zapier in `/mcp` before adding it again.[^13] after a direct install, restart claude code and choose **Authenticate**, then **Copy prompt** → **Continue** → **Allow** after reviewing access.[^12]",
+      "codex": "skip the login command if adding zapier opened your browser. confirm `zapier` appears in the `/mcp` list after sign-in.[^14]"
+    },
+    "steps": {
+      "claude": [
+        {
+          "text": "on claude team and enterprise, an owner or primary owner enables zapier in **Organization settings** → **Connectors**. zapier’s rollout requires a zapier team or enterprise account with each member added. members still sign in individually.[^10]"
+        },
+        {
+          "text": "owners, connect your own account first. open **Tools** → **Tool permission restrictions**. on zapier team, set each tool under **Write/delete tools** to **Ask** or **Block** for the whole organization. on zapier enterprise, you can use zapier’s app access policies instead.[^10]"
+        },
+        {
+          "text": "on web or desktop, open **Customize** → **Connectors** → **Zapier** → **Connect**. sign in, choose **Copy prompt** → **Continue**, review the account and click **Allow**.[^10][^11]"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "the plugin adds four skills, including onboarding, and a rule for every zapier interaction. if your team chose **Default Off**, use **Customize** → **Zapier** → **Install** instead.[^15][^16]"
+        },
+        {
+          "code": "/add-plugin zapier",
+          "label": "run in grok build unless your team already distributed zapier"
+        },
+        {
+          "text": "open a new **Agent** chat and ask which zapier actions you have enabled. sign in when prompted.[^15][^16]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "**Connected apps** → **Zapier** offers built-in sign-in on zapier’s page. the docs don’t say if it uses your default mcp server.[^22]"
+        },
+        {
+          "text": "to use the limits from steps 1–4, open that server in [zapier mcp](https://mcp.zapier.com) → **Settings** → **API token** → **Generate token**. copy the token and keep it out of chat and git.[^17]"
+        },
+        {
+          "text": "open **plugins** → **MCP servers** → **Add server**. enter `{{mcp.zapier.address}}` and add the header `Authorization: Bearer YOUR_CONNECTION_TOKEN` with your token.[^22][^17]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "managed mode limits your ai to the actions you choose. only agentic mode supports server skills and building zaps.[^3]",
+    "rows": [
+      {
+        "label": "gmail",
+        "cells": [
+          "find a message",
+          "send, forward, archive or trash a message, or change labels"
+        ],
+        "src": [
+          7,
+          18
+        ]
+      },
+      {
+        "label": "google sheets",
+        "cells": [
+          "find a row",
+          "add rows or update data"
+        ],
+        "src": [
+          18
+        ]
+      },
+      {
+        "label": "zaps",
+        "cells": [
+          "review runs",
+          "publish, disable or delete a workflow"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "skills",
+        "cells": [
+          "read saved instructions",
+          "create, edit or delete a skill"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ],
+    "after": "testing a zap draft can send real mail. address it to yourself. published zaps keep running after chat closes.[^4]"
+  },
+  "first": {
+    "ask": "what’s the subject of my newest starred email? search gmail once through zapier using is:starred and return only the subject or “no match”. change nothing.",
+    "why": "compare the newest message in gmail → **Starred**. wrong subject? review the account under **Apps** → **Find Email** → **⋮** → **Configure**.[^8][^6]"
+  },
+  "sections": [
+    {
+      "h": "will my other ai app get the same tools?",
+      "md": "oauth puts new clients on your default server. open **Clients** to see which apps share its actions and mode.[^2][^21]\n\na connection token belongs to one server. the base url stays the same.[^2]\n\nanyone with the token can run your tools as you. zapier shows it once. save it in a secret manager, away from chat and git. **Settings** → **API token** → **Rotate token** revokes it immediately.[^2][^17]"
+    },
+    {
+      "h": "how many tasks does one prompt use?",
+      "md": "a gmail search and a [slack](/mcp/slack) post take two calls. at the january rate, that’s 2 tasks if both succeed. a batch of rows in one call counts once.[^1][^mcp.zapier.rate_change]\n\nfailed calls and tool listings cost 0. ai by zapier keeps its own rate, even during the offer. zap runs count separately.[^1]\n\nwhen you exhaust your allowance, pay-per-task billing charges for extra tasks up to a cap. without it, calls stop until your billing cycle resets or you upgrade.[^1]\n\nowners, admins and super admins can see mcp totals under **Billing** → **Usage Insights**. **History** lists calls without task counts.[^1]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "calls stop after 250 in a day",
+      "why": "until noon et on january 5, 2027, the free and trial cap covers the whole account.",
+      "fix": "retry after midnight utc.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "see": "calls fail with a task-limit error",
+      "why": "your account has used up its available tasks.",
+      "fix": "wait for the billing reset, upgrade or enable pay-per-task billing if available. keep your existing connection.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "grok build sign-in loops",
+      "why": "some older versions have an oauth bug.",
+      "fix": "update grok build and sign in again.",
+      "src": [
+        16
+      ]
+    },
+    {
+      "see": "removed tools still appear",
+      "why": "your app may have cached the old list.",
+      "fix": "restart claude desktop or reload the grok build window. for other oauth apps, disconnect and reconnect under **Clients**.",
+      "src": [
+        5,
+        9
+      ]
+    },
+    {
+      "see": "one app shows a warning icon",
+      "why": "its connection may have expired.",
+      "fix": "in **Apps**, open the app’s menu → **Update authentication**.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "simpler": "need one subject line? search [gmail](/mcp/gmail) for `is:starred` and copy it from the results.[^8]",
+  "faq": [
+    {
+      "q": "can it explain a classic zap?",
+      "a": "not directly. import the classic zap first, then give your ai the new, disabled copy. the original stays unchanged. your ai can also do the import, but only in agentic mode. on enterprise, see the next question.[^20][^3]"
+    },
+    {
+      "q": "why can’t i build zaps on enterprise?",
+      "a": "an account owner or super admin must enable **Next Gen Zaps** under **Admin Center** → **Beta features**. individual app actions don’t need this.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "zapier: how mcp tasks count",
+      "url": "https://docs.zapier.com/mcp/overview/usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: mcp connections and tokens",
+      "url": "https://docs.zapier.com/mcp/overview/how-connections-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: mcp tools and permissions",
+      "url": "https://docs.zapier.com/mcp/overview/how-tools-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: mcp quickstart",
+      "url": "https://docs.zapier.com/mcp/get-started/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: switch server modes",
+      "url": "https://docs.zapier.com/mcp/manage/switch-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: configure actions and accounts",
+      "url": "https://docs.zapier.com/mcp/manage/configure-your-actions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: gmail actions and free call limits",
+      "url": "https://zapier.com/apps/gmail/integrations.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: find starred mail in gmail",
+      "url": "https://support.google.com/mail/answer/5904?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: missing mcp tools",
+      "url": "https://docs.zapier.com/mcp/troubleshoot/tools-missing-in-client",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: claude organization setup",
+      "url": "https://docs.zapier.com/mcp/get-started/rollout/claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: claude connector",
+      "url": "https://docs.zapier.com/mcp/get-started/connect/claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: claude code sign-in",
+      "url": "https://docs.zapier.com/mcp/get-started/connect/claude-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude.ai connectors in claude code",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: codex setup",
+      "url": "https://docs.zapier.com/mcp/get-started/connect/codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: zapier marketplace plugin",
+      "url": "https://cursor.com/marketplace/zapier",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: grok build setup",
+      "url": "https://docs.zapier.com/mcp/get-started/connect/cursor",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: connection tokens for other clients",
+      "url": "https://docs.zapier.com/mcp/get-started/connect/other",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: mcp integration examples",
+      "url": "https://docs.zapier.com/mcp/home",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: server access and roles",
+      "url": "https://docs.zapier.com/mcp/manage/server-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: what is zapier mcp",
+      "url": "https://help.zapier.com/hc/en-us/articles/48308034391821-What-is-Zapier-MCP",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier: connecting multiple clients",
+      "url": "https://docs.zapier.com/mcp/manage/add-multiple-clients",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot: files and apps",
+      "url": "https://dusk.bot/docs/files-and-apps",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,300 @@
+{
+  "path": "/mcp/grafana",
+  "type": "mcp",
+  "server": "grafana",
+  "part": "data",
+  "title": "Grafana MCP server setup for Cloud and self-hosted",
+  "nav": "grafana",
+  "h1": "how to connect grafana mcp with read-only access",
+  "description": "Connect Grafana MCP to Claude, Claude Code, Codex or Grok Build. Choose read-only Cloud access or limit self-hosted Grafana 10.2+ to one dashboard.",
+  "keyword": "grafana mcp",
+  "keywords": [
+    "grafana mcp server",
+    "grafana cloud mcp url",
+    "grafana mcp self hosted",
+    "grafana mcp read only",
+    "grafana mcp claude code",
+    "grafana mcp codex",
+    "grafana mcp cursor",
+    "grafana mcp service account token"
+  ],
+  "tags": [
+    "mcp",
+    "grafana",
+    "observability",
+    "dashboards"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/splunk",
+    "/mcp/kubernetes",
+    "/mcp/terraform"
+  ],
+  "art": {
+    "label": "Grafana",
+    "props": [
+      "s-cloud",
+      "p-chart"
+    ],
+    "bubble": "one dashboard only"
+  },
+  "og_line": "read a dashboard without editing it.",
+  "answer": "grafana labs hosts the official grafana mcp server for cloud at `{{mcp.grafana.address}}` over streamable http.[^1] sign in to grafana in your browser with oauth 2.1.[^mcp.grafana.sign_in]\n\nself-hosted grafana needs the local server. it exposes write tools by default.[^1][^18] for read-only access, run `uvx mcp-grafana --disable-write` with a service account token.[^19][^mcp.grafana.local_read_only]",
+  "before": "**self-hosted?** skip the cloud rows. on grafana 10.2 or later, the local setup below limits access to one dashboard.[^13][^14] claude on the web can’t run local commands. use claude desktop instead.[^24]\n\n**cloud** requires **Assistant Cloud MCP User**. editors and admins get it by default.[^mcp.grafana.needs] connecting counts you as an active assistant user that month, even at zero tokens. active users affect your bill and count toward your monthly limit. [see plan rates](https://grafana.com/pricing/)[^2][^23]\n\neligible free and pro stacks accept assistant terms automatically on first use. for additional terms, an admin opens **Administration** → **Plugins and data** → **Plugins** → **Grafana Assistant** → **Enable Assistant**, accepts them and clicks **Save**.[^4]\n\nkeep **Read access**. clear **Write access** and **Query any data source**. leaving the second on lets sql change data if the data source credentials allow writes.[^1]\n\n**Tool areas** starts with everything selected unless your app requests fewer areas. choose **Clear** → **Dashboards** → **Allow access** for the first question. no area picker yet? your stack grants all areas at your chosen access level.[^1][^3]",
+  "after": "review **AI** → **Settings** → **Connectors** → **MCP clients** → **Your connections**. to narrow access, click **Revoke** and reconnect.[^2]",
+  "apps": {
+    "steps": {
+      "claude": [
+        {
+          "text": "open **Customize** → **Connectors** → **Browse connectors**. search for **Grafana Cloud** by grafana labs.[^1][^6]"
+        },
+        {
+          "text": "click **Connect** and enter your stack url when prompted. **Request** means your claude admin must add it first.[^1]"
+        }
+      ]
+    },
+    "notes": {
+      "claude-code": "using a claude.ai login? look for grafana in `/mcp` first. adding the same url hides the existing [claude connector](/guides/claude-connectors).[^7]",
+      "codex": "for the first question, set `enabled_tools = [\"get_dashboard_property\"]` under `[mcp_servers.grafana]` in `~/.codex/config.toml` to limit codex to that tool.[^3][^8]"
+    }
+  },
+  "can": {
+    "intro": "granting **Write access** requires **Assistant Admin**.[^mcp.grafana.write_role] with every area enabled, a write connection can create, change or delete anything your grafana permissions allow. that includes installing plugins and creating or editing data sources.[^2][^3]\n\n**Raw API & CLI** can call any grafana api, bypassing other areas’ limits. **Grafana Pages** can query any data source you can read. **Grafana Assistant** uses its own full toolset. `ask_assistant` and `create_investigation` spend tokens and can add to your bill.[^3][^23]\n\ngrok build may start in **Auto-review**. allowlisted tools run immediately. a classifier can approve the rest without asking.[^9][^25] for a write connection, open **Settings** → **Agents** → **Approvals & Execution**. choose **Allowlist** with an empty allowlist so grok build asks before every mcp call.[^25]\n\nthe rows below show examples of cloud tools.[^3]",
+    "rows": [
+      {
+        "label": "dashboards",
+        "cells": [
+          "read panel queries and saved versions",
+          "create or overwrite whole dashboards, patch panels, create folders, delete snapshots and permanently delete notebooks"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "annotations",
+        "cells": [
+          "find deploy markers by dashboard and time",
+          "add, edit or permanently delete a marker"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "alerting and incidents",
+        "cells": [
+          "inspect rules, silences, incidents and oncall alert groups",
+          "create, change or delete rules and silences, add contact points, create or update incidents, acknowledge or resolve oncall alert groups"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "observability",
+        "cells": [
+          "run promql and logql, inspect web vitals and browser errors",
+          "create or update frontend observability apps and manage their custom tabs"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "use get_dashboard_property on grafana dashboard uid YOUR_UID. return only its title and first tag, or “untagged”. don’t run panel queries or make changes.",
+    "why": "replace `YOUR_UID` with the segment after `/d/` in the dashboard url.[^10] search **Dashboards** for the title and select the returned tag under **Filter by tags**.[^11][^12]\n\nif search or the tool finds no match, check that you’re on the same stack. the uid must match the segment after `/d/` exactly."
+  },
+  "sections": [
+    {
+      "h": "how do i connect self-hosted grafana?",
+      "md": "install `uv` for `uvx`. use grafana 9.0 or later for full support.[^19][^mcp.grafana.local_version]\n\nask an admin to open **Administration** → **Users and access** → **Service accounts** → **Add service account**. name it and click **Create**.[^13]\n\non 10.2 or later, choose the **None** role. on the dashboard, open **Dashboard settings** → **Permissions** → **Add a permission**. select **Service Account**, your account, **View**, then **Save**.[^13][^14]\n\nbefore 10.2, **None** isn’t available. by default, a **Viewer** can read all dashboards and query all data sources in the organization.[^13][^15]\n\non grafana enterprise with custom rbac, scope `dashboards:read` to `dashboards:uid:YOUR_UID` for `get_dashboard_property`.[^15][^16]\n\non the account, choose **Add service account token**, name it, then **Set expiration date** → **Generate token**. tokens inherit account permissions and never expire by default. delete leaked tokens there.[^13]"
+    },
+    {
+      "h": "local setup for one dashboard",
+      "md": "save the token alone in a private file outside git. keep it out of chat. replace the url and absolute path below. unset `GRAFANA_SERVICE_ACCOUNT_TOKEN` because it overrides the file.[^17][^22]\n\nthese examples expose only dashboard read tools.[^18] choose your app.\n\nclaude code[^7]\n\n```sh\nclaude mcp add --env GRAFANA_URL=https://grafana.example.com GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token --transport stdio grafana -- uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```\n\ncodex[^8]\n\n```sh\ncodex mcp add grafana --env GRAFANA_URL=https://grafana.example.com --env GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token -- uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```\n\nmerge the json below into your app’s file.[^20][^9]\n\n- claude desktop on macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- claude desktop on windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- grok build: `~/.cursor/mcp.json`\n\n```json\n{\n  \"mcpServers\": {\n    \"grafana\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-grafana\", \"--disable-write\", \"--enabled-tools=dashboard\"],\n      \"env\": {\n        \"GRAFANA_URL\": \"https://grafana.example.com\",\n        \"GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE\": \"/private/path/grafana-token\"\n      }\n    }\n  }\n}\n```\n\nafter saving, restart grok build or fully quit and reopen claude desktop (`Cmd+Q` on macOS). closing the window won’t reload the file. start a new chat.[^1][^20]\n\nin dusk bot, which we make, open **Plugins** → **MCP servers** → **Add server**. choose a command and use the same url and token file path.[^17][^19]\n\n```sh\nenv GRAFANA_URL=https://grafana.example.com GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```"
+    }
+  ],
+  "errors": [
+    {
+      "see": "**MCP clients** says the server is off",
+      "why": "your stack lacks cloud mcp.",
+      "fix": "ask grafana support to enable it.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "see": "a viewer can’t connect",
+      "why": "viewers lack the default cloud mcp grant.",
+      "fix": "ask an admin to open **Administration** → **Users and access** → **Users**, select you, then **Role** → **Assistant** → **Assistant Cloud MCP User** → **Apply**.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "see": "only production or staging appears",
+      "why": "claude code and grok build can treat matching urls as duplicates despite different headers.",
+      "fix": "give each stack a distinct name and path like `https://mcp.grafana.com/mcp/YOUR_STACK.grafana.net` and authorize each separately.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "no loki tools on cloud",
+      "why": "the **Dashboards** area excludes log searches.",
+      "fix": "revoke and reconnect with **Observability** and **Read access**.",
+      "src": [
+        1,
+        3
+      ]
+    }
+  ],
+  "simpler": "need one panel’s numbers? edit the panel and open **Query inspector** → **Data** → **Download CSV**. remove sensitive columns before sharing the file.[^21]",
+  "faq": [
+    {
+      "q": "do dashboard reads use assistant tokens?",
+      "a": "no. only calls that use assistant features spend tokens, including investigations.[^2] **AI** → **Usage** requires `grafana-assistant-app.usage:read`, which **Assistant Admin** includes by default.[^23]"
+    },
+    {
+      "q": "when will grafana ask me to sign in again?",
+      "a": "after 30 days. until then, oauth refreshes the one-hour token automatically.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grafana: cloud mcp server and consent",
+      "url": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: cloud mcp roles, usage and revocation",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/configure/cloud-mcp/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: cloud mcp tools and areas",
+      "url": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/tools/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: enable assistant in grafana cloud",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/get-started/grafana-cloud/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: assistant rbac and mcp access",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/rbac/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: grafana cloud in claude marketplace",
+      "url": "https://claude.com/marketplace/plugins/grafana-cloud",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp and claude.ai connectors",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp configuration",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp settings and tool approvals",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: dashboard links by uid",
+      "url": "https://grafana.com/docs/grafana/latest/ai-tools/mcp/guides/generate-deeplinks-to-grafana/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: dashboard search and tag filters",
+      "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/search-dashboards/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: dashboard json fields",
+      "url": "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/view-dashboard-json-model/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: service accounts and token permissions",
+      "url": "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: grant dashboard permissions",
+      "url": "https://grafana.com/docs/grafana/latest/administration/user-management/manage-dashboard-permissions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: organization roles and dashboard access",
+      "url": "https://grafana.com/docs/grafana/latest/administration/roles-and-permissions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: mcp tools and rbac scopes",
+      "url": "https://grafana.com/docs/grafana/latest/ai-tools/mcp/reference/mcp-tools-table/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: local mcp authentication and token files",
+      "url": "https://grafana.com/docs/grafana/latest/ai-tools/mcp/configure/authentication/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: local mcp flags and defaults",
+      "url": "https://grafana.com/docs/grafana/latest/ai-tools/mcp/configure/command-line-flags/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: install with uvx",
+      "url": "https://grafana.com/docs/grafana/latest/ai-tools/mcp/set-up/install-with-uvx/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: local server in claude desktop",
+      "url": "https://grafana.com/docs/grafana/latest/ai-tools/mcp/clients/claude-desktop/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: panel inspector and csv export",
+      "url": "https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/panel-inspector/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: storing service account tokens",
+      "url": "https://grafana.com/docs/learning-paths/deploy-alert-terraform/create-service-account/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grafana: assistant pricing, usage and limits",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local mcp servers on claude desktop",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: run modes and auto-review classifier",
+      "url": "https://docs.grok.com/build/agents-window/agent/security/run-modes.md",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

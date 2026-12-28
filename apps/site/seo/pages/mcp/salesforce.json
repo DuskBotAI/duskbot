@@ -1,0 +1,432 @@
+{
+  "path": "/mcp/salesforce",
+  "type": "mcp",
+  "server": "salesforce",
+  "part": "work",
+  "title": "Salesforce MCP server setup and read-only access",
+  "nav": "salesforce",
+  "h1": "how to connect salesforce mcp to your org",
+  "description": "Connect Salesforce MCP to Claude, Codex or Grok Build. Get the hosted URL, register your app and look up deals with read-only access.",
+  "keyword": "salesforce mcp",
+  "keywords": [
+    "salesforce mcp server",
+    "salesforce hosted mcp servers",
+    "salesforce mcp server url",
+    "salesforce mcp read only",
+    "salesforce mcp external client app",
+    "salesforce mcp claude",
+    "salesforce mcp codex",
+    "salesforce mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "salesforce",
+    "crm",
+    "sales"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/salesforce-dx",
+    "/integrations/salesforce",
+    "/mcp/gong",
+    "/mcp/slack"
+  ],
+  "art": {
+    "label": "Salesforce",
+    "props": [
+      "s-cloud",
+      "p-magnifier"
+    ],
+    "bubble": "when does it close?"
+  },
+  "og_line": "look up a deal without changing it.",
+  "answer": "salesforce hosts its official mcp server for org data at `{{mcp.salesforce.address}}` in production.[^mcp.salesforce.address] sign in with salesforce oauth using your registered app’s client id.[^32][^mcp.salesforce.sign_in]\n\nsalesforce leaves the server off by default.[^mcp.salesforce.activation] production requires usage-based billing before an admin can activate it and register your app. sandboxes skip that requirement.[^25]",
+  "before": "**only looking up deals?** the custom setups below use **SObject Reads**. it cannot change records.[^2]\n\n`https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads`\n\nfor sandbox or scratch, use `https://api.salesforce.com/platform/mcp/v1/sandbox/platform/sobject-reads`[^2]\n\ndeveloper edition uses the production url. on professional or performance, ask your account executive about upgrading for included personal agent access.[^7][^23]\n\n**need writes?** the full server can edit and delete records without asking. under **Setup** → **MCP Servers** → **Salesforce** → **Governance** → **User Consent for Dispatch**, choose **Require consent every 15 minutes** before connecting.[^1]\n\na scope alone leaves tasks, events and setup objects under your usual permissions.[^5]\n\n**for your admin**\n\n1. confirm data 360, digital wallet and flex credits for production. assign **Manage Headless Toolkit** to the admin.[^3][^4]\n2. **Setup** → **API Catalog** → **MCP Servers** → **SObject Reads** → **Activate**. choose **Salesforce** for the full server or claude plugin.[^26][^27]\n3. **Setup** → **Users** → **Permission Sets** → **New**. save, then use **Manage Assignments** to add only the intended users.[^4]\n4. get the callback from your app below. in **Headless Toolkit App** → **Secure** → **Agent Identity** → **Register an Agent**, choose local or hosted, then **With Salesforce (OAuth)**. enter the callback under **Redirect URL**. salesforce allows one redirect per agent.[^6][^4]\n5. select your permission set. without one, anyone in your org can authorize the app.[^6][^4]\n6. choose **Create a new scope** → **Create from scratch** → **Add Objects** → **Opportunity**. allow only **Read** → **Create & Apply**.[^4]\n7. reopen the agent → **Consumer Key and Secret**. replace `YOUR_CLIENT_ID` with the consumer key. only hosted clients need the secret. keep it out of chat and git.[^32][^8]",
+  "after": "look for `soqlQuery` on **SObject Reads** or `dispatch_readonly` on the full server.[^2][^1]",
+  "apps": {
+    "unlisted": true,
+    "steps": {
+      "claude-code": [
+        {
+          "text": "with a claude.ai login, look for the existing connector in `/mcp` first. otherwise register a local agent with `http://localhost:8080/callback`[^8][^9]"
+        },
+        {
+          "text": "use claude code v2.1.231 or later. v2.1.229 sends `127.0.0.1` instead of `localhost`, and salesforce allows only one redirect per agent.[^9][^6]"
+        },
+        {
+          "code": "claude mcp add --transport http --client-id YOUR_CLIENT_ID --callback-port 8080 salesforce https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads",
+          "label": "run in your project terminal"
+        },
+        {
+          "text": "open `/mcp` and select `salesforce` to sign in.[^9]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "the salesforce plugin needs claude team or enterprise with plugins, code execution and file creation enabled. salesforce requires enterprise or higher with flex credits.[^27]"
+        },
+        {
+          "text": "your salesforce admin turns on **Salesforce in Claude** in **Salesforce Go**, activates **Salesforce** and registers a hosted agent with `https://claude.ai/api/mcp/auth_callback`[^27][^8]"
+        },
+        {
+          "text": "a claude owner opens **Plugins** → **Salesforce** → **Add** → **Make available to org members**. on the older layout, choose **Connectors** → **Add for your team**.[^27]"
+        },
+        {
+          "code": "https://api.salesforce.com/platform/mcp/v1/platform/headless",
+          "label": "plugin server url for production"
+        },
+        {
+          "text": "enter the consumer key in **OAuth Client ID** and the secret in **OAuth Client Secret**. click **Connect**.[^27]"
+        },
+        {
+          "text": "for read-only access, open **Organization settings** → **Connectors** → **Salesforce** → **Tools**. set **Dispatch** to **Blocked**. leave **Dispatch (Read-Only)** available.[^1][^30]"
+        },
+        {
+          "text": "beta connections end in march 2027. set tool restrictions again before users sign in.[^27]"
+        },
+        {
+          "text": "open **Plugins**, or **Customize** → **Plugins** → **Discover**. find **Salesforce** → **Add** → **Finish setup** if prompted. sign in with your salesforce account.[^11][^31]"
+        },
+        {
+          "text": "for a custom read-only connector, register a hosted agent with `https://claude.ai/api/mcp/auth_callback` even on desktop.[^8][^10]"
+        },
+        {
+          "text": "**Connectors** → **+ Add** → **Add custom connector**. team and enterprise owners use **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**.[^10]"
+        },
+        {
+          "text": "paste the **SObject Reads** url → **Continue** → **OAuth** → **Your own OAuth client**. enter the consumer key and secret → **Add** → **Connect**. an existing salesforce session skips the login challenge.[^8][^10]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "before registration, add the server to get its oauth callback. leave `YOUR_CLIENT_ID` unchanged for this step.[^12][^13]"
+        },
+        {
+          "code": "codex -c 'mcp_oauth_callback_url=\"http://localhost:8765/callback\"' -c mcp_oauth_callback_port=8765 mcp add salesforce --url https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads --oauth-client-id YOUR_CLIENT_ID",
+          "label": "run in your terminal"
+        },
+        {
+          "text": "give your admin the exact callback that codex prints, including any suffix. register a local agent. in `~/.codex/config.toml` replace `YOUR_CLIENT_ID` under `[mcp_servers.salesforce.oauth]` with your consumer key. keep the saved `callback_url`.[^12]"
+        },
+        {
+          "code": "codex -c 'mcp_oauth_callback_url=\"http://localhost:8765/callback\"' -c mcp_oauth_callback_port=8765 mcp login salesforce",
+          "label": "sign in after registration"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "register a local agent with `http://localhost:8787/callback` for desktop. merge this into `~/.cursor/mcp.json` and sign in through your browser.[^15][^16]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"salesforce\": {\n      \"url\": \"https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads\",\n      \"auth\": {\n        \"CLIENT_ID\": \"YOUR_CLIENT_ID\"\n      }\n    }\n  }\n}",
+          "label": "grok build desktop"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "on a team cloud, everyone can use an admin’s server. bots using that connection can read records with the signer’s salesforce permissions.[^17][^28] dusk’s docs show no private option for oauth servers.[^17]\n\nif you’re a team cloud admin, sign in only with a salesforce account whose read access every teammate may share. limit the agent’s scope to **Opportunity** → **Read**.[^4][^28]"
+        },
+        {
+          "text": "bots inherit all enabled global servers by default. under **Tools** → **Access** → **MCP servers**, exclude salesforce from each bot you control that doesn’t need it.[^17]"
+        },
+        {
+          "text": "open **Plugins** → **MCP servers** → **Add server**. paste the read-only url and save.[^17]"
+        },
+        {
+          "code": "https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads",
+          "label": "server url"
+        },
+        {
+          "text": "edit the saved server. under **Sign-in app** → **Client ID**, enter `YOUR_CLIENT_ID` for now and save. copy the redirect uri the editor shows. the port stays fixed for this server address. register a local agent with that exact redirect uri.[^17][^4]"
+        },
+        {
+          "code": "http://127.0.0.1:<port>/mcp-oauth/callback",
+          "label": "redirect format"
+        },
+        {
+          "text": "under **Sign-in app** → **Client ID**, replace `YOUR_CLIENT_ID` with the consumer key. leave **Client secret** blank for local use. save, confirm the redirect matches, then click **Sign in**.[^17][^32]"
+        },
+        {
+          "text": "approve in salesforce. if you’re connecting from another computer, the return page won’t load. copy its full address into **Redirect URL** and choose **Complete sign-in**. finish within five minutes in the same session. keep that address private.[^17]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "the full server inherits your permissions unless a scope narrows them. apex and flows in system mode can exceed those permissions. code, flows and packages can keep running for other users after the chat. use a sandbox first for admin work.[^mcp.salesforce.access][^1]",
+    "rows": [
+      {
+        "label": "deals",
+        "cells": [
+          "read stage and close date",
+          "create, edit or delete opportunities"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "orders",
+        "cells": [
+          "find an order",
+          "cancel it or issue a refund"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "fields",
+        "cells": [
+          "inspect picklist values",
+          "create custom fields and validation rules"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ],
+    "after": "deleted a deal? open **App Launcher** → **Recycle Bin**. select it and click **Restore**. you usually have 15 days.[^18][^19]"
+  },
+  "first": {
+    "ask": "ask me for one salesforce opportunity id. read only that deal. return its stage and close date. make no changes.",
+    "why": "open **Opportunities** and copy the id from the deal’s url. compare **Stage** and **Close Date** under **Details**.[^20][^21]\n\nif either field is missing, review your field permissions.[^28]"
+  },
+  "sections": [
+    {
+      "h": "will salesforce ask before changing a deal?",
+      "md": "**Don’t require consent** skips prompts unless a skill asks. **Require consent every 15 minutes** covers reads too. each approval lasts 15 minutes.[^1]"
+    },
+    {
+      "h": "when do reads cost flex credits?",
+      "md": "salesforce didn’t meter agent actions at launch in december 2026. it promises 30 days’ written notice before metering starts. personal agents will use included actions before flex credits.[^23][^29]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "the **MCP Servers** page is missing",
+      "why": "your org may lack the mcp service permission.",
+      "fix": "confirm your edition, then ask salesforce support to enable `MCPService`",
+      "src": [
+        14
+      ]
+    },
+    {
+      "see": "a user can’t authorize the app",
+      "why": "the agent requires a permission set they lack.",
+      "fix": "assign them the agent’s permission set under **Manage Assignments**.",
+      "src": [
+        4,
+        5
+      ]
+    },
+    {
+      "see": "sign-in fails on the redirect",
+      "why": "the callback must match exactly.",
+      "fix": "compare the host, port and path with the agent’s redirect uri. on claude code v2.1.229, upgrade to v2.1.231 or later.",
+      "src": [
+        6,
+        9,
+        24
+      ]
+    },
+    {
+      "see": "`INVALID_OPERATION` during a read-only dispatch",
+      "why": "the action needs write access. salesforce rolled it back.",
+      "fix": "to stay read-only, ask for stage and close date by opportunity id instead of running the skill. use `dispatch` only for intended changes.",
+      "src": [
+        1,
+        2
+      ]
+    },
+    {
+      "see": "your org blocks the standard login",
+      "why": "your org requires my domain.",
+      "fix": "find **My Domain Name** under **Setup** → **My Domain**. for read-only production access, use `https://api.salesforce.com/platform/mcp/v1/d/YOUR_MY_DOMAIN/platform/sobject-reads`",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "simpler": "for one deal, read **Details** in **Opportunities**.[^21] use hosted mcp for org data and [salesforce dx mcp](/mcp/salesforce-dx) for apex tests and metadata deployments.[^22]",
+  "faq": [
+    {
+      "q": "can i reuse my headless 360 beta setup?",
+      "a": "register again and switch to `platform/headless` before the beta retires on march 8, 2027. your old external client app won’t carry over.[^25]"
+    },
+    {
+      "q": "how do i pause access for everyone?",
+      "a": "open **Setup** → **API Catalog** → **MCP Servers**. select the server and click **Deactivate**. this cuts access for every app using that server.[^5][^26]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "salesforce: server tools and dispatch controls",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/salesforce-mcp.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: sobject reads",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/sobject-reads.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "left main: assign the manage headless toolkit permission set",
+      "url": "https://docs.leftmainrei.co/v1/docs/how-to-connect-claude-to-leftmain",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce developers japan: prepare your org and create an opportunity scope",
+      "url": "https://developer.salesforce.com/jpblogs/2026/12/headless-toolkit-app-agent-identity-jp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce geek: agent scope limits and server activation",
+      "url": "https://salesforcegeek.in/connect-claude-salesforce-hosted-mcp-server-headless-toolkit/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: register an agent with oauth",
+      "url": "https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_register_an_agent_web_server_flow.htm&language=en_US&type=5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: server urls by org type",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/server-urls.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: configure claude",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/claude.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: salesforce in claude general availability",
+      "url": "https://claude.com/changelog/salesforce-in-claude-is-generally-available",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp and oauth callbacks",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: configuration overrides",
+      "url": "https://developers.openai.com/codex/config-advanced.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "avnish yadav: hosted mcp service permission",
+      "url": "https://avnishyadav.com/blogs/day-4-salesforce-headless-360-enable-configure-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: desktop mcp and static oauth",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: cursor configuration",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/cursor.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "duskbotai: custom mcp servers",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "provisio partners: recycle bin retention and recovery",
+      "url": "https://provisiosupport.helpdocsite.com/general-salesforce/access-the-recycle-bin-system-admin-users",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cabincrm: restore records in lightning experience",
+      "url": "https://cabincrm.app/how-to/salesforce-restore-from-recycle-bin/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce developers: record ids in lightning urls",
+      "url": "https://developer.salesforce.com/blogs/2018/01/heres-need-know-new-url-format-lightning",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce trailhead: opportunity details",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/automated-compliance-with-business-rules-engine-and-context-service/execute-opportunity-rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: hosted servers and salesforce dx",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/mcp-solutions.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: agent usage and metering notice",
+      "url": "https://www.salesforce.com/news/stories/agents-pricing-packaging-update/?bc=DB",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce developers: matching oauth callback urls",
+      "url": "https://developer.salesforce.com/docs/platform/mobile-sdk/guide/connected-apps-howto.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: moving from headless 360",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/salesforce-mcp-server.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: activate standard servers",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/activate-mcp-servers.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: salesforce plugin setup and beta migration",
+      "url": "https://support.claude.com/en/articles/16952184-set-up-salesforce-in-claude-for-your-organization",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce developers: agent identity, scopes and field permissions",
+      "url": "https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce trailhead: included agent actions and flex credits",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/headless-toolkit-app-quick-look/get-to-know-the-headless-toolkit-app",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connector action restrictions",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: add the salesforce plugin",
+      "url": "https://support.claude.com/en/articles/16952186-use-salesforce-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: local and hosted client credentials",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/client-connection-overview.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

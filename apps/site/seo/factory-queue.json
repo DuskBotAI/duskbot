@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 121,
+ "ready": 128,
  "pages": [
   {
    "order": 1,
@@ -7020,7 +7020,147 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 171,
+   "page": "/mcp/supabase",
+   "type": "mcp",
+   "record": "seo/pages/mcp/supabase.json",
+   "cluster": "mcp",
+   "search": "supabase mcp",
+   "volume": 2900,
+   "difficulty": 27,
+   "ready": true,
+   "also": [
+    "supabase mcp server 390/15"
+   ],
+   "must_have": "project_ref and read_only in the address, prompt injection from rows, never on production: use what the docs say",
+   "facts": [
+    "mcp.supabase"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 172,
+   "page": "/mcp/salesforce",
+   "type": "mcp",
+   "record": "seo/pages/mcp/salesforce.json",
+   "cluster": "mcp",
+   "search": "salesforce mcp",
+   "volume": 2400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "salesforce mcp server 720/11"
+   ],
+   "must_have": "hosted servers for org data. sister page /mcp/salesforce-dx covers the developer server: one line that says which is which. the exact address pattern, the external client app, editions",
+   "facts": [
+    "mcp.salesforce"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 173,
+   "page": "/mcp/zapier",
+   "type": "mcp",
+   "record": "seo/pages/mcp/zapier.json",
+   "cluster": "mcp",
+   "search": "zapier mcp",
+   "volume": 2400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "zapier mcp server 320/8"
+   ],
+   "must_have": "tasks each call uses is the thing that decides it: state the count from zapier's docs. the address people get is per server or shared: use the docs",
+   "facts": [
+    "mcp.zapier"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 174,
+   "page": "/mcp/linkedin",
+   "type": "mcp",
+   "record": "seo/pages/mcp/linkedin.json",
+   "cluster": "mcp",
+   "search": "linkedin mcp",
+   "volume": 1900,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "linkedin mcp server 590/8"
+   ],
+   "must_have": "no official server that the sources show. the community one signs in as you in a browser and linkedin's own help page on automated tools forbids that kind of tool: the risk to the account comes before the setup. never help anyone get round limits or detection",
+   "facts": [
+    "mcp.linkedin"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 175,
+   "page": "/mcp/grafana",
+   "type": "mcp",
+   "record": "seo/pages/mcp/grafana.json",
+   "cluster": "mcp",
+   "search": "grafana mcp",
+   "volume": 1900,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "grafana mcp server 590/7"
+   ],
+   "must_have": "the cloud hosted server and the local one for self-hosted grafana. --disable-write, rbac, service account token",
+   "facts": [
+    "mcp.grafana"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 176,
+   "page": "/mcp/splunk",
+   "type": "mcp",
+   "record": "seo/pages/mcp/splunk.json",
+   "cluster": "mcp",
+   "search": "splunk mcp",
+   "volume": 880,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "splunk mcp server 720/7"
+   ],
+   "must_have": "an app from splunkbase on your own instance, encrypted token, roles and capabilities, the address pattern",
+   "facts": [
+    "mcp.splunk"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 177,
+   "page": "/mcp/filesystem",
+   "type": "mcp",
+   "record": "seo/pages/mcp/filesystem.json",
+   "cluster": "mcp",
+   "search": "filesystem mcp server",
+   "volume": 880,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "filesystem mcp 590/16"
+   ],
+   "must_have": "claude code, codex and cursor already read files, so this is mostly for claude desktop: say that early. pin the version, node version, windows paths, what allowed folders and roots mean",
+   "facts": [
+    "mcp.filesystem"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 121
+ "written": 128
 }

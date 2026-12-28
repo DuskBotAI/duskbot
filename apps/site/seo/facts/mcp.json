@@ -752,6 +752,110 @@
     }
    }
   },
+  "gong": {
+   "name": "Gong",
+   "maker": "Gong",
+   "kind": "official",
+   "url": "https://help.gong.io/docs/about-gong-mcp-server",
+   "connect": {
+    "via": "url",
+    "name": "gong",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "gong",
+     "source": "https://www.gong.io/press/gong-partnering-with-microsoft-to-enable-enterprises-to-automate-workflows-act-faster-and-win-more-revenue-with-ai",
+     "label": "gong: microsoft partnership and mcp server",
+     "checked": "2026-12-29",
+     "quote": "teams can connect Microsoft 365 Copilot to Gong’s MCP Server"
+    },
+    "address": {
+     "value": "https://mcp.gong.io/mcp",
+     "source": "https://help.gong.io/docs/enable-supported-ai-tools-for-gong",
+     "label": "gong: server address for ai tools",
+     "checked": "2026-12-29",
+     "quote": "https://mcp.gong.io/mcp"
+    },
+    "runs": {
+     "value": "remote, hosted by gong",
+     "source": "https://raw.githubusercontent.com/cursor/plugins/main/third_party/gong/README.md",
+     "label": "grok build: gong plugin and hosted server",
+     "checked": "2026-12-29",
+     "quote": "Gong's official hosted [Model Context Protocol](https://modelcontextprotocol.io/) server."
+    },
+    "sign_in": {
+     "value": "oauth with your gong account",
+     "source": "https://help.gong.io/docs/create-an-integration-to-connect-to-the-mcp-server",
+     "label": "gong: mcp server authentication",
+     "checked": "2026-12-29",
+     "quote": "The MCP server uses OAuth to authenticate requests."
+    },
+    "needs": {
+     "value": "a paid gong seat. collaborators can’t connect",
+     "source": "https://help.gong.io/docs/enable-supported-ai-tools-for-gong",
+     "label": "gong: seat requirements",
+     "checked": "2026-12-29",
+     "quote": "have a paid Gong seat. Collaborator accounts cannot connect to the Gong MCP server."
+    },
+    "admin": {
+     "value": "a gong tech admin creates the integration first",
+     "source": "https://help.gong.io/docs/enable-supported-ai-tools-for-gong",
+     "label": "gong: admin setup",
+     "checked": "2026-12-29",
+     "quote": "A tech admin creates the integration in Gong"
+    },
+    "read_only": {
+     "value": "approve only read access when you connect to gong",
+     "source": "https://help.gong.io/docs/enable-supported-ai-tools-for-gong",
+     "label": "gong: read and write access when connecting",
+     "checked": "2026-12-29",
+     "quote": "Running an agent needs write access. If you approved only read access when you connected the Gong connector:"
+    },
+    "cost": {
+     "value": "ai analysis of calls and emails uses gong credits",
+     "source": "https://help.gong.io/docs/guide-optimize-credit-consumption-for-mcp-server-tools-and-apis",
+     "label": "gong: credit consumption for ai analysis",
+     "checked": "2026-12-29",
+     "quote": "MCP server tools and APIs consume Gong credits when they analyze calls and emails to generate AI insights."
+    },
+    "free_lookups": {
+     "value": "call searches, transcripts, workspace and id lookups use no gong credits",
+     "source": "https://help.gong.io/docs/how-mcp-server-tools-and-apis-consume-credits",
+     "label": "gong: tools that use no credits",
+     "checked": "2026-12-29",
+     "quote": "The search_conversations, get_transcript, get_session_context, search_crm_entities, and search_person_entities tools do not consume Gong credits"
+    },
+    "personal_access": {
+     "value": "personal access limits the app to what you can already see in gong",
+     "source": "https://help.gong.io/docs/about-gong-mcp-server",
+     "label": "gong: personal access",
+     "checked": "2026-12-29",
+     "quote": "Each team member connects with their own Gong credentials and can only access data they are already permitted to view in Gong."
+    },
+    "writes": {
+     "value": "only run_agent can create or update records in gong or your crm",
+     "source": "https://help.gong.io/docs/about-gong-mcp-server",
+     "label": "gong: what agents can change",
+     "checked": "2026-12-29",
+     "quote": "When run_agent runs a Gong agent, the agent's actions can create or update data in Gong or the CRM. The other tools are read-only."
+    },
+    "callback": {
+     "value": "gong accepts only https redirect addresses",
+     "source": "https://raw.githubusercontent.com/cursor/plugins/main/third_party/gong/README.md",
+     "label": "grok build: gong redirect requirements",
+     "checked": "2026-12-29",
+     "quote": "Gong accepts only `https://` redirects."
+    },
+    "manual_scopes": {
+     "value": "a blank scope field grants the permissions your admin configured",
+     "source": "https://help.gong.io/docs/create-an-integration-to-connect-to-the-mcp-server",
+     "label": "gong: manual integration permissions",
+     "checked": "2026-12-29",
+     "quote": "If you leave the scope field empty, Gong grants the scopes configured on the integration."
+    }
+   }
+  },
   "grafana": {
    "name": "Grafana",
    "maker": "Grafana Labs",
@@ -839,6 +943,75 @@
      "label": "grafana: service account tokens",
      "checked": "2026-12-29",
      "quote": "Service account access tokens inherit permissions from the service account."
+    }
+   }
+  },
+  "home-assistant": {
+   "name": "Home Assistant",
+   "maker": "Home Assistant",
+   "kind": "official",
+   "url": "https://www.home-assistant.io/integrations/mcp_server/",
+   "connect": {
+    "via": "url",
+    "name": "home-assistant",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "home assistant",
+     "source": "https://www.home-assistant.io/blog/2025/02/05/release-20252/",
+     "label": "home assistant: mcp server announcement",
+     "checked": "2026-12-29",
+     "quote": "Home Assistant can both be an MCP server and an MCP client."
+    },
+    "address": {
+     "value": "https://YOUR_HOME_ASSISTANT_HOST/api/mcp",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: main mcp server url",
+     "checked": "2026-12-29",
+     "quote": "They only apply to the main URL (/api/mcp), shown as Main URL in Settings > System > AI."
+    },
+    "runs": {
+     "value": "on your own home assistant instance",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: built-in mcp server",
+     "checked": "2026-12-29",
+     "quote": "With this integration, Home Assistant is the MCP server."
+    },
+    "sign_in": {
+     "value": "oauth 2.0 with pkce",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "Home Assistant implements the standard Model Context Protocol, including OAuth 2.0 with PKCE"
+    },
+    "needs": {
+     "value": "new setups require an administrator and enable every tool set by default",
+     "source": "https://www.home-assistant.io/blog/2026/10/07/release-202610/",
+     "label": "home assistant: new mcp server defaults",
+     "checked": "2026-12-29",
+     "quote": "New setups expose everything Home Assistant has to offer, including anything added later, and only allow administrator accounts to connect."
+    },
+    "read_only": {
+     "value": "turn on read-only in the main url settings",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: read-only tools",
+     "checked": "2026-12-29",
+     "quote": "Read-only\nIf the main URL only exposes AI tools that are marked as not changing anything, such as getting the current state of your home."
+    },
+    "exposure": {
+     "value": "device control uses exposed entities. the home assistant tool set reaches every entity",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: choosing ai tools",
+     "checked": "2026-12-29",
+     "quote": "Device control only accesses the entities you expose to voice assistants. Home Assistant accesses everything and requires an administrator account."
+    },
+    "claude_access": {
+     "value": "claude web and desktop connect from the cloud",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: connecting claude",
+     "checked": "2026-12-29",
+     "quote": "Claude connects to your MCP server from the cloud, also when you use Claude Desktop. Your Home Assistant instance must be accessible from the internet."
     }
    }
   },
@@ -1623,6 +1796,85 @@
     }
    }
   },
+  "postgres": {
+   "name": "Postgres MCP Pro",
+   "maker": "Crystal DBA",
+   "kind": "community",
+   "url": "https://github.com/crystaldba/postgres-mcp",
+   "connect": {
+    "via": "command",
+    "name": "postgres",
+    "auth": "none",
+    "env": {
+     "DATABASE_URI": "postgresql://mcp_reader@localhost:5432/demo_shop"
+    }
+   },
+   "facts": {
+    "made_by": {
+     "value": "crystal dba, now maintained by johann schleier-smith",
+     "source": "https://raw.githubusercontent.com/crystaldba/postgres-mcp/v0.4.0/SPEC.md",
+     "label": "crystal dba: project stewardship",
+     "checked": "2026-12-29",
+     "quote": "Postgres MCP Pro was created by Crystal DBA.\nIt is now maintained by Johann Schleier-Smith"
+    },
+    "command": {
+     "value": "uvx postgres-mcp --access-mode=restricted",
+     "source": "https://github.com/claude-world/claude-world-examples/blob/main/examples/mcp-setup.md",
+     "label": "claude world: restricted postgres mcp launch command",
+     "checked": "2026-12-29",
+     "quote": "uvx postgres-mcp --access-mode=restricted"
+    },
+    "runs": {
+     "value": "on your computer over stdio",
+     "source": "https://raw.githubusercontent.com/crystaldba/postgres-mcp/v0.4.0/SPEC.md",
+     "label": "crystal dba: local transport",
+     "checked": "2026-12-29",
+     "quote": "Running as a local stdio server"
+    },
+    "sign_in": {
+     "value": "postgres login in the connection uri",
+     "source": "https://github.com/crystaldba/postgres-mcp",
+     "label": "crystal dba: connection settings",
+     "checked": "2026-12-29",
+     "quote": "\"DATABASE_URI\": \"postgresql://username:password@localhost:5432/dbname\""
+    },
+    "needs": {
+     "value": "postgres 15 or later",
+     "source": "https://github.com/crystaldba/postgres-mcp",
+     "label": "crystal dba: supported postgres versions",
+     "checked": "2026-12-29",
+     "quote": "Postgres 15 and later are supported"
+    },
+    "python": {
+     "value": "python 3.12 or later for the uvx command",
+     "source": "https://github.com/crystaldba/postgres-mcp",
+     "label": "crystal dba: prerequisites",
+     "checked": "2026-12-29",
+     "quote": "Docker *or* Python 3.12 or higher."
+    },
+    "read_only": {
+     "value": "use --access-mode=restricted and a separate role with only the grants you need",
+     "source": "https://github.com/crystaldba/postgres-mcp",
+     "label": "crystal dba: restricted mode and role permissions",
+     "checked": "2026-12-29",
+     "quote": "**Use restricted mode** (`--access-mode=restricted`) unless the agent needs to write, so that a client can only run read-only SQL.\n- **Use a least-privilege database role** in the connection URI, so the server can only reach the data it needs."
+    },
+    "default_access": {
+     "value": "unrestricted sql, including writes and schema changes",
+     "source": "https://github.com/crystaldba/postgres-mcp",
+     "label": "crystal dba: default access mode",
+     "checked": "2026-12-29",
+     "quote": "In the default unrestricted access mode that includes running arbitrary SQL, including writes and DDL."
+    },
+    "function_limit": {
+     "value": "restricted mode in 0.4.0 can still call some functions outside its allowlist",
+     "source": "https://github.com/crystaldba/postgres-mcp/releases/tag/v0.4.0",
+     "label": "crystal dba: remaining restriction in 0.4.0",
+     "checked": "2026-12-29",
+     "quote": "Known limitation in restricted mode: `alias.name` on an ordinary table, view or subquery can still call a function that is not on the allowlist"
+    }
+   }
+  },
   "power-bi": {
    "name": "Power BI",
    "maker": "Microsoft",
@@ -1994,6 +2246,13 @@
      "label": "aws: servicenow mcp user identity",
      "checked": "2026-12-29",
      "quote": "Every request runs as the signed-in ServiceNow user."
+    },
+    "refresh": {
+     "value": "public oauth clients need another sign-in when the access token expires",
+     "source": "https://www.servicenow.com/docs/r/platform-security/authentication/authorization-workflow.html",
+     "label": "servicenow: oauth refresh tokens by client type",
+     "checked": "2026-12-29",
+     "quote": "Make a POST request to refresh the access token (private clients only)"
     }
    }
   },
@@ -2255,6 +2514,96 @@
      "label": "splunk: mcp server 2.2 release notes",
      "checked": "2026-12-29",
      "quote": "Token expiration defaults to 30 days, and users can create tokens valid for up to 365 days."
+    }
+   }
+  },
+  "stripe": {
+   "name": "Stripe",
+   "maker": "Stripe",
+   "kind": "official",
+   "url": "https://docs.stripe.com/mcp",
+   "connect": {
+    "via": "url",
+    "name": "stripe",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "stripe",
+     "source": "https://docs.stripe.com/mcp",
+     "label": "stripe: model context protocol",
+     "checked": "2026-12-29",
+     "quote": "Let your AI agents interact with the Stripe API by using our MCP server."
+    },
+    "address": {
+     "value": "https://mcp.stripe.com",
+     "source": "https://docs.stripe.com/mcp",
+     "label": "stripe: manual mcp setup",
+     "checked": "2026-12-29",
+     "quote": "\"url\": \"https://mcp.stripe.com\""
+    },
+    "runs": {
+     "value": "stripe hosts the server",
+     "source": "https://github.com/stripe/ai",
+     "label": "stripe: ai repository",
+     "checked": "2026-12-29",
+     "quote": "Stripe hosts a remote MCP server at `https://mcp.stripe.com`."
+    },
+    "sign_in": {
+     "value": "oauth with your stripe account",
+     "source": "https://docs.stripe.com/mcp",
+     "label": "stripe: mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "Use OAuth when a client accesses Stripe on behalf of your Stripe user account."
+    },
+    "needs": {
+     "value": "an admin controls mcp access separately for live mode and sandboxes",
+     "source": "https://docs.stripe.com/mcp",
+     "label": "stripe: team mcp access",
+     "checked": "2026-12-29",
+     "quote": "If you’re an administrator, you can enable or disable MCP access for your entire team in the Dashboard. Configure access separately for live mode and sandbox environments."
+    },
+    "read_only": {
+     "value": "at sign-in, choose read for what you need and none for everything else",
+     "source": "https://docs.bicycle.ai/docs/connectors-available/setup/stripe/",
+     "label": "bicycle: stripe oauth permission picker",
+     "checked": "2026-12-29",
+     "quote": "For investigation-only use, set the groups you need to Read and leave everything else None."
+    },
+    "default_access": {
+     "value": "stripe can preselect write access at sign-in",
+     "source": "https://dev.to/desty2k/restricting-mcp-connectors-to-read-only-access-57pf",
+     "label": "wojciech wentland: stripe oauth permission presets",
+     "checked": "2026-12-29",
+     "quote": "Read and Write presets, Write preselected"
+    },
+    "refunds": {
+     "value": "with oauth, you approve refunds before money moves",
+     "source": "https://stripe.com/blog/give-your-agents-controlled-access-to-analyze-your-data-and-move-funds",
+     "label": "stripe: agent access and money movement",
+     "checked": "2026-12-29",
+     "quote": "You need to confirm every action that moves money, including a refund or payout"
+    },
+    "void_invoice": {
+     "value": "you can’t undo voiding a finalized invoice",
+     "source": "https://docs.stripe.com/api/invoices/void",
+     "label": "stripe: void an invoice",
+     "checked": "2026-12-29",
+     "quote": "Mark a finalized invoice as void. This cannot be undone."
+    },
+    "session": {
+     "value": "oauth sessions end 14 days after you first grant access",
+     "source": "https://docs.stripe.com/mcp",
+     "label": "stripe: oauth session expiry",
+     "checked": "2026-12-29",
+     "quote": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorisation."
+    },
+    "key_change": {
+     "value": "from 11 january 2027, use oauth or an agent api key",
+     "source": "https://docs.stripe.com/mcp",
+     "label": "stripe: mcp api key changes",
+     "checked": "2026-12-29",
+     "quote": "Starting 11 January 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys."
     }
    }
   },
@@ -2637,11 +2986,11 @@
      "quote": "Click Tools and Agents and add or remove tools"
     },
     "cost": {
-     "value": "free during early access",
+     "value": "free during early access, pricing and plans may change at general availability",
      "source": "https://support.zendesk.com/hc/en-us/articles/11398710406554-Understanding-Zendesk-Bridge-and-allowing-external-AI-agents-to-perform-actions-in-Zendesk-EAP",
      "label": "zendesk: bridge pricing during early access",
      "checked": "2026-12-29",
-     "quote": "During the EAP, Zendesk Bridge is available without charge."
+     "quote": "During the EAP, Zendesk Bridge is available without charge. However, plan packaging and pricing might change when the feature becomes generally available."
     },
     "eap_end": {
      "value": "zendesk plans to run the open eap through 26 february 2027",
@@ -2658,11 +3007,11 @@
      "quote": "Newly created external AI agents are active by default."
     },
     "changes": {
-     "value": "the app asks for confirmation before making changes",
-     "source": "https://support.zendesk.com/hc/en-us/articles/11400026079130-Connecting-external-AI-agents-to-the-Zendesk-MCP-server-or-Zendesk-AI-agents-EAP",
-     "label": "zendesk: confirming proposed changes",
+     "value": "confirmation depends on your ai app’s approval settings",
+     "source": "https://support.zendesk.com/hc/en-us/articles/11662655046682-Announcing-new-supported-AI-plugins-for-Zendesk-Bridge",
+     "label": "zendesk: plugin permissions and confirmation",
      "checked": "2026-12-29",
-     "quote": "The agent proposes the change and asks for human confirmation before making any changes."
+     "quote": "Actions that create or change Zendesk data remain subject to Zendesk permissions and the confirmation controls provided by the external AI provider."
     }
    }
   }

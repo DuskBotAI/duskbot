@@ -1,0 +1,304 @@
+{
+  "path": "/mcp/splunk",
+  "type": "mcp",
+  "server": "splunk",
+  "part": "data",
+  "title": "Splunk MCP server setup, URL and encrypted token",
+  "nav": "splunk",
+  "h1": "how to connect splunk mcp with an encrypted token",
+  "description": "Connect Splunk MCP to Claude Code, Claude, Codex or Grok Build. Get the server URL and encrypted token, then limit access to fired alerts.",
+  "keyword": "splunk mcp",
+  "keywords": [
+    "splunk mcp server",
+    "splunk mcp server setup",
+    "splunk mcp server url",
+    "splunk mcp encrypted token",
+    "splunk mcp claude code",
+    "splunk mcp codex",
+    "splunk mcp cursor",
+    "splunk cloud mcp"
+  ],
+  "tags": [
+    "mcp",
+    "splunk",
+    "logs",
+    "observability",
+    "security"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/grafana",
+    "/mcp/databricks",
+    "/mcp/okta",
+    "/mcp/kubernetes"
+  ],
+  "art": {
+    "label": "Splunk",
+    "props": [
+      "s-server",
+      "p-magnifier"
+    ],
+    "bubble": "what fired overnight?"
+  },
+  "og_line": "see what fired without opening the logs.",
+  "answer": "splunk’s official mcp server uses `{{mcp.splunk.address}}` on splunk cloud.[^mcp.splunk.made_by][^mcp.splunk.address] sign in with the mcp app’s encrypted token as a bearer token.[^mcp.splunk.sign_in]\n\nyour role needs `mcp_tool_execute`. the token acts as you, with your existing index access.[^1][^2] on fresh 2.2 installs, your app can cancel background searches and delete their results.[^12]",
+  "before": "in splunk web, open **Apps** → **Manage Apps**. find **Splunk MCP Server** and its **Version**. eligible cloud deployments include it from 10.6. otherwise, ask your admin to install [splunkbase app 7931](https://splunkbase.splunk.com/app/7931) on your search head.[^2][^3]\n\nask your admin to set up access first. these menus follow 2.2.\n\n1. allow api access. token authentication defaults to off. choose **Settings** → **Tokens** → **Enable Token Authentication**.[^3][^4] on cloud, add the client’s source ip to `search-ui` for splunk web.[^1]\n2. under **Settings** → **Roles**, select a limited role. add `mcp_tool_execute` under **Capabilities**. review **Indexes** → **Included** and inherited access. `mcp_tool_admin` bypasses role restrictions on tools.[^1][^5]\n3. for the first question, keep only `splunk_list_fired_alerts`. restrict each other tool under **Setting** → **Tools** → **>** → **Edit roles** → **Roles allowed** → **Save**. choose other authorized roles. an empty list grants access to everyone with `mcp_tool_execute`.[^1][^8]\n\nskip personal tokens for claude team and enterprise. everyone using the shared connector gets that token’s access. see the oauth option below.[^6]\n\nfrom 2.1, creating your own token takes `mcp_edit_tokens_own` and `edit_tokens_own`. otherwise, ask an admin to issue yours.[^7]\n\nopen **Splunk MCP Server** → **Setting** → **Encrypted Tokens** → **Create token**. choose a short expiry, then **Create** → **Copy token**. splunk shows it once.[^7]\n\nexpand **How to set up your MCP client**. use that full url in place of the cloud example, especially on enterprise. keep the token and generated json out of chat and git.[^7][^3]",
+  "after": "look for `splunk_list_fired_alerts` in your app’s tools. if you requested alerts alone and see other tools, review the role mappings before proceeding.[^1][^8]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "keep `--header` last so it doesn’t consume the server name or url as arguments.[^9]",
+      "claude": "for a personal connection, choose **API key** → **Authorization: Bearer**. paste only the encrypted token because claude adds the prefix.[^6]",
+      "cursor": "grok build asks by default. expand `splunk_run_query` to inspect the index and time range before approving.[^11][^8]"
+    },
+    "steps": {
+      "codex": [
+        {
+          "text": "splunk mcp 2.2 lists an open codex issue, `MCPAI-279`. the native url connection can fail at startup.[^16][^17]"
+        },
+        {
+          "text": "use the `mcp-remote` workaround from the codex issue. this third-party bridge runs locally with node.js and receives your token.[^14][^17]"
+        },
+        {
+          "text": "set `SPLUNK_MCP_TOKEN` in the environment that starts codex. use the encrypted token without `Bearer`. replace `YOUR_STACK` below and replace any existing splunk entry.[^10][^17]"
+        },
+        {
+          "label": "paste into ~/.codex/config.toml",
+          "code": "[mcp_servers.splunk]\ncommand = \"npx\"\nargs = [\n  \"-y\",\n  \"mcp-remote\",\n  \"https://YOUR_STACK.splunkcloud.com/en-US/splunkd/__raw/services/mcp\",\n  \"--header\",\n  \"Authorization: Bearer ${SPLUNK_MCP_TOKEN}\",\n]\nenv_vars = [\"SPLUNK_MCP_TOKEN\"]\nenabled_tools = [\"splunk_list_fired_alerts\"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 60"
+        },
+        {
+          "text": "restart codex. `enabled_tools` limits this connection to fired alerts.[^10][^8]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "claude **Research** can call tools without further approval. fresh 2.2 installs enable background searches and cancellation. upgrades leave those tools off.[^6][^12] on cloud with machine data lake, ask your admin to restrict `mdl_*` tools by role.[^1][^8]",
+    "rows": [
+      {
+        "label": "alert rules",
+        "cells": [
+          "read schedules, trigger conditions and throttle settings",
+          "no"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "fired alerts",
+        "cells": [
+          "list recent firings by app or severity",
+          "no"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "quick searches",
+        "cells": [
+          "run searches and read matching events and aggregates with `splunk_run_query`",
+          "no, with the default safe commands"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "background searches",
+        "cells": [
+          "fetch results by search id",
+          "start a job or cancel it and delete its results"
+        ],
+        "src": [
+          12
+        ]
+      },
+      {
+        "label": "mdl promotions (eligible cloud deployments only)",
+        "cells": [
+          "preview data and list promotion jobs",
+          "start or cancel eligible jobs, pause or resume eligible streaming promotions"
+        ],
+        "src": [
+          8,
+          19
+        ]
+      }
+    ],
+    "after": "long or repeated searches can increase charges under your splunk license.[^mcp.splunk.cost] after cancellation, rerun the search for a new `sid`. otherwise, results last 30 minutes by default.[^12]"
+  },
+  "first": {
+    "ask": "use only splunk_list_fired_alerts. what’s the newest unexpired alert you can see? return only its name, app, time and severity, or say none. don’t open the results.",
+    "why": "compare the newest row in **Activity** → **Triggered Alerts**. clear the **App** and **Severity** filters.[^2][^13]\n\nmissing an alert? it needs **Add to Triggered Alerts**. entries expire after 24 hours by default.[^13]"
+  },
+  "sections": [
+    {
+      "h": "which port does splunk mcp use?",
+      "md": "splunk web uses 443. existing direct connections can use `https://YOUR_SPLUNK_HOST:8089/services/mcp` with management port access.[^3][^14] on cloud, that route uses `search-api` instead of `search-ui`.[^1]"
+    },
+    {
+      "h": "how do we give each claude user their own login?",
+      "md": "oauth is on by default from splunk cloud 10.5.2506.8. splunk’s table lists 10.3.2512.11 as the minimum, but its troubleshooting says 10.3.x isn’t supported. on 10.3 or 10.4, ask your splunk contact first.[^15]\n\nfor mcp 2.2, ask your admin to register `https://claude.ai/api/mcp/auth_callback` under **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**.[^15][^6]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\nin [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]"
+    },
+    {
+      "h": "how do i revoke one token?",
+      "md": "open **Setting** → **Encrypted Tokens**. select the token’s three-dot menu and choose **Deactivate**. deleting the encryption key invalidates everyone’s existing tokens.[^7]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "a regular splunk rest token fails",
+      "why": "splunk expects an encrypted mcp token.",
+      "fix": "create one inside the mcp app. send the `Bearer` prefix only once.",
+      "src": [
+        7,
+        14
+      ]
+    },
+    {
+      "see": "claude can’t reach splunk over your vpn",
+      "why": "remote connectors run from anthropic’s cloud, even on desktop.",
+      "fix": "allow anthropic’s ip ranges on port 443 or use an eligible enterprise mcp tunnel.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "see": "codex reports `Transport channel closed, when send initialized notification`",
+      "why": "splunk lists a compatibility issue with codex’s native http connection, `MCPAI-279`.",
+      "fix": "replace the native url entry with the `mcp-remote` configuration in the codex steps above. restart codex.",
+      "src": [
+        16,
+        17
+      ]
+    },
+    {
+      "see": "your token stops working before its expiry",
+      "why": "the encryption key can expire first.",
+      "fix": "ask your admin to review **Setting** → **Encrypted Tokens** → **Encryption key**. get a replacement token under a valid key.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "simpler": "investigating one incident? open **Activity** → **Triggered Alerts**. filter by **App** and **Severity**. share only the alert name and time you need help interpreting.[^13]",
+  "faq": [
+    {
+      "q": "do i need splunk ai assistant?",
+      "a": "no. it adds tools like `saia_explain_spl`. core searches work without it.[^1][^8]"
+    },
+    {
+      "q": "why did splunk run the wrong saved search?",
+      "a": "when two apps share a search name, splunk picks the first app alphabetically. pass `app` alongside `saved_search_name` to choose the right one.[^18]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "splunk: mcp server 2.2 setup and role mapping",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/set-up-the-splunk-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: alert tools, permissions and safe search commands",
+      "url": "https://www.splunk.com/en_us/blog/artificial-intelligence/splunk-mcp-server-2-0.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cisco: splunk mcp server installation and setup",
+      "url": "https://www.cisco.com/c/en/us/support/docs/observability/splunk-platform/splunk-cloud/8/SPLK056783-splunk-mcp-server-2-0-new-features-and-setup-guide.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: enable or disable token authentication",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.9/authenticate-into-the-splunk-platform-with-tokens/enable-or-disable-token-authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: roles, capabilities and inherited index access",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.9/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connector credentials, network access and approvals",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: create and revoke encrypted mcp tokens",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/manage-encrypted-tokens-for-splunk-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: mcp server 2.2 tools and search limits",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/use-and-manage-mcp-server-tools/mcp-server-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: claude code connection and header order",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/connect-splunk-mcp-server-to-other-products-and-clients/connect-claude-to-splunk-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool permissions",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp credentials and tool approval",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: background search defaults and cancellation",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/use-and-manage-mcp-server-tools/run-long-running-searches-with-splunk-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: triggered alerts and retention",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/alert-and-respond/alerting-manual/10.9/view-and-update-alerts/triggered-alerts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: web endpoint and encrypted bearer token configuration",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/connecting-to-the-mcp-server-and-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: oauth client registration and compatibility",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/connect-splunk-mcp-server-to-other-products-and-clients/oauth-for-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: mcp server 2.2 known codex issue",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/release-notes/known-issues",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex: splunk handshake failure and mcp-remote workaround",
+      "url": "https://github.com/openai/codex/issues/20982",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: saved search app selection",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/use-and-manage-mcp-server-tools/run-saved-search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "splunk: mcp server 2.2 release notes and mdl eligibility",
+      "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/release-notes/mcp-server-release-notes",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

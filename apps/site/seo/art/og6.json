@@ -2172,6 +2172,12 @@
   "hash": "d9ad8932bf0ad89d"
  },
  {
+  "id": "mcp--filesystem",
+  "seo": "/mcp/filesystem",
+  "alt": "connect the filesystem mcp server: a green pixel bot standing beside the Filesystem mark on a hill under a blue pixel sky",
+  "hash": "128ad60c60c99436"
+ },
+ {
   "id": "mcp--github",
   "seo": "/mcp/github",
   "alt": "connect the github mcp server: a blue pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
@@ -2182,6 +2188,12 @@
   "seo": "/mcp/godot",
   "alt": "connect the godot mcp server: a yellow pixel bot standing beside the Godot mark on a hill under a blue pixel sky",
   "hash": "56a6eaa6a5805699"
+ },
+ {
+  "id": "mcp--grafana",
+  "seo": "/mcp/grafana",
+  "alt": "connect the grafana mcp server: an indigo pixel bot standing beside the Grafana mark on a hill under a blue pixel sky",
+  "hash": "4e4977514ece44a3"
  },
  {
   "id": "mcp--jira",
@@ -2200,6 +2212,12 @@
   "seo": "/mcp/linear",
   "alt": "connect the linear mcp server: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
   "hash": "2ea2ff2a80ac06da"
+ },
+ {
+  "id": "mcp--linkedin",
+  "seo": "/mcp/linkedin",
+  "alt": "connect the linkedin mcp server: a mint pixel bot standing beside the LinkedIn mark on a hill under a blue pixel sky",
+  "hash": "3b7e6140960b1a93"
  },
  {
   "id": "mcp--microsoft-learn",
@@ -2232,6 +2250,12 @@
   "hash": "c9d8e6ee7924449e"
  },
  {
+  "id": "mcp--salesforce",
+  "seo": "/mcp/salesforce",
+  "alt": "connect the salesforce mcp server: a mint pixel bot standing beside the Salesforce mark on a hill under a blue pixel sky",
+  "hash": "093aaf67cb48adb1"
+ },
+ {
   "id": "mcp--salesforce-dx",
   "seo": "/mcp/salesforce-dx",
   "alt": "connect the salesforce dx mcp server: a green pixel bot standing beside the Salesforce DX mark on a hill under a blue pixel sky",
@@ -2250,6 +2274,18 @@
   "hash": "8cf5af039bc44bff"
  },
  {
+  "id": "mcp--splunk",
+  "seo": "/mcp/splunk",
+  "alt": "connect the splunk mcp server: a purple pixel bot standing beside the Splunk mark on a hill under a blue pixel sky",
+  "hash": "c2bfc89c5111eea1"
+ },
+ {
+  "id": "mcp--supabase",
+  "seo": "/mcp/supabase",
+  "alt": "connect the supabase mcp server: an indigo pixel bot standing beside the Supabase mark on a hill under a blue pixel sky",
+  "hash": "08b6a9a10a73e224"
+ },
+ {
   "id": "mcp--terraform",
   "seo": "/mcp/terraform",
   "alt": "connect the terraform mcp server: an indigo pixel bot standing beside the Terraform mark on a hill under a blue pixel sky",
@@ -2260,6 +2296,12 @@
   "seo": "/mcp/unity",
   "alt": "connect the unity mcp server: a yellow pixel bot standing beside the Unity mark on a hill under a blue pixel sky",
   "hash": "8b918ab8412202b2"
+ },
+ {
+  "id": "mcp--zapier",
+  "seo": "/mcp/zapier",
+  "alt": "connect the zapier mcp server: an orange pixel bot standing beside the Zapier mark on a hill under a blue pixel sky",
+  "hash": "27cd83c19a270940"
  },
  {
   "id": "personal-ai-agent",

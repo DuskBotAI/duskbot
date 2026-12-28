@@ -1,0 +1,246 @@
+{
+  "path": "/guides/openclaw-memory",
+  "type": "guide",
+  "title": "How OpenClaw memory works and why it forgets",
+  "nav": "openclaw memory",
+  "h1": "how does openclaw memory work?",
+  "description": "Find the note OpenClaw saved, see what reached the model, import memory from other tools and rebuild search without losing your chats.",
+  "keyword": "openclaw memory",
+  "keywords": [
+    "openclaw memory.md",
+    "openclaw remember",
+    "openclaw memory not working"
+  ],
+  "tags": [
+    "openclaw",
+    "memory",
+    "search"
+  ],
+  "related": [
+    "/guides/openclaw-qmd",
+    "/guides/openclaw-obsidian",
+    "/guides/claude-code-memory",
+    "/guides/restart-openclaw",
+    "/guides/openclaw-heartbeat"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-notebook",
+      "p-magnifier"
+    ],
+    "bubble": "did it save that?"
+  },
+  "og_line": "a missing search result can still be on disk.",
+  "answer": "openclaw saves memory as markdown files in `~/.openclaw/workspace` by default.[^commands.openclaw-memory.storage] ask it to save decisions in `MEMORY.md` and preferences in `USER.md` at the workspace root. daily notes go under `memory/` by date.[^1][^13] if it forgets, find the line on disk first. then run `openclaw memory search \"query\"` with a distinctive word from it.[^1][^11]",
+  "table": {
+    "h": "where does openclaw keep my notes and when does it read them?",
+    "intro": "on the computer running the gateway, run `openclaw agents list` to find your agent's workspace. openclaw doesn't merge notes from old workspaces.[^2][^13]\n\nhere's what the default `memory-core` plugin keeps with sqlite.[^17][^commands.openclaw-memory.default_engine]",
+    "cols": [
+      "file or index",
+      "what it holds",
+      "when openclaw uses it",
+      "after an index reset"
+    ],
+    "rows": [
+      {
+        "label": "`MEMORY.md`",
+        "cells": [
+          "lasting decisions and short summaries",
+          "at the start of eligible private chats. groups, channels, subagents and cron jobs skip it",
+          "file stays"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "`USER.md` (optional)",
+        "cells": [
+          "current preferences and how you like to work",
+          "at session start, with a separate limit of 4,000 characters",
+          "file stays"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      },
+      {
+        "label": "`memory/YYYY-MM-DD.md` or `memory/YYYY-MM-DD-<slug>.md`",
+        "cells": [
+          "daily notes and the discussion behind decisions",
+          "today's and yesterday's notes can load on the first turn after `/new` or `/reset` in chat. older notes are searchable",
+          "files stay"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "sqlite index in `openclaw-agent.sqlite`",
+        "cells": [
+          "pieces of notes for keyword search and embeddings for matching by meaning",
+          "when you or your agent search",
+          "index and cached embeddings cleared"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i get openclaw to remember a decision?",
+      "md": "**ask your agent to save the decision and name the file it changed.** it should confirm only after writing the note.[^1]\n\nif you decide to send invoices on fridays, ask for the billing day in `MEMORY.md` and the discussion in the day's note.[^1][^commands.openclaw-memory.daily_notes] if you prefer a short invoice summary, put that preference in `USER.md` and replace it when it changes.[^3]\n\nopen **Agent settings → Files** in the control ui. look for the line about friday in the root `MEMORY.md` file. if the file is missing, choose **Add file**, enter the decision and select **Save**.[^8]\n\nby default, before summarizing a long chat, openclaw silently asks the agent to save important details.[^commands.openclaw-memory.auto_flush] the built-in plugin appends to the daily note. if the sandbox blocks writes, openclaw skips the save and summarizes anyway.[^1]\n\nif the decision exists only in chat, use **Import memory → From past sessions** to preview and import trusted excerpts. look under `memory/session-backfill/<agent-id>/` for the dated copies.[^5]"
+    },
+    {
+      "h": "why did openclaw miss a line i can see in memory.md?",
+      "md": "**compare the file on disk with the part the model saw.** after a reply, send `/context list` in the chat.[^commands.openclaw-commands.chat_context][^7]\n\nfind `MEMORY.md` under `Injected workspace files` and compare `raw` with `injected`. a smaller second number means the model got a shortened copy. the file on disk stays intact.[^7][^9]\n\nstartup files get 20,000 characters each and 60,000 in total by default.[^6] `USER.md` has a lower cap.[^commands.openclaw-memory.user_limit] move detailed logs into `memory/` and leave a short decision in the main file.[^1]\n\n**using codex inside openclaw?** when memory tools are available, codex reads `MEMORY.md` through them. ask it to use `memory_get` with the file path.[^9][^1]\n\n**looking for yesterday's note?** sending `/new` or `/reset` alone doesn't call the model. recent daily notes can load when you send your next message.[^commands.openclaw-memory.daily_startup] ask the agent to use `memory_search` for older details.[^1]"
+    },
+    {
+      "h": "how do i import memory from codex, claude code or hermes?",
+      "md": "**open Settings → Import memory in the control ui.** you need `operator.admin` access. choose the destination agent, review the filenames, select the collections and confirm.[^commands.openclaw-memory.import_admin][^8]\n\nif the list is empty, look for the originals on the gateway computer. opening the dashboard on your laptop won't make its files visible to a remote gateway.[^commands.openclaw-memory.import_host]\n\n- **codex**. openclaw copies `MEMORY.md` and `memory_summary.md` from `~/.codex/memories` or `CODEX_HOME/memories` into the `memory/imports/codex/` folder.[^1]\n- **[claude code](/guides/claude-code-memory)**. markdown from `~/.claude/projects/*/memory` and any configured `autoMemoryDirectory` goes into the `memory/imports/claude-code/` folder.[^1]\n- **hermes**. look for copies of `memories/MEMORY.md` and `memories/USER.md` in the `memory/imports/hermes/` folder.[^19]\n\nopenclaw leaves the originals alone and skips credentials, settings and transcripts. you can search the copies. importing leaves the agent's own `MEMORY.md` unchanged.[^commands.openclaw-memory.import][^1]\n\n**Replace existing imports** overwrites conflicting copies after a verified backup. if you want those changes, enable it, refresh and confirm.[^1][^8]"
+    },
+    {
+      "h": "what if openclaw memory search finds nothing?",
+      "md": "**search for a distinctive word from the saved line before stopping the gateway.** terminal search updates the index before it returns.[^5][^commands.openclaw-memory.search_sync]\n\nreplace `query` with your word and add `--json` at the end for the results below. search uses the default agent unless you add `--agent <id>` with your agent's id.[^1][^5]\n\n```sh\nopenclaw memory search \"query\"\n```\n\n| what you see | what to do next |\n| --- | --- |\n| `{\"results\":[]}` | no match. try the exact filename.[^5][^11] if `memory_get` can read the file, look for a matching rule in `memory.search.excludePaths` before rebuilding.[^10] |\n| `stale: true` | read `warning` and `action` for the next step. after a folder change, let the automatic rebuild finish and search again.[^5][^4] |\n| `\"status\":\"disabled\"` | memory is off even if the command succeeded. check that `memory.search.enabled` is `true` for this agent.[^5][^10] |\n| search finds the note but the agent forgets | send `/active-memory status` in chat. if paused, use `/active-memory on` for this session.[^15] by default, active memory searches deeper when you ask about the past and ordinary recall finds no strong match.[^14] |\n\nif `plugins.slots.memory` selects another plugin, terminal memory search is unavailable. rebuilding the built-in index won't fix that plugin.[^5]\n\nfor old search collections, follow the [qmd migration steps](/guides/openclaw-qmd) first.[^4] the [obsidian wiki](/guides/openclaw-obsidian) works alongside the memory plugin.[^1]"
+    },
+    {
+      "h": "how do i rebuild the index without losing my chats?",
+      "md": "**confirm the note exists, then rebuild the index in place.** the default database is `~/.openclaw/agents/<agentId>/agent/openclaw-agent.sqlite` and it also holds sessions and transcripts. never delete it or its `-wal`, `-shm` or `-journal` files. rebuilding can't recover lost chats.[^4]\n\nstop the gateway for memory status, indexing and reset.[^commands.openclaw-memory.gateway_running] replies pause across all channels.[^20] in an interactive terminal, run `openclaw gateway stop` for an installed service. for a foreground gateway, press **Ctrl-C** in its terminal.[^12]\n\nreplace `<agent-id>` including the brackets with the id from `openclaw agents list` throughout.[^2] `--deep` calls the embedding provider. rebuilding can cost money.[^5][^4]\n\n```sh\nopenclaw memory status --agent <agent-id> --deep\n```\n\n- `Embeddings: unavailable` means you should verify the provider, credentials and model first.[^4]\n- `Vector store: unavailable` means the sqlite accelerator didn't load. search still works more slowly.[^4]\n\nfor persistent stale results or an `index identity` mismatch, rebuild and compare status. openclaw keeps the old index until the replacement is ready.[^5][^commands.openclaw-memory.force_index]\n\n```sh\nopenclaw memory index --agent <agent-id> --force --verbose\nopenclaw memory status --agent <agent-id> --deep\n```\n\n**need to discard cached embeddings too?** use this pair instead. reset asks for confirmation and clears the index and cache. your markdown files, sessions and transcripts stay.[^commands.openclaw-memory.reset_prompt][^commands.openclaw-memory.rebuild_index]\n\n```sh\nopenclaw memory reset --agent <agent-id>\nopenclaw memory index --agent <agent-id>\n```\n\nif indexing fails, keep the database files. run `openclaw backup create --verify` before further repairs. keep the archive private because it includes credentials.[^4][^18]\n\nstart the service with `openclaw gateway start` or run `openclaw gateway run` in the foreground.[^12] repeat the same search and look for the saved line.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does openclaw delete daily notes after 30 days?",
+      "a": "no. a dated note loses half its ranking weight in hybrid search after 30 days. the file stays until you delete it. `MEMORY.md` and `USER.md` keep their weight.[^11][^16]"
+    },
+    {
+      "q": "can openclaw remember something i said in another chat?",
+      "a": "yes. the same agent can recall private chats by default when `session.dmScope` is unset or `\"main\"` with no binding override. direct message isolation turns that default off. groups and channels are excluded from this feature.[^commands.openclaw-memory.private_recall][^10] background indexing can send eligible chats to your embedding provider and cost money before your first search.[^10]"
+    },
+    {
+      "q": "can i search my notes without an openai api key?",
+      "a": "yes. openclaw defaults to openai embeddings for matching by meaning. for keyword search alone, set `memory.search.provider` to `\"none\"` in `openclaw.json` and look for `fts-only` in memory status.[^10][^11]"
+    },
+    {
+      "q": "can a memory make openclaw ask before running commands?",
+      "a": "a note can remind the agent to ask. it can't enforce that rule.[^1] by default, openclaw can run commands for the trusted owner without prompting. use [approval settings](/guides/is-openclaw-safe) for a firm limit.[^agents.openclaw.permission_default][^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw memory files, imports and automatic saves",
+      "url": "https://docs.openclaw.ai/concepts/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw workspace locations and file editor",
+      "url": "https://docs.openclaw.ai/concepts/agent-workspace",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw preferences and private session limits",
+      "url": "https://docs.openclaw.ai/concepts/user-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "built-in memory search and safe sqlite recovery",
+      "url": "https://docs.openclaw.ai/concepts/memory-builtin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw memory commands and search results",
+      "url": "https://docs.openclaw.ai/cli/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "workspace file limits and daily notes after a reset",
+      "url": "https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how to read the openclaw context report",
+      "url": "https://docs.openclaw.ai/concepts/context",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "control ui file editing and memory import permissions",
+      "url": "https://docs.openclaw.ai/web/control-ui/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "workspace files in the model prompt and codex behavior",
+      "url": "https://docs.openclaw.ai/concepts/system-prompt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw memory settings, excluded paths and private chat recall",
+      "url": "https://docs.openclaw.ai/reference/memory-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "keyword search, embedding providers and note ranking",
+      "url": "https://docs.openclaw.ai/concepts/memory-search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stopping and starting a service or foreground gateway",
+      "url": "https://docs.openclaw.ai/help/faq/logging-and-debugging",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw memory on a remote gateway computer",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "when active memory searches before a reply",
+      "url": "https://docs.openclaw.ai/concepts/active-memory/how-it-works",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "active memory controls for the current chat",
+      "url": "https://docs.openclaw.ai/concepts/active-memory/session-controls",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how long openclaw keeps memory files",
+      "url": "https://docs.openclaw.ai/help/faq/sandboxing-and-memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the default openclaw memory plugin",
+      "url": "https://docs.openclaw.ai/tools/plugin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "creating and verifying an openclaw backup",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes memory files and their import destination",
+      "url": "https://docs.openclaw.ai/install/migrating-hermes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how the openclaw gateway connects all channels",
+      "url": "https://docs.openclaw.ai/concepts/architecture",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

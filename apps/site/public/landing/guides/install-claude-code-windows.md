@@ -29,7 +29,7 @@ commands from the docs, read 28 december 2026. [1] [3]
 | a linux prompt in ubuntu [1] [3] | linux in wsl. use wsl 2 for the bash sandbox | `curl -fsSL https://claude.ai/install.sh \| bash` |
 | the installer has finished [1] [5] | a fresh window in the same shell | run `claude --version` first. if you see a version number, run `claude` in your project folder and sign in |
 
-see also: [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [install codex cli](https://dusk.bot/guides/install-codex-cli), [install claude code](https://dusk.bot/guides/install-claude-code)
 
 ## how do i install claude code in powershell?
 
@@ -114,7 +114,7 @@ where.exe claude
 
 if the error appears **inside wsl**, look for `~/.local/bin/claude` in linux. if the file exists, follow the installer's **setup notes** to add `~/.local/bin` to your linux `PATH`. [2]
 
-if vs code reports exit code 1, choose **show logs** to see what failed. [12] for a read-only report on the install and settings, run this in the terminal. [1]
+if vs code reports [exit code 1](https://dusk.bot/guides/claude-code-exited-with-code-1), choose **show logs** to see what failed. [12] for a read-only report on the install and settings, run this in the terminal. [1]
 
 ```
 claude doctor
@@ -156,8 +156,6 @@ restart claude code in your project. open the sandbox panel from the claude code
 
 choose the mode with **regular permissions** to keep reviewing commands. wait for claude code to confirm the sandbox is on. if you see only **dependencies**, the panel shows what's missing. [4]
 
-see also: [claude code sandbox](https://dusk.bot/guides/claude-code-sandbox)
-
 ## questions
 
 ### does claude code work on windows 10?
@@ -193,11 +191,11 @@ no. the [claude plans that include claude code](https://dusk.bot/ai-plans/claude
 
 ## read next
 
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
+- [**how to install claude code on ubuntu** use your laptop to sign in on a server.](https://dusk.bot/guides/install-claude-code-ubuntu)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

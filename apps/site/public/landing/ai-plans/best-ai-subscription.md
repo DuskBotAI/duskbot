@@ -86,7 +86,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 we compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers.
 
-see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [muse pricing](https://dusk.bot/ai-plans/muse)
+see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 
 ## why am i paying for api use on top of my subscription?
 
@@ -155,6 +155,6 @@ none of these plans covers every task without limits. on chatgpt plus, you can s
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

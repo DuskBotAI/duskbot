@@ -45,7 +45,7 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 
 ## did antigravity replace gemini cli?
 
-yes, if you used the free tier, google ai pro or google ai ultra. google moved those accounts to antigravity cli on 18 june 2026. [1] you can still use gemini cli with a gemini code assist standard or enterprise license. [1]
+yes, if you used the free tier, google ai pro or google ai ultra. google moved those accounts to antigravity cli on 18 june 2026. [1] you can still use [gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli) with a gemini code assist standard or enterprise license. [1]
 
 antigravity and claude code both work in the terminal, vs code and jetbrains. [17] [16] antigravity also works in xcode and android studio. [17]
 
@@ -136,11 +136,11 @@ yes, if you start a google remote agent or a claude code cloud session. [12] [6]
 
 ## read next
 
+- [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
 - [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
-- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**pi vs claude code** same model. different permissions.](https://dusk.bot/vs/pi-vs-claude-code)
+- [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -50,6 +50,8 @@ no guests, guest emails or meeting link.
 add this event?
 ```
 
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+
 ## good jobs for it
 
 - **keep confirmed exhibition dates visible.** add an all-day entry.
@@ -113,8 +115,6 @@ give the date, time zone and duration. ambiguity costs calendar space.
 **expecting sending approval to catch guest emails**
 
 event creation is a change. ask to review before creation.
-
-see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal)
 
 ## questions
 

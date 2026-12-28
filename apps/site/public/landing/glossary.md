@@ -19,3 +19,4 @@ the words around ai agents, in plain english, each with an example.
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**what does grok mean?** a word from mars for when it clicks.](https://dusk.bot/glossary/what-does-grok-mean)

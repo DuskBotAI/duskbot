@@ -1,0 +1,179 @@
+{
+  "path": "/guides/hermes-agent-kanban",
+  "type": "guide",
+  "title": "Set up Hermes Agent Kanban with three linked cards",
+  "nav": "hermes kanban",
+  "h1": "how do i use kanban in hermes agent?",
+  "description": "Create a Hermes Agent Kanban board for a writing job. Link three cards, inspect the draft the reviewer received and find out why a task hasn't started.",
+  "keyword": "hermes agent kanban",
+  "keywords": [
+    "hermes kanban"
+  ],
+  "tags": [
+    "hermes",
+    "kanban",
+    "tasks",
+    "how to"
+  ],
+  "related": [
+    "/guides/hermes-agent-dashboard",
+    "/guides/hermes-agent-use-cases",
+    "/guides/best-model-for-hermes-agent",
+    "/guides/uninstall-hermes-agent",
+    "/vs/hermes-agent-vs-opencode"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Hermes Agent",
+    "props": [
+      "s-notebook",
+      "p-folder"
+    ],
+    "bubble": "where’s the draft?"
+  },
+  "og_line": "give the reviewer the brief and the draft.",
+  "answer": "hermes agent kanban is a shared task board that survives restarts.[^commands.hermes-kanban.what][^1] run `hermes kanban list` in your terminal or `/kanban list` in chat.[^commands.hermes-kanban.cli] add cards with `hermes kanban create`, assign them with `--assignee` and link them with `--parent`.[^2] a running gateway starts ready work automatically.[^commands.hermes-kanban.gateway_dispatch] workers get their parent cards' summaries.[^commands.hermes-kanban.parent_results]",
+  "table": {
+    "h": "what goes on the first three cards?",
+    "intro": "**give the reviewer the brief as well as the draft.** in this example, a library needs a sign for a closed book drop. readers should take returns to the front desk. the brief gives no reopening date.\n\nmake the outline and draft parents of the review card. the reviewer gets both summaries and can catch a date the writer made up.[^2][^commands.hermes-kanban.parent_results]",
+    "cols": [
+      "card title",
+      "starts with",
+      "what to do",
+      "done when"
+    ],
+    "rows": [
+      {
+        "label": "outline",
+        "cells": [
+          "the library brief",
+          "put the closure first, then say where to go",
+          "the summary preserves the brief and the outline"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "draft",
+        "cells": [
+          "the outline summary",
+          "write a sign someone can read at the book drop",
+          "the summary contains the full sign"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "review",
+        "cells": [
+          "both earlier summaries",
+          "compare the sign with the brief",
+          "the summary gives the final wording and any corrections"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i create a board and switch back to it?",
+      "md": "**use `--switch` to make the new board active when you create it.**[^commands.hermes-kanban.boards][^2]\n\nrun `hermes kanban boards list` in your terminal. a fresh install shows `default`. you can skip `hermes kanban init` because the first kanban command handles setup.[^1][^3]\n\nfor a new board called `library`, run these commands. look for the board name, database path and task counts.[^2][^commands.hermes-kanban.board_show]\n\n```sh\nhermes kanban boards create library --switch\nhermes kanban boards show\n```\n\nto return to an existing board, run `hermes kanban boards switch library` or `hermes kanban boards switch default` in your terminal.[^1] the examples below use `--board library` so they work even if another board is active.[^2]\n\nwhen you're finished, `hermes kanban boards rm library` archives the board. you can restore it by moving its folder back. for permanent deletion with no recovery, add `--delete`.[^commands.hermes-kanban.board_remove][^1]"
+    },
+    {
+      "h": "where does hermes store my cards, and who can read them?",
+      "md": "**any agent on the board can read and comment on your cards.** keep private client notes and keys out of briefs and summaries.[^1][^4]\n\nhermes keeps a separate sqlite database for each board.[^3]\n\n- `default` uses `~/.hermes/kanban.db`[^commands.hermes-kanban.storage]\n- `library` uses `~/.hermes/kanban/boards/library/kanban.db`[^2]\n\na worker's kanban tools see only its assigned board.[^commands.hermes-kanban.worker_scope] its terminal runs locally by default, with your account's file access.[^1][^commands.hermes-vps.local_files]\n\nif a dangerous command would trigger an approval prompt, the worker's default `approvals.single_query_mode` setting of `deny` blocks it.[^4][^7]"
+    },
+    {
+      "h": "how do i make the draft wait for the outline?",
+      "md": "**add `--parent` when you create the draft.** once a worker has started it, adding the link is too late.[^1]\n\nrun `hermes kanban assignees` to see agent names. these examples use `default` on a single install. if separate hermes installations share the database, use unique names. each has a `default` and the wrong one could claim the card.[^1][^2]\n\nif you haven't connected a [model](/guides/best-model-for-hermes-agent), run `hermes model` in your terminal first.[^commands.hermes-commands.model] a running gateway can start the outline as soon as you create it.[^commands.hermes-kanban.gateway_dispatch]\n\n**outline.** run this first in bash or zsh, then copy the `id` from the response without its quotes.[^3]\n\n```sh\nhermes kanban --board library create \"outline\" \\\n  --assignee default \\\n  --body \"the book drop is closed. return books at the front desk. no reopening date is known. include this brief and an outline for the sign in your completion summary.\" \\\n  --json\n```\n\n**draft.** replace `OUTLINE_ID` with that id. save the draft's own `id` for the review.[^2][^3]\n\n```sh\nhermes kanban --board library create \"draft\" \\\n  --assignee default \\\n  --parent OUTLINE_ID \\\n  --body \"write the sign from the outline. put the full text in your completion summary. a separate card handles review.\" \\\n  --json\n```\n\n**review.** replace both ids. repeating `--parent` gives the reviewer both summaries.[^2][^commands.hermes-kanban.parent_results]\n\n```sh\nhermes kanban --board library create \"review\" \\\n  --assignee default \\\n  --parent OUTLINE_ID --parent DRAFT_ID \\\n  --body \"compare the draft with the brief. remove unsupported details. put the final sign and any corrections in your completion summary.\" \\\n  --json\n```\n\nsave the review id and run `hermes kanban --board library list` to see the cards. while the outline is unfinished, the others wait. a card whose parents have already finished starts in `ready`.[^2][^commands.hermes-kanban.parent_wait]"
+    },
+    {
+      "h": "what starts the work?",
+      "md": "**the gateway's dispatcher looks for ready cards every 60 seconds by default.** it checks every board, so switching boards won't pause work.[^commands.hermes-kanban.gateway_dispatch][^2]\n\nrun `hermes gateway list` to see what's running. starting the full gateway also connects configured messaging channels and lets scheduled jobs run when due.[^2][^6]\n\n- if the full gateway is already running, you can go straight to watching the cards.[^1]\n- for a stopped background service on linux or macos, run `hermes gateway start` in your terminal.[^2]\n- without a service, run `hermes gateway run` in another terminal and leave it open. use this on wsl too.[^2]\n\nfor live updates, run `hermes kanban --board library watch` in a spare terminal. look for the outline to finish before the draft starts.[^1][^3]"
+    },
+    {
+      "h": "how do i see what the reviewer received?",
+      "md": "**use `context` to read the reviewer's instructions and `runs` to read what it wrote.** replace `REVIEW_ID` with the last id you saved.[^commands.hermes-kanban.context][^2]\n\n```sh\nhermes kanban --board library context REVIEW_ID\nhermes kanban --board library runs REVIEW_ID --json\n```\n\nafter the draft finishes, look under **Parent task results** for the brief and the draft. once review is `done`, read the completed run's `summary` for the final sign.[^1][^3]\n\nhermes gives workers their tools automatically.[^commands.hermes-kanban.agent_tools] `kanban_show` reads the card, earlier attempts and comments.[^1] `kanban_complete` saves the handoff. a worker missing information can ask for help with `kanban_block` instead.[^4]"
+    },
+    {
+      "h": "why is a card stuck?",
+      "md": "**a card that hasn't reached `ready` can be waiting for a parent. a `ready` card is waiting for the dispatcher.**[^3]\n\nread the events on the stuck card. replace `<id>` with its task id, including the `t_` prefix.[^1][^2]\n\n```sh\nhermes kanban --board library show <id>\nhermes kanban --board library diagnostics\n```\n\n**the review card hasn't reached `ready`.** look at the draft first. if it's blocked, resolve that before touching review.[^commands.hermes-kanban.parent_wait]\n\nby default, diagnostics flags a `ready` card nobody claims within 30 minutes as `stranded_in_ready`.[^commands.hermes-kanban.stranded_ready]\n\n**`ready` with `skipped_nonspawnable`.** the assignee's name might be wrong. hermes won't choose a substitute.[^commands.hermes-kanban.unknown_assignee] pick a name from `hermes kanban assignees` and use it for `<profile>` in `hermes kanban --board library assign <id> <profile>`[^2]\n\n**`ready` with the right name.** look for `kanban.dispatch_profiles` in diagnostics. omitting the key allows any existing agent. an empty list, a blank value or `null` means this installation claims nothing.[^commands.hermes-kanban.dispatch_profiles][^1]\n\n**the gateway is running and the assignee is right.** run `hermes kanban --board library dispatch --dry-run` and look for `Guarded (<reason>): <task id>`. reasons include a rate limit, an authentication error or a recent successful run.[^commands.hermes-kanban.dispatch_guard][^2]\n\n**`blocked` with `gave_up`.** hermes blocks the card after `kanban.failure_limit` consecutive failures to start a worker, 2 by default. fix the cause, then run `hermes kanban --board library unblock <id>` to resume retries.[^commands.hermes-kanban.failure_limit][^1]\n\n**`blocked` for missing information.** replace `<text>` with your answer, keeping the quotes. the next worker reads your comment when it picks the task back up.[^2]\n\n```sh\nhermes kanban --board library comment <id> \"<text>\"\nhermes kanban --board library unblock <id>\n```"
+    },
+    {
+      "h": "when should i use /kanban in chat?",
+      "md": "**use `/kanban --board library list` to see progress while your agent is busy.** gateway chats process board commands immediately.[^5]\n\nif you create a card in a gateway chat, `/kanban create` subscribes that chat by default. when work finishes or blocks, `notify+wake` sends a message and can start another agent turn.[^1][^commands.hermes-kanban.chat_wake]\n\nto keep the result out of a group chat, create the card in a terminal. that won't subscribe the group.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does hermes desktop show a different board?",
+      "a": "desktop remembers its own selection. on the **Kanban** page, choose **Board** beside the title and pick `library` from the list. this leaves the terminal's current board alone.[^1]"
+    },
+    {
+      "q": "can i keep the draft as a file?",
+      "a": "yes. ask the worker to include the file in `artifacts` when it calls `kanban_complete` so hermes saves a copy as an attachment. hermes deletes the default `scratch` folder on completion. don't count on recovering files left only there.[^commands.hermes-kanban.scratch_cleanup][^1]"
+    },
+    {
+      "q": "can hermes split a brief into cards for me?",
+      "a": "yes. add `--triage` to `hermes kanban create` with a title. by default the gateway asks a model to split triage work into tasks and choose agents automatically. set `kanban.auto_decompose` to `false` to leave those cards waiting for you.[^1][^2]"
+    },
+    {
+      "q": "does hermes send kanban usage data to nous?",
+      "a": "sharing usage metrics is off by default. if you opt in, they can include when you first used a kanban tool. choose **No thanks** at setup or set `telemetry.shared_metrics.send` to `false` to stop future uploads. that leaves earlier uploads in place.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes kanban boards, worker tools and task handoffs",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes terminal commands for boards, tasks and the gateway",
+      "url": "https://hermesagent.com/docs/reference/cli-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes tutorial on linked tasks and completion summaries",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban-tutorial",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes worker assignments, reviews and failure events",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban-worker-lanes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes slash commands in chat",
+      "url": "https://hermesagent.com/docs/reference/slash-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on what starts with the full gateway",
+      "url": "https://hermesagent.com/docs/user-guide/features/web-dashboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes security and approval rules for unattended work",
+      "url": "https://hermesagent.com/docs/user-guide/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes usage metrics and sharing with nous",
+      "url": "https://hermesagent.com/docs/developer-guide/relay-shared-metrics",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

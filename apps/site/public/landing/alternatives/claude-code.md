@@ -24,7 +24,7 @@ opencode is an open source coding agent that reads `CLAUDE.md` when there’s no
 - you want to switch between claude and other providers in one chat. opencode supports that. [11]
 - you already use github copilot. copilot cli can take a github issue through to a pull request. [34]
 
-see also: [claude code harness](https://dusk.bot/guides/claude-code-harness), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
+see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
 
 ## what can i take with me when i switch from claude code?
 
@@ -52,6 +52,8 @@ if you have chatgpt plus, open [codex cli](https://dusk.bot/ai-plans/claude-code
 choose claude code and select the chat. if you connect to a remote server, codex looks for chats there. [1]
 
 ask codex to compare the chat with the actual changes before it edits anything. the last fix you discussed might still be missing from the files.
+
+see also: [codex vs opencode](https://dusk.bot/ai-plans/codex-vs-opencode), [cursor alternatives](https://dusk.bot/alternatives/cursor)
 
 ## which alternatives can i use without a paid plan?
 
@@ -166,11 +168,11 @@ no. the monthly api credits included with claude max and ultra don’t cover cla
 
 ## read next
 
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**claude.md vs agents.md** one set of rules, no symlink needed.](https://dusk.bot/guides/claude-md-vs-agents-md)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
-- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
-- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

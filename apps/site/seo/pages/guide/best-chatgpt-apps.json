@@ -1,0 +1,323 @@
+{
+  "path": "/guides/best-chatgpt-apps",
+  "type": "guide",
+  "title": "9 best ChatGPT apps by job, with prompts to copy",
+  "nav": "best chatgpt apps",
+  "h1": "what are the best chatgpt apps to connect?",
+  "description": "Compare nine apps inside ChatGPT, see which can change your files or send messages, and copy a first prompt for each.",
+  "keyword": "best chatgpt apps",
+  "keywords": [
+    "best chatgpt apps",
+    "chatgpt apps",
+    "best apps in chatgpt",
+    "best chatgpt plugins",
+    "chatgpt app directory",
+    "how to add apps to chatgpt",
+    "chatgpt connected apps"
+  ],
+  "answer": "**our picks for the best chatgpt apps are gmail for unread mail, slack for channel recaps and canva for editable slides.** openai now offers them as plugins, which can bundle skills with the apps it once called connectors.[^1][^4] open **Plugins** in the chatgpt sidebar to find and add them.[^4]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "plugins",
+    "connected-apps",
+    "permissions",
+    "prompts"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-email",
+    "/guides/does-copilot-use-chatgpt",
+    "/guides/can-chatgpt-make-videos",
+    "/guides/chatgpt-for-small-business",
+    "/guides/chatgpt-prompts"
+  ],
+  "art": {
+    "props": [
+      "s-plug",
+      "p-magnifier"
+    ],
+    "bubble": "can it send?"
+  },
+  "og_line": "which apps can read, edit or send?",
+  "table": {
+    "h": "which chatgpt app should i use for each job?",
+    "intro": "**start with the app that already has the information you need.** we chose these nine for distinct everyday jobs, using openai’s plugin directory and help articles read in the us on 29 december 2026. we didn’t run hands-on tests. where openai gives no minimum chatgpt plan, we say so.",
+    "cols": [
+      "app",
+      "best for",
+      "can it make changes?",
+      "plan or catch"
+    ],
+    "rows": [
+      {
+        "label": "gmail",
+        "cells": [
+          "finding questions in unread mail that still need a reply",
+          "yes, it can draft and send email",
+          "openai lists sending for plus, pro, business and enterprise on the web only"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "google calendar",
+        "cells": [
+          "finding gaps between meetings",
+          "yes, it can create, update, or delete events",
+          "no minimum plan stated"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "google contacts",
+        "cells": [
+          "finding a work number by name or company",
+          "no, contact lookup is read only",
+          "no minimum plan stated"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "google drive",
+        "cells": [
+          "comparing drafts or finding a project brief",
+          "yes, it can edit, share or delete files with permission",
+          "no minimum stated. docs, sheets and slides use this app"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "slack",
+        "cells": [
+          "channel recaps and tracing a decision back to its thread",
+          "yes, an admin can allow reminders and file uploads",
+          "plus, pro, business, enterprise or edu. keyword search works on every slack plan"
+        ],
+        "src": [
+          2,
+          9
+        ]
+      },
+      {
+        "label": "notion",
+        "cells": [
+          "turning meeting notes into tasks",
+          "yes, it can create pages and update task status",
+          "no minimum plan stated"
+        ],
+        "src": [
+          10
+        ]
+      },
+      {
+        "label": "canva",
+        "cells": [
+          "turning notes into editable slides or a flyer",
+          "yes, it saves designs to your canva account",
+          "no chatgpt minimum stated. generating designs uses canva ai credits"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "spotify",
+        "cells": [
+          "finding podcasts and playlists",
+          "yes, it can make a custom playlist on spotify premium",
+          "openai’s directory gives no minimum chatgpt plan. spotify’s 23 march 2026 update says you can hear audio previews and full podcast episodes without signing in"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "apple messages",
+        "cells": [
+          "finding an agreement buried in a text conversation",
+          "yes, it asks before sending by default",
+          "all chatgpt plans, only in the desktop app on macs with apple silicon"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where’s the chatgpt app directory and how do i add an app?",
+      "md": "**every chatgpt plan can browse the plugin directory.**[^4] the apps you can use depend on your plan, country, device, workspace and role.[^4]\n\n1. open **Plugins** in the sidebar on web, desktop or mobile,[^4] or visit [openai’s plugin directory](https://chatgpt.com/plugins).[^13]\n2. search for the app. read who built it, what it can access and which actions it offers.[^4][^21]\n3. select **Install plugin** if shown, then **Connect** if prompted.[^14]\n4. sign in to the account that holds the files or messages you want. review the permissions before agreeing.[^14]\n5. start a chat. type `@` and choose the app, or select it from **+**.[^16]\n\nlook out for fake phone apps. the chatgpt app lists **OpenAI OpCo, LLC** as the developer in the app store for iphone and ipad. on google play for android, the publisher is **OpenAI**.[^15]"
+    },
+    {
+      "h": "what should i ask before a meeting?",
+      "md": "**find the last promise you made and leave time to keep it.** the prompts below are ours. replace the words in brackets before sending.\n\n**gmail**\n\n```\nfind my latest exchange with [person] in gmail. what did i promise to send before our meeting? quote the relevant lines and draft a reply here. don’t send it.\n```\n\nfor a busy inbox, try these [chatgpt email prompts](/guides/chatgpt-email).\n\n**google calendar**\n\n```\nlook at tomorrow’s google calendar. find an uninterrupted half hour before [meeting] when i could prepare. show the options without moving or booking anything.\n```\n\nif you use microsoft, swap in outlook email and outlook calendar for these two prompts.[^22] icloud mail and icloud calendar are separate plugins rolling out worldwide on all chatgpt plans on web, desktop and ios, subject to workspace app controls.[^16] connect each with an apple app-specific password.[^14]\n\n**google contacts**\n\n```\nlook up [person] at [company] in google contacts. show the work number and email. if several people match, list them separately.\n```\n\n**apple messages**\n\n```\nfind my last exchange with [person] about [event] in apple messages. which meeting place did we settle on? quote the final agreement. don’t send a message.\n```\n\non a mac, choose **Allow once** if you decide to send a reply. **Always allow sending to this chat** lets future messages go out without another send approval.[^2]"
+    },
+    {
+      "h": "how do i find out what my team agreed to?",
+      "md": "**ask for the original decision before you update the task list.** a proposal in a file and a decision in a later conversation can tell different stories.\n\n**google drive**\n\n```\nfind the latest and previous versions of [brief] in google drive. compare the deadlines and deliverables. link both files and flag anything you couldn’t read. leave the files alone.\n```\n\n**slack**\n\n```\nsearch [channel] for discussion of [decision] since [date]. separate suggestions from decisions. link the message where someone agreed to each change.\n```\n\n**notion**\n\n```\nread [meeting notes] in notion. compare the agreed actions with [task database]. show missing tasks and possible duplicates here. don’t create or edit anything yet.\n```\n\nif you want a regular recap, see how to set up [chatgpt scheduled tasks](/guides/chatgpt-scheduled-tasks)."
+    },
+    {
+      "h": "which apps can help me put on an event?",
+      "md": "**pick canva for the invitation and spotify for the playlist.**[^3][^11]\n\n**canva**\n\n```\nmake an editable invitation in canva from these event notes. put the date, venue and booking instructions where someone can read them on a phone. leave missing details blank.\n```\n\nbring a canva account and allow for its ai credits.[^3] for a printed version, see [how to make a flyer with chatgpt](/guides/chatgpt-flyer).\n\n**spotify**\n\n```\nfind existing spotify playlists for a quiet evening reception. favour instrumental tracks that leave room for conversation. explain how the playlists differ.\n```\n\nspotify free can find existing playlists. spotify premium can build a fresh selection from your description.[^12]"
+    },
+    {
+      "h": "what can a connected app see?",
+      "md": "**an app can receive relevant parts of your conversation, including details you mentioned earlier.**[^16] with memory on, it may also receive relevant saved information.[^16]\n\nan app may see your ip address, browser or device type, language and approximate location. its own privacy policy governs the data it receives.[^16]\n\nopenai stores personal data in the us and other countries.[^18] on free, go, plus and pro, openai may train on app information when **Improve the model for everyone** is on.[^16] business, enterprise and edu exclude app data from training by default.[^16]\n\non the web, open **Settings** → **Data controls** to turn off **Improve the model for everyone**.[^19]\n\ngoogle has a narrower rule. openai excludes data it gets directly from connected google apps from general model training. exceptions include information you paste or upload, content in chatgpt’s replies and conversations you submit as feedback.[^20]"
+    },
+    {
+      "h": "how do i make chatgpt ask first or remove an app?",
+      "md": "**approval settings control when chatgpt asks. disconnecting an account stops future access through it.**[^17]\n\non the web, open **Settings** → **Plugins** → **Permissions** if available. low-risk actions can run without asking under the default setting, unless another rule applies.[^17]\n\n- **Always ask** requires approval before reads and changes.[^17]\n- **Allow read-only tools** lets chatgpt read without asking. it asks before making any change.[^17]\n- **Allow all tools** carries extra risk. where offered for an individual app or account, it lets chatgpt make supported changes without asking again.[^17]\n\nfor one account, select the plugin → **Permission**. turn off **Use for all accounts** if shown. choose the account under **Connected accounts**, pick a permission and select **Save** if offered.[^17]\n\nto remove access, open **Settings** → **Plugins** → the app → **Connected accounts** → **•••** → **Disconnect**. if there’s no account list, look under **Connection**.[^14]\n\nother accounts can stay connected. old chats, saved files and memories remain until you deal with them separately.[^14] here’s how to [delete chatgpt history](/guides/delete-chatgpt-history)."
+    },
+    {
+      "h": "why is my plugin installed but not working?",
+      "md": "**look at the connected account first.** installing a plugin can leave its account setup unfinished.[^14]\n\n- **a drive file shows up without its contents.** open the file in google drive with the connected account. if it opens, paste its link into a new chat and ask chatgpt to read that file.[^8]\n- **google wants more permissions than you expected.** choose **Select fewer apps** in chatgpt. google still requires every requested permission for the apps you keep.[^14]\n- **the app says disabled by admin.** ask your workspace admin to review the plugin and its included apps.[^16]\n- **the plugin appears on the web but won’t install.** look for **Desktop only**. those plugins need the chatgpt desktop app.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i have to mention an app every time?",
+      "a": "no. chatgpt can choose an installed plugin when it fits your request. use `@` when you want to choose the app yourself.[^4]"
+    },
+    {
+      "q": "can i use connected apps in a voice chat?",
+      "a": "yes, live supports eligible connected apps. review any approval request on screen. if an app is missing in voice, try a text conversation.[^16][^14]"
+    },
+    {
+      "q": "can i stop suggestions based on gmail without disconnecting it?",
+      "a": "yes, where the switch is available. open **Settings** → **Personalization** and turn off **Suggested prompts**. existing scheduled tasks keep running and saved data stays in place.[^20]"
+    },
+    {
+      "q": "does uninstalling a plugin disconnect all its accounts?",
+      "a": "it can disconnect every account attached through that plugin. read the warning before confirming. separately connected services can remain active, so review the connections under **Settings** → **Plugins** afterward.[^14][^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai release notes on connectors, the plugin directory and sending email",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai guide to plugins, apple messages and desktop requirements",
+      "url": "https://learn.chatgpt.com/docs/plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva in the chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins/canva",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on finding, installing and using plugins",
+      "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gmail in the chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins/gmail",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar in the chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins/google-calendar",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google contacts in the chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins/google-contacts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on google drive actions and missing files",
+      "url": "https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on slack searches and available actions",
+      "url": "https://help.openai.com/en/articles/12525822-using-slack-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "notion in the chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins/notion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spotify in the chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins/spotify",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spotify on chatgpt availability and free versus premium playlists",
+      "url": "https://newsroom.spotify.com/2025-10-06/spotify-personalized-prompts-chatgpt/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s chatgpt plugin directory",
+      "url": "https://chatgpt.com/plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on connecting and disconnecting individual accounts",
+      "url": "https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on identifying the official iphone and android apps",
+      "url": "https://help.openai.com/en/articles/8142208-using-the-chatgpt-mobile-app-classic-experience",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on connected apps, privacy and training",
+      "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on app permissions and approval settings",
+      "url": "https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s us privacy policy and data storage locations",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt data controls",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on google app data, training exceptions and suggested prompts",
+      "url": "https://help.openai.com/en/articles/10408842-google-app-data-controls-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on plugin publishers, permissions and capabilities",
+      "url": "https://chatgpt.com/features/plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on outlook email and calendar for meeting preparation",
+      "url": "https://help.openai.com/en/articles/12084614-plugin-use-cases-and-prompts",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

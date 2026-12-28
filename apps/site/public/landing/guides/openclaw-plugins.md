@@ -29,7 +29,7 @@ commands are from the docs, read 28 december 2026.
 | preview removal [3] [4] | `plugins uninstall` with `--dry-run` | names every plugin you’d lose. deletes nothing |
 | remove the package [4] | `plugins uninstall` after the preview | asks before deleting settings and files for the whole package. `--keep-files` preserves files only |
 
-see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins)
+see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
 
 ## how do i read a clawhub plugin before installing it?
 
@@ -76,6 +76,8 @@ openclaw plugins install clawhub:@scope/name@1.2.3
 openclaw asks you to review third-party plugins. bundled plugins and verified plugins from openclaw’s own catalog skip that prompt. [3] look for conversation access before accepting. approval can let the plugin’s hooks read your chats. [13]
 
 a new plugin that needs setup stays off. put its settings under `plugins.entries.<id>.config` before enabling it. that’s also where a plugin can store an api key if it defines one. [3] [13]
+
+see also: [openclaw on discord](https://dusk.bot/guides/openclaw-discord)
 
 ## how do i know if openclaw loaded my plugin?
 

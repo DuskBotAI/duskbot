@@ -1,0 +1,132 @@
+{
+  "path": "/guides/chatgpt-resume-prompts",
+  "type": "guide",
+  "title": "7 ChatGPT resume prompts to tailor your application",
+  "nav": "chatgpt resume prompts",
+  "h1": "how do i use chatgpt to write a resume for a specific job?",
+  "description": "Copy seven ChatGPT prompts to uncover your experience, match a job ad, rewrite weak bullets and get a one-page resume with a plain text copy for forms.",
+  "keyword": "chatgpt resume prompts",
+  "keywords": [
+    "chatgpt resume prompts",
+    "chatgpt prompts for resume",
+    "chatgpt resume",
+    "how to use chatgpt to write a resume",
+    "best chatgpt prompts for resume"
+  ],
+  "answer": "**ask chatgpt to interview you about your work before you paste the job ad.** then have it match your answers to each requirement, flag gaps and write a one-page resume using only facts you can prove. get a plain text copy for forms and have it challenge both drafts like a skeptical recruiter.",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "prompts",
+    "resume",
+    "job-applications",
+    "writing"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-cover-letter",
+    "/guides/chatgpt-prompts",
+    "/guides/chatgpt-grammar-check",
+    "/guides/things-to-never-tell-chatgpt",
+    "/use-cases/job-applications"
+  ],
+  "art": {
+    "props": [
+      "p-briefcase",
+      "p-magnifier"
+    ],
+    "bubble": "whose number is it?"
+  },
+  "og_line": "get the facts before you paste the ad.",
+  "sections": [
+    {
+      "h": "how do i get chatgpt to interview me about my work?",
+      "md": "**start with one shift or project you remember well.** think back to what was waiting for you when you arrived and what you left finished.\n\nbefore you paste anything, remove your home address, date of birth and references’ names and contact details. leave your phone number, email and [other private details](/guides/things-to-never-tell-chatgpt) out of the draft too.\n\nfor a conversation outside your history, start a new chat and choose **Temporary** or **Temporary chat**. before your first message, select **Unpersonalized** if offered to keep existing memories out of the conversation. you can’t change that choice once the conversation starts. copy your notes before you leave.[^1]\n\nreplace the words in brackets. send the prompts one at a time.\n\n```\ninterview me about [job, project or volunteer role].\nask one question at a time and wait for my answer.\nask about my title, dates and a task i remember well.\nfind out what i did myself, what tools i used and what changed.\nask how i know each number is right.\nwhen i say done, group the facts by role for me to correct.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\nif you draw a blank on results, describe who used your work next. that gives you somewhere to start."
+    },
+    {
+      "h": "how do i find out what the job ad really asks for?",
+      "md": "**ask for the exact words behind each requirement.** keep your experience out of this step so you can read the ad on its own terms.\n\n```\nread [full job ad]. set my background aside for now.\nlist each requirement under required, preferred, daily duties or unclear.\nquote the short phrase that supports each choice.\nkeep alternatives together. list application instructions and requested file formats separately.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\ncompare the quotes with the ad. chatgpt can make up quotes and dates.[^2]\n\npay attention to small words. in our invented example, “a degree or equivalent experience” gives you a choice. splitting it into two requirements quietly turns the “or” into an “and”."
+    },
+    {
+      "h": "how do i match my resume to the job without stretching the truth?",
+      "md": "**make every match point back to something you did.** if the only mention of a skill comes from the job ad, leave it off your resume.\n\n```\ncompare [job requirements] with [my corrected interview notes].\nfor each requirement, show the closest fact from my notes.\nlabel it a match, a partial match or a gap.\nfor partial matches, separate what i did from what i didn't do.\nask a follow-up question if my notes are unclear.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\nhere’s our invented example of a returns clerk applying for a refunds role.\n\n| what the ad asks for | what the clerk can prove | what goes on the resume |\n| --- | --- | --- |\n| review refund requests | matched 48 requests to receipts in june | match. keep the count and month |\n| manage refunds from start to finish | flagged possible duplicates for a supervisor who approved payments | partial match. describe the review and handoff |\n| train new hires | never trained a new hire | gap. leave it out |\n\n**ignore any “ats score” chatgpt gives you.** nobody outside the employer can work out a private applicant tracking system (ats) score from the ad and resume alone. you don’t even know from those documents whether the employer gives you a score.\n\nkeep the table. you can use it to decide which bullet deserves more space."
+    },
+    {
+      "h": "how do i rewrite resume bullets with numbers i can prove?",
+      "md": "**say what the number counts and when you counted it.** the number of requests you reviewed tells someone how much work you handled. it tells them nothing about how much money you saved.\n\n```\nrewrite [rough bullets or work notes] for [matching job requirements].\nstart each bullet with what i did.\nuse [verified numbers, units and time periods, or none].\nkeep team totals separate from my own results.\nif i have no number, describe the work and who used it.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\n**before, from our invented example**\n\n- helped with customer refunds.\n\n**after**\n\n- matched 48 refund requests to receipts in june and flagged possible duplicates for a supervisor to review.\n\nkeep “possible”. the clerk spotted something worth investigating. the supervisor made the decision.\n\nif the wording still sounds stiff, [chatgpt’s resume builder](https://chatgpt.com/writing/resume-building) offers **Reduce AI tone** and **Improve clarity**.[^3] read the verb again after each edit."
+    },
+    {
+      "h": "how do i get chatgpt to cut my resume to one page?",
+      "md": "**cut the summary sentence that repeats your best bullet before cutting the bullet itself.** give the strongest evidence room to breathe.\n\n```\nbuild a one-page resume for [target role] from [approved bullets, work history, skills and education].\nleave room at the top for my contact details.\nkeep my job titles and dates unchanged.\nput the strongest match first under each job. cut repeated claims.\nput the resume in an editable writing block. list cuts and gaps separately below it.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\non the web, select a long sentence in the writing block and choose **Ask for changes**. describe what to shorten. you can also click into the draft and edit it yourself.[^4]\n\nlook at the finished file at the page size you plan to send. if a few lines spill over, look for bullets with a single word sitting on the next line. shorten those first.\n\nsave a good story you had to cut for your [cover letter](/guides/chatgpt-cover-letter)."
+    },
+    {
+      "h": "how do i turn my resume into plain text for an application form?",
+      "md": "**copy the form’s empty field labels and any character limits before you start.** for a single text box, keep the section headings. for separate boxes, ask for the answers in form order.\n\n```\nturn [approved resume] into plain text for [field labels and limits, or one large text box].\nkeep each job title with its employer and dates.\nuse hyphens for bullets. remove columns, tables and formatting marks.\nkeep the wording unchanged. flag anything over a field limit separately.\nput any notes outside the text i will paste.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\nafter pasting, read the last line of every field. if a sentence ends halfway through, shorten it yourself and paste it again."
+    },
+    {
+      "h": "what would a hostile recruiter question on my resume?",
+      "md": "**ask for the weakest claim first.** you want the question you’d least like to face in an interview while you still have time to fix the answer.\n\n```\nread [job ad] and [both resume versions] as a skeptical recruiter looking for reasons to pass.\ncompare each claim with [my confirmed facts].\nflag inflated verbs, conflicting dates, missing proof and differences between versions.\nquote the weakest line first. ask me the toughest fair question about it.\nwait for my answer before suggesting an edit.\nnever invent a job, number, skill or date. mark a gap instead.\n```\n\nfor our returns clerk, the question is who decided that a refund request was a duplicate. if you can explain your part without borrowing someone else’s work, the bullet holds up.\n\nkeep the hardest questions with your [job application notes](/use-cases/job-applications). correct both versions, remove the gap notes and put your contact details back into the copies you’ll send."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i upload my existing resume to chatgpt?",
+      "a": "yes. on the web, select **+** → **Add photos & files** and attach a copy with private details removed. chatgpt accepts pdf and docx files on free and paid plans, subject to account and regional availability.[^5] on free, you can upload up to 3 files a day. openai may lower that limit during peak hours.[^5]\n\ndeleting the chat leaves any copy saved separately in **Library** or **Space**. delete that copy separately too.[^5]"
+    },
+    {
+      "q": "how do i get my chatgpt resume as a word file or pdf?",
+      "a": "on plus, you can use **Chat** and **Work** together on the web, mobile or desktop. on pro and in eligible self-serve business workspaces, you can discuss your notes and create a file in the same chat. openai doesn’t say whether free or go supports this.[^6]\n\nif you see separate tabs, choose **Work** first. name the output format you want and where to create the file. openai’s file creation guide doesn’t list word (.docx) or pdf as output formats.[^6]\n\nin a writing block, select **Download** if it appears. openai doesn’t say which formats that button offers. otherwise, choose **Copy** and paste the resume into a document editor that can save a word file or export a pdf.[^4]\n\nif you used a temporary chat, save a copy before you leave. files created there aren’t saved to **Library**.[^6]"
+    },
+    {
+      "q": "will openai use my resume to train chatgpt?",
+      "a": "on personal free, plus and pro accounts, model training is on by default. on the web, open your profile → **Settings** → **Data controls** and turn off **Improve the model for everyone** before starting. your saved chats stay in history.[^7]\n\neven after you opt out, giving a response a thumbs up or thumbs down means openai may use the entire conversation for training.[^7]\n\na temporary chat stays out of training while it remains temporary. openai may keep a copy for up to 30 days for safety. saving the chat makes it a regular conversation subject to your account settings.[^1]"
+    },
+    {
+      "q": "what if i have no paid work experience?",
+      "a": "start the interview prompt with a class project, volunteer shift or something you made for someone else. describe the problem you took on, the part you finished and who used the result. give the work its own projects or volunteering section so the reader can see where you did it."
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on starting a temporary chat, personalization and retention",
+      "url": "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on incorrect facts, dates and invented quotes in chatgpt",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s chatgpt resume builder and writing tools",
+      "url": "https://chatgpt.com/writing/resume-building",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on editing, copying and downloading writing blocks",
+      "url": "https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on document uploads, supported formats and saved copies",
+      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on creating documents and requesting a file format in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001278-creating-and-editing-documents-spreadsheets-and-presentations-with-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on training defaults and data controls in chatgpt",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

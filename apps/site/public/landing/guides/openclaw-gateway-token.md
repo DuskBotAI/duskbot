@@ -39,7 +39,7 @@ commands from the docs, read 28 december 2026.
 | a link you want to share [7] [9] | a one-time pairing link can give someone lasting admin access | use **copy link** in the chat's session menu to share without credentials |
 | a leaked gateway token [6] [10] | a recipient who can reach your gateway can read chat history | close remote access, replace the shared token and review paired devices |
 
-see also: [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
+see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-required), [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
 
 ## where does openclaw store the gateway token?
 
@@ -133,8 +133,6 @@ update `gateway.remote.token` on remote clients that use the shared token. confi
 
 changing the token won't stop work someone already started. open **panels**, then **processes**, and stop unfamiliar commands. disable unfamiliar automations. replace any exposed app keys and review [openclaw's security settings](https://dusk.bot/guides/is-openclaw-safe) before reconnecting. [6] [10]
 
-see also: [openclaw plugins](https://dusk.bot/guides/openclaw-plugins), [openclaw hooks](https://dusk.bot/guides/openclaw-hooks)
-
 ## how do i open the dashboard from another computer?
 
 use an ssh tunnel to reach openclaw without putting the dashboard on the public internet. don't sign in over a plain `http://` address on your network. anyone on the network path can read your gateway secret. [6] if [openclaw runs on a mac mini](https://dusk.bot/guides/openclaw-mac-mini), the mini is the gateway host. [8]
@@ -198,11 +196,11 @@ if you see `AUTH_DEVICE_TOKEN_MISMATCH`, openclaw rejected that device's saved t
 
 ## read next
 
+- [**how do i use openrouter with openclaw?** cap the key before the first request.](https://dusk.bot/guides/openclaw-openrouter)
 - [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
 - [**how do i set up the openclaw browser relay?** see which tabs your agent can use.](https://dusk.bot/guides/openclaw-browser-relay)
-- [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**how do i fix the openclaw gui/501 error on my mac?** find the account that owns the gateway.](https://dusk.bot/guides/openclaw-gui-501-gateway-error)
+- [**what are openclaw hooks and who can trigger them?** an email sender needs no webhook token.](https://dusk.bot/guides/openclaw-hooks)
+- [**how do i install openclaw plugins safely?** see what runs before you install.](https://dusk.bot/guides/openclaw-plugins)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

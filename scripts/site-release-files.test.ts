@@ -63,6 +63,21 @@ describe("the site's release files before a deploy", () => {
     expect(JSON.parse(JSON.parse(readFileSync(join(s.rel, "update-policy.json"), "utf8")).body).serial).toBe(44);
   });
 
+  it("keeps the newer model list, whichever side has it, and never one the apps would not read", async () => {
+    const list = (updatedAt: string, id: string) => `${JSON.stringify({ schema: 1, updatedAt, engines: { claude: { models: [{ id, label: id, add: true }] } } })}\n`;
+    const old = list("2026-12-12T12:00:00.000Z", "model-a"), fresh = list("2026-12-28T18:00:00.000Z", "model-b");
+    const after = async (here: string | null, live: string) => {
+      const s = site("0.2.43", 44); if (here !== null) writeFileSync(join(s.rel, "models.json"), here);
+      const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.43"), [`${SOURCES.site}/models.json`]: live });
+      const changed = await syncSiteRelease({ siteDir: s.dir, fetchImpl, keys, log: () => {} });
+      return { changed, text: existsSync(join(s.rel, "models.json")) ? readFileSync(join(s.rel, "models.json"), "utf8") : null };
+    };
+    expect(await after(old, fresh)).toEqual({ changed: ["models.json 2026-12-12T12:00:00.000Z -> 2026-12-28T18:00:00.000Z"], text: fresh });
+    expect(await after(fresh, old)).toEqual({ changed: [], text: fresh });
+    expect(await after(null, fresh)).toMatchObject({ text: fresh });
+    for (const bad of ["<html>", "{}", JSON.stringify({ schema: 2, updatedAt: "2027-01-01T00:00:00.000Z", engines: {} })]) expect(await after(old, bad)).toEqual({ changed: [], text: old });
+  });
+
   it("never takes a newer version no pinned key signed", async () => {
     const s = site("0.2.37", 25);
     const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.37"), [`${SOURCES.downloads}/latest/download/latest.json`]: manifest("9.9.9", forger) });

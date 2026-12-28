@@ -9,6 +9,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
 import { augmentedPath, resolveCliSpawn } from "./env-path.ts";
+import { hostEnvironment } from "./host-programs.ts";
 import { workspacePreparationDockerfile } from "./container-workspace.ts";
 import { DATA_DIR } from "./config.ts";
 import { PIDS_LIMIT, raisePidsLimit } from "./container-limits.ts";
@@ -193,7 +194,7 @@ export async function sh(cmd: string, args: string[], timeout = 8000): Promise<{
     timeout,
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, PATH: augmentedPath() },
+    env: hostEnvironment({ ...process.env, PATH: augmentedPath() }),
     windowsHide: true,
   });
   return { stdout };
@@ -1106,7 +1107,7 @@ const defaultExecRunner: ContainerExecRunner = async (command, args, options) =>
       timeout: options.timeout,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
-      env: { ...process.env, PATH: augmentedPath() },
+      env: hostEnvironment({ ...process.env, PATH: augmentedPath() }),
       windowsHide: true,
     });
     return { stdout, stderr, code: 0 };

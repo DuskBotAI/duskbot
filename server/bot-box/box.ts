@@ -3,20 +3,21 @@
 // with owner "bot") in bubblewrap by the plan (plan.ts). Nothing here changes a spawn when the box is off: the command,
 // its arguments and its environment go through untouched, so every host that is not a Cloud home behaves as before.
 import { existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, posix, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path";
 
 import { homedSpawn } from "../engine-homes/layout.ts";
 import { engineInstallRoots, vendorEngineRoots } from "../engine-roots.ts";
+import { realOrSelf } from "../host-programs.ts";
 import { SERVER_ROOT, resolveProxy } from "../proxy-paths.ts";
 import { bridgedCommand, type BridgeTools } from "./bridge.ts";
 import { brokerRewrite } from "./broker-env.ts";
 import { openCredentialBroker, type BrokerGrant, type CredentialBroker } from "./broker.ts";
-import { boxWanted, detectBox, type BoxDetection, type BoxKind } from "./detect.ts";
+import { boxWanted, cloudRole, detectBox, type BoxDetection, type BoxKind } from "./detect.ts";
 import { openBoxEgressGate, type BoxEgressGate, type EgressGateOptions } from "./egress-gate.ts";
 import { boxEnvironment } from "./env.ts";
 import { openHarnessGate, type HarnessGate } from "./harness-gate.ts";
 import { seccompBytes, seccompSupported, seccompTarget } from "./seccomp.ts";
-import { boxUploadsDir, bwrapArgs, planBox, taskWorkspaceIds, type BoxBridge, type BoxFence, type BoxPlan, type BoxRequest, type BoxSetup } from "./plan.ts";
+import { BoxFenceError, PATH_ENV_NAMES, boxUploadsDir, bwrapArgs, planBox, serverOwned, taskWorkspaceIds, type BoxBridge, type BoxFence, type BoxPlan, type BoxRequest, type BoxSetup } from "./plan.ts";
 
 /** The loopback port inside a box that reaches the egress gate. The harness gate sits at the server's own port. */
 export const BOX_EGRESS_PORT = 3128;
@@ -115,6 +116,8 @@ export class BoxRunner {
       console.error(`bot box: could not make the uploads folder, so uploads stay unreadable in this box: ${error instanceof Error ? error.message : String(error)}`);
     }
     const request: BoxRequest = { ...given, ...(lent.length ? { rw: [...(given.rw ?? []), ...lent] } : {}), ...(ro.length ? { ro: [...(given.ro ?? []), ...ro] } : {}) };
+    const guard = this.options.setup.guard === true;
+    if (guard) this.refuseLinks(request);
     const extraFds: number[] = [];
     const seccomp = this.options.seccompFile && !this.options.setup.mutate?.has("no-seccomp") ? this.options.seccompFile : null;
     if (seccomp) extraFds.push(openSync(seccomp, "r"));
@@ -138,6 +141,16 @@ export class BoxRunner {
     const vouched = (request.allowEnv ?? []).filter((name) => /(?:KEY|TOKEN|SECRET)$/.test(name) && brokered.env[name] !== undefined && brokered.env[name] === request.env[name]);
     const unbrokered = [...new Set([...brokered.unbrokered, ...vouched])];
     return { command: this.options.bwrap, args: [...bwrapArgs(plan), "--", inner.command, ...inner.args], env: brokered.env, plan, token: brokered.token, release: brokered.release, unbrokered, extraFds };
+  }
+
+  /** Security: bubblewrap follows a link in what it binds, so a folder that leads into the server's own is refused. */
+  private refuseLinks(request: BoxRequest): void {
+    const { dataDir, home } = this.options.setup;
+    const realData = realOrSelf(dataDir), realHome = realOrSelf(home);
+    const named = PATH_ENV_NAMES.map((name) => request.env[name]).filter((path): path is string => path !== undefined && isAbsolute(path));
+    for (const path of [request.cwd, ...(request.rw ?? []), ...named]) {
+      if (path && serverOwned(realOrSelf(path), realData, realHome) && !serverOwned(path, resolve(dataDir), resolve(home))) throw new BoxFenceError(resolve(path));
+    }
   }
 
   private inEngineHome(request: BoxRequest, engineHome: string): BoxRequest {
@@ -280,6 +293,7 @@ export class BotBox {
         dataDir: options.dataDir, home: options.home, codeRoots: [...(options.codeRoots ?? defaultCodeRoots()), ...extraCodeRoots(env)],
         engineRoots: options.engineRoots ?? [...engineInstallRoots(options.dataDir), ...vendorEngineRoots(options.home)], bridges,
         ...(this.required ? { fence: requiredFence(options.home, options.dataDir) } : {}),
+        ...(cloudRole(env) ? { guard: true } : {}),
       },
       ...(this.required ? { engineHome: engineHomeDir(options.dataDir) } : {}),
       denyEnv: options.denyEnv, seccompFile: this.seccompFile,
@@ -323,7 +337,7 @@ export class BotBox {
    * Chrome on. bubblewrap's options before `--`; null when turns are not boxed here. */
   browserBox(seccompFd: number, ro: readonly string[]): { bwrap: string; options: string[]; seccomp: string | null } | null {
     if (!this.runner || !this.detection.tools) return null;
-    const setup = { ...this.runner.setup, engineRoots: [] };
+    const setup = { ...this.runner.setup, engineRoots: [], guard: false };
     const seccomp = this.seccompFile && !setup.mutate?.has("no-seccomp") ? this.seccompFile : null;
     const plan = planBox({ ...setup, seccompFd: seccomp ? seccompFd : undefined }, { command: "chrome", args: [], env: {}, net: "shared", ro });
     const home = resolve(setup.home), dataDir = resolve(setup.dataDir);

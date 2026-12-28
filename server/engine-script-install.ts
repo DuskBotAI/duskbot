@@ -128,7 +128,7 @@ function runScript(command: string, args: string[], env: NodeJS.ProcessEnv, time
   return new Promise((resolveRun, rejectRun) => {
     let child: ReturnType<typeof spawnCli>;
     try {
-      child = spawnCli(command, args, { env, cwd: homedir(), stdio: ["pipe", "pipe", "pipe"] });
+      child = spawnCli(command, args, { env, cwd: homedir(), stdio: ["pipe", "pipe", "pipe"], helper: { net: "shared", installs: true } });
     } catch {
       rejectRun(new Error("The installer could not start on this computer."));
       return;

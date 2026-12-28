@@ -1,13 +1,15 @@
-import { chmodSync, closeSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BotBox, BoxRunner, BOX_EGRESS_PORT, flyApiPrivate, procHidepid, writeSeccompFile } from "./box.ts";
 import { visibleInBox } from "./plan.ts";
 import { DENIED_SYSCALLS, seccompBytes } from "./seccomp.ts";
 import { engineInstallRoots, npmEnginesPrefix } from "../engine-roots.ts";
-import { spawnCli } from "../procs.ts";
+import { openAppClient } from "../mcp-app-connections.ts";
+import { probeMcpServer } from "../mcp-probe.ts";
+import { execCli, spawnCli } from "../procs.ts";
 import { waitForExit } from "../procs.ts";
 
 const bridge = { socat: "/usr/bin/socat", bridgeScript: "/app/dist-server/bot-box/box-bridge.js", node: "/usr/local/bin/node" };
@@ -253,6 +255,76 @@ describe("spawnCli goes through the box", () => {
     expect((await run("duskbot")).boxed).toBe(false);
     expect((await run("bot", false)).boxed).toBe(false);
     expect(botBox.report().boxed).toBe(1);
+  });
+});
+
+describe("a Cloud home's own starts", () => {
+  const dirs: string[] = [];
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    const { botBox } = await import("./box.ts");
+    await botBox.stop();
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it.skipIf(process.platform === "win32")("a check, a sign-in and a tool server run in a box, the server's own tools beside it", async () => {
+    const { botBox } = await import("./box.ts");
+    const dir = realpathSync(mkdtempSync("/tmp/dusk-start-")), dataDir = join(dir, ".duskbot"), bin = join(dataDir, "tools", "npm", "bin");
+    dirs.push(dir);
+    const fakeBwrap = join(dir, "fake-bwrap.sh"), record = join(dir, "argv.txt");
+    writeFileSync(fakeBwrap, `#!/bin/sh\nprintf '%s\\n' "$@" > ${record}\nwhile [ "$1" != "--" ]; do shift; done; shift\nexec "$@"\n`);
+    chmodSync(fakeBwrap, 0o755);
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, "claude"), "#!/bin/sh\necho 9.9.9 $OWN_KEY\n", { mode: 0o755 });
+    vi.stubEnv("HOME", dir);
+    vi.stubEnv("DUSK_DATA_DIR", dataDir);
+    vi.stubEnv("DUSK_CLOUD_ROLE", "home");
+    const env = { ...process.env, PATH: `${bin}:/usr/bin:/bin`, OWN_KEY: "set" };
+    await botBox.start({
+      dataDir, home: dir, port: 8799, denyEnv: new Set(), env: { DUSK_CLOUD_ROLE: "home" }, log: () => {},
+      detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: fakeBwrap, socat: "/usr/bin/true" } }),
+    });
+    const argv = () => { const text = existsSync(record) ? readFileSync(record, "utf8") : null; rmSync(record, { force: true }); return text; };
+    const exec = (cli: string, options: object = {}) => new Promise<{ error: Error | null; out: string }>((done) => execCli(cli, ["--version"], { env, timeout: 5_000, ...options }, (error, out) => done({ error, out: out.trim() })));
+
+    expect(await exec("claude")).toEqual({ error: null, out: "9.9.9 set" });
+    const checked = argv()!;
+    expect(checked).toContain("--unshare-pid");
+    expect(checked).toContain("--unshare-net");
+    expect(checked).toContain(`--tmpfs\n${join(dir, ".agent-browser")}\n`);
+
+    expect((await exec("claude", { helper: { net: "shared", rw: [join(dir, "link")] } })).out).toBe("9.9.9 set");
+    const signIn = argv()!;
+    expect(signIn).toContain("--unshare-pid");
+    expect(signIn).not.toContain("--unshare-net");
+
+    await exec("sh", { host: true });
+    expect(argv(), "a tool of the server's own is no bot's").toBeNull();
+    expect((await exec("dusk-no-such-engine")).error).toMatchObject({ code: "ENOENT" });
+    expect(argv()).toBeNull();
+
+    const place = join(dataDir, "workspaces", "bot-a");
+    mkdirSync(place, { recursive: true });
+    const server = { command: "/bin/sh", args: ["-c", "true"], env: { TOOL_KEY: "x" } };
+    await expect(openAppClient(server, { onNotification: () => {} }, false, AbortSignal.timeout(5_000), { botId: "bot-a", cwd: place })).rejects.toThrow();
+    expect(argv()).toContain(`--bind\n${place}\n${place}\n`);
+    expect((await probeMcpServer({ ...server, enabled: true }, 5_000)).ok).toBe(false);
+    expect(argv()).toContain("--unshare-pid");
+  });
+
+  it.skipIf(process.platform === "win32")("a folder that leads into the server's own is refused", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "dusk-cloud-links-"))), dataDir = join(dir, ".duskbot"), own = join(dataDir, "workspaces", "bot-a");
+    dirs.push(dir);
+    for (const folder of [own, join(dataDir, "ssh"), join(dir, "project")]) mkdirSync(folder, { recursive: true });
+    symlinkSync(join(dataDir, "ssh"), join(own, "led"));
+    symlinkSync(join(dir, "project"), join(own, "fine"));
+    const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge: { socat: null, bridgeScript: "/app/bridge.js", node: "/usr/bin/node" }, denyEnv: new Set(),
+      setup: { dataDir, home: dir, codeRoots: [], engineRoots: [], bridges: [], guard: true } });
+    const wrap = (more: object) => runner.wrap({ command: "claude", args: [], env: {}, ...more });
+    expect(() => wrap({ cwd: join(own, "led") })).toThrow(/will not let a bot use that folder/);
+    expect(() => wrap({ rw: [join(own, "led")] })).toThrow();
+    expect(() => wrap({ env: { CODEX_HOME: join(own, "led") } })).toThrow();
+    expect(() => wrap({ cwd: join(own, "fine") })).not.toThrow();
   });
 });
 

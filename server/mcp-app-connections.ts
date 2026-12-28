@@ -7,6 +7,7 @@ import type { McpServerSpec, RemoteMcpSpec, StdioMcpSpec } from "./contracts.ts"
 import { createLineSplitter } from "./mcp-bridge.ts";
 import { UI_EXTENSION, withUiExtension } from "./mcp-app-observer.ts";
 import { MAX_REMOTE_MCP_BYTES, McpHttpError, McpRpcError, REMOTE_MCP_STARTUP_MS, RemoteMcpClient } from "./mcp-http.ts";
+import { guardsPrograms } from "./host-programs.ts";
 import { probeEnvironment } from "./mcp-probe.ts";
 import { killCliTree, spawnCli } from "./procs.ts";
 
@@ -28,6 +29,9 @@ export interface AppClient {
   readonly closed: boolean;
 }
 
+/** The bot a command server is only for, whose folder it may need. */
+export interface AppServerPlace { botId?: string; cwd?: string }
+
 export interface AppClientHooks {
   onNotification(method: string): void;
 }
@@ -41,8 +45,12 @@ class StdioAppClient implements AppClient {
   extensions: "ok" | "refused" | undefined;
   serverInfo: Json | undefined;
 
-  constructor(server: StdioMcpSpec, hooks: AppClientHooks) {
-    this.child = spawnCli(server.command, server.args, { cwd: process.cwd(), env: probeEnvironment(server), stdio: ["pipe", "pipe", "pipe"] });
+  constructor(server: StdioMcpSpec, hooks: AppClientHooks, place: AppServerPlace = {}) {
+    // Security: on a Cloud home it runs in a box, as in a turn of the bot it is for (or of any bot).
+    this.child = spawnCli(server.command, server.args, {
+      ...(guardsPrograms() ? { ...(place.cwd ? { cwd: place.cwd } : {}), box: { ...(place.botId ? { botId: place.botId } : {}), allowEnv: Object.keys(server.env) } } : { cwd: process.cwd() }),
+      env: probeEnvironment(server), stdio: ["pipe", "pipe", "pipe"],
+    });
     const splitter = createLineSplitter((line) => this.onLine(line, hooks));
     this.child.stdout.on("data", (chunk: Buffer) => {
       // A connection lives for minutes; the bound is per message, not total.
@@ -163,8 +171,8 @@ class RemoteAppClient implements AppClient {
   }
 }
 
-export async function openAppClient(server: McpServerSpec, hooks: AppClientHooks, extension: boolean, signal: AbortSignal): Promise<AppClient> {
-  const client = "url" in server ? new RemoteAppClient(server, hooks) : new StdioAppClient(server, hooks);
+export async function openAppClient(server: McpServerSpec, hooks: AppClientHooks, extension: boolean, signal: AbortSignal, place?: AppServerPlace): Promise<AppClient> {
+  const client = "url" in server ? new RemoteAppClient(server, hooks) : new StdioAppClient(server, hooks, place);
   try {
     await client.initialize(signal, extension);
     return client;
@@ -189,6 +197,7 @@ export interface AppConnectionsOptions {
   max?: number;
   now?: () => number;
   open?: typeof openAppClient;
+  placeOf?(name: string): AppServerPlace;
   onTools?(name: string, server: McpServerSpec, tools: Json[], extensions: "ok" | "refused" | undefined): void;
 }
 
@@ -203,6 +212,7 @@ export class AppConnections {
   private readonly now: () => number;
   private readonly open: typeof openAppClient;
   private readonly onTools: AppConnectionsOptions["onTools"];
+  private readonly placeOf: AppConnectionsOptions["placeOf"];
 
   constructor(options: AppConnectionsOptions = {}) {
     this.idleMs = options.idleMs ?? APP_CONNECTION_IDLE_MS;
@@ -210,6 +220,7 @@ export class AppConnections {
     this.now = options.now ?? Date.now;
     this.open = options.open ?? openAppClient;
     this.onTools = options.onTools;
+    this.placeOf = options.placeOf;
   }
 
   get size(): number { return this.slots.size; }
@@ -234,7 +245,7 @@ export class AppConnections {
             if (current) delete current.tools;
           }
         },
-      }, extension, AbortSignal.timeout(REMOTE_MCP_STARTUP_MS));
+      }, extension, AbortSignal.timeout(REMOTE_MCP_STARTUP_MS), this.placeOf?.(name));
       const created: Slot = { name, server, client: opening, used: this.now() };
       slot = created;
       this.slots.set(key, created);

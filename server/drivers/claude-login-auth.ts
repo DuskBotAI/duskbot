@@ -353,6 +353,7 @@ export class ClaudeLoginController {
       child = spawnCli(this.options.cli, ["auth", "login"], {
         env: { ...flow.env, ...browserless, NO_COLOR: "1" },
         stdio: ["pipe", "pipe", "pipe"],
+        helper: { net: "shared", ...(flow.recorder ? { rw: [flow.recorder.dir] } : {}) },
       });
     } catch {
       this.finish(flow, "failed", "Claude Code could not start on this server. Install or update the configured Claude CLI, then try again.");

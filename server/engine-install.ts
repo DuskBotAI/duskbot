@@ -10,6 +10,7 @@ import { registerStandaloneBinDirs, standaloneAssetFor, standaloneRunEnv } from 
 import { STANDALONE_RELEASES } from "./standalone-releases.ts";
 import { scriptInstallerOf } from "./engine-script-install.ts";
 import { augmentedPath, findCliCandidates, registerPathDir, resetPathCache } from "./env-path.ts";
+import { hostNpmEnvironment } from "./host-programs.ts";
 import { execCli, killCliTree, spawnCli } from "./procs.ts";
 import { emptyPrefix, parseDryRun, treeBytes, unpackedTotal, watchFolder, type ProgressSink } from "./install-progress.ts";
 
@@ -208,7 +209,7 @@ export function runNpm(args: string[], env: NodeJS.ProcessEnv, cwd: string, time
   return new Promise((resolveRun, rejectRun) => {
     let child: ReturnType<typeof spawnCli>;
     try {
-      child = spawnCli("npm", args, { env, cwd, stdio: ["pipe", "pipe", "pipe"] });
+      child = spawnCli("npm", args, { env: { ...env, ...hostNpmEnvironment() }, cwd, stdio: ["pipe", "pipe", "pipe"], host: true });
     } catch {
       rejectRun(new Error("npm could not start on this server. Install Node.js with npm for the user running dusk bot, then try again."));
       return;

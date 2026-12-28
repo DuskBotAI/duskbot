@@ -19,7 +19,10 @@
 //     routes of this server). Nothing else on the server's loopback is reachable.
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
-export type BoxNet = "isolated" | "shared";
+import { SERVER_FOLDERS, SERVER_HOME_FOLDERS } from "../host-programs.ts";
+
+/** `none`: loopback only and no gate, for a program that needs no network at all. */
+export type BoxNet = "isolated" | "shared" | "none";
 
 /** One line of the plan. `bind` is read-write, `ro` read-only; `tmpfs` an empty private folder; `symlink` a link. */
 export type Mount =
@@ -46,6 +49,9 @@ export interface BoxSetup {
    * `whole` path (the server's HOME, the data folder) or lie inside an `inside` one (HOME's keys, settings and code), and a
    * working folder inside the data folder must be a bot's own (or the engine home its environment names, namedEngineHomes). Such a spawn is refused, never boxed with a hole. */
   fence?: BoxFence;
+  /** Security: on a Cloud home a person or a bot may name a working or account folder, so no line may put back what the
+   * server itself runs or reads (serverOwned), and HOME's folders of the server's are empty ones. */
+  guard?: boolean;
   /** Test knobs; production passes none. */
   mutate?: ReadonlySet<BoxMutation>;
 }
@@ -67,6 +73,8 @@ export interface BoxRequest {
   allowEnv?: readonly string[];
   /** More read-write paths: a permission socket, a browser profile. */
   rw?: readonly string[];
+  /** Read-write paths of the server's own that this one program works on, which no name or setting can ask for. */
+  own?: readonly string[];
   /** More read-only paths. */
   ro?: readonly string[];
   /** `shared`: the host's network (a browser, which already goes through its own gate). Default `isolated`. */
@@ -78,6 +86,8 @@ export interface BoxRequest {
   /** Files bound over their names in `home`: the engine sign-ins (read-write, so a refreshed token lands in the source),
    * and with `readOnly` the person's engine settings, which a boxed engine may read but never change. */
   shared?: ReadonlyArray<{ source: string; target: string; readOnly?: boolean }>;
+  /** A vendor's installer: the engine folders in HOME it installs into stay writable for it. */
+  installs?: boolean;
 }
 
 export interface BoxPlan {
@@ -171,6 +181,31 @@ export function fencedPath(path: string, fence: BoxFence | undefined, dataDir: s
 
 /** Folders the box always has its own copy of, so no setting may put the host's back. */
 const PRIVATE_INSIDE = ["/tmp", "/var/tmp", "/run", "/dev", "/proc"];
+/** Of those, the ones that are the machine's own, never a temporary folder made for one run. */
+const MACHINE_FOLDERS = ["/run", "/dev", "/proc", "/sys"];
+
+/** Whether binding `path` would hand a box something the server runs or reads: a folder that holds the data folder or
+ * HOME, the machine's own, the folders above every bot's, or one of the server's in the data folder. HOME itself is not:
+ * a box has it already, with the data folder in it emptied. */
+export function serverOwned(path: string, dataDir: string, home: string): boolean {
+  const full = resolve(path);
+  if (full === home) return home === dataDir;
+  if (under(dataDir, full) || under(home, full)) return true;
+  if (MACHINE_FOLDERS.some((root) => under(full, root))) return true;
+  if (!under(full, dataDir)) return SERVER_HOME_FOLDERS.some((name) => under(full, join(home, name)));
+  const parts = relative(dataDir, full).split(sep);
+  return SERVER_FOLDERS.has(parts[0]!) || (parts.length === 1 && ["workspaces", "task-workspaces", "providers"].includes(parts[0]!));
+}
+
+/** A folder deep in a bot's own is bound from the bot's folder down: a box can swap a folder inside it for a link, never
+ * the folder itself. */
+export function boundFrom(path: string, dataDir: string): string {
+  const full = resolve(path);
+  if (!under(full, dataDir)) return full;
+  const parts = relative(dataDir, full).split(sep);
+  const depth = parts[0] === "workspaces" ? 2 : parts[0] === "task-workspaces" || parts[0] === "providers" ? 3 : parts.length;
+  return join(dataDir, ...parts.slice(0, depth));
+}
 
 export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
   const mutate = setup.mutate ?? new Set<BoxMutation>();
@@ -213,19 +248,31 @@ export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
     rw(dataDir);
   }
   if (ownHome) rw(ownHome);
+  if (setup.guard && !ownHome && !setup.fence) for (const name of SERVER_HOME_FOLDERS) mounts.push({ kind: "tmpfs", target: join(home, name) });
   const dataHidden = !mutate.has("bind-data");
   /** A path is already readable and writable through an earlier line (and not hidden by the data folder's tmpfs). */
-  const covered = (path: string) => (ownHome !== null && under(path, ownHome)) || (writable.some((root) => under(path, root)) && !(dataHidden && under(path, dataDir)));
+  const covered = (path: string) => (ownHome !== null && under(path, ownHome))
+    || (setup.guard === true && writable.some((root) => root !== dataDir && under(root, dataDir) && under(path, root)))
+    || (writable.some((root) => under(path, root)) && !(dataHidden && under(path, dataDir)));
 
   const cwd = request.cwd ? resolve(request.cwd) : null;
-  const refuse = (path: string, isCwd = false) => { if (fencedPath(path, setup.fence, dataDir, isCwd)) throw new BoxFenceError(resolve(path)); };
+  const refuse = (path: string, isCwd = false, readOnly = false) => {
+    if (fencedPath(path, setup.fence, dataDir, isCwd) || (setup.guard && !readOnly && serverOwned(path, dataDir, home))) throw new BoxFenceError(resolve(path));
+  };
+  // HOME bound a second time, or into a box without it, would bring the whole data folder
+  const refuseHome = (path: string) => { if (setup.guard && resolve(path) === home && !covered(home)) throw new BoxFenceError(home); };
+  const from = (path: string) => (setup.guard ? boundFrom(path, dataDir) : path);
   const engineHomes = namedEngineHomes(request.env, dataDir);
   if (cwd) refuse(cwd, !engineHomes.some((root) => under(cwd, root)));
-  for (const path of [...(request.rw ?? []), ...(request.ro ?? [])]) refuse(path);
+  for (const path of request.rw ?? []) { refuse(path); refuseHome(path); }
+  if (cwd) refuseHome(cwd);
+  for (const path of request.ro ?? []) refuse(path, false, true);
   if (ownHome) refuse(ownHome);
   const ids = cwd ? taskWorkspaceIds(cwd, dataDir) : null;
   const botId = request.botId ?? ids?.botId ?? null;
-  if (cwd && !covered(cwd)) rw(cwd);
+  // the folders above a guarded working folder first, so a link left at its name leads nowhere the box can see
+  if (setup.guard) for (const path of request.rw ?? []) if (!covered(resolve(path)) && cwd && under(cwd, resolve(path))) rw(resolve(path));
+  if (cwd && !covered(cwd)) rw(from(cwd));
   if (botId && ID.test(botId)) {
     const own = join(dataDir, "workspaces", botId);
     if (!covered(own)) rw(own);
@@ -239,10 +286,12 @@ export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
     // A temp folder stays the box's own private one; anything else the engine writes is put back.
     if (value && isAbsolute(value) && !covered(resolve(value)) && !PRIVATE_INSIDE.some((base) => under(resolve(value), base))) {
       refuse(value);
-      rw(resolve(value));
+      refuseHome(value);
+      rw(from(resolve(value)));
     }
   }
-  for (const path of request.rw ?? []) if (!covered(resolve(path))) rw(resolve(path));
+  for (const path of request.rw ?? []) if (!covered(resolve(path))) rw(from(resolve(path)));
+  for (const path of request.own ?? []) rw(resolve(path));
   if (ownHome) {
     for (const file of request.shared ?? []) {
       if (under(resolve(file.target), ownHome)) mounts.push({ kind: file.readOnly ? "ro" : "bind", source: resolve(file.source), target: resolve(file.target), optional: true });
@@ -251,6 +300,7 @@ export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
   // After every read-write line, so none of them can make an engine another conversation also runs writable.
   for (const root of setup.engineRoots) {
     const engines = resolve(root);
+    if (request.installs && under(engines, home) && !under(engines, dataDir)) continue;
     mounts.push({ kind: mutate.has("engines-rw") ? "bind" : "ro", source: engines, target: engines, optional: true });
   }
   // The person's uploads for this conversation, after every read-write line: readable, but never writable or swappable.
@@ -273,6 +323,7 @@ export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
   const options = ["--unshare-user", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup-try", "--die-with-parent", "--hostname", BOX_HOSTNAME];
   if (!mutate.has("share-pid")) options.push("--unshare-pid");
   if (setup.seccompFd !== undefined && !mutate.has("no-seccomp")) options.push("--seccomp", String(setup.seccompFd));
+  if (net === "none") options.push("--unshare-net");
   if (net === "isolated") {
     options.push("--unshare-net");
     mounts.push({ kind: "dir", target: IN_BOX_SOCKET_DIR });

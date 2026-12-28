@@ -10,14 +10,16 @@ import {
   type SpawnOptions,
 } from "node:child_process";
 import { closeSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import type { Readable, Writable } from "node:stream";
-import { basename, join } from "node:path";
+import { basename, isAbsolute, join, resolve as resolvePath } from "node:path";
 import { botBox, type WrappedSpawn } from "./bot-box/box.ts";
-import type { BoxRequest } from "./bot-box/plan.ts";
+import { under, type BoxRequest } from "./bot-box/plan.ts";
 import { engineMemory } from "./engine-memory.ts";
 import { engineHomes } from "./engine-homes/engine-homes.ts";
 import type { HomedSpawn } from "./engine-homes/layout.ts";
-import { resolveCliSpawn, type ResolvedSpawn } from "./env-path.ts";
+import { augmentedPath, findCliCandidates, resolveCliSpawn, type ResolvedSpawn } from "./env-path.ts";
+import { guardsPrograms, hostStart, programPlace, ProgramRefused } from "./host-programs.ts";
 import { spawnBotWork } from "./oom-score.ts";
 
 export function resolveCli(cli: string, args: string[] = [], env?: NodeJS.ProcessEnv): ResolvedSpawn {
@@ -166,6 +168,12 @@ export interface BoxSpawnOptions {
   /** A bot's own work that is not its engine (its browser, a helper engine): memory runs out on it first, as on a `bot`
    * spawn (oom-score.ts), with no box and no engine tracking. */
   botWork?: boolean;
+  /** A tool of the server's own that runs beside it, never in a box (docker, npm, the browser engine). On a Cloud home it
+   * is looked up, and reads its settings, only where no bot can write (host-programs.ts). */
+  host?: boolean;
+  /** What a program that is no bot's needs in the box a Cloud home gives it: a sign-in's browser link folder and the
+   * host's network for its loopback page, an installer's engine folders. */
+  helper?: Pick<BoxRequest, "rw" | "ro" | "own" | "net" | "installs">;
 }
 export type CliSpawnOptions = SpawnOptions & BoxSpawnOptions;
 
@@ -182,10 +190,51 @@ export function lentBotFolders(cwd?: string): readonly string[] {
 export function boxedSpawn(resolved: ResolvedSpawn, opts: CliSpawnOptions, owner: CliOwner, homed: HomedSpawn | null = null): WrappedSpawn | null {
   // Where the box is required, an engine in a conversation's home (a keep-warm fork in the bot's folder) is a bot's too.
   const bots = owner === "bot" || (opts.engineHome === true && botBox.isRequired());
+  const home = homed ? { home: homed.home, shared: homed.shared } : {};
+  if (opts.box !== false && !bots && !opts.box) {
+    const request = helperBox(resolved, opts);
+    return request && botBox.wrap({ ...request, ...home });
+  }
   if (opts.box === false || (!bots && !opts.box)) return null;
   const request = typeof opts.box === "object" ? opts.box : {};
-  const home = homed ? { home: homed.home, shared: homed.shared } : {};
   return botBox.wrap({ command: resolved.command, args: resolved.args, cwd: typeof opts.cwd === "string" ? opts.cwd : undefined, env: opts.env ?? process.env, ...request, ...home });
+}
+
+/** On a Cloud home a check, a sign-in, a model list or a tool server the server starts for itself runs in a box too: it
+ * reads HOME, which bots write to, and the box's process namespace ends everything it started, in a session of its own or
+ * not. Null for the server's own tools, off a Cloud home, with no box here, and for a program that is not installed (whose
+ * plain start then fails the way callers expect). */
+function helperBox(resolved: ResolvedSpawn, opts: CliSpawnOptions): BoxRequest | null {
+  if (opts.host || !guardsPrograms()) return null;
+  const env = opts.env ?? process.env, { command, args } = resolved, path = env.PATH ?? augmentedPath();
+  // Security: a path set for an AI is checked again here, as it starts (routes/instances.ts checked it when it was set).
+  if (isAbsolute(command) && existsSync(command) && !programPlace(command) && !findCliCandidates(basename(command), path).includes(command)) throw new ProgramRefused();
+  if (!botBox.enabled() || !(isAbsolute(command) ? existsSync(command) : findCliCandidates(command, path).length)) return null;
+  const cwd = typeof opts.cwd === "string" ? resolvePath(opts.cwd) : null;
+  // the server's own folder is only where a caller had no better one
+  const place = cwd !== null && (cwd !== resolvePath(process.cwd()) || [homedir(), tmpdir()].some((root) => under(cwd, resolvePath(root)))) ? { cwd } : {};
+  return {
+    command, args, env, ...place, ...opts.helper,
+    // what the caller set for this program, beside the names every box gets
+    allowEnv: Object.keys(env).filter((name) => env[name] !== process.env[name]),
+  };
+}
+
+interface Launch { command: string; args: string[]; options: SpawnOptions; boxed: WrappedSpawn | null }
+
+function launchOf(resolved: ResolvedSpawn, opts: CliSpawnOptions, owner: CliOwner): Launch {
+  const homed = owner === "bot" || opts.engineHome ? engineHomes.forSpawn(opts.env ?? process.env) : null;
+  const options: CliSpawnOptions = homed ? { ...opts, env: homed.env } : opts;
+  const boxed = boxedSpawn(resolved, options, owner, homed);
+  const { box: _box, engineHome: _engineHome, botWork: _botWork, host: _host, helper: _helper, ...spawnOpts } = options;
+  if (!boxed) {
+    // Security: a tool of the server's own, or a program no box could take: neither is looked up where bots write.
+    const beside = guardsPrograms() && (opts.host || (owner !== "bot" && !opts.box && botBox.enabled()));
+    return { ...resolved, boxed, options: beside ? { ...spawnOpts, env: hostStart(resolved.command, spawnOpts.env) } : spawnOpts };
+  }
+  // The box's extra descriptors (its seccomp filter) follow stdio; only a plain three-entry stdio can take them.
+  const stdio = boxed.extraFds.length && Array.isArray(spawnOpts.stdio) && spawnOpts.stdio.length === 3 ? [...spawnOpts.stdio, ...boxed.extraFds] : spawnOpts.stdio;
+  return { command: boxed.command, args: boxed.args, options: { ...spawnOpts, env: boxed.env, stdio }, boxed };
 }
 
 export function spawnCli(
@@ -194,23 +243,21 @@ export function spawnCli(
   opts: CliSpawnOptions,
   owner: CliOwner = "duskbot",
 ): ChildProcessByStdio<Writable, Readable, Readable> {
-  const resolved = resolveCli(cli, args);
+  return spawnResolved(resolveCli(cli, args), opts, owner) as ChildProcessByStdio<Writable, Readable, Readable>;
+}
+
+/** `spawnCli` for a program already resolved, with any stdio. */
+export function spawnResolved(resolved: ResolvedSpawn, opts: CliSpawnOptions, owner: CliOwner = "duskbot"): ChildProcess {
   assertSafeCliArgv(resolved);
-  const homed = owner === "bot" || opts.engineHome ? engineHomes.forSpawn(opts.env ?? process.env) : null;
-  const options: CliSpawnOptions = homed ? { ...opts, env: homed.env } : opts;
-  const boxed = boxedSpawn(resolved, options, owner, homed);
-  const { box: _box, engineHome: _engineHome, botWork, ...spawnOpts } = options;
-  // The box's extra descriptors (its seccomp filter) follow stdio; only a plain three-entry stdio can take them.
-  const stdio = boxed?.extraFds.length && Array.isArray(spawnOpts.stdio) && spawnOpts.stdio.length === 3 ? [...spawnOpts.stdio, ...boxed.extraFds] : spawnOpts.stdio;
-  const start = () => spawn(boxed?.command ?? resolved.command, boxed?.args ?? resolved.args, {
-    ...spawnOpts,
-    ...(boxed ? { env: boxed.env, stdio } : {}),
+  const { command, args, options, boxed } = launchOf(resolved, opts, owner);
+  const start = () => spawn(command, args, {
+    ...options,
     // POSIX: own group so kill(-pid) reaps child MCP servers; Windows: taskkill /T does it.
     ...(process.platform === "win32" ? { windowsHide: true } : { detached: true }),
-  }) as ChildProcessByStdio<Writable, Readable, Readable>;
-  let child: ChildProcessByStdio<Writable, Readable, Readable>;
+  });
+  let child: ChildProcess;
   try {
-    child = owner === "bot" || botWork ? spawnBotWork(start) : start();
+    child = owner === "bot" || opts.botWork ? spawnBotWork(start) : start();
   } finally {
     for (const fd of boxed?.extraFds ?? []) try { closeSync(fd); } catch {}
   }
@@ -237,12 +284,23 @@ export function spawnCli(
 
 const EXEC_KILL_GRACE_MS = 2_000;
 
+/** A plain `spawn` of a program already resolved, which on a Cloud home is checked and boxed like any other helper. */
+export function spawnHelper(resolved: ResolvedSpawn, opts: SpawnOptions): ChildProcess {
+  return guardsPrograms() ? spawnResolved(resolved, opts) : spawn(resolved.command, resolved.args, opts);
+}
+
+/** `input` is written to the program, whose stdin then ends (a Cloud home's run only: execFile hands its caller the child). */
+export type ExecCliOptions = ExecFileOptions & Pick<BoxSpawnOptions, "host" | "helper"> & { input?: string };
+
+type ExecDone = (err: Error | null, stdout: string, stderr?: string) => void;
+
 export function execCli(
   cli: string,
   args: string[],
-  opts: ExecFileOptions,
-  cb: (err: Error | null, stdout: string, stderr?: string) => void,
+  opts: ExecCliOptions,
+  cb: ExecDone,
 ): void {
+  if (guardsPrograms()) return execContained(cli, args, opts, cb);
   const resolved = resolveCli(cli, args);
   try {
     assertSafeCliArgv(resolved);
@@ -277,6 +335,48 @@ export function execCli(
     }, opts.timeout);
     deadline.unref?.();
   }
+}
+
+const EXEC_MAX_BUFFER = 1024 * 1024;
+
+/** `execFile` on a Cloud home, through spawnCli: execFile can hand a box no extra descriptor and starts no group, so what
+ * the program started could outlive it. Errors carry the fields execFile gives them. */
+function execContained(cli: string, args: string[], opts: ExecCliOptions, cb: ExecDone): void {
+  const { timeout = 0, maxBuffer = EXEC_MAX_BUFFER, killSignal, encoding: _encoding, input, ...rest } = opts;
+  let child: ReturnType<typeof spawnCli>;
+  try {
+    child = spawnCli(cli, args, { ...rest, stdio: ["pipe", "pipe", "pipe"] });
+  } catch (error) {
+    queueMicrotask(() => cb(error instanceof Error ? error : new Error(String(error)), "", ""));
+    return;
+  }
+  child.stdin.end(input);
+  const out = { stdout: "", stderr: "" };
+  let done = false, cut: Error | null = null;
+  const finish = (error: Error | null) => {
+    if (done) return;
+    done = true;
+    clearTimeout(deadline);
+    cb(error && Object.assign(error, { cmd: [cli, ...args].join(" "), stdout: out.stdout, stderr: out.stderr }), out.stdout, out.stderr);
+  };
+  const stop = (error: Error) => {
+    if (cut || done) return;
+    cut = error;
+    // its pipes may be held by something that will not stop: answer once the stop was tried
+    void killCliTree(child, killSignal === "SIGKILL" ? 0 : EXEC_KILL_GRACE_MS).finally(() => finish(error));
+  };
+  const deadline = timeout ? setTimeout(() => stop(cutOffError(cli, timeout)), timeout) : undefined;
+  deadline?.unref?.();
+  for (const name of ["stdout", "stderr"] as const) {
+    child[name].setEncoding("utf8").on("data", (chunk: string) => {
+      const room = maxBuffer - out[name].length;
+      out[name] += chunk.slice(0, room);
+      if (chunk.length > room) stop(Object.assign(new RangeError(`${name} maxBuffer length exceeded`), { code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" }));
+    });
+  }
+  child.once("error", (error) => finish(error));
+  child.once("close", (code, signal) => finish(cut ?? (code === 0 ? null
+    : Object.assign(new Error(`Command failed: ${[cli, ...args].join(" ")}\n${out.stderr}`), { code, signal, killed: false }))));
 }
 
 function cutOffError(cli: string, timeout: number | undefined): Error {

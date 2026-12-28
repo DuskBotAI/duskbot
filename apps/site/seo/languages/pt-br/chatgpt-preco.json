@@ -13,33 +13,33 @@
   "chatgpt pro preço",
   "preço do chatgpt em reais"
  ],
- "answer": "No Brasil, o ChatGPT Plus custa {{local.br.chatgpt.plus.month}} por mês.[^chatgpt-pricing-br] A OpenAI oferece o Go por {{local.br.chatgpt.go.month}} e o Pro a partir de {{local.br.chatgpt.pro_100.month}} por mês.[^chatgpt-pricing-br] Para conversar por texto, o plano gratuito (Free) costuma bastar. O Go permite enviar mais arquivos e criar mais imagens.[^chatgpt-pricing-br] Tanto o Free quanto o Go podem exibir anúncios.[^chatgpt-ads]",
+ "answer": "No Brasil, o ChatGPT Plus custa {{local.br.chatgpt.plus.month}} por mês.[^chatgpt-pricing-br] O Go sai por {{local.br.chatgpt.go.month}} por mês e o Pro, a partir de {{local.br.chatgpt.pro_100.month}}.[^chatgpt-pricing-br] Para conversar por texto, o plano gratuito (Free) costuma bastar. O Go permite enviar mais arquivos e criar mais imagens.[^chatgpt-pricing-br] Tanto o Free quanto o Go podem exibir anúncios.[^chatgpt-ads]",
  "sections": [
   {
    "h": "Todos os planos do ChatGPT",
-   "md": "**Os preços em reais são os que a OpenAI mostra na página brasileira.**[^chatgpt-pricing-br] Para os dois níveis mais caros do Pro e para o Business, a tabela traz os preços dos Estados Unidos.[^chatgpt-pro][^chatgpt-business]\n\n| Plano | Preço por mês | O que inclui |\n| --- | --- | --- |\n| Free | Grátis[^chatgpt-pricing-br] | Conversas por texto, com limites para anexar arquivos, gerar imagens e usar a voz.[^chatgpt-pricing-br] |\n| Go | {{local.br.chatgpt.go.month}}[^chatgpt-pricing-br] | Limites maiores para enviar arquivos, criar imagens e conversar por voz.[^chatgpt-pricing-br] |\n| Plus | {{local.br.chatgpt.plus.month}}[^chatgpt-pricing-br] | Raciocínio avançado e mais acesso à pesquisa aprofundada.[^chatgpt-pricing-br] |\n| Pro 100 | {{local.br.chatgpt.pro_100.month}}[^chatgpt-pricing-br] | Cota semanal maior que a do Plus, sem o limite de cinco horas.[^chatgpt-pro][^chatgpt-pricing-br] |\n| Pro 200 | {{chatgpt.pro_200.month}} nos EUA[^chatgpt-pro] | Cota semanal maior que a do Pro 100 e modo ultrarrápido no GPT-6.2 Sol Work.[^chatgpt-pro] |\n| Pro 500 | {{chatgpt.pro_500.month}} nos EUA[^chatgpt-pro] | A maior cota semanal do Pro e modo ultrarrápido em mais modelos.[^chatgpt-pro] |\n| Business Standard | {{chatgpt.business.month}} por pessoa nos EUA[^chatgpt-business] | ChatGPT e Codex em um espaço de trabalho da equipe.[^chatgpt-business] |\n| Business Premium | {{chatgpt.business_premium.month}} por pessoa nos EUA[^chatgpt-business] | Mais uso que o Standard, sem o limite de cinco horas.[^chatgpt-business] |\n| Enterprise | Sob consulta[^chatgpt-pricing] | Codex incluído.[^codex-page] Nos contratos com preço flexível, o uso depende dos créditos disponíveis.[^codex-pricing] |"
+   "md": "**Os preços em reais são os que a OpenAI mostra na página brasileira.**[^chatgpt-pricing-br] Só para os dois níveis mais caros do Pro a tabela traz os preços dos EUA.[^chatgpt-pro]\n\n| Plano | Preço por mês | O que inclui |\n| --- | --- | --- |\n| Free | Grátis[^chatgpt-pricing-br] | Conversas por texto, com limites para anexar arquivos, gerar imagens e usar a voz.[^chatgpt-pricing-br] |\n| Go | {{local.br.chatgpt.go.month}}[^chatgpt-pricing-br] | Limites maiores para enviar arquivos, criar imagens e conversar por voz.[^chatgpt-pricing-br] |\n| Plus | {{local.br.chatgpt.plus.month}}[^chatgpt-pricing-br] | Raciocínio avançado e mais acesso à pesquisa aprofundada.[^chatgpt-pricing-br] |\n| Pro 100 | {{local.br.chatgpt.pro_100.month}}[^chatgpt-pricing-br] | Cota semanal maior que a do Plus, sem o limite de cinco horas.[^chatgpt-pro][^chatgpt-pricing-br] |\n| Pro 200 | {{chatgpt.pro_200.month}} nos EUA[^chatgpt-pro] | Cota semanal maior que a do Pro 100 e modo ultrarrápido no GPT-6.2 Sol Work.[^chatgpt-pro] |\n| Pro 500 | {{chatgpt.pro_500.month}} nos EUA[^chatgpt-pro] | A maior cota semanal do Pro e modo ultrarrápido em mais modelos.[^chatgpt-pro] |\n| Business Standard | {{local.br.chatgpt.business.month}} por pessoa ({{local.br.chatgpt.business.year_month}} no plano anual)[^chatgpt-business-br] | ChatGPT e Codex em um espaço de trabalho da equipe.[^chatgpt-business] |\n| Business Premium | {{local.br.chatgpt.business_premium.month}} por pessoa ({{local.br.chatgpt.business_premium.year_month}} no plano anual)[^chatgpt-business-br] | Mais uso que o Standard, sem o limite de cinco horas.[^chatgpt-business] |\n| Enterprise | Sob consulta[^chatgpt-pricing] | Codex incluído.[^codex-page] Nos contratos com preço flexível, o uso depende dos créditos disponíveis.[^codex-pricing] |"
   },
   {
    "h": "O que muda do plano gratuito para o ChatGPT Go?",
-   "md": "**O Go vale a pena se você costuma atingir o limite de envio de arquivos do Free.**[^chatgpt-pricing-br] Para tirar dúvidas sobre uma questão de concurso, por exemplo, basta colar o enunciado na conversa e pedir uma explicação. As conversas por texto com o GPT-6 não têm limite fixo de mensagens, mas estão sujeitas a medidas contra abusos.[^chatgpt-pricing-br]\n\nSe você prefere anexar provas e gabaritos, o limite de envios pode atrapalhar. Com o Go, você pode anexar mais arquivos, gerar mais imagens e conversar mais por voz. A memória do ChatGPT também dura mais.[^chatgpt-pricing-br]"
+   "md": "**O Go vale a pena se você costuma atingir o limite de envio de arquivos do Free.**[^chatgpt-pricing-br] Já para tirar uma dúvida sobre uma questão de concurso, por exemplo, basta colar o enunciado na conversa e pedir uma explicação. As conversas por texto com o GPT-6 não têm limite fixo de mensagens, mas estão sujeitas a medidas contra abusos.[^chatgpt-pricing-br]\n\nSe você prefere anexar provas e gabaritos, o limite de envios pode atrapalhar. Com o Go, você pode anexar mais arquivos, gerar mais imagens e conversar mais por voz. A memória do ChatGPT também dura mais.[^chatgpt-pricing-br]"
   },
   {
    "h": "Quanto custa o ChatGPT Plus e o que muda em relação ao Go?",
-   "md": "**O Plus custa {{local.br.chatgpt.plus.month}} por mês, {{diff local.br.chatgpt.plus.month local.br.chatgpt.go.month}} a mais que o Go.**[^chatgpt-pricing-br] Se você quer encontrar o edital de um concurso, a busca na web já funciona no Free e pode trazer links para as fontes.[^chatgpt-busca]\n\nSe você usa a pesquisa aprofundada para comparar o conteúdo de vários editais, o Plus amplia o acesso a esse recurso. Também inclui modelos de raciocínio avançado e conversas por voz com vídeo ao vivo.[^chatgpt-pricing-br] Se você programa, pode usar o Codex no editor de código ou no terminal.[^codex-pricing]"
+   "md": "**O Plus custa {{local.br.chatgpt.plus.month}} por mês, {{diff local.br.chatgpt.plus.month local.br.chatgpt.go.month}} a mais que o Go.**[^chatgpt-pricing-br] Para encontrar o edital de um concurso, você não precisa pagar: a busca na web já funciona no Free e pode trazer links para as fontes.[^chatgpt-busca]\n\nSe você usa a pesquisa aprofundada para comparar o conteúdo de vários editais, o Plus amplia o acesso a esse recurso. O plano também inclui modelos de raciocínio avançado e conversas por voz com vídeo ao vivo.[^chatgpt-pricing-br] Se você programa, pode usar o Codex no editor de código ou no terminal.[^codex-pricing]"
   },
   {
    "h": "Quando vale a pena trocar o Plus pelo Pro?",
-   "md": "**Considere o Pro se você costuma atingir o limite de cinco horas do Plus e ainda tem cota para a semana.**[^chatgpt-plus][^chatgpt-pro] O Pro 100 custa {{diff local.br.chatgpt.pro_100.month local.br.chatgpt.plus.month}} a mais por mês no Brasil.[^chatgpt-pricing-br] Ele elimina o limite de cinco horas e aumenta a cota semanal.[^chatgpt-pro][^chatgpt-pricing-br] A OpenAI não especifica quantas mensagens a mais isso representa.[^chatgpt-pro]\n\nAntes de trocar, confira a seção de uso nas configurações do ChatGPT. Se a sua conta já compartilha a cota do Plus com o Codex, veja qual dos dois limites você atingiu primeiro.[^chatgpt-plus]\n\nA cota da semana não volta quando o limite de cinco horas se renova. Mesmo com a cota semanal esgotada, você ainda pode revisar o texto de uma apresentação no modo Instant. Já para criar uma imagem de capa, precisa de cota disponível.[^chatgpt-plus]"
+   "md": "**Considere o Pro se você costuma atingir o limite de cinco horas do Plus e ainda tem cota semanal sobrando.**[^chatgpt-plus][^chatgpt-pro] O Pro 100 custa {{diff local.br.chatgpt.pro_100.month local.br.chatgpt.plus.month}} a mais por mês no Brasil.[^chatgpt-pricing-br] Ele elimina o limite de cinco horas e aumenta a cota semanal.[^chatgpt-pro][^chatgpt-pricing-br] A OpenAI não informa quantas mensagens a mais isso representa.[^chatgpt-pro]\n\nAntes de trocar, veja a seção de uso nas configurações do ChatGPT. Se a sua conta já compartilha a cota do Plus com o Codex, veja qual dos dois limites você atingiu primeiro.[^chatgpt-plus]\n\nA renovação do limite de cinco horas não devolve a cota semanal. Mesmo com a cota semanal esgotada, você ainda pode revisar o texto de uma apresentação no modo Instant. Já para criar a imagem da capa, é preciso ter cota disponível.[^chatgpt-plus]"
   }
  ],
  "faq": [
   {
    "q": "O ChatGPT Go tem anúncios mesmo sendo pago?",
-   "a": "Pode ter. A OpenAI informa que os planos Free e Go podem exibir anúncios.[^chatgpt-ads] Por isso, se você só quer deixar de ver anúncios, não vale a pena trocar o Free pelo Go."
+   "a": "Pode ter. A OpenAI informa que os planos Free e Go podem exibir anúncios.[^chatgpt-ads] Por isso, não vale a pena trocar o Free pelo Go só para se livrar deles. No Free, onde a opção estiver disponível, dá para desativar os anúncios em troca de limites menores e menos recursos. O Plus e o Pro não têm anúncios.[^chatgpt-ads]"
   },
   {
    "q": "Quanto custa o ChatGPT Plus por ano?",
-   "a": "Se o preço continuar em {{local.br.chatgpt.plus.month}} por mês, 12 mensalidades somam {{times local.br.chatgpt.plus.month 12}}.[^chatgpt-pricing-br] A OpenAI só oferece cobrança mensal para Go, Plus e Pro.[^chatgpt-pricing][^chatgpt-pro]"
+   "a": "Se o preço continuar em {{local.br.chatgpt.plus.month}} por mês, 12 mensalidades somam {{times local.br.chatgpt.plus.month 12}}.[^chatgpt-pricing-br] A OpenAI só oferece cobrança mensal no Go, no Plus e no Pro.[^chatgpt-pricing][^chatgpt-pro]"
   },
   {
    "q": "A assinatura do ChatGPT Plus inclui a API?",
@@ -47,18 +47,18 @@
   },
   {
    "q": "Quanto custa o ChatGPT Business para duas pessoas?",
-   "a": "Nos EUA, a mensalidade de duas licenças Standard fica em {{times chatgpt.business.month 2}}.[^chatgpt-business] Com pagamento anual, o custo das duas equivale a {{times chatgpt.business.year_month 2}} por mês.[^chatgpt-business] Se só uma pessoa precisa de mais uso, dá para combinar uma licença Standard e uma Premium por {{sum chatgpt.business.month chatgpt.business_premium.month}} no plano mensal.[^chatgpt-business]"
+   "a": "No Brasil, duas licenças Standard custam {{times local.br.chatgpt.business.month 2}} por mês no plano mensal ou o equivalente a {{times local.br.chatgpt.business.year_month 2}} por mês no anual. Se só uma pessoa precisa de mais uso, uma licença Standard e uma Premium somam {{sum local.br.chatgpt.business.month local.br.chatgpt.business_premium.month}} no plano mensal.[^chatgpt-business-br]"
   }
  ],
- "sources": {
-  "chatgpt-busca": {
-   "label": "Ajuda da OpenAI sobre a busca na web com o ChatGPT (em inglês)",
-   "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
-   "checked": "2026-12-28"
-  }
- },
  "updated": "2026-12-29",
  "review": {
   "status": "needs_review"
+ },
+ "sources": {
+  "chatgpt-busca": {
+   "label": "Ajuda da OpenAI: busca na web com o ChatGPT (em inglês)",
+   "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+   "checked": "2026-12-28"
+  }
  }
 }

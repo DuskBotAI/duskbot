@@ -1,35 +1,35 @@
 {
  "path": "/pt-br/claude-ou-chatgpt",
  "en": "/vs/claude-vs-chatgpt",
- "title": "Claude ou ChatGPT? Qual escolher e quanto custa no Brasil",
+ "title": "Claude ou ChatGPT: qual escolher e quanto custam no Brasil",
  "nav": "Claude ou ChatGPT",
- "h1": "Claude ou ChatGPT? Qual é melhor para cada tarefa?",
- "description": "Compare Claude e ChatGPT para estudar, escrever e criar imagens. Veja preços em reais, limites dos planos grátis e como controlar o uso das suas conversas.",
+ "h1": "Claude ou ChatGPT: qual é melhor para cada tarefa?",
+ "description": "Compare o Claude e o ChatGPT para estudar, escrever e criar imagens. Veja preços em reais, limites dos planos grátis e como controlar o uso das suas conversas.",
  "keywords": [
   "claude ou chatgpt",
   "claude vs chatgpt"
  ],
- "answer": "Para o dia a dia, eu começaria pelo ChatGPT grátis. Você pode criar imagens e compartilhar um projeto com até cinco colegas.[^g-imagens][^g-projetos] Para escrever um TCC com vários artigos em PDF, eu escolheria o Claude.[^c-arquivos] No Claude Docs, você pode pedir a revisão de uma frase e ler a explicação no próprio comentário.[^docs]",
+ "answer": "Para o dia a dia, comece pelo ChatGPT grátis: dá para criar imagens e compartilhar um projeto com até cinco colegas.[^g-imagens][^g-projetos] Para escrever um TCC com base em vários artigos em PDF, prefira o Claude.[^c-arquivos] No Claude Docs, você pode pedir a revisão de uma frase e ler a explicação no próprio comentário.[^docs]",
  "sections": [
   {
    "h": "Claude vs ChatGPT por tarefa",
-   "md": "**Para um seminário, eu usaria o Claude para revisar o roteiro e o ChatGPT para ilustrar os slides.**[^docs][^g-imagens]\n\n| Tarefa | Claude | ChatGPT |\n| --- | --- | --- |\n| Revisar um trecho | Marque o Claude em um comentário no Claude Docs. Ele edita o trecho e explica a mudança ali mesmo.[^docs] | Na versão web, selecione o trecho no bloco de escrita e peça outra versão.[^blocos] |\n| Criar imagens | Faz gráficos e diagramas interativos, mas não gera fotos nem ilustrações.[^c-imagens] | Cria e edita imagens até no plano grátis, com limites de uso.[^g-imagens][^chatgpt-pricing-br] |\n| Compartilhar um projeto | Só nos planos Team e Enterprise, em projetos clássicos.[^c-projetos] | Até cinco colaboradores no plano grátis, todos com acesso às conversas e aos arquivos do projeto.[^g-projetos] |\n| Pesquisar na internet | Busca na web e cita as fontes, inclusive no plano grátis.[^c-busca] | Pesquisa mesmo sem você entrar na conta e pode mostrar links para as fontes.[^g-busca] |\n| Programar | O Claude Code está incluído a partir do Pro.[^claude-pricing] | O plano grátis dá acesso limitado ao Codex no computador.[^chatgpt-pricing-br] |"
+   "md": "**Em um seminário, use o Claude para revisar o roteiro e o ChatGPT para ilustrar os slides.**[^docs][^g-imagens]\n\n| Tarefa | Claude | ChatGPT |\n| --- | --- | --- |\n| Revisar um trecho | Marque o Claude em um comentário no Claude Docs. Ele edita o trecho e explica a mudança ali mesmo.[^docs] | Na versão web, selecione o trecho no bloco de escrita e peça outra versão.[^blocos] |\n| Criar imagens | Faz gráficos e diagramas interativos, mas não gera fotos nem ilustrações.[^c-imagens] | Cria e edita imagens até no plano grátis, com limites de uso.[^g-imagens][^chatgpt-pricing-br] |\n| Compartilhar um projeto | Só nos planos Team e Enterprise, em projetos clássicos.[^c-projetos] | Até cinco colaboradores no plano grátis, todos com acesso às conversas e aos arquivos do projeto.[^g-projetos] |\n| Pesquisar na internet | Busca na web e cita as fontes, inclusive no plano grátis.[^c-busca] | Pesquisa até sem login e pode mostrar links para as fontes.[^g-busca] |\n| Programar | O Claude Code está incluído a partir do Pro.[^claude-pricing] | O plano grátis dá acesso limitado ao Codex no computador.[^chatgpt-pricing-br] |"
   },
   {
    "h": "Qual plano gratuito vale mais a pena?",
-   "md": "**Escolha o ChatGPT se quiser um projeto por matéria ou o Claude se preferir reunir muitos artigos no mesmo projeto.**\n\nNo **ChatGPT Free**, você pode criar quantos projetos quiser, com até cinco arquivos em cada um.[^g-projetos] Mesmo que ainda sobre espaço no projeto, você só pode enviar três arquivos por dia na conta inteira.[^g-arquivos]\n\nNo **Claude Free**, você pode criar até cinco projetos.[^c-projetos] Cada projeto clássico comporta até 2.000 arquivos no formato original, com restrições de tamanho e conteúdo.[^c-arquivos] Há um limite de uso por período de cinco horas e outro por semana.[^claude-pricing]"
+   "md": "**Escolha o ChatGPT se quiser um projeto por matéria ou o Claude se precisar de mais de cinco arquivos no mesmo projeto.**\n\nNo **ChatGPT Free**, você pode criar quantos projetos quiser, com até cinco arquivos em cada um.[^g-projetos] Mesmo que ainda sobre espaço no projeto, você só pode enviar três arquivos por dia, somando a conta inteira.[^g-arquivos] O Free pode exibir anúncios.[^chatgpt-ads]\n\nNo **Claude Free**, você pode criar até cinco projetos.[^c-projetos] Cada projeto clássico aceita até 2.000 arquivos, mas também tem um limite de conteúdo, que pode acabar bem antes.[^c-arquivos] A ampliação automática desse espaço só existe nos planos pagos.[^c-projetos] Há um limite de uso por período de cinco horas e outro por semana.[^claude-pricing]"
   },
   {
-   "h": "Quanto custam Claude e ChatGPT em reais?",
-   "md": "**Pelos preços mensais publicados, o ChatGPT Plus custa {{local.br.chatgpt.plus.month}} e o Claude Pro, {{local.br.claude.pro.month}}.**[^chatgpt-pricing-br][^claude-br-street]\n\nA OpenAI informa na página brasileira que o [ChatGPT Go](/pt-br/chatgpt-preco) custa {{local.br.chatgpt.go.month}} por mês e o Plus, {{local.br.chatgpt.plus.month}}.[^chatgpt-pricing-br] Se o que falta é espaço no projeto, o Go já permite até 25 arquivos.[^g-projetos] Eu consideraria o Plus para usar o Codex também na web e no celular.[^chatgpt-pricing-br]\n\nOs preços em reais do [Claude Pro](/pt-br/claude-preco) vêm do CustosdeIA, site sem vínculo com a Anthropic. Segundo o levantamento, o Pro custa {{local.br.claude.pro.month}} por mês ou {{local.br.claude.pro.year}} por ano em pagamento único, sem incluir impostos.[^claude-br-street]\n\nNo Pro, o [Claude Code](/pt-br/claude-code-preco) e o chat dividem o limite de uso. Quanto mais você programa com o Claude Code, menos sobra para conversar.[^claude-limits]"
+   "h": "Quanto custam o Claude e o ChatGPT em reais?",
+   "md": "**O ChatGPT Plus custa {{local.br.chatgpt.plus.month}} por mês e o Claude Pro, {{local.br.claude.pro.month}}, pelos preços publicados.**[^chatgpt-pricing-br][^claude-br-street]\n\nNa página brasileira da OpenAI, o [ChatGPT Go](/pt-br/chatgpt-preco) custa {{local.br.chatgpt.go.month}} por mês e o Plus, {{local.br.chatgpt.plus.month}}.[^chatgpt-pricing-br] Se o que falta é espaço no projeto, o Go já permite até 25 arquivos.[^g-projetos] Considere o Plus se quiser usar o Codex também na web e no celular.[^chatgpt-pricing-br]\n\nOs preços em reais do [Claude Pro](/pt-br/claude-preco) vêm do custosdeia.com.br, site sem vínculo com a Anthropic. Segundo esse levantamento, o Pro custa {{local.br.claude.pro.month}} por mês ou {{local.br.claude.pro.year}} por ano, pagos de uma vez, sem impostos.[^claude-br-street]\n\nNo Pro, o [Claude Code](/pt-br/claude-code-preco) e o chat dividem o limite de uso. Quanto mais você programa com o Claude Code, menos sobra para o chat.[^claude-limits]"
   },
   {
    "h": "Como estudar com PDFs que têm gráficos?",
-   "md": "**Se o PDF tiver mais de 100 páginas, envie o gráfico ao Claude como imagem separada.**[^c-arquivos] Em documentos desse tamanho, o Claude só lê o texto do PDF.[^c-arquivos]\n\nNo ChatGPT, anexe o PDF diretamente à conversa. Se você guardar o documento nos arquivos do projeto, a IA pode deixar passar as imagens.[^g-arquivos]\n\nAntes de usar um dado no seu trabalho, confira a unidade de medida no gráfico original. Num relatório de gastos da prefeitura, por exemplo, veja se os valores estão em reais ou em milhares de reais."
+   "md": "**Se o PDF tiver mais de 100 páginas, envie o gráfico ao Claude como imagem separada.**[^c-arquivos] Em documentos desse tamanho, o Claude só lê o texto do PDF.[^c-arquivos]\n\nNo ChatGPT, anexe o PDF diretamente à conversa. Se você guardar o documento nos arquivos do projeto, o ChatGPT pode ignorar as imagens.[^g-arquivos]\n\nAntes de usar um dado no seu trabalho, confira a unidade de medida no gráfico original. Em um relatório de gastos da prefeitura, por exemplo, veja se os valores estão em reais ou em milhares de reais."
   },
   {
-   "h": "Claude e ChatGPT usam suas conversas para treinar a IA?",
-   "md": "**A memória e o uso das conversas para treinamento têm controles separados.**[^c-dados][^g-dados] A memória define o que a IA pode lembrar em conversas futuras.[^c-memoria][^g-memoria]\n\nNo **Claude**, a memória vem ativada nos planos individuais.[^c-memoria] A Anthropic pergunta no cadastro se você autoriza o uso das conversas para treinamento.[^cadastro] Na tabela dos planos Free, Pro, Max e Ultra, a empresa indica que cabe a você recusar esse uso.[^claude-pricing] Confira sua escolha na seção de privacidade das configurações.[^privacidade]\n\nNo **ChatGPT**, o uso das conversas para treinamento vem ativado por padrão nas contas pessoais Free, Plus e Pro.[^g-dados] Em Controles de dados, você pode desativar a opção de melhorar o modelo para todos sem perder o histórico.[^g-dados]\n\nSe você avaliar uma resposta como boa ou ruim, tanto a Anthropic quanto a OpenAI podem usar a conversa inteira para treinar seus modelos.[^c-dados][^g-dados]"
+   "h": "O Claude e o ChatGPT usam suas conversas para treinar a IA?",
+   "md": "**A memória e o uso das conversas para treinamento têm controles separados.**[^c-dados][^g-dados] A memória define o que a IA pode lembrar em conversas futuras.[^c-memoria][^g-memoria]\n\nNo **Claude**, a memória vem ativada nos planos individuais.[^c-memoria] A Anthropic pergunta no cadastro se você autoriza o uso das conversas para treinamento.[^cadastro] Já a tabela dos planos Free, Pro, Max e Ultra indica que cabe a você recusar esse uso.[^claude-pricing] Confira sua escolha na seção de privacidade das configurações.[^privacidade]\n\nNo **ChatGPT**, o uso das conversas para treinamento vem ativado por padrão nas contas pessoais Free, Plus e Pro.[^g-dados] A tabela de preços indica que no Go também é possível recusar esse uso.[^chatgpt-pricing-br] Em Controles de dados, você pode desativar a opção “Melhorar o modelo para todo mundo” sem perder o histórico.[^g-dados]\n\nSe você avaliar uma resposta como boa ou ruim, tanto a Anthropic quanto a OpenAI podem usar a conversa inteira para treinar seus modelos.[^c-dados][^g-dados]"
   }
  ],
  "faq": [
@@ -39,107 +39,112 @@
   },
   {
    "q": "Qual IA é melhor que o ChatGPT?",
-   "a": "Para revisar um artigo, eu escolheria o Claude. Ele explica as mudanças nos comentários do Claude Docs.[^docs] Para decidir qual escreve mais no seu estilo, peça aos dois que encurtem um parágrafo seu. Se uma hipótese virar certeza no resumo, a revisão mudou o sentido do texto."
+   "a": "Para revisar um artigo, prefira o Claude, que explica as mudanças nos comentários do Claude Docs.[^docs] Para decidir qual escreve mais no seu estilo, peça aos dois que encurtem um parágrafo seu. Se uma hipótese virar certeza na versão curta, a revisão mudou o sentido do texto."
   },
   {
    "q": "Dá para conversar sem deixar histórico?",
-   "a": "Sim. No Claude, abra uma conversa anônima fora de um projeto. Ela fica fora do histórico, da memória e do treinamento.[^c-memoria][^c-dados] No ChatGPT, abra um chat temporário sem personalização e não o salve. Por segurança, a OpenAI pode guardar uma cópia por até 30 dias.[^g-memoria][^g-dados]"
+   "a": "Sim. No Claude, abra um chat incógnito fora de um projeto. Ele fica fora do histórico, da memória e do treinamento.[^c-memoria][^c-dados] No ChatGPT, abra um chat temporário sem personalização e não o salve. Nos dois casos, a empresa ainda guarda a conversa por um tempo: a Anthropic, por 30 dias, por padrão; a OpenAI pode manter uma cópia por até 30 dias, por segurança.[^c-incognito][^g-memoria][^g-dados]"
   }
  ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ },
  "sources": {
   "g-projetos": {
-   "label": "OpenAI sobre limites e compartilhamento de projetos (em inglês)",
+   "label": "Ajuda da OpenAI: limites e compartilhamento de projetos (em inglês)",
    "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
    "checked": "2026-12-28"
   },
   "g-imagens": {
-   "label": "OpenAI sobre criação e edição de imagens (em inglês)",
+   "label": "Ajuda da OpenAI: criação e edição de imagens (em inglês)",
    "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
    "checked": "2026-12-28"
   },
   "c-arquivos": {
-   "label": "Anthropic sobre arquivos, projetos e leitura de PDFs (em inglês)",
+   "label": "Ajuda do Claude: arquivos, projetos e leitura de PDFs (em inglês)",
    "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
    "checked": "2026-12-28"
   },
   "docs": {
-   "label": "Anthropic sobre comentários e revisões no Claude Docs (em inglês)",
+   "label": "Ajuda do Claude: comentários e revisões no Claude Docs (em inglês)",
    "url": "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs",
    "checked": "2026-12-28"
   },
   "blocos": {
-   "label": "OpenAI sobre blocos de escrita no ChatGPT (em inglês)",
+   "label": "Ajuda da OpenAI: blocos de escrita no ChatGPT (em inglês)",
    "url": "https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt",
    "checked": "2026-12-28"
   },
   "c-imagens": {
-   "label": "Anthropic sobre os tipos de imagem que o Claude cria (em inglês)",
+   "label": "Ajuda do Claude: tipos de imagem que o Claude cria (em inglês)",
    "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
    "checked": "2026-12-28"
   },
   "c-projetos": {
-   "label": "Anthropic sobre projetos e compartilhamento (em inglês)",
+   "label": "Ajuda do Claude: projetos e compartilhamento (em inglês)",
    "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
    "checked": "2026-12-28"
   },
   "c-busca": {
-   "label": "Anthropic sobre pesquisa na web (em inglês)",
+   "label": "Ajuda do Claude: pesquisa na web (em inglês)",
    "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
    "checked": "2026-12-28"
   },
   "g-busca": {
-   "label": "OpenAI sobre pesquisa na web (em inglês)",
+   "label": "Ajuda da OpenAI: pesquisa na web (em inglês)",
    "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
    "checked": "2026-12-28"
   },
   "g-arquivos": {
-   "label": "OpenAI sobre envio de arquivos e leitura de PDFs (em inglês)",
+   "label": "Ajuda da OpenAI: envio de arquivos e leitura de PDFs (em inglês)",
    "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
    "checked": "2026-12-28"
   },
   "c-memoria": {
-   "label": "Anthropic sobre memória e conversas anteriores (em inglês)",
+   "label": "Ajuda do Claude: memória e conversas anteriores (em inglês)",
    "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
    "checked": "2026-12-28"
   },
   "g-memoria": {
-   "label": "OpenAI sobre a memória do ChatGPT (em inglês)",
+   "label": "Ajuda da OpenAI: memória do ChatGPT (em inglês)",
    "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
    "checked": "2026-12-28"
   },
   "cadastro": {
-   "label": "Anthropic sobre a escolha no cadastro (em inglês)",
+   "label": "Anthropic: autorização para treinamento no cadastro (em inglês)",
    "url": "https://www.anthropic.com/news/updates-to-our-consumer-terms",
    "checked": "2026-12-28"
   },
   "privacidade": {
-   "label": "Anthropic sobre como alterar a permissão para treinamento (em inglês)",
+   "label": "Ajuda do Claude: como alterar a permissão para treinamento (em inglês)",
    "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
    "checked": "2026-12-28"
   },
   "g-dados": {
-   "label": "OpenAI sobre controles de dados, histórico e chats temporários (em inglês)",
+   "label": "Ajuda da OpenAI: controles de dados, histórico e chats temporários (em inglês)",
    "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
    "checked": "2026-12-28"
   },
   "c-dados": {
-   "label": "Anthropic sobre o uso de dados no treinamento (em inglês)",
+   "label": "Ajuda do Claude: uso de dados no treinamento (em inglês)",
    "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
    "checked": "2026-12-28"
   },
   "c-tarefas": {
-   "label": "Anthropic sobre tarefas recorrentes com arquivos (em inglês)",
+   "label": "Ajuda do Claude: tarefas recorrentes com arquivos (em inglês)",
    "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
    "checked": "2026-12-28"
   },
   "g-tarefas": {
-   "label": "OpenAI sobre tarefas agendadas no ChatGPT (em inglês)",
+   "label": "Ajuda da OpenAI: tarefas agendadas no ChatGPT (em inglês)",
    "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
    "checked": "2026-12-28"
+  },
+  "c-incognito": {
+   "label": "Ajuda do Claude: chats incógnitos (em inglês)",
+   "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
+   "checked": "2026-12-29"
   }
- },
- "updated": "2026-12-29",
- "review": {
-  "status": "needs_review"
  }
 }

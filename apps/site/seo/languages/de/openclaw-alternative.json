@@ -1,10 +1,10 @@
 {
  "path": "/de/openclaw-alternative",
  "en": "/alternatives/openclaw",
- "title": "Sechs OpenClaw-Alternativen für Chats und Routinen",
+ "title": "OpenClaw-Alternativen: Sechs KI-Agenten im Vergleich",
  "nav": "OpenClaw-Alternativen",
  "h1": "Welche OpenClaw-Alternative passt zu dir?",
- "description": "Welche OpenClaw-Alternative passt zu deinem Messenger? Sechs KI-Agenten im Vergleich, mit Tipps zum Umzug deiner Routinen und zu den Senderechten.",
+ "description": "Welche OpenClaw-Alternative passt zu deinem Messenger? Sechs KI-Agenten mit Tipps zum Umzug deiner Routinen und zu den Senderechten.",
  "keywords": [
   "openclaw alternative",
   "openclaw alternativen",
@@ -13,43 +13,47 @@
   "openclaw alternative kostenlos",
   "openclaw zu hermes wechseln"
  ],
- "answer": "Für WhatsApp und Telegram eignet sich Hermes Agent, wenn du deine Zeitpläne neu einrichten kannst.[^hermes-plans][^hermes-import] Rakazo übernimmt die Zeitpläne, unterstützt bei WhatsApp aber nur Einzelchats.[^rakazo-import][^rakazo-chats] Brauchst du den Bot in einer WhatsApp-Gruppe, bleib bei OpenClaw.[^openclaw-chats] Für einen wöchentlichen Bericht reicht oft schon Claude Cowork, wenn du Claude Pro hast.[^claude-pricing][^cowork-tasks]",
+ "answer": "Für WhatsApp und Telegram eignet sich Hermes Agent, wenn es dich nicht stört, deine Zeitpläne neu anzulegen.[^hermes-plans][^hermes-import] Rakazo übernimmt die Zeitpläne, unterstützt bei WhatsApp aber nur Einzelchats.[^rakazo-import][^rakazo-chats] Für WhatsApp-Gruppen kommen neben OpenClaw auch Hermes Agent und NanoClaw infrage.[^openclaw-gruppen][^hermes-whatsapp][^nanoclaw-whatsapp] Für einen wöchentlichen Bericht reicht oft schon Claude Cowork, wenn du Claude Pro hast.[^claude-pricing][^cowork-tasks]",
  "sections": [
   {
    "h": "Wann lohnt es sich, OpenClaw zu behalten?",
-   "md": "**Du kannst die Serverpflege abgeben und OpenClaw behalten.**[^openclaw-hostinger] Auf deinem Laptop läuft OpenClaw nur, solange der Rechner wach ist.[^openclaw-hosting] Soll der Morgenbericht schon vor dem Aufklappen fertig sein, kannst du OpenClaw zum Beispiel bei Hostinger betreiben lassen.[^openclaw-hostinger]\n\nNutzt du neben WhatsApp auch Signal oder WeChat? OpenClaw unterstützt alle drei Messenger.[^openclaw-chats] Auch für den Einstieg brauchst du kein Terminal. Die Apps für Windows, macOS und Linux führen dich bis zum ersten Chat.[^openclaw-apps]"
+   "md": "**Du kannst OpenClaw behalten und nur die Serverpflege abgeben.**[^openclaw-hostinger] Auf deinem Laptop läuft OpenClaw nur, solange der Rechner wach ist.[^openclaw-hosting] Soll der Morgenbericht schon fertig sein, bevor du den Laptop aufklappst, kannst du OpenClaw zum Beispiel bei Hostinger betreiben lassen.[^openclaw-hostinger]\n\nNutzt du neben WhatsApp auch Signal oder WeChat? OpenClaw unterstützt alle drei Messenger.[^openclaw-chats] Für den Einstieg brauchst du kein Terminal. Die Apps für Windows, macOS und Linux führen dich bis zum ersten Chat.[^openclaw-apps]"
   },
   {
-   "h": "Sechs Alternativen im Vergleich",
-   "md": "**Rakazo übernimmt deine Zeitpläne, Hermes Agent archiviert sie nur.**[^rakazo-import][^hermes-import] Wir machen dusk bot. Unsere App übernimmt die Zeitpläne ebenfalls, unterstützt aber kein WhatsApp.[^dusk-import]\n\n| Alternative | Wofür sie sich eignet | Umzug der Routinen |\n| --- | --- | --- |\n| Hermes Agent | WhatsApp und Telegram auf dem eigenen Rechner oder in der Cloud bei Nous.[^hermes-plans] | Du siehst in einer Vorschau, was mitkommt. Zeitpläne legst du neu an.[^hermes-import] |\n| NanoClaw | Ein eigener Linux-Container für jeden Agenten.[^nanoclaw] | Die Importanleitung auf GitHub erklärt auch den Umzug geplanter Aufgaben.[^nanoclaw] |\n| Rakazo | Mehrere Bots für Telegram oder für Einzelchats in WhatsApp.[^rakazo-chats] | Import aus einem Ordner oder einer Sicherung. Die Routinen bleiben pausiert.[^rakazo-import] |\n| Claude Cowork | Wöchentliche Berichte und Tabellen mit deinem Claude-Pro-Abo.[^claude-pricing][^cowork-tasks][^cowork] | Die Anleitung nennt keinen OpenClaw-Import.[^cowork] |\n| Grok Bot | Routinen in der Cloud. Der Bot wählt das KI-Modell selbst.[^grok-bot] | Die FAQ nennen keinen OpenClaw-Import.[^grok-bot] |\n| dusk bot | Bots mit eigenen Aufgaben und eigenem Gedächtnis für Telegram oder Discord.[^dusk-start] | Import auf dem bisherigen Rechner. Die Routinen bleiben pausiert.[^dusk-import] |"
+   "h": "Sechs OpenClaw-Alternativen im Vergleich",
+   "md": "**Rakazo übernimmt deine Zeitpläne, Hermes Agent archiviert sie nur.**[^rakazo-import][^hermes-import] dusk bot ist unsere eigene App. Sie übernimmt die Zeitpläne ebenfalls, unterstützt aber kein WhatsApp.[^dusk-import]\n\n| Alternative | Wofür sie sich eignet | Umzug der Routinen |\n| --- | --- | --- |\n| Hermes Agent | WhatsApp und Telegram auf dem eigenen Rechner oder im Bezahltarif in der Cloud bei Nous.[^hermes-plans] Gruppen in WhatsApp musst du erst freischalten.[^hermes-whatsapp] | Eine Vorschau zeigt, was übernommen wird. Zeitpläne legst du neu an.[^hermes-import] |\n| NanoClaw | Ein eigener Linux-Container für jeden Agenten.[^nanoclaw] | Eine Importanleitung für deinen Coding-Agenten deckt auch geplante Aufgaben ab.[^nanoclaw-import] |\n| Rakazo | Mehrere Bots für Telegram oder für Einzelchats in WhatsApp, sofern auf dem Server eingerichtet.[^rakazo-chats] | Import aus einem Ordner oder einer Sicherung. Die Routinen bleiben pausiert.[^rakazo-import] |\n| Claude Cowork | Wöchentliche Berichte und Tabellen mit deinem Claude-Pro-Abo.[^claude-pricing][^cowork-tasks][^cowork] | Die Anleitung nennt keinen OpenClaw-Import.[^cowork] |\n| Grok Bot | Routinen in der Cloud. Der Bot wählt das KI-Modell selbst.[^grok-bot] | Die FAQ nennen keinen OpenClaw-Import.[^grok-bot] |\n| dusk bot | Bots mit eigenen Aufgaben und eigenem Gedächtnis für Telegram oder Discord.[^dusk-import] | Import auf dem bisherigen Rechner. Die Routinen bleiben pausiert.[^dusk-import] |"
   },
   {
    "h": "So überträgst du deinen Wochenbericht",
-   "md": "**Schalte den alten Zeitplan aus, bevor du den neuen aktivierst.** Sonst landet der Bericht am Montag womöglich zweimal im Chat.\n\n- **Bei Rakazo** wählst du in den Einstellungen unter „General“ zuerst „Import an agent“ und dann OpenClaw. Wähle den Ordner `~/.openclaw` oder eine Sicherung im Format `.zip` oder `.tar.gz` aus.[^rakazo-import]\n- **Bei dusk bot** startest du den Import auf dem Rechner, auf dem OpenClaw läuft. Öffne die Einstellungen und wähle unter „General“ den Eintrag „Start import“. Dein OpenClaw-Ordner bleibt unverändert. Anmeldedaten, Schlüssel und Chatverläufe kommen nicht mit.[^dusk-import]\n- **Bei Hermes Agent** installierst du mit `hermes plugins install agent-importers` das Importmodul. Mit `hermes import-agent openclaw --dry-run` siehst du eine Vorschau. Mit `hermes import-agent openclaw` startest du den Import. Die Datei `archive/cron-config.json` enthält danach die alten Zeitpläne. Lege den Wochenbericht mit `hermes cron create` neu an. Falls du WhatsApp nutzt, verbinde es mit `hermes whatsapp` erneut.[^hermes-import]\n\nPrüfe vor dem ersten Lauf die Uhrzeit, den Zielchat und die Senderechte. Lass OpenClaw installiert, bis der Bericht im richtigen Chat angekommen ist."
+   "md": "**Schalte den alten Zeitplan aus, bevor du den neuen aktivierst.** Sonst landet der Bericht am Montag womöglich zweimal im Chat.\n\n- **Bei Rakazo** wählst du in den Einstellungen unter „General“ zuerst „Import an agent“ und dann OpenClaw. Wähle den Ordner `~/.openclaw` oder eine Sicherung im Format `.zip` oder `.tar.gz` aus.[^rakazo-import]\n- **Bei dusk bot** startest du den Import auf dem Rechner, auf dem OpenClaw läuft. Öffne die Einstellungen und wähle unter „General“ den Eintrag „Start import“. Dein OpenClaw-Ordner bleibt unverändert. Anmeldedaten, Schlüssel und Chatverläufe werden nicht übernommen.[^dusk-import]\n- **Bei Hermes Agent** installierst du mit `hermes plugins install agent-importers` das Importmodul. Mit `hermes import-agent openclaw --dry-run` siehst du eine Vorschau. Mit `hermes import-agent openclaw` startest du den Import. Die alten Zeitpläne liegen danach im Migrationsordner unter `archive/cron-config.json`. Prüfe auch `approvals.mode`: Aus „auto“ in OpenClaw wird beim Import „off“. Lege den Wochenbericht mit `hermes cron create` neu an. Falls du WhatsApp nutzt, verbinde es mit `hermes whatsapp` erneut.[^hermes-import]\n\nPrüfe vor dem ersten Lauf die Uhrzeit, den Zielchat und die Senderechte. Lass OpenClaw installiert, bis der Bericht im richtigen Chat angekommen ist."
   },
   {
-   "h": "Was darf ein Agent ohne Rückfrage verschicken?",
-   "md": "**Bei dusk bot startet jeder neue oder importierte Bot mit „Full access“.**[^dusk-permissions]\n\nÜber verbundene Apps verschickt der Bot standardmäßig **E-Mails erst nach deinem Ja**.[^dusk-permissions] Andere Nachrichten, Kommentare und Beiträge kann er ohne Rückfrage verschicken oder veröffentlichen, insgesamt bis zu **25 pro Tag**.[^dusk-permissions]\n\nSoll der Bot in verbundenen Apps vor jedem Versand nachfragen, stell „Sending on your behalf“ auf „Ask every time“.[^dusk-permissions] Diese Einstellung hindert ihn nicht daran, auf einer Webseite auf „Senden“ oder „Veröffentlichen“ zu klicken.[^dusk-permissions]"
+   "h": "Was darf dusk bot ohne Rückfrage verschicken?",
+   "md": "**Bei dusk bot startet jeder neue oder importierte Bot mit „Full access“.**[^dusk-permissions]\n\nÜber verbundene Apps wie Gmail legt dir der Bot **E-Mails** standardmäßig erst zur Zustimmung vor.[^dusk-permissions] Bei Outlook gilt das nicht für jede Versandart, und für Apps, die du mit einem eingefügten Token verbindest, gelten die Senderegeln nicht. Andere Nachrichten, Kommentare und Beiträge kann er ohne Rückfrage verschicken oder veröffentlichen, insgesamt bis zu **25 pro Tag**.[^dusk-permissions]\n\nSoll der Bot in verbundenen Apps vor jedem Versand nachfragen, stelle „Sending on your behalf“ auf „Ask every time“.[^dusk-permissions] Die eben genannten Ausnahmen bleiben. Die Einstellung hindert ihn auch nicht daran, auf einer Webseite auf „Senden“ oder „Veröffentlichen“ zu klicken.[^dusk-permissions]"
   }
  ],
  "faq": [
   {
    "q": "Welche OpenClaw-Alternativen sind kostenlos?",
-   "a": "Bei Hermes Agent, NanoClaw und Rakazo bedeutet „kostenlos selbst gehostet“, dass du für die Software nichts zahlst.[^hermes-plans][^nanoclaw][^rakazo-pricing] Je nach Einrichtung können Kosten für den Server und das KI-Modell dazukommen.[^hermes-plans][^rakazo-pricing]"
+   "a": "Hermes Agent, NanoClaw und Rakazo kannst du kostenlos selbst hosten. Für die Software zahlst du dann nichts.[^hermes-plans][^nanoclaw][^rakazo-pricing] Je nach Einrichtung können Kosten für den Server und das KI-Modell dazukommen.[^hermes-plans][^rakazo-pricing]"
   },
   {
    "q": "Brauche ich für OpenClaw einen API-Schlüssel, wenn ich ChatGPT nutze?",
-   "a": "Nein. Du kannst dich in OpenClaw mit deinem ChatGPT-Konto anmelden.[^openclaw-login][^chatgpt-signin] Was der Bot verbraucht, wird auf dein ChatGPT-Kontingent angerechnet.[^chatgpt-signin]"
+   "a": "Nein, wenn du ChatGPT Go, Plus, Pro oder Business hast. Dann kannst du dich in OpenClaw mit deinem ChatGPT-Konto anmelden.[^openclaw-login][^chatgpt-signin] Was der Bot verbraucht, wird auf dein ChatGPT-Kontingent angerechnet.[^chatgpt-signin]"
   },
   {
    "q": "Ist NanoClaw sicherer als OpenClaw?",
-   "a": "NanoClaw trennt die Agenten von Anfang an durch eigene Linux-Container.[^nanoclaw] Bei OpenClaw musst du die Sandbox für Werkzeuge erst einschalten.[^openclaw-sandbox] Ein Container kann den Zugriff auf Dateien begrenzen. Gibst du dem Agenten Zugriff auf dein Postfach, kann er trotzdem deine E-Mails lesen.[^openclaw-sandbox][^nanoclaw]"
+   "a": "NanoClaw trennt die Agenten von Anfang an durch eigene Linux-Container.[^nanoclaw] Bei OpenClaw musst du die Sandbox für Werkzeuge erst einschalten.[^openclaw-sandbox] Ein Container kann den Zugriff auf Dateien begrenzen. Gibst du dem Agenten aber Zugriff auf dein Postfach, kann er deine E-Mails trotzdem lesen.[^openclaw-sandbox][^nanoclaw]"
   },
   {
-   "q": "Was passiert mit einer Routine, wenn mein Laptop schläft?",
-   "a": "Läuft dusk bot auf deinem Laptop, pausieren die Routinen im Ruhezustand. Ist eine Aufgabe beim nächsten Start weniger als 12 Stunden überfällig, holt die App sie einmal nach.[^dusk-routines] Öffnest du die App um 10 Uhr, bekommst du den Bericht von 8 Uhr noch. Öffnest du sie erst um 21 Uhr, fällt er für diesen Tag aus.[^dusk-routines]"
+   "q": "Was passiert mit Routinen in dusk bot, wenn mein Laptop im Ruhezustand ist?",
+   "a": "Läuft dusk bot auf deinem Laptop, pausieren die Routinen im Ruhezustand. Ist eine Aufgabe beim nächsten Start weniger als 12 Stunden überfällig, holt die App sie einmal nach.[^dusk-routines] Öffnest du die App um 10 Uhr, bekommst du den Bericht von 8 Uhr also noch. Öffnest du sie erst um 21 Uhr, fällt er für diesen Tag aus.[^dusk-routines]"
   }
  ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ },
  "sources": {
   "hermes-import": {
    "label": "Hermes Agent zum Umzug von OpenClaw (Englisch)",
@@ -122,18 +126,34 @@
    "checked": "2026-12-28"
   },
   "dusk-permissions": {
-   "label": "Computerzugriff und Berechtigungen in dusk bot (Englisch)",
-   "url": "/docs/computer",
+   "label": "Was ein importierter dusk bot ohne Rückfrage darf (Englisch)",
+   "url": "/alternatives/openclaw",
    "checked": "2026-12-28"
   },
   "dusk-routines": {
    "label": "Routinen in dusk bot (Englisch)",
    "url": "/docs/routines",
    "checked": "2026-12-28"
+  },
+  "openclaw-gruppen": {
+   "label": "OpenClaw in WhatsApp-Gruppen (Englisch)",
+   "url": "https://docs.openclaw.ai/channels/group-messages",
+   "checked": "2026-12-29"
+  },
+  "hermes-whatsapp": {
+   "label": "Hermes Agent in WhatsApp (Englisch)",
+   "url": "https://hermesagent.com/docs/user-guide/messaging/whatsapp",
+   "checked": "2026-12-29"
+  },
+  "nanoclaw-whatsapp": {
+   "label": "NanoClaw in WhatsApp (Englisch)",
+   "url": "https://docs.nanoclaw.dev/channels/whatsapp",
+   "checked": "2026-12-29"
+  },
+  "nanoclaw-import": {
+   "label": "NanoClaw: Umzug von OpenClaw (Englisch)",
+   "url": "https://github.com/nanocoai/nanoclaw/tree/main/.claude/skills/migrate-from-openclaw",
+   "checked": "2026-12-29"
   }
- },
- "updated": "2026-12-29",
- "review": {
-  "status": "needs_review"
  }
 }

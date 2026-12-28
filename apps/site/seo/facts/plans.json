@@ -665,6 +665,26 @@
    "min": 3000,
    "country": "BR",
    "locale": "pt-BR"
+  },
+  "chatgpt-business-de": {
+   "url": "https://chatgpt.com/de-DE/pricing/?type=team",
+   "label": "ChatGPT-Preisseite für Teams in Deutschland",
+   "must": [
+    "Standard-Benutzerlizenz"
+   ],
+   "min": 2000,
+   "country": "DE",
+   "locale": "de-DE"
+  },
+  "chatgpt-business-br": {
+   "url": "https://chatgpt.com/pt-BR/pricing/?type=team",
+   "label": "página de preços do ChatGPT para equipes no Brasil",
+   "must": [
+    "Vaga Standard"
+   ],
+   "min": 2000,
+   "country": "BR",
+   "locale": "pt-BR"
   }
  },
  "vendors": {
@@ -5175,6 +5195,42 @@
       "checked": "2026-12-28",
       "read": "\\| Pro 500 \\| (?:€|R\\$) ?([\\d.,]+)"
      }
+    },
+    "business": {
+     "month": {
+      "value": 26,
+      "currency": "EUR",
+      "source": "chatgpt-business-de",
+      "checked": "2026-12-29",
+      "read": "([\\d.,]+) ?€/Monat bei monatlicher Abrechnung\\. Premium",
+      "comma": true
+     },
+     "year_month": {
+      "value": 21,
+      "currency": "EUR",
+      "source": "chatgpt-business-de",
+      "checked": "2026-12-29",
+      "read": "([\\d.,]+) ?€/Monat bei jährlicher Abrechnung\\. [\\d.,]+ ?€/Monat bei monatlicher Abrechnung\\. Premium",
+      "comma": true
+     }
+    },
+    "business_premium": {
+     "month": {
+      "value": 130,
+      "currency": "EUR",
+      "source": "chatgpt-business-de",
+      "checked": "2026-12-29",
+      "read": "5-Stunden-Limit\\. [\\d.,]+ ?€/Monat bei jährlicher Abrechnung\\. ([\\d.,]+) ?€",
+      "comma": true
+     },
+     "year_month": {
+      "value": 105,
+      "currency": "EUR",
+      "source": "chatgpt-business-de",
+      "checked": "2026-12-29",
+      "read": "5-Stunden-Limit\\. ([\\d.,]+) ?€/Monat bei jährlicher",
+      "comma": true
+     }
     }
    },
    "claude": {
@@ -5260,6 +5316,42 @@
       "source": "chatgpt-pricing-br",
       "checked": "2026-12-28",
       "read": "A partir de R\\$ ?([\\d.,]+)",
+      "comma": true
+     }
+    },
+    "business": {
+     "month": {
+      "value": 130,
+      "currency": "BRL",
+      "source": "chatgpt-business-br",
+      "checked": "2026-12-29",
+      "read": "R\\$ ?([\\d.,]+)/mês com cobrança mensal\\. Vaga Premium",
+      "comma": true
+     },
+     "year_month": {
+      "value": 100,
+      "currency": "BRL",
+      "source": "chatgpt-business-br",
+      "checked": "2026-12-29",
+      "read": "R\\$ ?([\\d.,]+)/mês com cobrança anual\\. R\\$ ?[\\d.,]+/mês com cobrança mensal\\. Vaga Premium",
+      "comma": true
+     }
+    },
+    "business_premium": {
+     "month": {
+      "value": 650,
+      "currency": "BRL",
+      "source": "chatgpt-business-br",
+      "checked": "2026-12-29",
+      "read": "limite de 5 horas\\. R\\$ ?[\\d.,]+/mês com cobrança anual\\. R\\$ ?([\\d.,]+)",
+      "comma": true
+     },
+     "year_month": {
+      "value": 500,
+      "currency": "BRL",
+      "source": "chatgpt-business-br",
+      "checked": "2026-12-29",
+      "read": "limite de 5 horas\\. R\\$ ?([\\d.,]+)/mês com cobrança anual",
       "comma": true
      }
     }

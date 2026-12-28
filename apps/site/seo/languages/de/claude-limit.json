@@ -14,27 +14,27 @@
   "claude pro limit",
   "claude limit anzeigen"
  ],
- "answer": "Öffne in Claude „Einstellungen > Nutzung“. Unter „Aktuelle Sitzung“ siehst du, wie viel du verbraucht hast und wie lange die Sitzung noch läuft. Die fünf Stunden zählen ab deiner ersten Nachricht.[^claude-limits-de] Auf derselben Seite steht, wann dein Wochenlimit zurückgesetzt wird. Hast du beide Limits erreicht, zählt der spätere Termin.[^claude-limits-de]",
+ "answer": "Wie lange du warten musst, siehst du in Claude unter „Einstellungen > Nutzung“. Dort steht unter „Aktuelle Sitzung“, wie viel du verbraucht hast und wie lange die Sitzung noch läuft. Die fünf Stunden zählen ab deiner ersten Nachricht.[^claude-limits-de] Auf derselben Seite steht, wann dein Wochenlimit zurückgesetzt wird. Hast du beide Limits erreicht, zählt der spätere Zeitpunkt.[^claude-limits-de]",
  "sections": [
   {
-   "h": "Warum manchmal fünf Minuten Wartezeit reichen",
-   "md": "**Wenn du deine erste Nachricht um 9 Uhr schickst, setzt Claude das Sitzungslimit um 14 Uhr zurück.**[^claude-limits-de] Erreichst du es um 13:55 Uhr, musst du also nur fünf Minuten warten, sofern du für die Woche noch genug übrig hast.[^claude-limits-de]\n\nFür dein Wochenlimit legt Anthropic einen festen Wochentag und eine Uhrzeit fest. Der Beginn deines Abos und der Zeitpunkt deiner ersten Nachricht ändern daran nichts.[^claude-limits-de]"
+   "h": "Wann setzt Claude die Limits zurück?",
+   "md": "**Wenn du deine erste Nachricht um 9 Uhr schickst, setzt Claude das Sitzungslimit um 14 Uhr zurück.**[^claude-limits-de] Erreichst du es um 13:55 Uhr, musst du also nur fünf Minuten warten, sofern dein Wochenlimit noch nicht erreicht ist.[^claude-limits-de]\n\nFür dein Wochenlimit legt Anthropic einen festen Wochentag und eine Uhrzeit fest. Der Beginn deines Abos und der Zeitpunkt deiner ersten Nachricht ändern daran nichts.[^claude-limits-de]"
   },
   {
    "h": "Wann hilft ein neuer Chat?",
-   "md": "**Ein neuer Chat setzt weder das Sitzungslimit noch das Wochenlimit zurück.**[^claude-limits-de]\n\nEr hilft, wenn das Gespräch zu lang geworden ist. Wie viel Claude in einem einzelnen Chat auf einmal verarbeiten kann, hängt von der Größe des Kontextfensters ab.[^claude-limits-de] Kopiere dann nur die Stellen in den neuen Chat, die du für deine nächste Frage brauchst."
+   "md": "**Ein neuer Chat setzt weder das Sitzungslimit noch das Wochenlimit zurück.**[^claude-limits-de]\n\nEr spart aber Kontingent, weil lange Gespräche mehr davon verbrauchen, und er hilft, wenn das Gespräch zu lang geworden ist.[^claude-limits-de] Wie viel Claude in einem einzelnen Chat auf einmal verarbeiten kann, hängt von der Größe des Kontextfensters ab.[^claude-limits-de] Kopiere dann nur die Stellen in den neuen Chat, die du für deine nächste Frage brauchst."
   },
   {
    "h": "Wie kann ich trotz Nutzungslimit sofort weiterarbeiten?",
-   "md": "**Hast du bei Claude Pro einen „Limit-Reset“ übrig, kannst du damit dein Sitzungs- oder Wochenlimit zurücksetzen.**[^claude-pro-hilfe]\n\nBei Pro, Max und Ultra kannst du auch **Nutzungsguthaben** kaufen und aktivieren.[^claude-limits-de] Für die Nutzung über dein Limit hinaus berechnet Anthropic dann die regulären API-Preise.[^claude-credits] Lege vorher unter „Einstellungen > Nutzung“ fest, wie viel du im Monat zusätzlich ausgeben möchtest.[^claude-credits][^claude-limits-de]\n\nWechselst du in einen **höheren Tarif**, gelten dessen Limits sofort.[^claude-limits-de] Die Preise findest du im [Vergleich der Claude-Tarife](/de/claude-kosten)."
+   "md": "**Hast du bei Claude Pro einen „Limit-Reset“ übrig, kannst du damit dein Sitzungs- oder Wochenlimit zurücksetzen.**[^claude-pro-hilfe]\n\nBei Pro, Max und Ultra kannst du auch **Nutzungsguthaben** kaufen und aktivieren.[^claude-limits-de] Für die Nutzung über dein Limit hinaus berechnet Anthropic dann die regulären API-Preise. Gekauftes Guthaben wird in der Regel nicht erstattet und verfällt normalerweise nach zwölf Monaten.[^claude-credits] Lege vorher unter „Einstellungen > Nutzung“ fest, wie viel du im Monat zusätzlich ausgeben möchtest.[^claude-credits][^claude-limits-de]\n\nWechselst du in einen **höheren Tarif**, gelten dessen Limits sofort.[^claude-limits-de] Die Preise findest du im [Vergleich der Claude-Tarife](/de/claude-kosten)."
   },
   {
    "h": "Wie viele Nachrichten kann ich mit Claude Pro senden?",
-   "md": "**Bei Claude Pro gibt es keine feste Zahl von Nachrichten pro Sitzung.**[^claude-pro-hilfe] Es kommt darauf an, wie lang dein Chat schon ist, wie groß deine Anhänge sind und welches Modell du nutzt.[^claude-pro-hilfe]\n\nWenn du nur den Verteilerschlüssel in deiner Nebenkostenabrechnung verstehen willst, kopiere den betreffenden Absatz in den Chat. So muss Claude weniger Text verarbeiten als bei der ganzen Abrechnung.[^claude-pro-hilfe]\n\nFür einfache Aufgaben kannst du außerdem eine niedrigere Anstrengungsstufe wählen und verbundene Apps ausschalten, die du gerade nicht brauchst.[^claude-limits-de]"
+   "md": "**Bei Claude Pro gibt es keine feste Zahl von Nachrichten pro Sitzung.**[^claude-pro-hilfe] Es kommt darauf an, wie lang dein Chat schon ist, wie groß deine Anhänge sind und welches Modell du nutzt.[^claude-pro-hilfe]\n\nWillst du zum Beispiel nur den Verteilerschlüssel in deiner Nebenkostenabrechnung verstehen, kopiere bloß den betreffenden Absatz in den Chat. So muss Claude weniger Text verarbeiten als bei der ganzen Abrechnung.[^claude-pro-hilfe]\n\nFür einfache Aufgaben kannst du außerdem eine niedrigere Anstrengungsstufe wählen und verbundene Apps ausschalten, die du gerade nicht brauchst.[^claude-limits-de]"
   },
   {
-   "h": "Zählt Claude Code mit?",
-   "md": "**Chat, Claude Code und Cowork teilen sich das Kontingent deines Abos.**[^claude-code-plan] Wenn du vormittags mit Claude Code an einem Programm arbeitest, bleibt dir für die Woche weniger im Chat übrig.[^claude-limits-de]\n\nIn Claude Code zeigt dir `/usage` den Verbrauch an. Bei Pro, Max und Ultra siehst du unter „Estimated cost“, was die Nutzung zu API-Preisen kosten würde. Daraus allein ergibt sich keine zusätzliche Rechnung.[^claude-code-costs] Mehr dazu unter [Kosten für Claude Code](/de/claude-code-kosten)."
+   "h": "Zählt Claude Code zum selben Limit?",
+   "md": "**Chat, Claude Code und Cowork teilen sich das Kontingent deines Abos.**[^claude-code-plan][^cowork] Wenn du vormittags mit Claude Code an einem Programm arbeitest, bleibt dir für den Rest der Woche weniger zum Chatten.[^claude-limits-de]\n\nIn Claude Code zeigt dir `/usage` den Verbrauch an. Bei Pro, Max und Ultra siehst du unter „Estimated cost“, was die Nutzung zu API-Preisen kosten würde. Dieser Betrag allein bedeutet nicht, dass du extra zahlst.[^claude-code-costs] Mehr dazu unter [Kosten für Claude Code](/de/claude-code-kosten)."
   },
   {
    "h": "Welche Limits gelten bei Free, Pro, Max und Ultra?",
@@ -52,13 +52,17 @@
   },
   {
    "q": "Wo sehe ich mein Limit bei Claude?",
-   "a": "Öffne „Einstellungen > Nutzung“. Unter „Aktuelle Sitzung“ findest du deinen Verbrauch und die Restzeit. Auf dieser Seite siehst du auch, wann die neue Woche für dein Konto beginnt.[^claude-limits-de] Auf Englisch heißen die Menüpunkte „Settings > Usage“ und der Abschnitt „Current session“.[^claude-limits]"
+   "a": "Öffne „Einstellungen > Nutzung“. Unter „Aktuelle Sitzung“ findest du deinen Verbrauch und die Restzeit. Dort siehst du auch, wann dein Wochenlimit zurückgesetzt wird.[^claude-limits-de] Auf Englisch heißt der Menüpfad „Settings > Usage“ und der Abschnitt „Current session“.[^claude-limits]"
   },
   {
    "q": "Was bedeutet „5-Stunden-Limit erreicht“ bei Claude?",
    "a": "Du hast das Kontingent für die laufende Sitzung aufgebraucht. Die fünf Stunden zählen ab deiner ersten Nachricht. Sobald sie vorbei sind, kannst du wieder schreiben, sofern dein Wochenlimit noch nicht erreicht ist.[^claude-limits-de]"
   }
  ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ },
  "sources": {
   "claude-limits-de": {
    "label": "Claude-Hilfe zu Nutzungs- und Längenbeschränkungen",
@@ -69,10 +73,11 @@
    "label": "Claude-Hilfe zum Pro-Plan",
    "url": "https://support.claude.com/de/articles/8325606-was-ist-der-pro-plan",
    "checked": "2026-12-28"
+  },
+  "cowork": {
+   "label": "Claude-Hilfe: Einstieg in Cowork (Englisch)",
+   "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+   "checked": "2026-12-29"
   }
- },
- "updated": "2026-12-29",
- "review": {
-  "status": "needs_review"
  }
 }

@@ -89,7 +89,7 @@ export function shotOf(r) {
 // three columns or more turn into one card per row on a phone (seo.css .stack). each cell carries its column's name for
 // that, and the roles are spelled out because safari drops a table's meaning once its parts are laid out as blocks
 export const stacked = (html) => html.replace(/<table><thead><tr>([\s\S]*?)<\/tr><\/thead><tbody>([\s\S]*?)<\/tbody><\/table>/g, (all, head, body) => {
-  const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>|\[\^\d+\]/g, '').trim());
   if (names.length < 3) return all;
   const rows = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (_, cells) => { let i = 0; return `<tr role="row">${cells.replace(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g, (__, tag, attrs, value) => { const n = i++; return n === 0 ? `<${tag}${attrs} role="rowheader">${value}</${tag}>` : `<${tag}${attrs} role="cell" data-label="${names[n]}"><span>${value}</span></${tag}>`; })}</tr>`; });
   return `<table class="stack" role="table"><thead role="rowgroup"><tr role="row">${head.replace(/<th/g, '<th role="columnheader"')}</tr></thead><tbody role="rowgroup">${rows}</tbody></table>`;

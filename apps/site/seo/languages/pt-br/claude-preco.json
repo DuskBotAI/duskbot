@@ -1,8 +1,8 @@
 {
  "path": "/pt-br/claude-preco",
  "en": "/ai-plans/claude",
- "title": "Preços dos planos do Claude em reais e dólares",
- "nav": "Preços do Claude",
+ "title": "Planos e preços do Claude em reais e dólares",
+ "nav": "Planos do Claude",
  "h1": "Quanto custa o Claude no Brasil?",
  "description": "Compare os preços do Claude Pro, Max e Ultra em reais e dólares. Veja quando compensa pagar o Pro por ano e em que casos há IOF na fatura.",
  "keywords": [
@@ -11,27 +11,27 @@
   "quanto custa o claude",
   "claude pro preço"
  ],
- "answer": "O Claude tem um plano grátis.[^claude-pricing] Segundo o site independente custosdeia.com.br, o Claude Pro custa {{local.br.claude.pro.month}} por mês ou {{local.br.claude.pro.year}} por ano no Brasil. A mensalidade do Max é de {{local.br.claude.max.month}} e a do Ultra, de {{local.br.claude.ultra.month}}.[^claude-br-street] Nos EUA, o Pro custa {{claude.pro.month}} por mês.[^claude-pro] Esses preços não incluem impostos.[^claude-pricing][^claude-br-street]",
+ "answer": "No Brasil, o Claude Pro custa {{local.br.claude.pro.month}} por mês ou {{local.br.claude.pro.year}} por ano, segundo o site independente custosdeia.com.br. A mensalidade do Max é de {{local.br.claude.max.month}} e a do Ultra, de {{local.br.claude.ultra.month}}.[^claude-br-street] Também há um plano grátis.[^claude-pricing] Nos EUA, o Pro custa {{claude.pro.month}} por mês.[^claude-pro] Esses preços não incluem impostos.[^claude-pricing][^claude-br-street]",
  "sections": [
   {
    "h": "Preços dos planos individuais do Claude",
-   "md": "**O Pro é o plano pago mais barato e o único que também pode ser pago por ano.**[^claude-pricing]\n\nOs valores em reais vêm do site independente custosdeia.com.br, que consulta a página de preços do Claude a partir do Brasil.[^claude-br-street] Os valores em dólares vêm da tabela da Anthropic.[^claude-pricing]\n\n| Plano e período | Em reais | Em dólares |\n| --- | --- | --- |\n| Free | Grátis | {{claude.free.month}} |\n| Pro por mês | {{local.br.claude.pro.month}} | {{claude.pro.month}} |\n| Pro por ano | {{local.br.claude.pro.year}} | {{claude.pro.year}} |\n| Max por mês | {{local.br.claude.max.month}} | {{claude.max.month}} |\n| Ultra por mês | {{local.br.claude.ultra.month}} | {{claude.ultra.month}} |\n\nO Max e o Ultra só têm cobrança mensal.[^claude-pricing]"
+   "md": "**Entre os planos individuais, o Pro é o pago mais barato e o único com opção anual.**[^claude-pricing]\n\nOs valores em reais vêm do custosdeia.com.br, que consulta a página de preços do Claude a partir do Brasil.[^claude-br-street] Os valores em dólares vêm da tabela da Anthropic.[^claude-pricing]\n\n| Plano e período | Em reais | Em dólares |\n| --- | --- | --- |\n| Free | Grátis | {{claude.free.month}} |\n| Pro por mês | {{local.br.claude.pro.month}} | {{claude.pro.month}} |\n| Pro por ano | {{local.br.claude.pro.year}} | {{claude.pro.year}} |\n| Max por mês | {{local.br.claude.max.month}} | {{claude.max.month}} |\n| Ultra por mês | {{local.br.claude.ultra.month}} | {{claude.ultra.month}} |\n\nO Max e o Ultra só têm cobrança mensal.[^claude-pricing]"
   },
   {
    "h": "Por que alguns sites mostram o preço em dólares e outros em reais?",
-   "md": "**O preço do Pro varia por região.**[^claude-pro] Alguns sites usam a tabela da Anthropic para os EUA, em dólares.[^claude-pricing] Em alguns países, a Anthropic exibe os preços na moeda local.[^claude-pro] O site custosdeia.com.br consultou os preços em reais no Brasil.[^claude-br-street] Para saber quanto você vai pagar, confira o total na tela de pagamento em vez de converter o preço em dólares pela cotação do dia.\n\nOs preços da tabela não incluem impostos.[^claude-pricing][^claude-br-street] Em compras internacionais com cartão, o IOF é de **3,5%**.[^iof] Mesmo com o preço em reais, a compra pode aparecer como internacional na fatura do cartão. Isso depende de como a cobrança é feita.[^claude-br-street]"
+   "md": "**O preço do Pro varia por região.**[^claude-pro] Em alguns países, a Anthropic mostra os preços na moeda local.[^claude-pro] O custosdeia.com.br viu os preços em reais na página da Anthropic, a partir do Brasil.[^claude-br-street] Quando nós abrimos a mesma página de um endereço brasileiro, ela mostrou dólares.[^claude-pricing] Também há sites brasileiros que dizem que a cobrança é em dólares.[^gptprompts] Antes de pagar, veja a moeda e o total na tela de pagamento.\n\nOs preços da tabela não incluem impostos.[^claude-pricing][^claude-br-street] O custosdeia.com.br não conseguiu confirmar se a cobrança chega ao cartão como nacional ou internacional.[^claude-br-street] Se chegar como internacional, há IOF de **3,5%**.[^iof]"
   },
   {
    "h": "Vale a pena pagar o Claude Pro por ano?",
-   "md": "**O plano anual sai mais barato se você usar o Pro por mais de {{months claude.pro}} meses.**[^claude-br-street][^claude-pricing] Se você só precisa dele para terminar um projeto curto, prefira a mensalidade.\n\nPelos valores que o site custosdeia.com.br registrou no Brasil, 12 mensalidades somam {{times local.br.claude.pro.month 12}}.[^claude-br-street] Ao pagar {{local.br.claude.pro.year}} de uma vez, você economiza {{less local.br.claude.pro.month 12 local.br.claude.pro.year}} no ano.[^claude-br-street]\n\nNa tabela da Anthropic, você paga {{claude.pro.year}} pelo ano ou {{year12 claude.pro}} em 12 mensalidades, uma diferença de {{save claude.pro}} antes dos impostos.[^claude-pricing]"
+   "md": "**Pela tabela em dólares, o plano anual sai mais barato se você usar o Pro por mais de {{months claude.pro}} meses.**[^claude-pricing] Se você só precisa dele para um projeto curto, prefira o plano mensal.\n\nPelos valores em reais do custosdeia.com.br, 12 mensalidades somam {{times local.br.claude.pro.month 12}}.[^claude-br-street] Pagando {{local.br.claude.pro.year}} de uma vez, você economiza {{less local.br.claude.pro.month 12 local.br.claude.pro.year}} no ano.[^claude-br-street]\n\nNa tabela em dólares da Anthropic, o plano anual custa {{claude.pro.year}} e 12 mensalidades somam {{year12 claude.pro}}, uma diferença de {{save claude.pro}} antes dos impostos.[^claude-pricing]"
   },
   {
    "h": "Qual plano do Claude escolher?",
-   "md": "**Se você usa o Claude de vez em quando para tirar dúvidas, pesquisar na web ou criar arquivos, comece pelo Free.**[^claude-pricing] Antes de mudar de plano, veja nas configurações de uso quando os limites da sessão e da semana se renovam.[^claude-limits]\n\n- Escolha o **Pro** se você atinge o limite do Free com frequência ou precisa do [Claude Code](/pt-br/claude-code-preco). É o plano individual mais barato que inclui essa ferramenta.[^claude-pricing] O Claude Code e o chat compartilham os limites do plano.[^claude-limits]\n- Considere o **Max** se você costuma esgotar a cota do Pro no meio da semana. Os limites por sessão de cinco horas e por semana equivalem a {{claude.max.usage_x}} vezes os do Pro.[^claude-pricing]\n- O **Ultra** faz sentido se você atinge o limite de cinco horas do Max em tarefas longas, mas ainda tem cota para a semana. No Ultra, esse limite de cinco horas deixa de valer para contas verificadas. O limite semanal é de {{claude.ultra.usage_x}} vezes o do Pro.[^claude-pricing]"
+   "md": "**Se você usa o Claude de vez em quando para tirar dúvidas, pesquisar na web ou criar arquivos, comece pelo Free.**[^claude-pricing] Antes de mudar de plano, veja nas configurações de uso quando os limites da sessão e da semana se renovam.[^claude-limits]\n\n- Escolha o **Pro** se você atinge o limite do Free com frequência ou precisa do [Claude Code](/pt-br/claude-code-preco). É o plano individual mais barato que inclui essa ferramenta.[^claude-pricing] O Claude Code e o chat compartilham os limites do plano.[^claude-limits]\n- Considere o **Max** se você costuma esgotar a cota do Pro no meio da semana. Os limites por sessão de cinco horas e por semana equivalem a {{claude.max.usage_x}} vezes os do Pro.[^claude-pricing]\n- O **Ultra** faz sentido se você atinge o limite de cinco horas do Max em tarefas longas, mas ainda tem cota semanal sobrando. No Ultra, esse limite de cinco horas some depois que a Anthropic verifica a conta, o que é automático. Até lá, vale um limite temporário.[^claude-verificada] O limite semanal equivale a {{claude.ultra.usage_x}} vezes o do Pro.[^claude-pricing]"
   },
   {
    "h": "Quanto custam o Claude Team e o Enterprise?",
-   "md": "**O Claude Team exige pelo menos {{claude.team.min_seats}} licenças e permite combinar as opções Standard e Premium.**[^claude-pricing][^claude-team] O site custosdeia.com.br só informa preços em reais para os planos individuais.[^claude-br-street]\n\nA tabela mostra o custo mensal por pessoa, sem impostos, para cada forma de pagamento.[^claude-pricing]\n\n| Licença | Plano mensal | Plano anual (por mês) |\n| --- | --- | --- |\n| Team Standard | {{claude.team.month}} | {{claude.team.year_month}} |\n| Team Premium | {{claude.team_premium.month}} | {{claude.team_premium.year_month}} |\n| Enterprise | Só anual | {{claude.enterprise.year_month}} |\n\nNo Enterprise, o mínimo é de {{claude.enterprise.min_seats}} licenças.[^claude-pricing] A licença dá acesso à plataforma. A Anthropic cobra todo o uso à parte, pelas tarifas da API.[^claude-enterprise]"
+   "md": "**O Claude Team exige pelo menos {{claude.team.min_seats}} licenças, e dá para combinar Standard e Premium.**[^claude-pricing][^claude-team] O custosdeia.com.br só informa preços em reais para os planos individuais.[^claude-br-street]\n\nA tabela abaixo mostra os preços dos EUA, em dólares e sem impostos, por pessoa e por mês.[^claude-pricing] No Brasil, o preço do Team pode ser outro.[^claude-team]\n\n| Licença | Plano mensal | Plano anual (por mês) |\n| --- | --- | --- |\n| Team Standard | {{claude.team.month}} | {{claude.team.year_month}} |\n| Team Premium | {{claude.team_premium.month}} | {{claude.team_premium.year_month}} |\n| Enterprise | Só anual | {{claude.enterprise.year_month}} |\n\nNo Enterprise, o mínimo é de {{claude.enterprise.min_seats}} licenças na compra pelo site.[^claude-pricing] Pela equipe de vendas, são 50.[^claude-enterprise-plano] A licença só dá acesso à plataforma: a Anthropic cobra todo o uso à parte, pelas tarifas da API.[^claude-enterprise]"
   }
  ],
  "faq": [
@@ -41,26 +41,41 @@
   },
   {
    "q": "O Claude cobra a mais quando atinjo o limite do Pro?",
-   "a": "Só se você ativar os créditos de uso e continuar usando o Claude depois do limite. Nesse caso, a Anthropic cobra o consumo adicional pelas tarifas da API. Você pode definir um teto mensal nas configurações de uso.[^claude-credits] No Pro, o modelo Fable consome créditos pagos desde a primeira solicitação.[^claude-pricing]"
+   "a": "Só se você ativar os créditos de uso e continuar usando o Claude depois do limite. Nesse caso, a Anthropic cobra o consumo adicional pelas tarifas da API. Você pode definir um teto mensal nas configurações de uso.[^claude-credits] No Pro, o modelo Fable consome créditos pagos desde a primeira mensagem.[^claude-pricing]"
   },
   {
    "q": "Assinar o Claude Pro pelo iPhone sai mais caro?",
-   "a": "O site custosdeia.com.br encontrou uma mensalidade mais alta na App Store brasileira do que no site do Claude.[^claude-br-street] Compare os dois valores antes de assinar."
+   "a": "Segundo o custosdeia.com.br, sim: a mensalidade na App Store brasileira é mais alta do que no site do Claude.[^claude-br-street] Compare os dois preços antes de assinar."
   },
   {
-   "q": "Quanto custa o Claude Pro em comparação com o ChatGPT Plus?",
-   "a": "Nos EUA, o Claude Pro custa {{claude.pro.month}} por mês e o ChatGPT Plus, {{chatgpt.plus.month}}.[^claude-pricing][^chatgpt-pricing] No Brasil, o site custosdeia.com.br registrou {{local.br.claude.pro.month}} por mês para o Claude Pro.[^claude-br-street] A OpenAI anuncia o [ChatGPT Plus](/pt-br/chatgpt-preco) por {{local.br.chatgpt.plus.month}} por mês.[^chatgpt-pricing-br] Veja o que cada plano inclui na [comparação entre Claude e ChatGPT](/pt-br/claude-ou-chatgpt)."
+   "q": "Qual é a diferença de preço entre o Claude Pro e o ChatGPT Plus?",
+   "a": "No Brasil, o Claude Pro custa {{local.br.claude.pro.month}} por mês, segundo o custosdeia.com.br.[^claude-br-street] O [ChatGPT Plus](/pt-br/chatgpt-preco) custa {{local.br.chatgpt.plus.month}} por mês na página da OpenAI.[^chatgpt-pricing-br] Nos EUA, a mensalidade do Claude Pro é de {{claude.pro.month}} e a do ChatGPT Plus, de {{chatgpt.plus.month}}.[^claude-pricing][^chatgpt-pricing] Veja o que cada plano inclui na [comparação entre Claude e ChatGPT](/pt-br/claude-ou-chatgpt)."
   }
  ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ },
  "sources": {
   "iof": {
    "label": "Decreto nº 12.499/2025",
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12499.htm",
    "checked": "2026-12-28"
+  },
+  "gptprompts": {
+   "label": "gptprompts.ai: preços do Claude no Brasil (não é da Anthropic)",
+   "url": "https://gptprompts.ai/pt-br/precos-claude",
+   "checked": "2026-12-29"
+  },
+  "claude-verificada": {
+   "label": "Ajuda do Claude: contas Ultra verificadas (em inglês)",
+   "url": "https://support.claude.com/en/articles/17728952",
+   "checked": "2026-12-29"
+  },
+  "claude-enterprise-plano": {
+   "label": "Ajuda do Claude: o que é o plano Enterprise (em inglês)",
+   "url": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan",
+   "checked": "2026-12-29"
   }
- },
- "updated": "2026-12-29",
- "review": {
-  "status": "needs_review"
  }
 }

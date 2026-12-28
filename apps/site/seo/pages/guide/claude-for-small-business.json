@@ -1,0 +1,231 @@
+{
+  "path": "/guides/claude-for-small-business",
+  "type": "guide",
+  "title": "Claude for small business pricing, setup and approvals",
+  "nav": "claude for small business",
+  "h1": "what is claude for small business and what do pro and team cost?",
+  "description": "Compare Pro with the cost of two Team seats, install the Small Business plugin and draft an overdue invoice reminder you can review before sending.",
+  "keyword": "claude for small business",
+  "keywords": [
+    "claude for small business",
+    "claude small business plugin",
+    "claude for business",
+    "claude plan for small business"
+  ],
+  "tags": [
+    "claude",
+    "small-business",
+    "cowork",
+    "plugins",
+    "pricing"
+  ],
+  "related": [
+    "/ai-plans/claude-team-and-enterprise",
+    "/guides/claude-connectors",
+    "/guides/claude-cowork-pricing",
+    "/guides/claude-family-plan"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-briefcase",
+      "p-receipt"
+    ],
+    "bubble": "who still owes us?"
+  },
+  "og_line": "start with one overdue invoice.",
+  "answer": "**claude for small business is a plugin for paid claude plans.** it runs in cowork and needs a pro, max, ultra, team or enterprise plan.[^13][^1] start with pro at {{plans.claude.pro.month}} a month if you work alone.[^plans.claude.pro.month] choose team for shared billing and control over connected apps.[^commands.claude-small-business.team_administration] try drafting an overdue invoice reminder first.[^commands.claude-small-business.first_job_draft_reminders]",
+  "table": {
+    "h": "what can claude do for my business and which apps does it use?",
+    "intro": "as of 29 december 2026, anthropic counts **43 workflows and 37 partner connectors**.[^commands.claude-small-business.workflow_count][^2] the 27 integrations in its update were additions, including shopify, xero, gusto, square, stripe and zapier.[^commands.claude-small-business.additional_integrations] here are six jobs you can start with.",
+    "cols": [
+      "job",
+      "apps it can use",
+      "what you get back"
+    ],
+    "rows": [
+      {
+        "label": "chase invoices",
+        "cells": [
+          "intuit quickbooks, paypal or xero",
+          "a list of overdue invoices in priority order and a draft reminder for each"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "close the month",
+        "cells": [
+          "xero, stripe and shopify",
+          "payments that don’t match your books and a report for your accountant"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "prepare payroll",
+        "cells": [
+          "gusto and quickbooks",
+          "a cash check for payroll and a run ready for you to submit"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "follow up leads",
+        "cells": [
+          "hubspot and google calendar",
+          "a list of people to call first and talking points for each call"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "quote a job",
+        "cells": [
+          "google drive, canva and docusign",
+          "a priced proposal built from your site notes and photos"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "answer a complaint",
+        "cells": [
+          "microsoft 365 (add its connector separately), shopify or square",
+          "a draft reply that takes the customer’s order history into account"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which claude plan should i buy for a small business?",
+      "md": "**count the people who will use claude.** if you employ a whole crew but handle the office work yourself, start with pro. it’s the first individual plan that lets you hand off and [schedule tasks](/guides/claude-scheduled-tasks).[^commands.claude-small-business.solo_plan]\n\npro costs {{plans.claude.pro.year}} for a year paid up front.[^plans.claude.pro.year] if you already have max or ultra, you can install the plugin on that plan too.[^1]\n\n[claude team](/ai-plans/claude-team-and-enterprise) covers 2 to 150 people.[^commands.claude-small-business.team_size] you get one bill, single sign-on and a way to manage which apps staff can connect.[^commands.claude-small-business.team_administration]\n\nsay you and your bookkeeper each need a standard seat. here’s the cost before tax, as of 29 december 2026.[^plans.claude.team.month]\n\n```text\nmonthly billing\n2 × {{plans.claude.team.month}} = $50\n\nannual billing\n2 × {{plans.claude.team.year_month}} × 12 = $480 up front\n```\n\nannual billing commits you to paying for the whole year at once.[^commands.claude-small-business.annual_billing] start monthly if you’re still finding out which jobs you’ll repeat.\n\nwhen you hit a usage limit, you can wait for it to reset. paid plans also let you turn on usage credits at standard api rates.[^commands.claude-small-business.additional_usage_cost]"
+    },
+    {
+      "h": "will claude use my customer data to train its models?",
+      "md": "**on team and enterprise, anthropic doesn’t train on your business data by default.**[^commands.claude-small-business.business_data_training] on individual plans, including pro, model training is opt-out.[^4]\n\nthere’s a useful distinction for invoices. anthropic excludes raw data it retrieves through a connector from model improvement.[^7] on free, pro and max, details you copy into a conversation can qualify for training.[^7]\n\ncowork reaches connected services through anthropic’s cloud.[^5] claude can read whatever the account you connect has permission to see.[^commands.claude-small-business.connected_account_access] give it an account with access to the records the job needs.\n\nanthropic says it stores commercial customer data in the us and can process it elsewhere.[^8] its consumer privacy policy allows transfers to the us and other countries.[^6]\n\nfor a first run, remove bank details and customer addresses from your spreadsheet. keep the invoice numbers so you can match the answers to your books."
+    },
+    {
+      "h": "when does claude ask before it acts?",
+      "md": "**the plugin tells claude to ask before sending, posting or paying.**[^1] your permission settings can let it proceed without a fresh yes.[^1]\n\nas of 29 december 2026, anthropic is rolling out **auto** as the default on pro, max, ultra and team. in that mode, even a tool marked **needs approval** can run if claude’s safety review lets it through.[^9]\n\nfor customer messages and money, set both permissions before your first job.\n\n1. choose **manual** in the message box.[^9]\n2. after you connect the app, open **connectors**, select it and open **permissions** → **tool permissions**.[^9] remove any standing approvals. **always allow** for a tool or its group overrides **always ask**, even if you granted it in chat or on your phone.[^9]\n3. where available, choose **always ask** for each tool that can send a message or change a record. unless overridden, this makes claude ask before each use in cowork, even in auto mode.[^9] on team and enterprise, your organization’s settings take precedence.[^9]\n\nif you don’t see **always ask**, keep manual mode. **always allow** can cover actions that send or delete items. quickbooks can also change records without asking each time in auto or skip mode.[^commands.claude-small-business.automatic_changes]\n\na scheduled task may finish without using a tool set to **always ask**.[^9] look in your sent mail before you assume a reminder went out.\n\n**keep payroll submission and tax filing with a person.** claude can prepare payroll for you to submit. it doesn’t file anything on your behalf.[^commands.claude-small-business.payroll_and_filing] have a qualified accountant review financial and tax decisions.[^commands.claude-small-business.financial_review]"
+    },
+    {
+      "h": "how do i install the claude small business plugin?",
+      "md": "add **small business** from the plugin library on the web or in claude desktop.[^1] you need to be at least 18 and in a supported location to use claude.[^11]\n\non team and enterprise, an owner may need to add a connector before you can use it.[^1]\n\n1. if you see separate **chat** and **cowork** tabs, select **cowork** first. open **customize** in the left sidebar.[^commands.claude-small-business.installation_start]\n2. choose **plugins** → **discover**. find **small business** and click **add**.[^commands.claude-small-business.installation_selection][^1]\n3. run the setup command in cowork.[^commands.claude-small-business.onboarding_command]\n\n```text\n/smb-onboard\n```\n\n4. describe your business when claude asks.[^1] connect the app you need and pick the first job.[^commands.claude-small-business.onboarding_command] before you run it, follow the approval steps above to review the app’s permissions. you can find more apps later in [claude connectors](/guides/claude-connectors).\n\nprefer to leave your accounts disconnected? anthropic says every workflow can start from a spreadsheet or a forwarded email.[^commands.claude-small-business.without_integrations] for invoice reminders, an export of outstanding invoices gives you a way to try the job without granting access to your ledger."
+    },
+    {
+      "h": "how do i get claude to chase an overdue invoice?",
+      "md": "**ask for the unpaid list first, then pick one customer for a draft.** an outstanding invoice may still be within its payment terms.\n\nintuit’s quickbooks plugin is available in the us on web and desktop across claude plans. some features depend on your quickbooks subscription. on team and enterprise, an owner or primary owner must add the plugin and connector first.[^commands.claude-small-business.quickbooks_availability]\n\nsmall business includes quickbooks as a default connector.[^1] steps 1 and 2 use intuit’s separate plugin to get the new connector that replaces the one retiring in january 2027.[^10] if you’ve already connected the new one, skip to step 3.\n\noutside the us, start at step 3 with a spreadsheet of outstanding invoices or a forwarded email.[^commands.claude-small-business.without_integrations]\n\n1. in **plugins**, search for **quickbooks**, select **intuit quickbooks** and click **add**. choose **finish setup** if it appears.[^10]\n2. sign in with intuit, select the right company and review the permissions before granting access.[^commands.claude-small-business.first_job_account_setup]\n3. in **cowork**, type `/` and choose the small business plugin’s **invoice-chase** skill.[^1][^5] with quickbooks connected, ask claude to find the customers who owe you money.[^commands.claude-small-business.first_job_find_invoices]\n\n   ```text\n   list unpaid invoices whose due date has passed. show the customer, invoice number, due date and remaining balance. flag partial payments and missing dates separately. make no changes and send nothing.\n   ```\n\n4. open one invoice in quickbooks or your own accounting software. compare its balance with the list.[^10] look for a recent payment or an agreed extension. if the figures disagree, stop and resolve the difference in your books.\n5. replace the bracketed text below and ask for the reminder.[^commands.claude-small-business.first_job_draft_reminders]\n\n   ```text\n   draft a short email here about invoice [invoice number]. include the due date and remaining balance. ask when we can expect payment. give the customer a way to tell us if they’ve already paid. leave out late fees and payment links. do not send it.\n   ```\n\n   > in quickbooks, **allow for all scheduled runs** lets later runs make changes without asking. if you approve a rule that adds transactions automatically, future matches go into your books without another prompt.[^10] in cowork, avoid **allow for all tasks**.[^10]\n\n6. review the recipient and amount yourself. if cowork proposes an action you need, choose **allow for this task**. choose **deny** for a send or a change to the books you didn’t request.[^commands.claude-small-business.first_job_review]\n\nsend the finished email yourself. before repeating the job, see whether your accounting software already has a reminder due for that invoice."
+    },
+    {
+      "h": "when is a cheaper tool enough?",
+      "md": "**if every overdue customer gets the same email, use the reminder feature you already pay for.** quickbooks online can send reminders automatically for unpaid invoices you’ve previously emailed.[^12]\n\nthose reminders go out without a separate review. to set the timing, open **settings** → **account and settings** → **sales** → **reminders** → **edit**, then turn on **automatic invoice reminders**.[^12] open the **reminder 1** dropdown and switch it on. choose the number of days and whether to send it before or after the due date.[^12]\n\nif you occasionally need help wording a difficult reply, try [claude’s free plan](/guides/claude-free-plan) with the customer details removed.[^commands.claude-small-business.free_alternative] model training is opt-out on the free plan too.[^4] plugins generally work on free, but anthropic’s installation guide for small business says you need a paid plan.[^commands.claude-small-business.plugin_availability][^1]\n\nskip the automation altogether when a customer disputes the work or you’ve agreed to different payment terms. read the correspondence and settle what’s owed before another reminder goes out."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does the small business plugin show 35 connectors instead of 37?",
+      "a": "as of 29 december 2026, anthropic’s marketplace description says 37 partner connectors. the same listing shows 35 under **what’s included**. anthropic doesn’t explain the difference there.[^2] the marketplace also lists 44 skills, while anthropic counts 43 workflows.[^2][^commands.claude-small-business.workflow_count] look for your app by name before buying a plan."
+    },
+    {
+      "q": "can i keep using the old quickbooks connector?",
+      "a": "anthropic says the older connector stops working in january 2027. add the **intuit quickbooks** plugin and sign in with your intuit account. quickbooks labs users also need to sign in again.[^10]"
+    },
+    {
+      "q": "can i give one employee more claude usage than everyone else?",
+      "a": "yes. team lets you mix standard and premium seats.[^4] a premium seat has five times the usage of a standard seat.[^commands.claude-small-business.team_seat_options] it costs {{plans.claude.team_premium.month}} per month when billed monthly.[^plans.claude.team_premium.month] with annual billing, one premium seat costs as much as five standard seats. here’s the monthly rate per premium seat before tax.[^4]\n\n```text\n5 × {{plans.claude.team.year_month}} = $100\n```"
+    },
+    {
+      "q": "how do i disconnect quickbooks from claude?",
+      "a": "open **plugins**, find **intuit quickbooks**, open its three-dot menu and select **disconnect**.[^10]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude academy on small business plan requirements, installation, workflows and approvals",
+      "url": "https://academy.claude.com/tutorials/how-to-install-the-claude-for-small-business-plugin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s small business marketplace listing and connector counts",
+      "url": "https://claude.com/marketplace/plugins/small-business",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on closing the books and preparing proposals with claude",
+      "url": "https://claude.com/solutions/small-business",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude plan features, seat options and training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on plugins and how cowork connects to external services",
+      "url": "https://support.claude.com/en/articles/13837440-use-plugins-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s consumer privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy center on model training and data from connectors",
+      "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy center on commercial data storage and processing locations",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on cowork approval modes and per-tool permissions",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on connecting quickbooks, approving changes and replacing the older connector",
+      "url": "https://support.claude.com/en/articles/18795823-use-intuit-quickbooks-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on minimum age and supported locations",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "intuit on setting up automatic invoice reminders in quickbooks online",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/send-invoice-reminders-automatically-manually/L84cQjpxo_US_en_US",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the small business plugin running in claude cowork",
+      "url": "https://claude.com/changelog/claude-for-small-business-27-integrations",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (6 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

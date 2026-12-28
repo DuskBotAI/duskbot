@@ -101,7 +101,7 @@
   "sections": [
     {
       "h": "who can send me a claude guest pass?",
-      "md": "**ask a friend who’s subscribed to pro or max for at least 31 days.**[^commands.claude-trial.guest_pass_sender] eligible ultra subscribers can also send passes during the holiday offer.[^commands.claude-trial.holiday_extra_passes] anthropic can apply other conditions. your friend can see how many passes they have and when they expire in their account.[^1]\n\n**your own subscription history matters.** you normally qualify if you’ve used only free and never had a trial or paid subscription to any claude product.[^commands.claude-trial.guest_pass_recipient] a team or enterprise seat through work counts even if you never paid the bill yourself.[^1]\n\nyou need to be at least 18.[^4] you also need an anthropic account and must be located in a region where pro is available.[^2] the usual limit is one pass per person and per account.[^commands.claude-trial.guest_pass_limit]\n\ndon’t buy or trade passes. anthropic reserves them for people the sender knows and forbids sales and listings on coupon, deal or referral exchange sites.[^commands.claude-trial.guest_pass_sharing_rules]"
+      "md": "**ask a friend who’s subscribed to pro or max for at least 31 days.**[^commands.claude-trial.guest_pass_sender] eligible ultra subscribers can also send passes during the holiday offer.[^commands.claude-trial.holiday_extra_passes] anthropic can apply other conditions. your friend can see how many passes they have and when they expire in their account.[^1]\n\n**your own subscription history matters.** you normally qualify if you’ve used only free and never had a trial or paid subscription to any claude product.[^commands.claude-trial.guest_pass_recipient] a team or enterprise seat through work counts, even if you never paid the bill yourself.[^1]\n\nyou need to be at least 18.[^4] you also need an anthropic account and must be located in a region where pro is available.[^2] the usual limit is one pass per person and per account.[^commands.claude-trial.guest_pass_limit]\n\ndon’t buy or trade passes. anthropic reserves them for people the sender knows and forbids sales and listings on coupon, deal or referral exchange sites.[^commands.claude-trial.guest_pass_sharing_rules]"
     },
     {
       "h": "do i need a card for the seven-day trial?",
@@ -109,7 +109,7 @@
     },
     {
       "h": "how do i cancel without losing the rest of the trial?",
-      "md": "**cancel as soon as you redeem the pass on the web.** anthropic’s subscription offer terms let you keep pro through the end of the trial.[^2]\n\nif you’d like time to decide, cancel before the last day of the offer.[^2] allow at least 24 hours before the first billing date, following claude’s general cancellation guidance.[^commands.claude-trial.cancellation_deadline]\n\nuse the route for wherever you signed up.[^6] if you started a trial through the app store or google play, cancel through that store under its own billing terms.[^2][^6]\n\n- **web or desktop:** click your name or initials at the bottom left, then **settings** → **billing** → **cancel**.[^commands.claude-trial.web_desktop_cancellation]\n- **iphone or ipad:** open the side menu, tap the gear or your initials, then **billing** → **manage subscription**. follow apple’s cancellation prompts.[^commands.claude-trial.ios_cancellation]\n- **android:** open the side menu, tap the gear or your profile picture, then **billing** → **manage subscriptions**. finish cancelling in google play.[^commands.claude-trial.android_cancellation]\n\nif the button is missing, see [how to cancel a claude subscription](/guides/cancel-claude-subscription). changing your default card won’t stop renewal. claude may even charge another saved card if the first one fails.[^5]"
+      "md": "**cancel as soon as you redeem the pass on the web.** anthropic’s subscription offer terms let you keep pro through the end of the trial.[^2]\n\nif you’d like time to decide, cancel before the last day of the offer.[^2] allow at least 24 hours before the first billing date, following claude’s general cancellation guidance.[^commands.claude-trial.cancellation_deadline]\n\nuse the route for wherever you signed up.[^6] if you started a trial through the app store or google play, cancel through that store under its own billing terms.[^2][^6]\n\n- **web or desktop:** click your name or initials at the bottom left, then **settings** → **billing** → **cancel**.[^commands.claude-trial.web_desktop_cancellation]\n- **iphone or ipad:** open the side menu, tap the gear or your initials, then **billing** → **manage subscription**. follow the prompts for cancellation.[^commands.claude-trial.ios_cancellation]\n- **android:** open the side menu, tap the gear or your profile picture, then **billing** → **manage subscriptions**. finish cancelling in google play.[^commands.claude-trial.android_cancellation]\n\nif the button is missing, see [how to cancel a claude subscription](/guides/cancel-claude-subscription). changing your default card won’t stop renewal. claude may even charge another saved card if the first one fails.[^5]"
     },
     {
       "h": "which countries miss out on the extra holiday guest passes?",
@@ -203,8 +203,8 @@
   "updated": "2026-12-29",
   "created": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
+    "status": "needs_review",
+    "by": "track claude",
     "at": "2026-12-29"
   }
 }

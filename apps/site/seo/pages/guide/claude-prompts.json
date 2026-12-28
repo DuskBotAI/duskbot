@@ -1,0 +1,208 @@
+{
+  "path": "/guides/claude-prompts",
+  "type": "guide",
+  "title": "Claude prompts for work: 12 examples to copy",
+  "nav": "claude prompts",
+  "h1": "12 claude prompts you can copy and use for work",
+  "description": "Copy 12 Claude prompts for emails, decisions, writing, planning and data. See which line to change, what to review and how to save a prompt.",
+  "keyword": "claude prompts",
+  "keywords": [
+    "claude prompts",
+    "best claude prompts",
+    "claude prompt examples",
+    "how to write prompts for claude",
+    "claude prompts for work"
+  ],
+  "tags": [
+    "claude",
+    "prompts",
+    "writing",
+    "skills"
+  ],
+  "related": [
+    "/guides/claude-skills",
+    "/guides/best-claude-skills",
+    "/guides/claude-memory",
+    "/guides/claude-artifacts"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-bubbles",
+      "s-notebook"
+    ],
+    "bubble": "what did we agree?"
+  },
+  "og_line": "twelve prompts. one line to change.",
+  "answer": "pick one of the 12 prompts below and replace the line in brackets. remove confidential details first. paste it into claude with your material to compare offers, turn notes into a brief or rewrite a draft in your voice. good claude prompts name the job and spell out what you want back.[^commands.claude-prompting.specific_instructions][^commands.claude-prompting.output_format]",
+  "table": {
+    "h": "how do i write better prompts for claude?",
+    "intro": "start with what the reader needs to do next. here’s anthropic’s advice in five lines, applied to a factory shift handover.[^1]",
+    "cols": [
+      "what to include",
+      "how to use it in a handover"
+    ],
+    "rows": [
+      {
+        "label": "the source material",
+        "cells": [
+          "if the shift log is long, put it above your question.[^commands.claude-prompting.long_document_order]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "the background",
+        "cells": [
+          "explain that the incoming crew missed the handover.[^commands.claude-prompting.background_context]"
+        ],
+        "src": [
+          10
+        ]
+      },
+      {
+        "label": "a specific job",
+        "cells": [
+          "find the faults still holding up production.[^commands.claude-prompting.specific_instructions]"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "the evidence",
+        "cells": [
+          "ask for the latest log entry that supports each finding.[^1]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "the format",
+        "cells": [
+          "one row per machine with the fault, owner and conditions for restarting.[^commands.claude-prompting.output_format]"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where does my data go when i use these prompts?",
+      "md": "**as of 29 december 2026, model training is opt-out on free, pro, max and ultra.**[^4] team and enterprise have no training by default.[^4]\n\non personal plans such as free and pro, anthropic transfers personal data to its servers in the us, and may send it to other countries.[^2]\n\nfor commercial products such as enterprise and the api, anthropic stores data in the us.[^3] unless agreed otherwise, it may route traffic for processing to the us or selected countries in europe, asia and australia.[^3] support work may also take place in other countries.[^3]\n\ndeveloper platform users and enterprise users on usage-based billing can choose where their traffic is routed.[^3]"
+    },
+    {
+      "h": "how do i pull decisions out of emails, reports and notes?",
+      "md": "**ask for the line where someone agreed.** a proposed date can survive a whole email thread without anyone accepting it.\n\nfor long material (20,000 tokens or more), anthropic recommends putting the text above your question in the same message.[^commands.claude-prompting.long_document_order] keep dates and speaker names where you can.\n\n**1. sort out a messy thread**\n\n**before**\n\n```\nsummarise this email thread.\n```\n\n**after**\n\n```\n[i need to know whether to book the hall.]\nread the thread by date, ignoring quoted duplicates.\nquote the latest reply on each condition with sender and date.\ngroup the conditions under agreed, proposed and unresolved.\ndraft a question for the biggest gap. leave it in chat.\n```\n\nlook for an old reply that appears new because someone forwarded it. did anyone withdraw an earlier offer?\n\n**2. cut a long document to decisions**\n\n```\n[focus on the move to weekend opening.]\nfor each decision, quote the approval and name its section.\nlist what changes and when. write “unstated” for missing dates.\nput recommendations still awaiting approval at the end.\nif nothing was approved, say so.\n```\n\ntrace the start dates back to the report. a review date can look like a deadline.\n\n**3. turn [meeting notes](/use-cases/meeting-notes) into a brief**\n\n```\n[write for the designer taking over the booking form.]\nturn my notes into a brief covering the goal, deliverable and how we’ll judge the finished work.\nkeep optional ideas separate. flag missing requirements.\nend with the question blocking the first draft, if any.\n```\n\ncould the designer tell when the work is finished? strike any requirement nobody agreed to."
+    },
+    {
+      "h": "how do i compare two offers or find gaps in a plan?",
+      "md": "**start with the condition that would change your mind.**\n\n**4. compare two offers**\n\nremove account numbers and any names or prices you can’t share. label each offer with its source. for long offers, fill in both blocks above your question.[^commands.claude-prompting.multiple_documents]\n\n```xml\n<document>\n  <source>supplier a</source>\n  <document_content>[first offer with confidential details removed]</document_content>\n</document>\n<document>\n  <source>supplier b</source>\n  <document_content>[second offer with confidential details removed]</document_content>\n</document>\n```\n\n```\n[my priority is delivery before opening day.]\ncompare the offers side by side on timing, total cost and exclusions.\nkeep the original figures. flag different quantities or billing periods.\nquote each delivery commitment. mark missing fees “unknown”.\nsay which offer meets my priority or what i need to ask first.\n```\n\nlook for the event that starts the clock. a supplier promising to dispatch by friday hasn’t promised friday delivery.\n\n**5. find what’s missing in a plan**\n\n```\n[the doors must open on saturday.]\nwork backwards from that outcome. find dependencies the plan takes for granted.\nfor each, name the task at risk and a way to confirm readiness.\nlead with the gap that would take longest to fix. explain why.\n```\n\nlook for work assigned to someone who’s still waiting on another team. an owner alone won’t fix that delay."
+    },
+    {
+      "h": "how can claude help me say something difficult?",
+      "md": "**rehearse the conversation first.** if you need a written follow-up, ask for the draft in one message, the review in the next, then the revision.[^commands.claude-prompting.draft_review]\n\n**6. prepare for a hard conversation**\n\n```\n[i want to agree on how much notice we need for shift changes.]\nusing my notes, write an opening i can say aloud.\ndescribe what happened and its effect. leave motives out.\nask for a specific change. then play my colleague, raise a plausible objection and wait for my reply.\n```\n\ncut any accusation you couldn’t back up with an example.\n\n**7. rewrite in my voice**\n\nlabel your draft and your writing samples separately. anthropic suggests 3 to 5 examples.[^commands.claude-prompting.example_count]\n\n```\n[this is a follow-up to a colleague.]\nrewrite my draft using the rhythm and formality of my samples.\ntake facts only from the draft. preserve uncertainty and commitments.\nreturn the message alone.\n```\n\nread it aloud. did a tentative date turn into a promise?\n\n**8. check my own draft**\n\n```\n[the reader needs to approve a revised deadline.]\nread my draft as the recipient. tell me what you think i’m asking for.\nquote confusing lines and explain the likely misreading.\nsuggest the smallest fix for each. leave the draft intact.\n```\n\ncompare the first answer with the action you intended. if they differ, fix the request before polishing the wording."
+    },
+    {
+      "h": "how do i turn text into a table or extract data?",
+      "md": "**use a table when you want to scan the results.** for an import, spell out the fields and the output format.[^commands.claude-prompting.table_and_data_structure] choose how to represent missing values based on what your importer accepts.\n\n**9. make a table from text**\n\n```\n[use columns for item, quantity, unit and delivery date.]\nturn the order emails above into a table with one row per item per order.\nkeep original units. mark missing values “unstated”.\nflag possible duplicates without merging them.\n```\n\nmatch a multi-item order to its rows. watch for boxes counted as individual items.\n\n**10. extract receipt data**\n\n```\n[extract merchant, date, currency and total.]\nreturn only a valid json array with one object per receipt.\ncopy values as strings exactly as printed. use null for missing fields.\nadd a source field with the receipt’s filename or label.\n```\n\nmatch totals to the receipts, especially where a subtotal appears above tax. make sure every receipt has an entry before importing."
+    },
+    {
+      "h": "how do i plan my week and make time to learn?",
+      "md": "**give claude your fixed commitments first.** pick something you can practise in the time left.\n\n**11. plan a week**\n\n```\n[protect mornings for writing.]\nuse my appointments, tasks and time estimates to draft a weekly timetable here.\nkeep appointments fixed. ask about missing durations before scheduling.\nlist what won’t fit. leave my calendar unchanged.\n```\n\nlook for back-to-back meetings in different places and deadlines that leave no time for someone else to review your work.\n\n**12. learn a topic**\n\n```\n[i know how to calculate a mean. teach me when to use a median.]\nshow two similar cases that call for different choices.\nexplain which detail matters and why. give me a fresh problem and wait for my answer.\nif i struggle, offer a hint before showing the solution.\n```\n\ntry explaining the difference without borrowing claude’s wording. for the averages example, redo the arithmetic yourself."
+    },
+    {
+      "h": "how do i save a prompt in claude?",
+      "md": "**use project instructions for rules that belong in every chat in a project.** use a [claude skill](/guides/claude-skills) for a job you repeat across projects.[^commands.claude-prompting.project_instructions][^12]\n\nas of 29 december 2026, all plans include projects, with a maximum of five on free.[^commands.claude-prompting.project_availability]\n\n**save project instructions**\n\nonly team and enterprise let you share classic projects.[^11] people with view access to a shared classic project can read its instructions and reference material.[^5]\n\nthese steps are for classic projects. anthropic is moving some pro, max and ultra projects to a new version in beta.[^11] projects that move keep your instructions, and every thread starts with them.[^11]\n\nkeep the original project. deleting it permanently erases its chats from both versions.[^11]\n\n1. open your classic project and choose **set project instructions**.[^5]\n2. paste the lines you want to reuse. leave out today’s thread and the bracketed line. choose **save instructions**.[^5]\n3. keep reusable writing samples in project knowledge.[^commands.claude-prompting.project_reference_material]\n\n**make a custom skill**\n\nas of 29 december 2026, anthropic’s skills overview lists custom uploads on claude.ai only for pro, max, ultra, team and enterprise.[^6] its help article includes free in the setup instructions.[^8]\n\nsince the pages disagree, look for the upload option below if you’re on free. even if it’s missing, you can use anthropic’s built-in skills with code execution enabled.[^commands.claude-prompting.skill_availability]\n\nclaude can load a matching skill automatically. write the description narrowly so it applies to the right tasks.[^commands.claude-prompting.skill_activation][^6]\n\nfirst, on free, pro, max or ultra, open **settings** → **capabilities** and turn on **create and edit files** (called **code execution and file creation** in the older settings layout).[^8]\n\nsave this as `SKILL.md` in a folder named `thread-decisions`.[^6]\n\n```markdown\n---\nname: thread-decisions\ndescription: Extract decisions when asked to review an email thread.\n---\nquote the latest confirmation with sender and date.\nseparate proposals from decisions. flag reversals.\nkeep any suggested reply in chat.\n```\n\nzip the folder itself.[^7] choose **plugins** → **add** → **upload plugin**. if your sidebar shows **customize**, use **customize** → **skills** → **+** → **+ create skill** → **upload a skill**.[^8]\n\nselect the zip and make sure the skill is on. if the upload option is missing at work, your organisation may have disabled skill creation.[^8] on team and enterprise, an owner can upload it for the whole organisation instead.[^8][^commands.claude-prompting.team_skill_defaults]\n\non team, skills are on by default for the organisation, but an owner may still need to turn on cloud code execution and file creation.[^8] on enterprise, an owner may need to turn skills on.[^8]\n\non team and enterprise, an owner can open **organization settings** → **plugins & skills** and use the **policy** tab to enable **cloud code execution and file creation** and **skills** if needed.[^8]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what if claude gives me a generic answer?",
+      "a": "point to a sentence that could describe any project. ask claude to replace it with a detail from your notes and show where that detail came from. you can give that feedback in the same conversation.[^commands.claude-prompting.follow_up_feedback]"
+    },
+    {
+      "q": "do i need to start a claude prompt with “act as an expert”?",
+      "a": "no. a role can help set the tone, but you can describe the job directly.[^commands.claude-prompting.role_and_tone][^commands.claude-prompting.specific_instructions] for a draft review, try naming the person who has to approve it."
+    },
+    {
+      "q": "can i keep one prompt out of claude’s memory?",
+      "a": "yes. before sending the first message in a new chat, open **+** and turn off **memory**.[^5] [memory](/guides/claude-memory) is off for that chat.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s prompting guide on instructions, examples and evidence",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on commercial customer data storage",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s comparison of model training by claude plan",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on project instructions, sharing and memory",
+      "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on skill files and how claude selects a skill",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on writing and packaging custom skills",
+      "url": "https://support.claude.com/en/articles/12512198-how-to-create-custom-skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on uploading and enabling skills",
+      "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on giving specific instructions",
+      "url": "https://support.claude.com/en/articles/7996853-introduction-to-prompt-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on background context and improving a prompt",
+      "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on classic project sharing and the new projects beta",
+      "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on anthropic’s built-in skills and who can use them",
+      "url": "https://support.claude.com/en/articles/12512176-what-are-skills",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (7 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

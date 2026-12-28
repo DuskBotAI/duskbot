@@ -81,7 +81,7 @@
         "label": "continuing with usage credits or now using credits",
         "cells": [
           "your requests are using paid credits.[^commands.claude-tool-limit.usage_credit_messages]",
-          "on pro, max or ultra, open **settings → usage** and turn off usage credits to stop extra charges.[^2] under **usage credits**, use **adjust limit** to set a monthly spend limit during setup.[^2] on team or seat-based enterprise, your organisation’s owner manages usage credits.[^7]"
+          "on pro, max or ultra, open **settings → usage** and turn off usage credits to stop extra charges.[^2] under **usage credits**, use **adjust limit** to set a monthly spend limit during setup.[^2] on team or seat-based enterprise, owners and primary owners manage usage credits.[^7]"
         ],
         "src": [
           2,
@@ -109,7 +109,7 @@
     },
     {
       "h": "what if continue is missing or doesn’t work?",
-      "md": "**send a short resume message in the same chat.** that gives claude the earlier conversation to work from.[^commands.claude-tool-limit.same_chat_context] add any filenames, issue links or other results you’ve confirmed.\n\n```\nreview the results already in this chat. list what’s finished, what’s uncertain and what’s left. resume at the first unfinished step that only needs reading. don’t repeat completed actions. if anything might already have gone through, stop and ask me. don’t send, buy, edit or delete anything.\n```\n\nif claude starts opening the same pages again, ask it to write what it can from the results already in the chat. have it flag the unanswered questions. you can then choose which gaps deserve another search.\n\nif even a short text message fails across different chats, look for a [claude service incident](/is-claude-down). anthropic distinguishes outages from temporary capacity warnings, which can clear after a few minutes.[^3]"
+      "md": "**send a short resume message in the same chat.** that gives claude the earlier conversation to work from.[^commands.claude-tool-limit.same_chat_context] add any filenames, issue links or other results you’ve confirmed.\n\n```\nreview the results already in this chat. list what’s finished, what’s uncertain and what’s left. resume at the first unfinished step that only needs reading. don’t repeat completed actions. if anything might already have gone through, stop and ask me. don’t send, buy, edit or delete anything.\n```\n\nonce you’ve confirmed in the app that a send, purchase or change didn’t go through, approve that step alone.\n\n```\nnow do only [describe the unfinished action]. show me the result and stop.\n```\n\nif claude starts opening the same pages again, ask it to write what it can from the results already in the chat. have it flag the unanswered questions. you can then choose which gaps deserve another search.\n\nif even a short text message fails across different chats, look for a [claude service incident](/is-claude-down). anthropic distinguishes outages from temporary capacity warnings, which can clear after a few minutes.[^3]"
     },
     {
       "h": "does pressing continue cost extra?",
@@ -117,7 +117,7 @@
     },
     {
       "h": "how many tool calls does claude allow per turn?",
-      "md": "**as of 29 december 2026, anthropic gives no number for its apps in its help articles on limits.**[^3][^4]\n\na tool call is a request claude makes to do something, such as finding a file in google drive.[^5] say you want to compare several proposals. you might ask claude to find the folder, open each document and look up missing details.\n\nin march 2026, claude desktop users in github issue #33969 reported pauses at about **20 tool calls per turn**.[^1] one had previously seen 40 or more calls without a pause. another reported 60 to 80 or more.[^1] those observations don’t tell you how many calls your next reply gets.\n\nthe github reporter thinks the app banner comes from the api’s `pause_turn`.[^1] anthropic’s api guide doesn’t confirm that link.[^commands.claude-tool-limit.api_pause_turn_meaning] the number anthropic publishes for its api counts a different thing.[^commands.claude-tool-limit.api_iteration_limit]"
+      "md": "**as of 29 december 2026, anthropic gives no number for its apps in its help articles on limits.**[^3][^4]\n\na tool call is a request claude makes to do something, such as finding a file in google drive.[^5] say you want to compare several proposals. you might ask claude to find the folder, open each document and look up missing details.\n\nin march 2026, claude desktop users in github issue #33969 reported pauses at about **20 tool calls per turn**.[^1] one had previously seen 40 or more calls without a pause. another reported 60 to 80 or more.[^1] those observations don’t tell you how many calls your next reply gets.\n\na bot marked the desktop report `invalid` on the claude code tracker, and anthropic hasn’t answered it there.[^1]\n\nthe github reporter thinks the app banner comes from the api’s `pause_turn`.[^1] anthropic’s api guide doesn’t confirm that link.[^commands.claude-tool-limit.api_pause_turn_meaning] the number anthropic publishes for its api counts a different thing.[^commands.claude-tool-limit.api_iteration_limit]"
     },
     {
       "h": "how do i stop claude hitting the tool-use limit so often?",

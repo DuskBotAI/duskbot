@@ -162,7 +162,7 @@
         "label": "usage bundles",
         "cells": [
           "pro, max, ultra and team customers buying extra usage. turn on usage credits first.[^11]",
-          "discounts vary by account and bundle size. they stop when monthly spending on bundles exceeds $2,000 for individuals or $3,000 for team.[^11]",
+          "discounts vary by account and bundle size. you pay full price for any purchase that brings the monthly bundle total above $2,000 for individuals or $3,000 for the whole team.[^11]",
           "the discount covers prepaid usage credits. bundles expire and purchases are non-refundable."
         ],
         "src": [
@@ -189,11 +189,11 @@
     },
     {
       "h": "how much does claude pro cost if i pay annually?",
-      "md": "**annual pro saves about 16.7% if you keep it for the full year.** ten monthly payments cost the same as a year up front at us web prices.[^plans.claude.pro.month]\n\nuse the annual total for the comparison. the monthly equivalent on the pricing card is rounded.[^2]\n\n```text\n12 monthly payments = 12 × {{plans.claude.pro.month}} = $240\nannual savings = $240 − {{plans.claude.pro.year}} = $40 before tax\n```\n\nif you need pro for fewer than ten months, monthly billing costs less. the annual saving starts in month eleven.[^plans.claude.pro.year]\n\n**buying pro for the first time?** open **settings → billing → upgrade plan → get pro plan** on the web. choose annual billing and review the amount due. the subscription renews automatically.[^13]\n\nalready paying monthly? the change takes effect immediately. anthropic credits the unused part of your month against the first annual invoice.[^commands.claude-discount.pro_annual_unused_credit]\n\n1. open **settings → billing** and select **adjust plan** beside pro.[^commands.claude-discount.pro_annual_switch]\n2. choose **get pro annual plan**. review the total before selecting **confirm subscription**.[^commands.claude-discount.pro_annual_switch]\n3. look for a separate credit on the invoice. your next renewal falls one year after the switch.[^14]"
+      "md": "**annual pro saves about 16.7% if you keep it for the full year.** ten monthly payments cost the same as a year up front at us web prices.[^plans.claude.pro.month]\n\nuse the annual total for the comparison. the monthly equivalent on the pricing card is rounded.[^2]\n\n```text\n12 monthly payments = 12 × {{plans.claude.pro.month}} = $240\nannual savings = $240 − {{plans.claude.pro.year}} = $40 before tax\n```\n\nif you need pro for fewer than ten months, monthly billing costs less. the annual saving starts in month eleven.[^plans.claude.pro.year]\n\n**buying pro for the first time?** open **settings → billing → upgrade plan → get pro plan** on the web.[^13] choose annual billing, enter your payment details and select **subscribe**. the subscription renews automatically.[^13]\n\nalready paying monthly? the change takes effect immediately. anthropic credits the unused part of your month against the first annual invoice.[^commands.claude-discount.pro_annual_unused_credit]\n\n1. open **settings → billing** and select **adjust plan** beside pro.[^commands.claude-discount.pro_annual_switch]\n2. choose **get pro annual plan**. review the total before selecting **confirm subscription**.[^commands.claude-discount.pro_annual_switch]\n3. look for a separate credit on the invoice. your next renewal falls one year after the switch.[^14]"
     },
     {
       "h": "is claude cheaper on the web or in the app store?",
-      "md": "**annual pro costs $14.99 less on the web than in apple’s us app store as of 29 december 2026.** apple’s monthly pro listing matches the us web price of {{plans.claude.pro.month}}.[^15][^plans.claude.pro.month]\n\ncompare the final amounts for the same billing period in your country. local prices vary, and some regions include tax in the displayed price.[^1] look at the amount in the android checkout.\n\nif you bought through the app, apple or google handles your payment and receipts.[^commands.claude-discount.app_store_billing] to move to web billing, [cancel the store subscription](/guides/cancel-claude-subscription) and wait until the paid period ends before subscribing directly.[^commands.claude-discount.app_store_to_web]\n\ndon’t switch for a first-time coupon. your previous subscription still counts.[^commands.claude-discount.promotion_account_error]"
+      "md": "**annual pro costs $14.99 less on the web than in apple’s us app store as of 29 december 2026.** apple’s monthly pro listing matches the us web price of {{plans.claude.pro.month}}.[^15][^plans.claude.pro.month]\n\ncompare the final amounts for the same billing period in your country. local prices vary, and some regions include tax in the displayed price.[^1]\n\nif you bought through the app, apple or google handles your payment and receipts.[^commands.claude-discount.app_store_billing] to move to web billing, [cancel the store subscription](/guides/cancel-claude-subscription) and wait until the paid period ends before subscribing directly.[^commands.claude-discount.app_store_to_web]\n\ndon’t switch for a first-time coupon. your previous subscription still counts.[^commands.claude-discount.promotion_account_error]"
     },
     {
       "h": "can i use a gift code or a guest pass instead?",
@@ -201,7 +201,7 @@
     },
     {
       "h": "do i qualify for the holiday double usage offer?",
-      "md": "**the date you created your account matters more than the date you started paying.** an eligible account created before 10 am pacific time on 21 december 2026 can qualify even if you subscribe later.[^commands.claude-discount.holiday_account_cutoff]\n\nfor team and eligible seat-based enterprise plans, the organization’s creation date counts. apple and google play subscriptions qualify too. anthropic may close the offer to new subscribers early.[^6]\n\nusage counts half as much against your included limits until 4 pm pacific time on 3 january 2027. api calls and credits cost the same as usual.[^commands.claude-discount.holiday_double_usage]\n\non pro, fable still runs on usage credits, so the double usage offer doesn’t cover it.[^6]\n\nthe separate one-time limit reset expired on 24 december. if your usage bar was already full, the remaining holiday offer won’t clear it.[^6]"
+      "md": "**the date you created your account matters more than the date you started paying.** an eligible account created before 10 am pacific time on 21 december 2026 can qualify even if you subscribe later.[^commands.claude-discount.holiday_account_cutoff]\n\nfor team and eligible seat-based enterprise plans, the organization’s creation date counts. apple and google play subscriptions qualify too. anthropic may close the offer to new subscribers early.[^6]\n\nusage counts half as much against your included limits until 4 pm pacific time on 3 january 2027. api calls and credits cost the same as usual.[^commands.claude-discount.holiday_double_usage]\n\non pro, fable still runs on usage credits, so the double usage offer doesn’t cover it.[^6]\n\nthe separate one-time limit reset expired on 24 december. if your usage bar was already full, the remaining holiday offer won’t clear it. your limit still resets at its usual time.[^6]"
     },
     {
       "h": "where should i look before paying for claude pro?",
@@ -219,7 +219,7 @@
     },
     {
       "q": "will i get a refund if i cancel annual pro early?",
-      "a": "anthropic generally treats payments as non-refundable, subject to its terms and local requirements. in the eea and uk, you can request a refund in the app during the 14-day withdrawal period.[^2] cancelling keeps your access until the paid period ends. cancel at least 24 hours before renewal to avoid the next charge.[^2]"
+      "a": "anthropic generally treats payments as non-refundable, subject to its terms and local requirements. in the eea and uk, you can request a refund in the app during the 14-day withdrawal period.[^2] if you subscribed through the app store, request your refund from apple.[^2] cancelling keeps your access until the paid period ends. cancel at least 24 hours before renewal to avoid the next charge.[^2]"
     },
     {
       "q": "does the open source offer require a popular github project?",
@@ -312,8 +312,8 @@
   "updated": "2026-12-29",
   "created": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (2 rounds); findings applied",
+    "status": "needs_review",
+    "by": "track claude",
     "at": "2026-12-29"
   }
 }

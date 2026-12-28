@@ -81,17 +81,18 @@
         "label": "team",
         "cells": [
           "an owner or primary owner must do it. after cancellation, removing members requires support.[^5]",
-          "cancel under organization settings → billing. the team keeps access through this billing cycle.[^commands.claude-cancel.team_cancellation]"
+          "cancel under organization settings → billing. the team keeps access through this billing cycle.[^commands.claude-cancel.team_cancellation] for sales-assisted enterprise, contact your anthropic representative or the sales team to cancel.[^1]"
         ],
         "src": [
-          5
+          5,
+          1
         ]
       },
       {
         "label": "gift",
         "cells": [
-          "if a higher-tier gift replaced your paid plan, your old plan usually restarts when the gift ends.[^6]",
-          "in a browser, open settings → billing and cancel at least 24 hours before the gift ends. you keep the remaining gift time.[^6] if you resubscribe before the cancelled gift ends, your previous paid plan won’t restart.[^commands.claude-cancel.gift_cancellation]"
+          "open `claude.ai` in a web browser.[^6]",
+          "if a higher-tier gift replaced your paid plan, your old plan usually restarts when the gift ends.[^6] open settings → billing and cancel at least 24 hours before the gift ends. you keep the remaining gift time.[^6] if you resubscribe before the cancelled gift ends, your previous paid plan won’t restart.[^commands.claude-cancel.gift_cancellation]"
         ],
         "src": [
           2,
@@ -119,7 +120,7 @@
     },
     {
       "h": "what happens to my chats, projects and claude code?",
-      "md": "**your chats, projects and files stay on your account.** when your pro, max or ultra billing period ends, your account moves to [claude’s free plan](/guides/claude-free-plan).[^1]\n\nas of 29 december 2026, the free plan lets you create up to 5 projects. anthropic doesn’t say whether you can still edit projects above that limit after you downgrade.[^9]\n\nanthropic’s plan comparison shows that the free plan doesn’t include claude code.[^1] access through an individual subscription requires an active pro, max or ultra plan, so expect it to end with the paid period.[^10][^commands.claude-cancel.paid_access_end]\n\nif your terminal uses `ANTHROPIC_API_KEY`, it can still run up separate api charges. review your console billing settings if you enabled auto-reload there.[^10]\n\nuse any remaining limit resets before your plan ends. anthropic can’t guarantee you’ll get them back if you resubscribe.[^2]\n\nwhen your paid plan ends, you lose access to claude duet and its scheduled tasks pause. anthropic keeps your duet data. if you don’t want it kept, delete it before your plan ends.[^2]\n\n**leave your account open if you want your chats.** deleting it permanently takes away access to your conversations, projects and other saved data. you can’t recover the account.[^commands.claude-cancel.account_deletion_consequences]\n\nif you do want to delete it, finish downloading your export first. cancel the subscription and wait until the paid period or gift ends before deleting the account.[^commands.claude-cancel.deletion_waiting_period]"
+      "md": "**your chats, projects and files stay on your account.** when your pro, max or ultra billing period ends, your account moves to [claude’s free plan](/guides/claude-free-plan).[^1]\n\nas of 29 december 2026, the free plan lets you create up to 5 projects. anthropic doesn’t say whether you can still edit projects above that limit after you downgrade.[^9]\n\nanthropic’s plan comparison shows that the free plan doesn’t include claude code.[^1] access through an individual subscription requires an active pro, max or ultra plan, so expect it to end with the paid period.[^10][^commands.claude-cancel.paid_access_end]\n\nif your terminal uses `ANTHROPIC_API_KEY`, it can still run up separate api charges. review your console billing settings if you enabled auto-reload there.[^10]\n\nuse any remaining limit resets before your plan ends. anthropic can’t guarantee you’ll get them back if you resubscribe.[^2]\n\nwhen your paid plan ends, you lose access to claude duet and its scheduled tasks pause. anthropic keeps your duet data. if you don’t want it kept, delete it before your plan ends.[^2]\n\n**leave your account open if you want your chats.** deleting it permanently takes away access to your conversations, projects and other saved data. you can’t recover the account.[^commands.claude-cancel.account_deletion_consequences]\n\nif you do want to delete it, finish downloading your export first. add another way to log in to any apps you sign in to with claude.[^15] cancel the subscription and wait until the paid period or gift ends before deleting the account.[^commands.claude-cancel.deletion_waiting_period]"
     },
     {
       "h": "what happens to my unused claude credits?",
@@ -127,13 +128,13 @@
     },
     {
       "h": "can i downgrade from claude max to pro instead?",
-      "md": "**yes. if you still need claude code, pro includes it and costs less than max.**[^1]\n\non the web, open **settings** → **billing** → **manage subscription** and choose the lower plan. the change takes effect at the end of your billing period.[^1]\n\nif apple bills you, open **settings** → **your name** → **subscriptions** → **claude** → **see all plans** to see the alternatives apple offers.[^11]\n\ncompare [claude pro and max](/ai-plans/claude-pro-vs-max) before switching. moving to pro stops new monthly api credits, though you can spend existing ones until they expire.[^12]"
+      "md": "**yes. if you still need claude code, pro includes it and costs less than max.**[^1]\n\non the web, open **settings** → **billing** → **manage subscription** and choose the lower plan. the change takes effect at the end of your billing period.[^1]\n\nif apple bills you, open **settings** → **your name** → **subscriptions** → **claude** → **see all plans** to see the alternatives apple offers.[^11]\n\nif google play bills you, open **billing** → **manage subscriptions** in the claude app for android.[^commands.claude-cancel.android_cancellation] choose pro if it’s offered.[^4]\n\ncompare [claude pro and max](/ai-plans/claude-pro-vs-max) before switching. moving to pro stops new monthly api credits, though you can spend existing ones until they expire.[^12]"
     }
   ],
   "faq": [
     {
       "q": "how do i cancel claude if i can’t log in?",
-      "a": "contact anthropic support from another email address and copy the email tied to your paid account. ask support to cancel the subscription and say whether you’re requesting a refund too.[^commands.claude-cancel.refund_support_entry]"
+      "a": "if apple or google play billed you, you can cancel in that store without signing in to claude.[^3][^4] otherwise, contact anthropic support from another email address and copy the email tied to your paid account. ask support to cancel the subscription and say whether you’re requesting a refund too.[^commands.claude-cancel.refund_support_entry]"
     },
     {
       "q": "can i import my exported chats into another claude account?",
@@ -217,6 +218,11 @@
     {
       "label": "anthropic on refund options in settings and pending bank disputes",
       "url": "https://support.claude.com/en/articles/12386328-request-a-refund-for-a-paid-claude-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on adding another login before deleting your claude account",
+      "url": "https://support.claude.com/en/articles/9028421-delete-your-claude-account",
       "checked": "2026-12-29"
     }
   ],

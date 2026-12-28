@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 122,
+ "ready": 128,
  "pages": [
   {
    "order": 1,
@@ -7017,7 +7017,7 @@
    "search": "claude discount",
    "volume": 1900,
    "difficulty": 7,
-   "ready": true,
+   "ready": false,
    "also": [
     "claude promo code",
     "claude pro discount",
@@ -7029,7 +7029,10 @@
     "commands.claude-discount"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-29",
+   "problems": [
+    "/guides/claude-discount: 1 paragraph(s) over 60 words, e.g. \"anthropic generally treats payments as non-refundable, subject to its ...\""
+   ]
   },
   {
    "order": 169,
@@ -7062,7 +7065,7 @@
    "search": "claude for word",
    "volume": 1900,
    "difficulty": 17,
-   "ready": true,
+   "ready": false,
    "also": [
     "claude word add-in",
     "claude in microsoft word",
@@ -7073,7 +7076,10 @@
     "commands.claude-word"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-29",
+   "problems": [
+    "/guides/claude-for-word: 1 paragraph(s) over 60 words, e.g. \"with a direct claude sign-in, anthropic receives your messages, the do...\""
+   ]
   },
   {
    "order": 171,
@@ -7097,7 +7103,187 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 172,
+   "page": "/guides/claude-slides",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-slides.json",
+   "cluster": "claude app help",
+   "search": "claude slides",
+   "volume": 8100,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude powerpoint 2900/2",
+    "claude for powerpoint",
+    "can claude make powerpoint",
+    "claude google slides"
+   ],
+   "must_have": "the choice first: claude slides in the claude app, the powerpoint add-in, or claude in google slides, in a table with plan, where the file lives, uses your template or not, exports. then steps for each, one good brief to copy, how to keep a company template, what breaks on export and what to look over before presenting",
+   "facts": [
+    "commands.claude-slides"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 173,
+   "page": "/guides/claude-dispatch",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-dispatch.json",
+   "cluster": "claude app help",
+   "search": "claude dispatch",
+   "volume": 8100,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude cowork dispatch",
+    "what happened to claude dispatch",
+    "claude dispatch not working",
+    "claude dispatch alternative"
+   ],
+   "must_have": "dispatch is retired, with the date. save your memory and chats now: steps, plans, the 30 day window. what stopped, including scheduled tasks on your computer. table: what you used dispatch for, what does it now (cowork in the cloud, projects beta, claude code remote control), what it needs switched on. honest gap: it is not feature for feature. dusk bot may be named once as another way to message a bot that works on your own computer from a phone, we make it, with its limit",
+   "facts": [
+    "commands.claude-dispatch"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 174,
+   "page": "/guides/claude-for-small-business",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-small-business.json",
+   "cluster": "claude app help",
+   "search": "claude for small business",
+   "volume": 4400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "claude small business plugin",
+    "claude for business",
+    "claude plan for small business"
+   ],
+   "must_have": "it is a plugin on top of a paid plan, not a separate plan: say so first. what it connects to and the workflows as counted by anthropic today, install steps, which plan for one person and for a small team with a worked sum using price tokens, one first job done step by step, what always waits for your yes, what not to hand it (payroll or tax without a person), and when a cheaper tool or none is right",
+   "facts": [
+    "commands.claude-small-business"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 175,
+   "page": "/guides/how-to-pronounce-claude",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-pronounce-claude.json",
+   "cluster": "claude app help",
+   "search": "how to pronounce claude",
+   "volume": 3600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude name meaning ai 2400/3",
+    "why is claude called claude",
+    "claude pronunciation"
+   ],
+   "must_have": "short page, 350 words of body or so. english: klawd, rhymes with \"awed\" or \"fraud\", one syllable, not cloud and not clod-ay; ipa uk and us with source; french klohd with source. why the name: reported to honour claude shannon, say who reports it and that it is reported; the old latin root of the name with its source and no drama. how to say claude code and claude opus is common sense, keep it to one line. no invented quotes",
+   "facts": [
+    "commands.claude-name"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 176,
+   "page": "/guides/claude-usage-credits",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-usage-credits.json",
+   "cluster": "claude app help",
+   "search": "claude usage credits",
+   "volume": 2400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude extra usage",
+    "claude usage bundles",
+    "claude credits vs api credits",
+    "turn off claude usage credits"
+   ],
+   "must_have": "what it is and that it is billed at api rates on top of the plan. how to turn on, set a monthly cap, auto reload and turn off. table: usage credits, usage bundles, monthly api credits, promo or guest credits: who gets them, where they work, when they expire, refund or not. a worked sum with model price tokens for one long reply, labelled as an example. fable on pro needs credits. credits against upgrading: a rule. what claude code does with them. /ai-plans/claude-limits covers resets",
+   "facts": [
+    "commands.claude-usage-credits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 177,
+   "page": "/guides/claude-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-prompts.json",
+   "cluster": "claude app help",
+   "search": "claude prompts",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "best claude prompts",
+    "claude prompt examples",
+    "how to write prompts for claude",
+    "claude prompts for work"
+   ],
+   "must_have": "twelve or so complete prompts in code blocks grouped by job (sort out a messy thread, cut a long document to decisions, compare two offers, turn notes into a brief, prepare a hard conversation, find what is missing in a plan, rewrite in my voice, make a table from text, check my own draft, learn a topic, plan a week, extract data), each with the one line to change and what to look over in the answer. what anthropic says works, applied, in five lines. a before and after. how to keep a prompt as project instructions or a skill. do not say any was tested",
+   "facts": [
+    "commands.claude-prompting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 178,
+   "page": "/guides/claude-for-nonprofits",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-nonprofits.json",
+   "cluster": "claude app help",
+   "search": "claude for nonprofits",
+   "volume": 1900,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude nonprofit discount",
+    "claude nonprofit pricing",
+    "anthropic nonprofit"
+   ],
+   "must_have": "how much off which plan exactly as anthropic states today, who qualifies and how it is verified, which organisations are left out, steps to apply, a worked sum for five staff through price tokens and the discount if a number is published, connectors and the nonprofit plugin and what they do, three jobs (grant draft from last year's, donor thank-you list, board pack) with donor data care, and the free routes for a one person charity. if a number is not published now, say so",
+   "facts": [
+    "commands.claude-nonprofits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 179,
+   "page": "/guides/claude-roblox-studio",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-roblox-studio.json",
+   "cluster": "claude app help",
+   "search": "connect claude to roblox studio",
+   "volume": 1900,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude roblox studio mcp",
+    "how to use claude with roblox studio",
+    "roblox studio mcp server"
+   ],
+   "must_have": "the switch is built into studio now: exact clicks, quick connect for claude desktop and claude code, then the config file only as a fallback with the exact json and path from roblox for windows and mac. how to know it worked (green indicator, a harmless first message). a first job on a copy of the place. what claude can change, that it can open other places too, how to save a version before. free claude or paid: what the sources say, and usage runs out. fixes table: claude not in list, no green light, two studios open, tools missing. ages: claude needs 18+, so a parent or another tool for minors, from the source",
+   "facts": [
+    "commands.claude-roblox"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 122
+ "written": 130
 }

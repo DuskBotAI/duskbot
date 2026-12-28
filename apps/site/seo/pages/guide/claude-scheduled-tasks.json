@@ -29,7 +29,8 @@
   "related": [
     "/scheduled-ai-tasks",
     "/guides/claude-code-routines",
-    "/run-claude-code-24-7"
+    "/run-claude-code-24-7",
+    "/guides/claude-dispatch"
   ],
   "art": {
     "props": [

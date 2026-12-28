@@ -87,8 +87,8 @@ export function build(api, { retired = {}, today, kept = null }) {
     // without a price of the maker's own (open weights), the middle of what known sellers ask
     const ref = mine || known[Math.floor((known.length - 1) / 2)] || null;
     const vRef = stated?.m || null;
-    // without the maker's own word: what most well known sellers say, the smaller size when it is a draw
-    const vote = (f) => { const l = (rows.some((r) => KNOWN.has(r.pid)) ? rows.filter((r) => KNOWN.has(r.pid)) : rows).map(f).filter(Boolean), n = new Map(); for (const v of l) n.set(v, (n.get(v) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null; };
+    // without the maker's own word: what most well known sellers say. a draw goes to the larger one, because sellers cut a model's size and never add to it
+    const vote = (f) => { const all = rows.filter(f), l = all.some((r) => KNOWN.has(r.pid)) ? all.filter((r) => KNOWN.has(r.pid)) : all, n = new Map(); for (const r of l) n.set(f(r), (n.get(f(r)) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? null; };
     const ctx = num(vRef?.limit.context) || vote((r) => num(r.m.limit.context)), max = num(vRef?.limit.output) || vote((r) => num(r.m.limit.output));
     const slug = slugOf(name).replace(/-preview(?=-|$)/, ''), gone = retired[norm(id)] || rows.map((r) => (isFirstParty(r.pid, maker) || r.canon === id ? retired[norm(r.m.id)] : null)).find(Boolean) || null;
     const released = dayOk(pick((r) => r.m.release_date, own.filter((r) => !r.mode && norm(r.m.id) === norm(id)).length ? own.filter((r) => norm(r.m.id) === norm(id)) : rows.filter((r) => r.canon === id).length ? rows.filter((r) => r.canon === id) : rows));

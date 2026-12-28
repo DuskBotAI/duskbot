@@ -255,9 +255,12 @@ export function createLifecycle(deps: LifecycleDeps) {
   const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
     on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
     mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
-    alert: (c, since, found, blocked, count) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : found === "rules" ? "mining rules keep failing" : "tried to mine"}`,
+    alert: (c, since, found, blocked, count) => deps.alert?.(blocked
+      // one that was dealt with by itself needs nobody: one mail a day says so, however many try
+      ? outageEntry(true, now(), c.id, `mining-trials-${dayOf(now())}`, "free trials tried to mine and were blocked", `free trials tried to mine today. Each was blocked by itself and its plan cancelled before any charge, so there is nothing to do. This is the only mail about it today; the health page counts the rest. The latest is cloud ${c.id}. If one is wrong, unblock it in admin.`)
+      : outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : found === "rules" ? "mining rules keep failing" : "tried to mine"}`,
       `cloud ${c.id}: ${found === "rules" ? "its firewall refused the mining rules three times in a row, so mining is not blocked there. Nothing changed for its owner." : found === "miner" ? `${count} mining ${count === 1 ? "program was" : "programs were"} running and got ended.` : found === "flat" ? "a free trial used its whole processor for two hours. No mining was seen, so nothing was changed; look at it in admin." : `${count} connections to mining pools were refused.`}${
-        blocked ? " It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : found === "flat" || found === "rules" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
+        found === "flat" || found === "rules" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
   /** the home's power memory (its starts, stops, failed starts and activity), checked on every read */
   function memory(c: StoredCloud): PowerMemory {
     const b = state(c), m = b.power ?? freshMemory(now());

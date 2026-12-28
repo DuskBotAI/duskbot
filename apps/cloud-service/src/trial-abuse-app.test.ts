@@ -360,8 +360,8 @@ it("a store written before the rules, and one a newer build wrote, both load", a
 it("a trial cloud that keeps trying to reach mining pools is blocked and never charged; a paying customer's cloud that does the same keeps running", async () => {
   const f = await fixture();
   let tries = "0"; const asked = new Set<string>();
-  const bad = await f.trial("hello@wikinime.com"), other = await f.trial("maria.lopez@gmail.com");
-  await f.up(bad.cloud); await f.up(other.cloud);
+  const bad = await f.trial("hello@wikinime.com"), other = await f.trial("maria.lopez@gmail.com"), next = await f.trial("someone.else@gmail.com");
+  await f.up(bad.cloud); await f.up(other.cloud); await f.up(next.cloud);
   f.api.onExec(({ machine, cmd }) => { if (!cmd.includes("set always4")) return null; asked.add(machine.id); return { exitCode: 0, stdout: `pools ${tries} 0 0\nminers 0 cpu 1 2\n` }; });
   f.state().invoices.push({ ...f.state().invoices[0]!, id: "inv_paid", accountId: other.id, status: "paid", amountCents: 2000 });
   await f.run(bad.cloud, () => asked.has(bad.cloud.serverId!), 20); await f.run(other.cloud, () => asked.has(other.cloud.serverId!), 20);
@@ -371,8 +371,10 @@ it("a trial cloud that keeps trying to reach mining pools is blocked and never c
   sub.pendingChange = { at: f.now() }; expect(f.billing.service.abuseLocked(bad.cloud, "abuse_pool_tries", 1)).toBe(false); expect(bad.cloud.suspended).toBeNull(); delete sub.pendingChange;
   await f.run(bad.cloud, () => bad.cloud.suspended !== null, 20);
   expect(bad.cloud).toMatchObject({ suspended: "abuse_auto", wantPower: "off" });
-  await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([f.state().subscriptions.find(row => row.id === bad.sub.id)!.providerSubscriptionId]));
-  expect(f.alerts(/mining-/).length).toBeGreaterThan(0);
+  await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toContain(f.state().subscriptions.find(row => row.id === bad.sub.id)!.providerSubscriptionId));
+  // however many are blocked in a day, they are one problem with one key, which is mailed once
+  await f.run(next.cloud, () => next.cloud.suspended !== null, 20); expect(next.cloud.suspended).toBe("abuse_auto");
+  const told = f.alerts(/tried to mine/); expect(told).toHaveLength(2); expect(new Set(told.map(one => one.key)).size).toBe(1); expect(told[0]!.message).toContain("nothing to do");
   await f.run(other.cloud, () => !!other.cloud.managed!.pools?.seenAt, 20);
   expect(f.billing.clouds.get(other.cloud.id)).toMatchObject({ suspended: null });
   expect(f.billing.service.subscriptions(other.id)[0]).toMatchObject({ status: "active" });

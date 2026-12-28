@@ -13,6 +13,7 @@ await host.family.start({ poll });
 
 parentPort.on('message', async (m) => {
   if (m.stop) { try { await host.family.stop(); } catch (err) { log.warn(`catalog: ${id} did not stop well (${err.message})`); } parentPort.postMessage({ stopped: true }); return; }
+  parentPort.postMessage({ took: m.n });
   try {
     const out = await host.answer(m.path, { query: m.query, wantsMarkdown: m.markdown });
     if (!out) return parentPort.postMessage({ n: m.n, out: null });
@@ -31,7 +32,8 @@ async function look(first = false) {
     const changed = host.released.refresh() || first, health = host.family.health(), mark = String(health.updatedAt);
     if (changed) parentPort.postMessage({ released: true });
     if (changed || (mark !== seen && Date.now() - madeAt > 600_000)) { parentPort.postMessage({ maps: await host.sitemaps() }); seen = mark; madeAt = Date.now(); }
-    parentPort.postMessage({ health });
+    // pages that are not said to be released any more must not go unnoticed
+    parentPort.postMessage({ health: host.released.trouble ? { ...health, ok: false, note: `${host.released.trouble}; ${health.note}` } : health });
   } catch (err) { log.error(`catalog: ${id} could not list its pages (${err.message})`); } finally { busy = false; }
 }
 parentPort.postMessage({ ready: true });

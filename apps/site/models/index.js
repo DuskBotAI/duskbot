@@ -57,6 +57,8 @@ export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, no
   // "switched off" and "this month" are true for a day at most, so the sums are made again each day without new data too
   const ready = () => { if (store && new Date(made).toISOString().slice(0, 10) !== today()) use(store, events); return Boolean(store); };
 
+  // names come from the address, so only the list's own ones count, not what every object has ("constructor")
+  const aliasOf = (name) => (Object.hasOwn(store.alias, name) ? store.alias[name] : null);
   function route(p) {
     if (p === '/models') return R.explorer();
     const rest = p.slice(8), parts = rest.split('/');
@@ -67,7 +69,7 @@ export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, no
     if (parts.length !== 1) return null;
     const pair = c.pairs.get(p); if (pair) return R.pair(pair);
     const m = c.by.get(rest); if (m) return R.model(m);
-    const other = store.alias[rest] || store.alias[norm(rest)] || (c.by.has(norm(rest)) ? norm(rest) : null); if (other) return { redirect: `/models/${other}` };
+    const other = aliasOf(rest) || aliasOf(norm(rest)) || (c.by.has(norm(rest)) ? norm(rest) : null); if (other) return { redirect: `/models/${other}` };
     const vs = /^(.+)-vs-(.+)$/.exec(rest);
     if (vs) { const a = c.at(vs[1]) || c.at(norm(vs[1])), b = c.at(vs[2]) || c.at(norm(vs[2])); if (a && b && a !== b) { const to = c.written(a, b) || `/models/${c.order(a, b).map((x) => x.slug).join('-vs-')}`; return { redirect: to.startsWith('/vs/') || c.pairs.has(to) ? to : `/models/compare?m=${a.slug},${b.slug}` }; } }
     return null;
@@ -79,7 +81,7 @@ export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, no
   function offersFile() { const ids = [...new Set(store.models.flatMap((m) => m.offers.map((o) => o.p)))], n = new Map(ids.map((x, i) => [x, i])); return { day: store.day, sellers: ids.map((x) => [x, store.providers[x]?.name || x, c.providers.has(x) ? 1 : 0, store.providers[x]?.known ? 1 : 0]), offers: store.models.flatMap((m) => m.offers.filter((o) => o.in !== null && o.mode !== 'free' && (o.in > 0 || o.out > 0)).map((o) => [m.slug, n.get(o.p), o.in, o.out, o.cr, o.ctx, o.max, o.mode || 0])) }; }
   const rss = (title, at2, about, items) => `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${esc(title)}</title><link>${siteUrl}${at2}</link><description>${esc(about)}</description><language>en</language>${items.map((i) => `<item><title>${esc(i.title)}</title><link>${siteUrl}${i.path}</link><guid isPermaLink="false">${esc(i.id)}</guid><pubDate>${new Date(`${i.day}T09:00:00Z`).toUTCString()}</pubDate><description>${esc(i.text)}</description></item>`).join('')}</channel></rss>\n`;
   const text = (s) => s.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-  function ics() { const l = store.models.filter((m) => m.gone && Date.parse(m.gone.day) >= now() - 864e5).sort((a, b) => a.gone.day.localeCompare(b.gone.day)), d = (x) => x.replace(/-/g, ''); return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dusk.bot//models//EN', 'X-WR-CALNAME:AI models being switched off', ...l.flatMap((m) => ['BEGIN:VEVENT', `UID:${m.slug}@dusk.bot`, `DTSTAMP:${d(store.day)}T000000Z`, `DTSTART;VALUE=DATE:${d(m.gone.day)}`, `SUMMARY:${m.name} is switched off`, `DESCRIPTION:${c.successor(m) ? `use ${c.successor(m).name}. ` : ''}${siteUrl}/models/${m.slug}`, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n'); }
+  function ics() { const l = store.models.filter((m) => m.gone && Date.parse(m.gone.day) >= now() - 864e5).sort((a, b) => a.gone.day.localeCompare(b.gone.day)), d = (x) => x.replace(/-/g, ''), t = (x) => String(x).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/[\r\n]+/g, ' '); return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dusk.bot//models//EN', 'X-WR-CALNAME:AI models being switched off', ...l.flatMap((m) => ['BEGIN:VEVENT', `UID:${m.slug}@dusk.bot`, `DTSTAMP:${d(store.day)}T000000Z`, `DTSTART;VALUE=DATE:${d(m.gone.day)}`, `SUMMARY:${t(m.name)} is switched off`, `DESCRIPTION:${c.successor(m) ? `use ${t(c.successor(m).name)}. ` : ''}${siteUrl}/models/${m.slug}`, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n'); }
   const once = (key, make) => { if (!kept.has(key)) kept.set(key, make()); return kept.get(key); };
   function fileFor(p) {
     if (p === '/models/data.json') return { type: 'application/json; charset=utf-8', body: once(p, () => JSON.stringify(dataFile())), cacheSeconds: 900 };

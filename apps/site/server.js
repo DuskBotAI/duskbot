@@ -109,13 +109,14 @@ if (store) console.log(`waitlist: stored in ${process.env.MONGODB_URI ? 'mongodb
 const statusMode = process.env.DUSK_STATUS || '1';
 const statusDir = path.resolve(here, process.env.DUSK_STATUS_DIR || path.dirname(waitlistFile));
 if (`${statusDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) throw new Error('DUSK_STATUS_DIR must not be inside public/');
-// the pages made from data (catalog/), each family in a thread of its own. DUSK_CATALOG=0 is as if they never existed, "still"
+// the pages made from data (catalog/), each family in a thread of its own. only with a DUSK_CATALOG_DIR, which deploy.sh sets, so a
+// test or a server started by hand never asks thousands of companies how they are. DUSK_CATALOG=0 is as if they never existed, "still"
 // shows what is on disk and asks nobody; a STOP file in DUSK_CATALOG_DIR turns them off while the server runs
-const catalogMode = process.env.DUSK_CATALOG || '1', catalogDir = path.resolve(here, process.env.DUSK_CATALOG_DIR || path.join(statusDir, 'catalog'));
+const catalogMode = process.env.DUSK_CATALOG_DIR ? process.env.DUSK_CATALOG || '1' : '0', catalogDir = path.resolve(here, process.env.DUSK_CATALOG_DIR || 'data/catalog');
 if (`${catalogDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) throw new Error('DUSK_CATALOG_DIR must not be inside public/');
 let catalog = null;
 if (site === 'landing' && !HOME_ONLY && catalogMode !== '0') try { catalog = createCatalog({ dir: catalogDir, root, siteData: statusDir, poll: catalogMode !== 'still', named: process.env.DUSK_CATALOG_FAMILIES?.split(',') || null }); } catch (err) { console.error(`catalog: could not be set up (${err.message}); the site goes on without it`); }
-const isItDown = site !== 'landing' || HOME_ONLY || statusMode === '0' ? null : createStatus({ root, dir: statusDir, file: NO_INDEX ? 'ai-status-preview.json' : 'ai-status.json', sitemapIndex: (xml) => catalog?.sitemapIndex(xml) ?? xml });
+const isItDown = site !== 'landing' || HOME_ONLY || statusMode === '0' ? null : createStatus({ root, dir: statusDir, file: NO_INDEX ? 'ai-status-preview.json' : 'ai-status.json', sitemapIndex: (xml) => catalog?.sitemapIndex(xml) ?? xml, more: () => Boolean(catalog?.has('status')) });
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const JUNK = new Set(['mailinator.com', 'guerrillamail.com', 'guerrillamail.net', 'sharklasers.com', 'grr.la', '10minutemail.com', 'temp-mail.org',
   'tempmail.com', 'tempmail.dev', 'yopmail.com', 'trashmail.com', 'getnada.com', 'dispostable.com', 'throwawaymail.com', 'maildrop.cc',
@@ -306,7 +307,8 @@ function handle(req, res) {
   if (store && (req.url || '/').split('?')[0] === '/unsubscribe') return unsubscribe(req, res);
   if (isItDown?.handle(req, res, (req.url || '/').split('?')[0], { markdown: wantsMarkdown(req), ip: netOf(String(req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '')) })) return;
   const asked = (req.url || '/').split('?')[0];
-  if (catalog?.takes(asked)) return catalog.handle(req, res, asked, { markdown: wantsMarkdown(req) }).then((done) => (done ? undefined : files(req, res)));
+  // an address the site itself sends on (/status/claude to /is-claude-down) stays that way whatever becomes of the catalog
+  if (catalog?.takes(asked) && !redirectFor(asked)) return catalog.handle(req, res, asked, { markdown: wantsMarkdown(req) }).then((done) => (done ? undefined : files(req, res)));
   return files(req, res);
 }
 

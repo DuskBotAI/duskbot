@@ -12,7 +12,7 @@ import { loadSettings, LAG_DAYS } from '../seo/loop/config.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { gscClient, gscConfigured } from '../seo/jobs/gsc.mjs';
 import { FAMILIES } from './config.js';
-import { readState, writeState } from './state.js';
+import { readState, sizeOf, writeState } from './state.js';
 import { addDays, decide, localDay, perDay, reasonsToStop, toInspect } from './rules.mjs';
 import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, locked, openHosts, pace as numbers, ping, statusText, takeBack } from './release.mjs';
 
@@ -20,7 +20,7 @@ const pathOf = (url) => { try { return decodeURIComponent(new URL(url).pathname)
 const quote = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // what search console says, and today's share of the index looks
-export async function measure({ gsc, state, released, pace, today, siteUrl, mainSpent, log }) {
+export async function measure({ gsc, state, released, pace, today, siteUrl, mainSpent, dry = false, log }) {
   const until = addDays(today, -LAG_DAYS), days = pace.stop.recent_days + pace.stop.usual_days + 7;
   const brandPages = `^${quote(siteUrl)}(?:${pace.stop.brand_pages.map((p) => quote(p)).join('|')})$`;
   const [site, brand, rows] = await Promise.all([
@@ -32,7 +32,8 @@ export async function measure({ gsc, state, released, pace, today, siteUrl, main
   const index = state.read('index.json', {});
   for (const p of Object.keys(index)) if (!released.pages[p]) delete index[p];
   const room = Math.max(0, Math.min(state.left('inspect'), pace.look.site_total_per_day - mainSpent - state.spent('inspect')));
-  const todo = toInspect({ byFamily, index, pace, today, most: room }); let next = 0, failed = 0, done = 0;
+  // a dry run remembers nothing, so what it asked google could not be counted: it asks nothing
+  const wanted = toInspect({ byFamily, index, pace, today, most: room }), todo = dry ? [] : wanted; let next = 0, failed = 0, done = 0;
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (next < todo.length && failed < 6) {
       const p = todo[next++]; state.spend('inspect');
@@ -40,8 +41,21 @@ export async function measure({ gsc, state, released, pace, today, siteUrl, main
     }
   }));
   state.write('index.json', index);
-  log.log(`looked at ${done} of ${todo.length} pages in google's index${failed ? `, ${failed} calls failed` : ''}`);
+  log.log(dry ? `would look at ${wanted.length} pages in google's index` : `looked at ${done} of ${todo.length} pages in google's index${failed ? `, ${failed} calls failed` : ''}`);
   return { site: perDay(site, site, 'impressions'), brand: perDay(site, brand, 'clicks'), seen, byFamily, index };
+}
+
+// why the live site does not show what is released, or null. asked before anything new goes out
+export async function hidden({ siteUrl, released, fetchImpl }) {
+  const get = (at) => fetchImpl(`${siteUrl}${at}?seo-loop=${Date.now()}`, { redirect: 'manual', headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(20_000) });
+  try {
+    const r = await get('/catalog/health.json'); if (r.status !== 200) return `the live site has no catalog (${r.status})`;
+    const h = await r.json(); if (!h.ok) return `the live catalog is not well: ${h.stopped ? 'stopped' : Object.entries(h.families || {}).filter(([, f]) => !f.ok).map(([id, f]) => `${id} (${f.note})`).join(', ')}`;
+    const all = Object.keys(released.pages), some = all.filter((_, i) => i % Math.ceil(all.length / 6) === 0); let bad = 0, last = '';
+    for (const p of some) { const x = await get(encodeURI(p)), html = await x.text(); if (x.status !== 200 || /noindex/i.test(x.headers.get('x-robots-tag') || '') || /<meta name="robots" content="[^"]*noindex/i.test(html)) { bad++; last = `${p} (${x.status})`; } }
+    // one page may just have gone; half of them is the site
+    return some.length && bad * 2 >= some.length ? `${bad} of ${some.length} released pages are not shown as released, for example ${last}` : null;
+  } catch (err) { return `the live site could not be read (${err.message})`; }
 }
 
 export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = localDay(), mainSpent = 0, dry = false, again = false, families = FAMILIES, named = null, root, fetchImpl = fetch, log = console }) {
@@ -52,7 +66,9 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     // the day is written down first: a run that dies halfway is not done twice
     state.write('ran.json', { day: today });
     let released = readState(dir);
-    const m = await measure({ gsc, state, released, pace, today, siteUrl, mainSpent, log: { log: say } });
+    // the whole folder may be lost, backup and all: the private copy still knows better
+    const kept = sizeOf(state.read('released.json', null)); if (kept > 20 && !sizeOf(released)) throw new Error(`the release file says nothing is released, but the copy of the last run has ${kept} pages. put it back: node catalog/release.mjs --restore ${state.file('released.json')}`);
+    const m = await measure({ gsc, state, released, pace, today, siteUrl, mainSpent, dry, log: { log: say } });
     const notice = state.readText('MANUAL_ACTION', '').trim(), hold = heldBack(dir), stop = reasonsToStop({ ...m, notice, pace });
     if (stop.length && !hold && !dry) fs.writeFileSync(holdFile(dir), `${today}: ${stop.join('; ')}\n`);
     const all = Object.values(m.byFamily).flat(), settled = all.filter((p) => p.day <= addDays(today, -pace.look.settled_days));
@@ -62,7 +78,9 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     for (const p of plans) say(`${p.family}: ${p.state}. ${p.why}. ${p.numbers.out} out`);
     if (!stop.length && !hold) {
       for (const p of plans) if (p.back.length) { const r = takeBack(released, p.back, { why: 'google did not take it', today, families }); released = r.state; say(`${p.family}: ${r.n} pages ${dry ? 'would go' : 'went'} back into stock`); }
-      const grow = plans.filter((p) => p.count);
+      let grow = plans.filter((p) => p.count);
+      // no new pages for a site that does not show the ones it has
+      const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
       if (grow.length) {
         const hosts = await openHosts({ dir, siteUrl, root, named, families, log }), picked = [];
         try { for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); } } finally { await closeHosts(hosts); }

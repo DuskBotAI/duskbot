@@ -19,6 +19,7 @@ export function createFamily({ dataDir, siteData, siteUrl, page, asset, state, l
                             // { title, description, body, canonical?, head?, jsonLd?, styles?, scripts?, kind?, card?, markdown?, status?, updatedAt, cacheSeconds?,
                             //   connect?: ['https://github.com'] (the only outside addresses this page's script may ask) }
   list(),                   // every address worth making: { path, score, family, updatedAt, group }
+  former?(path),            // the addresses this page had before; they answer with a redirect, and the page keeps their release
   files(path),              // null or { type, body, cacheSeconds? }: its json, svg, rss, ics. never indexable, any site may read them
 }
 ```
@@ -39,7 +40,7 @@ export function createFamily({ dataDir, siteData, siteUrl, page, asset, state, l
 | what | how |
 | --- | --- |
 | off while it runs | `echo "why" > $DUSK_CATALOG_DIR/STOP`: within 5 s every address here answers 503 and the waves leave the sitemap. delete the file to go on |
-| off for good | `DUSK_CATALOG=0`: as if it never existed |
+| off for good | `DUSK_CATALOG=0`, or no `DUSK_CATALOG_DIR` (tests, a server started by hand): as if it never existed |
 | ask nobody | `DUSK_CATALOG=still` |
 | how it is | `/catalog/health.json` |
 
@@ -91,30 +92,37 @@ rsync -a --chmod=D755,F644 <data>/models/ contabo:/var/lib/dusk-catalog/models/
 **3. Deploy.** The code must be on `main` too, or the seo loop refuses to push. Preview first: `apps/site/deploy.sh preview`. It reads the same folder and asks nobody.
 Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.json` and one page of each family. All of them say `noindex` now.
 
+The first data is some hours old, so at first most status pages say they cannot tell. The first round goes out at 1 request a second and takes about 45 minutes: wait with
+wave 1 until the note in `/catalog/health.json` says only a few feeds are without a fresh answer.
+
 **4. Wave 1**, as `agent` on the server, from a copy of the branch that is live:
 
 ```sh
 git -C /code/duskbot fetch origin && git -C /code/duskbot worktree add --detach /tmp/dusk-wave origin/seo/auto && cd /tmp/dusk-wave/apps/site
 export DUSK_CATALOG_DIR=/var/lib/dusk-catalog
 nice node catalog/release.mjs --wave --first --dry-run --list ~/wave-1.tsv    # address, kind, score and title of each: read it
-nice node catalog/release.mjs --wave --first                                 # its limits are first_wave in pace.json, about 2,000 in all
+nice node catalog/release.mjs --wave --from ~/wave-1.tsv                     # exactly the list that was read, whatever the data did since
 node catalog/release.mjs --status
 node catalog/release.mjs --ping                                 # 500 a day; the daily job sends the rest
 ```
 
 Then add `DUSK_CATALOG_DIR=/var/lib/dusk-catalog` to `~/.config/dusk-seo.env` and bring `daily.sh` up to date with `git -C /code/duskbot pull`.
 
-**5. Take back.** `--back` takes an address, `'/status/github/*'`, a family or `wave-1`. They stay reachable, say `noindex` within 5 seconds (up to
-the page's cache time at the edge) and do not go out again until `--free` with the same words.
+**5. Take back.** `--back` takes an address, `'/status/github/*'`, a family or `wave-1`. They stay reachable and say `noindex` within 5 seconds. A copy
+at Cloudflare's edge can be some minutes older: purge it (Cloudflare, dusk.bot, Caching, Configuration, Custom purge by address; for a whole family Purge everything). They do not go out again until `--free` with the same words.
 
-**6. Switch off.** The `STOP` file (see switches) is for an hour or a day. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
+**6. Switch off.** The `STOP` file (see switches) is for an hour or a day. A copy at the edge may still be shown for a
+few minutes; Purge everything ends that. `/status/claude` and the other old pages go on working. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
 the site's environment and a deploy.
 
 ## the live status pages share the address
 
-`/is-claude-down` and its kind keep their own poller and ask the same provider from the same server address. The status family therefore stays under 2 requests a
-second and rests a provider that refuses it (`BUDGET` in `statusbook/book.js`). In the first days look for `asked us to slow down` in the app's log. If the old pages
+`/is-claude-down` and its kind keep their own poller and ask the same provider from the same server address. The status family therefore stays under 1 request a
+second, takes the answers for those five from the older pages' file, and rests a provider that refuses it (`BUDGET` in `statusbook/book.js`). In the first days look for `asked us to slow down` in the app's log. If the old pages
 ever stop getting answers, write the `STOP` file first and look after.
+
+**7. The release file is gone or broken.** The site goes on with its backup and `/catalog/health.json` says so. Nothing can be released until a person runs `--restore`
+(the backup beside it) or `--restore ~/.local/state/dusk-seo-loop/catalog/released.json` (the daily job's copy). Look at `--status` after it.
 
 ## load numbers
 

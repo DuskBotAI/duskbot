@@ -37,7 +37,7 @@ export const LISTS = [
 export function compute(store, { searches = {}, now, hasPage = () => true }) {
   const writtenFor = (x, y) => { const p = WRITTEN[both(x.slug, y.slug)]; return p && hasPage(p) ? p : null; };
   const by = new Map(store.models.map((m) => [m.slug, m])), chat = store.models.filter((m) => m.kind === 'chat');
-  const at = (slug) => by.get(slug) || by.get(store.alias[slug]) || null;
+  const at = (slug) => by.get(slug) || (Object.hasOwn(store.alias, slug) ? by.get(store.alias[slug]) : null) || null;
   const c = {
     now, off: (m) => isOff(m, now), young: (m, days) => t(m.released) > now - days * DAY,
     live: (m) => m.kind === 'chat' && !m.gone && !m.dep,

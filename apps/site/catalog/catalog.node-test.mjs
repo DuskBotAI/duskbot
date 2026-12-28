@@ -8,8 +8,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
-import { readState, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave } from './release.mjs';
+import { ReleaseLost, readState, releaseFile, restoreState, writeState, watchState } from './state.js';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
 import { run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
@@ -18,9 +18,10 @@ import { readLive } from '../seo/loop/ship.mjs';
 const quiet = { log() {}, info() {}, warn() {}, error() {} }, siteUrl = 'https://dusk.bot', wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const folder = (t, count = 50) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dusk-catalog-')); fs.mkdirSync(path.join(dir, 'fake')); fs.writeFileSync(path.join(dir, 'fake', 'fake.json'), JSON.stringify({ count })); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; };
 async function until(check, ms = 8000) { const end = Date.now() + ms; for (;;) { const v = await check(); if (v) return v; if (Date.now() > end) throw new Error('waited too long'); await wait(25); } }
-// a small site with the catalog in front of its own not-found page
+// a small site with the catalog in front of its own not-found page. it never asks anybody anything. the worker knows no family
+// called nobody, so that one cannot load
 async function site(t, dir, options = {}) {
-  const catalog = createCatalog({ dir, root: landing, named: ['fake'], log: quiet, ...options, limits: { watchMs: 50, restartMs: 50, ...options.limits } });
+  const catalog = createCatalog({ dir, root: landing, poll: false, named: ['fake'], log: quiet, ...options, limits: { watchMs: 50, restartMs: 50, ...options.limits } });
   const server = http.createServer((req, res) => { const at = req.url.split('?')[0]; const own = () => { res.writeHead(at === '/' ? 200 : 404); res.end(at === '/' ? 'home' : 'the site says no'); }; if (catalog.takes(at)) catalog.handle(req, res, at, { markdown: /markdown/.test(req.headers.accept || '') }).then((done) => done || own()); else own(); });
   await new Promise((r) => { server.listen(0, '127.0.0.1', r); }); catalog.start();
   t.after(async () => { server.closeAllConnections(); server.close(); await catalog.stop(); });
@@ -84,7 +85,8 @@ test('a page that throws, hangs or eats all memory costs only itself', async (t)
   const hung = await slow; assert.equal(hung.status, 503); assert.ok(hung.headers.get('retry-after'));
   assert.equal((await get('/fake/thing-2')).status, 200, 'a kept answer is served while the family is away');
   await until(async () => (await get('/fake/thing-4')).status === 200);
-  const t1 = Date.now(); assert.equal((await get('/fake/hang')).status, 503); assert.ok(Date.now() - t1 < 100, 'the same page may not hang it twice');
+  assert.equal((await get('/fake/hang')).status, 503); await until(async () => (await get('/fake/thing-6')).status === 200);
+  const t1 = Date.now(); assert.equal((await get('/fake/hang')).status, 503); assert.ok(Date.now() - t1 < 100, 'the same page may not hang it a third time');
   assert.equal((await get('/fake/thing-5')).status, 200);
   assert.equal(catalog.health().families.fake.ok, true);
 });
@@ -108,9 +110,9 @@ test('the STOP file turns everything off within seconds and back on', async (t) 
 });
 
 test('a family that cannot load leaves the rest standing', async (t) => {
-  const { get, catalog } = await site(t, folder(t), { down: true, families: { fake: FAMILIES.fake, status: { ...FAMILIES.fake, prefixes: ['/broken/'] } }, named: ['fake', 'status'] });
+  const { get, catalog } = await site(t, folder(t), { down: true, families: { fake: FAMILIES.fake, nobody: { ...FAMILIES.fake, prefixes: ['/broken/'] } }, named: ['fake', 'nobody'] });
   await until(async () => (await get('/fake/thing-1')).status === 200);
-  assert.equal((await get('/broken/x')).status, 503); assert.equal(catalog.health().families.status.ok, false); assert.equal((await get('/')).status, 200);
+  assert.equal((await get('/broken/x')).status, 503); assert.equal(catalog.health().families.nobody.ok, false); assert.equal((await get('/')).status, 200);
 });
 
 test('the real server: off is as if it never existed, on it serves pages and lists the wave, and nothing private is served', async (t) => {
@@ -126,6 +128,49 @@ test('the real server: off is as if it never existed, on it serves pages and lis
     const gone = new Promise((r) => { child.once('exit', r); }); child.kill('SIGTERM'); assert.equal(await gone, 0);
   }
 });
+
+test('a long line of slow pages is not a page that hangs, and the same question is answered once', async (t) => {
+  const { get, catalog } = await site(t, folder(t), { limits: { answerMs: 400 } });
+  const all = await Promise.all(Array.from({ length: 25 }, (_, i) => get(`/fake/slow-${i}`))); assert.ok(all.every((r) => r.status === 200), all.map((r) => r.status).join()); assert.equal(catalog.health().ok, true);
+  const t0 = Date.now(), same = await Promise.all(Array.from({ length: 100 }, () => get('/fake/slow-99'))); assert.ok(same.every((r) => r.status === 200)); assert.ok(Date.now() - t0 < 1500);
+  const many = await Promise.all(Array.from({ length: 120 }, (_, i) => get(`/fake/slow-${200 + i}`))); assert.ok(many.some((r) => r.status === 503 && r.headers.get('retry-after')), 'the line has an end'); assert.ok(many.filter((r) => r.status === 200).length >= 30); assert.equal((await get('/fake/thing-1')).status, 200);
+});
+test('words after the ? that a page does not read make no new page, and a main page is always tried again', async (t) => {
+  const { get, catalog } = await site(t, folder(t), { limits: { answerMs: 200 }, families: { fake: { ...FAMILIES.fake, fronts: ['/fake/hang'] } } });
+  await get('/fake/thing-9?x=1'); await get('/fake/thing-9?x=2&q=blue'); assert.equal(catalog.kept.answers, 1);
+  for (let i = 0; i < 3; i++) { await until(async () => (await get(`/fake/thing-${20 + i}`)).status === 200); const t0 = Date.now(); assert.equal((await get('/fake/hang')).status, 503); assert.ok(Date.now() - t0 >= 150, 'it was not even tried'); }
+});
+test('a stopped page is gone from the edge within a minute or so, and a redirect keeps what came after the ?', async (t) => {
+  const { get } = await site(t, folder(t)); for (const at of ['/fake/thing-1', '/fake/thing-1.json', '/fake/thing-1.md']) assert.match((await get(at)).headers.get('cache-control'), /stale-if-error=60$/);
+  assert.equal((await get('/fake/old-name?ref=x&y=2')).headers.get('location'), '/fake/thing-1?ref=x&y=2');
+});
+test('one family that never gets up keeps nobody else out of the sitemap', async (t) => {
+  const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29'));
+  const { get } = await site(t, dir, { down: true, families: { fake: FAMILIES.fake, nobody: { ...FAMILIES.fake, prefixes: ['/broken/'] } }, named: ['fake', 'nobody'] });
+  assert.match(await until(async () => { const r = await get('/sitemaps/wave-1.xml'); return r.status === 200 && r.text(); }), /thing-1</);
+});
+test('the switches leave the older pages alone: /status/claude goes to its page with the catalog stopped, off or on', async (t) => {
+  const dir = folder(t); fs.writeFileSync(path.join(dir, 'STOP'), 'x');
+  for (const [name, env, want] of [['stopped', { DUSK_CATALOG_DIR: dir, DUSK_CATALOG: 'still', DUSK_CATALOG_FAMILIES: 'status' }, 503], ['off', { DUSK_CATALOG_DIR: '' }, 404]]) {
+    const port = 20000 + Math.floor(Math.random() * 20000), child = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('..', import.meta.url), env: { ...process.env, PORT: String(port), MONGODB_URI: '', DUSK_STATUS: 'still', DUSK_STATUS_DIR: dir, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }); t.after(() => child.kill());
+    const get = (at) => fetch(`http://127.0.0.1:${port}${at}`, { redirect: 'manual' }).catch(() => null); await until(async () => (await get('/healthz'))?.ok);
+    for (const [from, to] of [['/status/claude?ref=x', '/is-claude-down?ref=x'], ['/status/chatgpt', '/is-chatgpt-down']]) { const r = await get(from); assert.equal(r.status, 308, name); assert.equal(r.headers.get('location'), to); }
+    assert.equal((await get('/status/github')).status, want); assert.ok(!(await (await get('/status')).text()).includes('href="/status/all"'), 'no link to a page that is not there');
+  }
+});
+test('the data folder is never taken from the shell that deploys', () => { assert.doesNotMatch(fs.readFileSync(new URL('../deploy.sh', import.meta.url), 'utf8'), /\$\{?DUSK_CATALOG_DIR/); });
+
+test('a release file that is gone or empty is a loss, not "nothing released": nobody writes, the backup stays, the site goes on with it', async (t) => {
+  const dir = folder(t), one = (n, from = 1) => Array.from({ length: n }, (_, i) => ({ path: `/fake/thing-${i + from}`, family: 'fake' })); let s = addWave(readState(dir), one(30), '2026-12-28'); writeState(dir, s); s = addWave(s, one(10, 31), '2026-12-29'); writeState(dir, s);
+  const file = releaseFile(dir), before = fs.readFileSync(`${file}.before`, 'utf8');
+  for (const break_ of [() => fs.rmSync(file), () => fs.writeFileSync(file, ''), () => fs.writeFileSync(file, '{}')]) {
+    break_(); assert.throws(() => readState(dir), ReleaseLost); assert.throws(() => writeState(dir, { v: 1, waves: [], pages: {}, held: [] }), ReleaseLost); assert.equal(fs.readFileSync(`${file}.before`, 'utf8'), before);
+    const w = watchState(dir, quiet); w.refresh(); assert.equal(w.stateOf('/fake/thing-1'), 'released'); assert.match(w.trouble, /backup has 30 pages/);
+  }
+  const { catalog, get } = await site(t, dir, { down: true }); assert.equal(await until(async () => { const r = await get('/fake/thing-1'); return r.status === 200 && String(r.headers.get('x-robots-tag')); }), 'null'); await until(() => /backup/.test(catalog.health().families.fake.note)); assert.equal(catalog.health().ok, false);
+  assert.equal(Object.keys(restoreState(dir).pages).length, 30); assert.equal(Object.keys(readState(dir).pages).length, 30);
+});
+test('an empty state never becomes the backup of a full one', (t) => { const dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/thing-1', family: 'fake' }], '2026-12-29')); writeState(dir, { ...readState(dir), pages: {} }); writeState(dir, { ...readState(dir), held: [{ what: 'fake' }] }); assert.equal(Object.keys(JSON.parse(fs.readFileSync(`${releaseFile(dir)}.before`, 'utf8')).pages).length, 1); });
 
 test('the release file: a broken one is never written over and keeps the last good answer', (t) => {
   const dir = folder(t); assert.equal(readState(dir).waves.length, 0);
@@ -214,7 +259,7 @@ function console_(dir, { indexed = 0.8, brand = 40, brandNow = brand } = {}) {
 }
 const rulesFake = { ...pace, families: { fake: { on: true } } }, asFake = (dir, options) => ({ dir, siteUrl, pace: rulesFake, today, families: FAMILIES, named: ['fake'], root: landing, log: quiet, ...options });
 const seedWave = (dir, n, day) => writeState(dir, addWave(readState(dir), Array.from({ length: n }, (_, i) => ({ path: `/fake/thing-${i + 1}`, family: 'fake' })), day));
-const engine = (sent) => async (url, options) => { if (options?.method === 'POST') { sent.push(...JSON.parse(options.body).urlList); return new Response('', { status: 202 }); } return new Response('<meta name="robots" content="max-image-preview:large">'); };
+const engine = (sent, live = true) => async (url, options) => { if (url.includes('/catalog/health.json')) return live ? Response.json({ ok: true, families: {} }) : new Response('', { status: 404 }); if (options?.method === 'POST') { sent.push(...JSON.parse(options.body).urlList); return new Response('', { status: 202 }); } return new Response('<meta name="robots" content="max-image-preview:large">'); };
 
 test('a whole day: it looks, grows, pings in small batches, and a second run the same day does nothing', async (t) => {
   const dir = folder(t, 1000), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }), sent = []; seedWave(dir, 200, addDays(today, -12));
@@ -254,4 +299,34 @@ test('the seo loop leaves these pages alone: they are not in its plan, and waves
   assert.ok(isCatalog('/status/github')); assert.ok(isCatalog('/models')); assert.ok(!isCatalog('/status')); assert.ok(!isCatalog('/models-of-care')); assert.ok(covers('/models', '/models.json'));
   const site_ = { '/sitemap.xml': '<sitemapindex><sitemap><loc>https://dusk.bot/sitemaps/core.xml</loc></sitemap><sitemap><loc>https://dusk.bot/sitemaps/wave-1.xml</loc></sitemap></sitemapindex>', '/sitemaps/core.xml': '<url><loc>https://dusk.bot/a</loc><lastmod>2026-12-01</lastmod></url>', '/releases/changelog.json': '{"releases":[{"version":"1.0.0"}]}' };
   const live = await readLive('https://dusk.bot', async (u) => { const at = new URL(u).pathname; assert.ok(site_[at], `${at} was asked for`); return new Response(site_[at]); }); assert.deepEqual([...live.pages.keys()], ['/a']);
+});
+
+test('a server started without a data folder has no catalog and asks nobody', async (t) => {
+  const port = 20000 + Math.floor(Math.random() * 20000), env = { ...process.env, PORT: String(port), MONGODB_URI: '', DUSK_STATUS: 'still' }; delete env.DUSK_CATALOG_DIR; delete env.DUSK_CATALOG;
+  const child = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('..', import.meta.url), env, stdio: ['ignore', 'pipe', 'pipe'] }); t.after(() => child.kill());
+  const get = (at) => fetch(`http://127.0.0.1:${port}${at}`).catch(() => null); await until(async () => (await get('/healthz'))?.ok);
+  assert.equal((await get('/catalog/health.json')).status, 404); assert.equal((await get('/models')).status, 404); assert.equal((await get('/status')).status, 200);
+});
+
+test('a whole day: a lost release file stops the job for a person, and the private copy is not written over', async (t) => {
+  const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }); seedWave(dir, 200, addDays(today, -12)); state.write('released.json', readState(dir)); fs.rmSync(path.join(dir, 'release'), { recursive: true });
+  await assert.rejects(run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]) })), /the copy of the last run has 200 pages.*--restore/); assert.equal(Object.keys(state.read('released.json').pages).length, 200); assert.ok(!fs.existsSync(releaseFile(dir)));
+});
+test('a whole day: a dry run asks google\'s index nothing', async (t) => { const dir = folder(t, 300); seedWave(dir, 200, addDays(today, -12)); const gsc = console_(dir), said = []; await run(asFake(dir, { dry: true, state: new State(path.join(dir, 'private'), { today, dry: true, caps: { inspect: 60 }, log: quiet }), gsc, fetchImpl: engine([]), log: { ...quiet, log: (x) => said.push(x) } })); assert.equal(gsc.calls.inspect, 0); assert.ok(said.some((x) => /would look at 60 pages/.test(x))); });
+test('a whole day: nothing new goes out while the live site does not show the catalog', async (t) => {
+  const dir = folder(t, 1000), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }), sent = []; seedWave(dir, 200, addDays(today, -12));
+  await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine(sent, false) })); assert.equal(readState(dir).waves.length, 1); assert.match(state.readText('report.md'), /no page goes out: the live site has no catalog/);
+});
+test('there is one first wave', async (t) => { const dir = folder(t); seedWave(dir, 5, today); await assert.rejects(releaseMain(['--wave', '--first'], { DUSK_CATALOG_DIR: dir, DUSK_CATALOG_FAMILIES: 'fake' }, quiet), /first wave already/); });
+test('a page whose address changed stays released under its new one', async (t) => {
+  const { createHost } = await import('./host.js'), dir = folder(t); writeState(dir, addWave(readState(dir), [{ path: '/fake/was', family: 'fake' }], '2026-12-29')); const h = await createHost({ id: 'fake', dir, root: landing, siteUrl, log: quiet }); h.family.start(); h.family.former = (p) => (p === '/fake/thing-4' ? ['/fake/was'] : []);
+  assert.equal((await h.answer('/fake/thing-4')).robots, null); assert.equal((await h.answer('/fake/thing-5')).robots, 'noindex, follow'); assert.match((await h.sitemaps()).waves[0].xml, /thing-4</);
+  assert.ok(!(await choose({ hosts: [h], state: readState(dir), count: 50, siteUrl, log: quiet })).paths.some((x) => x.path === '/fake/thing-4'));
+});
+
+test('a wave from a list takes exactly what is on it, and names what it leaves out', async (t) => {
+  const dir = folder(t), list = path.join(dir, 'wave.tsv'), said = []; fs.writeFileSync(list, 'address\tgroup\nhttps://dusk.bot/fake/thing-7\tx\nhttps://dusk.bot/fake/thing-31\tx\nhttps://dusk.bot/fake/thing-7\tx\nhttps://dusk.bot/fake/gone\tx\n');
+  const go = () => releaseMain(['--wave', '--from', list], { DUSK_CATALOG_DIR: dir, DUSK_CATALOG_FAMILIES: 'fake' }, { ...quiet, log: (x) => said.push(x) });
+  await go(); assert.deepEqual(Object.keys(readState(dir).pages).sort(), ['/fake/thing-31', '/fake/thing-7']); assert.ok(said.some((x) => /1 of the list stay in stock: \/fake\/gone/.test(x)));
+  await go(); assert.equal(readState(dir).waves.length, 1); assert.ok(said.includes('nothing to release')); fs.writeFileSync(list, ''); await assert.rejects(go(), /needs a file/);
 });

@@ -37,7 +37,7 @@ import { createBrowsersFlush, installSessionEndFlush } from "./browser-flush.mjs
 import { serverChildLaunch } from "./server-child-launch.mjs"; import { answerHarnessProxy } from "./harness-proxy.mjs";
 import { savedVpsStartupTarget, startPackagedAlongsideVps, waitForLocalStartup } from "./saved-vps-startup.mjs";
 import { packageUrlFromCommandLine, packageUrlFromDeepLink } from "./package-link.mjs";
-import { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs"; import { createSlackOAuthLinks } from "./slack-link.mjs"; import { installDesktopNotifications } from "./desktop-notifications.mjs"; import { createTaskbarOverlay } from "./taskbar-overlay.mjs";
+import { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs"; import { createSlackOAuthLinks } from "./slack-link.mjs"; import { installDesktopNotifications } from "./desktop-notifications.mjs";
 import { createOrganizationEntry, isOrganizationDeepLink, takeOrganizationDeepLink, organizationRestartIntent, withOrganizationRestartIntent, withoutOrganizationRestartIntent } from "./organization-entry.mjs";
 import { FRAME_BY_DEFAULT, widenedBounds, windowBackground, windowChromeOptions } from "./window-chrome.mjs";
 import { createAllWindowsClosedQuit } from "./window-all-closed.mjs";
@@ -196,11 +196,24 @@ let pendingChatLink = pendingOrganizationEntry ? null : chatLinkFromCommandLine(
 let organizationEntryReady = false;
 let mainWindow = null;
 const serverUnavailableWindows = new WeakSet();
-const taskbarOverlay = createTaskbarOverlay({ appIconPath: APP_ICON, nativeImage, app, normalizeCount: normalizeUnreadCount });
+let unreadCount = 0;
+let unreadOverlayIcon = null;
 
 const windowStateFile = createWindowStateFile({ file: () => path.join(app.getPath("userData"), "window-state.json"), log: message => slog(message) });
 
-const applyUnreadBadge = (win = mainWindow) => taskbarOverlay.apply(win);
+function applyUnreadBadge(win = mainWindow) {
+  const count = normalizeUnreadCount(unreadCount);
+  if (process.platform === "win32") {
+    if (!win || win.isDestroyed()) return;
+    unreadOverlayIcon ??= nativeImage.createFromPath(APP_ICON).resize({ width: 16, height: 16 });
+    win.setOverlayIcon(
+      count > 0 && !unreadOverlayIcon.isEmpty() ? unreadOverlayIcon : null,
+      count > 0 ? `${count} unread conversation${count === 1 ? "" : "s"}` : "No unread conversations",
+    );
+    return;
+  }
+  if (process.platform === "darwin" || process.platform === "linux") app.setBadgeCount(count);
+}
 
 // GNOME groups the window with its desktop entry only when both identities match; set before ready.
 if (process.platform === "linux") {
@@ -1595,10 +1608,11 @@ ipcMain.on("screen:preview-intent", localOnlySync("screen:preview-intent", (even
 ipcMain.handle("screen:live-intent", localOnly("screen:live-intent", async (event) =>
   process.platform === "darwin" && displayMediaGuard.begin(event.senderFrame, { live: true })));
 
-ipcMain.on("desktop:unread-count", (event, value, indicator) => {
+ipcMain.on("desktop:unread-count", (event, value) => {
   const sender = BrowserWindow.fromWebContents(event.sender);
   if (!sender || sender !== mainWindow || sender.isDestroyed()) return;
-  taskbarOverlay.update(value, indicator, sender);
+  unreadCount = normalizeUnreadCount(value);
+  applyUnreadBadge(sender);
 });
 
 const { LOCAL_ID, activeEnvironment, activeRemote, allowedOrigins, bootEnvironmentDir, isThisAppsServer, otherPlaces, parseHostedWorkspaceLink, savedPlace, startupEnvironmentDir, withActive, withEnvironment, withEnvironmentLook, withLocalEnvironment, withMicrophone, withPlaceColor, withoutEnvironment, withOwnCloud, withTeam, placesMenuOptions, workspaceMenuTemplate, workspaceNavigationAllowed, workspaceSenderAllowed, workspaceSummary, workspaceWindowTitle } = environmentsModule;

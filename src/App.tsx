@@ -72,8 +72,7 @@ import { PanelPlaceholder } from "@/components/bot-panel/PanelPlaceholder";
 import { TitleTooltips } from "@/components/TitleTooltips";
 import { botCycleStep, shouldOpenKeyboardShortcuts } from "@/lib/keyboard-shortcuts";
 import { effectiveLanguage, useLanguageChoice, usePageLanguage } from "@/lib/language-preference";
-import { appUnreadCount } from "@/lib/bot-unread";
-import { useDesktopUnreadIndicator } from "@/lib/taskbar-unread-icon";
+import { appUnreadCount, showBrowserUnread } from "@/lib/bot-unread";
 import { useViewerEmail } from "@/lib/default-bot";
 import { phonePairingSettingsAction, takePhonePairingRequest } from "@/lib/phone-pairing"; import { phoneAppEnabled } from "@/lib/feature-flags"; import { takeConnectRequest } from "@/lib/connect-link";
 import { useDesktopNotificationOpens, useExternalChatLinks } from "@/hooks/use-external-chat-links"; import { useNotesFromDownloads, useNotesReminder } from "@/components/NotesWaiting"; import { useSlackOAuthLinks } from "@/lib/slack-oauth-link";
@@ -119,8 +118,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   useWarmChatImages(state.bots);
   const { capabilities } = useDesktopCapabilities();
   const captionChrome = useCaptionChrome();
-  const viewerEmail = useViewerEmail();
-  const unreadCount = appUnreadCount(state.bots, state.groups, viewerEmail);
+  const unreadCount = appUnreadCount(state.bots, state.groups, useViewerEmail());
   const remoteClient = window.duskDesktop?.remoteClient?.active === true;
   // the bot's panel docks beside the sidebar only while the chat keeps its minimum width beside it
   const botPanelDocks = useMediaQuery(`(min-width: ${PANEL_DOCKS_AT}px)`, true);
@@ -258,7 +256,10 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     const grow = PANEL_DOCKS_AT - window.innerWidth;
     if (opened && grow > 0) void window.duskDesktop?.windowControls?.resizeWidthBy?.(grow).catch(() => {});
   }, [state.settingsOpen]);
-  useDesktopUnreadIndicator(state.bots, unreadCount, viewerEmail);
+  useEffect(() => {
+    if (window.duskDesktop?.setUnreadCount) window.duskDesktop.setUnreadCount(unreadCount);
+    else showBrowserUnread(unreadCount);
+  }, [unreadCount]);
 
   useEffect(() => {
     if (!state.connected) return;

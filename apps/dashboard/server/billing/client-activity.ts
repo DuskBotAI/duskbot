@@ -6,7 +6,8 @@ import { NO_FACTS } from "./trial-risk.ts";
 /** names only a person's browser or a real app sends; sign-ups, sign-ins and pairings are written by the service and prove nothing */
 export const PERSON_EVENTS: ReadonlySet<string> = new Set(["page_view", "page_action", "page_leave", "app_open", "app_screen", "app_action", "app_feature", "identify", "onboarding_step", "plan_chosen"]);
 export const APP_EVENTS: ReadonlySet<string> = new Set(["app_open", "app_screen", "app_action"]);
-const FRESH_MS = 30_000, WAIT_MS = 800, KEPT = 20_000, SCAN = 400;
+/** a read this old is made again; its "nobody" still stands for ABSENT_MS, since an event in between is seen as it comes in */
+const FRESH_MS = 30_000, ABSENT_MS = 5 * 60_000, WAIT_MS = 800, KEPT = 20_000, SCAN = 400;
 /** while nobody at all was seen for this long, analytics itself is taken to be down and says nothing about anyone */
 const ALIVE_MS = 6 * 3_600_000, ALIVE_FRESH_MS = 10 * 60_000;
 
@@ -23,8 +24,8 @@ export function createClientActivity(options: ClientActivityOptions) {
   let alive: { value: boolean; until: number } | null = null;
   async function working() {
     if (alive && alive.until > now()) return alive.value;
-    const since = now() - ALIVE_MS, found = await Promise.all(["page_view", "app_open"].map(name => options.events({ name, since, limit: 1 })));
-    alive = { value: found.some(rows => rows.length > 0), until: now() + ALIVE_FRESH_MS };
+    const at = now(), found = await Promise.all(["page_view", "app_open"].map(name => options.events({ name, since: at - ALIVE_MS, limit: 1 })));
+    alive = { value: found.some(rows => rows.length > 0), until: at + ALIVE_FRESH_MS };
     return alive.value;
   }
   function keep(accountId: string, seen: boolean | null, app: boolean | null) {
@@ -41,8 +42,8 @@ export function createClientActivity(options: ClientActivityOptions) {
     peek(accountId: string): ClientFacts {
       const bots = options.bots(accountId), row = options.optedOut(accountId) ? undefined : kept.get(accountId);
       if (!row) return { ...NO_FACTS, bots };
-      // activity once seen stays seen; its absence is only as good as the last read
-      const current = row.until > now();
+      // activity once seen stays seen
+      const current = row.until + ABSENT_MS - FRESH_MS > now();
       return { seen: row.seen || (current ? row.seen : null), app: row.app || (current ? row.app : null), bots };
     },
     /** waits a moment for a fresh read; one that fails or takes longer leaves the answer unknown */

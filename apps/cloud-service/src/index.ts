@@ -217,6 +217,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         blocked: (c, reason) => lifecycle.blocked(c, reason),
         unblocked: c => lifecycle.unblocked(c),
         providerLocked: c => lifecycle.providerLocked(c),
+        trialUse: (c, use) => lifecycle.trialUse(c, use),
         allowLockedTry: c => lifecycle.allowLockedTry(c),
         setHold: (c, hold) => lifecycle.setHold(c, hold),
         endTrial: (c, reason) => updates.endTrial(c, reason),

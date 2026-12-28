@@ -17,6 +17,7 @@ import { memoryIncidentStore } from "../../dashboard/server/incidents/store.ts";
 import { emailConfig } from "../../dashboard/server/email/templates.ts";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import { startFakeInstaboxApi } from "./fake-instabox-api.ts";
+import type { HomeWork, MachineUse } from "../../dashboard/server/billing/trial-use.ts";
 
 vi.mock("../../dashboard/server/billing/index.ts", async importOriginal => {
   const actual = await importOriginal<typeof import("../../dashboard/server/billing/index.ts")>();
@@ -105,7 +106,7 @@ async function fixture(env: Record<string, string> = {}, mailHosts = MX) {
   const locked = async (cloud: StoredCloud, reason: string | null = "abuse_cpu") => { api.lock(cloud.serverId!, { reason, seconds: 86_400, shown: true }); await run(cloud, () => !!cloud.managed!.providerLock, 10); };
   const alerts = (name: RegExp) => reported.mock.calls.map(call => call[0]).filter(input => name.test(`${input.name} ${input.key ?? ""}`));
   const ops = (path: string, body: unknown, token = TOKEN) => page(path, body, undefined, undefined, { authorization: `Bearer ${token}` });
-  return { get billing() { return running.billing; }, get app() { return running.app; }, api, sink, mailer, login, page, checkout, catalog, pay, trial, state, accountId, up, run, locked, alerts, ops, dir, now, advance(ms: number) { time += ms; },
+  return { get billing() { return running.billing; }, get app() { return running.app; }, api, sink, mailer, login, page, checkout, catalog, pay, trial, state, accountId, up, run, locked, alerts, ops, dir, now, origin, csrf, advance(ms: number) { time += ms; },
     async restart() { await running.app.close(); running = start(); } };
 }
 
@@ -459,5 +460,253 @@ describe("a trial the operator blocks by hand", () => {
     const plan = structuredClone(planOf(f, t.sub.id));
     expect(await adminBlock(f, t.cloud)).toBe(200); f.billing.service.answerLocks(); await f.billing.service.drainProviderCancels();
     expect(planOf(f, t.sub.id)).toEqual(plan); expect(f.billing.fake!.cancelNowCalls).toEqual([]);
+  });
+});
+
+type Fixture = Awaited<ReturnType<typeof fixture>>;
+const subOf = (f: Fixture, id: string) => f.state().subscriptions.find(row => row.id === id)!;
+/** analytics works and has seen other people */
+const seesPeople = (f: Fixture) => f.sink.insert({ id: `ev_${Math.random()}`, name: "page_view", at: f.now(), accountId: null, props: {} });
+const desktop = (f: Fixture, accountId: string, name: string, platform = "linux") => void (f.app.auth.directory().sessions as unknown as Array<Record<string, unknown>>).push({ id: `s_${Math.random()}`, accountId, kind: "desktop", name, platform, appVersion: null, createdAt: f.now(), lastSeenAt: f.now(), expiresAt: f.now() + 90 * DAY, tokenHash: `h${Math.random()}` });
+
+describe("a trial's start", () => {
+  it("a script gets no trial, is told once, and can buy; a person seen on the page or signed in with google starts one", async () => {
+    const f = await fixture(); await seesPeople(f);
+    const script = await f.login("first.last@gmail.com");
+    expect(await f.catalog(script)).toMatchObject({ trialDays: 3 });
+    const refused = await f.checkout(script, "plus");
+    expect(refused).toMatchObject({ status: 409, body: { code: "trial_unavailable" } }); expect(refused.body.error).not.toMatch(/script|activity|risk|score/i);
+    const bought = await f.checkout(script, "plus"), sub = await f.pay(bought.body.checkoutId!);
+    expect(sub).toMatchObject({ status: "active", totalCents: 2000 }); expect(sub.trialEndsAt).toBeUndefined();
+    const reader = await f.login("maria.lopez@gmail.com");
+    await f.sink.insert({ id: "ev_r", name: "page_view", at: f.now(), accountId: f.accountId("maria.lopez@gmail.com"), props: {} });
+    expect((await f.checkout(reader, "plus")).status).toBe(200);
+    const google = await f.login("work.nora@gmail.com");
+    (f.app.auth.directory().identities as Identity[]).push({ accountId: f.accountId("work.nora@gmail.com"), provider: "google", subject: "sub-9", email: "work.nora@gmail.com", label: null, addedAt: f.now() });
+    expect((await f.checkout(google, "plus")).status).toBe(200);
+  });
+  it("a person who turned analytics off is never held to it, and one seen later gets the trial back", async () => {
+    const f = await fixture(); await seesPeople(f);
+    const quiet = await f.login("quiet.person@gmail.com"); const off = await fetch(`${f.origin}/v1/account/analytics`, { method: "PUT", headers: { cookie: quiet, origin: f.origin, "content-type": "application/json", [CSRF_HEADER]: f.csrf.get(quiet)! }, body: JSON.stringify({ optOut: true }) });
+    expect(await off.json()).toMatchObject({ optOut: true });
+    expect((await f.checkout(quiet, "plus")).status).toBe(200);
+    const late = await f.login("late.loader@gmail.com");
+    expect((await f.checkout(late, "plus")).status).toBe(409); expect(await f.catalog(late)).not.toHaveProperty("trialDays");
+    await f.sink.insert({ id: "ev_l", name: "page_view", at: f.now(), accountId: f.accountId("late.loader@gmail.com"), props: {} });
+    f.advance(MINUTE); await f.checkout(late, "plus");
+    expect(await f.catalog(late)).toMatchObject({ trialDays: 3 });
+  });
+  it("a kind of card whose trials were just blocked ends the next unseen account's trial as the card is told, and nobody else's", async () => {
+    const f = await fixture(); await seesPeople(f);
+    const names = ["annabel", "bertrand", "cornelia"], made = [];
+    for (const name of names) { await f.sink.insert({ id: `ev_${name}`, name: "page_view", at: f.now(), accountId: null, props: {} }); const cookie = await f.login(`${name}@gmail.com`); f.app.auth.accountByEmail(`${name}@gmail.com`)!.createdAt -= HOUR; made.push(await f.pay((await f.checkout(cookie, "plus")).body.checkoutId!)); }
+    const next = async (email: string, seen: boolean) => {
+      const cookie = await f.login(email); f.app.auth.accountByEmail(email)!.createdAt -= 10 * MINUTE;
+      if (seen) await f.sink.insert({ id: `ev_${email}`, name: "page_view", at: f.now(), accountId: f.accountId(email), props: {} });
+      const opened = await f.checkout(cookie, "plus"); return { cookie, sub: await f.pay(opened.body.checkoutId!) };
+    };
+    for (const sub of made.slice(0, 2)) await f.billing.clouds.suspend(sub.cloudId!, "abuse");
+    f.advance(MINUTE); expect((await next("dominique@gmail.com", false)).sub.trialRefused).toBeUndefined();
+    await f.billing.clouds.suspend(made[2]!.cloudId!, "abuse"); f.advance(MINUTE);
+    expect((await next("ferdinand@gmail.com", true)).sub.trialRefused).toBeUndefined();
+    const caught = await next("gwendolyn@gmail.com", false);
+    expect(caught.sub).toMatchObject({ status: "ended", trialRefused: "card_used", trialCardGroup: true });
+    await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toContain(caught.sub.providerSubscriptionId));
+    expect((await f.sink.auditLog(50)).filter(row => row.action === "trial.card_group")).toHaveLength(1);
+    expect(await f.catalog(caught.cookie)).not.toHaveProperty("trialDays"); expect((await f.checkout(caught.cookie, "plus")).status).toBe(200);
+    // lifting the blocks takes the group's catch back
+    for (const sub of made) { const cloud = f.billing.clouds.get(sub.cloudId!)!; await f.run(cloud, () => cloud.suspensionApplied === true, 10); await f.billing.clouds.resume(cloud.id); }
+    f.advance(MINUTE); expect((await next("henrietta@gmail.com", false)).sub.trialRefused).toBeUndefined();
+  });
+});
+
+it("a desktop name whose trials were just blocked counts at the checkout, and one that signs in later at the next look; a common name never does", async () => {
+  const f = await fixture(), signals = (id: string) => f.state().trialChecks!.find(row => row.accountId === id)!.signals;
+  for (const [n, name] of ["annabel", "bertrand", "cornelia", "dominique", "ferdinand", "gwendolyn", "henrietta"].entries()) {
+    const t = await f.trial(`${name}@gmail.com`); desktop(f, t.id, "Laptop", "darwin");
+    if (n < 3) { desktop(f, t.id, "kitchen-box"); await f.billing.clouds.suspend(t.cloud.id, "abuse"); }
+  }
+  f.advance(MINUTE);
+  const before = await f.login("isidora@gmail.com"); desktop(f, f.accountId("isidora@gmail.com"), "Kitchen-Box "); desktop(f, f.accountId("isidora@gmail.com"), "Laptop", "darwin");
+  expect((await f.checkout(before, "plus")).status).toBe(200); expect(signals(f.accountId("isidora@gmail.com"))).toContain("caught_device");
+  const common = await f.login("josephine@gmail.com"); desktop(f, f.accountId("josephine@gmail.com"), "Laptop", "darwin");
+  await f.checkout(common, "plus"); expect(signals(f.accountId("josephine@gmail.com"))).not.toContain("caught_device");
+  const late = await f.trial("katarina@gmail.com"); await f.up(late.cloud); f.advance(12 * MINUTE);
+  const look = () => { f.advance(MINUTE); f.billing.service.trialUse(late.cloud, { serverId: late.cloud.serverId!, at: f.now(), cores: 2, tenMinutes: { from: f.now() - 10 * MINUTE, to: f.now(), seconds: { home: 0, bots: 0, docker: 0, browser: 0, other: 600 } }, hour: null, top: null }, { readAt: f.now(), workAt: null, upkeepAt: null }); return f.state().trialChecks!.find(row => row.accountId === late.id)!.use!.signals; };
+  expect(look()).not.toContain("caught_trait"); desktop(f, late.id, "kitchen-box"); expect(look()).toContain("caught_trait");
+  // an account the operator vouches for is in no count
+  await f.ops("/v1/billing/ops/trial-allow", { email: "annabel@gmail.com" }); expect(look()).not.toContain("caught_trait");
+});
+
+describe("a running trial that works for nobody", () => {
+  const busy = (f: Fixture, cloud: StoredCloud, extra: Partial<MachineUse> = {}): MachineUse => ({ serverId: cloud.serverId!, at: f.now(), cores: 2, tenMinutes: { from: f.now() - 10 * MINUTE, to: f.now(), seconds: { home: 5, bots: 0, docker: 0, browser: 0, other: 600 } }, hour: null,
+    top: { seconds: 590, cores: 1, memoryMb: 300, orphan: true, longConnection: true }, ...extra });
+  const idleHome = (f: Fixture): HomeWork => ({ readAt: f.now(), workAt: null, upkeepAt: null });
+  /** looks a minute apart, from when the first ten minutes are full */
+  async function looks(f: Fixture, cloud: StoredCloud, count: number, work: (f: Fixture) => HomeWork = idleHome) {
+    f.advance(Math.max(0, cloud.powerSince + 11 * MINUTE - f.now()));
+    const answers: boolean[] = [];
+    for (let n = 0; n < count; n++) { f.advance(MINUTE); await seesPeople(f); f.billing.service.trialUse(cloud, busy(f, cloud), work(f)); await new Promise(resolve => setTimeout(resolve, 5)); }
+    for (let n = 0; n < 2; n++) { f.advance(MINUTE); answers.push(f.billing.service.trialUse(cloud, busy(f, cloud), work(f))); }
+    return answers;
+  }
+  async function miner(f: Fixture, email = "hello@wikinime.com") { const t = await f.trial(email); await f.up(t.cloud); return t; }
+  async function paused(f: Fixture, email?: string) { const t = await miner(f, email); expect((await looks(f, t.cloud, 1)).at(-1)).toBe(true); return t; }
+  const overview = async (f: Fixture, cookie: string) => await (await f.page("/v1/billing/overview", undefined, cookie)).json() as { subscriptions: Array<Record<string, unknown>> };
+  const allow = async (f: Fixture, id: string) => { const admin = await f.login("admin@example.test"); return await (await f.page(`/v1/admin/users/${id}/trial-allow`, { confirm: id }, admin)).json() as { resumed: { lostMs: number } | null; trialScore: { done: string } }; };
+
+  it("is paused within about ten minutes: stopped with its files, never charged, told as a trial that is over, one alert, no email", async () => {
+    const f = await fixture(), t = await miner(f), end = subOf(f, t.sub.id).trialEndsAt!, mails = f.mailer.outbox.length, upAt = t.cloud.powerSince;
+    expect((await looks(f, t.cloud, 1)).at(-1)).toBe(true);
+    const sub = subOf(f, t.sub.id), since = sub.trialHold!.since;
+    expect(since - upAt).toBeLessThanOrEqual(15 * MINUTE);
+    expect(sub).toMatchObject({ status: "payment_problem", cancelAtPeriodEnd: false, trialEndsAt: end, paymentProblem: { fixBy: end + 7 * DAY, trial: true, sent: ["first"] } });
+    expect((await overview(f, t.cookie)).subscriptions[0]).toMatchObject({ status: "payment_problem", trialUnpaid: true, fixBy: end + 7 * DAY, trialHold: { since }, currentPeriodEnd: since });
+    expect((await overview(f, t.cookie)).subscriptions[0]).not.toHaveProperty("trialEndsAt");
+    const owner = { id: t.id, email: "hello@wikinime.com" }, session = await f.billing.sessionFields(owner) as { entitlement: { status: string }; clouds: Array<Record<string, unknown>> };
+    expect(session.entitlement.status).toBe("inactive"); expect(session.clouds[0]).toMatchObject({ status: "payment_problem", payment: { fixBy: end + 7 * DAY, trial: true, hold: { since } } });
+    await vi.waitFor(() => expect(f.billing.fake!.cancelCalls).toEqual([{ subscriptionId: t.sub.providerSubscriptionId, cancel: true }]));
+    await f.run(t.cloud, () => t.cloud.status === "stopped", 10);
+    expect(t.cloud).toMatchObject({ status: "stopped", suspended: null });
+    await expect((async () => { const c = await f.billing.clouds.power(t.id, t.cloud.id, "on"); await f.run(t.cloud, () => false, 3); return c.status; })()).resolves.toBe("stopped");
+    f.advance(2 * HOUR); for (let n = 0; n < 3; n++) { f.billing.service.answerLocks(); f.billing.service.dunning(); await f.billing.service.retryPayments(); await f.restart(); }
+    expect(f.alerts(/TrialPaused/)).toHaveLength(1); expect(f.alerts(/TrialPaused/)[0]!.message).toContain("nothing was charged");
+    expect((await f.sink.auditLog(50)).filter(row => row.action === "trial.paused")).toHaveLength(1);
+    expect(f.mailer.outbox).toHaveLength(mails);
+    expect(f.state().invoices.filter(row => row.amountCents > 0)).toEqual([]);
+  });
+
+  it("the provider's own end of it, a repeat of what it was and a failed charge change nothing; a week after the trial's end it ends like any unpaid one", async () => {
+    const f = await fixture(), t = await paused(f), id = t.sub.providerSubscriptionId!, fake = f.billing.fake!, mails = f.mailer.outbox.length;
+    const data = (status: string) => ({ subscription_id: id, customer: { customer_id: fake.subscriptions.get(id)!.customerId }, metadata: { checkoutId: t.sub.checkoutId, accountId: t.id }, product_id: "x", addons: [], next_billing_date: new Date(t.sub.trialEndsAt!).toISOString(), cancel_at_next_billing_date: true, status });
+    let n = 0;
+    for (const [type, status] of [["active", "active"], ["updated", "active"], ["on_hold", "on_hold"], ["cancelled", "cancelled"]] as const) {
+      const d = fake.sign(`evt_h${n++}`, { business_id: "b", type: `subscription.${type}`, timestamp: new Date(f.now()).toISOString(), data: data(status) }); f.billing.service.handleWebhook(d.headers, d.body);
+      expect([type, subOf(f, t.sub.id).status, !!subOf(f, t.sub.id).trialHold]).toEqual([type, "payment_problem", true]);
+    }
+    f.advance(4 * DAY); f.billing.service.dunning(); expect(subOf(f, t.sub.id).status).toBe("payment_problem");
+    f.advance(6 * DAY); f.billing.service.dunning(); expect(subOf(f, t.sub.id).status).toBe("ended");
+    expect(f.mailer.outbox).toHaveLength(mails); expect(f.state().invoices.filter(row => row.amountCents > 0)).toEqual([]);
+  });
+
+  it.each(["the card page a released app asks for", "a normal checkout"])("paying through %s brings the same cloud back, charged once at the checkout", async way => {
+    const f = await fixture(), t = await paused(f); await f.run(t.cloud, () => t.cloud.status === "stopped", 10);
+    let checkoutId: string;
+    if (way.startsWith("the card")) { const answer = await f.page(`/v1/billing/subscriptions/${t.sub.id}/card`, {}, t.cookie); expect(answer.status).toBe(200); expect((await answer.json() as { url: string }).url).toBe(f.state().checkouts.at(-1)!.url); checkoutId = f.state().checkouts.at(-1)!.id; }
+    else { const opened = await f.checkout(t.cookie, "plus"); expect(opened).toMatchObject({ status: 200, body: { cloudId: t.cloud.id, revives: true } }); checkoutId = opened.body.checkoutId!; }
+    expect(f.state().checkouts.at(-1)!.trialDays).toBeUndefined();
+    const sub = await f.pay(checkoutId);
+    expect(sub).toMatchObject({ status: "active", cloudId: t.cloud.id, totalCents: 2000 }); expect(subOf(f, t.sub.id).status).toBe("ended");
+    expect(f.state().subscriptions.filter(row => row.status === "active")).toHaveLength(1); expect(f.state().duplicates).toEqual([]);
+    await f.billing.service.drainProviderCancels(); expect(f.billing.fake!.cancelNowCalls).toEqual([t.sub.providerSubscriptionId]);
+    await f.up(t.cloud); expect(t.cloud).toMatchObject({ status: "running", destroyAt: null, subscriptionId: sub.id });
+    expect((await looks(f, t.cloud, 2)).at(-1)).toBe(false);
+    expect(f.state().invoices.filter(row => row.amountCents > 0)).toHaveLength(1);
+  });
+
+  it("the operator's allow gives the time back once, renews it from the new end, and nothing scores it again", async () => {
+    const f = await fixture(), t = await paused(f), end = subOf(f, t.sub.id).trialEndsAt!, mails = f.mailer.outbox.filter(mail => mail.to === "hello@wikinime.com").length;
+    await f.run(t.cloud, () => t.cloud.status === "stopped", 10); await f.billing.service.drainProviderCancels();
+    f.advance(5 * HOUR); const since = subOf(f, t.sub.id).trialHold!.since, lost = f.now() - since;
+    expect(await allow(f, t.id)).toMatchObject({ resumed: { lostMs: lost }, trialScore: { done: "resumed" } });
+    await f.billing.service.drainProviderCancels();
+    expect(subOf(f, t.sub.id)).toMatchObject({ status: "active", trialEndsAt: end + lost, currentPeriodEnd: end + lost, cancelAtPeriodEnd: false, trialResumed: { lostMs: lost } });
+    expect(f.billing.fake!.subscriptions.get(t.sub.providerSubscriptionId!)).toMatchObject({ nextBillingAt: end + lost, cancel: false });
+    expect(await allow(f, t.id)).toMatchObject({ resumed: null }); await f.restart(); f.billing.service.answerLocks();
+    expect(subOf(f, t.sub.id).trialEndsAt).toBe(end + lost);
+    const cloud = f.billing.clouds.get(t.cloud.id)!; await f.up(cloud); expect(cloud.status).toBe("running");
+    expect((await looks(f, cloud, 3)).at(-1)).toBe(false);
+    expect(f.mailer.outbox.filter(mail => mail.to === "hello@wikinime.com")).toHaveLength(mails);
+  });
+
+  it("allow on a trial the provider already ended gives the time back and ends without a charge", async () => {
+    const f = await fixture(), t = await paused(f), end = subOf(f, t.sub.id).trialEndsAt!, id = t.sub.providerSubscriptionId!;
+    await f.billing.service.drainProviderCancels(); f.billing.fake!.statusOf.set(id, "cancelled"); f.advance(HOUR);
+    const { resumed } = await allow(f, t.id); await f.billing.service.drainProviderCancels();
+    expect(subOf(f, t.sub.id)).toMatchObject({ status: "active", trialEndsAt: end + resumed!.lostMs, cancelAtPeriodEnd: true, providerEndedAt: expect.any(Number) });
+    expect(f.billing.fake!.cancelCalls).toEqual([{ subscriptionId: id, cancel: true }]);
+    f.advance(4 * DAY); f.billing.service.dunning(); expect(subOf(f, t.sub.id).status).toBe("ended"); expect(f.state().invoices.filter(row => row.amountCents > 0)).toEqual([]);
+  });
+
+  it("allow while the provider is down is finished later, the date always before the renewal", async () => {
+    const f = await fixture(), t = await paused(f), fake = f.billing.fake!; await f.billing.service.drainProviderCancels(); f.advance(HOUR);
+    const order: string[] = [], move = fake.setNextBillingDate.bind(fake), cancel = fake.cancelAtPeriodEnd.bind(fake); let down = true;
+    vi.spyOn(fake, "setNextBillingDate").mockImplementation(async (id, at) => { order.push("date"); await move(id, at); });
+    vi.spyOn(fake, "cancelAtPeriodEnd").mockImplementation(async (id, value) => { order.push(`cancel ${value}`); if (down) { down = false; throw new Error("provider down"); } await cancel(id, value); });
+    await allow(f, t.id); await f.billing.service.drainProviderCancels().catch(() => {});
+    await vi.waitFor(async () => { f.billing.service.answerLocks(); await f.billing.service.drainProviderCancels(); expect(subOf(f, t.sub.id).trialResumed!.pending).toBeUndefined(); });
+    expect(subOf(f, t.sub.id).cancelAtPeriodEnd).toBe(false); expect(order).toEqual(["date", "cancel false", "date", "cancel false"]);
+  });
+
+  it("a crash between the steps finishes later: the cloud's stop, the provider's cancel and the alert", async () => {
+    const f = await fixture(), t = await miner(f);
+    vi.spyOn(f.billing.fake!, "cancelAtPeriodEnd").mockRejectedValue(new Error("provider down")); const stop = vi.spyOn(f.billing.clouds, "setPaymentProblem").mockImplementation(() => { throw new Error("crashed"); });
+    await looks(f, t.cloud, 1).catch(() => {});
+    expect(subOf(f, t.sub.id).status).toBe("payment_problem"); expect(f.billing.clouds.get(t.cloud.id)!.paymentProblem).toBe(false); stop.mockRestore();
+    delete subOf(f, t.sub.id).trialHold!.told; f.billing.store.commit(); const told = f.alerts(/TrialPaused/).map(row => row.key);
+    await f.restart(); await vi.waitFor(() => { f.billing.service.answerLocks(); expect(f.state().providerCancels![0]!.completedAt).not.toBeNull(); });
+    expect(f.billing.clouds.get(t.cloud.id)!.paymentProblem).toBe(true); expect(subOf(f, t.sub.id).trialHold!.told).toBe(true);
+    expect(new Set([...told, ...f.alerts(/TrialPaused/).map(row => row.key)]).size).toBe(1);
+  });
+
+  it("a charge that beat the cancel gives the person what they paid for", async () => {
+    const f = await fixture(), t = await paused(f);
+    for (const d of f.billing.fake!.renew(t.sub.providerSubscriptionId!)) f.billing.service.handleWebhook(d.headers, d.body);
+    expect(subOf(f, t.sub.id)).toMatchObject({ status: "active" }); expect(subOf(f, t.sub.id).trialHold).toBeUndefined(); expect(t.cloud.paymentProblem).toBe(false);
+  });
+
+  it("mining proven on a paused trial still blocks it, and deleting the account still works", async () => {
+    const f = await fixture(), t = await miner(f), other = await miner(f, "other.person@gmail.com");
+    for (const one of [t, other]) expect((await looks(f, one.cloud, 1)).at(-1)).toBe(true);
+    await f.billing.clouds.suspend(t.cloud.id, "abuse"); f.billing.service.answerLocks();
+    expect(subOf(f, t.sub.id)).toMatchObject({ status: "active", cancelAtPeriodEnd: true, providerEndedAt: expect.any(Number) }); expect(subOf(f, t.sub.id).trialHold).toBeUndefined();
+    await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([t.sub.providerSubscriptionId]));
+    await f.app.auth.deleteByEmail("other.person@gmail.com", { endBilling: true });
+    await vi.waitFor(() => expect(subOf(f, other.sub.id).status).toBe("ended"));
+  });
+
+  it.each<[string, (f: Fixture) => Promise<StoredCloud>]>([
+    ["a customer who paid from day one", async f => { const cookie = await f.login("ana@verve.family"); await f.checkout(cookie, "pro"); return f.billing.clouds.get((await f.pay((await f.checkout(cookie, "pro")).body.checkoutId!)).cloudId!)!; }],
+    ["a trial that turned into a paid plan", async f => { const t = await f.trial("maria.lopez@gmail.com"); f.advance(3 * DAY); for (const d of f.billing.fake!.renew(t.sub.providerSubscriptionId!)) f.billing.service.handleWebhook(d.headers, d.body); return t.cloud; }],
+    ["a comp an admin gave", async f => { await f.login("maria.lopez@gmail.com"); const g = await f.billing.operator.grant({ id: f.accountId("maria.lopez@gmail.com"), email: "maria.lopez@gmail.com" }, { bundle: "pro", interval: "month", source: "admin_comp", amountCents: 0 }); return f.billing.clouds.get(subOf(f, g.subscriptionId!).cloudId!)!; }],
+    ["App Review's cloud", async f => { await f.login("review@wikinime.com"); await f.ops("/v1/billing/ops/review", { email: "review@wikinime.com", grant: true }); return f.billing.clouds.list(f.accountId("review@wikinime.com"))[0]!; }],
+    ["a test mail account's trial", async f => (await f.trial("run-1@qa.dusk.test")).cloud],
+    ["an account the operator vouched for", async f => { const t = await f.trial("maria.lopez@gmail.com"); await f.ops("/v1/billing/ops/trial-allow", { email: "maria.lopez@gmail.com" }); return t.cloud; }],
+    ["a trial in its last hour, whose charge is close", async f => { const t = await f.trial("maria.lopez@gmail.com"); await f.up(t.cloud); f.advance(t.sub.trialEndsAt! - f.now() - 30 * MINUTE); return t.cloud; }],
+  ])("never pauses %s", async (_name, make) => {
+    const f = await fixture(), cloud = await make(f); await f.up(cloud);
+    const plan = structuredClone(subOf(f, cloud.subscriptionId!));
+    expect(await looks(f, cloud, 2)).toEqual([false, false]);
+    expect(subOf(f, plan.id)).toEqual(plan); expect(f.billing.fake!.cancelCalls).toEqual([]);
+  });
+
+  it("never pauses a trial whose bots worked, and only records what it would have done in watch mode", async () => {
+    const f = await fixture(), t = await miner(f, "maria.lopez@gmail.com");
+    expect(await looks(f, t.cloud, 2, g => ({ readAt: g.now(), workAt: g.now() - 40 * MINUTE, upkeepAt: null }))).toEqual([false, false]);
+    const w = await fixture({ DUSK_TRIAL_RISK: "watch" }), m = await miner(w);
+    expect(await looks(w, m.cloud, 3)).toEqual([false, false]);
+    expect(subOf(w, m.sub.id)).toMatchObject({ status: "active" }); expect((await w.sink.auditLog(50)).filter(row => row.action === "trial.would_pause")).toHaveLength(1); expect(w.alerts(/TrialPaused/)).toEqual([]);
+    const o = await fixture({ DUSK_TRIAL_RISK: "off" }), n = await miner(o); expect(await looks(o, n.cloud, 2)).toEqual([false, false]);
+  });
+
+  it("goes through the managed backend: the home's own work is noted at each power read, and a pause stops the machine at the next step", async () => {
+    const f = await fixture(), t = await miner(f), managed = f.billing.clouds.managed!;
+    await f.run(t.cloud, () => !!t.cloud.managed!.homeWork, 5);
+    expect(t.cloud.managed!.homeWork).toMatchObject({ workAt: expect.any(Number) }); expect(managed.trialUse!(t.cloud, busy(f, t.cloud))).toBe(false);
+    const look = async () => { f.advance(MINUTE); await seesPeople(f); t.cloud.managed!.homeWork = idleHome(f); const answer = managed.trialUse!(t.cloud, busy(f, t.cloud)); await new Promise(resolve => setTimeout(resolve, 5)); return answer; };
+    f.advance(12 * MINUTE); const answers = [await look(), await look(), await look()];
+    expect(answers).toEqual([false, false, true]); expect(t.cloud.nextAttemptAt).toBe(0);
+    await f.billing.clouds.reconcile(); await f.run(t.cloud, () => t.cloud.status === "stopped", 3); expect(t.cloud.status).toBe("stopped");
+  });
+
+  it("shows the operator each fact with its points in plain words, per account and per cloud", async () => {
+    const f = await fixture(), t = await paused(f), admin = await f.login("admin@example.test");
+    const clouds = await (await f.page("/v1/admin/clouds?status=all", undefined, admin)).json() as { clouds: Array<{ id: string; trialRisk: string; trialScore: { done: string; use: { score: number; line: number; facts: Array<{ fact: string; points: number; words: string }> } } }> };
+    const row = clouds.clouds.find(item => item.id === t.cloud.id)!;
+    expect(row.trialRisk).toContain("trial paused"); expect(row.trialScore).toMatchObject({ done: "paused", use: { line: 15 } });
+    expect(row.trialScore.use.facts.reduce((sum, fact) => sum + fact.points, 0)).toBe(row.trialScore.use.score); expect(row.trialScore.use.facts.every(fact => /^[a-z][a-z ,]+/.test(fact.words))).toBe(true);
+    const user = await (await f.page(`/v1/admin/users/${t.id}`, undefined, admin)).json() as { account: { trialScore: unknown } };
+    expect(user.account.trialScore).toEqual(row.trialScore);
+    expect((await f.page(`/v1/admin/users/${t.id}/trial-allow`, {}, admin)).status).toBe(400); expect((await f.page(`/v1/admin/users/${t.id}/trial-allow`, { confirm: t.id }, t.cookie)).status).toBe(403);
   });
 });

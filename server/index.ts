@@ -468,7 +468,7 @@ import { pendingCheckCard, withoutCheckAsk } from "./host/check-ask-filter.ts";
 import { createHomeEgressLink, runHomeEgress } from "./home-egress-link.ts";
 import { browserEgress } from "./browser/egress/registry.ts";
 import { createHomeEgressLinkRoutes } from "./routes/home-egress-link.ts";
-import { boxBrowserRoute, browserCallComputerResource, ownBoxBrowser } from "./box-browser-route.ts";
+import { boxBrowserRoute, browserCallComputerResource, ownBoxBrowser } from "./box-browser-route.ts"; import { placeExistsHere, settleArrivedPlaces } from "./arrived-places.ts";
 import { BotLogins, cardLoginPlace, cardSignInElsewhere, observeSignInPage, type ObservedPage } from "./bot-logins.ts";
 import { relayFrame } from "./browser-relay.ts";
 import { recentTabs } from "./browser-recent-tabs.ts";
@@ -3004,7 +3004,7 @@ const store = new Store(
   (instanceId) => registry.cliTarget(instanceId)?.driverKind,
   () => appLanguage() ?? Intl.DateTimeFormat().resolvedOptions().locale,
   () => sharedMembership() ? undefined : cfg.profile?.name,
-);
+); const arrivedPlaces = settleArrivedPlaces(store, (place) => placeExistsHere(place, { desktopApp: DESKTOP_MANAGED || utilityParentPort !== undefined, restoredNow: restoredAtStart !== undefined, ...(CLOUD_HOME ? { cloudOffers: cloudHomeOffersPlace } : {}) })); if (arrivedPlaces.length) console.log(`bots: ${arrivedPlaces.length} set to a computer this server does not have now work on Auto`);
 const outsideLineage = createOutsideLineage({
   home: Boolean(CLOUD_HOME), team: Boolean(CLOUD_TEAM), solo: () => cloudHome?.solo() === true, store,
   confinedNow: (threadId) => guestDrivenTurns.has(threadId), activeRun: activeRoutineRunForThread,

@@ -5,6 +5,10 @@
     <string name="package_name">bot.dusk.mobile</string>
     <string name="custom_url_scheme">bot.dusk.mobile</string>
     <string name="notification_channel_messages">Messages</string>
+    <string name="notification_channel_live_activity">Live bot activity</string>
+    <string name="notification_channel_live_activity_desc">Ongoing progress while a bot is working on a reply</string>
+    <string name="notification_live_approve">Approve</string>
+    <string name="notification_live_answer">Answer</string>
     <string name="notification_new_message">New message</string>
     <string name="notification_you">You</string>
     <plurals name="notification_summary">

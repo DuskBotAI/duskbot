@@ -124,6 +124,10 @@ export function activityMessage(value) {
     ...(s.ask ? { ask: { kind: s.ask.kind, requestId: s.ask.requestId } } : {}), ...(s.sealed ? { sealed: s.sealed } : {}),
   };
   const out = { event: value.event, state, timestamp: value.timestamp, priority: value.priority };
+  if (value.threadId !== undefined) {
+    if (typeof value.threadId !== "string" || !ID.test(value.threadId)) return null;
+    out.threadId = value.threadId;
+  }
   if (value.event === "end" && value.dismissAt !== undefined) {
     if (!seconds(value.dismissAt)) return null;
     out.dismissAt = value.dismissAt;
@@ -150,6 +154,35 @@ export function activityBody(push) {
       } : {}),
     },
   };
+}
+
+/** the data-only FCM body of a checked Android Live Update push */
+export function fcmActivityBody(token, push) {
+  const data = {
+    dusk_activity: "1",
+    event: push.event,
+    phase: push.state.phase,
+    steps: String(push.state.steps),
+    startedAt: String(push.state.startedAt),
+    timestamp: String(push.timestamp),
+  };
+  const threadId = push.threadId ?? push.attributes?.threadId;
+  if (threadId) data.threadId = threadId;
+  if (push.state.step) data.step = push.state.step;
+  if (push.state.ask) {
+    data.askKind = push.state.ask.kind;
+    data.requestId = push.state.ask.requestId;
+  }
+  if (push.state.sealed) data.sealed = push.state.sealed;
+  if (push.dismissAt !== undefined) data.dismissAt = String(push.dismissAt);
+  if (push.attributes) {
+    data.botId = push.attributes.botId;
+    data.botName = push.attributes.botName;
+    if (push.attributes.groupId) data.groupId = push.attributes.groupId;
+    data.color = push.attributes.color;
+    data.body = push.attributes.body;
+  }
+  return { token, data, android: { priority: push.priority === 10 ? "high" : "normal", ttl: "300s" } };
 }
 
 /** a retry of one message (a timeout, a dropped connection) replaces itself on the phone instead of showing twice, and a
@@ -276,7 +309,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
     return exchange;
   }
 
-  async function sendFcm(token, message, draws) {
+  async function sendFcmPayload(payload) {
     let access;
     try { access = await fcmToken(); }
     catch (error) { return { outcome: "failed", why: error?.name === "TimeoutError" ? `token exchange: no answer in ${serviceTimeoutMs / 1000} s` : String(error?.message).startsWith("token exchange http") ? error.message : `token exchange ${codeOf(error)}` }; }
@@ -284,7 +317,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
     try {
       response = await fetchImpl(`${env.DUSK_FCM_HOST ?? "https://fcm.googleapis.com"}/v1/projects/${encodeURIComponent(fcm.projectId)}/messages:send`, {
         method: "POST", headers: { authorization: `Bearer ${access}`, "content-type": "application/json" },
-        body: JSON.stringify({ message: fcmBody(token, message, draws) }),
+        body: JSON.stringify({ message: payload }),
         signal: AbortSignal.timeout(serviceTimeoutMs),
       });
     } catch (error) {
@@ -300,6 +333,14 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
     if (response.status === 401 && !errorCode) { accessToken = undefined; return { outcome: "failed", why }; }
     if (FCM_REFUSED.has(errorCode) || (response.status === 400 && error?.status === "INVALID_ARGUMENT")) return { outcome: "refused", why };
     return { outcome: "failed", why };
+  }
+
+  function sendFcm(token, message, draws) {
+    return sendFcmPayload(fcmBody(token, message, draws));
+  }
+
+  function sendFcmActivity(token, activity) {
+    return sendFcmPayload(fcmActivityBody(token, activity));
   }
 
   const recent = new Map();
@@ -320,14 +361,14 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
      * token, environment?, draws?, message | activity} sends one (an activity and a badge are APNs only; `draws`: FCM to
      * an app that draws its own notification) */
     async route(req, res, { method, readJson, send, fail, ip }) {
-      if (method === "GET") return send(res, 200, { services, badges: true, reads: true });
+      if (method === "GET") return send(res, 200, { services, badges: true, reads: true, fcmActivity: true });
       if (method !== "POST") return fail(res, 405, "method not allowed");
       const body = await readJson(req, 16_384);
       const service = SERVICES.has(body?.service) ? body.service : null;
       const token = typeof body?.token === "string" && TOKEN.test(body.token) ? body.token : null;
       const environment = body?.environment === "sandbox" ? "sandbox" : "production";
       const draws = service === "fcm" && body?.draws === true;
-      const activity = body?.activity !== undefined && service === "apns" ? activityMessage(body.activity) : null;
+      const activity = body?.activity !== undefined && (service === "apns" || service === "fcm") ? activityMessage(body.activity) : null;
       const message = activity ? null : pushMessage(body?.message);
       if (!service || !token || (!message && !activity)) return fail(res, 400, "service, token and message are required", "invalid");
       if (message?.kind === BADGE_KIND && (service !== "apns" || message.badge === undefined)) return fail(res, 400, "a badge push is APNs only and carries its count", "invalid");
@@ -335,7 +376,11 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
       if (!services.includes(service)) return fail(res, 503, `this relay has no ${service === "apns" ? "APNs" : "FCM"} keys`, "not_configured");
       if (!allowed(`ip:${ip}`, PER_IP_PER_MINUTE) || !allowed(`token:${token}`, PER_TOKEN_PER_MINUTE)) return fail(res, 429, "too many pushes", "rate_limited");
       let answer;
-      try { answer = activity ? await sendActivity(token, environment, activity) : service === "apns" ? await sendAlert(token, environment, message) : await sendFcm(token, message, draws); }
+      try {
+        answer = activity
+          ? (service === "fcm" ? await sendFcmActivity(token, activity) : await sendActivity(token, environment, activity))
+          : service === "apns" ? await sendAlert(token, environment, message) : await sendFcm(token, message, draws);
+      }
       catch (error) { answer = { outcome: "failed", why: codeOf(error) }; }
       const name = service === "apns" ? "APNs" : "FCM";
       if (answer.outcome === "failed") log(`push relay: an ${name} push failed (${answer.why})`);

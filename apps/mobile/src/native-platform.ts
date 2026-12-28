@@ -1068,7 +1068,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
   };
   const speech = Capacitor.isPluginAvailable("DuskSpeech");
   const voice = Capacitor.isPluginAvailable("DuskVoice");
-  const turnActivityOn = kind === "ios" && Capacitor.isPluginAvailable("DuskTurnActivity");
+  const turnActivityOn = (kind === "ios" || kind === "android") && Capacitor.isPluginAvailable("DuskTurnActivity");
   const notificationsOn = Capacitor.isPluginAvailable("DuskNotifications");
   const taps = createNotificationTaps();
   // one native listener, added before the page's: a cold start hands its tap only to the first
@@ -1370,7 +1370,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     launchOpens: () => taps.waiting() || Boolean(pendingLaunchUrl),
     onPhoneAction(listener) {
       const stops = [taps.onAction(listener)];
-      if (kind === "ios" && Capacitor.isPluginAvailable("DuskTurnActivity")) stops.push(unsubscribe([DuskTurnActivity.addListener("action", listener)]));
+      if (turnActivityOn) stops.push(unsubscribe([DuskTurnActivity.addListener("action", listener)]));
       return () => { for (const stop of stops) stop(); };
     },
     turnActivity: turnActivityOn ? turnActivityBridge() : undefined,

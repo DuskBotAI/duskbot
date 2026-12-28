@@ -329,11 +329,11 @@ export function createMobileLink(deps: MobileLinkDeps) {
   }
   const activities = createTurnActivities({
     now,
-    send: (target, message) => push.sendActivity?.({ service: "apns", ...target }, message) ?? Promise.resolve("skipped"),
+    send: (target, message) => push.sendActivity?.({ service: target.service ?? "apns", ...target }, message) ?? Promise.resolve("skipped"),
     startTargets: () => {
       const live = new Set(deps.sessions.list().map((session) => session.id));
       return devices.flatMap((device) => device.activityStart && live.has(device.sessionId) && presence.away(device.id)
-        ? [{ deviceId: device.id, token: device.activityStart.token, ...(device.activityStart.environment ? { environment: device.activityStart.environment } : {}) }]
+        ? [{ deviceId: device.id, service: device.platform === "android" ? "fcm" as const : "apns" as const, token: device.activityStart.token, ...(device.activityStart.environment ? { environment: device.activityStart.environment } : {}) }]
         : []);
     },
   });
@@ -895,14 +895,16 @@ export function createMobileLink(deps: MobileLinkDeps) {
       }
       if ((path === "/api/mobile/activity" || path === "/api/mobile/activity-start") && (method === "PUT" || method === "DELETE")) {
         const device = deviceOf(auth);
-        if (!device || device.platform !== "ios") { json(res, 403, { error: "only a paired iPhone shows Live Activities" }); return true; }
+        if (!device || (device.platform !== "ios" && device.platform !== "android")) { json(res, 403, { error: "only a paired phone shows Live Activities" }); return true; }
+        const service = device.platform === "android" ? "fcm" as const : "apns" as const;
         const value = await body();
         const token = typeof value.token === "string" ? value.token.trim() : "";
-        const environment = value.environment === "sandbox" || value.environment === "production" ? value.environment : undefined;
+        const validToken = service === "fcm" ? /^[\w:.-]{8,4096}$/.test(token) : /^[0-9a-f]{16,512}$/i.test(token);
+        const environment = service === "apns" && (value.environment === "sandbox" || value.environment === "production") ? value.environment : undefined;
         if (path === "/api/mobile/activity-start") {
           if (method === "DELETE") device.activityStart = null;
-          else if (/^[0-9a-f]{16,512}$/i.test(token)) device.activityStart = { token, ...(environment ? { environment } : {}), updatedAt: now() };
-          else { json(res, 400, { error: "token must be the push-to-start token, hex" }); return true; }
+          else if (validToken) device.activityStart = { token, ...(environment ? { environment } : {}), updatedAt: now() };
+          else { json(res, 400, { error: "token must be a valid push-to-start token" }); return true; }
           persist();
           json(res, 200, { ok: true });
           return true;
@@ -910,13 +912,13 @@ export function createMobileLink(deps: MobileLinkDeps) {
         const threadId = typeof value.threadId === "string" && /^[\w:.-]{1,128}$/.test(value.threadId) ? value.threadId : null;
         if (!threadId) { json(res, 400, { error: "threadId is required" }); return true; }
         if (method === "DELETE") { activities.unregister(device.id, threadId); json(res, 200, { ok: true }); return true; }
-        if (!/^[0-9a-f]{16,512}$/i.test(token)) { json(res, 400, { error: "token must be the activity's push token, hex" }); return true; }
+        if (!validToken) { json(res, 400, { error: "token must be a valid activity push token" }); return true; }
         activities.register(device.id, {
-          threadId, token, ...(environment ? { environment } : {}),
+          threadId, service, token, ...(environment ? { environment } : {}),
           ...(typeof value.key === "string" ? { key: value.key } : {}),
           ...(typeof value.startedAt === "number" ? { startedAt: value.startedAt } : {}),
         });
-        json(res, 200, { ok: true, delivering: push.delivers?.("apns") ?? push.configured.includes("apns") });
+        json(res, 200, { ok: true, delivering: push.delivers?.(service) ?? push.configured.includes(service) });
         return true;
       }
       if (path === "/api/mobile/presence" && method === "PUT") {

@@ -298,6 +298,10 @@ public final class PhoneNotifications {
         if (files != null) for (File file : files) if (!keep.contains(file.getName())) file.delete();
     }
 
+    static Bitmap botAvatar(Context context, String botId, String botName) {
+        return avatar(context, botId == null ? "" : botId, botName == null ? "" : botName);
+    }
+
     private static Bitmap avatar(Context context, String botId, String botName) {
         int size = Math.round(64 * context.getResources().getDisplayMetrics().density);
         Bitmap cached = botId.isEmpty() ? null : BitmapFactory.decodeFile(avatarFile(context, botId).getPath());
@@ -363,6 +367,10 @@ public final class PhoneNotifications {
 
     /** sealed = base64url(ephemeral public 32 | iv 12 | AES-256-GCM ciphertext | tag 16); null when it cannot be opened */
     static String open(Context context, String sealed) {
+        return open(context, sealed, SALT);
+    }
+
+    static String open(Context context, String sealed, String salt) {
         if (!notEmpty(sealed)) return null;
         try {
             KeyPair pair = keyPair(context, false);
@@ -373,7 +381,7 @@ public final class PhoneNotifications {
             KeyAgreement agreement = KeyAgreement.getInstance("XDH");
             agreement.init(pair.getPrivate());
             agreement.doPhase(ephemeral, true);
-            byte[] key = hkdf(agreement.generateSecret(), SALT.getBytes(StandardCharsets.UTF_8), "seal".getBytes(StandardCharsets.UTF_8));
+            byte[] key = hkdf(agreement.generateSecret(), salt.getBytes(StandardCharsets.UTF_8), "seal".getBytes(StandardCharsets.UTF_8));
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, box, 32, 12));
             String text = new String(cipher.doFinal(box, 44, box.length - 44), StandardCharsets.UTF_8).trim();

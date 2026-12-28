@@ -468,13 +468,20 @@ describe("push relay", () => {
     expect(await odd.send({ service: "fcm", token: "fixture-token" }, message)).toBe("failed");
   });
 
-  it("sends a Live Activity push through the relay, and none for FCM", async () => {
-    const fetch = relayFetch(200, { outcome: "sent" });
-    const push = createPushSender({}, { fetch, relay: () => "https://relay.example", log: vi.fn() });
-    const activity = { event: "end" as const, state: { phase: "done" as const, steps: 2, startedAt: 1_799_999_000 }, timestamp: 1_800_000_000, dismissAt: 1_800_000_240, priority: 10 as const };
-    expect(await push.sendActivity!({ service: "apns", token: "abcdef0123456789" }, activity)).toBe("sent");
-    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({ service: "apns", token: "abcdef0123456789", activity });
-    expect(await push.sendActivity!({ service: "fcm", token: "abcdef0123456789" }, activity)).toBe("skipped");
+  it("sends a Live Activity push through the relay for APNs, and for FCM only when the relay supports fcmActivity", async () => {
+    const answers = (fcmActivity: boolean) => vi.fn<typeof fetch>(async (_url, init) => new Response(JSON.stringify(init?.method === "POST" ? { outcome: "sent" } : { services: ["apns", "fcm"], ...(fcmActivity ? { fcmActivity: true } : {}) }), { status: 200 }));
+    const activity = { event: "end" as const, threadId: "t1", state: { phase: "done" as const, steps: 2, startedAt: 1_799_999_000 }, timestamp: 1_800_000_000, dismissAt: 1_800_000_240, priority: 10 as const };
+    const older = answers(false);
+    const oldPush = createPushSender({}, { fetch: older, relay: () => "https://relay.example", log: vi.fn() });
+    expect(await oldPush.sendActivity!({ service: "apns", token: "abcdef0123456789" }, activity)).toBe("sent");
+    expect(JSON.parse(String(older.mock.calls[0]![1]?.body))).toEqual({ service: "apns", token: "abcdef0123456789", activity });
+    expect(await oldPush.sendActivity!({ service: "fcm", token: "fcm-token-0123456789" }, activity)).toBe("skipped");
+
+    const current = answers(true);
+    const newPush = createPushSender({}, { fetch: current, relay: () => "https://relay.example", log: vi.fn() });
+    expect(await newPush.sendActivity!({ service: "fcm", token: "fcm-token-0123456789" }, activity)).toBe("sent");
+    const post = current.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)))[0];
+    expect(post).toEqual({ service: "fcm", token: "fcm-token-0123456789", activity });
   });
 
   it("sends an iPhone's count alone through a relay that says it draws one, and never through one that does not", async () => {

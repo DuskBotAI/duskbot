@@ -2,6 +2,7 @@
 // token for), and, when a bot needs the person and no phone shows that thread, one started by push (iOS 17.2+).
 import { createCipheriv, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes } from "node:crypto";
 
+import type { PushService } from "../../shared/mobile-link.ts";
 import {
   nextTurnActivity, replyFirstLine, turnActivityEnded, turnActivityStart, TURN_ACTIVITY_DISMISS_S, TURN_LINE_SEAL,
   type TurnActivityAttributes, type TurnActivityEvent, type TurnActivityRegistration, type TurnActivityState,
@@ -25,7 +26,7 @@ const PHONE_CLOCK_SLACK_MS = 2_000;
  * sealed to that activity's key. */
 interface TurnSoFar { firstAt: number; at: number; state: TurnActivityState; line?: string }
 
-export interface ActivityTarget { token: string; environment?: "sandbox" | "production" }
+export interface ActivityTarget { service?: PushService; token: string; environment?: "sandbox" | "production" }
 
 interface Activity extends ActivityTarget {
   deviceId: string;
@@ -111,6 +112,7 @@ export function createTurnActivities(deps: {
     const message: ActivityPush = {
       event: ended ? "end" : "update", state, timestamp: seconds(), priority,
       ...(ended ? { dismissAt: seconds() + TURN_ACTIVITY_DISMISS_S } : {}),
+      ...(activity.service === "fcm" ? { threadId } : {}),
     };
     if (ended) drop(threadId, activity);
     void deps.send(activity, message).catch(() => "failed" as const).then((outcome) => {
@@ -134,13 +136,15 @@ export function createTurnActivities(deps: {
   }
 
   return {
-    register(deviceId: string, registration: TurnActivityRegistration & { startedAt?: number }) {
+    register(deviceId: string, registration: TurnActivityRegistration & { startedAt?: number; service?: PushService }) {
       prune();
       const others = (threads.get(registration.threadId) ?? []).filter((one) => one.deviceId !== deviceId);
       for (const old of threads.get(registration.threadId) ?? []) if (old.deviceId === deviceId) clearTimeout(old.timer);
       const startedAt = typeof registration.startedAt === "number" && registration.startedAt > 0 && registration.startedAt <= seconds() ? registration.startedAt : seconds();
       const activity: Activity = {
-        deviceId, token: registration.token, ...(registration.environment ? { environment: registration.environment } : {}),
+        deviceId, token: registration.token,
+        ...(registration.service ? { service: registration.service } : {}),
+        ...(registration.environment ? { environment: registration.environment } : {}),
         ...(registration.key && B64URL_KEY.test(registration.key) ? { key: registration.key } : {}),
         state: turnActivityStart(startedAt), createdAt: now(), sentAt: 0,
       };

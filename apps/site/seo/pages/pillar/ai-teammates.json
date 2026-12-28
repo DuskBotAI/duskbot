@@ -11,8 +11,8 @@
     "ai agents team",
     "ai coworker"
   ],
-  "answer": "**hand off the prep and arrive with something ready to decide.** give a dusk bot a narrow job and a person who accepts the result. bots keep separate names, chats, memory and ai choices. bring them into a group when their jobs need each other. choose which apps each can reach and what it may remember. work use needs a work license.",
-  "updated": "2026-11-12",
+  "answer": "dusk bot, which we make, is a desktop app for running a team of ai agents that work together. each bot has a name, a job, its own memory and the ai you pick for it.[^1] in a group, dusk bots hand work to each other by @mention. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks.[^2] it fits founders and small teams. personal use costs $0, and a work license is $12 a month.[^5]",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
@@ -54,7 +54,7 @@
     },
     {
       "h": "a shared room doesn't mean shared access",
-      "md": "**each bot keeps its own ai and permissions.** a reviewer may only need attached files. a preparer might need one connected app. make that choice separately for each bot.\n\n- apps can be off, read only, or read and write\n- an exact action list narrows access further\n- dusk blocks forbidden changes before they reach the app[^3]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]\n\nfor app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask.[^3] group learning stays off until you enable it for that bot. agree what should carry forward, then review notes in **memory** when jobs change.[^4]"
+      "md": "**each bot keeps its own ai and permissions.** a reviewer may only need attached files. a preparer might need one connected app. make that choice separately for each bot.\n\n- apps can be off, read only, or read and write\n- an exact action list narrows access further\n- dusk blocks forbidden changes before they reach the app[^3]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]\n\nfor app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask.[^3] bots don't learn from group chats. to make something stick, tell the bot directly, then review its notes in **memory** when jobs change.[^4]"
     },
     {
       "h": "work use has a license and an ai bill",
@@ -97,7 +97,7 @@
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: group learning and memory settings",
+      "label": "dusk bot docs: memory and group chats",
       "url": "/docs/memory"
     },
     {
@@ -145,7 +145,7 @@
       "the job fills a real gap",
       "a person owns the brief and acceptance",
       "the bot reaches only the apps it needs",
-      "group learning is a deliberate choice",
+      "anything worth remembering is told to the bot directly",
       "work licenses and ai costs fit the team"
     ]
   },

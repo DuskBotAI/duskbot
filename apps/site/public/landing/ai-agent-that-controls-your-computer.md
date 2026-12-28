@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-agent-that-controls-your-computer
 
 yes, an ai agent can read your screen, move the mouse and type in your apps. our desktop app, dusk bot, costs $0 for personal use on your computer. [1] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
 
 for web tasks, let the bot use its own browser so you keep your mouse. share your screen only if it needs an app installed there. a separate desktop on dusk cloud plus costs $20 a month and works while your laptop sleeps. [2]
 
@@ -48,6 +48,14 @@ don’t sign in, follow links or fill in a form.
 ```
 
 compare the phone number and address with the page. for opening hours, the right answer is “not listed”. if the bot found the hours elsewhere, it missed the instruction to stay on one page. point that out and try again.
+
+## which ai agent has its own computer i can watch live?
+
+**a dusk bot can have its own browser, and its own desktop on dusk cloud or your server.** we make dusk bot. you keep your mouse, and open **Screen** to watch it live. [1]
+
+choose **Take control** to click and type yourself, for a sign-in or a captcha. then hand control back. [1] grok bot lets you watch and take over too, on one cloud computer that all your bots share. [15]
+
+you can also point a dusk bot at your own screen on a mac, on windows, or on ubuntu in beta. on windows, look at which computer the bot is set to. on **Auto** with **Full access**, it can use your screen without asking. [1]
 
 ## how do i stop the ai or take back the mouse?
 
@@ -126,6 +134,7 @@ yes. you can text a dusk bot and answer approval requests from your phone. keep 
 12. [hermes agent license](https://hermesagent.com/), checked 28 december 2026
 13. [dusk bot license](https://dusk.bot/license)
 14. [dusk bot docs: the phone app](https://dusk.bot/docs/phone)
+15. [grok bot docs: computer and apps](https://docs.x.ai/grok-bot/computer-and-apps.md), checked 29 december 2026
 
 ## read next
 

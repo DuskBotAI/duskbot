@@ -6,9 +6,9 @@ url: https://dusk.bot/ai-group-chat
 
 # can chatgpt, claude and gemini talk to each other in one group chat?
 
-yes. in dusk bot, a desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini.
+yes. in dusk bot, our desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
 
 each keeps its own ai, job and permissions, and they pass work to each other with @mentions. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. it is free for personal use, on ai accounts you already have.
 
@@ -27,6 +27,8 @@ each keeps its own ai, job and permissions, and they pass work to each other wit
 one question, and each bot in the group answers for its own job. demo data.
 
 ## how do you set up a group chat with several ais?
+
+this is a room of separate bots, not a model picker: each has its own job, permissions and choice of ai. dusk bot runs on macos, windows and linux (beta).
 
 1. make one bot per job through **new bot**, and pick an ai for each.
 2. put the bots in a group. each keeps its own ai and permissions. [1]

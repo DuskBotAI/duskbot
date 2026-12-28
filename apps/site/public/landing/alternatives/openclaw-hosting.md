@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/openclaw-hosting
 
 you don’t need a vps for openclaw if you can leave a computer awake and online. [2] we make dusk bot for people who want separate bots in a desktop app. [15]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-hosting#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-hosting#how-made)
 
 if your laptop sleeps, run openclaw on digitalocean’s 2 gb vps for $12 a month. [1] that’s enough for chat with a cloud model. [2] for managed hosting, elestio starts at $16 a month. [5] hostinger charges $119.76 up front for 24 months. [4]
 
@@ -79,6 +79,14 @@ renewal      24 × $9.99 = $239.76
 
 hostinger and elestio handle server security, updates and backups. [4] [5] you still decide which skills to install, which inbox to connect and who can message openclaw.
 
+## what else can i use instead of managed openclaw hosting?
+
+**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle, wakes up in seconds and includes daily backups. [14] your ai provider bills you separately. [19]
+
+if openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.
+
+if you want ai usage in the price, hermes agent's $20 plan includes it. [13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it.
+
 ## do i need a mac mini for openclaw?
 
 **no. a small vps, a home server or a raspberry pi can run openclaw.** you need a mac for imessage and macos-only tools. even then, the gateway can stay on the vps. [2]
@@ -112,8 +120,6 @@ back up the gateway’s state and workspace regularly. on a droplet, run `opencl
 if you’re open to [switching apps](https://dusk.bot/alternatives/openclaw), hermes agent includes hosting and ai usage on nous portal plus for $20 a month. [13] it can import openclaw’s memory and skills. you’ll need to recreate scheduled jobs. [18]
 
 dusk bot can use your existing chatgpt or claude plan. [15] the desktop app costs $0 for personal use. routines stop when your computer sleeps. [19] [20]
-
-dusk cloud plus costs $20 a month and includes daily backups. it sleeps when idle and wakes for scheduled work. [14] your ai provider bills you separately. [19]
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 

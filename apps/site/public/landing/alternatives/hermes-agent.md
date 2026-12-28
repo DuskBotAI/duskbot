@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/hermes-agent
 
 dusk bot, which we make, can import your hermes setup and keep the same telegram or discord bot. [28] personal use on your computer costs $0. [9]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/hermes-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/hermes-agent#how-made)
 
 for whatsapp groups or signal, openclaw is the closest open-source alternative. [16] [21] if you have a backup of your hermes folder, rakazo can import it. [17] its $20 monthly plan includes hosting and ai usage. [18]
 
@@ -113,7 +113,7 @@ anthropic allows you to sign in to unmodified claude code with your own plan. [2
 | $20 monthly plan | computer | ai usage |
 | --- | --- | --- |
 | nous portal plus | hosted hermes agent with 4 gb of memory and 25 gb of disk space | included [1] |
-| rakazo standard | $7.50 of computer time. idle time doesn't count | included [18] |
+| rakazo standard | a computer for 150 hours a month. idle time doesn't count | $20 of credits, shared by ai and the computer [18] |
 | dusk cloud plus | 2 vcpu, 4 gb of memory, 20 gb of disk space and daily backups [6] | free models included. your provider bills you for any paid plan [5] [9] |
 
 if you'd keep claude pro anyway, dusk cloud plus adds $20 a month. [6] if you're buying pro to run claude code, count both subscriptions. [25]
@@ -184,7 +184,7 @@ hermes also supports command approval, direct message pairing and container isol
 15. [dusk bots](https://dusk.bot/docs/bots)
 16. [openclaw homepage](https://openclaw.ai/), checked 28 december 2026
 17. [rakazo import options and review](https://rakazo.com/docs/import-an-agent), checked 28 december 2026
-18. [rakazo plans and computer time](https://rakazo.com/pricing), checked 28 december 2026
+18. [rakazo plans and computer time](https://rakazo.com/pricing), checked 29 december 2026
 19. [openclaw migration commands and hermes import details](https://docs.openclaw.ai/cli/migrate), checked 28 december 2026
 20. [openclaw hosting and funding](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
 21. [openclaw in whatsapp groups](https://docs.openclaw.ai/channels/whatsapp), checked 28 december 2026

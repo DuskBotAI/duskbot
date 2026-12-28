@@ -8,9 +8,9 @@ url: https://dusk.bot/scheduled-ai-tasks
 
 in claude chat, describe the job and when to repeat it, then click **Schedule**. [2] claude pro ($20 a month) supports hourly runs. [2] [3]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
 
-cowork can run while your laptop sleeps unless you select a local folder. [2] dusk bot, the desktop app we make, runs several bots on your own computer. local routines stop when it sleeps. [8] for daily briefings, chatgpt free allows 3 active tasks, each once a day. [1]
+it can run while your laptop sleeps unless you select a local folder. [2] to schedule across several ais, use dusk bot, the desktop app we make: each bot has its own ai and routines. those stop when your computer sleeps, unless you use dusk cloud. [8] for daily briefings, chatgpt free allows 3 active tasks. [1]
 
 ## how many tasks can i schedule and what does it cost?
 
@@ -92,6 +92,12 @@ if the brief is for a 10 am meeting, add “skip the brief if it's already 10 am
 **use a bot with a browser if you need to work on a site without a connector.** grok bot, xai's agent app, runs a browser in the cloud. [15] a dusk bot can use its [own browser and desktop](https://dusk.bot/docs/computer).
 
 both can remember your corrections. [15] [16] for an exact comparison with last week's report, save the report and name the file in the routine.
+
+## is there one app to schedule tasks across chatgpt, claude and gemini?
+
+**dusk bot does this.** give one bot chatgpt, another claude and another gemini, and each can have its own routines. say “summarise my inbox every weekday at 8” and the bot replies with a card showing the schedule and the next runs. [8]
+
+on your computer nothing runs while it sleeps. dusk cloud, from $20 a month, runs routines on time. [8] [9] if all your work is in one ai, its built-in scheduler is simpler.
 
 ## how do i schedule a routine in dusk bot?
 

@@ -6,11 +6,11 @@ url: https://dusk.bot/ai-teammates
 
 # ai teammates for a small team with work to finish
 
-**hand off the prep and arrive with something ready to decide.** give a dusk bot a narrow job and a person who accepts the result.
+dusk bot, which we make, is a desktop app for running a team of ai agents that work together. each bot has a name, a job, its own memory and the ai you pick for it. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/ai-teammates#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · [how we made this](https://dusk.bot/ai-teammates#how-made)
 
-bots keep separate names, chats, memory and ai choices. bring them into a group when their jobs need each other. choose which apps each can reach and what it may remember. work use needs a work license.
+in a group, dusk bots hand work to each other by @mention. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. [2] it fits founders and small teams. personal use costs $0, and a work license is $12 a month. [5]
 
 ## fill a gap, not a roster
 
@@ -56,7 +56,7 @@ pin the agreed brief as the group's one pinned item. keep the room small. the [g
 
 a new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [8]
 
-for app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask. [3] group learning stays off until you enable it for that bot. agree what should carry forward, then review notes in **memory** when jobs change. [4]
+for app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask. [3] bots don't learn from group chats. to make something stick, tell the bot directly, then review its notes in **memory** when jobs change. [4]
 
 ## work use has a license and an ai bill
 
@@ -128,7 +128,7 @@ have the accepting person read the source before anything reaches the client.
 1. [dusk bot docs: separate bot jobs and chats](https://dusk.bot/docs/bots)
 2. [dusk bot docs: group handoffs and answer settings](https://dusk.bot/docs/group-chats)
 3. [dusk bot docs: access for each bot](https://dusk.bot/docs/files-and-apps)
-4. [dusk bot docs: group learning and memory settings](https://dusk.bot/docs/memory)
+4. [dusk bot docs: memory and group chats](https://dusk.bot/docs/memory)
 5. [dusk bot docs: personal and work use](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: source-available license](https://dusk.bot/docs/faq)
 7. [dusk bot pricing: pro and team plans](https://dusk.bot/pricing)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { track, readAnswer, clean, names, isOurs, ENGINES } from '../aeo/track.mjs';
+import { track, readAnswer, linkedNames, clean, names, isOurs, ENGINES } from '../aeo/track.mjs';
 import { datasetCsv, datasetLd, loadDataset, withDataset } from '../datasets.mjs';
 import { llmsTxt } from '../sitemaps.mjs';
 import { loadRecords } from '../records.mjs';
@@ -22,6 +22,24 @@ test('a cited address loses its tracking and its quoted passage; only our site a
   assert.ok(!isOurs('notdusk.bot/x') && !isOurs('dusk.bot.evil.com/x') && !isOurs('github.com/other/duskbot'));
 });
 test('an answer with no text is no answer', () => assert.equal(readAnswer('gemini', asked, { sources: [] }), null));
+test('names chatgpt shows as links are read from the captured reply; a picture search is not a name', () => {
+  const { data } = JSON.parse(fs.readFileSync(new URL('./fixtures/aeo/chatgpt-linked-names.json', import.meta.url), 'utf8'));
+  const without = readAnswer('chatgpt', asked, data.parsing), row = readAnswer('chatgpt', asked, data.parsing, data.network_capture);
+  assert.deepEqual([without.named, without.rivals, 'names_in_links' in without], [false, [], false]);
+  assert.deepEqual([row.named, row.rivals, row.names_in_links], [true, ['OpenClaw'], ['Dusk Bot', 'OpenClaw']]);
+  assert.deepEqual(row.linked, []);
+  const written = [{ results: [{ response: { body: String.raw`{"text":"\\ue200url\\ue202Manus\\ue202https://a.com\\ue201"}` } }] }];
+  assert.deepEqual(linkedNames(written), ['Manus']);
+  for (const odd of [undefined, null, {}, [null], [{ results: [{ response: { body: 7 } }] }], [{ results: [{ response: { body: '\ue200entity\ue202[broken\ue201' } }] }]]) assert.deepEqual(linkedNames(odd), []);
+});
+test('without a nimble key nothing is asked and the last run is given back', async () => {
+  const d = dir(), questions = [asked], never = async () => { throw new Error('must not ask'); };
+  assert.deepEqual(await track({ dir: d, day: '2027-01-04', questions, key: '', fetchImpl: never }), { fresh: false, skipped: 'no nimble key, so nothing was asked', summary: null, history: [] });
+  await track({ dir: d, day: '2027-01-04', questions, key: 'k', fetchImpl: reply('OpenClaw') });
+  const later = await track({ dir: d, day: '2027-01-14', questions, key: '', fetchImpl: never });
+  assert.deepEqual([later.fresh, later.summary.day, later.history.length], [false, '2027-01-04', 1]);
+  assert.ok(later.skipped);
+});
 test('a run is kept, the next one within the week is given back, and a later one is set beside it', async () => {
   const d = dir(), questions = [asked, { ...asked, q: 'and which?' }], at = (day, fetchImpl) => track({ dir: d, day, questions, key: 'k', fetchImpl });
   const one = await at('2027-01-04', reply('OpenClaw'));

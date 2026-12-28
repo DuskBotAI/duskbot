@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/manus
 
 # manus alternatives when you want a different ai bill
 
-**need a finished deck, or a bot that knows next week's job?** manus bundles cloud tasks, models and credits.
+dusk bot, which we make, is a manus alternative that runs on your own computer: macos, windows 10 and 11, or ubuntu 24.04 (beta). [3]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/manus#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/manus#how-made)
 
-dusk keeps ongoing bots on the ai you choose, with your provider billing usage. [1] [2] [3] as of 12 november 2026, manus is independent again after the meta deal unwound. old meta-owned descriptions miss the second half. [10]
+dusk bot fits if you want bots that keep a job and a memory, on the ai you choose. chats and files stay on your disk. your ai provider still sees your prompts and bills you separately, unless you run a local model. personal use costs $0. [2] pick manus for finished slides and websites made in its cloud. [11]
 
 ## the short version
 
@@ -36,7 +36,7 @@ dusk keeps ongoing bots on the ai you choose, with your provider billing usage. 
 | paid starting point [1] [6] [2] | cloud plus: $20 monthly for hosting; ai costs stay separate | pro: $20 monthly, 4,000 monthly credits, 20 automations |
 | larger monthly option [1] [6] | cloud pro: $50 monthly, including a work license for one person | max: $200 monthly, 40,000 credits, then pay as you go |
 | recurring work [1] [7] [8] | routines made by asking; local app must stay awake, cloud runs on time | automations by tier; scheduled summaries can arrive in telegram |
-| getting into chat [7] [3] [9] | desktop app; iphone app or android browser paired to your computer or cloud | web without installing; desktop and phone apps, slack, telegram |
+| getting into chat [7] [3] [9] | desktop app; iphone or android app paired to your computer or cloud | web without installing; desktop and phone apps, slack, telegram |
 
 see also: [poke alternatives](https://dusk.bot/alternatives/poke)
 
@@ -44,7 +44,7 @@ see also: [poke alternatives](https://dusk.bot/alternatives/poke)
 
 **the free daily allowance won't tell you what pro gets done.** manus free lists 300 credits a day; pro lists 4,000 a month. pro allows 20 tasks at once, versus 3 on free. [1]
 
-try a job you actually need and see how much allowance it uses. dusk leaves ai usage with your provider. [2] free personal desktop use still needs that ai.
+try a job you actually need and see how much allowance it uses. dusk leaves ai usage with your provider. [2] the desktop app also comes with free models, so you can try a job before you connect a plan. [3]
 
 compare the recurring job, your existing ai allowance and hosting needs. the [agent cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost) separates those costs.
 
@@ -119,6 +119,7 @@ read the september 2026 independence report alongside the original announcement.
 8. [dusk routines](https://dusk.bot/docs/routines)
 9. [dusk phone pairing](https://dusk.bot/docs/phone)
 10. [global times: manus resumes independent operations](https://www.globaltimes.cn/page/202609/1369553.shtml), checked 12 november 2026
+11. [manus homepage: slides and websites](https://manus.im/), checked 29 december 2026
 
 ## read next
 

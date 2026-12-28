@@ -39,7 +39,7 @@
     "bubble": "what do you need?"
   },
   "og_line": "what it costs and which chats come with you.",
-  "answer": "dusk bot, which we make, runs several bots on your computer using your existing chatgpt or claude plan.[^4] personal use costs $0, but routines stop when your computer sleeps.[^6][^39] rakazo is open source and gives each bot its own computer.[^23] hosting with ai starts at $20 a month for rakazo and $30 for grok bot.[^21][^1] to keep individual grok bot chats, use openmausbot’s desktop connector.[^34]",
+  "answer": "dusk bot, which we make, is a grok bot alternative that costs $0 for personal use on windows, macos and ubuntu (beta).[^4][^6] dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan. it can import a grok bot with its skills, memories and paused routines. bots stop when your computer sleeps.[^39] rakazo is open source, with hosting and ai for $20, billed monthly.[^23][^21] to keep your grok bot chats, use openmausbot's desktop connector.[^34]",
   "verdict": {
     "them_title": "grok bot",
     "them": [
@@ -185,7 +185,7 @@
     },
     {
       "h": "is mausbot cloud cheaper than grok bot?",
-      "md": "**yes, if you keep claude pro and drop the x subscription.** mausbot cloud starter adds $15 a month for hosting. premium adds $30 with ai included.[^19][^1]\n\nhere’s the monthly bill if you already pay $20 for claude pro.[^37]\n\n```text\nclaude pro + premium    $20 + $30 = $50\nclaude pro + starter    $20 + $15 = $35\n```\n\nif you’d buy claude pro only for mausbot, grok bot wins on price. premium alone costs $30 a month.[^1]\n\nstarter includes 100 computer-hours a month. each hour on a small computer counts as half an hour. the allowance resets on the first of each month, utc.[^19]\n\nrakazo standard costs $20 a month including ai and $7.50 of computer time. idle time doesn’t count.[^21]"
+      "md": "**yes, if you keep claude pro and drop the x subscription.** mausbot cloud starter adds $15 a month for hosting. premium adds $30 with ai included.[^19][^1]\n\nhere’s the monthly bill if you already pay $20 for claude pro.[^37]\n\n```text\nclaude pro + premium    $20 + $30 = $50\nclaude pro + starter    $20 + $15 = $35\n```\n\nif you’d buy claude pro only for mausbot, grok bot wins on price. premium alone costs $30 a month.[^1]\n\nstarter includes 100 computer-hours a month. each hour on a small computer counts as half an hour. the allowance resets on the first of each month, utc.[^19]\n\nrakazo standard costs $20 a month. that includes $20 of credits, spent on ai and the bot’s computer. idle time doesn’t count.[^21]"
     },
     {
       "h": "which alternatives work with my chatgpt or claude plan?",
@@ -233,7 +233,7 @@
       "a": "dusk bot runs a missed routine once if you return less than 12 hours late. reopen the app at 7:59 pm and an 8 am routine runs late. at 8 pm, dusk bot skips it.[^39]\n\ndusk cloud wakes to run routines on time and includes models.[^5][^7] you can also connect your own server with one command and bring your own ai.[^8]"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -340,7 +340,7 @@
     {
       "label": "rakazo pricing",
       "url": "https://rakazo.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-29"
     },
     {
       "label": "rakazo model subscriptions",

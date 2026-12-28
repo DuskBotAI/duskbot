@@ -1,16 +1,16 @@
 ---
 title: "Which AI agent apps run on your ChatGPT or Claude plan?"
-description: "ChatGPT plans work in OpenClaw, Hermes Agent and more. Claude plans work through the unmodified Claude Code app. How dusk bot uses each, and the limits."
+description: "Dusk Bot runs AI agents on your ChatGPT, Claude, Gemini or Grok plan, through each vendor's own app. What each provider allows, and which limits apply."
 url: https://dusk.bot/use-your-ai-subscription
 ---
 
 # run ai agents on the chatgpt or claude plan you already pay for
 
-yes, you can run ai agents on a plan you already pay for. a chatgpt go, plus, pro or business plan works in apps openai lists, such as openclaw and hermes agent.
+dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have. [8]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-your-ai-subscription#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-your-ai-subscription#how-made)
 
-a claude plan works when you sign in to the unmodified claude code app. dusk bot, a desktop app for ai bots, runs those official apps with your own sign-in, so there is no second ai bill. your plan's limits still apply.
+dusk bot fits if you want several bots with their own jobs and no second ai bill. it runs each vendor's own command-line app, such as codex, claude code or google's antigravity cli, and you sign in there yourself. personal use costs $0. [15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.
 
 ## what the vendor pages say about sign-in
 
@@ -40,6 +40,12 @@ your message goes from that machine straight to your ai provider. it does not pa
 do not paste copied login secrets into an unknown app because a tutorial says it works. running a vendor’s program and handling its login yourself are different arrangements.
 
 dusk is independent. anthropic, openai, google and xai do not own, fund or affiliate with it. [14]
+
+## which other agent apps work with a chatgpt or claude plan?
+
+**openclaw and hermes agent both take a chatgpt plan.** openai lists them for eligible go, plus, pro and business accounts, and lets you cap each app's weekly share. [3] pick one of them if that cap matters to you. dusk bot isn't on openai's list; it runs openai's own codex cli. [3]
+
+for claude, openclaw can use a claude code sign-in on the same computer, though anthropic may charge extra for it. [10] the [openclaw comparison](https://dusk.bot/alternatives/openclaw) covers whatsapp and open-source picks.
 
 ## can i use my claude pro or max plan in another app?
 

@@ -5,7 +5,8 @@ export const FAMILIES = {
   // can never make a page twice. fronts: a family's main pages, which are always tried again
   status: { module: '../statusbook/index.js', prefixes: ['/status/'], heapMb: 192, asked: { '/status/compare': ['a', 'b'] }, fronts: ['/status/all'] },
   models: { module: '../models/index.js', prefixes: ['/models', '/models/'], heapMb: 192, asked: { '/models/compare': ['m'] }, fronts: ['/models'] },
-  mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128, fronts: ['/mcp'] },
+  // /mcp and /mcp/<name> are guides somebody wrote; only what is under /mcp/servers is made from data
+  mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp/servers', '/mcp/servers/'], heapMb: 192, asked: { '/mcp/servers': ['q', 'topic', 'key', 'runs', 'by', 'code', 'sort', 'from'] }, fronts: ['/mcp/servers'] },
   // made-up pages for the tests and for load numbers; only there when DUSK_CATALOG_FAMILIES names it
   fake: { module: './fake/index.js', prefixes: ['/fake', '/fake/'], heapMb: 192, only: 'named', asked: { '/fake/thing-1': ['q'], '/fake/thing-2': ['q'] }, fronts: ['/fake'] },
 };
@@ -25,12 +26,15 @@ export const LIMITS = {
   restartMs: 5 * 60_000,
   // how often the release file and the STOP file are looked at
   watchMs: 5000,
+  // how many stock pages a released page may lead search engines to, its closest neighbours. the other links say nofollow, and a
+  // stock page leads to no other stock page at all, so a crawl ends there (host.js, quiet)
+  neighbours: 4,
   // a sitemap file holds at most this many addresses
   perSitemap: 10_000,
 };
 
 // a prefix that ends in / covers what is under it; one that does not is that address only (and its .md, .json ...)
-export const covers = (prefix, path) => (prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix || (path.startsWith(`${prefix}.`) && !path.includes('/', 1)));
+export const covers = (prefix, path) => (prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix || (path.startsWith(`${prefix}.`) && !path.includes('/', prefix.length)));
 
 // made from data, so not a page the seo loop writes, merges or plans
 export const isCatalog = (path) => Object.values(FAMILIES).some((f) => f.prefixes.some((p) => covers(p, path)));

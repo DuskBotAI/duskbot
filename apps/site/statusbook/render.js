@@ -1,6 +1,6 @@
 // the pages themselves. pure: data in, html, json, rss or a calendar out. every word from a feed goes through esc()
 import { MIN, DAY, DAYS } from './facts.js';
-import { dayStart, monthOf, monthStart, monthEnd, noticesOf, partsOf, knownFrom, record, sums, byPart, whens, quietRun, lengthOf, dayFacts, daysOf, depth } from './facts.js';
+import { dayStart, monthOf, monthStart, monthEnd, noticesOf, partsOf, knownFrom, record, sums, byPart, whens, quietRun, lengthOf, dayFacts, daysOf, depth, asCounted } from './facts.js';
 import * as W from './words.js';
 import * as D from './draw.js';
 
@@ -83,9 +83,11 @@ ${source(s, d, m)}
   const partsFrom = (d, l) => { const from = knownFrom(d); return l.some((i) => !i.p) ? Math.max(from || 0, l.findLast((i) => i.p?.length)?.at || 0) : from; };
   const many = (s, t) => (s.many ? t.replace(/ is (?=down|up|having|being)/, ' are ') : t);
   const movedAt = (l, d) => Math.max(0, ...l.slice(0, 40).flatMap((i) => [i.at, i.end || 0, i.up[0]?.[0] || 0]).filter((t) => t <= Date.now())) || d.made || null;
+  // the whole name, however long, since two parts may differ in one word; more when there is room
+  const partTitle = (n) => { const base = `Is ${n} down?`; for (const more of [' Status and past outages', ' Past outages', '']) if ((base + more).length <= 72) return base + more; return `Is ${W.cutTitle(n, 130)} down?`; };
   function descOf(s, r, now) {
-    const a = `Live answer from ${its(s.officialName || s.name)} own status page`, b = !r.known ? '' : r.count ? `. ${plural(r.count, 'notice')} in the last ${r.known} days${r.typical !== null ? `, half of them over within ${span(r.typical)}` : ''}` : `. No notice in the last ${r.known} days`;
-    return `${a}${b}. With parts, past outages and a check from your side.`.slice(0, 165);
+    const a = `Live answer from ${its(s.officialName || s.name)} own status page.`, b = !r.known ? '' : r.count ? `${plural(r.count, 'notice')} in the last ${r.known} days${r.sized > 2 ? `, half of them over within ${span(r.typical)}` : r.sized === 1 && r.count === 1 ? `, over after ${span(r.typical)}` : ''}.` : `No notice in the last ${r.known} days.`;
+    return W.describe([a, b, 'Parts, past outages and a check from your side.', 'Read every few minutes.'], 160);
   }
   function lastMonths(s, mine, from, now) {
     const out = []; let m = monthOf(now);
@@ -101,13 +103,13 @@ ${source(s, d, m)}
   // ---- one part of a service ----
   function part(s, slug, { d, v, p, m, now }) {
     const x = p.parts.get(slug); if (!x) return null;
-    const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), full = low.includes(s.low) || s.low.includes(low) ? low : `${s.low} ${low}`, title_ = q.name.toLowerCase().includes(s.name.toLowerCase()) ? q.name : `${s.name} ${q.group && own.some((y) => y !== q && y.name === q.name) ? `${q.group} ` : ''}${q.name}`;
+    const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), full = low.includes(s.low) || s.low.includes(low) ? low : `${s.low} ${low}`, twin = q.group && own.some((y) => y !== q && y.name === q.name) ? `${q.group} ` : '', title_ = W.plain(q.name.toLowerCase().includes(s.name.toLowerCase()) && !twin ? q.name : `${s.name} ${twin}${q.name}`);
     const listed = noticesOf(s, d).filter((i) => i.p?.length), mine = listed.filter((i) => i.p.includes(x.id)), start = listed.at(-1).at, r = record(mine, partsFrom(d, noticesOf(s, d)), now), st = v.stale ? 'unknown' : q.state, open = v.open.filter((i) => i.p?.includes(x.id));
     const others = byPart(mine, p.names).filter((o) => o.id !== x.id).map((o) => ({ ...o, n: o.list.length })), whole = sums(listed, now), here = sums(mine, now), link = quoted(s, p);
     const ans = { up: ['no.', 'it is up.'], degraded: ['partly.', 'it is having trouble.'], down: ['yes.', 'it is down.'], maintenance: ['partly.', 'it is being worked on.'], unknown: ["we can't tell", 'right now.'] }[st];
-    const at = `/status/${s.id}/${slug}`, title = `Is ${title_} down? Status and past outages`, desc = `${title_}: how it is now, read from ${its(s.vendorName || s.name)} status page, and the ${mine.length} notices that named it since ${dayName(mine.at(-1).at)}.`;
+    const at = `/status/${s.id}/${slug}`, title = partTitle(title_), desc = W.describe([`How it is now, read from ${its(s.vendorName || s.name)} status page, and the ${mine.length} notices that named ${W.cutTitle(title_, 60)} since ${W.titleDay(mine.at(-1).at)}.`, r.sized > 2 ? `Half of the latest ones were over within ${span(r.typical)}.` : '']);
     const text = W.partText(s, { low }, r, mine, { link, others, place: x.place, total: listed.length });
-    if (here.typical !== null && whole.typical !== null && here.sized > 4) { const a = here.typical, b = whole.typical; text.push(a > b * 1.3 ? `its notices last longer than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : a < b * 0.75 ? `its notices are shorter than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : `that is about the usual length for ${esc(s.low)}.`); }
+    if (here.typical !== null && whole.typical !== null && here.sized > 4) { const a = here.typical, b = whole.typical; text.push(a > b * 1.3 ? `its notices last longer than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : a < b * 0.75 ? `its notices are shorter than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : ''); }
     const body = `<div class="sb" data-status="${s.id}" data-state="${st}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}">
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [low])}
 <h1>is ${esc(full)} down?</h1>
@@ -116,21 +118,21 @@ ${source(s, d, m)}
 <p class="sb-check"><span data-slot="check">${v.checkedAt ? `${v.stale ? 'last answer' : 'checked'} at ${stamp(v.checkedAt)}. ` : ''}</span><a href="${api.href(s)}">all of ${esc(s.low)}</a></p></header>
 <div data-slot="scene">${D.ninety(bot, s, st, r.days, `the last 90 days of ${low}, one block a day. ${plural(r.touched, 'day')} had a notice`)}</div>
 ${reading(r.days, { first: `<i class="far">${dayName(r.days[0].day, false)}</i><i class="near">${dayName(r.days[45].day, false)}</i>`, say: `only the days on which a notice named ${esc(low)}.${r.known < DAYS ? ' dotted days are before the list starts.' : ''}`, last: 'today' })}
-<div class="wrap sb-main"><section aria-labelledby="record"><h2 id="record">${r.count ? `a notice on ${r.touched} of ${r.known >= DAYS ? 'the last 90 days' : `${r.known} days`}` : 'quiet for 90 days'}</h2><div class="sb-say">${text.map((t) => `<p>${t}</p>`).join('')}</div></section>
+<div class="wrap sb-main"><section aria-labelledby="record"><h2 id="record">${r.count ? `a notice on ${r.touched} of ${r.known >= DAYS ? 'the last 90 days' : `${r.known} days`}` : 'quiet for 90 days'}</h2><div class="sb-say">${text.filter(Boolean).map((t) => `<p>${t}</p>`).join('')}</div></section>
 ${others.length ? `<section aria-labelledby="with"><h2 id="with">what fails with it</h2><ul class="sb-with">${others.slice(0, 7).map((o) => { const pg = p.partById.get(o.id), name = esc(small(o.name)); return `<li><span>${pg ? `<a href="/status/${s.id}/${pg.slug}">${name}</a>` : name}</span><meter min="0" max="${mine.length}" value="${o.n}">${o.n} of ${mine.length}</meter><em>${o.n} of ${mine.length}</em></li>`; }).join('')}</ul><p class="sb-fine">how many of the ${num(mine.length)} notices about ${esc(low)} also name the other part.</p></section>` : ''}</div>
 <section class="wrap" aria-labelledby="latest"><h2 id="latest">every notice that named it</h2>${noticeRows(s, p, mine.slice(0, 25), { names: new Map([...p.names].filter(([id]) => id !== x.id)), year: true })}${mine.length > 25 ? `<p class="sb-fine">the 25 latest of ${num(mine.length)}.</p>` : ''}</section>
 ${source(s, d, m, { more: `<p>the list with the parts named goes back to ${date(start)}.</p>` })}</div>`;
-    return { title: W.cutTitle(title, 72), description: desc.slice(0, 165), body, updatedAt: Math.max(...mine.slice(0, 5).map((i) => i.end || i.up[0]?.[0] || i.at)), jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [q.name, at]]), webPage(siteUrl, at, title, desc, mine[0].end || mine[0].at)], cacheSeconds: 60 };
+    return { title, description: desc.slice(0, 165), body, updatedAt: Math.max(...mine.slice(0, 5).map((i) => i.end || i.up[0]?.[0] || i.at)), jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [W.plain(q.name), at]]), webPage(siteUrl, at, title, desc, mine[0].end || mine[0].at)], cacheSeconds: 60 };
   }
 
   // ---- one month ----
   function month(s, ym, { d, v, p, m, now }) {
     const x = p.months.get(ym); if (!x) return null;
     const a = monthStart(ym), b = monthEnd(ym), all = noticesOf(s, d), from = knownFrom(d), mine = all.filter((i) => i.at >= a && i.at < b), n = Math.round((b - a) / DAY), over = b <= now;
-    const days = Array.from({ length: n }, (_, k) => dayFacts(all, 0, Math.min(now, b), a + k * DAY)).map((q) => (q.day > now ? { ...q, n: 0, m: 0 } : q)), past = days.filter((q) => q.day <= now), r = { count: mine.length, known: past.length, touched: past.filter((q) => q.n).length, ...sums(mine, now) };
+    const counted = asCounted(all, now), days = Array.from({ length: n }, (_, k) => dayFacts(counted, 0, Math.min(now, b), a + k * DAY)).map((q) => (q.day > now ? { ...q, n: 0, m: 0 } : q)), past = days.filter((q) => q.day <= now), r = { count: mine.length, known: past.length, touched: past.filter((q) => q.n).length, ...sums(mine, now) };
     const prev = monthOf(a - DAY), next = monthOf(b), had = prev && monthStart(prev) >= dayStart(from) ? { month: prev, count: all.filter((i) => monthOf(i.at) === prev).length } : null;
     const tops = byPart(mine, p.names), link = quoted(s, p), busiest = past.reduce((q, y) => (!q || y.n > q.n ? y : q), null), name = monthName(ym), at = `/status/${s.id}/${ym}`;
-    const title = `${s.name} outages in ${W.cap(name)}: ${mine.length} notices, day by day`, desc = `${plural(mine.length, 'notice')} from ${its(s.name)} status page in ${W.cap(name)}, on ${r.touched} of ${past.length} days${r.typical !== null ? `. Half were over within ${span(r.typical)}` : ''}. Every one with its length and parts.`;
+    const title = `${s.name} outages in ${W.cap(name)}: ${mine.length} notices, day by day`, desc = `${plural(mine.length, 'notice')} from ${its(s.name)} status page in ${W.cap(name)}, on ${r.touched} of ${past.length} days${r.sized > 2 ? `. Half were over within ${span(r.typical)}` : ''}. Every one with its length and parts.`;
     const text = W.monthText(s, ym, r, had, { parts: tops, link, busiest, over });
     const nav = `<nav class="sb-turn" aria-label="other months">${p.months.has(prev) ? `<a href="/status/${s.id}/${prev}">${monthName(prev, false)}</a>` : '<span></span>'}${p.months.has(next) ? `<a href="/status/${s.id}/${next}">${monthName(next, false)}</a>` : '<span></span>'}</nav>`;
     const body = `<div class="sb" data-page="month">
@@ -157,7 +159,7 @@ ${source(s, d, m)}</div>`;
     const steps = [{ at: i.at, stage: 'start', word: 'opened' }]; for (const [when, stage] of ups) { const word = { 'cause found': 'cause found', 'watching the fix': 'fix in', resolved: 'closed' }[stage]; if (word && when > steps.at(-1).at && !steps.some((x) => x.stage === stage)) steps.push({ at: when, stage, word }); }
     if (!open && steps.at(-1).stage !== 'resolved') steps.push({ at: Math.max(i.end, steps.at(-1).at + MIN), stage: 'resolved', word: 'closed' });
     const idx = all.indexOf(i), before = all.slice(idx + 1).find((x) => p.incidents.has(x.id)), after = all.slice(0, idx).reverse().find((x) => p.incidents.has(x.id)), beside = api.beside(s, i);
-    const title = `${s.name}: ${W.cutTitle(i.title, 44)}, ${dayName(i.at)}`, desc = `${words(text[0])} ${words(text[1] || '')}`.trim();
+    const title = `${s.name}: ${W.cutTitle(i.title, 44)}, ${W.titleDay(i.at)}`, desc = W.describe(text.map(words));
     const story = (t_, k) => { const same = k && dayStart(t_) === dayStart(ups[k - 1][0]); return `<time datetime="${iso(t_)}" data-t="${same ? 'time' : 'full'}">${hm(t_)} utc${same ? '' : ` on ${dayName(t_, false)}`}</time>`; };
     const body = `<div class="sb" data-status="${s.id}" data-page="incident" data-rev="${open ? api.rev(v) : ''}" data-at="${v.checkedAt || 0}">
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [dayName(i.at)])}
@@ -167,11 +169,11 @@ ${source(s, d, m)}</div>`;
 <p class="sb-check"><a href="${esc(i.url)}" rel="nofollow noopener">read it on ${its(esc(s.vendor))} page</a></p></header>
 <div data-slot="scene">${D.climb(bot, s, steps, { open, label: `the way out: ${steps.map((x) => `${x.word} at ${hm(x.at)}`).join(', ')} utc` })}</div>
 <div class="wrap sb-main"><section aria-labelledby="story"><h2 id="story">what ${esc(s.vendor)} wrote</h2><ol class="sb-story" data-slot="history">${ups.map((u, k) => `<li><div>${story(u[0], k)}${u[1] ? `<b>${esc(u[1])}</b>` : ''}${k ? `<span>${span((u[0] - ups[0][0]) / MIN)} in</span>` : ''}</div><blockquote>${esc(W.cutTitle(u[2], 520))}</blockquote></li>`).join('')}</ol></section>
-<div><section aria-labelledby="same"><h2 id="same">at the same time</h2>${beside.length ? `<ul class="sb-tiles is-one">${beside.map((o) => `<li><a href="${o.href}"><span>${esc(o.s.low)}</span><em>${o.min === 0 ? 'the same minute' : `${span(Math.abs(o.min))} ${o.min < 0 ? 'before' : 'after'}`}</em></a></li>`).join('')}</ul><p class="sb-fine">well-known services that opened a notice within 45 minutes of this one. that can be chance.</p>` : `<p class="sb-text">none of the ${num(api.watched)} well-known services we compare opened a notice within 45 minutes of this one, so it looks like ${esc(s.vendor)} was alone with it.</p>`}</section>
+<div><section aria-labelledby="same"><h2 id="same">at the same time</h2>${beside.length ? `<ul class="sb-tiles is-one">${beside.map((o) => `<li><a href="${o.href}"><span>${esc(o.s.low)}</span><em>${o.min === 0 ? 'the same minute' : `${span(Math.abs(o.min))} ${o.min < 0 ? 'before' : 'after'}`}</em></a></li>`).join('')}</ul><p class="sb-fine">well-known services that opened a notice within 45 minutes of this one. that can be chance.</p>` : `<p class="sb-text">nobody else that we know of. ${num(api.watched(i.at))} well-known services have a list that covers that day, and none of them opened a notice within 45 minutes of this one.</p>`}</section>
 <section aria-labelledby="now"><h2 id="now">${esc(s.low)} now</h2><ul class="sb-tiles is-one">${tile({ s, v })}</ul></section></div></div>
 <div class="wrap"><nav class="sb-turn" aria-label="other notices">${before ? `<a href="/status/${s.id}/${p.incidents.get(before.id).slug}"><small>before</small>${esc(small(W.cutTitle(before.title, 70)))}</a>` : '<span></span>'}${after ? `<a href="/status/${s.id}/${p.incidents.get(after.id).slug}"><small>after</small>${esc(small(W.cutTitle(after.title, 70)))}</a>` : '<span></span>'}</nav></div>
 ${source(s, d, m)}</div>`;
-    return { title, description: W.cutTitle(desc, 160), body, updatedAt: ups.at(-1)?.[0] || i.end || i.at, jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [`Notice of ${dayName(i.at)}`, at]]), webPage(siteUrl, at, title, desc, ups.at(-1)?.[0] || i.at)], cacheSeconds: open ? 60 : 3600 };
+    return { title, description: desc, body, updatedAt: ups.at(-1)?.[0] || i.end || i.at, jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [`Notice of ${dayName(i.at)}`, at]]), webPage(siteUrl, at, title, desc, ups.at(-1)?.[0] || i.at)], cacheSeconds: open ? 60 : 3600 };
   }
 
   // ---- all of them ----

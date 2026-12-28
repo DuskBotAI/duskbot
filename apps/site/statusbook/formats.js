@@ -266,6 +266,7 @@ const microsoft = {
   },
 };
 const xbox = {
+  accept: 'application/xml',
   urls: () => ({ now: 'https://xnotify.xboxlive.com/servicestatusv6/US/en-US' }),
   now(text) {
     if (!/<ServiceStatus\b/.test(text.slice(0, 400))) throw new FeedError('not a status answer');

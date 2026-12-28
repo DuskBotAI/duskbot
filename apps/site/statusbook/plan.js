@@ -20,7 +20,7 @@ export function worthReading(i, now) {
 export function planOf(s, d, now) {
   const list = noticesOf(s, d), names = nameMap(d), from = knownFrom(d), parts = new Map(), months = new Map(), incidents = new Map(), bySlug = new Map();
   // ---- parts ----
-  const named = list.filter((i) => i.p?.length), own = partsOf(s, d), seen = new Set(), taken = new Set();
+  const named = list.filter((i) => i.p?.length), own = partsOf(s, d), seen = new Set(), taken = new Set(), heads = new Set();
   if (own && own.length > 2) {
     const count = new Map(own.map((p) => [p.id, []])); for (const i of named) for (const p of i.p) count.get(p)?.push(i);
     const all = own.map((p) => ({ p, list: count.get(p.id) })).filter((x) => x.list.length >= RULES.part.notices && x.list.length < named.length * 0.97).sort((a, b) => b.list.length - a.list.length);
@@ -29,9 +29,10 @@ export function planOf(s, d, now) {
       // parts that always fail together would be the same page twice: the first one stands for them
       const mark = x.list.map((i) => i.id).join(); if (seen.has(mark)) continue;
       // the part another page of ours is already about keeps that page (s.elsewhere: its name to the address)
-      if (s.elsewhere?.has(x.p.name)) continue;
+      if (s.elsewhere?.has(x.p.name) || /^(?:others?|misc\w*|general|all|various|test\w*|n\/a)$/i.test(x.p.name)) continue;
       const twin = own.some((q) => q !== x.p && q.name === x.p.name), short = slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), full = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), at = !twin && short.length > 1 && !taken.has(short) ? short : full;
-      if (!at || taken.has(at) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at);
+      // two long names that only differ at their end would read the same in a title
+      const head = at.slice(0, 34); if (!at || taken.has(at) || heads.has(head) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); if (at.length >= 34) heads.add(head);
       parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, n: x.list.length, at: x.list[0].at });
     }
   }
@@ -41,9 +42,10 @@ export function planOf(s, d, now) {
     for (const [m, l] of by) if (monthStart(m) >= dayStart(from) && (l.length >= RULES.month.notices || (l.length === 2 && l.some(grave)))) months.set(m, { month: m, n: l.length, at: Math.max(...l.map((i) => i.end ?? now)), over: monthEnd(m) <= now });
   }
   // ---- notices ----
+  const first = new Map();
   for (const i of list) if (worthReading(i, now)) {
-    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; const at = base;
-    // the same words twice on one day: one page is enough, the one that says more
+    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; const head = base.slice(0, 46), at = first.get(head) || base; first.set(head, at);
+    // the same words (or nearly) twice on one day: one page is enough, the one that says more
     if (bySlug.has(at)) { const was = list.find((x) => x.id === bySlug.get(at)); if (ownWords(was) >= ownWords(i)) continue; incidents.delete(was.id); }
     bySlug.set(at, i.id); incidents.set(i.id, { slug: at, at: i.up[0]?.[0] || i.at, began: i.at, grave: grave(i) });
   }

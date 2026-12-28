@@ -853,7 +853,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     [{ FAKE_CLAUDE_API_ERROR: "API Error: Repeated 529 Overloaded errors. The API is at capacity — this is usually temporary. Try again in a moment.", FAKE_CLAUDE_API_ERROR_KIND: "overloaded" },
       'Claude is overloaded right now (Claude says: "Repeated 529 Overloaded errors"). This is usually temporary, so try again in a few minutes.', "api_error"],
     [{ FAKE_CLAUDE_API_ERROR: "There's an issue with the selected model (claude-fixture). It may not exist or you may not have access to it.", FAKE_CLAUDE_API_ERROR_KIND: "model_not_found", FAKE_CLAUDE_NO_TERMINAL_REASON: "1" },
-      "There's an issue with the selected model (claude-fixture). It may not exist or you may not have access to it.", "stop_sequence"],
+      "Claude says this model is not available to your account. Choose another model for this bot, or update Claude if it is an older version.", "stop_sequence"],
   ])("shows an api-error frame as one plain error row in Claude's real cause, never a reply or a bare stop token (%#)", async (environment, message, stopReason) => {
     await create("api-error", environment);
     await instance.adapter.sendTurn({ threadId: "t-api-error-words", text: "hi" });
@@ -1675,6 +1675,17 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv[seen.argv.indexOf("--autocompact") + 1]).toBe("200000");
   });
+
+  it.each([["1", "claude-opus-5-6", "claude-opus-5-5"], ["1", "claude-haiku-4-5", undefined], ["0", "claude-opus-5-6", undefined]])(
+    "names the next older model of the line for a turn whose model is refused (listed: %s, %s)", async (listed, model, fallback) => {
+      const dump = join(scratch, "fallback.json");
+      await create(undefined, { FAKE_CLAUDE_DUMP: dump, FAKE_CLAUDE_MODEL_FALLBACK: listed });
+      await instance.snapshot();
+      await instance.adapter.sendTurn({ threadId: "t-fallback", text: "hi", model });
+      await recorder.until((e) => e.type === "turn.completed");
+      const { argv } = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] };
+      expect(argv.includes("--fallback-model") ? argv[argv.indexOf("--fallback-model") + 1] : undefined).toBe(fallback);
+    });
 
   it("clamps a configured compaction window into the range the CLI accepts", () => {
     expect(autoCompactWindow({ DUSK_CLAUDE_AUTOCOMPACT: "50000" })).toBe("100000");

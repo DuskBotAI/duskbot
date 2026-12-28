@@ -256,7 +256,7 @@ export class DuskModelCatalog {
     return out;
   }
 
-  /** Models offered here that name a newer engine release than the installed one, and the newest release they name. */
+  /** The newest engine release a model offered here names when the installed one is older, and the models that name it. */
   newerThan(key: string, version: string | null | undefined, offered: ModelCatalog): { labels: string[]; needs: string } | null {
     const installed = parseVersionTriple(version ?? "");
     if (!installed) return null;
@@ -267,7 +267,7 @@ export class DuskModelCatalog {
     });
     if (!ahead.length) return null;
     const newest = ahead.reduce((top, { floor }) => versionAtLeast(floor, top) ? floor : top, ahead[0]!.floor);
-    return { labels: ahead.map(({ label }) => label), needs: newest.join(".") };
+    return { labels: ahead.filter(({ floor }) => versionAtLeast(floor, newest)).map(({ label }) => label), needs: newest.join(".") };
   }
 
   /** Skipped while the last fetch is under `maxAgeMs` (DUSK_MODELS_REFRESH_MS) old, unless `force`; one at a time. Never throws. */

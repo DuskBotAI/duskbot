@@ -66,6 +66,7 @@ const support: AcpSupport = {
       { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
     ],
   },
+  modelCatalogKey: "gemini",
   defaultCli: "gemini",
   nativeSource: "gemini.acp",
   install: {

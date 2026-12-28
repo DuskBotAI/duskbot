@@ -95,6 +95,7 @@ const CLAUDE_ERROR_KINDS: Record<string, EngineFailureKind> = {
   overloaded: "overloaded",
   server_error: "server",
   rate_limit: "rate_limit",
+  model_not_found: "model",
 };
 
 /** An api-error frame or error result in plain words. Claude Code sends the frame as a synthetic message whose

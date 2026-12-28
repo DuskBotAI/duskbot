@@ -41,7 +41,7 @@ import {
 } from "./trim.ts";
 
 export const MODELS_DEV_URL = "https://models.dev/api.json";
-export const CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+export const CATALOG_MAX_AGE_MS = 60 * 60 * 1000;
 export const CATALOG_FETCH_TIMEOUT_MS = 10_000;
 export const CATALOG_MAX_BYTES = 20 * 1024 * 1024;
 export const CATALOG_DISABLE_ENV = "DUSK_DISABLE_MODEL_CATALOG_FETCH";
@@ -156,7 +156,7 @@ export class ModelCatalogStore {
     return this.memo;
   }
 
-  /** Skipped while the cache is under 24 hours old, unless `force`. Concurrent calls share one request. Never throws. */
+  /** Skipped while the cache is under an hour old, unless `force`. Concurrent calls share one request. Never throws. */
   refresh(options: { force?: boolean } = {}): Promise<CatalogRefreshResult> {
     if (this.fetchDisabled) return Promise.resolve("disabled");
     this.inflight ??= this.fetchAndStore(Boolean(options.force)).finally(() => {

@@ -1,4 +1,5 @@
 // Provider instance registry, port of upstream's ProviderInstanceRegistryLive behavior, minus Effect.
+import { claudeInstall, claudeUpdateCommand } from "../claude-install.ts";
 import { findCliCandidates } from "../env-path.ts";
 import { botBox } from "../bot-box/box.ts";
 import { engineProgramNames, engineProgramRefusal, offeredPrograms } from "../host-programs.ts";
@@ -595,6 +596,22 @@ export class ProviderRegistry {
     }));
   }
 
+  /** An engine older than a model it is offered says so, with a command that updates the copy it really runs. */
+  private withUpdateNotice(snapshot: ProviderSnapshot, instance: ProviderInstance): ProviderSnapshot {
+    if (snapshot.state !== "available" || instance.driverKind !== "claudeAgent") return snapshot;
+    const cli = this.cliTarget(instance.instanceId)?.cli ?? "claude";
+    const command = () => claudeUpdateCommand(cli, claudeInstall(cli));
+    if (snapshot.update) return { ...snapshot, update: { ...snapshot.update, command: command() } };
+    const ahead = instance.modelCatalogKey ? this.modelCatalog?.newerThan(instance.modelCatalogKey, snapshot.version, instance.models) : null;
+    if (!ahead) return snapshot;
+    const names = new Intl.ListFormat("en", { type: "conjunction" }).format(ahead.labels.map((label) => label.replace(/^Claude /, "")));
+    return { ...snapshot, update: {
+      title: "Update Claude Code",
+      message: `${names} ${ahead.labels.length > 1 ? "need" : "needs"} Claude Code ${ahead.needs} or newer.`,
+      command: command(),
+    } };
+  }
+
   private async describeWith(statusOf: (instance: ProviderInstance) => Promise<ProviderSnapshot>) {
     const candidatesByName = new Map<string, string[]>();
     const candidatesFor = (driver: AnyProviderDriver | undefined): string[] => {
@@ -628,7 +645,7 @@ export class ProviderRegistry {
         }
         const inst = entry.live;
         const cli = this.cliByInstance.get(inst.instanceId);
-        const snapshot = withPathNotice(withWslNotice(await statusOf(inst), cli), this.droppedCli.has(inst.instanceId));
+        const snapshot = this.withUpdateNotice(withPathNotice(withWslNotice(await statusOf(inst), cli), this.droppedCli.has(inst.instanceId)), inst);
         return {
           instanceId: inst.instanceId,
           driverKind: inst.driverKind,

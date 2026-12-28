@@ -37,8 +37,9 @@ export interface ScanResult {
 /** A push still in Notification Center: its own identifier, the conversation and the notification it was for. */
 export interface DeliveredNotification { id: string; threadId?: string; notificationId?: string }
 
-/** A bot's picture for the notifications the system shows while the app is closed: base64 PNG, 128 px square. */
-export interface NotificationAvatar { botId: string; png: string }
+/** A bot's picture and look for the notifications the system shows while the app is closed: base64 PNG (128 px square),
+ * normalized pixel mascot body id (for Android status bar icons), and hex accent colour. */
+export interface NotificationAvatar { botId: string; png: string; body?: string; color?: string }
 
 export interface AppleCredential { identityToken: string; authorizationCode: string; givenName?: string; familyName?: string }
 

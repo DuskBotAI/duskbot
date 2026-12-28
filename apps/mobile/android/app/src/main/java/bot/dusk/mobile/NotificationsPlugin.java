@@ -134,14 +134,20 @@ public class NotificationsPlugin extends Plugin {
     public void cacheAvatars(PluginCall call) {
         JSArray avatars = call.getArray("avatars", new JSArray());
         Map<String, String> pngs = new HashMap<>();
+        Map<String, BotNotificationIcons.Meta> meta = new HashMap<>();
         for (int at = 0; at < avatars.length(); at++) {
             JSONObject avatar = avatars.optJSONObject(at);
             if (avatar == null) continue;
             String botId = avatar.optString("botId", ""), png = avatar.optString("png", "");
             if (!botId.isEmpty() && !png.isEmpty()) pngs.put(botId, png);
+            String body = avatar.optString("body", ""), color = avatar.optString("color", "");
+            if (!botId.isEmpty() && (!body.isEmpty() || !color.isEmpty())) {
+                meta.put(botId, new BotNotificationIcons.Meta(body, color));
+            }
         }
         getBridge().execute(() -> {
             PhoneNotifications.cacheAvatars(getContext(), pngs);
+            PhoneNotifications.cacheBotMeta(getContext(), meta);
             call.resolve();
         });
     }

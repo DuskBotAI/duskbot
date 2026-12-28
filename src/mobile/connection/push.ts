@@ -81,9 +81,10 @@ async function stillRegistered(sent: MobilePushRegistration): Promise<boolean> {
   try {
     const response = await fetch("/api/mobile/device", { signal: AbortSignal.timeout(15_000) });
     if (!response.ok) { await response.body?.cancel(); return true; }
-    const answer = await response.json() as { device?: { push?: unknown }; delivering?: unknown; previewKey?: unknown };
+    const answer = await response.json() as { device?: { push?: unknown }; delivering?: unknown; previewKey?: unknown; draws?: unknown };
     if (typeof answer.delivering === "boolean") setDelivering(answer.delivering);
     if (answer.device?.push !== sent.service) return false;
+    if (sent.draws && answer.draws === false) return false;
     return !(sent.previewKey && answer.previewKey === false);
   } catch {
     return true;

@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
-import { chmodSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { chmodSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StandaloneRelease } from "./contracts.ts";
-import { enginesBinDir, enginesPrefix, installNpmEngine, npmPackageOf, registerEnginesBinDir, serverInstallFor, standaloneEnginePath } from "./engine-install.ts";
+import { enginesBinDir, enginesPrefix, installNpmEngine, npmPackageOf, registerEnginesBinDir, replaceNpmPackage, serverInstallFor, standaloneEnginePath } from "./engine-install.ts";
 import { standaloneEngineDir, standalonePlatformKey } from "./engine-standalone.ts";
 import { scriptInstallerOf } from "./engine-script-install.ts";
 import { clientInstall } from "./contracts.ts";
@@ -117,6 +118,85 @@ describe("checking the installed command starts", () => {
     expect(failure).toContain("`fakebin` does not start: Error: Missing optional dependency fake-engine-platform.");
     expect(failure).toContain("install again from Settings");
     expect(calls()).toHaveLength(2);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("replacing Claude Code", () => {
+  const { ctx } = useFakeNpm();
+  const program = (version: string | null) => version ? `#!/bin/sh\necho "${version} (Claude Code)"\n` : '#!/bin/sh\necho "Error: claude native binary not installed." >&2\nexit 1\n';
+  const lay = (prefix: string, version: string | null) => {
+    const dir = join(prefix, "lib", "node_modules", "@anthropic-ai", "claude-code", "bin");
+    mkdirSync(dir, { recursive: true }); mkdirSync(join(prefix, "bin"), { recursive: true });
+    writeFileSync(join(dir, "claude.exe"), program(version), { mode: 0o755 });
+    rmSync(join(prefix, "bin", "claude"), { force: true });
+    symlinkSync("../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", join(prefix, "bin", "claude"));
+  };
+  const npm = (version: string | null, seen: string[] = []) => async (args: string[]) => {
+    seen.push(...findCliCandidates("claude"));
+    lay(args[args.indexOf("--prefix") + 1]!, version);
+    return { code: 0, output: "" };
+  };
+  const answers = (cli: string) => { try { return execFileSync(cli, ["--version"], { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return null; } };
+  const replace = (prefix: string, version: string | null, more: object = {}) => replaceNpmPackage(prefix, "@anthropic-ai/claude-code", { cli: "claude", npm: npm(version), ...more });
+
+  it("moves in a copy that starts, and leaves nothing beside it", async () => {
+    const own = join(ctx.scratch, "own");
+    lay(own, "2.1.314");
+    await replace(own, "2.1.358");
+    expect(answers(join(own, "bin", "claude"))).toBe("2.1.358 (Claude Code)");
+    expect(readdirSync(join(own, "lib", "node_modules"))).toEqual(["@anthropic-ai"]);
+  });
+
+  it("never touches the copy in use when npm exits 0 without the platform's program", async () => {
+    const own = join(ctx.scratch, "own");
+    lay(own, "2.1.314");
+    const folder = () => statSync(join(own, "lib", "node_modules", "@anthropic-ai", "claude-code")).ctimeMs, before = folder();
+    await expect(replace(own, null)).rejects.toThrow("`claude` does not start: Error: claude native binary not installed.");
+    // a folder that was moved away and back has a new change time
+    expect(folder()).toBe(before);
+    expect(answers(join(own, "bin", "claude"))).toBe("2.1.314 (Claude Code)");
+    expect(readdirSync(join(own, "lib", "node_modules"))).toEqual(["@anthropic-ai"]);
+  });
+
+  it("never puts a broken copy in the app's folder, first on PATH, not for a moment", async () => {
+    registerPathDir(enginesBinDir(ctx.base));
+    const seen: string[] = [];
+    await expect(installNpmEngine("@anthropic-ai/claude-code", { baseDir: ctx.base, cli: "claude", npm: npm(null, seen) })).rejects.toThrow("does not start");
+    resetPathCacheForTests();
+    registerPathDir(enginesBinDir(ctx.base));
+    expect([seen, findCliCandidates("claude")]).toEqual([[], []]);
+    await installNpmEngine("@anthropic-ai/claude-code", { baseDir: ctx.base, cli: "claude", npm: npm("2.1.358") });
+    expect(answers(findCliCandidates("claude")[0]!)).toBe("2.1.358 (Claude Code)");
+  });
+
+  it("brings the one before back when the new one starts beside it but not in its place", async () => {
+    const own = join(ctx.scratch, "own");
+    lay(own, "2.1.314");
+    const picky = async (args: string[]) => {
+      const stage = args[args.indexOf("--prefix") + 1]!;
+      lay(stage, "2.1.358");
+      writeFileSync(join(stage, "lib", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"), '#!/bin/sh\ncase "$0" in *dusk-stage*) echo 2.1.358;; *) exit 1;; esac\n', { mode: 0o755 });
+      return { code: 0, output: "" };
+    };
+    await expect(replace(own, null, { npm: picky })).rejects.toThrow("does not start");
+    expect(answers(join(own, "bin", "claude"))).toBe("2.1.314 (Claude Code)");
+  });
+
+  it("keeps the folder as it is when the proven copy is not wanted", async () => {
+    const own = join(ctx.scratch, "own");
+    lay(own, "2.1.358");
+    await replace(own, "2.1.314", { accept: () => false });
+    expect(answers(join(own, "bin", "claude"))).toBe("2.1.358 (Claude Code)");
+  });
+
+  it("puts back a copy a stopped server had already moved aside", async () => {
+    const own = join(ctx.scratch, "own"), modules = join(own, "lib", "node_modules"), before = join(modules, ".dusk-stage-999999999-abc", "before");
+    lay(own, "2.1.314");
+    mkdirSync(before, { recursive: true });
+    renameSync(join(modules, "@anthropic-ai", "claude-code"), join(before, "package"));
+    expect(answers(join(own, "bin", "claude"))).toBeNull();
+    await expect(replace(own, null)).rejects.toThrow("does not start");
+    expect(answers(join(own, "bin", "claude"))).toBe("2.1.314 (Claude Code)");
   });
 });
 

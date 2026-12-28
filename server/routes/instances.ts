@@ -7,6 +7,7 @@ import {
   instanceSettingsSchema,
   newClaudeAccount,
 } from "../claude-accounts.ts";
+import { claudeCopy } from "../claude-install.ts";
 import { ClaudeUpdateError, updateClaudeCli } from "../claude-update.ts";
 import { persistableInstanceConfigs, saveConfig, withInstanceCli, type AppConfig } from "../config.ts";
 import { addEndpoint, addEndpointSchema, isAddedEndpoint, withEndpointUrls } from "../openai-compat-endpoints.ts";
@@ -67,6 +68,8 @@ function removableInstance(instanceId: string, entry: InstanceConfigMap[string])
   return entry.driver === "claudeAgent" && instanceId !== "claude";
 }
 
+interface ClaudeUpdateAnswer { status: number; body: Record<string, unknown> }
+
 export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
   const {
     store, cfg, registry, sessions, providerAuthSessions, providerConfigBusy, providerInstancesChanging,
@@ -101,31 +104,58 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       providerConfigBusy.set(false);
     }
   };
-  // One updater per executable: Claude instances can share an install, and two self-updates would race its files.
-  const claudeUpdatesInFlight = new Set<string>();
-  /** Every button that updates Claude ends here, so each one updates the copy the bots run and proves it. */
-  const updateClaude = async (cli: string): Promise<{ status: number; body: Record<string, unknown> }> => {
-    if (claudeUpdatesInFlight.has(cli)) return { status: 409, body: { error: "this Claude installation is already updating" } };
-    if (busyProviderSelections().some((selection) => registry.cliTarget(selection.instanceId)?.cli === cli)) {
-      return { status: 409, body: { error: "wait for running Claude tasks to finish before updating" } };
+  /** Every button that updates Claude ends here. One update runs per copy, whatever names its instances start it by, and a
+   * repeat joins it. No turn starts on that copy meanwhile, and its idle sessions end first: Windows cannot replace a
+   * program that runs, and elsewhere they would stay on the old one. */
+  const claudeUpdates = new Map<string, { ids: string[]; done: Promise<ClaudeUpdateAnswer> }>();
+  const updateClaude = (cli: string): Promise<ClaudeUpdateAnswer> => {
+    const copy = claudeCopy(cli), running = claudeUpdates.get(copy);
+    if (running) return running.done;
+    const ids = registry.entries().map((entry) => entry.instanceId).filter((id) => {
+      const target = registry.cliTarget(id);
+      return target?.driverKind === "claudeAgent" && target.cli !== null && claudeCopy(target.cli) === copy;
+    });
+    if (busyProviderSelections().some((selection) => ids.includes(selection.instanceId))) {
+      return Promise.resolve({ status: 409, body: { error: "wait for running Claude tasks to finish before updating" } });
     }
-    claudeUpdatesInFlight.add(cli);
-    try {
-      const { version } = await updateClaudeCli(cli, cliProbeEnvironment());
-      resetPathCache();
-      const sharing = registry.entries().map((entry) => entry.instanceId).filter((id) => registry.cliTarget(id)?.cli === cli);
-      await Promise.allSettled(sharing.map((id) => registry.refreshModels(id)));
-      return { status: 200, body: { ok: true, version } };
-    } catch (error) {
-      return { status: 500, body: { error: error instanceof Error ? error.message : String(error), ...(error instanceof ClaudeUpdateError ? { command: error.command } : {}) } };
-    } finally {
-      claudeUpdatesInFlight.delete(cli);
-      // Even a failed update may have replaced the executable.
-      registry.forgetSnapshots();
+    for (const id of ids) {
+      providerInstancesChanging.add(id);
+      installsRunning.set(id, (installsRunning.get(id) ?? 0) + 1);
     }
+    const sinks = ids.map((id) => installProgress.sink(id));
+    const done = (async (): Promise<ClaudeUpdateAnswer> => {
+      try {
+        await Promise.allSettled(ids.map((id) => registry.get(id)?.adapter.stopAll()));
+        const { version } = await updateClaudeCli(cli, cliProbeEnvironment(), undefined, { onProgress: (progress) => { for (const sink of sinks) sink(progress); } });
+        resetPathCache();
+        await Promise.allSettled(ids.map((id) => registry.refreshModels(id)));
+        return { status: 200, body: { ok: true, version } };
+      } catch (error) {
+        return { status: 500, body: { error: error instanceof Error ? error.message : String(error), ...(error instanceof ClaudeUpdateError ? { command: error.command } : {}) } };
+      } finally {
+        claudeUpdates.delete(copy);
+        for (const id of ids) {
+          providerInstancesChanging.delete(id);
+          installEnded(id);
+        }
+        // Even a failed update may have replaced the executable.
+        registry.forgetSnapshots();
+      }
+    })();
+    claudeUpdates.set(copy, { ids, done });
+    return done;
   };
+  const claudeUpdating = (instanceId: string) => [...claudeUpdates.values()].some(({ ids }) => ids.includes(instanceId));
   // A request the client dropped (sleep, a lost connection) keeps its install running; a repeat joins the same run.
   const installsRunning = new Map<string, number>();
+  const installEnded = (instanceId: string) => {
+    const left = (installsRunning.get(instanceId) ?? 1) - 1;
+    if (left > 0) installsRunning.set(instanceId, left);
+    else {
+      installsRunning.delete(instanceId);
+      installProgress.clear(instanceId);
+    }
+  };
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
     if (method === "GET" && path === "/api/instances/hidden") {
       const hidden = Object.entries(persistableInstanceConfigs(cfg)).filter(([, entry]) => entry.hidden === true);
@@ -264,7 +294,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         }
         if (action === "install") {
           const claude = registry.cliTarget(instanceId);
-          if (claude?.driverKind === "claudeAgent" && claude.cli && (await registry.get(instanceId)?.snapshot())?.state === "available") {
+          if (claude?.driverKind === "claudeAgent" && claude.cli && (claudeUpdating(instanceId) || (await registry.get(instanceId)?.snapshot())?.state === "available")) {
             const updated = await updateClaude(claude.cli);
             return json(res, updated.status, updated.status === 200 ? { instances: await describeInstances() } : updated.body);
           }
@@ -278,12 +308,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
             deps.installFailed?.(instanceId, reason);
             throw Object.assign(error instanceof Error ? error : new Error(String(error)), { installReason: reason });
           } finally {
-            const left = (installsRunning.get(instanceId) ?? 1) - 1;
-            if (left > 0) installsRunning.set(instanceId, left);
-            else {
-              installsRunning.delete(instanceId);
-              installProgress.clear(instanceId);
-            }
+            installEnded(instanceId);
           }
           if (!installed) return json(res, 404, { error: "This AI can't be installed automatically on this computer." });
           const usingAppCopy = installed !== true && await useAppCopy(instanceId, installed.useCli);
@@ -394,6 +419,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!parsed.success) return json(res, 400, { error: "Supply a valid CLI path, account name, configuration directory, boolean tools setting or a reply wait of 1 to 60 minutes." });
       const body = parsed.data;
       const instanceId = instancePatch[1];
+      if (claudeUpdating(instanceId)) return json(res, 409, { error: "this provider account is being updated: try again shortly" });
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (busyProviderSelections().some((selection) => selection.instanceId === instanceId)) {
         return json(res, 409, { error: "Wait for bots using this account to finish before changing its settings." });
@@ -455,6 +481,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
 
     if (method === "DELETE" && instancePatch) {
       const instanceId = instancePatch[1];
+      if (claudeUpdating(instanceId)) return json(res, 409, { error: "this provider account is being updated: try again shortly" });
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       const instances = persistableInstanceConfigs(cfg);
       if (!Object.hasOwn(instances, instanceId)) return json(res, 404, { error: "unknown instance" });

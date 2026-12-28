@@ -1,11 +1,13 @@
 import type { ExecFileOptions } from "node:child_process";
+import { readlinkSync, rmSync, symlinkSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { CLAUDE_CODE_PACKAGE, claudeInstall, claudeUpdateCommand, type ClaudeInstall } from "./claude-install.ts";
 import { parseClaudeCliVersion } from "./drivers/claude-cli-version.ts";
 import { versionAtLeast } from "./drivers/acp/version-probe.ts";
-import { enginesBinDir, installNpmEngine, updateNpmPackageIn } from "./engine-install.ts";
+import { enginesBinDir, enginesPrefix, npmLatest, registerEnginesBinDir, replaceNpmPackage } from "./engine-install.ts";
 import { augmentedPath, findCliCandidates, resetPathCache } from "./env-path.ts";
+import type { ProgressSink } from "./install-progress.ts";
 import { execCli } from "./procs.ts";
 import { redactSecretsInText } from "./redact.ts";
 
@@ -25,22 +27,30 @@ export function isAppInstalledClaude(cli: string, binDir: string = enginesBinDir
   return resolved !== undefined && dirname(resolved) === binDir;
 }
 
+type Accept = (version: string) => boolean;
+
 export interface ClaudeUpdateTools {
   owns: (cli: string) => boolean;
-  /** Puts the newest Claude Code in the app's own folder, ahead of every other copy on PATH. */
-  reinstall: (cli: string, env: NodeJS.ProcessEnv) => Promise<void>;
-  updateNpm: (prefix: string, env: NodeJS.ProcessEnv) => Promise<void>;
+  /** npm's newest release, null when it cannot say. */
+  latest: (env: NodeJS.ProcessEnv) => Promise<string | null>;
+  /** Puts a newer Claude Code in the app's own folder, ahead of every other copy on PATH. */
+  reinstall: (env: NodeJS.ProcessEnv, accept: Accept) => Promise<void>;
+  updateNpm: (prefix: string, env: NodeJS.ProcessEnv, accept: Accept) => Promise<void>;
   install: (cli: string) => ClaudeInstall;
   log: (line: string) => void;
 }
 
-const defaultTools: ClaudeUpdateTools = {
+const defaultTools = (onProgress?: ProgressSink): ClaudeUpdateTools => ({
   owns: (cli) => isAppInstalledClaude(cli),
-  reinstall: (cli, env) => installNpmEngine(CLAUDE_CODE_PACKAGE, { cli, env }),
-  updateNpm: (prefix, env) => updateNpmPackageIn(prefix, CLAUDE_CODE_PACKAGE, { env }),
+  latest: (env) => npmLatest(CLAUDE_CODE_PACKAGE, env),
+  reinstall: async (env, accept) => {
+    await replaceNpmPackage(enginesPrefix(), CLAUDE_CODE_PACKAGE, { cli: "claude", env, accept, onProgress });
+    registerEnginesBinDir();
+  },
+  updateNpm: (prefix, env, accept) => replaceNpmPackage(prefix, CLAUDE_CODE_PACKAGE, { cli: "claude", env, accept, onProgress }),
   install: (cli) => claudeInstall(cli),
   log: (line) => console.warn(line),
-};
+});
 
 /** `message` is one plain sentence for the person, `command` what they can run themselves; the raw cause is logged. */
 export class ClaudeUpdateError extends Error {
@@ -65,81 +75,89 @@ const text = (error: unknown) => error instanceof Error ? error.message : String
 const OFFERED = /(?:New version available:|Update available:.*?(?:→|->)|to version)\s*v?(\d+\.\d+\.\d+)/;
 /** Homebrew and WinGet copies are only told which command to run. */
 const PACKAGE_MANAGER = /\b((?:brew|winget) upgrade [\w.@/-]+)/;
+const CURRENT = /\bup to date\b/i;
+const NOT_ALLOWED = /\bpermissions?\b|\bEACCES\b|\bEPERM\b|\bEROFS\b|isn't writable|not writable|read-only/i;
 
-/** Updates the copy a bot's turn runs and proves it: the version is read again from that same command, so an updater that
- * changed another copy is a failure here, not a success. A copy this account may not replace is left alone and the app's
- * own takes its place. The caller owns the environment, so credentials are stripped before anything launches. */
+function newer(after: string, before: string): boolean {
+  const [have, had] = [parseClaudeCliVersion(after), parseClaudeCliVersion(before)];
+  return have && had ? !versionAtLeast(had, have) : after !== before;
+}
+
+/** Updates the copy a bot's turn runs and proves it: the version is read again from that same command, and only a newer one,
+ * or an updater that says it is current, counts. A copy this account may not replace is left alone; for plain `claude` the
+ * app's own then takes its place. The caller owns the environment, so credentials are stripped before anything launches. */
 export async function updateClaudeCli(
   cli: string,
   env: NodeJS.ProcessEnv,
   execute: ExecCli = execCli,
-  overrides: Partial<ClaudeUpdateTools> = {},
+  overrides: Partial<ClaudeUpdateTools> & { onProgress?: ProgressSink } = {},
 ): Promise<{ version: string }> {
-  const tools = { ...defaultTools, ...overrides };
+  const tools = { ...defaultTools(overrides.onProgress), ...overrides };
   const readVersion = async (path = env.PATH): Promise<string | null> => {
     const ran = await run(execute, cli, ["--version"], { env: { ...env, PATH: path }, timeout: 10_000, killSignal: "SIGKILL", maxBuffer: 64 * 1024 });
     return ran.error ? null : ran.stdout.trim().split("\n")[0] || null;
   };
-  const install = tools.install(cli);
-  const before = await readVersion();
-  const causes: string[] = [];
-  let command = claudeUpdateCommand(cli, install);
+  const install = tools.install(cli), before = await readVersion(), causes: string[] = [];
+  let command = claudeUpdateCommand(cli, install), after = before, current = false, notAllowed = false;
 
-  const attempt = async (what: string, work: () => Promise<void>): Promise<boolean> => {
+  /** Whether the copy bots run is the newest now. */
+  const reached = async (): Promise<boolean> => {
+    resetPathCache();
+    after = await readVersion(augmentedPath());
+    return after !== null && (before === null || current || newer(after, before));
+  };
+  const attempt = async (what: string, work: (accept: Accept) => Promise<void>): Promise<boolean> => {
     try {
-      await work();
-      return true;
+      await work((version) => {
+        const better = before === null || newer(version, before);
+        if (!better) current = true;
+        return better;
+      });
+      return await reached();
     } catch (error) {
       causes.push(`${what}: ${text(error)}`);
+      if (NOT_ALLOWED.test(text(error))) notAllowed = true;
       return false;
     }
   };
-  /** A bare name is looked up again at each start, so the app's copy can take over; a path the person set cannot move. */
-  const appCopyCanTakeOver = !/[/\\\s]/.test(cli);
-  const useAppCopy = () => attempt("the app's own copy", () => tools.reinstall(cli, env));
 
-  let wanted: string | null = null;
-  let done = false;
-  if (tools.owns(cli)) {
-    done = await useAppCopy();
-  } else if (install.npmPrefix) {
-    if (install.writable) done = await attempt(`npm in ${install.npmPrefix}`, () => tools.updateNpm(install.npmPrefix!, env));
-    else causes.push(`${install.npmPrefix} belongs to another account`);
+  const owned = tools.owns(cli);
+  if (owned || install.npmPrefix) {
+    const latest = before && await tools.latest(env);
+    if (latest && !newer(latest, before)) return { version: before };
+    if (owned) {
+      if (await attempt("the app's own copy", (accept) => tools.reinstall(env, accept))) return { version: after! };
+    } else if (!install.writable) {
+      notAllowed = true;
+      causes.push(`${install.npmPrefix} belongs to another account`);
+    } else if (await attempt(`npm in ${install.npmPrefix}`, (accept) => tools.updateNpm(install.npmPrefix!, env, accept))) return { version: after! };
   } else {
+    const link = linkOf(install.path);
     const ran = await run(execute, cli, ["update"], { env, timeout: 180_000, killSignal: "SIGKILL", maxBuffer: 1024 * 1024 });
-    wanted = OFFERED.exec(ran.stdout)?.[1] ?? null;
-    const managed = PACKAGE_MANAGER.exec(`${ran.stdout}\n${ran.stderr}`)?.[1];
-    if (managed) command = managed;
-    done = !ran.error;
-    if (ran.error) causes.push(`claude update: ${text(ran.error)}\n${ran.stdout}\n${ran.stderr}`);
-    if (managed && wanted) return fail();
-  }
-
-  const reached = async (): Promise<string | null> => {
-    resetPathCache();
-    const after = await readVersion(augmentedPath());
-    if (!after) {
-      causes.push("the updated copy does not answer --version");
-      return null;
+    const said = `${ran.stdout}\n${ran.stderr}`, wanted = OFFERED.exec(ran.stdout)?.[1];
+    current = !ran.error && CURRENT.test(ran.stdout);
+    if (ran.error) causes.push(`claude update: ${text(ran.error)}\n${said}`);
+    if (await reached() && !ran.error) return { version: after! };
+    if (after === null && before !== null && link) {
+      link.restore();
+      causes.push("the updated copy did not start, so the one before is back");
+      await reached();
     }
-    const [have, want] = [parseClaudeCliVersion(after), parseClaudeCliVersion(wanted)];
-    if (have && want && !versionAtLeast(have, want)) {
-      causes.push(`the updater said ${wanted}, but ${install.path ?? cli} is still ${after}`);
-      return null;
+    const managed = PACKAGE_MANAGER.exec(said)?.[1];
+    if (managed) {
+      command = managed;
+      return fail();
     }
-    return after;
-  };
-
-  if (done) {
-    const version = await reached();
-    if (version) return { version };
+    if (!ran.error) causes.push(wanted ? `the updater said ${wanted}, but ${install.path ?? cli} is still ${after}` : `the updater changed nothing: ${said}`);
+    // It went into another copy, or this account may not write here: neither gets better by trying again.
+    notAllowed = NOT_ALLOWED.test(causes.join("\n")) || Boolean(!ran.error && wanted && after && newer(wanted, after));
   }
-  if (appCopyCanTakeOver && !tools.owns(cli) && await useAppCopy()) {
-    wanted = null;
-    const version = await reached();
-    if (version) {
-      tools.log(`[engines] Claude Code: ${install.path ?? cli} could not be updated, so the app's own copy (${version}) is used now. ${detail()}`);
-      return { version };
+  // Only plain `claude` is looked up on PATH, where the app's copy comes first; any other name or path is somebody's choice.
+  if (cli.trim() === "claude" && !owned && (notAllowed || before === null)) {
+    current = false;
+    if (await attempt("the app's own copy", (accept) => tools.reinstall(env, accept))) {
+      if (!current) tools.log(`[engines] Claude Code: ${install.path ?? cli} could not be updated, so the app's own copy (${after}) is used now. ${detail()}`);
+      return { version: after! };
     }
   }
   return fail();
@@ -148,11 +166,22 @@ export async function updateClaudeCli(
     return redactSecretsInText(causes.join("; ").replace(/\s+/g, " ").trim()).slice(0, 1500);
   }
   function fail(): never {
-    tools.log(`[engines] Claude Code update failed (runs ${install.path ?? cli}, ${before ?? "version unknown"}${install.others.length ? `; other copies: ${install.others.join(", ")}` : ""}): ${detail() || `run ${command}`}`);
-    const version = parseClaudeCliVersion(before)?.join(".");
+    tools.log(`[engines] Claude Code update failed (runs ${install.path ?? cli}, ${before ?? "version unknown"} before, ${after ?? "does not start"} now${install.others.length ? `; other copies: ${install.others.join(", ")}` : ""}): ${detail() || `run ${command}`}`);
+    const version = parseClaudeCliVersion(after)?.join(".");
     throw new ClaudeUpdateError(
       `Claude could not be updated here${version ? ` and is still version ${version}` : ""}. Run the command below on the computer that runs dusk bot, then try again.`,
       command,
     );
+  }
+}
+
+/** The native installer's `claude` is a link to one version among several it keeps. */
+function linkOf(path: string | null): { restore(): void } | null {
+  if (!path) return null;
+  try {
+    const target = readlinkSync(path);
+    return { restore() { try { rmSync(path, { force: true }); symlinkSync(target, path); } catch {} } };
+  } catch {
+    return null;
   }
 }

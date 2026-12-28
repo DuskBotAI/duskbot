@@ -49,6 +49,12 @@ export function claudeInstall(cli: string, platform: NodeJS.Platform = process.p
   return { path, npmPrefix, writable, others };
 }
 
+/** One name for one copy: `claude`, its full path and a link to it are the same. A wrapper stands for itself. */
+export function claudeCopy(cli: string): string {
+  const path = findCliCandidates(cli)[0];
+  try { return path ? realpathSync(path) : cli; } catch { return cli; }
+}
+
 const shellWord = (word: string) => /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`;
 
 /** The account to run a command as when dusk bot is a system service: the person signs in to that server as someone else. */

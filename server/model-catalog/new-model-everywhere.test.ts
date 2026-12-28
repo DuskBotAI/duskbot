@@ -65,5 +65,9 @@ describe("newerThan", () => {
     expect(catalog.newerThan("claude", "2.1.314 (Claude Code)", offered)).toEqual({ labels: ["Claude Opus 5.6"], needs: "2.1.354" });
     expect(catalog.newerThan("claude", "2.1.354 (Claude Code)", offered)).toBeNull();
     expect(catalog.newerThan("claude", null, offered)).toBeNull();
+    // only the models that need the newest release are named with it
+    const both = { default: "", options: [...offered.options, { id: "claude-fable-5-2", label: "" }] };
+    expect(catalog.newerThan("claude", "2.1.314", both)).toEqual({ labels: ["Claude Opus 5.6"], needs: "2.1.354" });
+    expect(catalog.newerThan("claude", "2.1.314", { default: "", options: both.options.slice(1) })).toEqual({ labels: ["Claude Fable 5.2"], needs: "2.1.321" });
   });
 });

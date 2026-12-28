@@ -576,10 +576,10 @@ export class ProviderRegistry {
     if (snapshot.update) return { ...snapshot, update: { ...snapshot.update, command: command() } };
     const ahead = instance.modelCatalogKey ? this.modelCatalog?.newerThan(instance.modelCatalogKey, snapshot.version, instance.models) : null;
     if (!ahead) return snapshot;
-    const names = new Intl.ListFormat("en", { type: "conjunction" }).format(ahead.labels);
+    const names = new Intl.ListFormat("en", { type: "conjunction" }).format(ahead.labels.map((label) => label.replace(/^Claude /, "")));
     return { ...snapshot, update: {
       title: "Update Claude Code",
-      message: `${names} ${ahead.labels.length > 1 ? "are" : "is"} made for Claude Code ${ahead.needs} or newer. Until you update it, long chats are shortened sooner than they need to be.`,
+      message: `${names} ${ahead.labels.length > 1 ? "need" : "needs"} Claude Code ${ahead.needs} or newer.`,
       command: command(),
     } };
   }

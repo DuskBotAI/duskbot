@@ -149,7 +149,8 @@ names and order on top, so a new model shows up without an app release.
   engine reads xAI's `GET /models` with the saved key. Connected API-key
   providers read their own `GET /models`. Claude Code names the current model of
   each line in its answer to the stream-json `initialize` request (no prompt is
-  sent and no model runs); those join our list, which also keeps the older
+  sent and no model runs). It is asked signed out, in an empty home of its own, once a day or
+  when the installed copy changes; those join our list, which also keeps the older
   models Claude Code still runs but no longer names.
 - **dusk.bot's list for the rest.** Gemini CLI, Droid, MiniMax and Grok Build
   cannot say which models they run, so new ones come from
@@ -172,11 +173,17 @@ names and order on top, so a new model shows up without an app release.
 - **A model newer than the installed engine** stays in the list with an "Update
   Claude Code" notice when the list names the version it needs. If Claude
   refuses a model or is overloaded, that turn runs on the next older model of
-  the same line and the chat says so.
+  the same line that costs no more (Opus 5.6 to 5.5, not 5.5 to 5) and the chat
+  says so; with none, the turn says the model is not available.
 - **Update Claude** updates the copy the bots run, in the folder it lives in, and
-  reads its version again before it says it worked. A copy that belongs to
-  another account (a root-owned npm folder) is left alone and dusk bot's own
-  copy takes its place. When neither works, the app shows the command to run and
+  says it worked only when that copy answers with a newer version or was current
+  already. An npm copy is fetched into a folder beside it and moved in once it
+  answers `--version`; if it then fails in its place, the one before comes back.
+  Bots on that copy wait meanwhile. On Windows a program that runs cannot be
+  replaced: the move is refused, nothing changes, and the app shows the command.
+  A copy that belongs to another account (a root-owned npm folder) is left alone
+  and dusk bot's own copy takes its place, for plain `claude` only, never for
+  another command name or path. When neither works, the app shows the command to run and
   the server log has the cause (`[engines] Claude Code update failed`).
 - **Codex itself is kept current.** ChatGPT offers a new model to Codex only
   from a Codex version on (GPT-6.3 Astra needs codex-cli 0.177.1). Where Codex

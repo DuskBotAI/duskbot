@@ -62,6 +62,7 @@ const args = process.argv.slice(2);
 if (args[0] === "probe" || args[0] === "update") writeFileSync(join(${JSON.stringify(home)}, args[0] + "-env.json"), JSON.stringify(process.env));
 if (args[0] === "auth") console.log(JSON.stringify({ loggedIn: true, authMethod: "claude.ai", apiProvider: "firstParty" }));
 else if (args.at(-1) === "--version") console.log("9.9.9 (Claude Code)");
+else if (args[0] === "update") console.log("Claude Code is up to date (9.9.9)");
 `);
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
     instances: {

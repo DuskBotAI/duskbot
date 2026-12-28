@@ -1,8 +1,10 @@
 // No sudo, no shell, no terminal: the package name comes from the driver's own install descriptor, never a request, and
 // npm runs with a fixed argument list as this process's user into an app-owned prefix.
-import { mkdirSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, dirname, join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
+import { CLAUDE_CODE_PACKAGE } from "./claude-install.ts";
 import type { EngineInstall, StandaloneRelease } from "./contracts.ts";
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "./config.ts";
 import { npmEnginesPrefix } from "./engine-roots.ts";
@@ -128,15 +130,118 @@ function npmInstallEnv(base: NodeJS.ProcessEnv = process.env, path: string = aug
 const npmInstallArgs = (prefix: string, pkg: string, version = "latest"): string[] =>
   ["install", "-g", "--prefix", prefix, "--loglevel=error", "--include=optional", `--allow-scripts=${pkg}`, `${pkg}@${version}`];
 
-/** Updates a package in the npm folder it already lives in, whatever npm's own default folder is. */
-export async function updateNpmPackageIn(prefix: string, pkg: string, options: { env?: NodeJS.ProcessEnv; timeoutMs?: number } = {}): Promise<void> {
-  await runInstall(pkg, npmInstallArgs(prefix, pkg), npmInstallEnv(options.env), prefix, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  resetPathCache();
+/** npm's name for the newest release, or null when it cannot say. */
+export async function npmLatest(pkg: string, base?: NodeJS.ProcessEnv): Promise<string | null> {
+  const asked = await runNpm(["view", `${pkg}@latest`, "version", "--loglevel=error"], npmInstallEnv(base), tmpdir(), PROBE_TIMEOUT_MS).catch(() => null);
+  return asked?.code === 0 ? /^\d+\.\d+\.\d+$/m.exec(stripVTControlCharacters(asked.output))?.[0] ?? null : null;
 }
+
+const STAGE = ".dusk-stage-";
+const replacing = new Map<string, Promise<void>>();
+
+interface ReplaceOptions extends Pick<InstallOptions, "env" | "path" | "timeoutMs" | "onProgress" | "npm" | "version"> {
+  /** The command the package provides; it has to answer `--version`. */
+  cli: string;
+  /** Says no to a proven copy before it goes in; the folder then stays as it was. */
+  accept?: (version: string) => boolean;
+}
+
+/** Puts the newest `pkg` in the npm folder `prefix`, whatever npm's own default folder is. npm works in a folder beside the
+ * one in use, and only a copy that answers `--version` there is moved in; when it does not answer in its place either, the
+ * one before comes back. Windows refuses to move a folder whose program is running, and then nothing has changed. */
+export function replaceNpmPackage(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
+  const key = `${prefix} ${pkg}`;
+  const run = replacing.get(key) ?? replaceOnce(prefix, pkg, options).finally(() => replacing.delete(key));
+  replacing.set(key, run);
+  return run;
+}
+
+const binDirOf = (prefix: string) => process.platform === "win32" ? prefix : join(prefix, "bin");
+const shimsOf = (cli: string) => process.platform === "win32" ? [cli, `${cli}.cmd`, `${cli}.ps1`] : [cli];
+
+async function replaceOnce(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
+  const modules = npmModulesDir(prefix), home = join(modules, pkg), bin = binDirOf(prefix);
+  mkdirSync(dirname(home), { recursive: true });
+  mkdirSync(bin, { recursive: true });
+  recoverStages(modules, pkg);
+  const stage = mkdtempSync(join(modules, `${STAGE}${process.pid}-`)), kept = join(stage, "before");
+  try {
+    const env = npmInstallEnv(options.env, options.path), args = npmInstallArgs(stage, pkg, options.version);
+    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS, fresh = join(binDirOf(stage), shimsOf(options.cli).at(process.platform === "win32" ? 1 : 0)!);
+    await measuredInstall(pkg, args, env, stage, timeoutMs, options);
+    if (!existsSync(fresh)) throw new Error(`${pkg} installed, but it did not provide a \`${options.cli}\` command. Check the package name in this engine's install descriptor.`);
+    // npm exits 0 even after dropping an optional dependency it failed to download; a second run fetches it.
+    let proof = await proveCli(fresh, env);
+    if ("failure" in proof) {
+      await runInstall(pkg, args, env, stage, timeoutMs, options.npm);
+      proof = await proveCli(fresh, env);
+    }
+    if ("failure" in proof) throw new Error(doesNotStart(pkg, options.cli, proof.failure));
+    if (options.accept && !options.accept(proof.version)) return;
+
+    const undo: Array<() => void> = [];
+    try {
+      mkdirSync(kept);
+      const move = async (from: string, to: string, aside: string) => {
+        if (present(to)) {
+          await renameWhenFree(to, aside);
+          undo.unshift(() => { rmSync(to, { recursive: true, force: true }); renameSync(aside, to); });
+        } else undo.unshift(() => rmSync(to, { recursive: true, force: true }));
+        renameSync(from, to);
+      };
+      await move(join(npmModulesDir(stage), pkg), home, join(kept, "package"));
+      for (const shim of shimsOf(options.cli)) if (present(join(binDirOf(stage), shim))) await move(join(binDirOf(stage), shim), join(bin, shim), join(kept, `bin-${shim}`));
+      proof = await proveCli(join(bin, shimsOf(options.cli).at(process.platform === "win32" ? 1 : 0)!), env);
+      if ("failure" in proof) throw new Error(doesNotStart(pkg, options.cli, proof.failure));
+    } catch (error) {
+      for (const step of undo) step();
+      throw error;
+    }
+  } finally {
+    rmSync(stage, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    resetPathCache();
+  }
+}
+
+const present = (path: string): boolean => { try { lstatSync(path); return true; } catch { return false; } };
+
+/** A server that stopped between the two moves left the copy before in its stage: it goes back, then the stage goes. */
+function recoverStages(modules: string, pkg: string): void {
+  for (const name of readdirSync(modules)) {
+    const pid = Number(new RegExp(`^\\${STAGE}(\\d+)-`).exec(name)?.[1]);
+    if (!pid || (pid !== process.pid && processAlive(pid) && Date.now() - statSync(join(modules, name)).mtimeMs < 60 * 60_000)) continue;
+    const kept = join(modules, name, "before", "package");
+    if (!present(join(modules, pkg)) && present(kept)) renameSync(kept, join(modules, pkg));
+    rmSync(join(modules, name), { recursive: true, force: true });
+  }
+}
+
+function processAlive(pid: number): boolean {
+  try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === "EPERM"; }
+}
+
+/** Windows keeps a folder in place for a moment after the program in it ended. */
+async function renameWhenFree(from: string, to: string): Promise<void> {
+  for (let tries = 0; ; tries += 1) {
+    try { return renameSync(from, to); } catch (error) {
+      if (process.platform !== "win32" || tries >= 9) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+}
+
+const doesNotStart = (pkg: string, cli: string, failure: string) =>
+  `npm installed ${pkg}, but \`${cli}\` does not start: ${failure}\nnpm can leave out a platform package when its download fails, even after a retry. Check this server's network connection, then install again from Settings.`;
 
 async function installOnce(pkg: string, options: InstallOptions): Promise<void> {
   const prefix = enginesPrefix(options.baseDir);
   mkdirSync(prefix, { recursive: true });
+  // The app's folder is first on PATH, so a Claude that does not start there would hide a working one.
+  if (pkg === CLAUDE_CODE_PACKAGE && options.cli) {
+    await replaceNpmPackage(prefix, pkg, { ...options, cli: options.cli });
+    registerPathDir(enginesBinDir(options.baseDir));
+    return;
+  }
   const env = npmInstallEnv(options.env, options.path);
   const args = npmInstallArgs(prefix, pkg, options.version);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -155,7 +260,7 @@ async function installOnce(pkg: string, options: InstallOptions): Promise<void> 
   await runInstall(pkg, args, env, prefix, timeoutMs, options.npm);
   failure = await probeCli(installed, env);
   if (failure === null) return;
-  throw new Error(`npm installed ${pkg}, but \`${options.cli}\` does not start: ${failure}\nnpm can leave out a platform package when its download fails, even after a retry. Check this server's network connection, then install again from Settings.`);
+  throw new Error(doesNotStart(pkg, options.cli, failure));
 }
 
 export function npmModulesDir(prefix: string, platform: NodeJS.Platform = process.platform): string {
@@ -200,13 +305,18 @@ async function runInstall(pkg: string, args: string[], env: NodeJS.ProcessEnv, p
 }
 
 /** A throwing Node launcher prints its source line first, so its `Error:` line is the one worth showing. */
-function probeCli(cli: string, env: NodeJS.ProcessEnv): Promise<string | null> {
+const probeCli = async (cli: string, env: NodeJS.ProcessEnv): Promise<string | null> => {
+  const proof = await proveCli(cli, env);
+  return "failure" in proof ? proof.failure : null;
+};
+
+function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string }> {
   return new Promise((resolveProbe) => {
     execCli(cli, ["--version"], { env: { ...env, PATH: augmentedPath() }, timeout: PROBE_TIMEOUT_MS, killSignal: "SIGKILL", maxBuffer: MAX_OUTPUT }, (error, stdout, stderr) => {
-      if (!error) return resolveProbe(null);
+      if (!error) return resolveProbe({ version: stdout.trim() });
       const lines = stripVTControlCharacters(`${stderr ?? ""}\n${stdout}`).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       const said = lines.find((line) => /^\w*Error: /.test(line)) ?? lines[0] ?? error.message;
-      resolveProbe(said.slice(0, 400));
+      resolveProbe({ failure: said.slice(0, 400) });
     });
   });
 }

@@ -9887,5 +9887,16 @@
   "mobile.settings.addAccount": "Weiteres Konto hinzufügen",
   "mobile.settings.otherAccount": "Hier ebenfalls angemeldet. Zum Wechseln tippen.",
   "mobile.settings.signOutAccountTitle": "Von {email} abmelden?",
-  "mobile.settings.signOutAccountBody": "Die dusk clouds dieses Kontos werden von diesem Telefon entfernt, samt Benachrichtigungen und den hier gespeicherten Chats. Deine anderen Konten bleiben angemeldet."
+  "mobile.settings.signOutAccountBody": "Die dusk clouds dieses Kontos werden von diesem Telefon entfernt, samt Benachrichtigungen und den hier gespeicherten Chats. Deine anderen Konten bleiben angemeldet.",
+  "trialHold.title": "Deine kostenlose Testphase ist pausiert.",
+  "trialHold.calm": "Nichts verloren, nichts berechnet.",
+  "trialHold.why": "Deine Cloud hat viel gearbeitet, während keiner deiner Bots etwas zu tun hatte. Deshalb haben wir sie pausiert.",
+  "trialHold.kept": "Deine Bots, Chats und Dateien sind bis zum {date} sicher. Starte den Tarif, und es geht sofort weiter.",
+  "trialHold.keptPlain": "Deine Bots, Chats und Dateien sind bis zum {date} sicher.",
+  "trialHold.keptNoDate": "Deine Bots, Chats und Dateien sind vorerst sicher.",
+  "trialHold.start": "Meinen Tarif starten",
+  "trialHold.opened": "Schließe es im Browser ab. Deine Cloud kommt von selbst zurück, sobald der Tarif startet.",
+  "trialHold.wrong": "Glaubst du, das ist ein Fehler? Wir sehen es uns an.",
+  "trialHold.write": "Schreib uns",
+  "trialHold.mailSubject": "Meine kostenlose Testphase ist pausiert"
 }

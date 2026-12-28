@@ -7007,5 +7007,16 @@
   "giveFeedback.historyOneImage": "画像 1 枚",
   "giveFeedback.historyImages": "画像 {n} 枚",
   "settings.docs.ws.showThisMac": "サーバーメニューにこの Mac を表示",
-  "settings.docs.ws.showThisComputer": "サーバーメニューにこのコンピュータを表示"
+  "settings.docs.ws.showThisComputer": "サーバーメニューにこのコンピュータを表示",
+  "trialHold.title": "無料トライアルを一時停止しました。",
+  "trialHold.calm": "失われたものはなく、料金も発生していません。",
+  "trialHold.why": "どのボットも動いていない間に Cloud の負荷が高い状態だったため、一時停止しました。",
+  "trialHold.kept": "ボット、チャット、ファイルは {date} まで安全に保管されます。プランを開始すると、すぐに続けられます。",
+  "trialHold.keptPlain": "ボット、チャット、ファイルは {date} まで安全に保管されます。",
+  "trialHold.keptNoDate": "ボット、チャット、ファイルは今のところ安全に保管されています。",
+  "trialHold.start": "プランを開始",
+  "trialHold.opened": "ブラウザで手続きを完了してください。プランが始まると、Cloud は自動的に戻ります。",
+  "trialHold.wrong": "間違いだと思われる場合は、こちらで確認します。",
+  "trialHold.write": "メールで連絡する",
+  "trialHold.mailSubject": "無料トライアルが一時停止されました"
 }

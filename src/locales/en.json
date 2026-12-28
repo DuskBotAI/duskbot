@@ -10624,5 +10624,16 @@
   "pausedCloud.keptPlain": "Your bots and their chats are kept until {date}.",
   "pausedCloud.keptNoDate": "Your bots and their chats are kept for now.",
   "pausedCloud.buyBack": "Buy back my cloud",
-  "pausedCloud.opened": "Finish checking out in your browser. Your cloud comes back as soon as it's paid."
+  "pausedCloud.opened": "Finish checking out in your browser. Your cloud comes back as soon as it's paid.",
+  "trialHold.title": "Your free trial is paused.",
+  "trialHold.calm": "Nothing was lost. You weren't charged.",
+  "trialHold.why": "Your cloud was working hard while none of your bots were, so we paused it.",
+  "trialHold.kept": "Your bots, chats and files are safe until {date}. Start the plan to carry on right away.",
+  "trialHold.keptPlain": "Your bots, chats and files are safe until {date}.",
+  "trialHold.keptNoDate": "Your bots, chats and files are safe for now.",
+  "trialHold.start": "Start my plan",
+  "trialHold.opened": "Finish in your browser. Your cloud comes back by itself once the plan starts.",
+  "trialHold.wrong": "Think this is a mistake? We'll take a look.",
+  "trialHold.write": "Write to us",
+  "trialHold.mailSubject": "My free trial is paused"
 }

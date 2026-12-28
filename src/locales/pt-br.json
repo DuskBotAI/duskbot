@@ -6128,5 +6128,16 @@
   "giveFeedback.historyOneImage": "1 imagem",
   "giveFeedback.historyImages": "{n} imagens",
   "settings.docs.ws.showThisMac": "Mostrar este Mac no menu de servidores",
-  "settings.docs.ws.showThisComputer": "Mostrar este computador no menu de servidores"
+  "settings.docs.ws.showThisComputer": "Mostrar este computador no menu de servidores",
+  "trialHold.title": "Seu teste grátis está pausado.",
+  "trialHold.calm": "Nada foi perdido. Nada foi cobrado.",
+  "trialHold.why": "Seu Cloud estava trabalhando muito sem que nenhum dos seus bots estivesse ativo, então nós o pausamos.",
+  "trialHold.kept": "Seus bots, chats e arquivos estão seguros até {date}. Inicie o plano para continuar na hora.",
+  "trialHold.keptPlain": "Seus bots, chats e arquivos estão seguros até {date}.",
+  "trialHold.keptNoDate": "Seus bots, chats e arquivos estão seguros por enquanto.",
+  "trialHold.start": "Iniciar meu plano",
+  "trialHold.opened": "Conclua no navegador. Seu Cloud volta sozinho assim que o plano começar.",
+  "trialHold.wrong": "Acha que houve um engano? Vamos verificar.",
+  "trialHold.write": "Escreva para nós",
+  "trialHold.mailSubject": "Meu teste grátis está pausado"
 }

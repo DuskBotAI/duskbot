@@ -6251,5 +6251,16 @@
   "giveFeedback.historyOneImage": "1 obraz",
   "giveFeedback.historyImages": "Obrazy: {n}",
   "settings.docs.ws.showThisMac": "Pokazuj ten Mac w menu serwerów",
-  "settings.docs.ws.showThisComputer": "Pokazuj ten komputer w menu serwerów"
+  "settings.docs.ws.showThisComputer": "Pokazuj ten komputer w menu serwerów",
+  "trialHold.title": "Twój bezpłatny okres próbny jest wstrzymany.",
+  "trialHold.calm": "Nic nie przepadło. Nic nie pobraliśmy.",
+  "trialHold.why": "Twoja chmura intensywnie pracowała, gdy żaden z Twoich botów nie był zajęty, więc ją wstrzymaliśmy.",
+  "trialHold.kept": "Twoje boty, czaty i pliki są bezpieczne do {date}. Uruchom plan, aby od razu wrócić do pracy.",
+  "trialHold.keptPlain": "Twoje boty, czaty i pliki są bezpieczne do {date}.",
+  "trialHold.keptNoDate": "Twoje boty, czaty i pliki są na razie bezpieczne.",
+  "trialHold.start": "Uruchom mój plan",
+  "trialHold.opened": "Dokończ w przeglądarce. Chmura wróci sama, gdy plan się rozpocznie.",
+  "trialHold.wrong": "Myślisz, że to pomyłka? Sprawdzimy to.",
+  "trialHold.write": "Napisz do nas",
+  "trialHold.mailSubject": "Mój bezpłatny okres próbny jest wstrzymany"
 }

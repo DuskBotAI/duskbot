@@ -63,6 +63,8 @@ test("another Cloud of the person's own that isn't running shows what it is, nev
   assert.deepEqual(cloudScreen({ ...CLIENT_A, status: "setting_up", setup: { step: "starting" } }), { screen: "setup", step: "starting" }, "being set up: its setup, as before");
   assert.deepEqual(cloudScreen({ ...CLIENT_A, status: "payment_problem", payment: { fixBy: 1_900_000_000_000 } }), { screen: "payment", name: "Client A", deleteAt: 1_900_000_000_000 },
     "a failed payment is bought back by its card, never a new plan");
+  assert.deepEqual(cloudScreen({ ...CLIENT_A, status: "payment_problem", payment: { fixBy: 1_900_000_000_000, trial: true, trialHold: { since: 5 } } }),
+    { screen: "payment", name: "Client A", deleteAt: 1_900_000_000_000, trial: true, trialHold: { since: 5 } }, "a trial paused early says so");
   for (const status of ["ready", "offline"]) assert.equal(cloudScreen({ ...CLIENT_A, status }), null, `${status}: it opens`);
   // The running one opens as always.
   const w = world({ state: { ...connected(), clouds: [CLIENT_A] } });

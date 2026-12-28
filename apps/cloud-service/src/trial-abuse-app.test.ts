@@ -144,6 +144,7 @@ it("a page that still promised a trial is told once, in plain words, and the nex
   expect(refused).toMatchObject({ status: 409, body: { code: "trial_smaller" } });
   expect(refused.body.error).toContain("hello@dusk.bot"); expect(refused.body.error).not.toMatch(/domain|risk|abuse|address|score/i);
   expect(f.state().checkouts).toHaveLength(0);
+  f.advance(4_000);
   const paid = await f.checkout(cookie, "pro");
   expect(paid.status).toBe(200);
   const sub = await f.pay(paid.body.checkoutId!);
@@ -157,6 +158,7 @@ it("high: a second trial from one throwaway domain is refused, stays refused as 
   const cookie = await f.login("other@wikinime.com");
   const seen = await f.catalog(cookie, "203.0.113.4");
   expect(seen).not.toHaveProperty("trialDays"); expect(seen.trialNote).toContain("paid from day one");
+  f.advance(4_000);
   const opened = await f.checkout(cookie, "plus", "203.0.113.4");
   expect(opened.status).toBe(200);
   expect(f.state().checkouts.at(-1)!.trialDays).toBeUndefined();
@@ -236,7 +238,7 @@ it("blocks a trial cloud the provider locked for abuse: stopped, never charged, 
 });
 
 it.each<[string, (f: Awaited<ReturnType<typeof fixture>>) => Promise<StoredCloud>]>([
-  ["a customer who paid from day one", async f => { const cookie = await f.login("ana@verve.family"); await f.checkout(cookie, "pro"); const opened = await f.checkout(cookie, "pro"); return f.billing.clouds.get((await f.pay(opened.body.checkoutId!)).cloudId!)!; }],
+  ["a customer who paid from day one", async f => { const cookie = await f.login("ana@verve.family"); await f.checkout(cookie, "pro"); f.advance(4_000); const opened = await f.checkout(cookie, "pro"); return f.billing.clouds.get((await f.pay(opened.body.checkoutId!)).cloudId!)!; }],
   ["a trial that turned into a paid plan", async f => { const t = await f.trial("maria.lopez@gmail.com"); f.advance(3 * DAY); for (const d of f.billing.fake!.renew(t.sub.providerSubscriptionId!)) f.billing.service.handleWebhook(d.headers, d.body); return t.cloud; }],
   ["a trial past its end whose charge is on its way", async f => { const t = await f.trial("maria.lopez@gmail.com"); f.advance(3 * DAY + MINUTE); return t.cloud; }],
   ["a comp an admin gave", async f => { const cookie = await f.login("maria.lopez@gmail.com"); void cookie; const owner = { id: f.accountId("maria.lopez@gmail.com"), email: "maria.lopez@gmail.com" }; const g = await f.billing.operator.grant(owner, { bundle: "pro", interval: "month", source: "admin_comp", amountCents: 0 }); return f.billing.clouds.get(f.state().subscriptions.find(row => row.id === g.subscriptionId)!.cloudId!)!; }],
@@ -468,73 +470,146 @@ describe("a trial the operator blocks by hand", () => {
 type Fixture = Awaited<ReturnType<typeof fixture>>;
 const subOf = (f: Fixture, id: string) => f.state().subscriptions.find(row => row.id === id)!;
 /** analytics works and has seen other people */
-const seesPeople = (f: Fixture) => f.sink.insert({ id: `ev_${Math.random()}`, name: "page_view", at: f.now(), accountId: null, props: {} });
+const seesPeople = async (f: Fixture, people = 3) => { for (let n = 0; n < people; n++) f.app.analytics.track("page_view", { accountId: `acct_reader${n}` }); };
+/** five other trials were blocked for abuse a moment ago */
+const underAttack = (f: Fixture, trials = 5) => { for (let n = 0; n < trials; n++) f.state().trialChecks!.push({ id: `tc_gone${n}_${f.now()}`, accountId: `acct_gone${n}`, at: f.now(), expiresAt: f.now() + 30 * DAY, score: 0, signals: [], keys: [], ranAt: f.now(), blockedAt: f.now() }); };
+const seen = (f: Fixture, email: string) => f.app.analytics.track("page_view", { accountId: f.accountId(email) });
+const olderBy = (f: Fixture, email: string, ms: number) => { f.app.auth.accountByEmail(email)!.createdAt -= ms; };
+const checkOf = (f: Fixture, email: string) => f.state().trialChecks!.find(row => row.accountId === f.accountId(email))!;
+/** a few seconds on: a second click that is a new decision */
+const decides = (f: Fixture) => f.advance(4_000);
 const desktop = (f: Fixture, accountId: string, name: string, platform = "linux") => void (f.app.auth.directory().sessions as unknown as Array<Record<string, unknown>>).push({ id: `s_${Math.random()}`, accountId, kind: "desktop", name, platform, appVersion: null, createdAt: f.now(), lastSeenAt: f.now(), expiresAt: f.now() + 90 * DAY, tokenHash: `h${Math.random()}` });
 
 describe("a trial's start", () => {
-  it("a script gets no trial, is told once, and can buy; a person seen on the page or signed in with google starts one", async () => {
-    const f = await fixture(); await seesPeople(f);
+  it("in an attack a script gets no trial, is told once, and can buy; a person seen on the page or signed in with google starts one", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f);
     const script = await f.login("first.last@gmail.com");
     expect(await f.catalog(script)).toMatchObject({ trialDays: 3 });
     const refused = await f.checkout(script, "plus");
-    expect(refused).toMatchObject({ status: 409, body: { code: "trial_unavailable" } }); expect(refused.body.error).not.toMatch(/script|activity|risk|score/i);
+    expect(refused).toMatchObject({ status: 409, body: { code: "trial_unavailable" } }); expect(refused.body.error).not.toMatch(/script|activity|risk|score|attack/i);
+    expect(await f.catalog(script)).not.toHaveProperty("trialDays"); decides(f);
     const bought = await f.checkout(script, "plus"), sub = await f.pay(bought.body.checkoutId!);
     expect(sub).toMatchObject({ status: "active", totalCents: 2000 }); expect(sub.trialEndsAt).toBeUndefined();
-    const reader = await f.login("maria.lopez@gmail.com");
-    await f.sink.insert({ id: "ev_r", name: "page_view", at: f.now(), accountId: f.accountId("maria.lopez@gmail.com"), props: {} });
+    const reader = await f.login("maria.lopez@gmail.com"); seen(f, "maria.lopez@gmail.com");
     expect((await f.checkout(reader, "plus")).status).toBe(200);
     const google = await f.login("work.nora@gmail.com");
     (f.app.auth.directory().identities as Identity[]).push({ accountId: f.accountId("work.nora@gmail.com"), provider: "google", subject: "sub-9", email: "work.nora@gmail.com", label: null, addedAt: f.now() });
     expect((await f.checkout(google, "plus")).status).toBe(200);
   });
-  it("a person who turned analytics off is never held to it, and one seen later gets the trial back", async () => {
-    const f = await fixture(); await seesPeople(f);
-    const quiet = await f.login("quiet.person@gmail.com"); const off = await fetch(`${f.origin}/v1/account/analytics`, { method: "PUT", headers: { cookie: quiet, origin: f.origin, "content-type": "application/json", [CSRF_HEADER]: f.csrf.get(quiet)! }, body: JSON.stringify({ optOut: true }) });
-    expect(await off.json()).toMatchObject({ optOut: true });
-    expect((await f.checkout(quiet, "plus")).status).toBe(200);
-    const late = await f.login("late.loader@gmail.com");
-    expect((await f.checkout(late, "plus")).status).toBe(409); expect(await f.catalog(late)).not.toHaveProperty("trialDays");
-    await f.sink.insert({ id: "ev_l", name: "page_view", at: f.now(), accountId: f.accountId("late.loader@gmail.com"), props: {} });
-    f.advance(MINUTE); await f.checkout(late, "plus");
-    expect(await f.catalog(late)).toMatchObject({ trialDays: 3 });
+  it("in quiet times the same script starts its trial, on any plan, and the operator sees the facts for no points and that no attack is on", async () => {
+    const f = await fixture(); underAttack(f, 4); await seesPeople(f);
+    const cookie = await f.login("first.last@gmail.com");
+    expect((await f.checkout(cookie, "pro")).status).toBe(200);
+    expect(f.state().checkouts.at(-1)).toMatchObject({ trialDays: 3 }); expect(f.state().checkouts.at(-1)!.trialSmall).toBeUndefined(); expect(checkOf(f, "first.last@gmail.com")).toMatchObject({ level: "low", signals: expect.arrayContaining(["scripted_signup"]) });
+    const admin = await f.login("admin@example.test"), read = async () => { const all = await (await f.page(`/v1/admin/users?q=first.last&fresh=${Math.random()}`, undefined, admin)).json() as { trialAttack: object; users: Array<{ trialScore: { attack: object; signup: { score: number; facts: Array<{ fact: string; points: number }> } } }> }; return { attack: all.trialAttack, one: all.users[0]!.trialScore }; };
+    const quiet = await read();
+    expect(quiet.attack).toEqual({ on: false, blocked: 4, needed: 5, hours: 24 }); expect(quiet.one.attack).toEqual(quiet.attack);
+    expect(quiet.one.signup.facts.find(fact => fact.fact === "scripted_signup")!.points).toBe(0); expect(quiet.one.signup.facts.reduce((sum, fact) => sum + fact.points, 0)).toBe(quiet.one.signup.score);
+    f.advance(MINUTE); f.state().trialChecks!.find(row => row.accountId === "acct_gone0")!.allowedAt = f.now(); f.state().trialChecks!.push({ ...f.state().trialChecks!.find(row => row.accountId === "acct_gone1")!, id: "tc_five", accountId: "acct_five" });
+    expect((await read()).attack).toMatchObject({ on: false, blocked: 4 });
+    f.advance(DAY); await seesPeople(f); expect((await read()).attack).toMatchObject({ on: false, blocked: 0 });
   });
-  it("a kind of card whose trials were just blocked ends the next unseen account's trial as the card is told, and nobody else's", async () => {
-    const f = await fixture(); await seesPeople(f);
-    const names = ["annabel", "bertrand", "cornelia"], made = [];
-    for (const name of names) { await f.sink.insert({ id: `ev_${name}`, name: "page_view", at: f.now(), accountId: null, props: {} }); const cookie = await f.login(`${name}@gmail.com`); f.app.auth.accountByEmail(`${name}@gmail.com`)!.createdAt -= HOUR; made.push(await f.pay((await f.checkout(cookie, "plus")).body.checkoutId!)); }
-    const next = async (email: string, seen: boolean) => {
-      const cookie = await f.login(email); f.app.auth.accountByEmail(email)!.createdAt -= 10 * MINUTE;
-      if (seen) await f.sink.insert({ id: `ev_${email}`, name: "page_view", at: f.now(), accountId: f.accountId(email), props: {} });
-      const opened = await f.checkout(cookie, "plus"); return { cookie, sub: await f.pay(opened.body.checkoutId!) };
-    };
-    for (const sub of made.slice(0, 2)) await f.billing.clouds.suspend(sub.cloudId!, "abuse");
-    f.advance(MINUTE); expect((await next("dominique@gmail.com", false)).sub.trialRefused).toBeUndefined();
-    await f.billing.clouds.suspend(made[2]!.cloudId!, "abuse"); f.advance(MINUTE);
-    expect((await next("ferdinand@gmail.com", true)).sub.trialRefused).toBeUndefined();
-    const caught = await next("gwendolyn@gmail.com", false);
-    expect(caught.sub).toMatchObject({ status: "ended", trialRefused: "card_used", trialCardGroup: true });
+  it("someone new in the released desktop app starts the trial on either plan, right after the code or minutes later, in an attack", async () => {
+    for (const wait of [2_000, 3 * MINUTE]) for (const plan of ["starter", "pro"]) {
+      const f = await fixture(); underAttack(f); await seesPeople(f);
+      const app = (path: string, body: unknown, token?: string) => fetch(`${f.origin}${path}`, { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+      const { attempt } = await (await app("/api/cloud/app/sign-in/start", { email: "new.customer@gmail.com", deviceName: "MacBook-Pro.local", platform: "darwin", appVersion: "0.2.50" })).json() as { attempt: string };
+      const code = f.mailer.outbox.findLast(mail => mail.to === "new.customer@gmail.com")!.text.match(/\b\d{8}\b/)![0], signed = await (await app("/api/cloud/app/sign-in/verify", { attempt, code })).json() as Record<string, unknown>;
+      const token = Object.values(signed).find((value): value is string => typeof value === "string" && value.startsWith("omc_"))!;
+      f.advance(wait); await seesPeople(f);
+      expect([wait, plan, (await app("/api/cloud/desktop/checkout", { plan, source: "app_settings" }, token)).status]).toEqual([wait, plan, 200]);
+      expect(f.state().checkouts.at(-1)).toMatchObject({ trialDays: 3 }); expect(checkOf(f, "new.customer@gmail.com").signals).toEqual(["fresh_account"]);
+    }
+  });
+  it("a web checkout of an account with an app, or opened from the app, is not judged by silence", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f);
+    const paired = await f.login("paired.person@gmail.com"); desktop(f, f.accountId("paired.person@gmail.com"), "kitchen-box"); expect((await f.checkout(paired, "plus")).status).toBe(200);
+    const phone = await f.login("phone.person@gmail.com"); f.app.analytics.track("app_paired", { accountId: f.accountId("phone.person@gmail.com") }); expect((await f.checkout(phone, "plus")).status).toBe(200);
+    const from = await f.login("from.app@gmail.com"), answer = await f.page("/v1/billing/checkout", { kind: "cart", cart: { interval: "month", license: { kind: "none" }, desktop: { kind: "shared_s", region: "us-west-2" } }, source: "app_card" }, from); expect(answer.status).toBe(200);
+  });
+  it.each([["sec-gpc", "1"], ["dnt", "1"]])("a browser that sends %s is not known, never unseen, then and later", async (header, value) => {
+    const f = await fixture(); underAttack(f); await seesPeople(f);
+    const cookie = await f.login("honest.brave@gmail.com"), cart = { kind: "cart", cart: { interval: "month", license: { kind: "none" }, desktop: { kind: "shared_s", region: "us-west-2" } } };
+    expect((await f.page("/v1/billing/checkout", cart, cookie, undefined, { [header]: value })).status).toBe(200);
+    expect(checkOf(f, "honest.brave@gmail.com")).toMatchObject({ quiet: true, signals: ["fresh_account"] });
+    // the same person from another browser, after a restart
+    await f.restart(); await seesPeople(f); f.advance(61_000); expect((await f.checkout(cookie, "plus")).status).toBe(200);
+  });
+  it("a person who turned analytics off is not known either", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f);
+    const quiet = await f.login("quiet.person@gmail.com"), off = await fetch(`${f.origin}/v1/account/analytics`, { method: "PUT", headers: { cookie: quiet, origin: f.origin, "content-type": "application/json", [CSRF_HEADER]: f.csrf.get(quiet)! }, body: JSON.stringify({ optOut: true }) });
+    expect(await off.json()).toMatchObject({ optOut: true }); expect((await f.checkout(quiet, "plus")).status).toBe(200);
+  });
+  it("while analytics is quiet for ten minutes, or only one other account is seen, nobody is unseen", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f); f.advance(11 * MINUTE);
+    expect((await f.checkout(await f.login("during.outage@gmail.com"), "plus")).status).toBe(200);
+    for (let n = 0; n < 5; n++) await seesPeople(f, 1);
+    expect((await f.checkout(await f.login("one.reader@gmail.com"), "plus")).status).toBe(200);
+  });
+  it("silence is judged anew each time: activity, or the attack's end, gives the trial back at once, and nothing of it is held", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f);
+    const late = await f.login("late.loader@gmail.com"), other = await f.login("other.loader@gmail.com");
+    expect((await f.checkout(late, "plus")).status).toBe(409); expect((await f.checkout(other, "plus")).status).toBe(409); expect(await f.catalog(late)).not.toHaveProperty("trialDays");
+    seen(f, "late.loader@gmail.com"); expect(await f.catalog(late)).toMatchObject({ trialDays: 3 }); decides(f);
+    expect((await f.checkout(late, "plus")).status).toBe(200); expect(f.state().checkouts.at(-1)).toMatchObject({ trialDays: 3 });
+    for (const row of f.state().trialChecks!) delete row.blockedAt;
+    expect(await f.catalog(other)).toMatchObject({ trialDays: 3 }); expect((await f.checkout(other, "plus")).status).toBe(200); expect(f.state().checkouts.at(-1)).toMatchObject({ trialDays: 3 });
+  });
+  it("a held decision ends on its day however often the person asks", async () => {
+    const f = await fixture(); await f.trial("hello@wikinime.com"); const cookie = await f.login("other@wikinime.com");
+    expect((await f.checkout(cookie, "plus")).status).toBe(409);
+    for (let n = 0; n < 2; n++) { f.advance(3 * DAY); expect(await f.catalog(cookie)).not.toHaveProperty("trialDays"); await f.checkout(cookie, "plus"); }
+    f.advance(2 * DAY); expect(await f.catalog(cookie)).toMatchObject({ trialDays: 3 });
+  });
+  it("a double click never skips the notice: both halves are told, and only a click seconds later opens the paid page", async () => {
+    const f = await fixture(); underAttack(f); await seesPeople(f); const cookie = await f.login("double.click@gmail.com");
+    const both = await Promise.all([f.checkout(cookie, "plus"), f.checkout(cookie, "plus")]);
+    expect(both.map(answer => [answer.status, answer.body.code])).toEqual(Array(2).fill([409, "trial_unavailable"])); f.advance(1_000); expect((await f.checkout(cookie, "plus")).status).toBe(409); expect(f.state().checkouts).toEqual([]);
+    f.advance(2_000); expect((await f.checkout(cookie, "plus")).status).toBe(200); expect(f.state().checkouts.at(-1)!.trialDays).toBeUndefined();
+  });
+
+  const first = ["annabel", "bertrand", "cornelia", "dominique", "ferdinand"];
+  /** five trials on one kind of card, all blocked */
+  async function caughtCards(f: Fixture) {
+    const made = []; for (const name of first) { const cookie = await f.login(`${name}@gmail.com`); made.push(await f.pay((await f.checkout(cookie, "plus")).body.checkoutId!)); }
+    for (const sub of made) await f.billing.clouds.suspend(sub.cloudId!, "abuse"); f.billing.service.answerLocks(); f.advance(MINUTE); return made;
+  }
+  async function next(f: Fixture, email: string, known = false) { await seesPeople(f); const cookie = await f.login(email); olderBy(f, email, 10 * MINUTE); if (known) seen(f, email); const opened = await f.checkout(cookie, "plus"); expect(opened.status).toBe(200); return { cookie, sub: await f.pay(opened.body.checkoutId!) }; }
+
+  it("a kind of card whose trials were just blocked ends an unseen account's trial as the card is told, never a seen one's; the caught days or an allow give it back", async () => {
+    const f = await fixture(); const made = await caughtCards(f);
+    expect((await next(f, "seen.person@gmail.com", true)).sub.trialRefused).toBeUndefined();
+    const caught = await next(f, "gwendolyn@gmail.com"), other = await next(f, "henrietta@gmail.com");
+    for (const one of [caught, other]) expect(one.sub).toMatchObject({ status: "ended", trialRefused: "card_used", trialCardGroup: true });
     await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toContain(caught.sub.providerSubscriptionId));
-    expect((await f.sink.auditLog(50)).filter(row => row.action === "trial.card_group")).toHaveLength(1);
-    expect(await f.catalog(caught.cookie)).not.toHaveProperty("trialDays"); expect((await f.checkout(caught.cookie, "plus")).status).toBe(200);
-    // lifting the blocks takes the group's catch back
-    for (const sub of made) { const cloud = f.billing.clouds.get(sub.cloudId!)!; await f.run(cloud, () => cloud.suspensionApplied === true, 10); await f.billing.clouds.resume(cloud.id); }
-    f.advance(MINUTE); expect((await next("henrietta@gmail.com", false)).sub.trialRefused).toBeUndefined();
+    expect((await f.sink.auditLog(50)).filter(row => row.action === "trial.card_group")).toHaveLength(2);
+    expect(await f.catalog(caught.cookie)).not.toHaveProperty("trialDays");
+    expect(await (await f.ops("/v1/billing/ops/trial-allow", { email: "gwendolyn@gmail.com" })).json()).toMatchObject({ trialDays: 3 });
+    expect(await f.catalog(caught.cookie)).toMatchObject({ trialDays: 3 });
+    const again = await f.checkout(caught.cookie, "plus"); expect((await f.pay(again.body.checkoutId!)).trialEndsAt).toEqual(expect.any(Number));
+    f.advance(6 * DAY); expect(await f.catalog(other.cookie)).not.toHaveProperty("trialDays"); f.advance(1 * DAY + MINUTE); expect(await f.catalog(other.cookie)).toMatchObject({ trialDays: 3 });
+    expect((await f.pay((await f.checkout(other.cookie, "plus")).body.checkoutId!)).trialEndsAt).toEqual(expect.any(Number)); expect(made).toHaveLength(5);
+  });
+  it("a caught kind of card comes free again: every refused account counts as one never blocked", async () => {
+    const f = await fixture(); await caughtCards(f); const refused: boolean[] = [];
+    for (const name of ["gwendolyn", "henrietta", "isidora", "josephine", "katarina"]) { refused.push((await next(f, `${name}@gmail.com`)).sub.trialCardGroup === true); f.advance(MINUTE); }
+    expect(refused).toEqual([true, true, true, false, false]);
   });
 });
 
-it("a desktop name whose trials were just blocked counts at the checkout, and one that signs in later at the next look; a common name never does", async () => {
-  const f = await fixture(), signals = (id: string) => f.state().trialChecks!.find(row => row.accountId === id)!.signals;
-  for (const [n, name] of ["annabel", "bertrand", "cornelia", "dominique", "ferdinand", "gwendolyn", "henrietta"].entries()) {
-    const t = await f.trial(`${name}@gmail.com`); desktop(f, t.id, "Laptop", "darwin");
-    if (n < 3) { desktop(f, t.id, "kitchen-box"); await f.billing.clouds.suspend(t.cloud.id, "abuse"); }
-  }
-  f.advance(MINUTE);
-  const before = await f.login("isidora@gmail.com"); desktop(f, f.accountId("isidora@gmail.com"), "Kitchen-Box "); desktop(f, f.accountId("isidora@gmail.com"), "Laptop", "darwin");
-  expect((await f.checkout(before, "plus")).status).toBe(200); expect(signals(f.accountId("isidora@gmail.com"))).toContain("caught_device");
-  const common = await f.login("josephine@gmail.com"); desktop(f, f.accountId("josephine@gmail.com"), "Laptop", "darwin");
-  await f.checkout(common, "plus"); expect(signals(f.accountId("josephine@gmail.com"))).not.toContain("caught_device");
-  const late = await f.trial("katarina@gmail.com"); await f.up(late.cloud); f.advance(12 * MINUTE);
-  const look = () => { f.advance(MINUTE); f.billing.service.trialUse(late.cloud, { serverId: late.cloud.serverId!, at: f.now(), cores: 2, tenMinutes: { from: f.now() - 10 * MINUTE, to: f.now(), seconds: { home: 0, bots: 0, docker: 0, browser: 0, other: 600 } }, hour: null, top: null }, { readAt: f.now(), workAt: null, upkeepAt: null }); return f.state().trialChecks!.find(row => row.accountId === late.id)!.use!.signals; };
+it("a desktop name whose trials were just blocked is recorded, refuses nobody with an app, and adds to the next look; one many people use never does", async () => {
+  const f = await fixture(), names = ["annabel", "bertrand", "cornelia", "dominique", "ferdinand"];
+  for (const name of names) { const t = await f.trial(`${name}@gmail.com`); for (const box of ["kitchen-box", "studio-box"]) desktop(f, t.id, box); await f.billing.clouds.suspend(t.cloud.id, "abuse"); }
+  const late = await f.trial("katarina@gmail.com");
+  f.state().checkouts.find(row => row.id === late.sub.checkoutId)!.card!.country = "DE";
+  // five people who never had a trial use the other name too
+  for (let n = 0; n < 5; n++) desktop(f, `acct_owner${n}`, "Studio-Box");
+  f.billing.service.answerLocks(); f.advance(MINUTE); await seesPeople(f);
+  const before = await f.login("isidora@gmail.com"); desktop(f, f.accountId("isidora@gmail.com"), "Kitchen-Box "); await f.checkout(before, "pro");
+  expect(checkOf(f, "isidora@gmail.com")).toMatchObject({ level: "low", signals: expect.arrayContaining(["caught_device"]), uncounted: ["caught_device"] });
+  const common = await f.login("josephine@gmail.com"); desktop(f, f.accountId("josephine@gmail.com"), "studio-box"); await f.checkout(common, "plus"); expect(checkOf(f, "josephine@gmail.com").signals).not.toContain("caught_device");
+  await f.up(late.cloud); f.advance(12 * MINUTE);
+  const look = () => { f.advance(MINUTE); f.billing.service.trialUse(late.cloud, { serverId: late.cloud.serverId!, at: f.now(), cores: 2, tenMinutes: { from: f.now() - 10 * MINUTE, to: f.now(), seconds: { home: 0, bots: 0, docker: 0, browser: 0, other: 600 } }, hour: null, top: null }, { readAt: f.now(), workAt: null, upkeepAt: null }); return checkOf(f, "katarina@gmail.com").use!.signals; };
   expect(look()).not.toContain("caught_trait"); desktop(f, late.id, "kitchen-box"); expect(look()).toContain("caught_trait");
   // an account the operator vouches for is in no count
   await f.ops("/v1/billing/ops/trial-allow", { email: "annabel@gmail.com" }); expect(look()).not.toContain("caught_trait");
@@ -609,6 +684,24 @@ describe("a running trial that works for nobody", () => {
     expect(answer.resumed).toBeNull(); expect(answer.trialScore.done).not.toBe("paused"); expect(f.state().subscriptions).toEqual(plans);
   });
 
+  it.each(["plus", "pro"] as const)("a page opened to buy a paused trial back and paid after an allow takes the trial's place: one plan (%s), one cloud, one charge", async plan => {
+    const f = await fixture(), t = await paused(f), opened = await f.checkout(t.cookie, plan); expect(opened.body).toMatchObject({ revives: true });
+    f.advance(MINUTE); expect((await allow(f, t.id)).resumed).not.toBeNull(); await f.billing.service.drainProviderCancels();
+    const sub = await f.pay(opened.body.checkoutId!); await f.billing.service.drainProviderCancels();
+    expect(sub).toMatchObject({ status: "active", cloudId: t.cloud.id }); expect(subOf(f, t.sub.id).status).toBe("ended");
+    expect(f.state().subscriptions.filter(row => row.status === "active")).toHaveLength(1); expect(f.state().duplicates).toEqual([]); expect(f.billing.clouds.list(t.id).filter(cloud => cloud.status !== "destroyed")).toHaveLength(1);
+    expect(f.billing.fake!.cancelNowCalls).toEqual([t.sub.providerSubscriptionId]); expect(f.state().invoices.filter(row => row.amountCents > 0)).toHaveLength(1);
+    await f.up(t.cloud); expect(t.cloud).toMatchObject({ status: "running", subscriptionId: sub.id });
+  });
+
+  it("never pauses a privacy browser's own container, though no bot was ever asked", async () => {
+    const f = await fixture(), cookie = await f.login("honest.brave@gmail.com"), cart = { kind: "cart", cart: { interval: "month", license: { kind: "none" }, desktop: { kind: "shared_s", region: "us-west-2" } } };
+    const opened = await (await f.page("/v1/billing/checkout", cart, cookie, undefined, { "sec-gpc": "1" })).json() as { checkoutId: string }, sub = await f.pay(opened.checkoutId), cloud = f.billing.clouds.get(sub.cloudId!)!;
+    await f.up(cloud); f.advance(70 * MINUTE); const answers = [];
+    for (let n = 0; n < 5; n++) { f.advance(MINUTE); await seesPeople(f); const hour = { from: f.now() - HOUR, to: f.now(), seconds: { home: 5, bots: 0, docker: 6800, browser: 0, other: 0 } }; answers.push(f.billing.service.trialUse(cloud, busy(f, cloud, { hour, tenMinutes: { ...hour, from: f.now() - 10 * MINUTE, seconds: { ...hour.seconds, docker: 1100 } } }), idleHome(f))); await new Promise(resolve => setTimeout(resolve, 5)); }
+    expect(answers).toEqual(Array(5).fill(false)); expect(checkOf(f, "honest.brave@gmail.com").use!.signals).toEqual(expect.arrayContaining(["unexplained_hour", "detached_program", "no_bot_turn"]));
+  });
+
   it("the operator's allow gives the time back once, renews it from the new end, and nothing scores it again", async () => {
     const f = await fixture(), t = await paused(f), end = subOf(f, t.sub.id).trialEndsAt!, mails = f.mailer.outbox.filter(mail => mail.to === "hello@wikinime.com").length;
     await f.run(t.cloud, () => t.cloud.status === "stopped", 10); await f.billing.service.drainProviderCancels();
@@ -671,7 +764,7 @@ describe("a running trial that works for nobody", () => {
   });
 
   it.each<[string, (f: Fixture) => Promise<StoredCloud>]>([
-    ["a customer who paid from day one", async f => { const cookie = await f.login("ana@verve.family"); await f.checkout(cookie, "pro"); return f.billing.clouds.get((await f.pay((await f.checkout(cookie, "pro")).body.checkoutId!)).cloudId!)!; }],
+    ["a customer who paid from day one", async f => { const cookie = await f.login("ana@verve.family"); await f.checkout(cookie, "pro"); decides(f); return f.billing.clouds.get((await f.pay((await f.checkout(cookie, "pro")).body.checkoutId!)).cloudId!)!; }],
     ["a trial that turned into a paid plan", async f => { const t = await f.trial("maria.lopez@gmail.com"); f.advance(3 * DAY); for (const d of f.billing.fake!.renew(t.sub.providerSubscriptionId!)) f.billing.service.handleWebhook(d.headers, d.body); return t.cloud; }],
     ["a comp an admin gave", async f => { await f.login("maria.lopez@gmail.com"); const g = await f.billing.operator.grant({ id: f.accountId("maria.lopez@gmail.com"), email: "maria.lopez@gmail.com" }, { bundle: "pro", interval: "month", source: "admin_comp", amountCents: 0 }); return f.billing.clouds.get(subOf(f, g.subscriptionId!).cloudId!)!; }],
     ["App Review's cloud", async f => { await f.login("review@wikinime.com"); await f.ops("/v1/billing/ops/review", { email: "review@wikinime.com", grant: true }); return f.billing.clouds.list(f.accountId("review@wikinime.com"))[0]!; }],

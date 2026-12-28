@@ -47,6 +47,10 @@ Changes that stop a cloud, delete, move money, reach a person or can't be undone
    declares MCP elicitation shows the question itself; otherwise macOS shows a dialog with Cancel as the default. No
    answer in two minutes is a no. Where neither exists (a server without a screen), the change is refused.
 
+Blocking a cloud on a free trial cancels its plan at the payment provider for good. If the block was a mistake, `unblock`
+lets the trial run to its old end, where it stops without a charge, and `trial` `allow` keeps the rules off the account;
+neither gives back the time or the renewal. A paused trial is different: `allow` gives its lost time back.
+
 The panel has no refund, so there is none here. The `DUSK_OPS_TOKEN` routes under `/v1/billing/ops/*` are not the
 panel's and are not tools. `cloud_change` `end_trial` settles a home update; a customer's free trial ends with
 `plan_change` `cancel`, `when: "now"`.

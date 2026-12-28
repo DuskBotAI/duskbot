@@ -8,7 +8,7 @@ import type { BillingState, StoredSubscription } from "../billing/store.ts";
 import type { StoredWorkspace } from "../store.ts";
 import { isOpsMade } from "./money-mode.ts";
 import { isPaused } from "../billing/store.ts";
-import type { TrialNote } from "../billing/trial-guard.ts";
+import type { AttackState, TrialNote } from "../billing/trial-guard.ts";
 import type { TrialRules } from "../billing/trial-risk.ts";
 import { paysOf, receivedIn, refundsOf } from "../analytics/subscriptions.ts";
 
@@ -119,27 +119,30 @@ export const factWords = (signals: readonly string[]) => signals.map(wordsOf).jo
 /** the trial rules' view of a person in one line, or null when there is nothing to look at */
 export function trialRiskLine(note: TrialNote | undefined, emails: ReadonlyMap<string, string>, paused = false): string | null {
   if (!note) return paused ? "trial paused" : null;
-  const words = note.signals.map(wordsOf);
+  const words = note.signals.filter(signal => !note.uncounted?.includes(signal)).map(wordsOf);
   const parts = [paused ? "trial paused" : null, note.blocked ? "blocked for abuse" : null, note.allowed ? "trial allowed by an admin" : null, note.level ? `${note.level} risk${words.length ? `: ${words.join(", ")}` : ""}` : null,
     note.linked.length ? `shares ${[...new Set(note.linked.flatMap(link => link.by))].join(", ")} with blocked ${note.linked.slice(0, 3).map(link => emails.get(link.accountId) ?? "deleted account").join(", ")}${note.linked.length > 3 ? ` and ${note.linked.length - 3} more` : ""}` : null];
   return parts.filter(Boolean).join(" · ") || null;
 }
 export interface TrialFact { fact: string; points: number; words: string }
+/** whether an attack is on: only then do the silent facts of a sign-up count; otherwise they are listed for 0 points */
+export type TrialAttack = AttackState;
 /** the trial rules' whole view of an account: what the sign-up scored, what the machine scored, and what was done about it */
 export interface TrialScore {
   signup: { score: number; line: number; level: string | null; facts: TrialFact[] };
+  attack: TrialAttack | null;
   use: { score: number; line: number; looks: number; cloudId: string; at: number; busyPercent: number; facts: TrialFact[] } | null;
   /** `resumed`: an operator's allow lifted a pause; `would_pause`: only recorded, the rules run in watch mode */
   done: "none" | "refused" | "small_only" | "would_pause" | "paused" | "resumed" | "blocked" | "allowed"; since: number | null; gaveBackMs: number | null;
 }
-export function trialScore(note: TrialNote | undefined, subs: ReadonlyArray<Pick<StoredSubscription, "status" | "trialEndsAt" | "trialHold" | "trialResumed" | "trialRefused">>, rules: TrialRules): TrialScore | null {
+export function trialScore(note: TrialNote | undefined, subs: ReadonlyArray<Pick<StoredSubscription, "status" | "trialEndsAt" | "trialHold" | "trialResumed" | "trialRefused">>, rules: TrialRules, attack: TrialAttack | null = null): TrialScore | null {
   const held = subs.find(isPaused)?.trialHold, resumed = subs.find(sub => sub.trialResumed)?.trialResumed;
   if (!note && !held && !resumed) return null;
-  const facts = (signals: readonly string[], weights: Record<string, number>) => signals.map(fact => ({ fact, points: weights[fact] ?? 0, words: wordsOf(fact) })).sort((a, b) => b.points - a.points);
+  const facts = (signals: readonly string[], weights: Record<string, number>, uncounted: readonly string[] = []) => signals.map(fact => ({ fact, points: uncounted.includes(fact) ? 0 : weights[fact] ?? 0, words: wordsOf(fact) })).sort((a, b) => b.points - a.points);
   const use = note?.use;
   const done = note?.blocked ? "blocked" : held ? "paused" : resumed ? "resumed" : note?.allowed ? "allowed" : use?.wouldAt !== undefined ? "would_pause"
     : subs.some(sub => sub.trialRefused) || note?.level === "high" && !subs.some(sub => sub.trialEndsAt !== undefined) ? "refused" : note?.level === "medium" ? "small_only" : "none";
-  return { signup: { score: note?.score ?? 0, line: rules.levels.high, level: note?.level ?? null, facts: facts(note?.signals ?? [], rules.weights) },
+  return { signup: { score: note?.score ?? 0, line: rules.levels.high, level: note?.level ?? null, facts: facts(note?.signals ?? [], rules.weights, note?.uncounted) }, attack,
     use: held ? { score: held.score, line: rules.use.line, looks: rules.use.looks, cloudId: use?.cloudId ?? "", at: held.since, busyPercent: held.percent, facts: facts(held.signals, rules.use.weights) }
       : use ? { score: use.score, line: rules.use.line, looks: rules.use.looks, cloudId: use.cloudId, at: use.at, busyPercent: use.percent, facts: facts(use.signals, rules.use.weights) } : null,
     done, since: held?.since ?? resumed?.at ?? use?.wouldAt ?? null, gaveBackMs: resumed?.lostMs ?? null };

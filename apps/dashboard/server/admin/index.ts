@@ -292,10 +292,10 @@ export function createAdmin(options: AdminOptions) {
   function riskLines(emails: ReadonlyMap<string, string>) { const { risk } = trialViews(emails); return risk; }
   /** `score`: the rules' points, each fact in words, and what was done; `risk`: the same in one line */
   function trialViews(emails: ReadonlyMap<string, string>) {
-    const notes = billing.service.trialNotes(), subs = new Map<string, StoredSubscription[]>();
+    const notes = billing.service.trialNotes(), attack = billing.service.trialAttack(), subs = new Map<string, StoredSubscription[]>();
     for (const sub of store().subscriptions) { const list = subs.get(sub.accountId); if (list) list.push(sub); else subs.set(sub.accountId, [sub]); }
-    return { risk: (accountId: string) => trialRiskLine(notes.get(accountId), emails, subs.get(accountId)?.some(isPaused) === true),
-      score: (accountId: string) => trialScore(notes.get(accountId), subs.get(accountId) ?? [], billing.trialRules) };
+    return { attack, risk: (accountId: string) => trialRiskLine(notes.get(accountId), emails, subs.get(accountId)?.some(isPaused) === true),
+      score: (accountId: string) => trialScore(notes.get(accountId), subs.get(accountId) ?? [], billing.trialRules, attack) };
   }
   function cloudRow(c: StoredCloud, emails: Map<string, string>, views = trialViews(emails)) {
     const view = billing.clouds.view(c), sub = store().subscriptions.find(item => item.id === c.subscriptionId);
@@ -448,7 +448,7 @@ export function createAdmin(options: AdminOptions) {
         plan: planOf(account.id), clouds: cloudsBy.get(account.id) ?? 0, devices: devices.length,
         platforms: [...new Set(devices.map(device => device.platform ?? "unknown"))], lastSeenAt: lastSeen(account.id, sessions), optOut: analytics.optedOut(account.id), trialRisk: views.risk(account.id), trialScore: views.score(account.id) };
     });
-    return { total: rows.length, offset, limit, users: page };
+    return { total: rows.length, offset, limit, users: page, trialAttack: views.attack };
   }
 
   async function user(id: string) {
@@ -544,7 +544,7 @@ export function createAdmin(options: AdminOptions) {
     if (status === "live") rows = rows.filter(row => row.status !== "destroyed" && row.status !== "checkout");
     else if (status !== "all") rows = rows.filter(row => row.status === status);
     rows.sort((a, b) => b.createdAt - a.createdAt);
-    return { clouds: rows, now: now() };
+    return { clouds: rows, now: now(), trialAttack: views.attack };
   }
 
   async function cloudAction(owner: { id: string }, id: string, action: string, input: Record<string, unknown>) {

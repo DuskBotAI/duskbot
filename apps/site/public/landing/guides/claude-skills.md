@@ -35,6 +35,8 @@ write steps you could follow yourself. "compare dates in the draft with the brie
 
 read its instructions and any scripts before enabling it, especially if someone else made the zip. start with a folder you understand.
 
+see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins), [claude code memory](https://dusk.bot/guides/claude-code-memory), [uninstall claude code](https://dusk.bot/guides/uninstall-claude-code)
+
 ## work out which piece is missing
 
 **choose the piece that saves you repeating yourself.**
@@ -60,8 +62,6 @@ use a short document without private material while you learn its habits. keep t
 build the folder when the same rules and references keep coming back. it will not fix a vague brief or reach an unavailable account. keep the smaller approach when it works.
 
 want a desktop helper instead? start with the [non-developer guide](https://dusk.bot/guides/claude-code-for-non-developers). reusable instructions earn their keep when the work repeats.
-
-see also: [n8n alternatives](https://dusk.bot/alternatives/n8n)
 
 ## try it in 2 minutes
 
@@ -106,6 +106,6 @@ see also: [n8n alternatives](https://dusk.bot/alternatives/n8n)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

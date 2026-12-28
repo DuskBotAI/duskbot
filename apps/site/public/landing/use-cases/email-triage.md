@@ -55,7 +55,7 @@ receipts · 9
 review · a new address asked for the quote. i can’t tell if it’s rohan.
 ```
 
-see also: [ecommerce](https://dusk.bot/for/ecommerce), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
+see also: [ecommerce](https://dusk.bot/for/ecommerce), [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 
@@ -103,6 +103,8 @@ missed monday entirely? tuesday’s list starts on monday morning. ask the bot t
 - set **Sending on your behalf** to **Ask every time** to review each send through a connected app. **Allow a daily amount** lets emails go out without asking too. neither setting stops a bot from clicking send on a web page.
 - use **Ask for approval** for the first few days, especially before allowing folder moves. [3] leave slack and your files out of this job.
 - press ⌘. on mac or Ctrl. on windows to stop a run. [4]
+
+see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
 
 ## questions
 

@@ -1,5 +1,5 @@
 ---
-title: "Cursor pricing and limits after the move to Grok Build"
+title: "Cursor pricing (December 2026): Grok Build plans and limits"
 description: "Cursor is now Grok Build. Plus costs $8 a month and Premium costs $30. Claude costs extra on Premium. See what you give up if you leave Cursor Pro."
 url: https://dusk.bot/ai-plans/cursor
 ---
@@ -27,6 +27,27 @@ these are list prices, as a visitor in the united states sees them. tax can come
 **choose plus if you code with grok or composer and keep running out on the free plan.** pick premium for cloud agents or access to claude in the editor. [4] [3]
 
 premium gives you 4 times the weekly allowance of plus. [2] grok chat and grok build share that allowance. a long debugging session in chat on monday leaves less for edits on tuesday. [3]
+
+## which grok plan do i need for cursor?
+
+| plan | a month | a week at your pace | what happens |
+| --- | --- | --- | --- |
+| plus [2] [4] | $8 | 233% of its week | runs out on day 3 |
+| premium [2] [4] | $30 | 58% of its week | lasts the week |
+| super [2] [4] | $100 | 16% of its week | lasts the week |
+| ultra [2] [4] | $200 | 5% of its week | lasts the week |
+
+cheapest plan that lasts the week: premium, $30 a month.
+
+**if plus runs out on day three, premium would last the week at that pace.** [2]
+
+use the whole weekly pool. grok chat, grok build and grok bot share it. if you’ve run out, enter 100% and the day it happened. a week of coding can use a different amount than a week of chat. [3]
+
+the estimate covers grok and composer only. claude and gpt need premium or higher, and cost extra credit from the first request. [2]
+
+if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
+
+see also: [devin pricing](https://dusk.bot/ai-plans/devin)
 
 ## how much does claude add to my cursor bill?
 
@@ -61,8 +82,6 @@ you pay the full price of the new plan at checkout. any refund for unused time a
 
 on-demand usage you haven't been billed for yet goes on one final invoice, which you must pay before the switch goes through. if apple bills you for grok build, cancel that subscription in your iphone or ipad settings to avoid paying twice. [2]
 
-see also: [devin pricing](https://dusk.bot/ai-plans/devin)
-
 ## why does cursor ask for credits when i have usage left?
 
 **the weekly allowance excludes claude, gpt and gemini, even on ultra.** upgrading from premium to super won't cover those requests. [2]
@@ -79,7 +98,7 @@ for jobs outside the editor, we make dusk bot, a desktop app for running ai bots
 
 personal use on your computer is free. routines stop while it sleeps. your ai provider handles usage charges. [9]
 
-see also: [github copilot pricing](https://dusk.bot/ai-plans/github-copilot)
+see also: [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
 
 ## questions
 
@@ -114,11 +133,11 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 
 ## read next
 
+- [**how much does github copilot cost?** when extra credits cost less than pro+.](https://dusk.bot/ai-plans/github-copilot)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -145,7 +145,7 @@ try grok build first. it's a separate coding tool included in the same x plan as
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

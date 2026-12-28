@@ -2,7 +2,7 @@
   "path": "/ai-plans/chatgpt",
   "type": "plan-price",
   "vendor": "chatgpt",
-  "title": "ChatGPT pricing for Free, Go, Plus, Pro and Business",
+  "title": "ChatGPT pricing ({{asof chatgpt}}): Go {{chatgpt.go.month}}, Plus {{chatgpt.plus.month}}, Pro {{chatgpt.pro_100.month}}+",
   "nav": "chatgpt pricing",
   "h1": "how much does chatgpt cost per month?",
   "description": "ChatGPT Go costs {{chatgpt.go.month}} a month in the US, Plus {{chatgpt.plus.month}} and Pro {{chatgpt.pro_100.month}} to {{chatgpt.pro_500.month}}. See when to upgrade and what two people pay for ChatGPT Business.",
@@ -80,7 +80,21 @@
           "read"
         ]
       },
-      "md": "**two standard seats cost {{times chatgpt.business.month 2}} if you pay monthly.** you can start a chatgpt business workspace with {{chatgpt.business.min_seats}} paid seat and mix seat types as you grow.[^chatgpt-business]\n\npremium removes the shorter usage limit. if only one person keeps hitting it, you can upgrade their seat alone.[^chatgpt-business]\n\n```text\ntwo seats, billed monthly\nstandard + standard   {{chatgpt.business.month}} +  {{chatgpt.business.month}} = {{times chatgpt.business.month 2}}\nstandard + premium    {{chatgpt.business.month}} + {{chatgpt.business_premium.month}} = {{sum chatgpt.business.month chatgpt.business_premium.month}}\npremium + premium    {{chatgpt.business_premium.month}} + {{chatgpt.business_premium.month}} = {{times chatgpt.business_premium.month 2}}\n```"
+      "md": "**two standard seats cost {{times chatgpt.business.month 2}} if you pay monthly.** you can start a chatgpt business workspace with {{chatgpt.business.min_seats}} paid seat and mix seat types as you grow.[^chatgpt-business]\n\npremium removes the shorter usage limit. if only one person keeps hitting it, you can upgrade their seat alone.[^chatgpt-business]\n\n```text\ntwo seats, billed monthly\ntwo standard  {{chatgpt.business.month}} +  {{chatgpt.business.month}} = {{times chatgpt.business.month 2}}\none of each   {{chatgpt.business.month}} + {{chatgpt.business_premium.month}} = {{sum chatgpt.business.month chatgpt.business_premium.month}}\ntwo premium  {{chatgpt.business_premium.month}} + {{chatgpt.business_premium.month}} = {{times chatgpt.business_premium.month 2}}\n```"
+    },
+    {
+      "h": "chatgpt business cost calculator: monthly or yearly?",
+      "show": {
+        "t": "team",
+        "plans": [
+          "chatgpt.business",
+          "chatgpt.business_premium"
+        ],
+        "standard": 3,
+        "premium": 1,
+        "note": "count standard and premium seats on your workspace bill or team list. nothing leaves your browser."
+      },
+      "md": "**paying yearly costs less once you keep a seat for {{months chatgpt.business}} months.** that holds for both seat types.[^chatgpt-business]\n\nif you’ll keep the seats all year, annual billing saves {{save chatgpt.business}} per standard seat and {{save chatgpt.business_premium}} per premium seat.[^chatgpt-business] the monthly figure in the yearly row spreads that bill over 12 months. both rows assume your seat counts stay the same.\n\nopenai’s codex pricing page lists yearly billing for two or more people. check at checkout if you want one seat.[^codex-pricing]"
     },
     {
       "h": "does chatgpt pro include api credits?",
@@ -127,7 +141,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

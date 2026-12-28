@@ -8,9 +8,9 @@ url: https://dusk.bot/scheduled-ai-tasks
 
 in claude chat, describe the job and when to repeat it, then click **Schedule**. [2] claude pro ($20 a month) supports hourly runs. [2] [3]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
 
-cowork can run while your laptop sleeps unless you select a local folder. [2] dusk bot, the desktop app we make, runs several bots on your own computer. local routines stop when it sleeps. [8] for daily briefings, chatgpt free allows 3 active tasks, each once a day. [1]
+it can run while your laptop sleeps unless you select a local folder. [2] to schedule across several ais, use dusk bot, the desktop app we make: each bot has its own ai and routines. those stop when your computer sleeps, unless you use dusk cloud. [8] for daily briefings, chatgpt free allows 3 active tasks. [1]
 
 ## how many tasks can i schedule and what does it cost?
 
@@ -93,6 +93,12 @@ if the brief is for a 10 am meeting, add “skip the brief if it's already 10 am
 
 both can remember your corrections. [15] [16] for an exact comparison with last week's report, save the report and name the file in the routine.
 
+## is there one app to schedule tasks across chatgpt, claude and gemini?
+
+**dusk bot does this.** give one bot chatgpt, another claude and another gemini, and each can have its own routines. say “summarise my inbox every weekday at 8” and the bot replies with a card showing the schedule and the next runs. [8]
+
+on your computer nothing runs while it sleeps. dusk cloud, from $20 a month, runs routines on time. [8] [9] if all your work is in one ai, its built-in scheduler is simpler.
+
 ## how do i schedule a routine in dusk bot?
 
 **ask for the routine in the bot's chat.** for a connected inbox, try “every weekday at 8 am, summarise my inbox here. leave the emails untouched.”
@@ -150,9 +156,9 @@ set **Sending on your behalf** to **Ask every time** to review each send through
 
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**google ai vs chatgpt** when to search and when to stay in chat.](https://dusk.bot/vs/google-ai-vs-chatgpt)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

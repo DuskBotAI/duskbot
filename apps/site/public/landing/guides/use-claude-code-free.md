@@ -31,7 +31,7 @@ claude code edits your files and runs commands. [29] the model decides what to c
 | claude chat on the free plan [18] [24] | limited coding help in chat | no claude code. you apply the fix to your files |
 | shared logins or keys [19] | access to someone else's account | skip these offers. anthropic bars credential sharing |
 
-see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
 
 ## how do i try claude code without getting charged?
 
@@ -80,6 +80,8 @@ look for your model under `NAME`. the `CONTEXT` column shows how much of the pro
 ollama recommends a context window of at least 64k tokens for coding tools. it starts at 4k if you have less than 24 gib of video memory, so raise it in ollama's settings. a bigger window needs more memory. [28] [14]
 
 anthropic doesn't support using other models in claude code. [23] ollama lists gaps in hosted web search and advanced tool controls. [28]
+
+see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama)
 
 ## what if my laptop can't run a model?
 
@@ -167,8 +169,8 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
+- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -8,7 +8,7 @@ url: https://dusk.bot/docs/your-own-server
 
 for people who already rent a server. paste one line and your bots live there, on around the clock.
 
-if you would rather not use [dusk cloud](https://dusk.bot/docs/dusk-cloud) and you're comfortable with a server, your bots can live on one you rent. it's free; you pay only for the server, and the updates, backups and bill are yours.
+if you would rather not use [dusk cloud](https://dusk.bot/docs/dusk-cloud) and you're comfortable with a server, your bots can live on one you rent. it's free; you pay only for the server, and the updates, backups and bill are yours. still choosing? see [self-hosted ai agents compared](https://dusk.bot/guides/self-hosted-ai-agent).
 
 ## what you need
 

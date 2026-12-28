@@ -58,7 +58,7 @@ the reply confirms receipt of the new file.
 can we deliver by friday? i left this one for you.
 ```
 
-see also: [email triage](https://dusk.bot/use-cases/email-triage), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## good jobs for it
 
@@ -77,6 +77,8 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.com
 **yes, if you choose Allow a daily amount or the bot clicks Send on a web page.** the sending rule only covers connected apps. [3]
 
 a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
+
+see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 

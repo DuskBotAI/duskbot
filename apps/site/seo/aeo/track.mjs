@@ -1,5 +1,6 @@
 // asks chatgpt and gemini the same 20 questions (questions.json) and keeps who they name and which pages they cite, week by
-// week. asks through nimble, whose key is a file (DUSK_NIMBLE_KEY_FILE, ~/.config/nimble/key).
+// week. asks through nimble, whose key is a file (DUSK_NIMBLE_KEY_FILE, ~/.config/nimble/key). without the key nothing is
+// asked: it gives back the last run and says why in "skipped".
 //   node seo/aeo/track.mjs           this week's numbers beside the last ones
 //   node seo/aeo/track.mjs --json    the same as json, for the daily loop (seo/loop calls it once a week)
 // a run younger than 6 days is given back as it is; --force asks again, --last only reads. the results are private search
@@ -28,11 +29,26 @@ export function clean(url) {
   } catch { return ''; }
 }
 
-export function readAnswer(engine, asked, parsed) {
+// chatgpt shows some product names as links or cards, and nimble's markdown leaves those out ("my top recommendation is .").
+// they are in the reply it captured, each between three private characters: \ue200 kind \ue202 name \ue202 address \ue201. a card
+// (entity) holds a json list instead, its name second. pictures and source marks use the same form and are not names
+// (counted since 29 december 2026: the run of 27 december read the markdown only, so its numbers may be low)
+export function linkedNames(capture) {
+  const bodies = (Array.isArray(capture) ? capture : []).flatMap((c) => c?.results || []).map((r) => r?.response?.body).filter((b) => typeof b === 'string'), found = new Set();
+  for (const body of bodies) for (const [, kind, inside] of body.replace(/\\+u(e20[0-2])/gi, (_, code) => String.fromCharCode(parseInt(code, 16))).matchAll(/\ue200(url|entity)\ue202([^\ue200\ue201]*)\ue201/g)) {
+    let name = inside.split('\ue202')[0];
+    if (kind === 'entity') try { name = JSON.parse(name.replace(/\\+"/g, '"'))[1]; } catch { continue; }
+    if (typeof name === 'string' && name.trim()) found.add(name.trim());
+  }
+  return [...found];
+}
+
+export function readAnswer(engine, asked, parsed, capture) {
   const text = parsed?.markdown || parsed?.answer || '';
   if (!text) return null;
+  const links = linkedNames(capture), said = [text, ...links].join('\n');
   const cited = [...new Set((parsed.sources || []).map((s) => clean(typeof s === 'string' ? s : s?.url)).filter(Boolean))];
-  return { engine, group: asked.group, q: asked.q, page: asked.page, named: names(text, 'dusk bot') || /(?<![\w-])dusk\.bot\b/i.test(text), linked: cited.filter(isOurs), rivals: RIVALS.filter((r) => names(text, r)), cited, answer: text };
+  return { engine, group: asked.group, q: asked.q, page: asked.page, named: names(said, 'dusk bot') || /(?<![\w-])dusk\.bot\b/i.test(said), linked: cited.filter(isOurs), rivals: RIVALS.filter((r) => names(said, r)), cited, answer: text, ...(links.length ? { names_in_links: links } : {}) };
 }
 
 const tally = (list) => Object.entries(list.reduce((n, x) => ({ ...n, [x]: (n[x] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -48,7 +64,7 @@ export async function ask({ engine, asked, key, fetchImpl = fetch }) {
     try {
       const res = await fetchImpl('https://api.nimbleway.com/v2/extract/templates/run', { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ template: engine, params: { prompt: asked.q } }), signal: AbortSignal.timeout(SECONDS * 1000) });
       if ([400, 401, 402, 403].includes(res.status)) return null;
-      const row = readAnswer(engine, asked, (await res.json())?.data?.parsing);
+      const data = (await res.json())?.data, row = readAnswer(engine, asked, data?.parsing, data?.network_capture);
       if (row) return row;
     } catch {}
   }
@@ -61,7 +77,8 @@ const daysApart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 8640000
 
 export async function track({ dir, day, questions, key, force = false, onlyLast = false, fetchImpl }) {
   const file = path.join(dir, 'history.json'), history = read(file, []), last = history.at(-1) || null;
-  if (onlyLast || (last && !force && daysApart(last.day, day) < WEEK)) return { fresh: false, summary: last, history: history.map(({ day: d, answers, named, linked }) => ({ day: d, answers, named, linked })) };
+  const resting = onlyLast || (last && !force && daysApart(last.day, day) < WEEK);
+  if (resting || !key) return { fresh: false, ...(resting ? {} : { skipped: 'no nimble key, so nothing was asked' }), summary: last, history: history.map(({ day: d, answers, named, linked }) => ({ day: d, answers, named, linked })) };
   const jobs = questions.flatMap((asked) => ENGINES.map((engine) => ({ engine, asked }))), rows = [];
   await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let job; (job = jobs.shift());) { const row = await ask({ ...job, key, fetchImpl }); if (row) rows.push(row); } }));
   const asked = questions.length * ENGINES.length, earlier = history.filter((h) => h.day !== day), summary = summarise(day, rows, asked, earlier.at(-1));
@@ -75,8 +92,10 @@ export async function track({ dir, day, questions, key, force = false, onlyLast 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const has = (flag) => process.argv.includes(flag);
   const dir = path.join(process.env.DUSK_SEO_STATE || path.join(os.homedir(), '.local', 'state', 'dusk-seo-loop'), 'aeo');
-  const key = has('--last') ? '' : fs.readFileSync(process.env.DUSK_NIMBLE_KEY_FILE || path.join(os.homedir(), '.config', 'nimble', 'key'), 'utf8').trim();
+  const keyFile = process.env.DUSK_NIMBLE_KEY_FILE || path.join(os.homedir(), '.config', 'nimble', 'key');
+  const key = !has('--last') && fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '';
   const out = await track({ dir, day: new Date().toISOString().slice(0, 10), questions: JSON.parse(fs.readFileSync(path.join(here, 'questions.json'), 'utf8')).questions, key, force: has('--force'), onlyLast: has('--last') });
+  if (out.skipped) console.error(`${out.skipped}. put one in ${keyFile} or name its file in DUSK_NIMBLE_KEY_FILE`);
   if (has('--json')) console.log(JSON.stringify(out, null, 1));
   else if (!out.summary) console.log('no run yet');
   else {

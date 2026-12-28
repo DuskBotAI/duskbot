@@ -62,6 +62,8 @@ difference                 $160
 
 anthropic's own monthly average is $150 to $250 per developer, so 20 full days is a heavy month. [2] use your own api bill for this comparison. leave out any charges you'd still pay on max.
 
+see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max)
+
 ## why am i still paying extra on claude max?
 
 **max's $100 monthly api credit can't pay for chats, interactive claude code sessions or usage credits.** it's for building apps with the claude api. [6] [1]
@@ -80,8 +82,6 @@ if you see separate api charges, look for `ANTHROPIC_API_KEY` in your terminal e
 **consider ultra if long jobs keep hitting max's session limit while you still have weekly usage left.** ultra removes the session limit for verified accounts. it doubles both the monthly price and the weekly allowance. [1]
 
 look at the reset times in **settings** under **usage**. if you use up your [weekly allowance](https://dusk.bot/ai-plans/claude-limits) on wednesday and it resets on friday, starting a new session on thursday won't help. [5]
-
-see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 ## do overnight jobs use my claude max allowance?
 
@@ -127,10 +127,10 @@ choose claude team if you need central billing and admin controls. plans start a
 ## read next
 
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

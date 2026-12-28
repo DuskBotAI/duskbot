@@ -36,7 +36,7 @@ claude pro, one annual payment      $200
 
 for a course that runs from september through may, pay monthly. even if you need june for revisions, you break even.
 
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 
 ## which plan lets me keep chatting when i hit the limit?
 
@@ -68,7 +68,7 @@ openai is rolling out a 5-hour limit and a weekly limit, shared with codex on ch
 
 for the shorter window, openai estimates 17 to 180 local codex messages on gpt-6.2 sol. a change across many files can use far more per message than a quick fix. [4]
 
-both tools run in a terminal. to compare claude code and codex, look at **usage** before and after a job you do every week.
+both tools run in a terminal. to compare [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex), look at **usage** before and after a job you do every week.
 
 ## is it worth paying for both subscriptions?
 
@@ -113,8 +113,8 @@ yes. if you cancel a monthly plan, you keep access through the paid period. if y
 ## read next
 
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)

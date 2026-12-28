@@ -55,8 +55,6 @@ calling is for power and maximum subscribers in the united states. muse can call
 
 **$20 a month is the going rate for a cloud agent.** manus pro and hermes agent plus cost the same as power. grok premium includes [grok bot](https://dusk.bot/vs/grok-bot-vs-muse), xai's agent app, for $30. [2] if you're already paying for premium, try it before adding another subscription.
 
-see also: [manus pricing](https://dusk.bot/ai-plans/manus)
-
 ## do i need muse if i already pay for claude pro?
 
 **choose muse if you want a personal ai agent you can message on whatsapp.** muse runs on its own cloud computer. [3] dusk bot doesn't support whatsapp.
@@ -95,11 +93,11 @@ yes. [cancel muse](https://www.meta.com/help/subscriptions/1348439670603568/) be
 
 ## read next
 
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

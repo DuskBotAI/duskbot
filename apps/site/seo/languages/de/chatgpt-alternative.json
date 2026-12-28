@@ -1,0 +1,235 @@
+{
+ "path": "/de/chatgpt-alternative",
+ "en": "/alternatives/chatgpt",
+ "title": "8 ChatGPT-Alternativen, die du kostenlos nutzen kannst",
+ "nav": "Alternativen zu ChatGPT",
+ "h1": "Welche ChatGPT-Alternative passt zu dir?",
+ "description": "Vergleiche acht ChatGPT-Alternativen nach Funktionen, Preisen und Datenschutz. Finde eine KI ohne Anmeldung, aus Europa oder für deinen eigenen Rechner.",
+ "keywords": [
+  "ChatGPT-Alternative",
+  "ChatGPT-Alternativen kostenlos",
+  "ChatGPT-Alternative Europa",
+  "KI-Chat ohne Anmeldung",
+  "Alternative zu ChatGPT mit Datenschutz",
+  "KI auf dem eigenen Rechner"
+ ],
+ "answer": "Zum Schreiben und Programmieren probier zuerst Claude aus.[^claude-text] Für Recherchen mit Quellen reicht oft die Gratisversion von Perplexity.[^perplexity-pricing] Ohne Anmeldung kannst du Duck.ai nutzen.[^duck-konto] Suchst du eine europäische ChatGPT-Alternative, kommen Mistral Vibe aus Frankreich und Lumo von Proton aus der Schweiz infrage.[^mistral-sitz][^lumo-about]",
+ "sections": [
+  {
+   "h": "Was die acht Alternativen kostenlos bieten",
+   "md": "**Für gelegentliche Fragen, Textentwürfe und Recherchen kannst du dir ein Abo sparen.**\n\n| Dienst | Gut für | Gratis | Abo |\n| --- | --- | --- | --- |\n| Claude | Text, Code | Bis 5 Projekte[^claude-pricing] | Pro {{local.de.claude.pro.month}}[^claude-de-street] |\n| Gemini | Google-Apps | Deep Research | AI Plus {{local.de.gemini.plus.month}}[^google-plans-de] |\n| Mistral Vibe | Suche, Code | Begrenzt | Pro {{local.de.mistral.pro.month}}[^mistral-pricing-de] |\n| Lumo | Private Chats | Begrenzt | Ab Basic[^lumo-about] |\n| Duck.ai | Chat ohne Konto | Mehrere Modelle | Plus, Pro[^duck] |\n| Perplexity | Quellen | Websuche[^perplexity-pricing] | Pro {{local.de.perplexity_app.pro.month}}[^perplexity-app-de] |\n| Copilot | Office | Chat[^microsoft-plans-de] | 365 Single {{local.de.microsoft.single.month}}[^microsoft-compare-de] |\n| Ollama | Eigener PC | Lokale Modelle | Cloud optional[^ollama-preise] |\n\nPreise Stand Dezember 2026. Der Claude-Preis stammt vom Drittanbieter Gradually, nicht von Anthropic.[^claude-de-street] Bei Perplexity steht der Preis aus dem deutschen App Store, bei Mistral der Dollarpreis der Tarifseite ohne Steuern.[^perplexity-app-de][^mistral-pricing-de]\n\nBrauchst du vor allem Hilfe in Gmail, lohnt sich ein Blick auf die [Gemini-Kosten](/de/gemini-kosten). Wechselst du von ChatGPT Plus für {{local.de.chatgpt.plus.month}} zu Google AI Plus für {{local.de.gemini.plus.month}}, sparst du {{diff local.de.chatgpt.plus.month local.de.gemini.plus.month}} im Monat.[^chatgpt-pricing-de][^google-plans-de]"
+  },
+  {
+   "h": "Welche KI dir bei deiner Arbeit hilft",
+   "md": "**Vergleiche die Dienste mit einer Aufgabe, bei der du bisher viel nacharbeiten musstest.**\n\n- **Schreiben und Programmieren.** Gib Claude eine eigene Mail mit dem Auftrag `Kürze die Mail. Lass die Absage im ersten Satz stehen. Behalte die Frist und die Begründung bei.` Prüfe, ob der Ton noch zu dir passt. Claude Free kann auch Code ausführen. Claude Code ist ab Pro enthalten.[^claude-text][^claude-pricing] Mehr dazu im Vergleich [Claude oder ChatGPT](/de/claude-oder-chatgpt).\n- **Recherche.** Perplexity nennt schon kostenlos Quellen zu jeder Antwort.[^perplexity-pricing] Öffne bei einer strittigen Zahl die Originalquelle und prüfe, für welches Jahr und welches Land sie gilt.\n- **Google-Apps.** Google AI Plus enthält Gemini in Gmail. Gemini direkt in Docs führt Google ausdrücklich bei Google AI Pro für {{local.de.gemini.pro.month}} auf.[^google-plans-de]\n- **Office.** Mit Microsoft 365 Single kannst du Copilot direkt in Word, Excel, PowerPoint und Outlook nutzen. Hast du das Abo schon, probier zuerst die enthaltenen Funktionen aus.[^microsoft-plans-de]\n\nSollen Bots mit deinem vorhandenen KI-Abo regelmäßig Aufgaben erledigen, ist unser dusk bot dafür gedacht. Als eigenständiger ChatGPT-Ersatz eignet er sich nicht. Für geplante Aufgaben muss dein Rechner wach bleiben.[^dusk-faq]"
+  },
+  {
+   "h": "Wer mit deinen Chats trainiert",
+   "md": "**Auch mit einem bezahlten Privatabo kann das Modelltraining eingeschaltet sein.**\n\nDie Tabelle zeigt die Angaben der Anbieter für Privatkunden. Der Unternehmensstandort sagt allein wenig darüber aus, wo deine Daten verarbeitet werden.\n\n| Dienst | Standort | Training ab Werk |\n| --- | --- | --- |\n| Claude | USA[^claude-sitz] | Wahl bei Anmeldung[^claude-wahl] |\n| Gemini | USA[^google-sitz] | Ja, über 18[^gem-verlauf] |\n| Mistral Vibe | Frankreich[^mistral-sitz] | Ja[^mistral-where] |\n| Lumo | Schweiz[^lumo-about] | Nein[^lumo-about] |\n| Duck.ai | USA[^duck-sitz] | Nein[^duck] |\n| Perplexity | USA[^perplexity-sitz] | Ja[^perplexity-training] |\n| Copilot | USA[^ms-sitz] | Nicht für Basismodelle[^ms-privat][^ms-office] |\n| Ollama (lokal) | Dein Rechner | Nein[^ollama-priv] |\n\nBei **Claude** nennt die Preistabelle eine Widerspruchsmöglichkeit. Anthropic erklärt genauer, dass du bei der Anmeldung entscheidest. Für Sicherheitsprüfungen gelten Ausnahmen. Inkognito-Chats verwendet Anthropic nicht zur Verbesserung von Claude.[^claude-pricing][^claude-wahl][^privacy-claude]\n\nBei **Perplexity** ist die Datennutzung für das Training in Free, Pro und Max voreingestellt. Öffne „Settings“ → „Preferences“ → „Artificial Intelligence“ und schalte „AI data retention“ aus. Das gilt nur für Daten, die danach erfasst werden.[^perplexity-training]\n\nBei **Gemini** ist für Nutzer über 18 die Freigabe von Texten und Anhängen voreingestellt. Für Audioaufnahmen und Videos aus Gemini Live ist sie ausgeschaltet.[^gem-verlauf]"
+  },
+  {
+   "h": "Europäische Alternativen und Datenschutz",
+   "md": "**Lumo verzichtet von Anfang an auf Modelltraining mit deinen Daten. Bei Mistral Vibe musst du widersprechen.**\n\nMistral Vibe hieß früher Le Chat. Die bisherigen Gespräche und gespeicherten Inhalte bleiben beim Namenswechsel erhalten.[^mistral-name] Mistral nutzt bei den Privattarifen standardmäßig Eingaben und Antworten zum Training. Auch hochgeladene Dokumente zählen dazu.[^mistral-where][^mistral-train] Bewertest du eine Antwort mit Daumen hoch oder runter und schreibst einen Kommentar dazu, darf Mistral diese Unterhaltung auch nach einem Widerspruch zum Training nutzen.[^mistral-where]\n\nSo schaltest du das Training nach der englischen Anleitung aus:\n\n1. Öffne im Verwaltungsbereich „Manage“ → „Vibe“ → „Privacy“.\n2. Deaktiviere „Allow your interactions to be used to train our models“.[^mistral-train]\n3. Auf dem Handy findest du die Option unter „Settings“ → „Account“ → „Data & Account Controls“. Entferne den Haken bei „Enable data sharing“.[^mistral-train]\n\n**Lumo** verschlüsselt gespeicherte Unterhaltungen laut Proton so, dass auch Proton selbst sie nicht lesen kann. Die kostenlose Version begrenzt Nachrichten und Chatverlauf.[^lumo-about]\n\n**Bei DeepSeek** meldete die Berliner Datenschutzbeauftragte am 27. Juni 2025 die Apps bei Apple und Google als rechtswidrigen Inhalt. Sie bewertete die Übermittlung personenbezogener Daten nach China als rechtswidrig. Über eine Sperrung sollten die beiden Plattformbetreiber entscheiden.[^ds-berlin]"
+  },
+  {
+   "h": "Ohne Anmeldung oder auf dem eigenen PC",
+   "md": "**Duck.ai spart dir die Anmeldung. Mit Ollama kannst du die KI komplett lokal ausführen.**\n\nDuckDuckGo anonymisiert Anfragen an die Modellanbieter. Der Verlauf bleibt auf deinem Gerät, die Antwort berechnet ein externer Dienst.[^duck][^duck-konto]\n\nSollen auch die Eingaben auf deinem Rechner bleiben, wähle in Ollama ein lokales Modell.[^ollama][^ollama-priv] Unter Windows brauchst du mindestens Windows 10 22H2 und 4 GB freien Speicherplatz für die Installation. Die Modelle brauchen zusätzlichen Platz, laut Ollama je nach Modell Dutzende bis Hunderte Gigabyte.[^ollama-win]\n\nInstalliere `OllamaSetup.exe` und öffne PowerShell. Für einen ersten Versuch mit einem kleinen Modell, das Deutsch unterstützt, gib diesen Befehl ein:[^ollama-win][^ollama-llama]\n\n```sh\nollama run llama3.2:1b\n```\n\nIst das Systemlaufwerk voll, kannst du mit der Umgebungsvariablen `OLLAMA_MODELS` einen anderen Speicherort festlegen. Starte Ollama anschließend neu.[^ollama-win]"
+  },
+  {
+   "h": "So nimmst du deine ChatGPT-Chats mit",
+   "md": "**Für ein laufendes Projekt reicht oft eine kurze Übergabe mit den wichtigsten Entscheidungen.**\n\n1. Kopiere aus dem bisherigen Chat das Ziel, deine Schreibvorgaben, offene Fragen und den letzten brauchbaren Entwurf in ein Dokument.\n2. Für eine vollständige Sicherung öffne bei ChatGPT im Browser das Profilmenü und wähle „Einstellungen“ → „Datenkontrollen“ → „Daten exportieren“ → „Export“ → „Export bestätigen“.[^chatgpt-export]\n3. Der Export kann bis zu 7 Tage dauern. Wähle in der Benachrichtigung innerhalb von 24 Stunden „Datenexport herunterladen“. Entpacke die ZIP-Datei und öffne `index.html` im Browser.[^chatgpt-export]\n4. Übertrage nur die benötigten Inhalte. Copilot etwa übernimmt Erinnerungen und persönliche Anweisungen nicht automatisch. Du kannst dein Dokument hochladen und daraus eine Projektübersicht erstellen lassen.[^microsoft-plans-de]\n\nPrüfe am alten Entwurf, ob der neue Assistent deine Vorgaben einhält, bevor du dein [ChatGPT-Abo kündigst](/de/chatgpt-kuendigen)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Kann ich Claude und GPT kostenlos im selben Chatdienst nutzen?",
+   "a": "Ja. Duck.ai bietet unter anderem Claude Haiku und GPT-Modelle kostenlos zur Auswahl. Weitere Modelle wie Claude Sonnet und Claude Opus gehören zu den kostenpflichtigen Tarifen.[^duck]"
+  },
+  {
+   "q": "Wie viele Pro-Suchen sind bei Perplexity kostenlos?",
+   "a": "Die Tarifhilfe nennt 3 Pro-Suchen pro Tag und eine ausführliche Recherche pro Monat. Einfache Suchen bezeichnet sie als praktisch unbegrenzt. Die deutsche Preisseite spricht allgemeiner von begrenzter täglicher Nutzung.[^perplexity-plans][^perplexity-pricing]"
+  },
+  {
+   "q": "Warum fehlt Copilot in Word trotz Microsoft 365 Family?",
+   "a": "Die KI-Funktionen in den Office-Apps stehen bei Family nur der Person zur Verfügung, die das Abo abgeschlossen hat. Die übrigen Familienmitglieder können Word zwar nutzen, brauchen für Copilot aber ein eigenes berechtigtes Microsoft-365-Abo.[^microsoft-plans-de]"
+  },
+  {
+   "q": "Löscht Gemini meine Chats sofort, wenn ich den Verlauf ausschalte?",
+   "a": "Nein. Google speichert neue Unterhaltungen dann noch etwa zwei Monate, unter anderem für den Betrieb und für Sicherheitsprüfungen. Die Freigabe fürs Training kannst du unter „Einstellungen“ → „Gemini-Verlauf“ bei „Chatinhalte einschließlich Text und Uploads“ gesondert deaktivieren.[^gem-verlauf][^gem-priv] Chats, die Menschen geprüft haben, bewahrt Google bis zu drei Jahre auf, auch wenn du deinen Verlauf löschst.[^gem-priv]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "claude-text": {
+   "label": "Anthropic über Schreiben und Programmieren mit Claude",
+   "url": "https://support.claude.com/de/articles/7996845-wofur-kann-ich-claude-verwenden",
+   "checked": "2026-12-29"
+  },
+  "claude-pricing": {
+   "label": "Claude-Tarife, Funktionen und Nutzungslimits (Englisch)",
+   "url": "https://claude.com/pricing",
+   "checked": "2026-12-29"
+  },
+  "claude-de-street": {
+   "label": "Gradually über Claude-Preise in Deutschland",
+   "url": "https://www.gradually.ai/claude-preise/",
+   "checked": "2026-12-29"
+  },
+  "claude-sitz": {
+   "label": "Anthropic über seinen Hauptsitz in San Francisco (Englisch)",
+   "url": "https://www.anthropic.com/transparency/voluntary-commitments",
+   "checked": "2026-12-29"
+  },
+  "claude-wahl": {
+   "label": "Anthropic über die Wahl der Trainingsfreigabe bei der Anmeldung (Englisch)",
+   "url": "https://www.anthropic.com/news/updates-to-our-consumer-terms",
+   "checked": "2026-12-29"
+  },
+  "privacy-claude": {
+   "label": "Anthropic über Modelltraining und Inkognito-Chats (Englisch)",
+   "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+   "checked": "2026-12-29"
+  },
+  "google-sitz": {
+   "label": "Google über seinen Hauptsitz in Mountain View (Englisch)",
+   "url": "https://about.google/company-info/our-story/?hl=en-US",
+   "checked": "2026-12-29"
+  },
+  "gem-verlauf": {
+   "label": "Google-Hilfe zum Gemini-Verlauf und zur Trainingsfreigabe",
+   "url": "https://support.google.com/gemini/answer/13278892?hl=de",
+   "checked": "2026-12-29"
+  },
+  "gem-priv": {
+   "label": "Google über Datenschutz und Speicherfristen bei Gemini (Englisch)",
+   "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+   "checked": "2026-12-29"
+  },
+  "mistral-sitz": {
+   "label": "Mistral AI über den Unternehmenssitz in Paris (Englisch)",
+   "url": "https://mistral.ai/legal/",
+   "checked": "2026-12-29"
+  },
+  "mistral-name": {
+   "label": "Mistral zur Umbenennung von Le Chat in Vibe (Englisch)",
+   "url": "https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe",
+   "checked": "2026-12-29"
+  },
+  "mistral-pricing-de": {
+   "label": "Mistral Vibe im Tarifvergleich (Englisch)",
+   "url": "https://mistral.ai/pricing",
+   "checked": "2026-12-29"
+  },
+  "mistral-where": {
+   "label": "Mistral über die voreingestellte Datennutzung fürs Training (Englisch)",
+   "url": "https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models",
+   "checked": "2026-12-29"
+  },
+  "mistral-train": {
+   "label": "Mistrals Anleitung zum Abschalten des Modelltrainings (Englisch)",
+   "url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
+   "checked": "2026-12-29"
+  },
+  "lumo-about": {
+   "label": "Proton über Lumo, Verschlüsselung und verfügbare Tarife",
+   "url": "https://proton.me/de/lumo",
+   "checked": "2026-12-29"
+  },
+  "duck": {
+   "label": "DuckDuckGo über kostenlose KI-Modelle und lokale Chatverläufe (Englisch)",
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/",
+   "checked": "2026-12-29"
+  },
+  "duck-konto": {
+   "label": "DuckDuckGo über anonymisierte KI-Chats ohne Konto (Englisch)",
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/approach-to-ai",
+   "checked": "2026-12-29"
+  },
+  "duck-sitz": {
+   "label": "DuckDuckGo-Impressum und Transparenzangaben",
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/r-legal/imprint-and-transparency",
+   "checked": "2026-12-29"
+  },
+  "perplexity-pricing": {
+   "label": "Perplexity über die kostenlose Suche mit Quellenangaben",
+   "url": "https://www.perplexity.ai/hub/pricing",
+   "checked": "2026-12-29"
+  },
+  "perplexity-plans": {
+   "label": "Perplexity-Tarife und kostenlose Suchkontingente (Englisch)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "checked": "2026-12-29"
+  },
+  "perplexity-training": {
+   "label": "Perplexity über Datenerhebung und Widerspruch gegen KI-Training (Englisch)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+   "checked": "2026-12-29"
+  },
+  "perplexity-sitz": {
+   "label": "Perplexity über den Anbieter und seine US-Geschäftsadresse (Englisch)",
+   "url": "https://www.perplexity.ai/en-GB/hub/legal/terms-of-service",
+   "checked": "2026-12-29"
+  },
+  "ms-sitz": {
+   "label": "Microsoft über seinen Hauptsitz in Redmond (Englisch)",
+   "url": "https://www.microsoft.com/en-us/about/office-locations",
+   "checked": "2026-12-29"
+  },
+  "ms-privat": {
+   "label": "Microsoft über den Aktivitätsverlauf in der aktuellen Copilot-App für Privatkunden",
+   "url": "https://support.microsoft.com/de-de/privacy/microsoft-copilot/activity-history",
+   "checked": "2026-12-29"
+  },
+  "ms-office": {
+   "label": "Microsoft über Datenschutz bei Copilot in privaten Microsoft-365-Apps",
+   "url": "https://support.microsoft.com/de-de/privacy/copilot-in-microsoft-365-apps-for-home-your-data-and-privacy",
+   "checked": "2026-12-29"
+  },
+  "ds-berlin": {
+   "label": "Berliner Datenschutzbeauftragte zur Meldung der DeepSeek-Apps vom 27. Juni 2025",
+   "url": "https://www.datenschutz-berlin.de/pressemitteilung/berliner-datenschutzbeauftragte-meldet-ki-app-deepseek-in-deutschland-bei-apple-und-google-als-rechtswidrigen-inhalt",
+   "checked": "2026-12-29"
+  },
+  "ollama": {
+   "label": "Ollama über lokale Modelle und Cloud-Modelle (Englisch)",
+   "url": "https://docs.ollama.com/index",
+   "checked": "2026-12-29"
+  },
+  "ollama-win": {
+   "label": "Ollama unter Windows installieren und Speicherort ändern (Englisch)",
+   "url": "https://docs.ollama.com/windows",
+   "checked": "2026-12-29"
+  },
+  "ollama-preise": {
+   "label": "Ollama über lokale Nutzung ohne Abo und Cloud-Tarife (Englisch)",
+   "url": "https://ollama.com/pricing",
+   "checked": "2026-12-29"
+  },
+  "ollama-priv": {
+   "label": "Ollama über die Verarbeitung lokaler Eingaben und Modelltraining (Englisch)",
+   "url": "https://ollama.com/privacy",
+   "checked": "2026-12-29"
+  },
+  "ollama-llama": {
+   "label": "Ollama-Modellbibliothek mit Startbefehlen für Llama 3.2 (Englisch)",
+   "url": "https://ollama.com/library/llama3.2",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-export": {
+   "label": "OpenAI-Anleitung zum Export von ChatGPT-Chats und Kontodaten",
+   "url": "https://help.openai.com/de-de/articles/7260999-exporting-your-chatgpt-history-and-data",
+   "checked": "2026-12-29"
+  },
+  "dusk-faq": {
+   "label": "Unsere Dokumentation zu KI-Abos und geplanten Aufgaben (Englisch)",
+   "url": "https://dusk.bot/docs/faq",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

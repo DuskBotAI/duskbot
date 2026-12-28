@@ -58,7 +58,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [discord](https://dusk.bot/integrations/discord), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
+see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack), [discord](https://dusk.bot/integrations/discord), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
 
 ## more things a bot can do in Slack
 

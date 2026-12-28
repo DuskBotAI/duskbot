@@ -8,7 +8,7 @@ url: https://dusk.bot/vs/openclaw-vs-hermes-agent
 
 hermes agent and openclaw both write their own skills. [8] [19] we make dusk bot for people who want several bots on their computer using a chatgpt or claude plan. [20]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/openclaw-vs-hermes-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/openclaw-vs-hermes-agent#how-made)
 
 choose openclaw if you want one gateway sending work and family chats to different agents. [6] it supports about 30 channels. [1] choose hermes to lock the instructions for a recurring job. [21] nous hosts hermes from $20 a month. [2]
 
@@ -26,7 +26,7 @@ choose openclaw if you want one gateway sending work and family chats to differe
 - you want nous research to look after the server. [2]
 - you want to switch between your laptop, pc and hermes cloud in one phone app. [9]
 
-see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+see also: [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw), [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
 
 ## how do openclaw and hermes agent differ?
 
@@ -116,6 +116,14 @@ in a shared hermes chat, anyone you've admitted can approve a command by default
 
 keep either app up to date, read skills before installing them and keep the gateway off the public internet.
 
+## what if i want several bots with separate jobs?
+
+**openclaw can already run several separate agents behind one gateway, each on its own model.** [6] dusk bot does the same with bots you make in a desktop app. they can work together in a group chat.
+
+it can bring in bots from both openclaw and hermes agent. personal use on your computer costs $0. [32]
+
+stay with openclaw or hermes if you need whatsapp or open-source software. dusk bot has no whatsapp, and its code is source-available. [32]
+
 ## can i bring my telegram or discord bot into dusk bot?
 
 **yes. the same people can keep talking to the same telegram or discord bot.**
@@ -190,9 +198,9 @@ openclaw and hermes agent are open source under the mit licence. [30] [8] dusk b
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+- [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
+- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
+- [**openclaw vs nemoclaw** same assistant. what can it reach?](https://dusk.bot/vs/openclaw-vs-nemoclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

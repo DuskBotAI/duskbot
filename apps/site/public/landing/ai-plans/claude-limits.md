@@ -1,5 +1,5 @@
 ---
-title: "Claude usage limits by plan and when they reset"
+title: "Claude usage limits (December 2026): session and weekly resets"
 description: "Find your Claude reset time, see what counts across chat, Claude Code and Cowork, and compare the cost of extra usage on Pro with a month of Max."
 url: https://dusk.bot/ai-plans/claude-limits
 ---
@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-limits
 
 claude free gives you "limited usage" every 5 hours and every week. claude pro ($20 a month) raises both limits. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-limits#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-limits#how-made) · [Deutsch](https://dusk.bot/de/claude-limit)
 
 chat, claude code and cowork share your allowance. [2] your first message starts the session. your weekly limit resets at a fixed time for your account. open settings and choose usage to see when each resets. [3]
 
@@ -35,11 +35,15 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **max gives you 5 times pro's usage per session and per week.** on monthly billing, max also costs 5 times as much as pro. [1]
 
+to work out [which claude plan lasts your week](https://dusk.bot/ai-plans/claude), use the percentage claude shows you.
+
 start with pro if you need claude code. the free plan doesn't include it. if you often hit the session limit with plenty of weekly usage left, try max first. ultra is the next step up: verified ultra accounts have no session limit. ultra includes 10 times pro's weekly usage. [1]
 
 on claude team, the multiples in the table apply per session. some teams also share daily and weekly limits. a team limit can stop you even if you have usage left on your seat. [5]
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
+
+see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude code /goal](https://dusk.bot/guides/claude-code-goal), [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## how many messages can i send on claude pro?
 
@@ -65,7 +69,7 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 
 on max and ultra, fable has its own limit within the weekly allowance. if you reach only the fable limit, switch to another model. on pro, fable uses paid usage credits from the start. [1] [2]
 
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [claude code ultracode](https://dusk.bot/guides/claude-code-ultracode)
 
 ## how do i check my usage in claude code?
 
@@ -91,7 +95,7 @@ if you pay monthly, [moving from pro to max](https://dusk.bot/ai-plans/claude-pr
 
 max includes $100 in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork. [1] [4]
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
+see also: [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## questions
 
@@ -126,11 +130,11 @@ yes, if a bot runs claude code under your plan. we make dusk bot, a desktop app 
 
 ## read next
 
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

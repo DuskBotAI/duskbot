@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/apps-that-use-your-ai-subscription
 
 yes, openclaw can use chatgpt plus ($20 a month) without an api key. [10] [11] eligible go, pro and business plans work too. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
 
 openclaw draws on your existing allowance. choose **sign in with chatgpt** to set a weekly cap for openclaw. [1] [10] **codex login** also uses your plan, but has no per-app cap. [10]
 
@@ -31,8 +31,6 @@ openclaw models auth login --provider openai --method siwc
 | sign in with chatgpt [1] [10] | your chatgpt plan | chat with a weekly app limit. generating images and transcribing audio require another login. |
 | codex login [10] | codex usage on your chatgpt plan | chat, plus image generation and transcription if your account includes them. no per-app cap. |
 | openai api key [10] [11] | separate api bill | models and tools your api project can access. plus doesn't cover these charges. |
-
-see also: [chatgpt alternatives](https://dusk.bot/alternatives/chatgpt)
 
 ## how do i stop openclaw from using up my chatgpt plan?
 
@@ -77,6 +75,12 @@ developers can't put a claude.ai login in their own apps or send requests throug
 
 **hermes agent** requires claude max and purchased credits for claude sign-in. it spends only those credits, leaving your included max allowance untouched. claude pro doesn't qualify. [14]
 
+## which app runs bots on my claude pro or max plan?
+
+**dusk bot does, through anthropic's own claude code app.** we make it. you keep several bots in one desktop app and pick the ai for each. a claude bot runs claude code on your computer, signed in by you. [17] personal use of dusk bot costs $0, and the work counts against your claude plan. [21]
+
+anthropic's terms decide what a sign-in may be used for, so read them before you rely on it. [2] openbot by copilotkit and rakazo take a claude pro or max plan too. [22] [23] if you only want one coding session, claude code by itself is enough.
+
 ## can i use google ai ultra with openclaw?
 
 **yes, google ai ultra works in openclaw through 9 january 2027.** all seven apps in the pilot share a separate monthly allowance. using it leaves your gemini app, ai studio and antigravity limits untouched. [4]
@@ -111,7 +115,7 @@ if you want a weekly chatgpt cap for the app, choose openclaw. dusk bot isn't on
 
 dusk bot has no model of its own. the desktop app comes with free models through opencode. [8] you can also add a key under **settings**, then **api keys**. for a local model, start ollama or lm studio and choose **use a local model**. [8]
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
@@ -158,14 +162,16 @@ yes. google can permanently withdraw pilot access if you use an unlisted app. [4
 19. [dusk bot docs: switching models](https://dusk.bot/docs/bots)
 20. [grok build: third-party models and prepaid credits](https://docs.grok.com/x-subscription/overview), checked 28 december 2026
 21. [dusk bot docs: personal use, work licenses and ai billing](https://dusk.bot/docs/account-and-billing)
+22. [openbot: use your chatgpt or claude plan](https://open.bot/guides/use-chatgpt-or-claude-plan-ai-agent), checked 29 december 2026
+23. [rakazo: model subscriptions](https://rakazo.com/docs/model-subscriptions), checked 29 december 2026
 
 ## read next
 
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

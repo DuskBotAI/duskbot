@@ -179,6 +179,10 @@
       "md": "**elestio’s entry plan costs 40 cents more a month than a 2 gb digitalocean vps with daily backups.** digitalocean’s basic daily backup plan adds 30% to the server price.[^16] elestio includes backups and updates in its $16 starting price.[^5]\n\n```text\ndaily backups    $12 × 30% =  $3.60\ndigitalocean   $12 + $3.60 = $15.60\ndifference    $16 − $15.60 =  $0.40\n```\n\nfor a short trial, choose elestio. it bills by the hour.[^5] if you expect to stay for two years, hostinger costs less than either option.[^4]\n\n```text\nfirst term   24 × $4.99 = $119.76 up front\nrenewal      24 × $9.99 = $239.76\n```\n\nhostinger and elestio handle server security, updates and backups.[^4][^5] you still decide which skills to install, which inbox to connect and who can message openclaw."
     },
     {
+      "h": "what else can i use instead of managed openclaw hosting?",
+      "md": "**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle and wakes up in seconds.[^14] your ai provider bills you separately.[^19]\n\nif openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.\n\nif you want ai usage in the price, hermes agent's $20 plan includes it.[^13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it."
+    },
+    {
       "h": "do i need a mac mini for openclaw?",
       "md": "**no. a small vps, a home server or a raspberry pi can run openclaw.** you need a mac for imessage and macos-only tools. even then, the gateway can stay on the vps.[^2]\n\n- **for imessage**, keep the mac signed in to messages. set `channels.imessage.cliPath` on the gateway to an ssh wrapper that runs `imsg` on the mac.[^2]\n- **for other mac tools**, pair the mac as a node. it has to be awake when you use those tools.[^2]\n\nthe m6 mac mini starts at $899.[^3][^21] that pays for a little over six years of the $12 vps.[^1] use the [hosting cost calculator](/tools/always-on-cost) to include electricity and your time."
     },
@@ -188,7 +192,7 @@
     },
     {
       "h": "can i host openclaw on dusk cloud?",
-      "md": "**no. dusk cloud runs dusk bot.**[^14] to keep your openclaw setup and have someone else maintain the server, choose hostinger or elestio.[^4][^5]\n\nif you’re open to [switching apps](/alternatives/openclaw), hermes agent includes hosting and ai usage on nous portal plus for $20 a month.[^13] it can import openclaw’s memory and skills. you’ll need to recreate scheduled jobs.[^18]\n\ndusk bot can use your existing chatgpt or claude plan.[^15] the desktop app costs $0 for personal use. routines stop when your computer sleeps.[^19][^20]\n\ndusk cloud plus costs $20 a month and includes daily backups. it sleeps when idle and wakes for scheduled work.[^14] your ai provider bills you separately.[^19]"
+      "md": "**no. dusk cloud runs dusk bot.**[^14] to keep your openclaw setup and have someone else maintain the server, choose hostinger or elestio.[^4][^5]\n\nif you’re open to [switching apps](/alternatives/openclaw), hermes agent includes hosting and ai usage on nous portal plus for $20 a month.[^13] it can import openclaw’s memory and skills. you’ll need to recreate scheduled jobs.[^18]\n\ndusk bot can use your existing chatgpt or claude plan.[^15] the desktop app costs $0 for personal use. routines stop when your computer sleeps.[^19][^20]"
     }
   ],
   "method": "we compared prices in us dollars and euros on 28 december 2026, before tax. the first year covers 12 months at the listed rate or the cost of buying the hardware. for hostinger, we show how much of the two-year payment covers the first year.\n\nthe table excludes electricity, your time and optional backups. the hetzner row uses its regular performance line in helsinki. other locations cost more.[^9] hetzner also lists an 8 gb server from €8.99 a month, but it was marked not available when we looked.[^23] we haven’t run openclaw on every machine listed.",
@@ -210,7 +214,7 @@
       "a": "no. digitalocean keeps charging for a powered-off droplet because it reserves the resources for you.[^17] before you delete it, save a verified backup somewhere else.[^8] deleting the droplet ends the server charge.[^17]"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",

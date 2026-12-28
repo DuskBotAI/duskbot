@@ -25,6 +25,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **a year of n8n starter or pro costs the same as 10 monthly payments.** pay monthly if you'll finish sooner. over a full year, you save €48 on starter or €120 on pro. n8n rounds that saving to 17%. [2]
 
+see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
+
 ## how many n8n executions do i need?
 
 **count how often each workflow starts, even if it finds nothing new.** suppose your form gets 20 leads a day. a webhook starts the workflow each time someone submits the form. a workflow set to run every 15 minutes also runs overnight. [2]
@@ -63,7 +65,7 @@ if you only need the spreadsheet row, zapier uses 600 tasks. that fits professio
 
 business costs more per run than pro, even before hosting. consider it if you need single sign-on, separate test and production environments, or version control with git. [2]
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
 
 ## does n8n charge per user or per step?
 
@@ -117,11 +119,11 @@ your workflows keep running, but n8n may charge for extra executions. if you use
 
 ## read next
 
+- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

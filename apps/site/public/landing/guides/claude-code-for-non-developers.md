@@ -22,6 +22,8 @@ put copies of your meeting notes and a draft invitation in one folder. open it i
 
 **Manual** lets you review edits before claude changes your notes. claude code can read files in the folder without asking, even ones you didn’t name. [11] [12]
 
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+
 ## what should i type for my first non-coding task?
 
 **ask claude code to separate decisions from suggestions.** try it with these two sample files.
@@ -82,8 +84,6 @@ in **Manual**, read the proposed edit and the filename. if claude wants to repla
 as of 28 december 2026, one pro subscription covers both claude code and [claude cowork](https://dusk.bot/guides/claude-cowork-pricing). neither comes with the $0 plan. [2] [10]
 
 all paid plans include cowork. claude brings it into chat automatically for file work. some organisations still see a separate **Cowork** option. keep claude desktop open if cowork needs a folder on your computer. [2] [3]
-
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## how do i try the same task in dusk bot?
 
@@ -188,7 +188,7 @@ dusk bot can remember your preferences. read or edit the notes in **Memory**, or
 ## read next
 
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)

@@ -25,8 +25,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 say you send the same report with a new question each day. if deepseek finds the report in its cache, you pay the cached rate for that part. the new question counts as uncached input. the reply counts as output.
 
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
-
 ## how much more does deepseek cost at peak times?
 
 **deepseek doubles the price of every token at peak times, including cache hits.** [1]
@@ -81,6 +79,8 @@ a weekday briefing at 7 am runs off-peak in new york. in delhi, 7 am falls in th
 
 the estimate assumes deepseek can reuse most of the input. if your bot reads a different report each day, try the [cost calculator](https://dusk.bot/ai-plans/api-or-plan) with the cached share set to zero.
 
+see also: [deepseek vs claude](https://dusk.bot/vs/deepseek-vs-claude)
+
 ## should i use deepseek flash or v4 pro?
 
 **choose flash if your bot needs to read screenshots.** v4 pro doesn't accept images. [1] for text, try flash on last week's report. if it misses a deadline or gets a figure wrong, give v4 pro the same task.
@@ -94,6 +94,8 @@ for coding, compare the cost of a working fix. our example hour costs $0.07 on f
 include your time zone when you ask for a [weekday briefing](https://dusk.bot/docs/routines). confirm the next run on the schedule card. if your computer sleeps through it, a late run can land in peak hours.
 
 your prompts go straight to deepseek, which bills your account. [3] review deepseek's privacy terms before sending client work.
+
+see also: [deepseek vs chatgpt](https://dusk.bot/vs/deepseek-vs-chatgpt)
 
 ## questions
 
@@ -123,11 +125,11 @@ deepseek currently routes `deepseek-flash` to `DeepSeek-V4.1-Flash-1214`. the ve
 
 ## read next
 
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

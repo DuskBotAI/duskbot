@@ -20,8 +20,6 @@ agent memory carries selected facts or preferences from an earlier exchange into
 
 **daphne usually packs walking shoes but needs dress shoes for a wedding trip.** imagine her next packing list includes dress shoes for a muddy campsite. the agent remembered a true detail and used it in the wrong place. a better note ties the shoes to the wedding and expires after the trip.
 
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
-
 ## separate a habit from an exception
 
 **ask whether the detail will still help on an ordinary day next month.** a preference for a short packing list probably will. the dress code for a particular dinner belongs with that dinner.
@@ -38,7 +36,7 @@ a bot can pick up facts from your own messages. look in settings under about me 
 
 **keep a one-off detail in the task if it would confuse the next one.** dusk bot is more setup than you need for a single packing list. if you already use it and want to stop using saved notes, switch off let this bot use memory. the files stay on disk. turning memory off doesn't erase them. [1]
 
-see also: [ai routine](https://dusk.bot/glossary/ai-routine)
+see also: [claude code memory](https://dusk.bot/guides/claude-code-memory), [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## questions
 
@@ -57,11 +55,11 @@ dusk bots learn from your own messages to them. they don't learn from group chat
 
 ## read next
 
+- [**what is an ai agent?** what it finds changes what it does next.](https://dusk.bot/guides/what-is-an-ai-agent)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
+- [**how do i use openclaw with obsidian?** keep your originals read-only.](https://dusk.bot/guides/openclaw-obsidian)
+- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

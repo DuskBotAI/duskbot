@@ -20,7 +20,7 @@ right-click a bot in the sidebar to pin, rename, archive or delete it; duplicate
 
 every bot has its own model. open the bot and use the model picker. give your researcher one ai and your writer another, and swap whenever you like. the bot keeps its chats, files and memory; only the thinking changes.
 
-if your ai plan runs out, the bot says so in the chat. wait for the reset, or switch it to another ai and carry on.
+if your ai plan runs out, the bot says so in the chat. wait for the reset, or switch it to another ai and carry on. when that is: [claude usage limits](https://dusk.bot/ai-plans/claude-limits), [chatgpt limits](https://dusk.bot/ai-plans/chatgpt-limits).
 
 ## while it works
 

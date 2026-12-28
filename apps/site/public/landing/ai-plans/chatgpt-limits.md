@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/chatgpt-limits
 
 on chatgpt plus ($20 a month), openai is rolling out a 5-hour limit and a weekly limit, shared with codex. you need usage left in both. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt-limits#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt-limits#how-made) · [Deutsch](https://dusk.bot/de/chatgpt-kostenlos) · [Português](https://dusk.bot/pt-br/chatgpt-gratis) · [日本語](https://dusk.bot/ja/chatgpt-muryo)
 
 text replies on instant don't count. higher reasoning, voice and image generation do. [1] for the shorter window, openai estimates 17 to 180 local codex messages on gpt-6.2 sol. [2] chatgpt pro has only the weekly limit. [3]
 
@@ -23,7 +23,7 @@ suppose it's wednesday. the shorter limit resets at noon and the weekly limit re
 
 in the codex cli, type `/status` during a session to see what's left. [2]
 
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
+see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset), [install codex cli](https://dusk.bot/guides/install-codex-cli)
 
 ## why is send greyed out on instant?
 
@@ -61,7 +61,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **chatgpt pro and business premium have only a weekly limit on shared usage.** business standard works like plus. if chatgpt shows a separate notice for a model or feature, use the reset time in that notice. [4]
 
-see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
+see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## what counts toward my chatgpt plus limit?
 
@@ -130,9 +130,9 @@ no. we make dusk bot, a desktop app for running ai bots. when a bot runs openai'
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
+- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

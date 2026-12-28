@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/hermes-agent
 
 dusk bot, which we make, can import your hermes setup and keep the same telegram or discord bot. [28] personal use on your computer costs $0. [9]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/hermes-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/hermes-agent#how-made)
 
 for whatsapp groups or signal, openclaw is the closest open-source alternative. [16] [21] if you have a backup of your hermes folder, rakazo can import it. [17] its $20 monthly plan includes hosting and ai usage. [18]
 
@@ -23,6 +23,8 @@ for whatsapp groups or signal, openclaw is the closest open-source alternative. 
 
 - you want several bots in one chat. in **dusk bot**, each keeps its own job, memory and permissions. bots hand work to each other by @mention. [15] [8]
 - you want to choose which skills to bring over. **openclaw** and **rakazo** both let you pick them individually. [19] [17]
+
+see also: [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
 
 ## what moves over from hermes agent?
 
@@ -111,7 +113,7 @@ anthropic allows you to sign in to unmodified claude code with your own plan. [2
 | $20 monthly plan | computer | ai usage |
 | --- | --- | --- |
 | nous portal plus | hosted hermes agent with 4 gb of memory and 25 gb of disk space | included [1] |
-| rakazo standard | $7.50 of computer time. idle time doesn't count | included [18] |
+| rakazo standard | a computer for 150 hours a month. idle time doesn't count | $20 of credits, shared by ai and the computer [18] |
 | dusk cloud plus | 2 vcpu, 4 gb of memory, 20 gb of disk space and daily backups [6] | free models included. your provider bills you for any paid plan [5] [9] |
 
 if you'd keep claude pro anyway, dusk cloud plus adds $20 a month. [6] if you're buying pro to run claude code, count both subscriptions. [25]
@@ -127,7 +129,7 @@ if a late report is fine, you may not need hosting. on your computer, dusk bot r
 
 your own server can also [run jobs with your laptop closed](https://dusk.bot/agents-when-laptop-closed). you maintain it and bring your own ai. [11]
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
 
 ## how we checked
 
@@ -182,7 +184,7 @@ hermes also supports command approval, direct message pairing and container isol
 15. [dusk bots](https://dusk.bot/docs/bots)
 16. [openclaw homepage](https://openclaw.ai/), checked 28 december 2026
 17. [rakazo import options and review](https://rakazo.com/docs/import-an-agent), checked 28 december 2026
-18. [rakazo plans and computer time](https://rakazo.com/pricing), checked 28 december 2026
+18. [rakazo plans and computer time](https://rakazo.com/pricing), checked 29 december 2026
 19. [openclaw migration commands and hermes import details](https://docs.openclaw.ai/cli/migrate), checked 28 december 2026
 20. [openclaw hosting and funding](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
 21. [openclaw in whatsapp groups](https://docs.openclaw.ai/channels/whatsapp), checked 28 december 2026
@@ -202,11 +204,11 @@ hermes also supports command approval, direct message pairing and container isol
 
 ## read next
 
+- [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

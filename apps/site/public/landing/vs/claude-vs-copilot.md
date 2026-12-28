@@ -120,7 +120,7 @@ at work, look under your name on copilot's home screen. **copilot chat (basic)**
 
 ### is microsoft copilot the same as github copilot?
 
-no. github copilot helps you write and review code. [20] github also offers claude models on eligible plans. [13] for work in a code editor or terminal, compare claude code vs github copilot.
+no. github copilot helps you write and review code. [20] github also offers claude models on eligible plans. [13] for work in a code editor or terminal, compare [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot).
 
 ## sources
 
@@ -148,10 +148,10 @@ no. github copilot helps you write and review code. [20] github also offers clau
 ## read next
 
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -2,11 +2,31 @@
 // of a record may name one of these under "show"; its own words follow it. templates.mjs hands over its small helpers
 import { PLANS, DUSK, JOBS, allPlans, count, entry, isLong, jobCost, jobMoney, model, models, money, plan, planName, planRead, planSource, relative, toolOf, usageOf, yearly } from './data.mjs';
 import { entries } from './read.mjs';
+import { AGENTS } from './agents.mjs';
 
 const NONE = 'not published';
+// the sums behind the small tools. public/landing/plans.js does the same ones in the page; seo/test/plans.test.mjs holds the
+// two together
+export function fitVerdict(used, days) {
+  const week = used / days * 7, lasts = week <= 100;
+  return { lasts, week: `${count(Math.round(week))}% of its week`, end: lasts ? 'lasts the week' : `runs out on day ${Math.max(1, Math.ceil(Math.round(70000 / week) / 100))}` };
+}
+export function nextTo(v, plans) {
+  const under = plans.filter(([, p]) => p < v).at(-1), over = plans.find(([, p]) => p >= v);
+  return !under ? `less than ${over[0]}` : !over ? `more than ${under[0]}` : `more than ${under[0]}, less than ${over[0]}`;
+}
+export function teamBill([sm, sy, tm, ty, min, max, ey, emin], a, b, use) {
+  const n = a + b, cash = (v) => money(Math.round(v * 100) / 100), no = n < min ? [`needs ${min} ${min === 1 ? 'seat' : 'seats'} or more`, '-'] : max && n > max ? [`over the ${max} seat limit`, '-'] : null;
+  const m = a * sm + b * tm, y = a * sy + b * ty, e = Math.max(n, emin) * ey + n * use * 12;
+  return [no || [cash(m), cash(m * 12)], no || [cash(y / 12), cash(y)], [`${cash(e / 12)}${n < emin ? ` (pays for ${emin} seats)` : ''}`, cash(e)]];
+}
+export function worth(price, hour, mins) {
+  const gain = hour * mins / 60 * 52 / 12 - price;
+  return [hour > 0 ? count(Math.ceil(price * 12 / 52 / hour * 60)) : '-', gain >= 0 ? `${money(Math.round(gain))} a month` : `${money(Math.round(-gain))} short`];
+}
 export function planBlocks({ esc, table, srcRefs, day }) {
   const short = (iso) => `<time datetime="${iso}">${day(iso).replace(/ ([a-z]{3})[a-z]* /, ' $1 ')}</time>`;
-  const newest = entries(PLANS).map(({ entry: e }) => e.checked).sort().at(-1);
+  const newest = entries({ vendors: PLANS.vendors }).map(({ entry: e }) => e.checked).sort().at(-1);
   // a value last read before the newest read carries its own day, right beside it
   const dated = (html, ...list) => { const old = list.filter((e) => e?.checked && e.checked < newest).map((e) => e.checked).sort()[0]; return old ? `${html} <small>(read ${short(old)})</small>` : html; };
   const none = (e) => (e?.note ? esc(e.note) : NONE);
@@ -24,8 +44,8 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     read: ['last read', (p) => short(planRead(p))],
   };
   // the sources behind a plan, by their number on the page
-  const refs = (r, p) => srcRefs([...new Set(Object.values(p).filter((e) => e && typeof e === 'object' && e.source).map((e) => r.srcIds.indexOf(e.source) + 1))].sort((a, b) => a - b));
-  const oneRef = (r, id) => srcRefs([r.srcIds.indexOf(id) + 1]);
+  const refs = (r, p) => !r.srcIds ? '' : srcRefs([...new Set(Object.values(p).filter((e) => e && typeof e === 'object' && e.source).map((e) => r.srcIds.indexOf(e.source) + 1))].sort((a, b) => a - b));
+  const oneRef = (r, id) => !r.srcIds ? '' : srcRefs([r.srcIds.indexOf(id) + 1]);
   const label = (r, h) => esc(h || r.h1);
 
   const BLOCKS = {
@@ -48,13 +68,55 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     // dated changes: what the vendor announced, then every value our own record has seen change
     changes: (r, s, h) => {
       const said = s.vendors.flatMap((v) => PLANS.vendors[v].changes.map((c) => [c.date, esc(PLANS.vendors[v].name.toLowerCase()), `"${esc(c.what.value)}"${oneRef(r, c.what.source)}`]));
-      const seen = entries(PLANS).filter(({ ref, entry: e }) => s.vendors.includes(ref.split('.')[0]) && e.history?.length && e.read).flatMap(({ ref, entry: e }) => e.history.map((x, i) => [x.until, esc(PLANS.vendors[ref.split('.')[0]].name.toLowerCase()), `${esc(nameOf(ref))}: from ${esc(count(x.value))} to ${esc(count((e.history[i + 1] || e).value))}`]));
+      const seen = entries({ vendors: PLANS.vendors }).filter(({ ref, entry: e }) => s.vendors.includes(ref.split('.')[0]) && e.history?.length && e.read).flatMap(({ ref, entry: e }) => e.history.map((x, i) => [x.until, esc(PLANS.vendors[ref.split('.')[0]].name.toLowerCase()), `${esc(nameOf(ref))}: from ${esc(count(x.value))} to ${esc(count((e.history[i + 1] || e).value))}`]));
       const rows = [...said, ...seen].sort((a, b) => b[0].localeCompare(a[0]));
       const when = (d) => (d.length === 7 ? day(`${d}-01`).replace(/^\d+ /, '') : short(d));
       return `${rows.length ? table(['when', 'who', 'what changed'], rows.map(([d, ...x]) => [when(d), ...x]), label(r, h)) : ''}<p class="seo-fact">our own record of these prices starts on 28 december 2026. ${seen.length ? '' : 'nothing here has changed since. '}when one does, the old value stays here with its dates.</p>`;
     },
     calc: (r, s, h) => calculator(r, s, h),
+    // the small tools: a full table for the numbers they start with, which plans.js works out again for yours
+    fit: (r, s, h) => {
+      const list = s.plans.map(plan), now = list[0], used = s.used, days = s.days;
+      const verdict = (p) => fitVerdict(used * relative(now) / relative(p), days);
+      const best = list.find((p) => verdict(p).lasts);
+      return tool('fit', r, h, s.note, `<label>the plan you have now<select name="now">${list.map((p) => `<option value="${relative(p)}">${esc(planName(p, false))}, ${money(p.month.value)} a month</option>`).join('')}</select></label>${field('used', 'weekly usage used so far, in percent', used, 100, 1)}${field('days', 'days since your weekly reset', days, 7, 0.5)}`,
+        ['plan', 'a month', 'a week at your pace', 'what happens'], list.map((p) => { const v = verdict(p); return `<tr data-x="${relative(p)}" data-name="${esc(planName(p, false))}" data-price="${money(p.month.value)}"><th scope="row">${esc(planName(p, false))}${refs(r, p)}</th><td>${money(p.month.value)}</td><td data-week>${v.week}</td><td data-end>${v.end}</td></tr>`; }),
+        best ? `cheapest plan that lasts the week: ${esc(planName(best, false))}, ${money(best.month.value)} a month.` : 'no plan here lasts the week at this pace.');
+    },
+    hours: (r, s, h) => {
+      const job = JOBS.coding, list = s.models.map(model), plans = s.plans.map(plan).sort((a, b) => a.month.value - b.month.value), n = s.hours;
+      return tool('hours', r, h, s.note, `${field('hours', 'hours of coding a month', n, 744, 1)}${field('input', 'million tokens read in an hour', job.input / 1e6, 1000, 0.1)}${field('cached', 'percent of those from cache', job.cached * 100, 100, 1)}${field('output', 'thousand tokens written in an hour', job.output / 1e3, 10000, 1)}`,
+        ['model', 'one hour by api', 'your month by api', 'next to a plan'], list.map((m) => { const one = jobCost(m, job); return `<tr data-in="${m.in}" data-cached="${m.cached}" data-out="${m.out}"><th scope="row">${esc(m.name)}${m.source ? oneRef(r, m.source) : ''}</th><td data-one>${jobMoney(one)}</td><td data-all>${jobMoney(one * n)}</td><td data-next>${nextTo(one * n, plans.map((p) => [planName(p, new Set(plans.map((x) => x.vendorId)).size > 1), p.month.value]))}</td></tr>`; }),
+        `shown for ${count(n)} hours a month.`, ` data-plans="${esc(JSON.stringify(plans.map((p) => [planName(p, new Set(plans.map((x) => x.vendorId)).size > 1), p.month.value])))}"`);
+    },
+    team: (r, s, h) => {
+      const [std, top, ent] = s.plans.map(plan), a = s.standard, b = s.premium, use = s.use;
+      const attrs = ` data-team="${[std.month.value, yearly(std), top.month.value, yearly(top), std.min_seats.value, std.max_seats?.value || 0, ent ? yearly(ent) : 0, ent ? ent.min_seats.value : 0].join(',')}"`;
+      const [m, y, e] = teamBill([std.month.value, yearly(std), top.month.value, yearly(top), std.min_seats.value, std.max_seats?.value || 0, ent ? yearly(ent) : 0, ent ? ent.min_seats.value : 0], a, b, use);
+      const kind = std.name.toLowerCase().split(',')[0], row = (id, name, x, src) => `<tr data-row="${id}"><th scope="row">${esc(name)}${src}</th><td data-month>${x[0]}</td><td data-year>${x[1]}</td></tr>`;
+      return tool('team', r, h, s.note, `${field('standard', 'standard seats', a, 10000, 1)}${field('premium', 'premium seats', b, 10000, 1)}${ent ? field('use', 'usage per person a month on enterprise, in dollars', use, 100000, 10) : ''}`,
+        ['how you pay', 'a month', 'a year'], [row('monthly', `${kind}, billed monthly`, m, refs(r, std)), row('yearly', `${kind}, billed yearly`, y, ''), ...(ent ? [row('enterprise', 'enterprise seats and usage', e, refs(r, ent))] : [])],
+        `shown for ${a} standard and ${b} premium seats.`, attrs);
+    },
+    // coding agents side by side, from seo/facts/agents.json, with the maker's pages it was read from under it
+    agents: (r, s, h) => {
+      const list = s.rows[0].of.map((id) => AGENTS[id]), field = (row) => row.fact.replace(/^agents\./, ''), seen = new Set();
+      const from = list.map((a) => { const links = s.rows.map((row) => a.facts[field(row)]).filter((f) => f.source && !seen.has(f.source) && seen.add(f.source)).map((f) => `<a href="${esc(f.source)}" rel="nofollow noopener">${esc(f.label.toLowerCase().replace(/^.*?: /, ''))}</a>`); return links.length ? `<li>${esc(a.name.toLowerCase())}: ${links.join(', ')}</li>` : ''; }).filter(Boolean);
+      const oldest = list.flatMap((a) => s.rows.map((row) => a.facts[field(row)].checked)).filter(Boolean).sort()[0];
+      return `${table(['', ...list.map((a) => esc(a.name.toLowerCase()))], s.rows.map((row) => [esc(row.label), ...list.map((a) => esc(a.facts[field(row)].value ?? 'the maker does not say'))]), label(r, h))}<details class="plan-how"><summary>where this was read</summary><ul><li>on the makers' own pages, last read ${short(oldest)}</li>${from.join('')}</ul></details>`;
+    },
+    worth: (r, s, h) => {
+      const list = s.plans.map(plan), hour = s.hour, mins = s.mins;
+      return tool('worth', r, h, s.note, `${field('hour', 'what an hour of your time is worth, in dollars', hour, 10000, 1)}${field('mins', 'minutes the plan saves you in a week', mins, 2400, 1)}`,
+        ['plan', 'a month', 'minutes a week that cover it', 'left over at your numbers'], list.map((p) => { const w = worth(p.month.value, hour, mins); return `<tr data-price="${p.month.value}"><th scope="row">${esc(planName(p))}${refs(r, p)}</th><td>${money(p.month.value)}</td><td data-need>${w[0]}</td><td data-left>${w[1]}</td></tr>`; }),
+        `shown for $${count(hour)} an hour and ${count(mins)} minutes saved a week.`);
+    },
   };
+  const field = (name, text, value, max, step) => `<label>${text}<input type="number" name="${name}" min="0" max="${max}" step="${step}" value="${value}" inputmode="decimal"></label>`;
+  // one form over one table. the line under it says what the table shows now, for eyes and screen readers alike
+  const tool = (id, r, h, note, fields, heads, rows, line, attrs = '') => `<form class="calc plan-calc" data-calc="${id}" autocomplete="off"${attrs}><p class="calc-note">${esc(note)}</p><div class="calc-grid">${fields}</div></form><noscript><p class="seo-fact">the form for your own numbers needs javascript. the table shows an example.</p></noscript>
+<div class="table plan-out" role="region" aria-label="${label(r, h)}" tabindex="0"><table class="stack"><thead><tr>${heads.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => { let i = 0; return row.replace(/<td/g, () => `<td data-label="${heads[++i]}"`); }).join('')}</tbody></table></div>
+<p class="seo-fact plan-line" data-calc-note aria-live="polite">${line}</p>`;
   const nameOf = (ref) => { const [v, p, f] = ref.split('.'); return p === 'facts' || p === 'models' ? ref.split('.').slice(2).join(' ').replaceAll('_', ' ') : `${planName(plan(`${v}.${p}`))}, ${(COLS[f]?.[0] || f).replaceAll('_', ' ')}`; };
   const LONG = '<small>(long prompt rate)</small>';
   // models that charge more once a prompt is long, said once under every sum
@@ -66,15 +128,14 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     const { now, older } = models(), job = JOBS.briefing, times = 30;
     const row = (m) => { const one = jobCost(m, job), all = one * times; return `<tr data-in="${m.in}" data-cached="${m.cached}" data-out="${m.out}"${m.long ? ` data-long="${m.long.over},${m.long.in},${m.long.cached},${m.long.out}"` : ''}><th scope="row">${esc(m.name)}${m.source && r.srcIds.includes(m.source) ? oneRef(r, m.source) : ''}</th><td><span data-one>${jobMoney(one)}</span>${m.long ? ` <small data-is-long${isLong(m, job) ? '' : ' hidden'}>(long prompt rate)</small>` : ''}</td><td data-all>${jobMoney(all)}</td>${s.plans.map(plan).map((p) => `<td data-plan="${p.month.value}">${count(Math.floor(p.month.value / one))}</td>`).join('')}<td>${short(m.checked)}</td></tr>`; };
     const heads = ['model', 'one run', 'a month of runs', ...s.plans.map(plan).map((p) => `runs for ${money(p.month.value)}`), 'price read'];
-    const field = (name, text, value, max, step) => `<label>${text}<input type="number" name="${name}" min="0" max="${max}" step="${step}" value="${value}" inputmode="decimal"></label>`;
-    return `<form class="calc plan-calc" data-calc="plans" hidden><p class="calc-note">start from a job, then change the numbers to yours. nothing you type leaves your browser.</p>
+    return `<form class="calc plan-calc" data-calc="plans" autocomplete="off"><p class="calc-note">start from a job, then change the numbers to yours. nothing you type leaves your browser.</p>
 <div class="plan-jobs" role="group" aria-label="start from a job">${Object.entries(JOBS).map(([id, j]) => `<button type="button" data-job="${id}" data-values="${j.input},${j.cached * 100},${j.output},${j.prompt}" aria-pressed="${j === job}">${esc(j.name.replace(/^one /, ''))}</button>`).join('')}</div>
 <div class="calc-grid">${field('input', 'tokens read in one run', job.input, 100000000, 1000)}${field('cached', 'percent of those from cache', job.cached * 100, 100, 1)}${field('output', 'tokens written in one run', job.output, 10000000, 100)}${field('prompt', 'longest single prompt, in tokens', job.prompt, 10000000, 1000)}${field('times', 'runs a month', times, 100000, 1)}</div></form>
 <div class="table plan-out" role="region" aria-label="${label(r, h)}" tabindex="0" aria-live="polite"><table><thead><tr>${heads.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${[...now, ...older].map(row).join('')}</tbody></table></div>
 <p class="seo-fact" data-calc-note>shown for ${esc(job.name.replace(/^one /, 'a '))}, ${times} times a month: ${count(job.input)} tokens in, ${job.cached * 100}% of them from cache, ${count(job.output)} out, longest prompt ${count(job.prompt)}.</p>${jobNote()}`;
   }
 
-  const dates = () => entries(PLANS).map(({ entry: e }) => e.checked).sort();
+  const dates = () => entries({ vendors: PLANS.vendors }).map(({ entry: e }) => e.checked).sort();
   // when the index was last read, said plainly: the day, and how many values are older than it
   function lastRead() {
     const all = dates(), late = all.filter((d) => d < newest).length;

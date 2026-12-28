@@ -26,7 +26,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 if you also sign up for chatgpt plus today, budget $139.76 for both payments. only the first month of plus is in that total. [2]
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus), [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
 
 ## what if i already pay for chatgpt plus?
 
@@ -57,7 +57,7 @@ we assume 150,000 input tokens per run, with 80% cached, and 3,000 output tokens
 
 in this example, 98 briefings on sonnet cost more than a month of vm 1 at renewal. if you only read the briefing over breakfast, run it once each morning.
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [n8n pricing](https://dusk.bot/ai-plans/n8n)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
 
 ## do i need a vps to run openclaw?
 

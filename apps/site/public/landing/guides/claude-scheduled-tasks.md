@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/claude-scheduled-tasks
 
 claude cowork and claude code can run scheduled tasks in the cloud while your laptop sleeps. [1] [2] scheduling starts with claude pro at $20 a month or $200 a year. [7]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-scheduled-tasks#how-made)
 
 local claude code tasks and cowork tasks that use a local folder need your laptop awake with claude desktop open. [1] [3] a local `/loop` stops when the computer sleeps or the session ends. [4]
 
@@ -41,6 +41,8 @@ on 6 october 2026, anthropic removed **only on your computer** for new cowork ta
 
 look for the mismatch you already know about. if claude says the dates agree, open both links to see which versions it compared.
 
+see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+
 ## why aren’t my claude cowork scheduled tasks working?
 
 **open scheduled to see whether the task started.** compare the last run with the next one due. [1]
@@ -64,8 +66,6 @@ select **run now**, then open the session under **history**. if a review starts 
 
 for files that only exist on your laptop, open **scheduled** in the **code** tab and choose **new task**. under **advanced settings**, open **general** and turn on **only on this computer**. if you see a choice of local or cloud, pick **local**. [3]
 
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
-
 ## can claude code run a task every 15 minutes?
 
 **yes, ask claude in a local desktop session to set it up.** the form rejects intervals under an hour. for a short wait in the terminal, try `/loop 15m tell me whether the build has finished` and keep the session running. [3] [4]
@@ -86,7 +86,9 @@ if a late report would be useless, put a cutoff in the desktop task’s prompt. 
 
 ## do i need another app for a weekly report?
 
-**no. if you already pay for claude, use cowork for the google drive report.** [1] we make dusk bot, a desktop app for running ai bots. it’s useful if you want each bot to have its own job, memory and schedule. [5] [9]
+**no. if you already pay for claude, use cowork for the google drive report.** [1]
+
+if you want the same schedule on another ai, dusk bot lets each bot use claude, chatgpt, gemini or grok and keep its own routines. we make it. it’s a desktop app, and each bot has its own job and memory. [5] [9]
 
 ask a bot to review new product briefs every monday. its routine card shows upcoming runs. open the routine in that bot’s side panel to see recent runs or choose **run now**. [5]
 
@@ -131,11 +133,11 @@ no. claude cowork excludes accounts linked through personal finance from schedul
 
 ## read next
 
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

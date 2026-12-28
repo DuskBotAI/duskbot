@@ -7,6 +7,7 @@ make that claim. Never invent features, numbers, integrations, users, ratings or
 ## what it is
 - An app where you keep a small team of AI bots and text them like teammates. Each bot has a name, a job, its own chats, its own memory and the AI you picked for it. (/docs/getting-started, /docs/bots)
 - Desktop app for macOS 12 or later, Windows 10 or 11 (64-bit, installer needs no admin rights) and Ubuntu 24.04 (beta, .deb or AppImage). (/docs/getting-started)
+- The app's own screens come in English and in German, Brazilian Portuguese, Spanish, French, Italian, Polish, Russian, Ukrainian, Turkish, Hindi, Japanese, Korean and Vietnamese, among others. The website and the docs are in English, apart from some pages in German, Brazilian Portuguese and Japanese. (src/locales/index.ts)
 - Phone: you text your bots from your phone. On an iPhone, get Dusk Bot from the App Store; on Android, download the app as an .apk from dusk.bot/download (it is not on Google Play yet). The app tells you when a reply, a question or an approval arrives. Paired with your computer, the phone works only while that computer is on; paired with Dusk Cloud it works with your computer off. (/docs/phone)
 - Free for personal use on your own computer, with every feature. No account, no card. An account is only needed to buy a plan. (/docs/account-and-billing)
 - Free AI models come with the desktop app and with Dusk Cloud (through OpenCode), so a person can start with no AI account and no card. On your own server you bring the AI yourself. Say "the app comes with free models"; never "free Claude" or any vendor's name after "free". (/docs/faq, /docs/getting-started, /download)
@@ -32,7 +33,7 @@ make that claim. Never invent features, numbers, integrations, users, ratings or
 
 ## the ai
 - Dusk Bot has no model of its own. Bots think with an AI you already use: Claude, ChatGPT, Gemini, Grok and others. You sign in the usual way from the first screen. (/docs/getting-started)
-- It runs the AI vendors' own official command-line apps on the machine your bots live on (for example Claude Code, OpenAI's Codex CLI, GitHub Copilot CLI, OpenCode, Cline), and you sign in to them yourself. Sign-in happens in the app, never on a server. (repo: server/engine-install.ts, shared/device-sign-in.ts; /docs/your-own-server)
+- It runs the AI vendors' own official command-line apps on the machine your bots live on (for example Claude Code, OpenAI's Codex CLI, Google's Antigravity CLI, GitHub Copilot CLI, OpenCode, Cline), and you sign in to them yourself. Sign-in happens in the app, never on a server. (repo: server/engine-install.ts, server/drivers/antigravity.ts, shared/device-sign-in.ts; /docs/your-own-server)
 - No subscription? Add an API key (Anthropic, xAI, OpenRouter, Groq and anything that speaks the OpenAI API) under Settings, API keys. (/docs/getting-started)
 - All local: run Ollama or LM Studio and choose Use a local model. (/docs/getting-started)
 - Each bot has its own model; switch at any time, the bot keeps chats, files and memory. (/docs/bots)

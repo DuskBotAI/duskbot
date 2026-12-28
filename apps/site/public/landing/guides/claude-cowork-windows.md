@@ -34,6 +34,8 @@ for files that must stay local, this is the decision to make before starting. wh
 
 the [laptop-closed guide](https://dusk.bot/agents-when-laptop-closed) explains which computer has to stay awake.
 
+see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+
 ## cowork is becoming part of claude
 
 **look for claude when the cowork label disappears.** as of 12 november 2026, anthropic says cowork is now just claude. the change reaches pro, max and ultra first. claude brings in cowork when a task needs files. [2]
@@ -83,8 +85,6 @@ new pro, max and ultra cowork tasks run in the cloud.
 
 match the named distribution and keep the beta label visible.
 
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
-
 ## questions
 
 ### is claude cowork still mac only?
@@ -117,7 +117,7 @@ see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
+- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

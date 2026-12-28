@@ -113,8 +113,8 @@ export function createBilling(options: BillingOptions) {
   const pool = fakePool ? createPoolProvider({ driver: fakePool, now }) : { ...disabled, suspend: unavailable, resume: unavailable };
   // a managed backend (DUSK_MANAGED=1, apps/cloud-service): its provider key stays in this process; homes never receive it
   let billingStore: ReturnType<typeof createBillingStore> | null = null;
-  let abuseLocked: ReturnType<typeof createBillingService>["abuseLocked"] | null = null, freeTrial: ReturnType<typeof createBillingService>["freeTrial"] | null = null;
-  const managed = managedCloudFromEnv(env, { abuseLocked: (cloud, reason, since) => abuseLocked?.(cloud, reason, since) ?? false, freeTrial: cloud => freeTrial?.(cloud) ?? false, dataDir: options.dataDir, publicUrl: url.origin, loopback, sealKey, now, fetch: options.fetch,
+  let abuseLocked: ReturnType<typeof createBillingService>["abuseLocked"] | null = null, freeTrial: ReturnType<typeof createBillingService>["freeTrial"] | null = null, trialUse: ReturnType<typeof createBillingService>["trialUse"] | null = null;
+  const managed = managedCloudFromEnv(env, { abuseLocked: (cloud, reason, since) => abuseLocked?.(cloud, reason, since) ?? false, freeTrial: cloud => freeTrial?.(cloud) ?? false, trialUse: (cloud, use, work) => trialUse?.(cloud, use, work) ?? false, dataDir: options.dataDir, publicUrl: url.origin, loopback, sealKey, now, fetch: options.fetch,
     subscriptions: () => billingStore?.state.subscriptions ?? [], mail: options.mail, alert: options.alert });
   // the region list is only what can really run: the managed backend's one region unless a regional provider is attached
   const allManaged = !!managed && (["shared_s", "shared_m", "dedicated"] as const).every(kind => managed.kinds.includes(kind));
@@ -164,7 +164,7 @@ export function createBilling(options: BillingOptions) {
   const trialChecks = trialMode(env.DUSK_TRIAL_RISK), rules = trialRules(env.DUSK_TRIAL_RULES);
   const service = createBillingService({ ...(options.trials ? { trials: { ...options.trials, mode: trialChecks, rules, mail: createMailLookup(options.trials.resolver ?? (loopback ? null : systemResolver), now) } } : {}),
     store, provider, clouds, config, publicUrl: url.origin, now, notify: options.notify, onLedger: options.onLedger, onRetention: options.onRetention, mode, retry });
-  abuseLocked = service.abuseLocked; freeTrial = service.freeTrial;
+  abuseLocked = service.abuseLocked; freeTrial = service.freeTrial; trialUse = service.trialUse;
   if (options.accountExists) { service.scrubDeleted(options.accountExists); service.withdrawStalled(options.accountExists); }
   // a deleted account's clouds left over from before (or by a failed step) are destroyed at start, then every 10 minutes
   service.destroyDeleted();
@@ -236,6 +236,8 @@ export function createBilling(options: BillingOptions) {
       }
     },
     accountDeleted: service.accountDeleted,
+    /** the trial rules as they run here, for the admin's points */
+    trialRules: rules,
     operatorDelete,
     operatorReopen,
     /** the account's plans, payments and cloud desktops for its owner's export: no provider ids, keys or sealed secrets */

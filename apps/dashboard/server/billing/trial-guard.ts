@@ -1,8 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { StoredCloud } from "../clouds/types.ts";
-import type { BillingState, StoredCheckout, TrialCheck } from "./store.ts";
-import { domainOf, keyUntil, kindOf, liveKeys, personKeys, TRIAL_SIGNALS, trialEmail, trialKey, trialSignals, trialVerdict } from "./trial-risk.ts";
-import type { MailLookup, TrialLevel, TrialMode, TrialPerson, TrialRules, TrialSignal, TrialVerdict } from "./trial-risk.ts";
+import type { BillingState, StoredCheckout, StoredSubscription, TrialCheck } from "./store.ts";
+import type { ClientActivity } from "./client-activity.ts";
+import { domainOf, isCaught, keyUntil, kindOf, levelOf, liveKeys, NO_FACTS, personKeys, SILENT_SIGNALS, TRIAL_SIGNALS, traitKeys, trialEmail, trialKey, trialSignals, trialVerdict } from "./trial-risk.ts";
+import type { MailLookup, Trait, TraitCount, TrialLevel, TrialMode, TrialPerson, TrialRules, TrialSignal, TrialVerdict } from "./trial-risk.ts";
+import { nextLook } from "./trial-use.ts";
+import type { HomeWork, MachineUse, UseLook } from "./trial-use.ts";
 
 export interface TrialGuardOptions {
   mode: TrialMode; rules: TrialRules;
@@ -15,14 +18,39 @@ export interface TrialGuardOptions {
   address(): string | null;
   /** accounts the rules never look at: test mail, App Review, admins */
   exempt(email: string): boolean;
+  /** the desktop app sign-ins there are now, for the names several accounts share */
+  desktops?(): Iterable<{ accountId: string; name: string; platform: string | null }>;
+  /** whether our own analytics ever saw a person or an app behind an account */
+  client?: Pick<ClientActivity, "peek" | "ready">;
+  /** a running trial was paused; told once per pause (its key stays the same if a restart tells it again) */
+  onPause?(pause: { accountId: string; cloudId: string; since: number; score: number; line: number; signals: readonly string[]; percent: number }): void;
   /** what the rules did, for the admin's audit trail */
   onDecision?(entry: TrialDecision): void;
   /** the hour's new trials reached rules.trialsPerHour */
   onSurge?(count: number): void;
 }
-export interface TrialDecision { action: "trial.none" | "trial.small" | "trial.flagged" | "trial.allowed" | "trial.cancelled" | "cloud.auto_block"; accountId: string; cloudId?: string; score?: number; signals?: string }
+export interface TrialDecision { action: "trial.none" | "trial.small" | "trial.flagged" | "trial.allowed" | "trial.cancelled" | "trial.card_group" | "trial.paused" | "trial.would_pause" | "trial.resumed" | "cloud.auto_block"; accountId: string; cloudId?: string; score?: number; signals?: string }
 /** what the operator reads beside a person or a cloud */
-export interface TrialNote { level: TrialLevel | null; signals: string[]; blocked: boolean; allowed: boolean; linked: Array<{ accountId: string; by: string[] }> }
+export interface TrialNote { level: TrialLevel | null; signals: string[]; blocked: boolean; allowed: boolean; linked: Array<{ accountId: string; by: string[] }>;
+  /** the sign-up score at the last checkout, and the newest look at the running machine */
+  score?: number; use?: UseLook }
+/** a trial as the shared traits count it */
+export interface GroupTrial { accountId: string; email: string; card: StoredCheckout["card"] | null; blocked: boolean }
+/** every trait's trials and blocks among these, a person's several desktops with one name counting once */
+export function countTraits(trials: readonly GroupTrial[], desktops: ReadonlyMap<string, readonly string[]>): Map<string, TraitCount> {
+  const people = new Map<string, { blocked: boolean; traits: Set<string> }>();
+  for (const trial of trials) {
+    const row = people.get(trial.accountId) ?? { blocked: false, traits: new Set<string>() }; people.set(trial.accountId, row);
+    row.blocked ||= trial.blocked;
+    for (const key of [trial.card ? traitKeys.card(trial.card) : null, traitKeys.domain(trial.email), ...desktops.get(trial.accountId) ?? []]) if (key) row.traits.add(key);
+  }
+  const counts = new Map<string, TraitCount>();
+  for (const { blocked, traits } of people.values()) for (const key of traits) {
+    const count = counts.get(key) ?? { trials: 0, blocked: 0 }; counts.set(key, count);
+    count.trials++; if (blocked) count.blocked++;
+  }
+  return counts;
+}
 
 const DAY = 86_400_000;
 export const abusive = (cloud: Pick<StoredCloud, "suspended">) => cloud.suspended?.startsWith("abuse") === true;
@@ -43,13 +71,47 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     const key = trialKey(secret, "email", mailbox); emailKeys.set(mailbox, key); return key;
   }
   function emailOf(accountId: string) { return state.customers.find(row => row.accountId === accountId)?.email || null; }
-  function person(account: { id: string; email: string }): TrialPerson {
+  /** each account's desktop names as trait keys */
+  function desktopTraits() {
+    const names = new Map<string, string[]>();
+    for (const session of options.desktops?.() ?? []) { const key = traitKeys.device(session); if (key) names.set(session.accountId, [...names.get(session.accountId) ?? [], key]); }
+    return names;
+  }
+  const hasDesktop = (accountId: string) => { for (const session of options.desktops?.() ?? []) if (session.accountId === accountId) return true; return false; };
+  let counted: { until: number; key: string; counts: Map<string, TraitCount>; desktops: Map<string, string[]> } | null = null;
+  /** the shared traits of the last days' trials. exempt and vouched-for accounts are in no count */
+  function groups() {
+    const blocked = blockedAccounts(), key = `${state.subscriptions.length} ${blocked.size} ${checks().filter(row => row.allowedAt !== undefined).length}`;
+    if (counted && counted.until > now() && counted.key === key) return counted;
+    const since = now() - rules.caught.days * DAY, desktops = desktopTraits(), checkouts = new Map(state.checkouts.map(row => [row.id, row]));
+    const trials: GroupTrial[] = [];
+    for (const sub of state.subscriptions) {
+      if (sub.trialEndsAt === undefined || sub.createdAt < since || sub.review || rowOf(sub.accountId)?.allowedAt !== undefined) continue;
+      const checkout = checkouts.get(sub.checkoutId);
+      if (!checkout || checkout.email && options.exempt(checkout.email)) continue;
+      trials.push({ accountId: sub.accountId, email: checkout.email, card: checkout.card ?? null, blocked: blocked.has(sub.accountId) });
+    }
+    return counted = { until: now() + 60_000, key, counts: countTraits(trials, desktops), desktops };
+  }
+  /** the traits of this account that were just caught */
+  function caughtOf(account: { id: string; email: string }, card?: StoredCheckout["card"] | null): Trait[] {
+    const { counts } = groups(), found: Trait[] = [], caught = (key: string | null) => !!key && isCaught(counts.get(key), rules);
+    if (card && caught(traitKeys.card(card))) found.push("card");
+    for (const session of options.desktops?.() ?? []) if (session.accountId === account.id && caught(traitKeys.device(session))) { found.push("device"); break; }
+    if (caught(traitKeys.domain(account.email))) found.push("domain");
+    return found;
+  }
+  const facts = (accountId: string) => options.client?.peek(accountId) ?? NO_FACTS;
+  function person(account: { id: string; email: string }, starting = false): TrialPerson {
     const known = options.person(account.id);
-    return { accountId: account.id, email: account.email, createdAt: known?.createdAt ?? null, identities: known?.identities ?? [], address: options.address(), device: null, mail: mail.peek(domainOf(account.email)) };
+    return { ...(starting ? { client: facts(account.id), desktop: hasDesktop(account.id) } : {}), accountId: account.id, email: account.email, createdAt: known?.createdAt ?? null, identities: known?.identities ?? [], address: options.address(), device: null, mail: mail.peek(domainOf(account.email)) };
   }
   function blockedAccounts() {
-    const ids = new Set(checks().filter(row => row.blockedAt !== undefined).map(row => row.accountId));
-    for (const cloud of deps.clouds()) if (abusive(cloud)) ids.add(cloud.accountId);
+    const ids = new Set(checks().filter(row => row.blockedAt !== undefined).map(row => row.accountId)), abused = new Set<string>(), free = new Set<string>();
+    for (const cloud of deps.clouds()) if (abusive(cloud)) abused.add(cloud.accountId); else if (cloud.suspended === null && cloud.status !== "checkout" && cloud.subscriptionId !== null) free.add(cloud.accountId);
+    // a block the operator lifted is no block any more
+    for (const id of free) if (!abused.has(id)) ids.delete(id);
+    for (const id of abused) ids.add(id);
     return ids;
   }
   /** the keys of the accounts given: the stored ones, and the ones their address and card still tell */
@@ -66,15 +128,15 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     for (const row of state.checkouts) if (row.card && ids.has(row.accountId)) add(`card:${row.card.key}`, row.accountId);
     return owners;
   }
-  function assess(account: { id: string; email: string }): { keys: string[]; verdict: TrialVerdict; blocked: ReadonlySet<string> } {
-    const who = person(account), keys = personKeys(secret, who);
+  function assess(account: { id: string; email: string }, starting: boolean): { keys: string[]; verdict: TrialVerdict; blocked: ReadonlySet<string> } {
+    const who = person(account, starting), keys = personKeys(secret, who);
     for (const { k } of liveKeys(rowOf(account.id) ?? { keys: [] }, now())) if (kindOf(k) === "device") keys.push(k);
     const others = blockedAccounts(); others.delete(account.id);
     const blocked = new Set(keysOf(others).keys());
-    const signals = trialSignals(who, keys, { at: now(), checkouts: state.checkouts, invoices: state.invoices, checks: checks(), blocked }, rules);
+    const signals = trialSignals(who, keys, { at: now(), checkouts: state.checkouts, invoices: state.invoices, checks: checks(), blocked, caught: caughtOf(account) }, rules);
     const fresh = trialVerdict(signals, rules), row = rowOf(account.id);
     // a decision made stands for a while: waiting for the account to age does not undo it
-    const held = row && row.at > now() - rules.windowHours.hold * 3_600_000 ? trialVerdict(known(row.signals), rules) : null;
+    const held = row && row.at > now() - rules.windowHours.hold * 3_600_000 ? trialVerdict(heldSignals(account.id, row.signals), rules) : null;
     return { keys, blocked, verdict: held && held.score > fresh.score ? held : fresh };
   }
   /** the same mailbox or sign-in already ran a trial or was blocked, on whatever account, a deleted one included */
@@ -82,6 +144,8 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     const mine = new Set(keys.filter(key => ["email", "identity"].includes(kindOf(key))));
     return [...mine].some(key => blocked.has(key)) || checks().some(row => row.accountId !== account.id && row.ranAt !== undefined && liveKeys(row, now()).some(({ k }) => mine.has(k)));
   }
+  /** a stored decision's facts, less the ones that rested on nobody having been seen once somebody was */
+  const heldSignals = (accountId: string, signals: readonly string[]) => { const seen = facts(accountId).seen === true; return known(signals).filter(signal => !seen || !SILENT_SIGNALS.includes(signal)); };
   function touch(accountId: string) {
     let row = rowOf(accountId);
     if (!row) { row = { id: `tc_${randomBytes(16).toString("base64url")}`, accountId, at: now(), expiresAt: now(), score: 0, signals: [], keys: [] }; checks().push(row); }
@@ -96,15 +160,15 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
   const known = (signals: readonly string[]) => signals.filter((signal): signal is TrialSignal => (TRIAL_SIGNALS as readonly string[]).includes(signal));
   const skip = (account: { id: string; email: string }) => options.mode === "off" || options.exempt(account.email) || rowOf(account.id)?.allowedAt !== undefined;
 
-  function decide(account: { id: string; email: string }) {
-    const { keys, verdict, blocked } = assess(account);
+  function decide(account: { id: string; email: string }, starting = false) {
+    const { keys, verdict, blocked } = assess(account, starting);
     const same = blockedAccounts().has(account.id) || samePerson(account, keys, blocked);
     return { keys, verdict, same, small: !same && verdict.trialOnSmall, large: !same && verdict.trialOnLarge };
   }
   /** which trials this account may start; every failure in here reads as "all of them" */
-  function allowed(account: { id: string; email: string }): { small: boolean; large: boolean } {
+  function allowed(account: { id: string; email: string }, starting = false): { small: boolean; large: boolean } {
     const all = { small: true, large: true };
-    return safely("so the trial is offered", () => { if (!enforced || skip(account)) return all; const { small, large } = decide(account); return { small, large }; }, all);
+    return safely("so the trial is offered", () => { if (!enforced || skip(account)) return all; const { small, large } = decide(account, starting); return { small, large }; }, all);
   }
   /** a rule that breaks never stops a checkout, a payment's webhook or an account's deletion */
   function safely<T>(then: string, work: () => T, otherwise: T): T {
@@ -112,8 +176,14 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
   }
   return {
     allowed,
-    /** waits a moment, once, for the domain's mail host; nothing to wait for answers undefined */
-    ready(account: { id: string; email: string }) { return safely("so nothing is waited for", () => skip(account) ? undefined : mail.ready(domainOf(account.email)), undefined); },
+    /** waits a moment for the domain's mail host, and as a checkout starts for what analytics saw; nothing to wait for answers undefined */
+    ready(account: { id: string; email: string }, starting = false): Promise<void> | undefined {
+      return safely("so nothing is waited for", () => {
+        if (skip(account)) return undefined;
+        const waits = [mail.ready(domainOf(account.email)), starting ? options.client?.ready(account.id) : undefined].filter(wait => wait !== undefined);
+        return waits.length ? Promise.all(waits).then(() => {}) : undefined;
+      }, undefined);
+    },
     shown(accountId: string, sizes: Array<"small" | "large">) {
       if (!sizes.length) return;
       if (told.size > 10_000) told.clear();
@@ -124,7 +194,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     noted(account: { id: string; email: string }, size: "small" | "large") {
       if (options.mode === "off" || options.exempt(account.email)) return;
       safely("so it is not stored", () => {
-        const { keys, verdict, same, small } = decide(account), row = touch(account.id), before = row.level;
+        const { keys, verdict, same, small } = decide(account, true), row = touch(account.id), before = row.level;
         keep(row, keys);
         row.at = now(); row.score = verdict.score; row.signals = [...verdict.signals, ...(same ? ["same_person"] : [])];
         row.level = same ? "high" : verdict[size];
@@ -143,6 +213,38 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
       const count = state.subscriptions.filter(sub => sub.trialEndsAt !== undefined && sub.createdAt > since && !options.exempt(emailOf(sub.accountId) ?? "")).length;
       if (count >= rules.trialsPerHour) options.onSurge?.(count);
     }, undefined); },
+    /** the card of a trial that is about to start, as the provider tells it: true when its group was just caught and the
+     *  rest of what is known agrees, so the trial ends before it runs */
+    card(checkout: Pick<StoredCheckout, "accountId" | "email" | "cart">, card: NonNullable<StoredCheckout["card"]>): boolean { return safely("so its card group is not compared", () => {
+      const account = { id: checkout.accountId, email: checkout.email };
+      if (skip(account) || !caughtOf(account, card).includes("card")) return false;
+      const row = touch(account.id), size = checkout.cart?.desktop.kind === "shared_s" ? "small" as const : "large" as const;
+      row.signals = [...new Set([...row.signals, "caught_card"])];
+      const verdict = trialVerdict(heldSignals(account.id, row.signals), rules);
+      row.score = verdict.score; row.at = now(); row.level = verdict[size]; keep(row, [emailKey(account.email)]);
+      if (verdict[size] !== "high") return false;
+      options.onDecision?.({ action: enforced ? "trial.card_group" : "trial.flagged", accountId: account.id, score: verdict.score + (size === "large" ? rules.weights.largest_size : 0), signals: row.signals.join(" ") });
+      return enforced;
+    }, false); },
+    /** one look at a running trial's machine. `due`: over the line enough looks in a row, and the rules act; `changed`: something
+     *  worth storing */
+    look(sub: StoredSubscription, email: string, cloud: Pick<StoredCloud, "id" | "powerSince" | "createdAt">, use: MachineUse, work: HomeWork | null | undefined): { look: UseLook; due: boolean; changed: boolean } | null {
+      const account = { id: sub.accountId, email };
+      if (skip(account)) return null;
+      // read again behind this look, for the next one
+      void options.client?.ready(account.id);
+      const stored = rowOf(account.id), signup = levelOf(trialVerdict(heldSignals(account.id, stored?.signals ?? []), rules).score, rules);
+      const card = state.checkouts.find(row => row.id === sub.checkoutId)?.card ?? null;
+      const look = nextLook(stored?.use, cloud.id, { use, work, at: now(), upSince: cloud.powerSince, createdAt: cloud.createdAt, client: facts(account.id), desktop: hasDesktop(account.id), signup, caught: caughtOf(account, card).length > 0 }, rules);
+      if (!look) return null;
+      const before = stored?.use, over = look.over >= rules.use.looks;
+      const would = over && !enforced && look.wouldAt === undefined;
+      if (would) { look.wouldAt = now(); options.onDecision?.({ action: "trial.would_pause", accountId: account.id, cloudId: cloud.id, score: look.score, signals: look.signals.join(" ") }); }
+      const changed = would || before?.cloudId !== look.cloudId || before.over !== look.over || before.score !== look.score;
+      const row = touch(account.id); row.use = look; row.expiresAt = Math.max(row.expiresAt, now() + 30 * DAY);
+      return { look, due: over && enforced, changed };
+    },
+    line: rules.use.line, endMs: rules.use.endMinutes * 60_000,
     /** the name and country on a trial's card check: a match with another trial is shown to the operator, never refused */
     payer(accountId: string, name: string, country: string | null) { safely("so its payer is not compared", () => {
       if (options.mode === "off" || options.exempt(emailOf(accountId) ?? "")) return;
@@ -177,7 +279,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
       if (row.ranAt === undefined && row.blockedAt === undefined) { state.trialChecks = checks().filter(item => item !== row); return; }
       if (email) keep(row, [emailKey(email)]);
       row.keys = row.keys.filter(({ k }) => LINK_KINDS.has(kindOf(k)));
-      Object.assign(row, { accountId: anonId, score: 0, signals: [] }); delete row.level; delete row.locks;
+      Object.assign(row, { accountId: anonId, score: 0, signals: [] }); delete row.level; delete row.locks; delete row.use;
     }, undefined); },
     /** drops hashes past their time; true when something went */
     sweep() {
@@ -201,7 +303,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
         }
       };
       for (const row of checks()) {
-        if (row.level || row.allowedAt !== undefined || blocked.has(row.accountId)) Object.assign(note(row.accountId), { level: (row.level ?? null) as TrialLevel | null, signals: row.signals, allowed: row.allowedAt !== undefined });
+        if (row.level || row.use || row.allowedAt !== undefined || blocked.has(row.accountId)) Object.assign(note(row.accountId), { level: (row.level ?? null) as TrialLevel | null, signals: row.signals, allowed: row.allowedAt !== undefined, score: row.score, ...(row.use ? { use: row.use } : {}) });
         if (owners.size) for (const { k } of row.keys) if (LINK_KINDS.has(kindOf(k))) link(row.accountId, k, kindOf(k) === "identity" ? "sign-in" : kindOf(k));
       }
       for (const id of blocked) note(id);

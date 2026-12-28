@@ -4,6 +4,7 @@ import type { DesktopPlan, OrderInput } from "../clouds/types.ts";
 import { createJsonStore } from "./json-store.ts";
 import { validLedgerEntry } from "./ledger.ts";
 import type { LedgerEntry } from "./ledger.ts";
+import type { UseLook } from "./trial-use.ts";
 
 export interface PendingChange { cart: Cart; totalCents: number; lines: CartLine[]; products: { productId: string; addons: Array<{ addonId: string; quantity: number }> }; cloudId: string | null;
   /** when it was sent to the provider; absent on older rows */
@@ -41,11 +42,15 @@ export interface StoredCheckout {
   /** the free trial this checkout's page offered */
   trialDays?: number;
   /** the card its first payment used: `key` hashes network, last four, issuing country and expiry, so one card is one trial */
-  card?: { key: string; type: "credit" | "debit" | "prepaid" | null; country: string | null };
+  card?: { key: string; type: "credit" | "debit" | "prepaid" | null; country: string | null;
+    /** absent on older rows, whose card group is then not known */
+    network?: string | null };
   /** why its trial was ended before it ran: the card already had a trial on another account, or is prepaid */
   trialRefused?: TrialRefusal;
   /** with `card_used`: refused for the card's kind, not for an earlier trial. Its own field, so a build that does not know it still reads the store */
   trialCardRegion?: true;
+  /** with `card_used`: refused because most trials on this kind of card were just blocked */
+  trialCardGroup?: true;
   /** its trial covers the small size only: moving to the largest one ends the trial and is paid */
   trialSmall?: true;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
@@ -62,9 +67,18 @@ export interface TrialCheck {
   blockedAt?: number;
   /** the operator vouched for it */
   allowedAt?: number;
+  /** the newest look at its running trial's machine (trial-use.ts): points, facts by name and one percentage */
+  use?: UseLook;
   /** provider locks already answered, `cloudId:since` */
   locks?: string[];
 }
+export interface TrialHold { since: number; score: number; signals: string[]; percent: number;
+  /** its owner had already turned renewal off */
+  cancelled?: true;
+  /** the operator heard of it */
+  told?: true }
+/** paused right now: a plan that ended since, or was bought, keeps its hold only as history */
+export const isPaused = (sub: Pick<StoredSubscription, "status" | "trialHold">) => sub.trialHold !== undefined && sub.status === "payment_problem";
 export const DUNNING_STEPS = ["first", "day_14", "final"] as const;
 export type DunningStep = (typeof DUNNING_STEPS)[number];
 /** `trial`: the charge that failed was a trial's first, so its cloud's data goes `fixBy`, 7 days after the trial's end */
@@ -90,7 +104,15 @@ export interface StoredSubscription {
   /** with `card_used`: refused for the card's kind, not for an earlier trial. Its own field, so a build that does not know it still reads the store */
   trialCardRegion?: true;
   /** as on its checkout */
+  trialCardGroup?: true;
+  /** as on its checkout */
   trialSmall?: true;
+  /** its free trial was paused for what its machine did (status payment_problem, with a trial's `paymentProblem`): nothing was
+   *  charged, the provider is told not to renew, and a new checkout or the operator's allow brings the cloud back */
+  trialHold?: TrialHold;
+  /** the operator lifted a pause at `at` and gave `lostMs` back; `pending` until the provider renews it again from the new date, or
+   *  proved that it can't */
+  trialResumed?: { at: number; lostMs: number; pending?: true };
   /** when the provider ended its subscription while the trial still ran: the plan runs here to the trial's end, then ends */
   providerEndedAt?: number;
   /** App Review's demo plan (POST /v1/billing/ops/review): never counted as revenue */

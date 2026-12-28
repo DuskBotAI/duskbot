@@ -165,6 +165,9 @@ export interface SubscriptionView {
   fixBy?: number;
   /** with fixBy: the charge that failed was the trial's first (upgrading brings the cloud back) */
   trialUnpaid?: true;
+  /** with trialUnpaid: the trial was paused early, at `since`. No charge was tried and none comes by itself; a new checkout
+   *  brings the cloud back with everything on it. Apps that do not know it show the trial-is-over screen */
+  trialHold?: { since: number };
 }
 
 export const LICENSE_STATUSES = ["active", "grace", "expired"] as const;

@@ -25,6 +25,8 @@ import { ENTITLEMENT_DEFAULT_TTL_MS } from "../../../shared/entitlement.ts";
 import { ManagedCloudError, type RetrySetupRefusal } from "../../dashboard/server/clouds/managed.ts";
 import type { HomeClient, HomePower, StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import type { HomeLifecycleState } from "./state.ts";
+import { noteWork } from "../../dashboard/server/billing/trial-use.ts";
+import type { HomeWork, MachineUse } from "../../dashboard/server/billing/trial-use.ts";
 import { homeVersion, relayExits, takesLinkGrant, type HomeUpdates } from "./home-update.ts";
 import type { ComputerHealthChecks } from "./computer-health.ts";
 import type { DiskUpkeeps } from "./disk-upkeep.ts";
@@ -136,6 +138,8 @@ export interface LifecycleDeps {
   abuseLocked?(cloud: StoredCloud, reason: string | null, since: number): boolean;
   /** the cloud runs on a free trial the trial rules cover, so the mining guard looks after it */
   freeTrial?(cloud: StoredCloud): boolean;
+  /** one look of the watcher at a machine: true when billing paused its trial, so the cloud stops at its next step */
+  trialUse?(cloud: StoredCloud, use: MachineUse, work: HomeWork | null): boolean;
   /** the mining pools' names, resolved (the system's DNS by default) */
   poolNames?: () => Promise<string[]>;
   /** false turns the mining guard off everywhere */
@@ -261,6 +265,15 @@ export function createLifecycle(deps: LifecycleDeps) {
       : outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : found === "rules" ? "mining rules keep failing" : "tried to mine"}`,
       `cloud ${c.id}: ${found === "rules" ? "its firewall refused the mining rules three times in a row, so mining is not blocked there. Nothing changed for its owner." : found === "miner" ? `${count} mining ${count === 1 ? "program was" : "programs were"} running and got ended.` : found === "flat" ? "a free trial used its whole processor for two hours. No mining was seen, so nothing was changed; look at it in admin." : `${count} connections to mining pools were refused.`}${
         found === "flat" || found === "rules" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
+  /** where the watcher's looks go: billing scores a free trial's, and a paused one stops at once rather than at the next pass */
+  function trialUse(c: StoredCloud, use: MachineUse): boolean {
+    if (!deps.trialUse || c.status !== "running") return false;
+    try {
+      if (!deps.trialUse(c, use, state(c).homeWork ?? null)) return false;
+    } catch (error) { console.warn(`managed: cloud ${c.id}: billing did not take a look at its use (${(error as Error).message}); it is asked again`); return false; }
+    c.nextAttemptAt = 0; deps.save(c);
+    return true;
+  }
   /** the home's power memory (its starts, stops, failed starts and activity), checked on every read */
   function memory(c: StoredCloud): PowerMemory {
     const b = state(c), m = b.power ?? freshMemory(now());
@@ -1306,8 +1319,9 @@ export function createLifecycle(deps: LifecycleDeps) {
     await refreshControl(c);
     if (deps.computer?.due(c)) await deps.computer.check(c, "periodic", now(), power?.idle === true && power.busy.length === 0);
     if (deps.disk?.due(c)) await deps.disk.check(c, "periodic");
-    if (await deps.updates?.step(c, { origin: c.origin!, upstream: homeOrigin(c), secret: secret(c), busy: power?.busy ?? null, nextDueAt: power ? power.nextDueAt : b.nextDueAt })) { deps.save(c); return; }
+    if (await deps.updates?.step(c, { origin: c.origin!, upstream: homeOrigin(c), secret: secret(c), busy: power?.busy ?? null, nextDueAt: power ? power.nextDueAt : b.nextDueAt })) { b.homeWork = noteWork(b.homeWork, ["maintenance"], now()); deps.save(c); return; }
     if (!power) { deps.save(c); return; }
+    if (deps.freeTrial?.(c)) b.homeWork = noteWork(b.homeWork, power.busy, now());
     const m = memory(c);
     tallyDay(c, power);
     // holds the home stopped counting as stuck (a hung transfer, a computer or call past its cap): one alert per incident
@@ -1450,6 +1464,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       return { state: "waking" };
     },
     verdict: (c: StoredCloud) => verdictFor(c),
+    trialUse,
     /** its data is still kept: within retention, with no deletion under way */
     revivable(c: StoredCloud) {
       if (c.status === "destroyed" || c.status === "destroying" || state(c).deletion) return false;

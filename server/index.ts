@@ -468,7 +468,7 @@ import { pendingCheckCard, withoutCheckAsk } from "./host/check-ask-filter.ts";
 import { createHomeEgressLink, runHomeEgress } from "./home-egress-link.ts";
 import { browserEgress } from "./browser/egress/registry.ts";
 import { createHomeEgressLinkRoutes } from "./routes/home-egress-link.ts";
-import { boxBrowserRoute, browserCallComputerResource, ownBoxBrowser } from "./box-browser-route.ts";
+import { boxBrowserRoute, browserCallComputerResource, ownBoxBrowser } from "./box-browser-route.ts"; import { placeExistsHere, settleArrivedPlaces } from "./arrived-places.ts"; import { createBoxWake } from "./host/box-wake.ts"; import { BROWSER_ASLEEP_ERROR } from "./browser-live.ts";
 import { BotLogins, cardLoginPlace, cardSignInElsewhere, observeSignInPage, type ObservedPage } from "./bot-logins.ts";
 import { relayFrame } from "./browser-relay.ts";
 import { recentTabs } from "./browser-recent-tabs.ts";
@@ -2405,7 +2405,7 @@ async function botBoxChrome(botId: string, turn?: { threadId: string; generation
   if (route === "none") return false;
   const target = shared ? teamComputerVpsTarget(cfg, shared) : { ownerId: bot.id, config: vpsConfigForBot(cfg, bot) };
   const screen = shared && vpsDefaults().independentScreens ? screenConnection(botId, target.ownerId, vpsSshAlias(target.config) ?? "") : undefined;
-  if (shared && vpsDefaults().independentScreens && !screen) throw new Error("Wake this bot screen before opening its browser");
+  if (shared && vpsDefaults().independentScreens && !screen) return false;
   const url = await vps.vpsBoxChrome(target.config, target.ownerId, screen?.containerId, undefined, screen);
   return url ?? false;
 }
@@ -3004,7 +3004,7 @@ const store = new Store(
   (instanceId) => registry.cliTarget(instanceId)?.driverKind,
   () => appLanguage() ?? Intl.DateTimeFormat().resolvedOptions().locale,
   () => sharedMembership() ? undefined : cfg.profile?.name,
-);
+); const arrivedPlaces = settleArrivedPlaces(store, (place) => placeExistsHere(place, { desktopApp: DESKTOP_MANAGED || utilityParentPort !== undefined, restoredNow: restoredAtStart !== undefined, ...(CLOUD_HOME ? { cloudOffers: cloudHomeOffersPlace } : {}) })); if (arrivedPlaces.length) console.log(`bots: ${arrivedPlaces.length} set to a computer this server does not have now work on Auto`);
 const outsideLineage = createOutsideLineage({
   home: Boolean(CLOUD_HOME), team: Boolean(CLOUD_TEAM), solo: () => cloudHome?.solo() === true, store,
   confinedNow: (threadId) => guestDrivenTurns.has(threadId), activeRun: activeRoutineRunForThread,
@@ -13678,14 +13678,14 @@ ROUTES.push(createStatusRoutes({
 ROUTES.push(desktopViewer.route);
 // the bot browser's stream on the same direct peer as the desktop (server/routes/direct-sockets.ts)
 ROUTES.push(createDirectSockets({ direct: screenDirect, self: () => ({ port: PORT }) }));
-ROUTES.push(createBrowserViewerRoutes({ authorize: async () => null, relayed: (reason) => screenDirect.relayCounted(reason),
+const boxDesktop = (bot: BotRecord) => { const shared = inheritedTeamComputer(bot), target = shared ? teamComputerVpsTarget(cfg, shared) : { ownerId: bot.id, config: vpsConfigForBot(cfg, bot) }, alias = vpsSshAlias(target.config); return alias && (shared || browsesInOwnBox(bot)) ? { ...target, alias, screens: Boolean(shared) && vpsDefaults().independentScreens } : null; }; const wakeBox = createBoxWake({ desktop: boxDesktop, settles: (owners) => lifecycleSettles(owners, () => true, 15_000), claim: claimBotComputerLifecycle, provision: vps.vpsComputerAction, starting: (ownerId, alias, botId) => computerStateChanged(ownerId, alias, "starting", undefined, botId), ready: (ownerId, status) => rememberVpsReady(ownerId, status, true), screen: (botId, container, current) => ensureBotScreen(botId, container, "watch", current) }); ROUTES.push(createBrowserViewerRoutes({ authorize: async () => null, relayed: (reason) => screenDirect.relayCounted(reason),
   upgrades, viewers: browserLive, dataDir: DATA_DIR, person: (auth) => (auth.kind === "session" ? actorKey(auth) : "local-owner"),
   audience: (auth, threadId) => teamHost.viewerBrowserAudience({ threadId, sees: (id) => visibleTo(viewerFor(auth)).thread(id), person: auth.kind === "session" ? actorKey(auth) : null }),
-  browser: async (botId, audience) => {
-    const bot = store.bot(botId);
-    if (!bot) return { status: 404, error: "no such bot" };
+  browser: async (botId, audience, wake) => {
+    const bot = store.bot(botId); if (!bot) return { status: 404, error: "no such bot" };
     if (!builtInBrowserEnabled(cfg) || bot.browser === false) return { status: 409, error: "Enable this bot's browser in its profile first." };
-    const browser = await browserIntegration(bot.id, bot.browserProfile, undefined, audience);
+    if (wake && await botBoxChrome(bot.id) === false) await wakeBox(bot, () => Boolean(store.bot(bot.id))).catch((error: unknown) => console.warn(`browser view: ${bot.id}'s desktop did not wake: ${redactSecretsInText(error instanceof Error ? error.message : String(error))}`));
+    const browser = await browserIntegration(bot.id, bot.browserProfile, undefined, audience); if (!browser && boxDesktop(bot) && await botBoxChrome(bot.id) === false) return { status: 409, error: BROWSER_ASLEEP_ERROR.message, asleep: true };
     return browser ? { botId: bot.id, session: browser.session, spec: browser.spec } : { status: 503, error: "Install the browser first." };
   },
   current: (botId, session, auth, audience) => {

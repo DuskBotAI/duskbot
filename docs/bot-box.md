@@ -59,12 +59,40 @@ Codex's own sandbox (bubblewrap) cannot start inside a box: the seccomp filter r
 stops at "Failed to make / slave" (codex-cli 0.177 reads `AGENTS.md` through it, so the thread fails to start). In a
 box, Codex's Ask and Auto keep their approval policy and run with Codex's sandbox off; the box is the sandbox.
 
+## What runs beside the box on a Cloud home
+
+HOME and the bots' folders are written from inside boxes, so on a Cloud home nothing there is run, or read as a setting,
+by a program outside one (`server/host-programs.ts`; no other host changes).
+
+- **A program set for an AI** (Settings' Set CLI and its Test, a saved or restored `config.cli`) runs only when it is a
+  copy the app installed (`<data>/tools`) or an engine of the system's that root alone can write. Every link on the way
+  is judged by itself, and arguments, shells and interpreters are refused. It is checked when it is set, when the engine
+  loads (a refused one falls back to the engine's default) and, outside a box, as it starts.
+- **Every helper start is boxed** (`server/procs.ts` `helperBox`): version checks, sign-ins, model lists, background
+  text, keep-warm pings, vendor installers, the MCP servers of chat apps and checks, and the git of checkpoints. The
+  box's process namespace is what ends whatever they started: a process that starts its own session or forks twice is
+  still in it, and the kernel ends the namespace with its first process. It needs no root and no change to the unit; a
+  cgroup per run would need delegation, and a subreaper only finds what it is still alive to find. Sign-ins and vendor
+  installers keep the machine's network (a sign-in ends on a loopback page), git has none.
+- **The server's own tools** (docker, npm, the browser engine, ssh) stay outside. They are looked up only where no bot
+  writes, docker and npm read the server's own settings (`<data>/host`), and ssh takes only plain connection settings
+  from `~/.ssh/config` (`Host`, `HostName`, `User`, `Port`, `IdentityFile` and the like; no `ProxyCommand`, `Include` or
+  `Match`). The login shell is not asked for its PATH.
+- **No box gets a folder the server runs from** (`serverOwned` in `plan.ts`): a working folder, an account folder or a
+  link that leads to one is refused, and `~/.agent-browser` is an empty folder in every box.
+- **The sweep** (`server/orphan-sweep.ts`) is the last line: every 20 s it ends programs of the server's user, in the
+  home's own cgroup, whose parent has been gone for a whole pass, with what they started. The edge, the browser engine
+  and its Chrome, a shared SSH connection, running turns and background jobs are left alone. It logs program names only.
+
 ## What it does not do yet
 
 - The engines' subscription logins (`~/.claude`, `~/.codex`) are in the box, because the engine needs them. API keys
   stay in the environment until the credential broker (T0b) replaces them with per-turn tokens.
 - The box runs as the server's own user inside a user namespace; a separate Linux user per bot needs a privileged
   spawn service (T0c notes).
+- An MCP command server runs the account's own command by design. On a Cloud home every one of them runs in a box (in a
+  turn, in a check, for a chat app), so it reaches what a bot's shell does and no more. Where the box is off
+  (`DUSK_BOT_BOX=0`, or a kernel that refuses it) turns, their MCP servers and helper starts run as the server's user.
 - On a Team Cloud each Chrome of the bots' browsers runs in a box of its own (`BotBox.browserBox`, written into the
   launcher agent-browser runs, see [team-cloud.md](team-cloud.md)); the agent-browser daemon is not boxed, and on a My
   Cloud no browser is.

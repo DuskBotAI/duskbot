@@ -2,7 +2,7 @@
 // rewrites one in english, but their prices come from the same seo/facts files: a changed price reaches them in the next
 // build. each page names its english counterpart ("en"), and both name each other with hreflang.
 //   {{claude.pro.month}} {{local.de.chatgpt.plus.month}}   a value, written the way the language writes money
-//   {{year12 claude.pro}} {{save claude.pro}} {{months claude.pro}} {{times ref 2}} {{sum a b}} {{diff a b}} {{plus ref 19}}   sums
+//   {{year12 claude.pro}} {{save claude.pro}} {{months claude.pro}} {{times ref 2}} {{sum a b}} {{diff a b}} {{less month 12 year}}   sums
 //   [^claude-pricing]   a source by its name in plans.json, or in the record's own "sources"
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,8 +51,8 @@ export function resolve(rec) {
     times: (a, k) => money(num(a) * Number(k), currencyOf(a)),
     sum: (...r) => money(r.reduce((t, x) => t + num(x), 0), currencyOf(r[0])),
     diff: (a, b) => money(num(a) - num(b), currencyOf(a)),
+    less: (a, k, b) => money(num(a) * Number(k) - num(b), currencyOf(a)),
     ratio: (a, b) => count(Math.round(num(a) / num(b) * 10) / 10),
-    plus: (a, pct) => money(num(a) * (1 + (Number(pct) || num(pct)) / 100), currencyOf(a)),
   };
   const order = [], own = rec.sources || {};
   const number = (id) => { if (!own[id] && !PLANS.sources[id] && !DUSK_SOURCES[id]) throw new Error(`${rec.file}: no source called ${id}`); if (!order.includes(id)) order.push(id); return order.indexOf(id) + 1; };

@@ -1,0 +1,67 @@
+{
+ "path": "/de/chatgpt-kosten",
+ "en": "/ai-plans/chatgpt",
+ "title": "ChatGPT-Kosten für Go, Plus und Pro in Deutschland",
+ "nav": "ChatGPT-Kosten",
+ "h1": "Was kostet ChatGPT in Deutschland?",
+ "description": "ChatGPT Plus kostet in Deutschland {{local.de.chatgpt.plus.month}} im Monat, Go {{local.de.chatgpt.go.month}} und Pro ab {{local.de.chatgpt.pro_100.month}}. Alle Tarife in einer Tabelle mit Tipps zur Wahl des passenden Abos.",
+ "keywords": [
+  "chatgpt kosten",
+  "chatgpt preise",
+  "chatgpt plus kosten",
+  "chatgpt abo",
+  "chatgpt pro kosten"
+ ],
+ "answer": "ChatGPT Plus kostet in Deutschland {{local.de.chatgpt.plus.month}} im Monat, Go {{local.de.chatgpt.go.month}}. Die Grundversion ist kostenlos.[^chatgpt-pricing-de] Für ChatGPT Pro zahlst du je nach Stufe {{local.de.chatgpt.pro_100.month}}, {{local.de.chatgpt.pro_200.month}} oder {{local.de.chatgpt.pro_500.month}} im Monat.[^chatgpt-pro-de] Für reine Textchats reicht meist Free. Wenn du häufig ans Limit für Datei-Uploads stößt, probier zuerst Go.[^chatgpt-pricing-de]",
+ "sections": [
+  {
+   "h": "Alle ChatGPT-Tarife im Überblick",
+   "md": "**OpenAI zeigt die Preise für Einzelpersonen in Deutschland direkt in Euro an.**[^chatgpt-pricing-de][^chatgpt-pro-de] Die Beträge sind keine Umrechnung der US-Preise. Für Business findest du hier die US-Listenpreise pro Platz.[^chatgpt-business]\n\n| Tarif | Preis pro Monat | Leistungen und Abrechnung |\n| --- | --- | --- |\n| Free | kostenlos | Textchats, begrenzte Uploads und Bilderstellung[^chatgpt-pricing-de] |\n| Go | {{local.de.chatgpt.go.month}} | Mehr Uploads, Bilder und Sprachchats als bei Free[^chatgpt-pricing-de] |\n| Plus | {{local.de.chatgpt.plus.month}} | Höheres Limit für Deep Research, Codex auch im Browser[^chatgpt-pricing-de] |\n| Pro 100 | {{local.de.chatgpt.pro_100.month}} | Höheres Wochenlimit als bei Plus, kein Fünf-Stunden-Limit[^chatgpt-pro-de] |\n| Pro 200 | {{local.de.chatgpt.pro_200.month}} | Höheres Wochenlimit als bei Pro 100, Modus „Ultrafast“ für GPT-6.2 Sol Work[^chatgpt-pro-de] |\n| Pro 500 | {{local.de.chatgpt.pro_500.month}} | Höchstes Wochenlimit der Pro-Tarife, „Ultrafast“ für weitere Modelle[^chatgpt-pro-de] |\n| Business Standard | {{chatgpt.business.month}} pro Platz | Bei jährlicher Zahlung {{chatgpt.business.year_month}} pro Platz und Monat[^chatgpt-business] |\n| Business Premium | {{chatgpt.business_premium.month}} pro Platz | Bei jährlicher Zahlung {{chatgpt.business_premium.year_month}} pro Platz und Monat[^chatgpt-business] |\n| Enterprise | auf Anfrage[^chatgpt-pricing] | Jährliche Abrechnung[^chatgpt-pricing-de] |\n\nOb die Europreise die Mehrwertsteuer enthalten, gibt OpenAI auf der deutschen Preisseite nicht an.[^chatgpt-pricing-de]"
+  },
+  {
+   "h": "Was bringt Plus im Vergleich zu Go?",
+   "md": "**Wenn du längere Texte auf einmal einfügen willst, reicht oft schon Go.** Für eine einzelne Eingabe mit GPT Instant nennt OpenAI bei Free rund 12 Seiten Text, bei Go und Plus jeweils rund 40 Seiten. Wie viel tatsächlich hineinpasst, hängt unter anderem von den genutzten Funktionen und gespeicherten Erinnerungen ab.[^chatgpt-pricing-de]\n\nPlus kostet {{diff local.de.chatgpt.plus.month local.de.chatgpt.go.month}} mehr im Monat als Go. Dafür kannst du Deep Research häufiger nutzen und im Sprachchat deine Kamera einschalten.[^chatgpt-pricing-de] Zum Programmieren kannst du Codex direkt im Editor oder im Terminal nutzen.[^codex-pricing]"
+  },
+  {
+   "h": "Was kostet ein ChatGPT-Abo im Jahr?",
+   "md": "**Bei gleichbleibendem Preis zahlst du für zwölf Monate ChatGPT Plus insgesamt {{times local.de.chatgpt.plus.month 12}}.**[^chatgpt-pricing-de] Zwölf Monate mit Go kosten {{times local.de.chatgpt.go.month 12}}.[^chatgpt-pricing-de] Für Pro 100 zahlst du in dieser Zeit {{times local.de.chatgpt.pro_100.month 12}}.[^chatgpt-pro-de]\n\nFür Go, Plus und Pro bietet OpenAI kein Jahresabo an. Du zahlst monatlich und kannst vor der nächsten Verlängerung kündigen.[^chatgpt-pricing][^chatgpt-pro]"
+  },
+  {
+   "h": "Wann lohnt sich der Wechsel von Plus zu Pro?",
+   "md": "**Pro 100 kostet {{diff local.de.chatgpt.pro_100.month local.de.chatgpt.plus.month}} mehr im Monat als Plus.**[^chatgpt-pricing-de][^chatgpt-pro-de] Schau vor dem Wechsel in den ChatGPT-Einstellungen nach, welches Limit du erreichst. OpenAI führt für Plus schrittweise ein gemeinsames Kontingent für ChatGPT und Codex ein.[^chatgpt-plus]\n\n- **Fünf-Stunden-Limit.** Musst du oft mitten in der Arbeit pausieren, obwohl du für die Woche noch Kontingent hast? Dann kann sich schon Pro 100 lohnen. Dort entfällt das Fünf-Stunden-Limit.[^chatgpt-pro-de]\n- **Wochenlimit.** Ein neues Fünf-Stunden-Fenster füllt dein Wochenkontingent nicht wieder auf. Ist es ausgeschöpft, kannst du mit Instant weiter am Text einer Einladung schreiben. Für das Bild dazu brauchst du wieder Kontingent.[^chatgpt-plus]\n\nAlle Pro-Stufen haben ein höheres Wochenlimit als Plus. Wie viele zusätzliche Nachrichten das für dich sind, gibt OpenAI nicht pauschal an.[^chatgpt-pricing-de][^chatgpt-pro-de]"
+  },
+  {
+   "h": "Ist die API im ChatGPT-Abo enthalten?",
+   "md": "**Bei ChatGPT Plus rechnet OpenAI die API separat ab.**[^chatgpt-plus] Das gilt auch, wenn du in Codex einen API-Schlüssel verwendest. Dann zahlst du die API-Preise, selbst wenn du noch Kontingent bei Plus hast.[^codex-pricing]\n\nMit Pro kannst du für eigene Apps und KI-Agenten monatliches API-Guthaben aktivieren, wenn du die Voraussetzungen erfüllst. Beim ersten Mal bekommst du es anteilig. Ungenutztes Guthaben verfällt am Ende des Abrechnungszeitraums.[^chatgpt-pricing-de]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Ist ChatGPT Pro besser als Plus?",
+   "a": "Für lange Sitzungen mit Codex hat Pro einen Vorteil. Das Fünf-Stunden-Limit entfällt, das Wochenlimit bleibt.[^chatgpt-pro-de] Wenn du mit Plus schon durch die Woche kommst und selten eine Pause einlegen musst, lohnt sich der Aufpreis dafür kaum."
+  },
+  {
+   "q": "Warum ist ChatGPT Pro so teuer?",
+   "a": "Mit Pro zahlst du unter anderem für ein höheres Wochenlimit, den Zugang zum Pro-Modell und mehr Recherchen mit Deep Research.[^chatgpt-pricing-de] Die teureren Stufen bieten zusätzlich den Modus „Ultrafast“. Bei Pro 200 gilt er für GPT-6.2 Sol Work, bei Pro 500 auch für weitere Modelle.[^chatgpt-pro-de]"
+  },
+  {
+   "q": "Welcher ChatGPT-Tarif ist der beste?",
+   "a": "Für E-Mails und die Websuche reicht meist Free. Schon in der kostenlosen Version kann ChatGPT Quellen verlinken.[^chatgpt-websuche] Für Textchats gibt es kein festes Nachrichtenlimit. Es gelten Schutzmaßnahmen gegen Missbrauch.[^chatgpt-pricing-de] Wenn du oft Bilder erstellst oder Dateien hochlädst, probier Go.[^chatgpt-pricing-de]"
+  },
+  {
+   "q": "Für wen lohnt sich ChatGPT Plus?",
+   "a": "Plus lohnt sich vor allem, wenn du regelmäßig mit Deep Research Quellen vergleichst oder mit Codex im Editor programmierst.[^chatgpt-pricing-de][^codex-pricing] Für gelegentliche Recherchen kannst du Deep Research schon mit Free ausprobieren.[^chatgpt-pricing-de]"
+  }
+ ],
+ "sources": {
+  "chatgpt-websuche": {
+   "label": "OpenAI-Hilfe zur Websuche in ChatGPT (Englisch)",
+   "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+   "checked": "2026-12-28"
+  }
+ },
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ }
+}

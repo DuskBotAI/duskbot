@@ -1,0 +1,62 @@
+{
+ "path": "/pt-br/claude-code-preco",
+ "en": "/ai-plans/claude-code",
+ "title": "Preço do Claude Code em reais e dólares por plano",
+ "nav": "Preço do Claude Code",
+ "h1": "Quanto custa o Claude Code no Brasil?",
+ "description": "Compare os preços do Pro, Max e Ultra em reais e dólares. Veja como usar o Claude Code pela assinatura e evitar cobranças extras da API.",
+ "keywords": [
+  "claude code preço",
+  "quanto custa o claude code",
+  "claude code preço em reais",
+  "planos do claude code",
+  "claude code gratuito",
+  "claude code api"
+ ],
+ "answer": "O Claude Pro é o plano mais barato com Claude Code.[^claude-pricing] Segundo o CustosdeIA, site sem vínculo com a Anthropic, o Pro custa {{local.br.claude.pro.month}} por mês no Brasil, sem impostos.[^claude-br-street] A tabela da Anthropic indica {{claude.pro.month}} por mês, também sem impostos.[^claude-pricing] Para usar o plano, entre com sua conta do Claude. Se usar uma chave de API, você paga à parte por token.[^claude-code-plan]",
+ "sections": [
+  {
+   "h": "Preços do Pro, Max e Ultra",
+   "md": "**Os três planos individuais pagos incluem o Claude Code.**[^claude-pricing]\n\nOs valores em reais são do site independente CustosdeIA, que consulta os preços a partir do Brasil.[^claude-br-street] Os valores em dólares vêm da tabela da Anthropic.[^claude-pricing] Os preços nas duas moedas não incluem impostos.[^claude-br-street][^claude-pricing]\n\n| Plano | Em reais | Em dólares |\n| --- | --- | --- |\n| Pro por mês | {{local.br.claude.pro.month}}[^claude-br-street] | {{claude.pro.month}}[^claude-pricing] |\n| Pro por ano | {{local.br.claude.pro.year}}[^claude-br-street] | {{claude.pro.year}}[^claude-pricing] |\n| Max por mês | {{local.br.claude.max.month}}[^claude-br-street] | {{claude.max.month}}[^claude-pricing] |\n| Ultra por mês | {{local.br.claude.ultra.month}}[^claude-br-street] | {{claude.ultra.month}}[^claude-pricing] |\n\nNas duas moedas, o Pro anual custa o equivalente a {{months claude.pro}} mensalidades, pagas de uma só vez.[^claude-br-street][^claude-pricing]\n\nSe você vai assinar pelo iPhone, confira o preço no site do Claude antes de confirmar. Na comparação do CustosdeIA, a mensalidade do Pro era mais alta na App Store.[^claude-br-street]"
+  },
+  {
+   "h": "Assinatura ou chave de API?",
+   "md": "**Com uma chave de API, você paga à parte mesmo sem ter atingido o limite do plano.**[^claude-code-plan]\n\nSe você programa de vez em quando, pode usar o Claude Code sem assinar um plano e pagar por token.[^claude-code-costs] O preço depende do modelo. A Anthropic cobra separadamente pelos tokens que o Claude lê e pelos que ele escreve.[^claude-api]\n\nSe você já assina o Pro, o Max ou o Ultra, digite `/usage` no Claude Code. O campo “Estimated cost” mostra quanto a sessão custaria pela API. É uma estimativa e pode aparecer mesmo quando a assinatura cobre todo o uso.[^claude-code-costs] Para decidir se vale manter o Pro, compare a soma das estimativas do mês com a mensalidade em dólares."
+  },
+  {
+   "h": "Como usar o Claude Code sem pagar a mais",
+   "md": "**Para pagar só a assinatura, entre com sua conta do Claude e desative os créditos de uso.**[^claude-code-plan][^claude-credits]\n\n- **No terminal**, se a variável `ANTHROPIC_API_KEY` estiver definida, remova-a da sessão antes de abrir o Claude Code. A chave tem prioridade sobre a assinatura.[^claude-code-plan]\n- **No Claude Code**, se você entrou pelo Claude Console, digite `/login` e escolha a assinatura.[^claude-code-plan]\n- **Para conferir os créditos**, digite `/usage-credits` no Claude Code para abrir a tela de uso nas configurações.[^claude-code-costs] Com os créditos ativos, o que passar do limite do plano é cobrado pelas tarifas da API.[^claude-credits]\n- **Ao atingir o limite**, recuse a opção de pagar pela API e espere o limite se renovar.[^claude-code-plan][^claude-limits]\n\nNo Pro, o modelo **Fable** exige créditos de uso desde a primeira mensagem, mesmo que você ainda esteja dentro do limite.[^claude-pricing]"
+  },
+  {
+   "h": "Quanto tempo dá para programar com o Pro?",
+   "md": "**O Pro não garante um número fixo de horas de programação.**[^claude-pricing] O consumo depende do modelo, do tamanho dos arquivos e da quantidade de texto na conversa.[^claude-pricing] O chat e o Claude Code dividem o limite do plano.[^claude-limits]\n\nA primeira mensagem inicia um período de cinco horas. Quando ele termina, o limite da sessão se renova. O limite semanal se renova em dia e horário fixos para a sua conta. Para consultar os dois horários, abra a seção de uso nas configurações do Claude.[^claude-limits]\n\n- O **Max** oferece {{claude.max.usage_x}} vezes o limite do Pro tanto por período de cinco horas quanto por semana.[^claude-pricing]\n- O **Ultra** oferece {{claude.ultra.usage_x}} vezes o limite semanal do Pro. Em contas verificadas, o limite de cinco horas deixa de valer.[^claude-pricing]\n\nOs créditos mensais de API do Max e do Ultra não podem ser usados no Claude Code nem para comprar créditos de uso extra.[^claude-code-plan]"
+  },
+  {
+   "h": "Preciso assinar o Pro se uso o Claude no trabalho?",
+   "md": "**O Claude Team inclui o Claude Code tanto na licença Standard quanto na Premium.**[^claude-code-page]\n\nNo Enterprise, a licença cobre apenas o acesso. A Anthropic cobra todo o uso do Claude Code à parte, pelas tarifas da API.[^claude-enterprise] Veja os [preços dos planos do Claude](/pt-br/claude-preco)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "O Claude Code é gratuito?",
+   "a": "Não. Você pode pedir ajuda com código no chat do plano Free, mas ele não inclui o Claude Code.[^claude-pricing] Sem assinatura, você pode usar uma chave de API e pagar por token.[^claude-code-costs]"
+  },
+  {
+   "q": "O Claude Code é ilimitado?",
+   "a": "Não. No Ultra, contas verificadas ficam livres do limite de cinco horas, mas o limite semanal continua valendo.[^claude-pricing] Abrir outra sessão não antecipa a renovação desse limite.[^claude-limits]"
+  },
+  {
+   "q": "O que o Claude Code faz?",
+   "a": "É uma ferramenta de IA da Anthropic para programar. Você pode pedir que ela corrija um erro no código, revise alterações ou atualize a documentação do projeto. Dá para usá-la no terminal, no editor de código, no aplicativo para computador e na web.[^claude-code-docs]"
+  },
+  {
+   "q": "Qual o melhor plano do Claude Code?",
+   "a": "Comece pelo Pro mensal. Se você costuma esgotar o limite semanal do Pro, considere o Max. O Ultra faz mais sentido se você tem uma conta verificada e precisa trabalhar por longos períodos sem o limite de cinco horas.[^claude-pricing]"
+  }
+ ],
+ "sources": {},
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ }
+}

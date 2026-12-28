@@ -1,0 +1,64 @@
+{
+ "path": "/de/grok-kosten",
+ "en": "/ai-plans/grok",
+ "title": "Was kostet Grok? Alle Tarife von Free bis Ultra",
+ "nav": "Grok-Kosten",
+ "h1": "Was kosten Grok und Grok Bot in Deutschland?",
+ "description": "Grok Plus kostet {{grok.plus.month}} im Monat, Premium mit Grok Bot {{grok.premium.month}}. Mit dem Jahresabo sparst du bei Premium {{save grok.premium}}. Alle Preise in US-Dollar vor Steuern.",
+ "keywords": [
+  "grok kosten",
+  "supergrok kosten",
+  "grok bot kosten",
+  "grok plus kosten",
+  "grok premium kosten",
+  "grok jahresabo"
+ ],
+ "answer": "Mit Grok Free kannst du kostenlos chatten und Bilder erstellen, beides mit Einschränkungen.[^grok-pricing] Plus kostet {{grok.plus.month}} im Monat, Premium {{grok.premium.month}}, Super {{grok.super.month}} und Ultra {{grok.ultra.month}}.[^x-pricing] Für Grok Bot brauchst du mindestens Premium.[^x-pricing] Auch in Deutschland zeigt Grok die Preise in US-Dollar ohne Steuern an.[^grok-pricing] Neue SuperGrok-Abos gibt es nicht mehr.[^x-pricing]",
+ "sections": [
+  {
+   "h": "Was kostet Grok im Monat und im Jahr?",
+   "md": "**Im Vergleich zu zwölf Monatszahlungen sparst du mit dem Jahresabo je nach Tarif {{save grok.plus}} bis {{save grok.ultra}}.**[^x-pricing] Alle Beträge sind in US-Dollar angegeben und enthalten keine Steuern.[^grok-pricing]\n\n| Tarif | Pro Monat | Pro Jahr | Ersparnis pro Jahr |\n| --- | --- | --- | --- |\n| Free | {{grok.free.month}} | kostenlos | entfällt[^x-pricing] |\n| Plus | {{grok.plus.month}} | {{grok.plus.year}} | {{save grok.plus}}[^x-pricing] |\n| Premium | {{grok.premium.month}} | {{grok.premium.year}} | {{save grok.premium}}[^x-pricing] |\n| Super | {{grok.super.month}} | {{grok.super.year}} | {{save grok.super}}[^x-pricing] |\n| Ultra | {{grok.ultra.month}} | {{grok.ultra.year}} | {{save grok.ultra}}[^x-pricing] |\n\nFür Teams kostet Premium {{grok.team.month}} pro Person und Monat. Den Teamtarif gibt es nur mit monatlicher Abrechnung.[^x-pricing]"
+  },
+  {
+   "h": "Wann reicht Plus, wann brauchst du Premium?",
+   "md": "**Wenn du bei Free oft ans Limit für Chats oder Bilder stößt, probier zuerst Plus.**[^grok-pricing] Bei Plus bekommst du ein gemeinsames Wochenkontingent für Grok Chat und Grok Build.[^grok-pricing][^x-limits]\n\nAb Premium kannst du auch Videos erstellen und Grok Bot nutzen.[^grok-pricing] Das Wochenkontingent ist bei Premium {{grok.premium.usage_x}}-mal so groß wie bei Plus, bei Super {{grok.super.usage_x}}-mal und bei Ultra {{grok.ultra.usage_x}}-mal.[^x-pricing]"
+  },
+  {
+   "h": "Was kostet Grok Bot?",
+   "md": "**Grok Bot ist ab Premium für {{grok.premium.month}} im Monat oder {{grok.premium.year}} im Jahr enthalten.**[^x-pricing] Im Monatsabo kostet Premium {{diff grok.premium.month grok.plus.month}} mehr als Plus.[^x-pricing]\n\nGrok Bot ist eine eigene App, die Aufgaben auf einem Rechner in der Cloud erledigt.[^grok-bot-computer] Bei Premium, Super und Ultra teilen sich Grok Chat, Grok Build und Grok Bot ein Wochenkontingent.[^x-pricing][^x-limits] Je mehr davon der Bot verbraucht, desto weniger bleibt dir zum Chatten.[^x-limits]"
+  },
+  {
+   "h": "Ab wann lohnt sich das Jahresabo?",
+   "md": "**Das Jahresabo lohnt sich, wenn du denselben Tarif länger als {{months grok.premium}} Monate nutzt.**[^x-pricing] Bei Plus, Premium, Super und Ultra zahlst du für das Jahr so viel wie für {{months grok.premium}} einzelne Monate.[^x-pricing]\n\nBrauchst du Grok Bot nur von April bis September, kommst du mit sechs Monatsbeiträgen für Premium auf {{times grok.premium.month 6}}.[^x-pricing] Über ein ganzes Jahr summieren sich die Monatsbeiträge auf {{year12 grok.premium}}. Im Jahresabo zahlst du {{grok.premium.year}} auf einmal.[^x-pricing]"
+  },
+  {
+   "h": "Was ist aus SuperGrok geworden?",
+   "md": "**SuperGrok kannst du nicht mehr neu buchen.**[^x-pricing] Hast du schon ein SuperGrok-Abo, läuft es weiter, bis du es änderst oder kündigst.[^x-pricing]\n\nDer heutige Tarif **Super** für {{grok.super.month}} im Monat ist ein anderes Abo.[^x-pricing] Wenn es dir um Grok Bot geht, reicht schon Premium für {{grok.premium.month}} im Monat.[^x-pricing]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Was kann ich mit Grok Free machen?",
+   "a": "Für {{grok.free.month}} im Monat kannst du chatten, Bilder erstellen und Grok Build ausprobieren. Für alle drei Funktionen gelten Limits. Videos und Grok Bot sind bei Free nicht dabei.[^x-pricing][^grok-pricing]"
+  },
+  {
+   "q": "Bekomme ich mit Grok Plus auch Vorteile auf X?",
+   "a": "Ja. Verknüpfe dein X-Konto, um die Vorteile von X Premium zu nutzen.[^x-pricing] Schon mit Plus bekommst du ein Häkchen am Profil und siehst weniger Werbung in deiner Timeline.[^grok-pricing]"
+  },
+  {
+   "q": "Wann kostet Grok Build trotz Abo extra?",
+   "a": "Ab Premium kannst du in Grok Build auch Claude oder GPT auswählen. Beide verbrauchen ab der ersten Anfrage separat gekauftes Guthaben.[^x-pricing][^x-limits] Wähle „Grok“ oder „Composer“, wenn du dein restliches Wochenkontingent nutzen möchtest.[^x-limits]"
+  }
+ ],
+ "sources": {
+  "grok-bot-computer": {
+   "label": "Grok Bot und sein Cloud-Rechner (Englisch)",
+   "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+   "checked": "2026-12-28"
+  }
+ },
+ "updated": "2026-12-29",
+ "review": {
+  "status": "needs_review"
+ }
+}

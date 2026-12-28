@@ -1,7 +1,7 @@
 // models.dev's list (mit licence) turned into what the pages need: one entry per real model with every seller's price for it.
 // pure apart from the clock it is given. all prices are us dollars for a million tokens
 import { MAKERS, KNOWN, ROUTERS, TWIN, CALLED, isPlan } from './makers.js';
-import { family, match, norm, cleanName, slugOf, isFirstParty, nameFor, MOVING, soldAs } from './identity.js';
+import { family, match, norm, cleanName, slugOf, isFirstParty, nameFor, MOVING, soldAs, anywhere } from './identity.js';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? +v.toFixed(6) : null);
 const mid = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
@@ -70,6 +70,7 @@ export function build(api, { retired = {}, today }) {
       if (t && num(t.input) !== null) o.long = { from: num(t.tier?.size) || 200000, in: num(t.input), out: num(t.output) };
       const f = r.m.experimental?.modes?.fast?.cost; if (f && num(f.input)) o.fast = { in: num(f.input), out: num(f.output) };
       if (r.m.status) o.status = r.m.status;
+      if (anywhere(r.m.id)) o.only = 'runs in any region';
       offers.push(o);
     }
     // a price twenty times off what everyone else asks is a slipped decimal, not a bargain
@@ -80,7 +81,7 @@ export function build(api, { retired = {}, today }) {
     for (const o of kept.sort((a, b) => Number(a.twin) - Number(b.twin) || Number(a.status === 'deprecated') - Number(b.status === 'deprecated') || (b.v || '').localeCompare(a.v || '') || Number(norm(b.id) === norm(id)) - Number(norm(a.id) === norm(id)) || (blend(a) ?? 1e9) - (blend(b) ?? 1e9))) { const k = `${o.p}|${o.mode || ''}`; if (!seen.has(k)) seen.set(k, o); }
     const list = [...seen.values()].map(({ twin, ...o }) => o);
     // a seller that only sells it by region or in a sealed machine: that is its plain price
-    for (const p of new Set(list.map((o) => o.p))) { const mine = list.filter((o) => o.p === p); if (mine.some((o) => !o.mode)) continue; const o = mine.find((x) => x.mode === 'in any region') || mine.find((x) => /region|sealed/.test(x.mode)); if (o) { o.only = o.mode; o.mode = null; } }
+    for (const p of new Set(list.map((o) => o.p))) { const mine = list.filter((o) => o.p === p); if (mine.some((o) => !o.mode)) continue; const o = mine.find((x) => /region|sealed/.test(x.mode)); if (o) { o.only = o.mode; o.mode = null; } }
     const plain = list.filter((o) => !o.mode && o.in > 0 && (o.out > 0 || oneWay || !output.includes('text')));
     const mine = plain.find((o) => o.first), known = plain.filter((o) => KNOWN.has(o.p)).sort((a, b) => blend(a) - blend(b));
     // without a price of the maker's own (open weights), the middle of what known sellers ask

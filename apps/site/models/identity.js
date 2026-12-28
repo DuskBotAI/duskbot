@@ -69,9 +69,12 @@ export function match(listing, provider, index) {
 const SOLD = [[/[-:]flex-spot$/, 'spare capacity, slow, can stop'], [/[-:]spot$/, 'spare capacity, can stop'], [/[-:]flex$/, 'slower, when there is room'], [/[-:]batch$/, 'in batches, answers later'], [/[-:](us|eu|global|apac|asia)$/, 'in one region'], [/^(us|eu|apac|jp|au|global)\./, 'in one region'], [/[-:](tee|private|confidential)$/, 'in a sealed machine'], [/[-:](ultrafast|fast|fastest|highspeed|ultraspeed|turbo-fast|priority|nitro|express|lightning-fast)$/, 'fast'], [/[-:](floor|low-cost|cheap|economy|eco|discount)$/, 'cheapest route'], [/[-:](extended|long|1m|thinking|online|web|search)$/, 'other settings']];
 export function soldAs(id, canon) {
   const at = String(id).toLowerCase(), own = norm(canon);
-  for (const [re, name] of SOLD) { const m = re.exec(at); if (m && !own.endsWith(m[0].replace(/^[-:]/, '').replace(/\.$/, ''))) return !/region/.test(name) ? name : m[1] === 'global' ? 'in any region' : `in one region (${m[1]})`; }
+  for (const [re, name] of SOLD) { const m = re.exec(at); if (m && !own.endsWith(m[0].replace(/^[-:]/, '').replace(/\.$/, ''))) return !/region/.test(name) ? name : m[1] === 'global' ? null : `in one region (${m[1]})`; }
   return null;
 }
+
+// a listing that may run anywhere is normal service, but the row says so
+export const anywhere = (id) => /^global\.|[-:]global$/.test(String(id).toLowerCase());
 
 // what to call it: the maker's own name for it, without the date and the word latest
 export const cleanName = (name) => String(name).replace(/^[^:]{2,24}:\s+/, '').replace(/^[\w-]+\//, '').replace(/^qwen (?=\d)/i, 'Qwen').replace(/^doubao[- ](?=seed)/i, '').replace(/^NVIDIA (?=Nemotron)/i, '').replace(/^(Meta-)?Llama-(?=[\d.]+-)/i, 'Llama ').replace(/^(Llama [\d.]+)-(\d+[BM])(-Vision)?-Instruct.*$/i, (_, a, b, v) => `${a} ${b}${v ? ' Vision' : ''}`).replace(/\s*\((?:latest|free|beta|preview|reasoning|non-reasoning|\d{4}-\d{2}-\d{2}|\d{4}|[a-z]{3}[- ][\d-]+)\)\s*/gi, ' ').replace(/[\s-]+(?:latest|instruct|it)\s*$/i, '').replace(/\s+/g, ' ').trim();

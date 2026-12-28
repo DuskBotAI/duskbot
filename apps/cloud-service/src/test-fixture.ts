@@ -59,7 +59,7 @@ export async function homeFixture(options: { costProfile?: ProviderCostProfile; 
   const make = () => createCloudsService({ dataDir, now, home, ...(options.entitlements ? { entitlements: options.entitlements } : {}), ...(options.linkGrant ? { linkGrant: options.linkGrant } : {}), sealer: createSealer(Buffer.alloc(32, 7)), workspaces,
     providers: { dedicated: createFakeCloudProvider(), pool: { ...createFakeCloudProvider(), suspend: async () => {}, resume: async () => {} } },
     config: { adminOrigin: "https://admin.example.test", dashboardUrl: "https://dash.example.test", image: "ghcr.io/example/home:1", poolQuota: (_k, spec, botComputers) => ({ ...spec, netMbps: 1, pids: 1, botComputers }) },
-    managed: createManagedCloud({ provider, backups, audit, kinds: ["shared_s", "shared_m", "dedicated"], backupSecret: BACKUP_SECRET,
+    managed: createManagedCloud({ provider, backups, audit, poolNames: async () => [], kinds: ["shared_s", "shared_m", "dedicated"], backupSecret: BACKUP_SECRET,
       settings: { ...DEFAULT_MANAGED_SETTINGS, package: { sha256: SHA, url: "https://packages.example.test/home.tgz" }, ...(options.retentionDays ? { retentionDays: options.retentionDays } : {}), ...options.settings },
       ...(options.releaseKeys ? { releaseKeys: options.releaseKeys } : {}), ...(options.edgeToken ? { edgeToken: options.edgeToken } : {}),
       ...(options.costProfile ? { costProfile: options.costProfile } : {}), ...(options.release ? { release: options.release } : {}), ...(options.updatePolicy ? { updatePolicy: options.updatePolicy } : {}),

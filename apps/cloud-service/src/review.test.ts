@@ -48,7 +48,7 @@ async function fixture() {
     const service = createCloudsService({ dataDir, now, home, sealer: createSealer(SEAL), workspaces,
       providers: { dedicated: createFakeCloudProvider(), pool: { ...createFakeCloudProvider(), suspend: async () => {}, resume: async () => {} } },
       config: { adminOrigin: "https://admin.example.test", dashboardUrl: "https://dash.example.test", image: "ghcr.io/example/home:1", poolQuota: (_k, spec, botComputers) => ({ ...spec, netMbps: 1, pids: 1, botComputers }) },
-      managed: createManagedCloud({ provider, backups, audit, kinds: ["shared_s", "shared_m", "dedicated"], backupSecret: BACKUP_SECRET,
+      managed: createManagedCloud({ provider, backups, audit, poolNames: async () => [], kinds: ["shared_s", "shared_m", "dedicated"], backupSecret: BACKUP_SECRET,
         settings: { ...DEFAULT_MANAGED_SETTINGS, package: { sha256: "a".repeat(64), url: "https://packages.example.test/home.tgz" } },
         entitlement: cloud => entitlementOf(subscriptions, cloud, at),
         notify: (cloud, kind, when, link) => notices.push({ cloudId: cloud.id, kind, at: when, ...(link ? { link } : {}) }) }) });

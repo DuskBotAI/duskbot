@@ -1005,6 +1005,18 @@ describe("free trial", () => {
       expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" }); expect(paid.sub.trialEndsAt).toBeUndefined();
       expect(store.state.subscriptions.find(row => row.accountId === stranger.id)).toMatchObject({ status: "active", trialEndsAt: expect.any(Number) });
     });
+    it("a UnionPay card issued in China runs no trial, nothing is charged, and the same card then buys the plan normally; UnionPay from elsewhere keeps its trial", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = { ...visa, network: "UnionPay", type: "debit", country: "CN" };
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBe("card_region"); expect(sub.status).toBe("ended");
+      expect(store.state.invoices.filter(row => row.amountCents > 0)).toEqual([]);
+      expect(service.trialRefusal(owner)).toBe("card_region"); expect(service.trialDays(owner)).toBeNull();
+      const paid = await buy(desktopOnly());
+      expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.checkout.trialRefused).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" });
+      provider.card = { ...visa, network: "unionpay", type: "debit", country: "SG" };
+      expect((await buy(desktopOnly(), stranger)).sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
+    });
     it("the same last four on another card (another expiry) is another card", async () => {
       provider.card = visa; await buy(desktopOnly(), stranger);
       provider.card = { ...visa, expYear: "2031" };

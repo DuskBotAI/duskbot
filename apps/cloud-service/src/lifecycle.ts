@@ -138,6 +138,8 @@ export interface LifecycleDeps {
   freeTrial?(cloud: StoredCloud): boolean;
   /** the mining pools' names, resolved (the system's DNS by default) */
   poolNames?: () => Promise<string[]>;
+  /** false turns the mining guard off everywhere */
+  miningGuard?: boolean;
   provider: MachineProvider;
   image: MachineImage;
   backups: BackupStore;
@@ -251,10 +253,11 @@ export function createLifecycle(deps: LifecycleDeps) {
       return true;
     } });
   const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
-    trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
+    on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
     mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
-    alert: (c, since, blocked, tries) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: tried to mine`,
-      `cloud ${c.id}: ${tries} connections to mining pools were refused. ${blocked ? "It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : "It was not blocked by itself. In admin, block it if it is abuse."}`)) });
+    alert: (c, since, found, blocked, count) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : "tried to mine"}`,
+      `cloud ${c.id}: ${found === "miner" ? `${count} mining ${count === 1 ? "program was" : "programs were"} running and got ended.` : found === "flat" ? "a free trial used its whole processor for two hours. No mining was seen, so nothing was changed; look at it in admin." : `${count} connections to mining pools were refused.`}${
+        blocked ? " It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : found === "flat" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
   /** the home's power memory (its starts, stops, failed starts and activity), checked on every read */
   function memory(c: StoredCloud): PowerMemory {
     const b = state(c), m = b.power ?? freshMemory(now());

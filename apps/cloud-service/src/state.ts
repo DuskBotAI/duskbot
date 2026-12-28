@@ -101,7 +101,7 @@ export interface HomeLifecycleState {
   restoreSnapshot?: string | null;
   /** this month's internet upload and what the egress guard did about it (egress.ts) */
   egress?: EgressState | null;
-  /** the mining guard's last look at this trial's machine (pools.ts) */
+  /** the mining guard's last look at this machine (pools.ts) */
   pools?: PoolState | null;
   recoveries: number;
   hold: boolean;

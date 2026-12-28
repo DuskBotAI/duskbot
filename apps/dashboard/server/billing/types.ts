@@ -105,6 +105,8 @@ export interface BillingProvider {
   invoicePdf(paymentId: string): Promise<{ contentType: string; body: Buffer } | null>;
   /** closes an unpaid payment page, which stays payable for a day; `paid`: somebody already paid on it or is paying now */
   expireCheckout?(sessionId: string): Promise<"closed" | "paid">;
+  /** one subscription's payments, however old, as the list has them */
+  paymentsOf?(subscriptionId: string): Promise<Array<Record<string, unknown>>>;
   /** one payment as the provider has it, with the tax and settlement its list leaves out */
   payment?(paymentId: string): Promise<Record<string, unknown>>;
   /** one page (SYNC_PAGE) of the provider's past records, newest first, for the owner's backfill; absent where the

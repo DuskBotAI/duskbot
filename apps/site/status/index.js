@@ -19,7 +19,7 @@ const DATA_CACHE = 'public, max-age=30, s-maxage=30, stale-while-revalidate=30, 
 const BADGE_CACHE = 'private, max-age=30';
 const FILE = /^\/status(?:\/([a-z-]{2,20}))?\.(json|xml|svg)$/;
 
-export function createStatus({ root, dir, file, fetch, now = Date.now, log = console, every } = {}) {
+export function createStatus({ root, dir, file, fetch, now = Date.now, log = console, every, sitemapIndex = (xml) => xml } = {}) {
   const poller = createPoller({ dir, file, fetch, now, log, every });
   let art = null, pictures = '';
   const shells = new Map(), kept = new Map(), asks = new Map();
@@ -114,7 +114,7 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
         return send(req, res, entry, { json: 'application/json; charset=utf-8', xml: 'application/rss+xml; charset=utf-8', svg: 'image/svg+xml; charset=utf-8' }[m[2]], m[2] === 'svg' ? BADGE_CACHE : DATA_CACHE);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return false;
-      if (urlPath === '/sitemap.xml' || urlPath === '/sitemaps/status.xml') { const entry = keep(urlPath, () => sitemap(urlPath)); return entry ? send(req, res, entry, 'application/xml; charset=utf-8', 'public, max-age=300') : false; }
+      if (urlPath === '/sitemap.xml' || urlPath === '/sitemaps/status.xml') { const entry = keep(urlPath, () => { const xml = sitemap(urlPath); return xml && urlPath === '/sitemap.xml' ? sitemapIndex(xml) : xml; }); return entry ? send(req, res, entry, 'application/xml; charset=utf-8', 'public, max-age=300') : false; }
       const md = urlPath.endsWith('.md') && isPage(urlPath.slice(0, -3)), at = md ? urlPath.slice(0, -3) : urlPath;
       if (!md && !isPage(at)) return false;
       if (md || wants) {

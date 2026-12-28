@@ -1,0 +1,196 @@
+{
+  "path": "/guides/cancel-perplexity-subscription",
+  "type": "guide",
+  "title": "How to cancel your Perplexity subscription",
+  "nav": "cancel perplexity",
+  "h1": "how do i cancel my perplexity subscription?",
+  "description": "Find the cancel button for Perplexity Pro or Max, stop a partner offer from renewing and see where to request a refund.",
+  "keyword": "how to cancel perplexity subscription",
+  "keywords": [
+    "how to cancel perplexity subscription",
+    "cancel perplexity subscription",
+    "cancel perplexity pro"
+  ],
+  "answer": "cancel with whoever bills you before your next renewal.[^1] that could be perplexity, your app store or your phone company.[^1] on the web, open **{{products.perplexity-cancellation.web_manage_path}}**.[^1] open the **manage** menu, choose **cancel subscription** and confirm.[^1] for an app store purchase, select perplexity under **subscriptions** in that store.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "perplexity",
+    "subscriptions",
+    "billing",
+    "refunds"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/is-perplexity-free",
+    "/ai-plans/perplexity",
+    "/guides/cancel-gemini-subscription"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-mobile"
+    ],
+    "bubble": "who billed you?",
+    "label": "Perplexity"
+  },
+  "og_line": "find the button that stops renewal.",
+  "sections": [
+    {
+      "h": "what do i click if perplexity offers me a discount?",
+      "md": "**choose {{products.perplexity-cancellation.pro_offer_exit}} to keep canceling pro.**[^1]\n\non max, you might see an offer to switch to pro. click **{{products.perplexity-cancellation.max_offer_exit}}** to continue canceling.[^1]\n\n**claim offer** keeps your subscription active and renewing. when the discount ends, perplexity charges the regular price again.[^1]\n\nonce you confirm, reopen **manage** under **your subscription** to verify the cancellation.[^1] you can still use pro through the end of the billing cycle.[^2]"
+    },
+    {
+      "h": "why is the cancel subscription button missing?",
+      "md": "**perplexity hides the cancel button in its settings when an app store handles billing.**[^1]\n\n- **the app says apple or google doesn't manage your plan.** open [perplexity account settings](https://www.perplexity.ai/settings/account) on the web.[^1][^2] that's also where paypal and venmo purchases belong.[^1]\n- **you paid on the web.** look at the email address in account settings. sign in with the address you used when you subscribed.[^1]\n- **a payment failed.** a past-due subscription can leave you unable to cancel in settings.[^1] perplexity may retry the payment.[^2]\n\nif the button is still missing or cancellation returns an error, open **{{products.perplexity-plans.support_path}}**.[^1] here's a message you can copy.\n\n```\ni want to stop my perplexity subscription from renewing. i can't cancel it in settings. please turn off renewal and confirm the date my paid access ends.\n```\n\nif you saw an error, include its wording. leave out your full card number.[^2]"
+    },
+    {
+      "h": "can i cancel a partner offer and keep the remaining free days?",
+      "md": "**yes, if you have a payment method on file and settings shows cancel subscription.**[^1]\n\ncancel there before the offer ends. you keep pro for the remaining promotional period.[^1] otherwise, the plan renews at {{products.perplexity-plans.trial_renewal_rate}}.[^2]\n\nif the button is missing, ask support to stop renewal.[^1] be careful with the words “cancel immediately.” an immediate cancellation through support ends pro access and costs you the remaining free days.[^1]\n\nif your phone company bills you directly, manage the subscription through your carrier. perplexity gives softbank as an example.[^1]"
+    },
+    {
+      "h": "can i get a refund after perplexity renews?",
+      "md": "**request a refund separately from canceling your subscription.**[^2][^3]\n\nrefund eligibility depends on where you paid and the regional rules that apply to you.[^2] google play purchases follow perplexity's refund deadlines too.[^products.perplexity-cancellation.play_refund_windows]\n\n- **web.** open **refunds** from the [pro billing faq](https://www.perplexity.ai/help-center/en/articles/10353002-billing-faq-for-pro-plan-subscribers) for current eligibility, regional rules and request instructions.[^2]\n- **iphone or ipad.** sign in at [reportaproblem.apple.com](https://reportaproblem.apple.com) with the apple id you used to pay. open your purchase history and tap **request a refund**.[^3]\n- **google play.** open **help → contact support** in perplexity. include your google play email or the order number starting with `GPA`.[^4] find it in the receipt email or under **{{products.perplexity-cancellation.play_order_path}}** in google play.[^4]\n- **samsung.** follow the galaxy store refund link in perplexity's cancellation instructions.[^1]"
+    },
+    {
+      "h": "what happens to my threads and projects when pro ends?",
+      "md": "**your account returns to the [free plan](/guides/is-perplexity-free) when the current billing cycle ends.**[^2]\n\nbasic searches still work.[^products.perplexity.free_basic_searches] you get 3 pro searches a day and {{products.perplexity-research.free_monthly}}.[^plans.perplexity.free.usage][^products.perplexity-research.free_monthly]\n\nfor new search uploads, the file size limit drops from {{products.perplexity-uploads.pro_file_size}} to {{products.perplexity-uploads.free_file_size}}.[^products.perplexity-uploads.free_file_size] free accounts can use past searches for memory, while saved memories require a paid plan.[^products.perplexity.memory]\n\nyou can still access your search history on free.[^products.perplexity-plans.free_search_history] project storage limits stay the same across plans.[^products.perplexity-projects.limit_scope]\n\nperplexity's cancellation instructions don't say whether every existing thread and project file stays accessible.[^1] keep a copy of important answers, files and project instructions before pro ends."
+    },
+    {
+      "h": "why did another charge appear after i canceled?",
+      "md": "**a web cancellation can leave an app store subscription running.**[^1]\n\nif you updated a web subscription's payment details through apple or google play, look there first. perplexity warns that doing so creates a separate subscription and another charge.[^2]\n\non iphone, confirm that apple no longer lists an active perplexity subscription.[^3] on android, look at [google play subscriptions](https://play.google.com/store/account/subscriptions) while signed in with the google account that paid.[^4]\n\ncheck the samsung galaxy store and any other perplexity accounts you use for an active subscription.[^1] if you still can't identify the charge, open **{{products.perplexity-plans.support_path}}**.[^1]\n\n**api credits have separate billing.** you buy them as you go or set up automatic top-offs.[^products.perplexity-plans.api_credits] if you use the api, review that setting too. look under **billing** in the api console for actual charges.[^products.perplexity-finance-api.cost_estimate]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does deleting my perplexity account cancel pro?",
+      "a": "no. cancel your subscription before deleting your account. deleting the account alone leaves the subscription running.[^1]"
+    },
+    {
+      "q": "how do i cancel if i can't sign in to perplexity?",
+      "a": "app store purchases don't require a perplexity login to cancel.[^1] for a web purchase, use a one-time code if you can receive email at the original address.[^1] otherwise, open the support chat at the bottom left of any help center page. you can use it signed out.[^1]"
+    },
+    {
+      "q": "can i pause perplexity pro or undo a cancellation?",
+      "a": "perplexity doesn't offer a pause.[^2] before your web billing period ends, open **account → your subscription → manage → resubscribe**.[^1] once the period ends, you can start a new subscription from the same place.[^1]"
+    },
+    {
+      "q": "why can't i remove my card after canceling?",
+      "a": "after your web subscription ends, open **{{products.perplexity-cancellation.card_removal_path}}** and remove the card on the billing screen.[^2] an entry called **perplexity ubb inactive plan** can block removal of your default card. it isn't a pro or max subscription.[^2] contact support to remove the card.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity help on canceling a subscription and missing cancel buttons",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity pro billing faq on trials, payments and refunds",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10353002-billing-faq-for-pro-plan-subscribers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on apple subscriptions and refund requests",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10353015-billing-for-ios-subscriptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on google play subscriptions and order numbers",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10353020-billing-for-android-subscriptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity enterprise billing and cancellation instructions",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187557-how-to-manage-enterprise-billing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "where do i cancel my perplexity subscription?",
+    "intro": "can't remember where you paid? web invoices appear under **your subscription → manage → invoice history**.[^2] used apple pay or google pay on perplexity's website? look there first.[^products.perplexity-cancellation.web_wallets][^2] apple and google keep purchase records in their stores.[^2]",
+    "cols": [
+      "where you paid",
+      "open",
+      "how to stop renewal"
+    ],
+    "rows": [
+      {
+        "label": "web, paypal or venmo",
+        "cells": [
+          "[account settings](https://www.perplexity.ai/settings/account) → your subscription → manage",
+          "manage menu → cancel subscription"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "iphone or ipad app store",
+        "cells": [
+          "{{products.perplexity-cancellation.apple_settings_path}}",
+          "perplexity → cancel subscription"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "android, google play",
+        "cells": [
+          "profile → payments & subscriptions → subscriptions",
+          "perplexity → cancel subscription"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "android, samsung galaxy store",
+        "cells": [
+          "sign in with the samsung account you used to subscribe. galaxy store → menu → subscriptions",
+          "perplexity → {{products.perplexity-cancellation.galaxy_action}}"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "partner offer on the web",
+        "cells": [
+          "perplexity settings for most offers",
+          "choose cancel subscription. missing? ask support to stop renewal. immediate cancellation costs you your remaining free days."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "partner offer on your phone bill",
+        "cells": [
+          "your carrier's billing service",
+          "cancel through your carrier"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "enterprise, organization admin",
+        "cells": [
+          "{{products.perplexity-cancellation.enterprise_portal_path}}",
+          "current subscription → cancel subscription → confirm"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  }
+}

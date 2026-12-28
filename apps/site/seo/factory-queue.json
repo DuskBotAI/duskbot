@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 134,
+ "ready": 143,
  "pages": [
   {
    "order": 1,
@@ -7524,7 +7524,269 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 184,
+   "page": "/vs/google-ai-mode-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/google-ai-mode-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "is google ai mode the same as gemini",
+   "volume": 720,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "google ai mode vs gemini",
+    "ai mode vs gemini",
+    "difference between ai mode and gemini"
+   ],
+   "must_have": "No, same models, two products. Table: ai overviews, ai mode, gemini app: where, what for, history, files, connected apps, images, limits, saved where. Two example questions sent to the right one. Do chats carry over. Does a google ai plan change both. We already have /vs/google-ai-vs-chatgpt with a short section on this; go deeper and do not repeat its wording.",
+   "facts": [
+    "products.gemini",
+    "products.gemini-connectors",
+    "products.gemini-history",
+    "products.gemini-limits",
+    "products.gemini-notebook",
+    "products.google-ai-mode",
+    "products.google-ai-overviews"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 185,
+   "page": "/alternatives/notebooklm",
+   "type": "alternative",
+   "record": "seo/pages/alternative/notebooklm.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm alternatives",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "notebooklm alternative",
+    "gemini notebook alternatives",
+    "open source notebooklm",
+    "free notebooklm alternative"
+   ],
+   "must_have": "By the reason you leave: files must stay on my computer, need audio, need more sources, need to write in it, a team, an api. 7 options with cost, what it matches (cites your files? audio?), where it falls short. Say honestly when staying with gemini notebook is right. Moving out: what you can export. NotebookLM is now called Gemini Notebook. Shape: pages/alternative/chatgpt.json. dusk bot only if ",
+   "facts": [
+    "plans.chatgpt",
+    "plans.claude",
+    "plans.gemini",
+    "plans.perplexity",
+    "products.chatgpt",
+    "products.chatgpt-projects",
+    "products.notebooklm",
+    "products.notebooklm-export",
+    "products.notebooklm-limits",
+    "products.notion",
+    "products.open-notebook",
+    "products.perplexity",
+    "products.perplexity-privacy",
+    "products.perplexity-projects",
+    "products.recall"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 186,
+   "page": "/vs/notebooklm-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/notebooklm-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm vs gemini",
+   "volume": 720,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "gemini vs notebooklm",
+    "gemini notebook vs gemini",
+    "is gemini notebook the same as notebooklm"
+   ],
+   "must_have": "Clear the naming first: notebooklm was renamed gemini notebook; gemini the app also has notebooks; how they connect. Table: answers from your sources only vs everything, citations, audio/video overviews, limits, memory, sharing, training. One job in each. What syncs between the two and what does not.",
+   "facts": [
+    "products.gemini",
+    "products.gemini-attachments",
+    "products.gemini-notebook",
+    "products.gemini-notebooks",
+    "products.notebooklm",
+    "products.notebooklm-limits",
+    "products.notebooklm-privacy"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 187,
+   "page": "/guides/can-perplexity-generate-images",
+   "type": "guide",
+   "record": "seo/pages/guide/can-perplexity-generate-images.json",
+   "cluster": "perplexity help",
+   "search": "can perplexity generate images",
+   "volume": 590,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "perplexity image generation",
+    "perplexity ai image generator",
+    "perplexity image limit"
+   ],
+   "must_have": "Yes on paid; what free users get. How to ask, choose the model, edit, where to download. A copyable prompt. Limits as published. Can you sell or use them commercially: what the terms say, in plain words, dated, not legal advice. It also shows web pictures: how to tell a found picture from a made one. Free places to make an image instead (gemini, copilot, chatgpt per our facts).",
+   "facts": [
+    "products.chatgpt",
+    "products.copilot",
+    "products.gemini",
+    "products.perplexity",
+    "products.perplexity-images",
+    "products.perplexity-plans",
+    "products.perplexity-posters",
+    "products.perplexity-privacy",
+    "products.perplexity-terms"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 188,
+   "page": "/vs/perplexity-vs-chatgpt-vs-claude",
+   "type": "comparison",
+   "record": "seo/pages/comparison/perplexity-vs-chatgpt-vs-claude.json",
+   "cluster": "perplexity help",
+   "search": "perplexity vs chatgpt vs claude",
+   "volume": 590,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "chatgpt vs claude vs perplexity",
+    "claude vs chatgpt vs perplexity"
+   ],
+   "must_have": "We already have the pairs /vs/perplexity-vs-chatgpt, /vs/perplexity-vs-claude and the four-way without perplexity. This page answers only: one subscription, which of the three; and which pair works with one paid and one free. Three columns. A small decision tree by week of work (hours of research, writing, spreadsheets). A sum: one paid at the plan price vs two. Link the pairs for detail. No repea",
+   "facts": [
+    "plans.chatgpt",
+    "plans.claude",
+    "plans.perplexity",
+    "products.chatgpt",
+    "products.chatgpt-plans",
+    "products.claude",
+    "products.claude-plans",
+    "products.claude-projects",
+    "products.perplexity",
+    "products.perplexity-billing",
+    "products.perplexity-create",
+    "products.perplexity-plans",
+    "products.perplexity-privacy",
+    "products.perplexity-research",
+    "products.perplexity-search"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 189,
+   "page": "/guides/youtube-to-notebooklm",
+   "type": "guide",
+   "record": "seo/pages/guide/youtube-to-notebooklm.json",
+   "cluster": "google and gemini help",
+   "search": "youtube to notebooklm",
+   "volume": 590,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "add youtube video to notebooklm",
+    "notebooklm youtube summary",
+    "youtube playlist to notebooklm"
+   ],
+   "must_have": "Paste the link: exact steps web and phone. What is imported (captions text only, not the picture), so what it cannot answer. Why a video fails: too new, no captions, private, language. Playlists and channels: one link at a time officially, extensions do bulk; what those extensions can read, weigh it. A prompt that asks for time stamps and the quote. Workaround when captions are missing: only your ",
+   "facts": [
+    "products.gemini-notebook",
+    "products.notebooklm-limits",
+    "products.notebooklm-mobile",
+    "products.notebooklm-web-importer",
+    "products.notebooklm-youtube",
+    "products.youtube-captions"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 190,
+   "page": "/guides/notebooklm-for-studying",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-for-studying.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm for studying",
+   "volume": 590,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "notebooklm for students",
+    "how to study with notebooklm",
+    "is notebooklm good for studying"
+   ],
+   "must_have": "One exam week, day by day: set up one notebook per exam, what to put in, quiz first, wrong answers into cards, audio on the walk, last-day closed-book check. Copyable prompts for each. Table tool -> when it helps -> when it wastes time. What it misses (pictures, handwritten notes, things not in the sources) and how to catch a wrong answer with the citation. School rules and age limit. Free limits ",
+   "facts": [
+    "products.notebooklm-limits",
+    "products.notebooklm-study",
+    "products.notebooklm-youtube"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 191,
+   "page": "/guides/cancel-perplexity-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-perplexity-subscription.json",
+   "cluster": "perplexity help",
+   "search": "how to cancel perplexity subscription",
+   "volume": 320,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "cancel perplexity subscription",
+    "cancel perplexity pro"
+   ],
+   "must_have": "Table by where you paid (web, iphone, android, through a partner offer such as a phone company or bank, enterprise). The missing cancel button people report: likely causes per the help center. Refund rules as published. What is left on the free plan after. What happens to threads and projects. API credit is separate.",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-cancellation",
+    "products.perplexity-finance-api",
+    "products.perplexity-plans",
+    "products.perplexity-projects",
+    "products.perplexity-research",
+    "products.perplexity-uploads"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 192,
+   "page": "/guides/cancel-copilot-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-copilot-subscription.json",
+   "cluster": "copilot help",
+   "search": "cancel copilot subscription",
+   "volume": 320,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "how to cancel copilot subscription 260/17",
+    "cancel github copilot 320/15",
+    "cancel copilot pro",
+    "remove copilot from microsoft 365"
+   ],
+   "must_have": "First: which copilot do you pay for? Table by the name on the bill: microsoft 365 with copilot, old copilot pro, github copilot, work add-on, and copilot money the budgeting app (one line, not microsoft). Path for each. Keeping office but dropping copilot (classic plan) and who can. Turn off auto renew vs cancel now. Refund window as published. Trial.",
+   "facts": [
+    "products.copilot-licenses",
+    "products.github-copilot-cancel",
+    "products.microsoft-cancel"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 134
+ "written": 143
 }

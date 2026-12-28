@@ -1,0 +1,230 @@
+{
+  "path": "/vs/notebooklm-vs-gemini",
+  "type": "comparison",
+  "title": "NotebookLM vs Gemini for research and citations",
+  "nav": "notebooklm vs gemini",
+  "h1": "when should i use notebooklm vs gemini?",
+  "description": "Google renamed NotebookLM to Gemini Notebook. See how to stick to your sources, what syncs and why shared notebooks can be missing from Gemini.",
+  "keyword": "notebooklm vs gemini",
+  "keywords": [
+    "gemini vs notebooklm",
+    "gemini notebook vs gemini",
+    "is gemini notebook the same as notebooklm"
+  ],
+  "tags": [
+    "notebooklm",
+    "gemini notebook",
+    "gemini",
+    "research",
+    "comparison"
+  ],
+  "related": [
+    "/vs/notebooklm-vs-chatgpt",
+    "/guides/gemini-gems",
+    "/guides/notebooklm-for-studying",
+    "/ai-plans/gemini"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "notebooklm",
+    "name": "Gemini Notebook",
+    "url": "https://notebook.google/"
+  },
+  "art": {
+    "label": "NotebookLM / Gemini",
+    "props": [
+      "s-notebook",
+      "p-magnifier"
+    ],
+    "bubble": "which date counts?"
+  },
+  "og_line": "one notebook, two ways to ask.",
+  "answer": "use notebooklm (now gemini notebook) to check claims against selected sources.[^1][^3] use the gemini app to bring web results and other tools into the same notebook.[^2] google kept your existing notebooks when it changed the name in july 2026.[^1] you can still use the standalone app.[^1] the gemini app has notebooks too, and sources sync both ways.[^5]",
+  "verdict": {
+    "them_title": "notebooklm",
+    "them": [
+      "you need to find which passage in a report supports a claim.[^4]",
+      "you want to listen to your reading list as a podcast on the way to class.[^1]"
+    ],
+    "dusk_title": "the gemini app",
+    "dusk": [
+      "you want lessons that adapt to the questions you missed on a quiz.[^2]",
+      "you have a spreadsheet and want to make a chart you can edit.[^7]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when you open the same notebook in gemini?",
+    "cols": [
+      "notebooklm",
+      "gemini app"
+    ],
+    "rows": [
+      {
+        "label": "what goes into an answer",
+        "cells": [
+          "your selected sources[^products.notebooklm.source_selection]",
+          "your sources plus web search and other tools"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      },
+      {
+        "label": "citations",
+        "cells": [
+          "inline references to your material",
+          "a sources button when the answer includes links[^products.gemini.sources_shown]"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "audio and video overviews",
+        "cells": [
+          "make both from your sources",
+          "open the synced notebook in notebooklm for overviews"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "limits without an ai plan",
+        "cells": [
+          "{{products.notebooklm-limits.free_sources}} sources per notebook, plus {{products.notebooklm-limits.notes_through_pro}} notes",
+          "the same synced sources. separately, attach up to {{products.gemini-attachments.files_per_prompt}} files per prompt, subject to availability"
+        ],
+        "src": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "label": "memory",
+        "cells": [
+          "conversation history and notes you select",
+          "past notebook chats need history on"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      },
+      {
+        "label": "sharing",
+        "cells": [
+          "public sharing requires a consumer account[^products.notebooklm.public_sharing]",
+          "shared notebook links open in notebooklm"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "training on personal accounts",
+        "cells": [
+          "no direct model training unless you send feedback",
+          "google uses chats when the training setting is on[^products.gemini.training_on_your_chats]"
+        ],
+        "src": [
+          8
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i find a deadline i can cite in notebooklm?",
+      "md": "**ask for the action next to each date.**\n\nsay you're entering a short film in a festival. you need to know when to enter and when to deliver a copy for screening. add the festival rules and the filmmaker guide as pdfs.[^4]\n\nopen notebooklm in a browser. select only the two pdfs before you ask.[^products.notebooklm.source_selection] leave out last year's rules if you keep them in the same notebook.\n\n`when must i enter my short film? when must i deliver a screening copy? quote the line for each deadline and cite the file. flag any missing date.`\n\nif notebooklm draws a blank, name the relevant section in your question.[^4] if neither pdf gives the deadline, notebooklm won't provide an answer from those sources.[^products.notebooklm.known_limit]\n\nlook for the inline citation beside each deadline.[^4] a short source can get a reference to the whole document.[^products.notebooklm.short_citation] read the heading above the date yourself. it might name a different film category."
+    },
+    {
+      "h": "how can gemini find a change since the rules came out?",
+      "md": "**ask gemini to look for an extension on the festival's website.**[^2]\n\nin the gemini web app, choose **{{products.gemini-notebooks.all_path}}** and open the festival notebook.[^products.gemini-notebooks.all_path]\n\n`search the festival's official website for an entry deadline extension. match the year and short film category to the rules in my notebook. give me the original date, the revised date and a link to the announcement.`\n\nopen the announcement before changing your calendar. an extension for feature films might leave your short film due today.\n\nif you prefer to keep the research inside notebooklm, you can discover new sources there too.[^products.notebooklm.source_discovery] add the announcement to your sources before asking about the new date.[^3]"
+    },
+    {
+      "h": "what syncs between notebooklm and gemini?",
+      "md": "**save the announcement as a source if you need it in both apps.**[^5]\n\nin the gemini app, open your notebook and use **add sources** to add the organizer's web address.[^2] back in notebooklm, select the announcement alongside the original rules.[^3] ask which sentence changes the deadline.\n\nsources sync both ways automatically.[^products.gemini-notebooks.synced_fields] open notebooklm to generate a video overview, even if you started the notebook in gemini.[^5]\n\na source and a chat have different rules. gemini remembers your notebook's sources and instructions during a chat.[^products.gemini-notebooks.chat_context] notebooklm uses conversation history, but it only uses a note when you select it.[^3]\n\nto keep an existing chat in a gemini notebook, turn on **keep activity**.[^2] find the chat in the web sidebar, choose **{{products.gemini-notebooks.add_chat_path}}** and select your notebook.[^products.gemini-notebooks.add_chat_path] asking the connected app to move the chat won't work.[^products.gemini-notebooks.chat_management]"
+    },
+    {
+      "h": "why can't i find my notebook in gemini?",
+      "md": "**start with whether it's shared.**\n\n- **it's shared.** gemini leaves shared notebooks out of its sidebar.[^products.gemini-notebooks.shared_visibility] ask gemini for a link to the notebook by name. the link opens in notebooklm.[^2]\n- **it's private.** look for gemini notebook in **connected apps** settings.[^2] in the european economic area, you need to connect it manually.[^products.gemini-notebook.eea_connection] google is still rolling out the feature.[^2]\n- **the notebook opens but gemini forgot the discussion.** with history off, gemini can't use earlier notebook chats, even ones you saved before.[^products.gemini-notebooks.history_off_memory] it also stops saving new chats and won't let you add drive sources.[^2]\n\ndon't delete a notebook to fix a missing conversation. deleting it in gemini also deletes the sources and chats you added.[^2]"
+    },
+    {
+      "h": "does switching apps change how google uses my files?",
+      "md": "**google doesn't train its generative ai models directly on files you add as notebook sources in gemini.**[^products.gemini-notebooks.source_training]\n\nyour gemini chats have separate rules.[^products.gemini.training_on_your_chats] on a personal account, you can turn off chat training in **gemini history**.[^products.gemini.training_on_your_chats] turning off history altogether also removes access to [study notebooks](/guides/notebooklm-for-studying) in gemini.[^2]\n\nthink before giving a thumbs up or down in notebooklm. google can review the associated uploads and any gemini chats in the notebook's context, even with gemini history off.[^8]\n\ngoogle separates reviewed feedback from your account and keeps it for {{products.notebooklm-privacy.feedback_retention}}.[^products.notebooklm-privacy.feedback_retention]\n\nfor workspace and workspace for education accounts, google excludes notebooklm uploads, questions and answers from human review and model training, even with feedback.[^8]"
+    }
+  ],
+  "method": "we read google's help pages and product announcements on 29 december 2026. we compared the standalone research app with notebooks in the gemini web app. the limits count different things. attaching files to one prompt and keeping sources across a notebook have separate limits.[^6][^7]",
+  "faq": [
+    {
+      "q": "can i attach notebooklm to a regular gemini chat?",
+      "a": "yes. enter your question in the gemini web app. choose **add files → {{products.gemini-attachments.notebook_path}}**, pick your notebook and click **submit**.[^products.gemini-attachments.notebook_path] you can't use an existing notebook as a source inside another notebook.[^2]"
+    },
+    {
+      "q": "why does gemini reject a pdf that notebooklm accepts?",
+      "a": "gemini limits each non-video attachment to {{products.gemini-attachments.non_video_size}}.[^products.gemini-attachments.non_video_size] notebooklm allows local uploads up to {{products.notebooklm-limits.upload_size}} and {{products.notebooklm-limits.source_words}} words per source.[^3] it has no page limit, though a copy-protected pdf can still fail to import.[^3]"
+    },
+    {
+      "q": "does sharing my notebook give someone else my google ai pro limit?",
+      "a": "no. sharing leaves each person's source limit unchanged.[^6] [google ai pro](/ai-plans/gemini) allows {{products.notebooklm-limits.pro_sources}} sources per notebook, excluding notes.[^6] someone on plus still has a limit of {{products.notebooklm-limits.plus_sources}}.[^6]"
+    },
+    {
+      "q": "can i use notebooklm with a school account?",
+      "a": "yes, if your administrator turns it on. google offers notebooklm to all ages through workspace for education.[^4] the gemini app has separate eligibility rules. google's april 2026 announcement excluded education accounts and anyone under 18 from notebooks in gemini.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google, the notebooklm name change and how gemini notebook uses sources",
+      "url": "https://notebook.google/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, creating and managing notebooks in gemini apps",
+      "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, notebooklm citations, source selection and import limits",
+      "url": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, gemini notebook features, availability and unanswered questions",
+      "url": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google, how sources sync between gemini and notebooklm",
+      "url": "https://blog.google/innovation-and-ai/products/gemini-app/notebooks-gemini-notebooklm/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, gemini notebook plans and source limits",
+      "url": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, attaching notebooks and files to gemini chats",
+      "url": "https://support.google.com/gemini/answer/14903178?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, gemini notebook privacy, feedback and data shared with other services",
+      "url": "https://support.google.com/gemininotebook/answer/17004255?hl=en",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

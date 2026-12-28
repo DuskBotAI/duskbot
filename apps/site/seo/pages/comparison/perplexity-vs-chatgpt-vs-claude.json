@@ -1,0 +1,233 @@
+{
+  "path": "/vs/perplexity-vs-chatgpt-vs-claude",
+  "type": "comparison",
+  "title": "Perplexity vs ChatGPT vs Claude when you only pay for one",
+  "nav": "perplexity vs chatgpt vs claude",
+  "h1": "perplexity vs chatgpt vs claude, which one should i pay for?",
+  "description": "Choose one AI subscription by the hours you spend researching, writing and working in spreadsheets. See which second app to keep free.",
+  "keyword": "perplexity vs chatgpt vs claude",
+  "keywords": [
+    "chatgpt vs claude vs perplexity",
+    "claude vs chatgpt vs perplexity"
+  ],
+  "tags": [
+    "perplexity",
+    "chatgpt",
+    "claude",
+    "web search",
+    "ai plans",
+    "comparison"
+  ],
+  "related": [
+    "/vs/perplexity-vs-chatgpt",
+    "/vs/perplexity-vs-claude",
+    "/vs/claude-chatgpt-gemini-grok",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "perplexity",
+    "name": "Perplexity",
+    "url": "https://www.perplexity.ai"
+  },
+  "art": {
+    "label": "Perplexity / ChatGPT / Claude",
+    "props": [
+      "s-clock",
+      "p-receipt"
+    ],
+    "bubble": "which one earns its keep?"
+  },
+  "og_line": "one subscription and a second app for free.",
+  "answer": "i'd buy chatgpt plus if you regularly hit both upload and deep research limits.[^4] keep perplexity standard for occasional source lookups.[^1][^2] choose perplexity pro instead if its research limits keep interrupting your work.[^2] pick claude pro if you hit claude's usage limits halfway through a rewrite.[^3]",
+  "verdict": {
+    "them_title": "perplexity pro with claude free",
+    "them": [
+      "you need the original announcement behind every date in a report. you keep running out of research allowance gathering the links.[^2]",
+      "you only need claude docs to turn those notes into a short write-up. the free plan includes it.[^3]"
+    ],
+    "dusk_title": "claude pro with perplexity standard",
+    "dusk": [
+      "you keep separate writing instructions for each client and need more than {{products.claude-projects.free_limit}} claude projects.[^products.claude.projects_or_workspaces][^3]",
+      "you need public sources for your drafts. perplexity standard covers those lookups without interrupting your work.[^1][^2]"
+    ]
+  },
+  "compare": {
+    "h": "what do you get for one monthly subscription?",
+    "intro": "perplexity applies pro search {{products.perplexity-search.pro_search_activation}} when your plan includes it. there's no separate switch to find.[^products.perplexity-search.pro_search_activation]",
+    "cols": [
+      "perplexity",
+      "chatgpt",
+      "claude"
+    ],
+    "rows": [
+      {
+        "label": "paid plan, us monthly",
+        "cells": [
+          "pro {{plans.perplexity.pro.month}}[^plans.perplexity.pro.month]",
+          "plus {{plans.chatgpt.plus.month}}",
+          "pro {{plans.claude.pro.month}}"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "web search results",
+        "cells": [
+          "numbered links to originals",
+          "can include citations",
+          "citations and source links"
+        ],
+        "src": [
+          1,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "research on the free plan",
+        "cells": [
+          "{{products.perplexity-research.free_monthly}}",
+          "{{products.chatgpt-plans.free_research}}",
+          "web search, no research mode"
+        ],
+        "src": [
+          2,
+          4,
+          3
+        ]
+      },
+      {
+        "label": "reason to upgrade",
+        "cells": [
+          "more pro searches and model choice",
+          "more uploads and deep research",
+          "more usage and research mode"
+        ],
+        "src": [
+          1,
+          2,
+          4,
+          3
+        ]
+      },
+      {
+        "label": "spreadsheet work",
+        "cells": [
+          "create spreadsheets on pro",
+          "upload spreadsheets for analysis[^products.chatgpt.file_uploads]",
+          "claude sheets even on free"
+        ],
+        "src": [
+          1,
+          4,
+          3
+        ]
+      },
+      {
+        "label": "limits after you pay",
+        "cells": [
+          "weekly pro searches and monthly research",
+          "upload limits still apply",
+          "5-hour and weekly limits"
+        ],
+        "src": [
+          2,
+          4,
+          3
+        ]
+      },
+      {
+        "label": "a second app to keep free",
+        "cells": [
+          "claude for the write-up",
+          "perplexity for public sources",
+          "perplexity for sources or chatgpt for occasional spreadsheet analysis"
+        ],
+        "src": [
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where did your hours go last week?",
+      "md": "**start with the work that took the most hours. let a missed deadline break a tie.**\n\nlook back through your calendar. split the hours into finding sources, writing and working in spreadsheets. count each hour once. if a report took all afternoon, separate the time you spent chasing figures from the time you spent explaining them.\n\n- **research took the most hours?** perplexity standard includes {{plans.perplexity.free.usage}}.[^2] did you run out of pro searches, or did basic searches still get you the answers? i'd pay for pro only if the limit regularly interrupts your work.[^1][^2]\n- **ran out of research queries?** perplexity pro counts those {{products.perplexity-plans.pro_research_window}}.[^products.perplexity-plans.pro_research_window] pro searches have a separate weekly limit.[^products.perplexity-plans.pro_search_limit] perplexity's plan comparison doesn't give an exact count for either allowance on pro.[^2]\n- **writing took the most hours?** look at when you stopped editing. if claude cut you off before the final revision, pro gives you {{products.claude-plans.pro_usage}}.[^products.claude-plans.pro_usage] if you spent the afternoon waiting for feedback, keep the free plan.\n- **spreadsheets took the most hours?** one export a day? start with chatgpt free. openai lists limited uploads and data analysis.[^4] if uploads alone hold you up, try go at {{plans.chatgpt.go.month}} a month. it includes {{products.chatgpt-plans.go_uploads}}.[^plans.chatgpt.go.month][^products.chatgpt-plans.go_uploads]\n\nchoose plus if you regularly run out of both uploads and deep research.[^4][^products.chatgpt-plans.plus_research]\n\nif you finished everything within the free allowances, keep your money."
+    },
+    {
+      "h": "how much does a second paid plan add?",
+      "md": "**before buying both, see what happens if you switch which app gets the money.**\n\nsay you already pay for chatgpt plus and use perplexity standard.[^plans.chatgpt.plus.month][^plans.perplexity.free.month] here's the monthly bill if you upgrade perplexity too, at us prices on 29 december 2026.[^plans.perplexity.pro.month]\n\n```text\nplus + standard  {{plans.chatgpt.plus.month}} + {{plans.perplexity.free.month}}\nplus + pro       {{plans.chatgpt.plus.month}} + {{plans.perplexity.pro.month}}\n```\n\nif you're paying for perplexity pro to choose a model, open the **{{products.perplexity-search.model_menu}}**.[^products.perplexity-search.model_menu][^products.perplexity-search.model_selector] leave it on **{{products.perplexity-search.automatic_model}}** and perplexity picks a model for each question.[^products.perplexity-search.automatic_model] standard already picks a model for you.[^2]\n\nwatch for a second bill when you change your payment method. on the web, open **{{products.perplexity-billing.web_path}}**.[^products.perplexity-billing.web_path] perplexity warns that updating payment through an app store creates {{products.perplexity-billing.app_store_result}}.[^products.perplexity-billing.app_store_result]\n\nif searches held up the report, could perplexity pro handle the spreadsheet too? it can create spreadsheets, though it limits file and app requests every {{products.perplexity-create.limit_window}}.[^1][^products.perplexity-create.limit_window] file upload sessions have a separate {{products.perplexity-plans.pro_upload_window}} limit.[^products.perplexity-plans.pro_upload_window]\n\nif you still need frequent uploads in chatgpt, compare go with plus before keeping both.[^4] compare [perplexity and chatgpt](/vs/perplexity-vs-chatgpt) for the details."
+    },
+    {
+      "h": "how do i move research into a draft or spreadsheet?",
+      "md": "**carry the line that proves each figure into the next app.**\n\nsay you're choosing a venue for a workshop. you need seats at tables. a room's standing capacity won't tell you how many people can take notes.\n\nstart with this in perplexity, then paste the venue names below it.\n\n```text\nfind each venue's own room chart.\ngive me the room name, classroom capacity,\nexact wording and source link.\nkeep theatre seating separate.\nleave missing figures blank.\n```\n\nopen the numbered citations and find the row for each room.[^1] copy the relevant lines into claude for a recommendation.[^products.claude.what_it_is] or enter them in a spreadsheet and upload it to chatgpt for analysis.[^products.chatgpt.file_uploads][^4]\n\n```text\nuse only the lines below.\nkeep each source link beside its figure.\nflag rooms where the seating layout is unclear.\nleave those rooms out of the shortlist.\n```\n\nthere's a reason to copy the short passage. ask claude to summarize a long article by link and it can pull the whole article into the conversation. that can consume much of your free allowance.[^6] see [perplexity vs claude](/vs/perplexity-vs-claude) for the file and research trade-offs."
+    },
+    {
+      "h": "what if research takes longer but writing hits the limit?",
+      "md": "**pay for the part of the week you couldn't finish.**\n\nsay you spent six hours finding sources, four writing and two updating a spreadsheet. perplexity standard covered the research, but claude stopped you twice during revisions.\n\nin that example, i'd buy claude pro and keep perplexity standard. claude pro gives you more time between usage limits, even though research took more hours.[^3]\n\nif the spreadsheet needs occasional analysis instead of public sources, keep chatgpt free alongside claude pro.[^4] if both free plans lasted the week, spend nothing."
+    },
+    {
+      "h": "should both apps get the original spreadsheet?",
+      "md": "**keep the guest list out of the venue search.** room names and seating requirements are enough.\n\nopenai and anthropic store data in the us and other countries.[^products.chatgpt.data_stored_in][^products.claude.data_stored_in] the perplexity plan comparison doesn't name a storage country for personal accounts.[^2]\n\n- **chatgpt:** on personal free, plus and pro workspaces, training starts on.[^products.chatgpt.training_on_your_chats] turn off **improve the model for everyone** in data controls.[^products.chatgpt.training_on_your_chats]\n- **claude:** anthropic lists model training as opt-out on its personal plans.[^3]\n- **perplexity:** training starts on. turn off **ai data retention** under **settings → preferences → artificial intelligence**.[^products.perplexity.training_on_your_chats][^products.perplexity-privacy.training_path] the change covers data perplexity collects after you opt out.[^products.perplexity-privacy.training_opt_out_scope]"
+    }
+  ],
+  "method": "we read the makers' pricing and search guides on 29 december 2026. we compared individual plans with monthly billing. the recommendations follow the work each plan covers and the limits that can interrupt it. the sources don't tell us which app writes better prose.",
+  "faq": [
+    {
+      "q": "can i still see ads if i pay for chatgpt go?",
+      "a": "yes. openai says go may show ads.[^4]"
+    },
+    {
+      "q": "does claude pro include every model in the subscription price?",
+      "a": "no. anthropic lists opus on pro, but fable uses paid usage credits.[^3] leave those credits out of your budget if you plan to stick with the included models."
+    },
+    {
+      "q": "can a teenager in the us use chatgpt and perplexity together?",
+      "a": "perplexity requires you to be at least {{products.perplexity.minimum_age}} and legally an adult where you live.[^products.perplexity.minimum_age] chatgpt's minimum age is {{products.chatgpt.minimum_age}}.[^products.chatgpt.minimum_age]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity help, search, citations and spreadsheet creation",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help, individual plan limits and billing",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic, claude plans, features and usage limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai, chatgpt plans, uploads and deep research",
+      "url": "https://chatgpt.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help, web search and citations in chatgpt",
+      "url": "https://help.openai.com/en/articles/9237897-chatgpt-search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic help, web search and fetching links in claude",
+      "url": "https://support.claude.com/en/articles/10684626-enabling-and-using-web-search",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

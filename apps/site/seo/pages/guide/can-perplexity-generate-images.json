@@ -1,0 +1,181 @@
+{
+  "path": "/guides/can-perplexity-generate-images",
+  "type": "guide",
+  "title": "Can Perplexity generate images? Limits and commercial use",
+  "nav": "perplexity image generation",
+  "h1": "can perplexity generate images?",
+  "description": "Make and edit an image in Perplexity with a prompt you can copy. See what Free includes, when limits reset and which plans allow commercial use.",
+  "keyword": "can perplexity generate images",
+  "keywords": [
+    "can perplexity generate images",
+    "perplexity image generation",
+    "perplexity ai image generator",
+    "perplexity image limit"
+  ],
+  "answer": "yes, perplexity can generate images on pro, education pro, max and both enterprise plans.[^1] the image guide lists limited access on free, but the plan table says no.[^2][^1] before you pay, type “generate an image of a fox asleep in a teacup” in the search box.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "perplexity",
+    "images",
+    "limits",
+    "commercial use"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/is-perplexity-free",
+    "/ai-plans/perplexity",
+    "/guides/perplexity-review"
+  ],
+  "art": {
+    "props": [
+      "s-palette",
+      "p-mug"
+    ],
+    "bubble": "draw me a fox",
+    "label": "Perplexity"
+  },
+  "og_line": "what you can draw, edit and sell.",
+  "sections": [
+    {
+      "h": "how do i choose an image model and write a prompt?",
+      "md": "**leave the model on default to let perplexity choose for each request.**[^2]\n\nto pick one yourself, open **{{products.perplexity-images.model_path}}**.[^products.perplexity-images.model_path] the choices include gpt image 2.6 flare, nano banana 3 and seedream 5 pro.[^4] perplexity lists **{{products.perplexity-images.editing_model}}** for detailed image generation and editing.[^products.perplexity-images.editing_model]\n\npaste this into the search box at [perplexity](https://www.perplexity.ai). once you send it, perplexity starts drawing automatically.[^2]\n\n```\ngenerate an image for a birthday invitation. paint a red fox asleep in a blue teacup, with a teaspoon for a pillow. put the cup near the bottom right. leave the top half blank for the party details. use pale yellow paper and loose watercolor. no lettering.\n```\n\nadd the date and address yourself once you like the picture. that way, moving the party to sunday won't cost you another image edit.[^2]"
+    },
+    {
+      "h": "how do i edit the image or get another version?",
+      "md": "**if you like the drawing but the layout is wrong, ask for a change in the same conversation.**[^2]\n\ninclude “generate an image” again in your follow-up.[^2] if the fox takes up the whole invitation, try this.\n\n```\ngenerate an image using the same fox, teacup and watercolor style. shrink the cup and fox to fit in the bottom third. keep the background pale yellow. leave the space above the fox empty.\n```\n\nfor a fresh take on the original request, click **regenerate** below the picture.[^2] perplexity counts each edit or regeneration as {{products.perplexity-images.revision_cost}}.[^products.perplexity-images.revision_cost]\n\nbefore you send another prompt, put all the changes you want in it. the smaller cup and the extra blank space can go in the same request."
+    },
+    {
+      "h": "did perplexity draw the picture or find it online?",
+      "md": "**look below the picture for regenerate.** perplexity puts that control under images it creates.[^2]\n\nfor a picture in a web answer, follow any credit or link attached to the picture. look for the same photo on the publisher's site. if you find it there with a photographer's credit, treat it as a web result.\n\ncheck the photo's own license before reusing it. perplexity's commercial-use permission covers images you generate.[^2]\n\nperplexity also numbers the sources it uses in search answers.[^products.perplexity.sources_shown] a citation about what foxes eat tells you little about who drew the teacup.\n\nif you wanted a drawing and got search results, start the request with “generate an image of” and describe the scene.[^4] there's no second button to press after the answer arrives.[^2]"
+    },
+    {
+      "h": "what's the perplexity image limit and when does it reset?",
+      "md": "**perplexity publishes no fixed daily count for images made in search.** it doesn't show how many you have left in account settings either.[^2]\n\nyour allowance resets {{products.perplexity-images.reset}}.[^products.perplexity-images.reset] when an older request falls outside the usage window, capacity returns automatically.[^2] there's no fixed midnight reset to wait for.[^2]\n\n- **a request failed.** it can still count if perplexity processed it.[^2] read the message before sending the same request again.\n- **you hit the limit.** wait for earlier generations to fall outside the window.[^2] perplexity doesn't give the length of that window for still images.[^2]\n- **you got a content warning.** perplexity tells you when a content restriction prevents generation.[^4] waiting for your allowance to reset won't address that warning.\n\nthe daily poster count belongs to [perplexify me](https://www.perplexity.ai/perplexify_me). it doesn't give you a daily count for the regular search box.[^3][^2]"
+    },
+    {
+      "h": "can i sell images i make in perplexity?",
+      "md": "**a birthday card for a friend fits the personal use rule. selling packs of those cards doesn't.**[^2]\n\nas of 29 december 2026, perplexity limits images from free, individual pro and individual max to {{products.perplexity.individual_image_use}}.[^products.perplexity.individual_image_use] its image guide allows commercial use on {{products.perplexity-images.commercial_plans}}.[^products.perplexity-images.commercial_plans]\n\nthe [terms of service](https://www.perplexity.ai/hub/legal/terms-of-service) shown on 29 december take effect on 1 january 2027.[^5] section 5.2(a) generally prohibits offering material from the service for sale unless the terms expressly allow it.[^5]\n\ntwo other exceptions apply if perplexity gives written permission or the law prevents the restriction.[^products.perplexity-terms.sale_exceptions] separate model licenses may also restrict how you use the output.[^products.perplexity-terms.model_licenses] enterprise has separate terms.[^5]\n\nfor the version in force in december, follow **read the current terms**.[^5] check the terms for your plan before promising a client the artwork. this is a summary, not legal advice."
+    },
+    {
+      "h": "where can i make an image without paying?",
+      "md": "**if [perplexity free](/guides/is-perplexity-free) won't draw your scene, try the same prompt in an app you already have.**\n\n- **[chatgpt](https://chatgpt.com).** chatgpt images comes with every plan, including free.[^products.chatgpt.image_generation][^products.chatgpt.free_use]\n- **[gemini](https://gemini.google.com).** google offers limited image generation and editing on its free plan.[^products.gemini.free_use] its image maker uses nano banana.[^products.gemini.image_generation]\n- **[microsoft copilot](https://copilot.microsoft.com).** sign in with a personal microsoft account and ask for the picture in chat.[^products.copilot.image_generation][^products.copilot.free_use] on windows, the app's separate **create** section needs a microsoft 365 subscription.[^products.copilot.image_generation]\n\nfor a portrait in perplexity's illustration style, sign in to perplexify me.[^3] it offers {{products.perplexity-images.poster_styles}}.[^products.perplexity-images.poster_styles] regenerating gives you a variation in that same style.[^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "where do i download a generated image?",
+      "a": "perplexity's image guides don't give a download path for still pictures.[^2][^4] for steps on your device, open **{{products.perplexity-plans.support_path}}**.[^products.perplexity-plans.support_path]"
+    },
+    {
+      "q": "can i use nano banana pro in perplexity?",
+      "a": "yes. perplexity lists nano banana pro for {{products.perplexity-images.nano_banana_pro_plans}}.[^products.perplexity-images.nano_banana_pro_plans] nano banana 3 has its own entry in the image model menu.[^4]"
+    },
+    {
+      "q": "can i turn a picture into a video in perplexity?",
+      "a": "yes, on pro, max, enterprise pro and enterprise max.[^6] use {{products.perplexity.video_platforms}}.[^products.perplexity.video_platforms] attach one picture to your video request. perplexity uses it as the first frame.[^6] the clip can last up to {{products.perplexity.video_length}}.[^products.perplexity.video_length] you can't edit the finished video inside perplexity.[^6]"
+    },
+    {
+      "q": "can i stop perplexity using my prompts for training?",
+      "a": "yes. on individual accounts, perplexity turns training on by default.[^products.perplexity.training_on_your_chats] open **{{products.perplexity-privacy.training_path}}** and turn it off.[^products.perplexity-privacy.training_path] the change covers only {{products.perplexity-privacy.training_opt_out_scope}}.[^products.perplexity-privacy.training_opt_out_scope] perplexity says it doesn't train on enterprise data.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity help on image access by subscription plan",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on generating images, editing, limits and commercial use",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on perplexify me posters and daily limits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11393701-image-generation-perplexify-me",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on image prompts, model choices and content restrictions",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354944-can-perplexity-generate-images",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity terms of service effective 1 january 2027, sections 1.2 and 5.2",
+      "url": "https://www.perplexity.ai/hub/legal/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on making and downloading videos",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which perplexity plan fits my project?",
+    "intro": "start with where the picture will go. if you're [comparing plan prices](/ai-plans/perplexity), a higher image allowance alone won't give you commercial rights.[^2]",
+    "cols": [
+      "what you need",
+      "where to start",
+      "what you get"
+    ],
+    "rows": [
+      {
+        "label": "a poster of your pet",
+        "cells": [
+          "perplexify me",
+          "{{products.perplexity-posters.free_daily_limit}} without a subscription"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "an illustration for class",
+        "cells": [
+          "education pro",
+          "pro features for verified students and educators"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a personal invitation",
+        "cells": [
+          "pro",
+          "limited high-quality images, plus medium-quality options"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "more high-quality drafts",
+        "cells": [
+          "max",
+          "the highest individual image allowance"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "artwork for a business",
+        "cells": [
+          "enterprise pro or enterprise max",
+          "commercial use"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "path": "/guides/notebooklm-for-studying",
+  "type": "guide",
+  "title": "NotebookLM for studying the week before an exam",
+  "nav": "notebooklm for studying",
+  "h1": "how do i use notebooklm for studying?",
+  "description": "Follow a five-day study plan with prompts to quiz yourself, catch wrong answers, make flashcards and finish with a closed-book review.",
+  "keyword": "notebooklm for studying",
+  "keywords": [
+    "notebooklm for studying",
+    "notebooklm for students",
+    "how to study with notebooklm",
+    "is notebooklm good for studying"
+  ],
+  "answer": "to study with notebooklm, make a notebook for each exam and quiz yourself before rereading your notes.[^3][^1] google renamed it gemini notebook in july 2026.[^2] for each mistake, ask chat to cite the passage that settles the question.[^2] turn the distinction you missed into a flashcard.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "notebooklm",
+    "gemini",
+    "google",
+    "students",
+    "studying"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/youtube-to-notebooklm",
+    "/guides/notebooklm-pricing",
+    "/vs/notebooklm-vs-chatgpt"
+  ],
+  "art": {
+    "props": [
+      "s-books",
+      "p-cap"
+    ],
+    "bubble": "quiz me again",
+    "label": "NotebookLM"
+  },
+  "og_line": "turn wrong answers into flashcards.",
+  "sections": [
+    {
+      "h": "monday: what's missing from your notebooklm sources?",
+      "md": "**find the gaps in your notes while you still have time to fill them.**\n\nask your teacher which materials you may upload and whether your course allows ai for practice. on the web, choose **{{products.notebooklm-study.create_path}}**.[^products.notebooklm-study.create_path]\n\nadd the exam outline, lecture slides and your class notes.[^2] include any relevant lab sheets here too. notebooklm can't consult several notebooks at once.[^3]\n\nsay you're studying the water cycle for a geography exam. start in **chat** with this prompt.[^2]\n\n```\ngo through the exam outline topic by topic. for each topic, cite where my notes or slides explain it. list anything that appears only in the outline. leave out the summaries.\n```\n\nlook closely at the diagrams. for a [youtube lecture](/guides/youtube-to-notebooklm), use a public video with captions.[^products.notebooklm-limits.youtube_sources] notebooklm imports {{products.notebooklm-youtube.import_content}}.[^products.notebooklm-youtube.import_content]\n\nnotebooklm may struggle with some uploaded images.[^products.notebooklm-study.image_limit] ask it to describe the arrows in your diagram and compare its answer with the original. type out any missing connections and hard-to-read handwriting. paste that text as a new source.[^products.notebooklm-study.pasted_text]\n\nif the answer is missing from your sources, notebooklm can leave your question unanswered.[^5] find the missing handout before you start the quiz."
+    },
+    {
+      "h": "tuesday: take a quiz before you reread anything",
+      "md": "**count a lucky guess as a wrong answer.**\n\nopen **studio**, click the pencil beside **quizzes** and choose **medium** difficulty.[^1] swap the water cycle for your exam topic in this prompt.\n\n```\nuse examples from my notes on the water cycle. ask what happens next in each example. include choices that reverse an arrow or swap two process names.\n```\n\nwrite down your reason for each choice before using **hint**. click **explain** for an answer you missed or guessed.[^1]\n\nquizzes can get things wrong too.[^8] paste the question, the quiz's proposed answer and the answer you chose into **chat** with this request.[^2]\n\n```\nquote the passage that supports this answer and cite it. which words rule out the other choice? if the source leaves both possibilities open, say so.\n```\n\nread the cited passage yourself. if the quiz says **always** where the lecture says **sometimes**, set that question aside. for a very short source, google may cite {{products.notebooklm-study.short_source_citation}}.[^products.notebooklm-study.short_source_citation] read through it before keeping the answer."
+    },
+    {
+      "h": "wednesday: turn wrong answers into flashcards",
+      "md": "**make a deck about the mistakes you made yesterday.**\n\nwrite down each pair of terms you confused and the clue you overlooked. open **studio** and click the pencil beside **flashcards**.[^1] paste your list after this prompt.\n\n```\nmake cards only for the mix-ups below. describe a process on the front. give its name and the decisive clue on the back. make a reverse card asking me to draw the process from its name.\n```\n\nflashcards can include pictures from your uploads.[^6] if a diagram gives away the answer, cover its labels. say the missing names aloud before you flip the card.\n\nmark a guess with the cross. at the end, choose **{{products.notebooklm-study.missed_cards}}**.[^products.notebooklm-study.missed_cards] that option follows the marks you gave your cards.[^1] compare the deck with your list from tuesday. if a mix-up is missing, write that card yourself."
+    },
+    {
+      "h": "thursday: take the hardest topic for a walk",
+      "md": "**give yourself a chance to answer before the speaker does.**\n\nin the phone app, open **studio** and tap the pencil beside **audio overviews**. select the lecture that covers your hardest topic and add a prompt.[^8]\n\n```\nfollow a drop of water through the example in my lecture notes. describe each change before naming it. leave the process name until the end of each explanation.\n```\n\nfor a short walk, the **brief** format gives you one speaker and a recap in {{products.notebooklm-study.brief_length}}.[^products.notebooklm-study.brief_length] on the web, choose **studio → audio overview**, customize it and select **generate now**.[^4]\n\non your phone, tap **download** before leaving. find the recording under **{{products.notebooklm-study.offline_section}}** on the app's main screen.[^products.notebooklm-study.offline_section]\n\npause after each description and name the process yourself. if the speaker contradicts your notes, go back to the lecture. audio overviews can contain errors.[^4]"
+    },
+    {
+      "h": "friday: can you do it with the book closed?",
+      "md": "**see whether you can draw the diagram from a blank sheet.**\n\nselect the exam outline and lecture notes in **sources**.[^3] ask **chat** for a final set of questions.[^2]\n\n```\nwrite a short-answer question for each topic on the exam outline. for the water cycle, ask me to draw and label a diagram. give me the questions alone. hold the answers until i ask.\n```\n\ncopy the questions onto paper and close the notebook. answer from memory. put a question mark beside any label you hesitated over, even if you think you got it right.\n\nreopen chat and paste your written answers after this prompt. for the diagram, describe each arrow in words.\n\n```\ncompare my answers with the lecture notes. cite the passage for each correction. flag any topic from the exam outline that these questions skipped.\n```\n\nlay your drawing beside the original. circle missing arrows and backwards ones. put the original away and redraw those parts once more."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is notebooklm free for students?",
+      "a": "yes. you can sign up with gmail at no charge.[^7] without a google ai plan, you get up to {{products.notebooklm-study.free_notebooks}} notebooks.[^products.notebooklm-study.free_notebooks] each holds {{products.notebooklm-limits.free_sources}} sources besides notes, plus {{products.notebooklm-limits.notes_through_pro}} note sources.[^7]\n\ngenerating quizzes and audio uses your ai allowance.[^3][^products.notebooklm-limits.studio_usage] it refreshes every {{products.notebooklm-limits.refresh_interval}} until you reach your weekly limit.[^products.notebooklm-limits.refresh_interval] look at the bottom of chat for your next reset.[^products.notebooklm-limits.reset_location]\n\non desktop, open **settings → usage** to see your weekly limit.[^products.notebooklm-limits.usage_path] if you've run out, review the cards you already made. see [notebooklm pricing](/guides/notebooklm-pricing) for the higher allowances."
+    },
+    {
+      "q": "how old do you have to be to use notebooklm?",
+      "a": "for browser access without an ai plan, you must meet your country's age requirement and live in a supported region.[^7] verify your age in your google account. if your school login fails, ask your workspace administrator to enable the app.[^5] immersive audio overviews have a separate minimum age of {{products.notebooklm-study.immersive_age}}.[^products.notebooklm-study.immersive_age]"
+    },
+    {
+      "q": "why can't i make a quiz in my teacher's notebook?",
+      "a": "you need {{products.notebooklm-study.quiz_permission}} to generate or delete quizzes and flashcards.[^products.notebooklm-study.quiz_permission] a teacher who shares a notebook can choose **viewer** or **editor** access.[^3] ask whether they can make a practice quiz for the class."
+    },
+    {
+      "q": "why won't my textbook pdf upload?",
+      "a": "google rejects copy-protected pdfs.[^5] the limits are {{products.notebooklm-limits.source_words}} words per source and {{products.notebooklm-limits.upload_size}} per local upload.[^5] if the textbook exceeds either limit, ask your teacher for the relevant chapter as a separate file."
+    }
+  ],
+  "sources": [
+    {
+      "label": "google help on creating quizzes and reviewing flashcards",
+      "url": "https://support.google.com/gemininotebook/answer/16958963?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's student study tools and the notebooklm rename",
+      "url": "https://notebook.google/students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on creating a notebook and selecting sources",
+      "url": "https://support.google.com/gemininotebook/answer/16206563?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on audio overview formats and playback",
+      "url": "https://support.google.com/gemininotebook/answer/16212820?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on missing answers, citations and failed imports",
+      "url": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace on pictures in flashcards",
+      "url": "https://workspaceupdates.googleblog.com/2026/11/new-study-enhancements-for-flashcards-in-Gemini-Notebook.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's notebook plans, age requirements and source limits",
+      "url": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on mobile quizzes, audio downloads and accuracy",
+      "url": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which notebooklm study tool should i use?",
+    "intro": "think of the last exam question you got wrong. pick the row that describes where you got stuck.",
+    "cols": [
+      "tool",
+      "when it helps",
+      "when it wastes time"
+    ],
+    "rows": [
+      {
+        "label": "quiz",
+        "cells": [
+          "you struggle to choose between similar answers",
+          "you remember the answer order"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "chat",
+        "cells": [
+          "two handouts seem to disagree",
+          "neither handout covers the question"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      },
+      {
+        "label": "flashcards",
+        "cells": [
+          "you mix up terms or dates",
+          "you need to write a full argument"
+        ],
+        "src": [
+          1,
+          8
+        ]
+      },
+      {
+        "label": "mind map (create on the web)",
+        "cells": [
+          "you lose track of how topics connect",
+          "you need the exact wording of a definition"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "audio overview",
+        "cells": [
+          "you lose the thread of an explanation",
+          "you need to read a graph"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  }
+}

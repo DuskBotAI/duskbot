@@ -963,6 +963,13 @@
      "label": "perplexity help on commercial use of generated images",
      "checked": "2026-12-29",
      "quote": "Images generated through our service by users in Free and individual Pro and Max plans are for personal, non-commercial use only."
+    },
+    "video_platforms": {
+     "value": "the web app, ios or android",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity",
+     "label": "perplexity help on platforms that support video generation",
+     "checked": "2026-12-29",
+     "quote": "Available now for Max, Pro and Enterprise Pro/Max subscribers on Web app, iOS, and Android."
     }
    }
   },
@@ -1997,8 +2004,37 @@
     "known_limit": {
      "value": "will not answer if the information is not in your sources",
      "source": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
-     "label": "gemini notebook help: faq",
-     "checked": "2026-12-28"
+     "label": "google help on questions that notebook sources cannot answer",
+     "checked": "2026-12-29",
+     "quote": "If the answer isn't in the source material, it won't provide a response."
+    },
+    "public_sharing": {
+     "value": "consumer accounts only",
+     "source": "https://support.google.com/gemininotebook/answer/16212820?hl=en",
+     "label": "google help on accounts eligible for public notebook sharing",
+     "checked": "2026-12-29",
+     "quote": "Public notebook sharing is only enabled for consumer accounts."
+    },
+    "source_discovery": {
+     "value": "discover new sources inside a notebook",
+     "source": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+     "label": "google help, discovering new sources in gemini notebook",
+     "checked": "2026-12-29",
+     "quote": "Easily upload PDFs, websites, YouTube videos, audio files, Google Docs, or Google Slides or discover new sources."
+    },
+    "source_selection": {
+     "value": "all sources or the subset you select",
+     "source": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+     "label": "google help, choosing which notebook sources inform a response",
+     "checked": "2026-12-29",
+     "quote": "Sources: Always used in either the entire set or the subset you select."
+    },
+    "short_citation": {
+     "value": "a whole-document reference for very short sources",
+     "source": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+     "label": "google help, citations for short notebook sources",
+     "checked": "2026-12-29",
+     "quote": "If your source content is too short, Gemini Notebook references the entire document without a cited individual text from your source."
     }
    },
    "note": "notebooklm was renamed gemini notebook in july 2026; same product, existing notebooks kept"
@@ -2335,13 +2371,6 @@
      "checked": "2026-12-29",
      "quote": "Select or de-select the option \"Allow your public data as well as your interactions, inputs, and results with Grok and xAI to be used for training and fine-tuning.\""
     },
-    "personalization_path": {
-     "value": "privacy & safety → data sharing and personalization → grok & third-party collaborators → grok personalization",
-     "source": "https://help.x.com/en/using-x/about-grok",
-     "label": "where to control grok personalization in x settings",
-     "checked": "2026-12-29",
-     "quote": "Select \"Privacy & Safety\" Scroll to \"Data sharing and personalization\" Select \"Grok & Third-party Collaborators\" You will see \"Grok Personalization\""
-    },
     "personalization_option": {
      "value": "allow x to personalize your experience with grok",
      "source": "https://help.x.com/en/using-x/about-grok",
@@ -2650,13 +2679,6 @@
    "maker": "Google",
    "url": "https://gemini.google.com",
    "facts": {
-    "personal_start": {
-     "value": "november 2026",
-     "source": "https://support.google.com/gemini/answer/15236321?hl=en",
-     "label": "google help on the personal account transition to skills",
-     "checked": "2026-12-29",
-     "quote": "Starting in November 2026, Gems will go away on personal Google accounts and automatically transition to skills."
-    },
     "personal_age": {
      "value": "13 or the applicable age in your country",
      "source": "https://support.google.com/gemini/answer/15146780?hl=en",
@@ -3010,9 +3032,9 @@
     "refund_window": {
      "value": "seven days",
      "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
-     "label": "copilot business offer cancellation window for a prorated refund",
+     "label": "copilot business prorated refund window from the start of the paid subscription",
      "checked": "2026-12-29",
-     "quote": "Customers have a 7-day cancellation window to receive a prorated refund."
+     "quote": "Once your paid subscription begins, you have a 7-day cancellation window to receive a prorated refund, only paying for what you use."
     },
     "chat_only_label": {
      "value": "copilot chat (basic)",
@@ -3034,41 +3056,6 @@
      "label": "microsoft enterprise plan that includes copilot",
      "checked": "2026-12-29",
      "quote": "Microsoft Copilot is available with Microsoft 365 E7 or as an add-on for eligible commercial, US Government, and education Microsoft 365 subscription plans."
-    },
-    "standard_bundle": {
-     "value": "business standard with copilot",
-     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
-     "label": "microsoft business standard bundle with copilot included",
-     "checked": "2026-12-29",
-     "quote": "Microsoft 365 Business Standard with Copilot Powerful apps across devices, with Copilot built in to enhance creativity, collaboration, and efficiency"
-    },
-    "premium_bundle": {
-     "value": "business premium with copilot",
-     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
-     "label": "microsoft business premium bundle with copilot included",
-     "checked": "2026-12-29",
-     "quote": "Microsoft 365 Business Premium with Copilot An integrated solution for productivity and security, with Copilot built in to elevate how work gets done"
-    },
-    "business_offer_start": {
-     "value": "1 july 2026",
-     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
-     "label": "microsoft copilot business discount start date",
-     "checked": "2026-12-29",
-     "quote": "This discount offer is available between July 1, 2026, and December 31, 2026."
-    },
-    "business_offer_term": {
-     "value": "the first year",
-     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
-     "label": "copilot business promotional pricing period",
-     "checked": "2026-12-29",
-     "quote": "promotional pricing applies to the first year only."
-    },
-    "business_offer_commitment": {
-     "value": "an annual commitment",
-     "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
-     "label": "copilot business discount commitment requirement",
-     "checked": "2026-12-29",
-     "quote": "An annual commitment is required, and promotional pricing applies to the first year only."
     },
     "business_offer_scope": {
      "value": "microsoft 365 plans with copilot",
@@ -3258,6 +3245,20 @@
      "label": "google's non-note source limit on ultra with 30 tb",
      "checked": "2026-12-29",
      "quote": "All sources except notes | 50/notebook | 100/notebook | 300/notebook | 500/notebook | 600/notebook"
+    },
+    "studio_usage": {
+     "value": "expected ai usage cost",
+     "source": "https://support.google.com/gemininotebook/answer/17670842?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "google help on ai usage for studio generation",
+     "checked": "2026-12-29",
+     "quote": "Studio generation: At the bottom, Gemini Notebook shows expected AI usage cost."
+    },
+    "reset_location": {
+     "value": "at the bottom of chat",
+     "source": "https://support.google.com/gemininotebook/answer/17670842?hl=en&co=GENIE.Platform%3DDesktop",
+     "label": "google help on finding remaining usage and the next reset",
+     "checked": "2026-12-29",
+     "quote": "At the bottom of the chat, a message shows your remaining usage and when your limit refreshes."
     }
    }
   },
@@ -4078,13 +4079,6 @@
      "checked": "2026-12-29",
      "quote": "To report a bug, open Settings in the app and choose Report a Problem."
     },
-    "support_form": {
-     "value": "contact support",
-     "source": "https://grok.com/help/troubleshooting",
-     "label": "grok's form for reaching a person",
-     "checked": "2026-12-29",
-     "quote": "To reach a human, use the Contact support form."
-    },
     "x_support": {
      "value": "@premium",
      "source": "https://docs.grok.com/grok/faq.md",
@@ -4532,6 +4526,20 @@
      "label": "perplexity api credit allowance and billing",
      "checked": "2026-12-29",
      "quote": "Pay-as-you-go pricing: Buy credits or set up auto top-off No access to advanced models or Pro features within the web/app interface No complimentary API credits"
+    },
+    "pro_upload_window": {
+     "value": "weekly",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on individual pro file upload sessions",
+     "checked": "2026-12-29",
+     "quote": "File Uploads (sessions) | Limited | Weekly limits (average use) | Weekly limits (average use) | Weekly limits (advanced use)"
+    },
+    "free_search_history": {
+     "value": "search history access",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on search history access with the free plan",
+     "checked": "2026-12-29",
+     "quote": "What do I get with the Free (Standard) plan? Search history access"
     }
    }
   },
@@ -4553,6 +4561,20 @@
      "label": "perplexity help on choosing a model with pro",
      "checked": "2026-12-29",
      "quote": "choose between different AI models when submitting queries, giving you more control and flexibility over the type of response you receive. This feature is available to Perplexity Pro subscribers."
+    },
+    "model_menu": {
+     "value": "model menu",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+     "label": "perplexity help on where to choose a search model",
+     "checked": "2026-12-29",
+     "quote": "choose a specific model from the model menu."
+    },
+    "automatic_model": {
+     "value": "best",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+     "label": "perplexity help on automatic model selection in search",
+     "checked": "2026-12-29",
+     "quote": "You can leave the model on Best, which picks a suitable model for each question"
     }
    }
   },
@@ -5344,6 +5366,13 @@
      "label": "perplexity's maximum size for a project file",
      "checked": "2026-12-29",
      "quote": "Every Project holds up to 10,000 files and 5 GB of total storage, with each file up to 100 MB."
+    },
+    "limit_scope": {
+     "value": "the same project file and storage limits on every plan",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects",
+     "label": "perplexity help on project file and storage limits across plans",
+     "checked": "2026-12-29",
+     "quote": "Every Project holds up to 10,000 files and 5 GB of total storage, with each file up to 100 MB. These limits are the same for everyone, on every plan, and there is no restriction on file type."
     }
    }
   },
@@ -5428,6 +5457,41 @@
      "label": "google help on notebook memory when gemini history is off",
      "checked": "2026-12-29",
      "quote": "Gemini cannot access or use past chats in a notebook when it responds, even if chats were saved while History was on."
+    },
+    "source_training": {
+     "value": "no direct model training on files added as notebook sources",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google's gemini apps privacy notice on notebook source files",
+     "checked": "2026-12-29",
+     "quote": "Files you add to your Notebook as a source in Gemini are not used directly for training our generative AI models."
+    },
+    "shared_visibility": {
+     "value": "shared notebooks don't appear in the gemini app sidebar",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help on shared notebooks in the gemini app sidebar",
+     "checked": "2026-12-29",
+     "quote": "Shared notebooks in Gemini Notebook aren't listed on the Gemini app sidebar."
+    },
+    "synced_fields": {
+     "value": "sources added in either app",
+     "source": "https://blog.google/innovation-and-ai/products/gemini-app/notebooks-gemini-notebooklm/",
+     "label": "google, automatic source sync between gemini and notebooklm",
+     "checked": "2026-12-29",
+     "quote": "And since notebooks sync across the Gemini app and NotebookLM, any source you add in one place automatically appears in the other."
+    },
+    "chat_context": {
+     "value": "your sources and instructions during a notebook chat",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help, what gemini remembers during a notebook chat",
+     "checked": "2026-12-29",
+     "quote": "Gemini remembers the context of your sources and instructions during this chat experience."
+    },
+    "chat_management": {
+     "value": "the connected app cannot add chats to notebooks",
+     "source": "https://support.google.com/gemini/answer/16972047?hl=en",
+     "label": "google help, restrictions on adding chats through the connected app",
+     "checked": "2026-12-29",
+     "quote": "Even with History on, Gemini cannot add chats to notebooks using the Gemini Notebook connected app."
     }
    }
   },
@@ -5557,41 +5621,6 @@
     }
    }
   },
-  "chatgpt-search": {
-   "name": "ChatGPT Search",
-   "maker": "OpenAI",
-   "url": "https://help.openai.com/en/articles/9237897-chatgpt-search",
-   "facts": {
-    "web_menu": {
-     "value": "+ → web search",
-     "source": "https://help.openai.com/en/articles/9237897-chatgpt-search",
-     "label": "openai help on starting a web search in chatgpt",
-     "checked": "2026-12-29",
-     "quote": "On chatgpt.com, you can also select Web search before you send a message. 1. Open a new or existing chat. 2. Select + in the message box. 3. Select Web search."
-    },
-    "sources_menu": {
-     "value": "more options (•••) → view sources",
-     "source": "https://help.openai.com/en/articles/9237897-chatgpt-search",
-     "label": "openai help on opening cited sources and related links",
-     "checked": "2026-12-29",
-     "quote": "On the web, open the more options menu (•••) for a response and select View sources to see the cited sources and other relevant links."
-    }
-   }
-  },
-  "claude-search": {
-   "name": "Claude web search",
-   "maker": "Anthropic",
-   "url": "https://support.claude.com/en/articles/10684626-enabling-and-using-web-search",
-   "facts": {
-    "new_interface_toggle": {
-     "value": "no web search toggle",
-     "source": "https://support.claude.com/en/articles/10684626-enabling-and-using-web-search",
-     "label": "anthropic help on automatic search in the new claude interface",
-     "checked": "2026-12-29",
-     "quote": "If you have the new Claude experience, there's no web search toggle. Claude searches the web when it helps."
-    }
-   }
-  },
   "perplexity-billing": {
    "name": "Perplexity subscription billing",
    "maker": "Perplexity AI",
@@ -5708,6 +5737,342 @@
      "label": "notebooklm web importer's plan for bulk youtube playlist imports",
      "checked": "2026-12-29",
      "quote": "Bulk YouTube playlist import is part of Premium."
+    },
+    "bulk_links_plan": {
+     "value": "free",
+     "source": "https://notebooklm-web-importer.com/youtube-to-notebooklm",
+     "label": "notebooklm web importer's plan for bulk links",
+     "checked": "2026-12-29",
+     "quote": "the free plan imports the video or page you are watching (20 imports per day) plus bulk links."
+    }
+   }
+  },
+  "perplexity-terms": {
+   "name": "Perplexity terms of service",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/hub/legal/terms-of-service",
+   "facts": {
+    "sale_exceptions": {
+     "value": "written permission from perplexity or a law that prohibits the restriction",
+     "source": "https://www.perplexity.ai/hub/legal/terms-of-service",
+     "label": "perplexity terms effective 1 january 2027, section 5.2 on exceptions to use restrictions",
+     "checked": "2026-12-29",
+     "quote": "unless applicable laws or regulations prohibit these restrictions or you have our written permission to do so"
+    },
+    "model_licenses": {
+     "value": "third-party model licenses may restrict use of the output",
+     "source": "https://www.perplexity.ai/hub/legal/terms-of-service",
+     "label": "perplexity terms effective 1 january 2027, section 1.2(a) on third-party model licenses",
+     "checked": "2026-12-29",
+     "quote": "including any Outputs, may also be subject to license and use restrictions set forth in a third-party LLM license, if applicable."
+    }
+   }
+  },
+  "notebooklm-study": {
+   "name": "Gemini Notebook study tools",
+   "maker": "Google",
+   "url": "https://notebook.google/students",
+   "facts": {
+    "create_path": {
+     "value": "create new notebook → upload a source",
+     "source": "https://support.google.com/gemininotebook/answer/16206563?hl=en",
+     "label": "google help on creating a notebook and uploading the first source",
+     "checked": "2026-12-29",
+     "quote": "To create a new notebook, select Create new notebook. 3. To add a source, in the pop-up window, select Upload a source."
+    },
+    "short_source_citation": {
+     "value": "the entire document",
+     "source": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+     "label": "google help on citations for short sources",
+     "checked": "2026-12-29",
+     "quote": "If your source content is too short, Gemini Notebook references the entire document without a cited individual text from your source."
+    },
+    "missed_cards": {
+     "value": "only cards you missed",
+     "source": "https://support.google.com/gemininotebook/answer/16958963?hl=en",
+     "label": "google help on repeating missed flashcards",
+     "checked": "2026-12-29",
+     "quote": "focus only on the specific concepts you struggled with by selecting \"Only cards you missed.\""
+    },
+    "brief_length": {
+     "value": "under two minutes",
+     "source": "https://support.google.com/gemininotebook/answer/16212820?hl=en",
+     "label": "google help on the length of a brief audio overview",
+     "checked": "2026-12-29",
+     "quote": "\"Brief\" generates a quick overview: A single speaker delivers the key takeaways of a document in under two minutes."
+    },
+    "offline_section": {
+     "value": "downloaded",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "google help on finding offline audio in the mobile app",
+     "checked": "2026-12-29",
+     "quote": "Select Download to download the audio for offline access. You can find your downloaded audios in the Downloaded section on the main page of the app."
+    },
+    "free_notebooks": {
+     "value": "100",
+     "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+     "label": "google's notebook allowance without an ai plan",
+     "checked": "2026-12-29",
+     "quote": "Notebooks | 100/user | 200/user | 500/user | 500/user | 500/user |"
+    },
+    "immersive_age": {
+     "value": "18",
+     "source": "https://support.google.com/gemininotebook/answer/16212820?hl=en",
+     "label": "google's minimum age for immersive audio overviews",
+     "checked": "2026-12-29",
+     "quote": "Immersive Audio Overviews are currently only available to users ages 18 or over."
+    },
+    "quiz_permission": {
+     "value": "edit access",
+     "source": "https://support.google.com/gemininotebook/answer/16958963?hl=en",
+     "label": "google help on permissions for quizzes and flashcards",
+     "checked": "2026-12-29",
+     "quote": "To generate or delete flashcards or quizzes, you need edit access to a notebook."
+    },
+    "image_limit": {
+     "value": "some image types may not work as well",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on limitations of uploaded images",
+     "checked": "2026-12-29",
+     "quote": "At this time, certain types of images may not work as well."
+    },
+    "pasted_text": {
+     "value": "pasted text as a new source",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on adding pasted text as a notebook source",
+     "checked": "2026-12-29",
+     "quote": "You can copy and paste text to create a new source and add or edit the title upon creation."
+    }
+   }
+  },
+  "notebooklm-mobile": {
+   "name": "Gemini Notebook mobile app",
+   "maker": "Google",
+   "url": "https://notebook.google",
+   "facts": {
+    "create_notebook": {
+     "value": "create new",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "google help on creating a notebook in the mobile app",
+     "checked": "2026-12-29",
+     "quote": "To create a new notebook, select Create New."
+    },
+    "youtube_share": {
+     "value": "share → gemini notebook → existing notebook",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "google help on sharing a youtube video to an existing notebook",
+     "checked": "2026-12-29",
+     "quote": "While browsing a website, PDF, or YouTube video, you can tap the share icon and select Gemini Notebook to add it as a new source to an existing notebook."
+    },
+    "source_selector": {
+     "value": "inside the prompt box",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "google help on selecting sources in mobile chat",
+     "checked": "2026-12-29",
+     "quote": "Use the source selector within the prompt box to select and unselect sources."
+    },
+    "slide_format": {
+     "value": "pdf",
+     "source": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+     "label": "google help on supported mobile source formats",
+     "checked": "2026-12-29",
+     "quote": "Only PDF, Website, YouTube, Audio, Copied Text, and odt, rtf, hwp, and hwpx files are supported as source types."
+    }
+   }
+  },
+  "perplexity-cancellation": {
+   "name": "Perplexity subscription cancellation",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+   "facts": {
+    "web_manage_path": {
+     "value": "all settings → account → your subscription → manage",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+     "label": "perplexity help on finding the web cancellation menu",
+     "checked": "2026-12-29",
+     "quote": "Go to All settings and open Account. Under Your subscription, click Manage, then click the Manage drop-down and select Cancel subscription."
+    },
+    "pro_offer_exit": {
+     "value": "decline",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+     "label": "perplexity help on declining an offer during cancellation",
+     "checked": "2026-12-29",
+     "quote": "To keep canceling, click Decline."
+    },
+    "max_offer_exit": {
+     "value": "no thanks, cancel my subscription",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+     "label": "perplexity help on continuing a max cancellation",
+     "checked": "2026-12-29",
+     "quote": "On Max, click No thanks, cancel my subscription."
+    },
+    "apple_settings_path": {
+     "value": "settings → your name → subscriptions",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10353015-billing-for-ios-subscriptions",
+     "label": "perplexity help on finding subscriptions on iphone and ipad",
+     "checked": "2026-12-29",
+     "quote": "You can also open Settings on your iPhone or iPad, tap your name, tap Subscriptions, select Perplexity, and tap Cancel Subscription."
+    },
+    "galaxy_action": {
+     "value": "unsubscribe",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+     "label": "perplexity help on the galaxy store cancellation button",
+     "checked": "2026-12-29",
+     "quote": "Find Perplexity in the list, tap it, and then choose Unsubscribe."
+    },
+    "play_order_path": {
+     "value": "profile icon → payments & subscriptions → budget & history",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10353020-billing-for-android-subscriptions",
+     "label": "perplexity help on finding a google play order number",
+     "checked": "2026-12-29",
+     "quote": "In the Google Play Store app, tap your profile icon, then Payments & subscriptions → Budget & history."
+    },
+    "enterprise_portal_path": {
+     "value": "organization settings → billing → manage → view details",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187557-how-to-manage-enterprise-billing",
+     "label": "perplexity help on opening the enterprise subscription portal",
+     "checked": "2026-12-29",
+     "quote": "Go to Organization settings → Billing. 2 Select Manage, then View details to open the Enterprise subscription portal."
+    },
+    "card_removal_path": {
+     "value": "your subscription → previous subscription → view details",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10353002-billing-faq-for-pro-plan-subscribers",
+     "label": "perplexity help on removing a saved card after a subscription ends",
+     "checked": "2026-12-29",
+     "quote": "Under Your subscription, find Previous subscription and click View details."
+    },
+    "play_refund_windows": {
+     "value": "perplexity's standard refund windows",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10353020-billing-for-android-subscriptions",
+     "label": "perplexity help on refund deadlines for google play purchases",
+     "checked": "2026-12-29",
+     "quote": "Google Play purchases follow the refund windows in our Refunds article."
+    },
+    "web_wallets": {
+     "value": "apple pay and google pay",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10353002-billing-faq-for-pro-plan-subscribers",
+     "label": "perplexity pro billing faq on accepted payment methods",
+     "checked": "2026-12-29",
+     "quote": "Cash App Google and Apple Pay ACH transfer"
+    }
+   }
+  },
+  "chatgpt-plans": {
+   "name": "ChatGPT individual plans",
+   "maker": "OpenAI",
+   "url": "https://chatgpt.com/pricing",
+   "facts": {
+    "go_uploads": {
+     "value": "more uploads than the free plan",
+     "source": "https://chatgpt.com/pricing",
+     "label": "openai on chatgpt go uploads compared with free",
+     "checked": "2026-12-29",
+     "quote": "Get Go Everything in Free and: More messages with tools More uploads"
+    },
+    "plus_research": {
+     "value": "expanded deep research",
+     "source": "https://chatgpt.com/pricing",
+     "label": "openai on expanded deep research with chatgpt plus",
+     "checked": "2026-12-29",
+     "quote": "Expanded messages and uploads More complex and accurate image creation Expanded deep research Expanded memory and context"
+    },
+    "free_research": {
+     "value": "limited deep research",
+     "source": "https://chatgpt.com/pricing",
+     "label": "openai on deep research access with chatgpt free",
+     "checked": "2026-12-29",
+     "quote": "Limited messages with uploads Limited image creation Limited voice chats Limited deep research"
+    }
+   }
+  },
+  "microsoft-cancel": {
+   "name": "Microsoft subscription cancellation",
+   "maker": "Microsoft",
+   "url": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-your-microsoft-subscription",
+   "facts": {
+    "billing_cutoff": {
+     "value": "more than 2 days before the billing date",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/unable-to-cancel-your-microsoft-subscription",
+     "label": "microsoft cancellation deadline before the next charge",
+     "checked": "2026-12-29",
+     "quote": "Cancellations must be more than 2 days before the billing date."
+    },
+    "expiry_label": {
+     "value": "turn on recurring billing",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/unable-to-cancel-your-microsoft-subscription",
+     "label": "microsoft subscription label when renewal is already off",
+     "checked": "2026-12-29",
+     "quote": "If you see \"Turn on recurring billing\", this means your subscription will expire at the date shown and you can continue to use the product until that date."
+    },
+    "confirm_cancel": {
+     "value": "i don't want my subscription",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-a-microsoft-365-subscription",
+     "label": "microsoft 365 final cancellation button",
+     "checked": "2026-12-29",
+     "quote": "or I don't want my subscription, if you choose to go ahead and cancel."
+    },
+    "cloud_limit": {
+     "value": "5 gb",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-a-microsoft-365-subscription",
+     "label": "microsoft cloud storage allowance after cancelling microsoft 365",
+     "checked": "2026-12-29",
+     "quote": "your storage allowance will revert to 5GB of cloud storage, which includes your OneDrive and Outlook.com attachments, and 15GB of Outlook.com storage."
+    },
+    "deletion_delay": {
+     "value": "6 months",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-a-microsoft-365-subscription",
+     "label": "when microsoft may delete onedrive files over the storage allowance",
+     "checked": "2026-12-29",
+     "quote": "After 6 months, we may delete your OneDrive and all files within it."
+    },
+    "stop_renewal_label": {
+     "value": "turn off recurring billing",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/switch-between-microsoft-365-subscriptions",
+     "label": "microsoft 365 option to stop automatic renewal before a trial ends",
+     "checked": "2026-12-29",
+     "quote": "select Turn off recurring billing before your trial ends"
+    },
+    "no_sign_in_country": {
+     "value": "germany",
+     "source": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/unable-to-cancel-your-microsoft-subscription",
+     "label": "country of purchase where microsoft allows cancellation without signing in",
+     "checked": "2026-12-29",
+     "quote": "If you purchased your subscription in Germany, you can cancel without signing into your Microsoft account."
+    }
+   }
+  },
+  "github-copilot-cancel": {
+   "name": "GitHub Copilot cancellation",
+   "maker": "GitHub",
+   "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/view-and-change-your-copilot-plan",
+   "facts": {
+    "billing_menu": {
+     "value": "billing & licensing → licensing",
+     "source": "https://docs.github.com/en/copilot/how-tos/manage-your-account/view-and-change-your-copilot-plan",
+     "label": "github copilot billing menu on the new platform",
+     "checked": "2026-12-29",
+     "quote": "In the \"Access\" section of the sidebar, click Billing & licensing and then Licensing (new platform)."
+    },
+    "original_menu": {
+     "value": "billing and licensing → plans and usage",
+     "source": "https://docs.github.com/en/copilot/how-tos/manage-your-account/view-and-change-your-copilot-plan",
+     "label": "github copilot billing menu on the original platform",
+     "checked": "2026-12-29",
+     "quote": "Alternatively, click Billing and licensing, then click Plans and usage (original platform)."
+    },
+    "next_plan": {
+     "value": "copilot free",
+     "source": "https://docs.github.com/en/copilot/how-tos/manage-your-account/view-and-change-your-copilot-plan",
+     "label": "github copilot plan after the final paid billing cycle",
+     "checked": "2026-12-29",
+     "quote": "You will automatically be downgraded to Copilot Free at the end of your billing cycle."
+    },
+    "policies_menu": {
+     "value": "go to policies",
+     "source": "https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-organization/manage-plan/cancel",
+     "label": "github copilot business menu for completing missing policies before cancellation",
+     "checked": "2026-12-29",
+     "quote": "If that is the case, click Go to policies and ensure all policies are configured before proceeding."
     }
    }
   }

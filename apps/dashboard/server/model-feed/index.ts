@@ -76,9 +76,9 @@ export function createModelFeed(options: ModelFeedOptions) {
     return made;
   }
 
-  /** answers the file with the additions; false leaves the request to the site, which is also what any failure does */
+  /** answers the file with the additions; false leaves the request to the site, which is also what any failure does and what a site deploy asks for with ?base */
   async function serve(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
-    if (!options.on || (req.method !== "GET" && req.method !== "HEAD")) return false;
+    if (!options.on || (req.method !== "GET" && req.method !== "HEAD") || req.url?.endsWith("?base")) return false;
     try {
       await load();
       if (!additions.length) return false;

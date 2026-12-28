@@ -113,8 +113,9 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
     changed.push(`update-policy.json serial ${localSerial ?? "(none)"} -> ${liveSerial}`);
   }
 
-  // a checkout cut before a model was added would take that model away from every app
-  const modelsFile = join(dir, "models.json"), liveText = await get(`${src.site}/models.json`);
+  // a checkout cut before a model was added would take that model away from every app. ?base is the site's own file: with the
+  // models the account service added since (docs/model-feed.md) it would always look newer than an edit made by hand
+  const modelsFile = join(dir, "models.json"), liveText = await get(`${src.site}/models.json?base`);
   const listed = checkModels(readOr(modelsFile)), live = checkModels(liveText);
   if (live && (!listed || live.updatedAt > listed.updatedAt)) {
     writeFileSync(modelsFile, liveText!.endsWith("\n") ? liveText! : `${liveText}\n`);

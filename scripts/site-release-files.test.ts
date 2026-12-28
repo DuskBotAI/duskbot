@@ -68,7 +68,7 @@ describe("the site's release files before a deploy", () => {
     const old = list("2026-12-12T12:00:00.000Z", "model-a"), fresh = list("2026-12-28T18:00:00.000Z", "model-b");
     const after = async (here: string | null, live: string) => {
       const s = site("0.2.43", 44); if (here !== null) writeFileSync(join(s.rel, "models.json"), here);
-      const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.43"), [`${SOURCES.site}/models.json`]: live });
+      const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.43"), [`${SOURCES.site}/models.json?base`]: live });
       const changed = await syncSiteRelease({ siteDir: s.dir, fetchImpl, keys, log: () => {} });
       return { changed, text: existsSync(join(s.rel, "models.json")) ? readFileSync(join(s.rel, "models.json"), "utf8") : null };
     };

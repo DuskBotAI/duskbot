@@ -45,7 +45,6 @@ A row someone adds by hand to the site's file always wins over the job's.
 
 ## Editing the site's file by hand
 
-Set `updatedAt` to the present moment, in both copies. A site deploy ships whichever of the checkout's file and the live one
-is newer (`scripts/site-release-files.ts`), and the live one carries the time of the job's last addition: an edit dated
-earlier is left out of the deploy. For the same reason a model the job added can already be in the site's own file, so to take
-one back, delete its row there as well as adding it to `skip`.
+Set `updatedAt` to the present moment, in both copies. A site deploy ships whichever is newer, the checkout's file or the
+site's own one (`scripts/site-release-files.ts`). It reads the latter at `/releases/models.json?base`, which leaves out what the
+job added, so the job never makes an edit look old and its models never end up in the site's file.

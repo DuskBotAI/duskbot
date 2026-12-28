@@ -386,7 +386,7 @@ describe("behind the account service", () => {
   let url = "";
   beforeEach(async () => {
     text = JSON.stringify(siteDoc(), null, 1);
-    site = createServer((req, res) => { res.writeHead(200, { "content-type": "application/json", etag: "W/\"site\"" }); res.end(req.url === MODEL_FILE ? text : "page"); });
+    site = createServer((req, res) => { res.writeHead(200, { "content-type": "application/json", etag: "W/\"site\"" }); res.end(req.url?.split("?")[0] === MODEL_FILE ? text : "page"); });
     store = memoryModelFeedStore();
     dataDir = mkdtempSync(join(tmpdir(), "dusk-model-feed-"));
     app = createDashboardApp({ dataDir, publicUrl: "https://dusk.test", mailer: memoryMailer(), staticDir: null, pageBase: "/dashboard", siteUpstream: await listen(site), modelFeed: { store, on: true } });
@@ -406,6 +406,8 @@ describe("behind the account service", () => {
     expect(idsOf(await answer.text(), "claude")[0]).toBe("claude-opus-5-6");
     expect((await fetch(`${url}${MODEL_FILE}`, { headers: { "if-none-match": answer.headers.get("etag")! } })).status).toBe(304);
     expect(await (await fetch(`${url}/pricing`)).text()).toBe("page");
+    // what a site deploy compares its checkout with
+    expect(await (await fetch(`${url}${MODEL_FILE}?base`)).text()).toBe(text);
   });
 
   it("passes the site's bytes on when there is nothing to add, the store fails or the file is broken", async () => {

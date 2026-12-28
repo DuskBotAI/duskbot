@@ -7,11 +7,13 @@ import { KINDS } from './formats.js';
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const BUDGET = {
-  popular: 100, popularEvery: MIN, every: 5 * MIN, // the 100 most looked for each minute, everyone else each five
+  every: [5 * MIN, 30 * MIN, 3 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
+  openEvery: 5 * MIN,                              // any of them while it has trouble or an open notice
+  wantAfter: 5 * MIN, wantsAMinute: 60,            // somebody opened a page with an older answer: ask now, within this limit
   atOnce: 8,                                       // requests open at the same time, all hosts together
   timeout: 9000, most: 3_000_000,                  // one answer: seconds and bytes
   listGap: 10 * MIN, listEvery: DAY,               // the long list: when something moved, and once a day
-  longest: 2 * HOUR,                               // the wait after many errors in a row
+  longest: 6 * HOUR,                               // the wait after many errors in a row
   keepDays: 400, keepMost: 600,                    // notices kept for each feed
   diskMb: 1500,                                    // nothing new is written past this
 };
@@ -42,9 +44,9 @@ const sound = (d) => d?.v === 1 && Array.isArray(d.inc) && (d.parts === null || 
 
 export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, budget = {}, onChange = () => {}, extra = {} }) {
   const B = { ...BUDGET, ...budget }, reader = createReader(5000), folder = path.join(dir, 's'), stateFile = path.join(dir, 'state.json');
-  const ids = Object.keys(sources), meta = new Map(ids.map((id) => [id, { okAt: 0, triedAt: 0, fails: 0, error: '', since: 0, listAt: 0, tags: {}, sig: '', next: 0, retry: 0 }]));
+  const ids = Object.keys(sources), meta = new Map(ids.map((id) => [id, { okAt: 0, triedAt: 0, fails: 0, error: '', since: 0, listAt: 0, tags: {}, sig: '', next: 0, retry: 0, hot: false }]));
   const busy = new Set(), files = new Map(), warned = new Set(); let since = 0, running = 0, timer = null, stopped = false, savedAt = 0, dirty = false, used = 0, saving = null, movedAt = 0;
-  const load_ = { asked: 0, bytes: 0, same: 0, failed: 0, from: 0 };
+  const wants = { minute: 0, n: 0 }, load_ = { asked: 0, bytes: 0, same: 0, failed: 0, from: 0 };
   const once = (what) => { if (!warned.has(what)) { warned.add(what); log.warn(`statusbook: ${what}`); } };
   const fileOf = (id) => path.join(folder, `${id}.json`);
 
@@ -131,7 +133,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
       load_.failed++; m.fails++; m.retry = Math.min(err.wait || 0, B.longest); m.error = err.name === 'TimeoutError' ? 'no answer in time' : String(err.cause?.code || err.message || err.name).slice(0, 80); dirty = true;
       onChange(id, false); return false;
     }
-    const age = now() - m.listAt, live = urls.list && (list || age > B.listEvery || (moved && age > B.listGap) || (m.owed && age > B.listGap) || (kind === KINDS.instatus && age > 30 * MIN));
+    const age = now() - m.listAt, live = urls.list && (list || age > B.listEvery || (moved && age > B.listGap) || (m.owed && age > B.listGap) || (kind === KINDS.instatus && age > Math.max(30 * MIN, every(id) * 0.9)));
     if (moved && !live) m.owed = true;
     if (live) try {
       const got = await text(id, 'list', urls.list); m.listAt = now(); m.owed = false;
@@ -149,7 +151,15 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     return true;
   }
 
-  const every = (id) => (sources[id].fast ? B.popularEvery : B.every);
+  // how often this one is asked right now, and how old an answer may get before it says nothing about now: twice that
+  const every = (id) => { const e = B.every[(sources[id].t || 3) - 1]; return meta.get(id).hot ? Math.min(e, B.openEvery) : e; };
+  const limitOf = (id) => 2 * every(id);
+  // somebody is looking at it: an answer older than five minutes is fetched again, ahead of the queue. true when it will be
+  function want(id) {
+    const m = meta.get(id), t = now(), minute = Math.floor(t / MIN); if (!timer || stopped || t - m.okAt < B.wantAfter || t - m.triedAt < B.wantAfter * 2 ** Math.min(m.fails, 5)) return false;
+    if (wants.minute !== minute) { wants.minute = minute; wants.n = 0; } if (m.next <= 1) return true; if (++wants.n > B.wantsAMinute) return false;
+    m.next = 1; return true;
+  }
   const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(B.longest, Math.max(e * 2 ** Math.min(m.fails, 6), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
   const hostOf = (id) => new URL(KINDS[sources[id].k].urls(sources[id]).now).hostname;
   function tick() {
@@ -166,13 +176,13 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
   let hosts = new Map();
   return {
-    load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }),
+    every, limitOf, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       hosts = new Map(ids.map((id) => [id, hostOf(id)]));
-      // spread over the first round, so a restart never asks everyone at once
-      const slow = ids.filter((id) => !sources[id].fast), fast = ids.filter((id) => sources[id].fast), t = now();
-      fast.forEach((id, i) => { meta.get(id).next = t + (i / Math.max(1, fast.length)) * B.popularEvery; }); slow.forEach((id, i) => { meta.get(id).next = t + (i / Math.max(1, slow.length)) * B.every; });
+      // a restart goes on where it was. the ones that are late are spread out, the most looked for first, so nobody is asked all at once
+      const t = now(), late = ids.filter((id) => { const m = meta.get(id), e = every(id); m.next = m.okAt + e; return m.next <= t; }).sort((a, b) => every(a) - every(b));
+      late.forEach((id, i) => { meta.get(id).next = t + i * 700; });
       timer = setInterval(tick, 200); timer.unref();
     },
     async stop() { stopped = true; clearInterval(timer); await reader.stop(); dirty = dirty || false; await save(true); await saving; },

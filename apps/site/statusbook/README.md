@@ -18,7 +18,7 @@ About 210 services have measured numbers (`asked: 1`, US, DataForSEO, December 2
 
 ## what we say and what we do not
 
-- We read the company's page. We do not test the service and take no reports. A feed that has not answered for 5 minutes (popular ones) or 16 stops saying "up".
+- We read the company's page. We do not test the service and take no reports. An answer older than twice the time between two checks stops saying "up", and every page prints how old its answer is.
 - A feed that lists only problems can never give "up", only "no open notice".
 - An open notice with no word for a week no longer counts in the answer; the page says so.
 - "down" needs half of the parts down. "having trouble" needs a third with trouble, or a critical notice with a tenth. Less is "mostly up".
@@ -28,13 +28,15 @@ About 210 services have measured numbers (`asked: 1`, US, DataForSEO, December 2
 
 `formats.js` reads each kind of feed, `reader.js` runs it in a thread of its own, `book.js` asks and stores, `facts.js` counts, `plan.js` picks the pages,
 `words.js` writes the sentences, `draw.js` the pictures, `render.js` the pages, `index.js` ties it together. `services.json` is the list: one line in `sources`
-for each feed (`k` kind, `h` host, `x` what else its address needs, `fast` asked every minute), one in `services` for each page. `only` limits a service to some
+for each feed (`k` kind, `h` host, `x` what else its address needs, `t` how often: 1, 2 or nothing), one in `services` for each page. `only` limits a service to some
 parts of a shared feed (`group:Fortnite` for a whole group).
 
 ## asking the feeds (`BUDGET` in book.js)
 
-The 100 most looked for every minute, the others every 5 minutes, at most 8 requests at once and one at a time for each host, with `If-None-Match`.
-The long list only when something moved (10 minutes apart at least) and once a day. Errors double the wait, up to 2 hours; `Retry-After` is kept.
+The 150 most looked for feeds every 5 minutes, the next 500 every 30, the rest every 3 hours. Any of them every 5 minutes while it has trouble or an open notice.
+Opening a page whose answer is older than 5 minutes asks again at once (60 such a minute at most) and the page picks the new answer up by itself.
+At most 8 requests at once and one at a time for each host, with `If-None-Match`.
+The long list only when something moved (10 minutes apart at least) and once a day. Errors double the wait, up to 6 hours; `Retry-After` is kept.
 Statuspage's robots.txt asks crawlers to stay out of `/api/`. We read those addresses because the company's own `/api` page offers them to programs. History pages are only read where robots.txt lets us.
 `DUSK_CATALOG=still` asks nobody.
 
@@ -49,5 +51,5 @@ rsync -a --chmod=D755,F644 <folder>/status/ contabo:/var/lib/dusk-catalog/status
 ```
 
 `<folder>/status` holds `s/<feed>.json` (parts and notices of each feed) and `state.json` (when each was asked). Data older than a few hours is fine:
-the first round of checks, about 5 minutes after the start, brings every answer up to date, and until then a page says it cannot tell. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
+the first round of checks takes about half an hour, the most looked for first, and until its turn a page says it cannot tell. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
 `node statusbook/tools/bots.mjs` redraws `bots.json` when the mascots change. Tests: `node --test statusbook/test/*.test.mjs`.

@@ -20,7 +20,7 @@ export function prepare({ sources, services }) {
   const old = new Map(OLD.map((s) => [s.id, s]));
   // parts that already have a page of their own (/is-claude-code-down): the ones that decide that page's answer
   const elsewhere = (src) => { const m = new Map(); for (const o of OLD) if (o.source.length === 1 && o.source[0] === src) for (const p of o.parts) if (p.core) for (const n of p.feed || [p.name]) if (!m.has(n)) m.set(n, o.path); return m.size ? m : undefined; };
-  return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, fast: Boolean(sources[s.src].fast), vol: s.vol || 10, elsewhere: elsewhere(s.src), ...(before ? { path: before.path, bot: before.bot } : {}) }; });
+  return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, tier: sources[s.src].t || 3, vol: s.vol || 10, elsewhere: elsewhere(s.src), ...(before ? { path: before.path, bot: before.bot } : {}) }; });
 }
 
 export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), kit = read('./bots.json'), fetch, budget }) {
@@ -28,7 +28,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   for (const s of services) { if (!bySource.has(s.src)) bySource.set(s.src, []); bySource.get(s.src).push(s); }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
   const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, ...(fetch ? { fetch } : {}), onChange: changed });
-  const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => (s.fast ? 5 : 16) * MIN;
+  const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => book.limitOf(s.src);
   const href = (s) => s.path || `/status/${s.id}`;
 
   // when the well-known ones opened a notice, to see what broke at the same time
@@ -43,11 +43,13 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
       pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
+  // one with trouble, or with a notice nobody closed yet, is asked more often
+  const heat = (id) => { book.meta.get(id).hot = (bySource.get(id) || []).some((s) => { const x = sum.get(s.id); return x && (x.open.length || !['up', 'quiet'].includes(x.state)); }); };
   function changed(id, moved) {
     const ok = book.meta.get(id)?.fails === 0;
     for (const s of bySource.get(id) || []) {
       if (moved || !sum.has(s.id)) try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); }
-      if (moved) near_.dirty = true;
+      if (moved) { near_.dirty = true; heat(id); }
       if (ok) { const c = (counts[s.id] ||= [0, 0]); c[0]++; if (FINE.has(sum.get(s.id)?.state)) c[1]++; }
     }
   }
@@ -99,37 +101,41 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
 
   const api = { href, near, beside, watched: (t) => watched.filter((s) => { const x = sum.get(s.id); return x && x.from !== null && x.from !== undefined && x.from <= t; }).length, byId: (id) => byId.get(id), countOf: (c) => cats.get(c)?.length || 0, rev: (v) => v.rev || '', revAll: () => hash(services.map((s) => sum.get(s.id)?.state || '').join()),
     // said only after a week of our own checks
-    proof: (s) => { const c = counts[s.id]; return c && c[0] >= 2000 ? { n: c[0], share: (Math.floor((c[1] / c[0]) * 1000) / 10).toFixed(1) } : null; } };
+    every: (s) => book.every(s.src), proof: (s) => { const c = counts[s.id], m = book.meta.get(s.src); return c && c[0] >= 50 && now() - m.since > 7 * DAY ? { n: c[0], share: (Math.floor((c[1] / c[0]) * 1000) / 10).toFixed(1) } : null; } };
   const pages = createPages({ siteUrl, bot, book, api });
   function facts(s) {
     if (!sum.has(s.id)) work(s);
-    const d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t);
+    const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t);
     p.partCount = new Map(); for (const i of noticesOf(s, d)) for (const x of i.p || []) p.partCount.set(x, (p.partCount.get(x) || 0) + 1);
     v.rev = `${sum.get(s.id).rev}${v.stale ? 's' : ''}`;
-    return { d, v, p, m, now: t };
+    return { d, v, p, m, now: t, asked };
   }
 
   // the compare page's two lists: the 400 best known
   const choices = [...services].sort((a, b) => b.vol - a.vol).slice(0, 400).sort((a, b) => a.low.localeCompare(b.low));
   const AT = /^\/status\/([a-z0-9-]{1,60})(?:\/([a-z0-9-]{1,110}))?$/, FILE = /^\/status\/([a-z0-9-]{1,60})\.(json|svg|xml|ics)$/;
+  // while a newer answer is on its way, the page is kept only for a moment
+  const soon = (out, f) => out && (f.asked ? { ...out, cacheSeconds: Math.min(out.cacheSeconds, 5) } : out);
   const wear = (out) => out && { kind: 'p-status p-book', styles: [css], scripts: [js], card: 'status', ...out };
   return {
     id: 'status', book, rows, sum,
     async start({ poll = true } = {}) {
       book.load(); let n = 0;
       for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) await breathe(); }
+      for (const id of bySource.keys()) heat(id);
       ready = true; polling = poll; if (poll) book.start();
     },
     stop: () => (polling ? book.stop() : book.reader.stop()),
-    health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > (registry.sources[id].fast ? 5 : 16) * MIN; }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
+    health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
     owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && (m[1] === 'all' || m[1] === 'compare'))); },
     render(p, { query = {} } = {}) {
       if (p === FRONT) { const l = rows(), at = l.map((r) => r.v.checkedAt).filter(Boolean); return wear(pages.front({ rows: l, now: now(), checkedAt: at.length ? Math.max(...at) : null })); }
       if (p === '/status/compare') { const one = (q) => { const s = byId.get(q); return s && { s, ...facts(s) }; }, a = one(query.a), b = one(query.b); return wear(pages.compare(a, b && b.s !== a?.s ? b : null, choices, now())); }
       const m = AT.exec(p), s = m && byId.get(m[1]); if (!s) return null;
-      if (!m[2]) return s.path ? { redirect: s.path } : wear(pages.service(s, facts(s)));
-      const f = facts(s);
-      return wear(/^\d{4}-\d{2}$/.test(m[2]) ? pages.month(s, m[2], f) : /^\d{4}-\d{2}-\d{2}-/.test(m[2]) ? pages.incident(s, m[2], f) : pages.part(s, m[2], f));
+      if (!m[2] && s.path) return { redirect: s.path };
+      const f = facts(s); if (!m[2]) return wear(soon(pages.service(s, f), f));
+      if (!/^\d{4}-/.test(m[2])) return wear(soon(pages.part(s, m[2], f), f));
+      return wear(/^\d{4}-\d{2}$/.test(m[2]) ? pages.month(s, m[2], f) : /^\d{4}-\d{2}-\d{2}-/.test(m[2]) ? pages.incident(s, m[2], f) : null);
     },
     *list() {
       const t = now(); yield { path: FRONT, score: 3000, family: 'status', updatedAt: book.movedAt || t, group: 'front' };
@@ -144,8 +150,8 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     files(p) {
       const m = FILE.exec(p); if (!m) return null; const [, id, kind] = m;
       if (id === 'all' && kind === 'json') { const l = rows(); return { type: 'application/json; charset=utf-8', cacheSeconds: 30, body: `${JSON.stringify({ checked_at: new Date(Math.max(0, ...l.map((r) => r.v.checkedAt || 0))).toISOString(), rev: api.revAll(), services: l.map((r) => ({ id: r.s.id, name: r.s.name, group: CATS[r.s.cat], state: code(r.v.stale ? 'unknown' : r.v.state), page: SITE + href(r.s) })), note: 'read from the companies\' own status pages. dusk bot is not affiliated with them.' })}\n` }; }
-      const s = byId.get(id); if (!s) return null; const f = facts(s), more = { ...f, href: href(s), rev: f.v.rev };
-      if (kind === 'json') return { type: 'application/json; charset=utf-8', cacheSeconds: s.fast ? 20 : 60, body: `${JSON.stringify(serviceJson(s, more))}\n` };
+      const s = byId.get(id); if (!s) return null; const f = facts(s), more = { ...f, href: href(s), rev: f.v.rev, every: book.every(s.src) };
+      if (kind === 'json') return { type: 'application/json; charset=utf-8', cacheSeconds: f.asked ? 5 : 60, body: `${JSON.stringify(serviceJson(s, more))}\n` };
       if (kind === 'svg') return { type: 'image/svg+xml; charset=utf-8', cacheSeconds: 30, body: badge(s.low, f.v.state, SHORT[f.v.state]) };
       if (kind === 'xml') return { type: 'application/rss+xml; charset=utf-8', cacheSeconds: 120, body: serviceRss(s, more) };
       return { type: 'text/calendar; charset=utf-8', cacheSeconds: 900, body: serviceIcs(s, more) };

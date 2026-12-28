@@ -1,11 +1,12 @@
 // scripts/dodo-plan-products.ts --trials against a stand-in for dodo on this machine: no real provider is ever asked
 import { execFile } from "node:child_process";
 import { createServer, type Server } from "node:http";
+import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { dodoCart, trialProduct } from "./pricing.ts";
 import { BILLING_CONFIG, paidTrialConfig, TRIAL_PRODUCT_KEYS } from "./plans.ts";
 
-const script = new URL("../../../../scripts/dodo-plan-products.ts", import.meta.url).pathname, servers: Server[] = [];
+const script = fileURLToPath(new URL("../../../../scripts/dodo-plan-products.ts", import.meta.url)), servers: Server[] = [];
 afterEach(async () => { for (const server of servers.splice(0)) await new Promise<void>(resolve => { server.close(() => resolve()); server.closeAllConnections(); }); });
 type Product = { product_id: string; metadata: Record<string, unknown> } & Record<string, unknown>;
 const KEY = "fixture-key-never-printed", IDS = { "desktop_shared_s:month": "pdt_plus_m", "desktop_shared_s:year": "pdt_plus_y", "plan_pro:month": "pdt_pro_m", "plan_pro:year": "pdt_pro_y" };

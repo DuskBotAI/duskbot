@@ -2,9 +2,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 
-const script = new URL("../../scripts/trial-risk-replay.mjs", import.meta.url), HOUR = 3_600_000, dirs: string[] = [];
+const script = fileURLToPath(new URL("../../scripts/trial-risk-replay.mjs", import.meta.url)), HOUR = 3_600_000, dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 interface One { miner?: boolean; seen?: boolean; google?: boolean; app?: boolean; waitMs: number; busy: number; turns?: number; paid?: boolean; device?: string; plan?: string; blockedAfterMs?: number; email?: string }
@@ -29,7 +30,7 @@ function folder(people: One[], everyMs: number, quiet = false) {
   for (const name of ["activity", "turns", "blocks", "active"] as const) write(`${name}.json`, rows[name]);
   return dir;
 }
-const run = (dir: string, ...extra: string[]) => execFileSync(process.execPath, [script.pathname, "--folder", dir, ...extra], { encoding: "utf8", env: { PATH: process.env.PATH } });
+const run = (dir: string, ...extra: string[]) => execFileSync(process.execPath, [script, "--folder", dir, ...extra], { encoding: "utf8", env: { PATH: process.env.PATH } });
 /** a row of the table under `title`: miner, paid, used, idle */
 const row = (out: string, title: string, name: string) => { const table = out.split("\n\n").find(part => part.startsWith(title))!; return new RegExp(`^${name} +(\\d+) +(\\d+) +(\\d+) +(\\d+)$`, "m").exec(table)?.slice(1).map(Number) ?? null; };
 const WEB = "gate A, people who came from the web", APP = "gate A, people who came through an app";

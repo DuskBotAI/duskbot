@@ -69,7 +69,7 @@
     },
     {
       "h": "how do i know if plus pays for itself?",
-      "md": "**count only the minutes plus saves you over free.** if you type out the last quote by hand every friday, time that step. subtract any time you still spend fixing errors on plus.\n\n```text\nminutes to save = monthly cost ÷ hourly value × 60\n\nexample at $40 an hour\nplus   {{chatgpt.plus.month}} ÷ $40 × 60 = {{mins chatgpt.plus.month 40}} minutes a month\ngo     {{chatgpt.go.month}} ÷ $40 × 60 = {{mins chatgpt.go.month 40}} minutes a month\n```\n\nif you're already on go, use the {{diff chatgpt.plus.month chatgpt.go.month}} monthly difference in the formula. if go already accepts the last pdf, upgrading to plus won't save you any typing."
+      "md": "**count only the minutes plus saves you over free.** if you type out the last quote by hand every friday, time that step. subtract any time you still spend fixing errors on plus.\n\n```text\nminutes to save each month =\nmonthly cost ÷ hourly value × 60\n\nexample at $40 an hour\nplus   {{chatgpt.plus.month}} ÷ $40 × 60 = {{mins chatgpt.plus.month 40}} minutes\ngo     {{chatgpt.go.month}} ÷ $40 × 60 = {{mins chatgpt.go.month 40}} minutes\n```\n\nif you're already on go, use the {{diff chatgpt.plus.month chatgpt.go.month}} monthly difference in the formula. if go already accepts the last pdf, upgrading to plus won't save you any typing."
     },
     {
       "h": "can i still hit a limit on chatgpt plus?",

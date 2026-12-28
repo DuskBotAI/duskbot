@@ -107,7 +107,7 @@ yes. in claude, start an incognito chat outside a project. it stays out of your 
 
 ### should i use claude or chatgpt for coding?
 
-for a coding agent on a free plan, start with codex. chatgpt includes limited codex access in the desktop app. [23] anthropic includes claude code on paid plans starting with pro. [15] compare claude code and codex before choosing a paid plan.
+for a coding agent on a free plan, start with codex. chatgpt includes limited codex access in the desktop app. [23] anthropic includes claude code on paid plans starting with pro. [15] compare [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex) before choosing a paid plan.
 
 ## sources
 
@@ -151,6 +151,6 @@ for a coding agent on a free plan, start with codex. chatgpt includes limited co
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

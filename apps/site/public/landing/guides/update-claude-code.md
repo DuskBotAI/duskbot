@@ -39,7 +39,7 @@ claude --version
 | pin one release [1] [6] | you'll need to install security fixes yourself | set `DISABLE_AUTOUPDATER` to `1` for native or npm |
 | go back one native release [3] [4] | the entry below yours in anthropic's changelog | `claude install <version>` using the previous release number |
 
-see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 ## how can i tell which copy of claude code i'm using?
 
@@ -277,11 +277,11 @@ claude respawn --all
 
 ## read next
 
+- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
+- [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

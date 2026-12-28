@@ -46,8 +46,8 @@ if you only use chatgpt and codex, count the api credit as zero. it doesn't refi
 say your app costs $100 a month to run on the openai api. if all the calls qualify and you have the full credit, here's the bill.
 
 ```
-plus and api      $20 + $100 = $120
-pro 100 and api  $100 + $100 - $100 = $100
+plus, api  $20 + $100 = $120
+pro, api  $100 + $100 - $100 = $100
 ```
 
 to claim the credit, open **Settings**, then **Billing** and link an api organisation you own. use the same email for both accounts. your paid pro plan must be at least seven days old. [4] openai prorates your first credit for the rest of the billing cycle. unused credit expires when that cycle ends. [3]
@@ -111,8 +111,8 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
-- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -70,7 +70,7 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.mod
 
 adding a label to a single email counts as a send. on **Full access** with no sending rule, it uses one of the 25 daily sends without asking. **Ask every time** makes that single label change wait.
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
 ![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time under Sending on your behalf.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 

@@ -31,10 +31,10 @@ us list prices before tax as of 28 december 2026. x rounds up the monthly figure
 **pay monthly if you need grok bot for fewer than ten months.** on premium, super and ultra, ten monthly payments equal the annual price. paying yearly saves you money from month eleven. [1]
 
 ```
-10 months of premium = 10 × $30 = $300
-12 months of premium = 12 × $30 = $360
-annual premium       = $300
-full-year saving     = $360 − $300 = $60
+10 months premium = 10 × $30 = $300
+12 months premium = 12 × $30 = $360
+annual premium    = $300
+full-year saving  = $360 − $300 = $60
 ```
 
 ## which grok bot plan lasts me the week?
@@ -60,7 +60,8 @@ see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-i
 **stick with premium if going over your weekly limit costs you less than $70 a month.** on monthly billing, you'd pay more for super even if it covered every job. [1]
 
 ```
-$100 for super − $30 for premium = $70 a month
+$100 super − $30 premium
+= $70 a month
 ```
 
 look at the credit you used last month. leave out anything you spent on third-party models you chose in grok build. those cost extra on both plans. [3] [7]
@@ -94,8 +95,11 @@ in september 2026, one cursor ultra subscriber reported using 65% of the week's 
 **you can estimate it from one run.** open **settings** → **usage & billing** → **usage limits**. note the percentage before and after running the job by itself. the **test** button does real work and uses your allowance. [5] [8]
 
 ```
-usage after − usage before = share per run
-share per run × runs per week = weekly estimate
+usage after − usage before
+= share per run
+
+share per run × runs per week
+= weekly estimate
 ```
 
 avoid measuring the first run after a reset. the meter shows at least 1% after any activity, however small. [3]
@@ -107,6 +111,8 @@ to make your allowance last longer, try these changes.
 - start a fresh chat for each job. [4]
 - schedule [grok bot routines](https://dusk.bot/guides/grok-tasks) a few times a day instead of every few minutes. [4]
 - limit slack triggers to a quiet channel. a busy one can use a week's allowance in a day. [5]
+
+see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
 
 ## what happens when i hit the weekly limit?
 
@@ -129,8 +135,6 @@ on a legacy grok build plan, open **settings** → **usage & billing**. turn off
 grok bot picks the model for each job. [2] if you already pay for claude or chatgpt, consider [alternatives that use your plan](https://dusk.bot/alternatives/grok-bot) before adding another subscription.
 
 we make [dusk bot](https://dusk.bot/vs/grok-bot), where you choose the model for each bot. [13] [15] personal use on your computer is free, but routines stop when it sleeps. [9] [14] dusk cloud plus costs $20 a month. your provider bills you separately for paid ai use. [9]
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## questions
 

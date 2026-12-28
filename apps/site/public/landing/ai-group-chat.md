@@ -138,11 +138,11 @@ each bot uses the ai you sign it in to, so a claude bot needs a claude plan or k
 
 ## read next
 
+- [**how does claude code memory work?** your instructions and the notes claude keeps.](https://dusk.bot/guides/claude-code-memory)
+- [**how do i use openclaw with obsidian?** keep your originals read-only.](https://dusk.bot/guides/openclaw-obsidian)
+- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
-- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
-- [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

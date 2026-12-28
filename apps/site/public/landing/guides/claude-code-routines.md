@@ -34,6 +34,8 @@ that suits a recurring code review. a household reminder probably needs less set
 
 those ceilings count different things. 100 account runs does not give one recurring task a one-minute interval. the old name survives in the setup address.
 
+see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal)
+
 ## three timers, three different homes
 
 **the machine matters more than the timer.** choose where the source files and tools live.
@@ -49,8 +51,6 @@ a local folder and a cloud repository are different inputs. the [laptop-closed g
 **cowork can work through the night too.** cowork and the new claude experience run saved prompts remotely, even while your computer sleeps.
 
 older tasks created before 6 october 2026 that ran on your computer stay local. [4] the [claude scheduled tasks guide](https://dusk.bot/guides/claude-scheduled-tasks) covers that split. open an older task and see where it runs before closing the laptop.
-
-see also: [chatgpt scheduled tasks](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 ## dusk routines start with a message
 

@@ -80,7 +80,7 @@
           "read"
         ]
       },
-      "md": "**two standard seats cost {{times chatgpt.business.month 2}} if you pay monthly.** you can start a chatgpt business workspace with {{chatgpt.business.min_seats}} paid seat and mix seat types as you grow.[^chatgpt-business]\n\npremium removes the shorter usage limit. if only one person keeps hitting it, you can upgrade their seat alone.[^chatgpt-business]\n\n```text\ntwo seats, billed monthly\nstandard + standard   {{chatgpt.business.month}} +  {{chatgpt.business.month}} = {{times chatgpt.business.month 2}}\nstandard + premium    {{chatgpt.business.month}} + {{chatgpt.business_premium.month}} = {{sum chatgpt.business.month chatgpt.business_premium.month}}\npremium + premium    {{chatgpt.business_premium.month}} + {{chatgpt.business_premium.month}} = {{times chatgpt.business_premium.month 2}}\n```"
+      "md": "**two standard seats cost {{times chatgpt.business.month 2}} if you pay monthly.** you can start a chatgpt business workspace with {{chatgpt.business.min_seats}} paid seat and mix seat types as you grow.[^chatgpt-business]\n\npremium removes the shorter usage limit. if only one person keeps hitting it, you can upgrade their seat alone.[^chatgpt-business]\n\n```text\ntwo seats, billed monthly\ntwo standard  {{chatgpt.business.month}} +  {{chatgpt.business.month}} = {{times chatgpt.business.month 2}}\none of each   {{chatgpt.business.month}} + {{chatgpt.business_premium.month}} = {{sum chatgpt.business.month chatgpt.business_premium.month}}\ntwo premium  {{chatgpt.business_premium.month}} + {{chatgpt.business_premium.month}} = {{times chatgpt.business_premium.month 2}}\n```"
     },
     {
       "h": "chatgpt business cost calculator: monthly or yearly?",

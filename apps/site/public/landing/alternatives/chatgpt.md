@@ -43,7 +43,7 @@ we picked from what each maker publishes and did not run the tools side by side.
 | Duck.ai [26] [27] [28] | switching between models without an account | $0 with a daily limit | providers may keep prompts up to 30 days, with safety and legal exceptions |
 | dusk bot [29] [30] [31] | giving each bot its own job, memory and model | $0 for personal desktop use. your ai provider bills separately | no model of its own. your ai plan's limits apply |
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
+see also: [claude alternatives](https://dusk.bot/alternatives/claude), [best ai assistant](https://dusk.bot/guides/best-ai-assistant)
 
 ## which ai is closest to chatgpt?
 
@@ -177,11 +177,11 @@ no. in **settings**, open **data controls** and turn off **improve the model for
 
 ## read next
 
+- [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -105,8 +105,6 @@ we compared the dusk bot docs with manus’s plans and credit rules. prices are 
 
 we haven’t run the same brief in both apps. manus published the chart and website examples. [15] we can’t say which produces more accurate research or better files, or what your report will cost.
 
-see also: [manus pricing](https://dusk.bot/ai-plans/manus)
-
 ## questions
 
 ### how many tasks can i run at once on manus free?
@@ -155,11 +153,11 @@ no. manus said on 1 september 2026 that it had resumed independent operations, l
 
 ## read next
 
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
+- [**manus vs claude** task credits or a weekly allowance.](https://dusk.bot/vs/manus-vs-claude)
+- [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

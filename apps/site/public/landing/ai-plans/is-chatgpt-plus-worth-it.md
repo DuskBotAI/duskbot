@@ -50,11 +50,12 @@ see also: [chatgpt plus vs pro](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro), 
 **count only the minutes plus saves you over free.** if you type out the last quote by hand every friday, time that step. subtract any time you still spend fixing errors on plus.
 
 ```
-minutes to save = monthly cost ÷ hourly value × 60
+minutes to save each month =
+monthly cost ÷ hourly value × 60
 
 example at $40 an hour
-plus   $20 ÷ $40 × 60 = 30 minutes a month
-go     $8 ÷ $40 × 60 = 12 minutes a month
+plus   $20 ÷ $40 × 60 = 30 minutes
+go     $8 ÷ $40 × 60 = 12 minutes
 ```
 
 if you're already on go, use the $12 monthly difference in the formula. if go already accepts the last pdf, upgrading to plus won't save you any typing.

@@ -28,7 +28,7 @@ monthly prices as of 28 december 2026.
 | openclaw [7] [14] | a [self-hosted assistant](https://dusk.bot/guides/self-hosted-ai-agent) in your chat apps | $0 for the software. you pay for ai and any server | only if it runs on another computer that stays awake |
 | n8n [8] [15] | mapping out a workflow step by step | $0 for personal use on your server. cloud starter €20, billed yearly | yes on n8n cloud or your server |
 
-see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business), [poke vs dusk bot](https://dusk.bot/vs/poke)
+see also: [best ai assistant](https://dusk.bot/guides/best-ai-assistant), [poke vs dusk bot](https://dusk.bot/vs/poke), [ai agents for business](https://dusk.bot/guides/ai-agents-for-business)
 
 ## how is a personal ai agent different from a chatbot?
 
@@ -134,10 +134,10 @@ openclaw is open source under the mit license. [7] dusk bot is source-available 
 ## read next
 
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

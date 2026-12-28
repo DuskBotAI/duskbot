@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
 
-see also: [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
 
 ## claude code cost calculator: api or subscription?
 
@@ -49,7 +49,7 @@ we leave out cache writes and tool fees. the pro price excludes fable, which use
 
 haiku 5.5 costs 5 times as much for any request over 100,000 tokens. the table uses the lower rate. [5]
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [devin pricing](https://dusk.bot/ai-plans/devin), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
+see also: [devin pricing](https://dusk.bot/ai-plans/devin), [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
 
 ## how long can i use claude code on pro?
 
@@ -92,6 +92,8 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
+see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
+
 ## does it cost extra to run two sessions at once?
 
 **no, as long as your plan covers both sessions.** once you hit a limit with usage credits on, you pay api rates for each session's tokens. [7] [8]
@@ -99,9 +101,9 @@ in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 
 suppose you've used up pro for the week. one opus session fixes a failing test while another updates the readme. each runs for an hour with the same token counts as our example.
 
 ```
-monthly pro                              $20
-pro plus one session                     $22.31
-pro plus both sessions in the same hour  $24.62
+monthly pro                 $20
+pro plus one session        $22.31
+pro plus both, same hour    $24.62
 ```
 
 these totals leave out cache writes and tool fees. [switching from monthly pro to max](https://dusk.bot/ai-plans/claude-pro-vs-max) saves money if the extra allowance replaces more than $80 in usage credits each month.
@@ -113,10 +115,10 @@ these totals leave out cache writes and tool fees. [switching from monthly pro t
 if you use claude code only on release days, budget by active day. compare the result with max only if its limits cover the work.
 
 ```
-average per active day           $13
-six active days at that rate     $78
-max for one developer per month  $100
-low end of the monthly estimate  $150
+average per active day      $13
+six active days like that   $78
+max, one developer          $100
+low end of monthly range    $150
 ```
 
 for continuous integration jobs and shared build servers, use an api key to track those costs separately. [7]
@@ -162,10 +164,10 @@ no. sign in to the vs code extension with the same claude account you use in the
 ## read next
 
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

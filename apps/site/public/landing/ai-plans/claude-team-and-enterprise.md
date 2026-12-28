@@ -27,10 +27,10 @@ these are list prices, as a visitor in the united states sees them. tax can come
 you can mix seats. here's the monthly cost for five people if only one needs premium. [1]
 
 ```
-per month        monthly plan   annual plan
-4 standard seats        $100           $80
-1 premium seat          $125          $100
-total                   $225          $180
+a month, billed    monthly   yearly
+4 standard seats      $100      $80
+1 premium seat        $125     $100
+total                 $225     $180
 ```
 
 see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [claude cowork pricing](https://dusk.bot/guides/claude-cowork-pricing)
@@ -70,7 +70,7 @@ take a team of 20 people on standard. upgrading one seat to premium adds $80 a m
 **anthropic estimates claude code costs of $150 to $250 a month per developer at large companies.** [4]
 
 ```
-per developer per month, annual billing
+a developer a month, billed yearly
 enterprise seat          $20
 + claude code usage     $150 to $250
 = seat and claude code  $170 to $270

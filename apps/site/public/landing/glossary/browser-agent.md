@@ -16,7 +16,7 @@ this matters when the answer depends on choices a search result can't show, like
 
 a browser agent is an ai that interacts with websites and uses what it finds to choose its next step.
 
-see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [agent memory](https://dusk.bot/glossary/agent-memory), [prompt injection](https://dusk.bot/glossary/prompt-injection)
+see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [agent memory](https://dusk.bot/glossary/agent-memory)
 
 ## an example
 

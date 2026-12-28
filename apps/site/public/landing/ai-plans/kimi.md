@@ -29,7 +29,7 @@ these are list prices, as a visitor in the united states sees them. prices in yu
 - **max** lets you run more agent tasks at once.
 - **ultra** has twice the agent credits of max. consider it if scheduled jobs regularly use up your balance. [1]
 
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
+see also: [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
 
 ## why does kimi show two monthly prices?
 
@@ -136,11 +136,11 @@ yes. kimi still lets you renew these older plans. your benefits and auto-renewal
 
 ## read next
 
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

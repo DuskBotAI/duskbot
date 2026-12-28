@@ -29,7 +29,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 for a few coding sessions a week in your terminal or editor, start with plus and gpt-6.2 sol. plus also covers automatic github code reviews and the slack integration. [1]
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+see also: [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
 
 ## how many codex messages does plus include?
 
@@ -86,10 +86,10 @@ suppose you use plus at your desk and an api key on a build server. for one week
 
 ```
 monthly total before tool fees
-plus alone                       $20
-plus and five runs on luna       $20.36
-plus and five runs on sol        $25.78
-plus and five runs on astra      $43.12
+plus alone                   $20
+plus and five runs on luna   $20.36
+plus and five runs on sol    $25.78
+plus and five runs on astra  $43.12
 ```
 
 at api rates, $20 buys 17 full hours like that on sol. openai doesn't promise a set number of hours on plus. [1]
@@ -112,6 +112,8 @@ type `/status` during a codex cli session to see what's left. [1] in chatgpt, op
 
 if you run out for the week on thursday, the shorter reset won't refill your allowance. [4] for the upgrade to pay for itself, pro 100 needs to replace more than $80 a month in extra credits. [3] [7]
 
+see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset)
+
 ## does codex cost extra on my phone?
 
 **no. chatgpt plus includes codex on ios and the web.** [1]
@@ -119,6 +121,8 @@ if you run out for the week on thursday, the shorter reset won't refill your all
 we make dusk bot, a desktop app for running ai bots. it runs openai's codex cli on your computer. sign in with chatgpt and [pair your phone](https://dusk.bot/docs/phone) to text the bot. those requests use your chatgpt allowance. [8] [1]
 
 personal use is free on your computer. work requires a license. [9] leave the app open and your computer awake. if you want to leave it off, [dusk cloud plus](https://dusk.bot/pricing) can host the bot for a separate monthly fee. [10]
+
+see also: [codex mobile](https://dusk.bot/guides/codex-mobile)
 
 ## questions
 
@@ -155,10 +159,10 @@ no. openai support can't reset codex or chatgpt usage limits. [3] if you don't w
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -16,7 +16,7 @@ export function nextTo(v, plans) {
   return !under ? `less than ${over[0]}` : !over ? `more than ${under[0]}` : `more than ${under[0]}, less than ${over[0]}`;
 }
 export function teamBill([sm, sy, tm, ty, min, max, ey, emin], a, b, use) {
-  const n = a + b, cash = (v) => money(Math.round(v * 100) / 100), no = n < min ? [`needs ${min} seats or more`, '-'] : max && n > max ? [`over the ${max} seat limit`, '-'] : null;
+  const n = a + b, cash = (v) => money(Math.round(v * 100) / 100), no = n < min ? [`needs ${min} ${min === 1 ? 'seat' : 'seats'} or more`, '-'] : max && n > max ? [`over the ${max} seat limit`, '-'] : null;
   const m = a * sm + b * tm, y = a * sy + b * ty, e = Math.max(n, emin) * ey + n * use * 12;
   return [no || [cash(m), cash(m * 12)], no || [cash(y / 12), cash(y)], [`${cash(e / 12)}${n < emin ? ` (pays for ${emin} seats)` : ''}`, cash(e)]];
 }
@@ -114,7 +114,7 @@ export function planBlocks({ esc, table, srcRefs, day }) {
   };
   const field = (name, text, value, max, step) => `<label>${text}<input type="number" name="${name}" min="0" max="${max}" step="${step}" value="${value}" inputmode="decimal"></label>`;
   // one form over one table. the line under it says what the table shows now, for eyes and screen readers alike
-  const tool = (id, r, h, note, fields, heads, rows, line, attrs = '') => `<form class="calc plan-calc" data-calc="${id}"${attrs}><p class="calc-note">${esc(note)}</p><div class="calc-grid">${fields}</div></form>
+  const tool = (id, r, h, note, fields, heads, rows, line, attrs = '') => `<form class="calc plan-calc" data-calc="${id}" autocomplete="off"${attrs}><p class="calc-note">${esc(note)}</p><div class="calc-grid">${fields}</div></form><noscript><p class="seo-fact">the form for your own numbers needs javascript. the table shows an example.</p></noscript>
 <div class="table plan-out" role="region" aria-label="${label(r, h)}" tabindex="0"><table class="stack"><thead><tr>${heads.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => { let i = 0; return row.replace(/<td/g, () => `<td data-label="${heads[++i]}"`); }).join('')}</tbody></table></div>
 <p class="seo-fact plan-line" data-calc-note aria-live="polite">${line}</p>`;
   const nameOf = (ref) => { const [v, p, f] = ref.split('.'); return p === 'facts' || p === 'models' ? ref.split('.').slice(2).join(' ').replaceAll('_', ' ') : `${planName(plan(`${v}.${p}`))}, ${(COLS[f]?.[0] || f).replaceAll('_', ' ')}`; };
@@ -128,7 +128,7 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     const { now, older } = models(), job = JOBS.briefing, times = 30;
     const row = (m) => { const one = jobCost(m, job), all = one * times; return `<tr data-in="${m.in}" data-cached="${m.cached}" data-out="${m.out}"${m.long ? ` data-long="${m.long.over},${m.long.in},${m.long.cached},${m.long.out}"` : ''}><th scope="row">${esc(m.name)}${m.source && r.srcIds.includes(m.source) ? oneRef(r, m.source) : ''}</th><td><span data-one>${jobMoney(one)}</span>${m.long ? ` <small data-is-long${isLong(m, job) ? '' : ' hidden'}>(long prompt rate)</small>` : ''}</td><td data-all>${jobMoney(all)}</td>${s.plans.map(plan).map((p) => `<td data-plan="${p.month.value}">${count(Math.floor(p.month.value / one))}</td>`).join('')}<td>${short(m.checked)}</td></tr>`; };
     const heads = ['model', 'one run', 'a month of runs', ...s.plans.map(plan).map((p) => `runs for ${money(p.month.value)}`), 'price read'];
-    return `<form class="calc plan-calc" data-calc="plans"><p class="calc-note">start from a job, then change the numbers to yours. nothing you type leaves your browser.</p>
+    return `<form class="calc plan-calc" data-calc="plans" autocomplete="off"><p class="calc-note">start from a job, then change the numbers to yours. nothing you type leaves your browser.</p>
 <div class="plan-jobs" role="group" aria-label="start from a job">${Object.entries(JOBS).map(([id, j]) => `<button type="button" data-job="${id}" data-values="${j.input},${j.cached * 100},${j.output},${j.prompt}" aria-pressed="${j === job}">${esc(j.name.replace(/^one /, ''))}</button>`).join('')}</div>
 <div class="calc-grid">${field('input', 'tokens read in one run', job.input, 100000000, 1000)}${field('cached', 'percent of those from cache', job.cached * 100, 100, 1)}${field('output', 'tokens written in one run', job.output, 10000000, 100)}${field('prompt', 'longest single prompt, in tokens', job.prompt, 10000000, 1000)}${field('times', 'runs a month', times, 100000, 1)}</div></form>
 <div class="table plan-out" role="region" aria-label="${label(r, h)}" tabindex="0" aria-live="polite"><table><thead><tr>${heads.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${[...now, ...older].map(row).join('')}</tbody></table></div>

@@ -1904,19 +1904,19 @@
       "live_at": "2026-12-28"
     },
     "/ai-plans/claude-code-vs-codex": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 70
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/codex-vs-cursor": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/claude-code-vs-github-copilot": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 55
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/claude-code-vs-gemini-cli": {
       "status": "draft",
@@ -1984,9 +1984,9 @@
       "live_at": "2026-12-28"
     },
     "/guides/best-ai-assistant": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/best-private-ai": {
       "status": "draft",
@@ -2049,9 +2049,9 @@
       "score": 60
     },
     "/alternatives/claude": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/telegram-ai-agent": {
       "status": "draft",
@@ -2082,6 +2082,251 @@
       "cohort": "auto-2026-12-28",
       "status": "live",
       "live_at": "2026-12-28"
+    },
+    "/guides/claude-code-agent-teams": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-router": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/codex-usage-reset": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-marketplace": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/claude-chat-vs-cowork": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/chatgpt-work-vs-chat": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/uninstall-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/oh-my-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-channels": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/codex-mobile": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/alternatives/claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/deepseek-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-ultracode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/claude-opus-5-vs-opus-4-8": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/deepseek-vs-claude": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-memory": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/kiro-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/install-claude-code-windows": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-ultraplan": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-sandbox": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-harness": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-ollama": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-goal": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/google-ai-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/kimi-vs-claude": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/manus-vs-claude": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-plugins": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-browser-relay": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-mac-mini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/restart-openclaw": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-mission-control": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-telegram": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-nemoclaw": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-plugins": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-architecture": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-mcp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-slack": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-gateway-token": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-qmd": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-opencode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-n8n": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-nanoclaw": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-obsidian": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-web-search": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-gmail": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-hooks": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-manus": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-gemini-spark": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/openclaw-vs-perplexity-computer": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
     }
   }
 }

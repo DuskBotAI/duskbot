@@ -44,7 +44,7 @@ you can start with any of the four without paying. we compared personal accounts
 | coding tool [28] [29] [30] [31] | yes, claude code, on paid plans | yes, codex, inside the chatgpt desktop app and in the cloud | yes, google antigravity, also built into the mac app | yes, grok build, the new name for cursor |
 | easy to miss [9] [6] [15] [7] | claude skips images inside word files | a photo edit can change areas outside your selection | study notebooks need history on | making videos uses the same weekly supergrok allowance as chat |
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini), [google ai vs chatgpt](https://dusk.bot/vs/google-ai-vs-chatgpt)
 
 ## which two are worth keeping together?
 

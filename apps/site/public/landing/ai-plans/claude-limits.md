@@ -43,7 +43,7 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
+see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude code /goal](https://dusk.bot/guides/claude-code-goal), [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## how many messages can i send on claude pro?
 
@@ -69,7 +69,7 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 
 on max and ultra, fable has its own limit within the weekly allowance. if you reach only the fable limit, switch to another model. on pro, fable uses paid usage credits from the start. [1] [2]
 
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [claude code ultracode](https://dusk.bot/guides/claude-code-ultracode)
 
 ## how do i check my usage in claude code?
 
@@ -94,6 +94,8 @@ we assume 3 million input tokens per hour, 92% read from cache, and 40,000 outpu
 if you pay monthly, [moving from pro to max](https://dusk.bot/ai-plans/claude-pro-vs-max) costs an extra $80. max saves you money only if it reduces your monthly credit bill by more than that. [1]
 
 max includes $100 in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork. [1] [4]
+
+see also: [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## questions
 
@@ -133,6 +135,6 @@ yes, if a bot runs claude code under your plan. we make dusk bot, a desktop app 
 - [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

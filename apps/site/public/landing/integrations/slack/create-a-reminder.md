@@ -26,8 +26,6 @@ reminding someone else depends on your connection. if that fails, the bot should
 - **stop forgetting expenses.** create one recurring personal reminder for your weekly claim.
 - **keep a promise visible.** save a nudge to follow up on the delivery you discussed.
 
-see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
-
 ## try it
 
 paste this into a chat with your bot
@@ -62,7 +60,7 @@ both reminders are for your connected account. create these?
 3. **try a personal reminder.** ask for a preview if you want to approve the schedule first.
 4. **open slack’s reminders.** confirm the saved text, time and recipient before leaving the routine running.
 
-see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
+see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack), [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## how dusk bot handles it
 

@@ -32,8 +32,6 @@ anthropic's published rules don't name opencode as approved. [4] use claude code
 - claude code: [llm gateway](https://code.claude.com/docs/en/llm-gateway), [overview](https://code.claude.com/docs/en/overview), [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), [permission modes](https://code.claude.com/docs/en/permission-modes), [sandboxing](https://code.claude.com/docs/en/sandboxing), [scheduled tasks](https://code.claude.com/docs/en/routines), [remote control](https://code.claude.com/docs/en/remote-control), [licence](https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md)
 - opencode: [providers](https://opencode.ai/docs/providers), [intro](https://opencode.ai/docs), [web](https://opencode.ai/docs/cli/web), [permissions](https://opencode.ai/docs/permissions), [github](https://opencode.ai/docs/github/), [licence](https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE)
 
-these are list prices, as a visitor in the united states sees them. tax can come on top.
-
 **claude code’s manual mode asks before most edits.** in its default auto mode, a model reviews the actions for you.
 
 opencode edits without asking unless you add a rule that says ask, even outside your project folder. set that rule first if the next folder holds another client’s work.
@@ -57,6 +55,8 @@ opencode edits without asking unless you add a rule that says ask, even outside 
 
 say you hit your [weekly claude limit](https://dusk.bot/ai-plans/claude-limits) on thursday. opening opencode won't give you more claude usage. opencode says your plan covers claude agent, so it draws on the limit you share with claude code and your claude chats. [2] [6] you can switch to another provider and keep the conversation.
 
+see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
+
 ## how much do claude code and opencode cost?
 
 |  | claude pro [1] | opencode go [3] | opencode go plus [3] |
@@ -67,11 +67,13 @@ say you hit your [weekly claude limit](https://dusk.bot/ai-plans/claude-limits) 
 | coding tool | claude code | opencode, and other coding agents | opencode, and other coding agents |
 | last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
 
+these are list prices, as a visitor in the united states sees them. tax can come on top.
+
 **[claude code](https://dusk.bot/ai-plans/claude-code) comes with claude pro at $20 a month.** [1] opencode is open source and the app itself costs nothing. [7]
 
 the optional opencode go subscription covers a selection of lower-cost models, mostly open-weight. kimi k3 is one example. go plus raises the limits on the same models. [3]
 
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
 
 ## how long does opencode go last?
 
@@ -105,8 +107,10 @@ to avoid extra charges, leave **Use balance** off under **Go subscription** in t
 if you keep pro, the api bill comes on top. suppose you spend four hours fixing a bug with sonnet in opencode on saturday. here's the estimated total for that month.
 
 ```
-claude agent on pro, within limits    $20
-pro plus four hours on an api key    $24.62
+claude agent on pro*        $20
+pro and four hours by api   $24.62
+
+* within its limits
 ```
 
 anthropic charges by the token. our [coding example](https://dusk.bot/ai-plans/api-or-plan) assumes sonnet reads most of the input from cache. the estimate leaves out cache writes and tool fees. [8]
@@ -153,11 +157,11 @@ try a free model in opencode first. pay for go if you want one of its models for
 
 ## read next
 
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

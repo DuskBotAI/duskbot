@@ -22,6 +22,8 @@ put copies of your meeting notes and a draft invitation in one folder. open it i
 
 **Manual** lets you review edits before claude changes your notes. claude code can read files in the folder without asking, even ones you didn’t name. [11] [12]
 
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+
 ## what should i type for my first non-coding task?
 
 **ask claude code to separate decisions from suggestions.** try it with these two sample files.
@@ -82,8 +84,6 @@ in **Manual**, read the proposed edit and the filename. if claude wants to repla
 as of 28 december 2026, one pro subscription covers both claude code and [claude cowork](https://dusk.bot/guides/claude-cowork-pricing). neither comes with the $0 plan. [2] [10]
 
 all paid plans include cowork. claude brings it into chat automatically for file work. some organisations still see a separate **Cowork** option. keep claude desktop open if cowork needs a folder on your computer. [2] [3]
-
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## how do i try the same task in dusk bot?
 

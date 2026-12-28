@@ -162,3 +162,42 @@ test('a plan\'s old name still finds it', () => {
   assert.equal(data.plan('muse.paid').ref, 'muse.power'); assert.equal(data.show('muse.paid.month'), data.show('muse.power.month'));
   assert.equal(data.allPlans().filter((p) => p.vendorId === 'muse').length, 3);
 });
+// the small tools: a page is built with the sums done once, and plans.js does them again. a stand-in for the page's own
+// form and table is enough to hold the two together
+const { planBlocks } = await import('../plans/template.mjs');
+const tools = async () => {
+  const dir = new URL('../pages/', import.meta.url), blocks = planBlocks({ esc: (s) => String(s).replaceAll('"', '&quot;'), table: () => '', srcRefs: () => '', day: (d) => d });
+  const script = fs.readFileSync(new URL('../../public/landing/plans.js', import.meta.url), 'utf8'), found = [];
+  for (const t of fs.readdirSync(dir)) for (const f of fs.readdirSync(new URL(`${t}/`, dir))) {
+    const r = JSON.parse(fs.readFileSync(new URL(`${t}/${f}`, dir), 'utf8'));
+    for (const s of r.sections || []) if (['fit', 'hours', 'team', 'worth'].includes(s.show?.t)) {
+      const html = blocks.show({ ...r, srcIds: [] }, s.show, s.h), data = (tag) => Object.fromEntries([...tag.matchAll(/data-([a-z]+)="([^"]*)"/g)].map((m) => [m[1], m[2].replaceAll('&quot;', '"')]));
+      const rows = [...html.matchAll(/<tr( data-[^>]*)>([\s\S]*?)<\/tr>/g)].map(([, tag, body]) => { const cells = Object.fromEntries([...body.matchAll(/<td[^>]* data-(\w+)>([^<]*)</g)].map((m) => [`[data-${m[1]}]`, { textContent: m[2] }])); return { dataset: data(tag), cells, querySelector: (q) => cells[q] }; });
+      const elements = Object.fromEntries([...html.matchAll(/<input[^>]* name="(\w+)"[^>]* max="(\d+)"[^>]* value="([^"]*)"/g)].map((m) => [m[1], { type: 'number', max: m[2], value: m[3] }]));
+      const now = html.match(/<option value="([^"]+)"/); if (now) elements.now = { value: now[1] };
+      const note = { textContent: html.match(/data-calc-note[^>]*>([^<]*)</)[1] }, on = {}, out = { querySelectorAll: () => rows, nextElementSibling: note };
+      const form = { dataset: data(html.match(/<form[^>]*>/)[0]), elements, parentElement: { querySelector: () => out }, addEventListener: (type, fn) => { on[type] = fn; } };
+      new Function('document', script)({ querySelectorAll: (q) => (q === '[data-calc]' ? [form] : []) });
+      found.push({ at: r.path, kind: s.show.t, form, on, says: () => [...rows.flatMap((row) => Object.values(row.cells).map((c) => c.textContent)), note.textContent] });
+    }
+  }
+  return found;
+};
+test('each small tool says the same as the table the page was built with', async () => {
+  const all = await tools();
+  assert.deepEqual([...new Set(all.map((t) => t.kind))].sort(), ['fit', 'hours', 'team', 'worth']);
+  for (const t of all) { const built = t.says(); t.on.input(); assert.deepEqual(t.says(), built, t.at); }
+});
+test('a small tool never picks a plan or a price from an empty form', async () => {
+  for (const t of await tools()) {
+    for (const f of Object.values(t.form.elements)) if (f.type === 'number') f.value = '';
+    t.on.input(); const said = t.says().join('\n');
+    assert.doesNotMatch(said, /lasts the week|under a cent|NaN|Infinity|1 seats/, t.at);
+  }
+});
+test('a number past a tool\'s limits is put back to the one the sums used', async () => {
+  for (const t of await tools()) for (const f of Object.values(t.form.elements)) if (f.type === 'number') {
+    f.value = '99999999999'; t.on.change({ target: f }); assert.equal(Number(f.value), Number(f.max), t.at);
+    f.value = '-5'; t.on.change({ target: f }); assert.equal(Number(f.value), 0, t.at);
+  }
+});

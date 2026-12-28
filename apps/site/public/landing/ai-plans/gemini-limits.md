@@ -36,6 +36,8 @@ the table compares every paid plan with plus. google uses pro as the starting po
 
 look at the date as well as the time. once you reach the weekly limit, the shorter resets stop until your new week begins.
 
+see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset)
+
 ## what can i still do when i hit my gemini limit?
 
 | the rule | in their words | last read |
@@ -82,7 +84,7 @@ if you subscribed through apple billing, pixel pass or another third party, [goo
 
 antigravity can still spend your ai credits automatically when you run out of coding quota. to wait for a reset instead, open **settings**, then **usage** in antigravity. under **model credits**, turn off **enable ai credit overages**. [3]
 
-see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits), [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
+see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
 
 ## what if a bot runs out of gemini usage?
 
@@ -116,11 +118,11 @@ google can temporarily restrict deep research on the free plan when demand is hi
 
 ## read next
 
+- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
+- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
+- [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
-- [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
-- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

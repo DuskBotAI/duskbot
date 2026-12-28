@@ -26,7 +26,7 @@ choose openclaw if you want one gateway sending work and family chats to differe
 - you want nous research to look after the server. [2]
 - you want to switch between your laptop, pc and hermes cloud in one phone app. [9]
 
-see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+see also: [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw), [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
 
 ## how do openclaw and hermes agent differ?
 
@@ -190,9 +190,9 @@ openclaw and hermes agent are open source under the mit licence. [30] [8] dusk b
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+- [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
+- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
+- [**openclaw vs nemoclaw** same assistant. what can it reach?](https://dusk.bot/vs/openclaw-vs-nemoclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -82,7 +82,7 @@ if you spend the day untangling replies, shrink the room or split the chats. if 
 
 choosing one repeat job instead? start with the [small-business guide](https://dusk.bot/for/small-business-owners).
 
-see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai), [sintra alternatives](https://dusk.bot/alternatives/sintra)
+see also: [sintra alternatives](https://dusk.bot/alternatives/sintra)
 
 ## try it in 2 minutes
 
@@ -140,7 +140,7 @@ have the accepting person read the source before anything reaches the client.
 - [**do i need a trello bot to find overdue cards?** a proof can be final and still need signoff.](https://dusk.bot/integrations/trello)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**how do i set up and manage chatgpt scheduled tasks?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

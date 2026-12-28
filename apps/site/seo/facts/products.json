@@ -2257,6 +2257,13 @@
      "label": "grok training controls in x settings",
      "checked": "2026-12-29",
      "quote": "Select \"Privacy & Safety\" Scroll to \"Data sharing and personalization\" Select \"Grok & Third-party Collaborators\" You will see \"Data Sharing\""
+    },
+    "delete_history_path": {
+     "value": "privacy & safety → data sharing and personalization → grok → delete conversation history",
+     "source": "https://help.x.com/en/using-x/about-grok",
+     "label": "where to delete all grok conversation history on x",
+     "checked": "2026-12-29",
+     "quote": "Select \"Privacy & Safety\" Select \"Data sharing and personalization\" Select \"Grok\" You will see \"Delete Conversation History\""
     }
    }
   },
@@ -2313,6 +2320,13 @@
      "label": "the x subscription, charges after the weekly allowance runs out",
      "checked": "2026-12-29",
      "quote": "After a seat uses up its included weekly usage, any further first-party usage is Additional Usage, paid from additional usage credits bought with top-ups."
+    },
+    "shared_products": {
+     "value": "grok chat, grok bot and grok models in grok build",
+     "source": "https://docs.grok.com/x-subscription/pricing.md",
+     "label": "which products share the x subscription's weekly allowance",
+     "checked": "2026-12-29",
+     "quote": "The shared included usage pool covers Grok Bot usage, and Grok models across Grok and Grok Build."
     }
    }
   },
@@ -2817,6 +2831,20 @@
      "label": "maximum original video duration for grok api editing",
      "checked": "2026-12-29",
      "quote": "The edited video retains the duration of the original, which is capped at 8.7 seconds."
+    },
+    "edit_model": {
+     "value": "grok-imagine-video",
+     "source": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+     "label": "grok api model for editing an existing video",
+     "checked": "2026-12-29",
+     "quote": "Video Editing: Modify an existing video with grok-imagine-video."
+    },
+    "edit_resolution": {
+     "value": "720p",
+     "source": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+     "label": "maximum output resolution for grok api video edits",
+     "checked": "2026-12-29",
+     "quote": "The output resolution matches the input video's resolution, capped at 720p (e.g., a 1080p input will be downsized to 720p)."
     }
    }
   },
@@ -3118,6 +3146,13 @@
      "label": "google help on the size limit for uploaded notebook files",
      "checked": "2026-12-29",
      "quote": "Each source can contain up to 500,000 words or up to 200MB for uploaded files."
+    },
+    "youtube_sources": {
+     "value": "public youtube videos with captions",
+     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+     "label": "google help on youtube videos as notebook sources",
+     "checked": "2026-12-29",
+     "quote": "Only public YouTube videos with captions, either user-uploaded or auto-generated, are supported."
     }
    }
   },
@@ -3223,6 +3258,20 @@
      "label": "google help on supervised accounts and voice activation",
      "checked": "2026-12-29",
      "quote": "\"Hey Google\" and Voice Match with Gemini aren't available for supervised accounts."
+    },
+    "power_search": {
+     "value": "power, side button or gesture",
+     "source": "https://support.google.com/gemini/answer/16938321?hl=en",
+     "label": "google help on finding power button settings across android devices",
+     "checked": "2026-12-29",
+     "quote": "Search for \"power,\" \"side button,\" or \"gesture.\""
+    },
+    "assistant_search": {
+     "value": "digital assistant app",
+     "source": "https://support.google.com/gemini/answer/16938321?hl=en",
+     "label": "google help on finding the default assistant setting",
+     "checked": "2026-12-29",
+     "quote": "Search for \"digital assistant app.\""
     }
    }
   },
@@ -3321,6 +3370,34 @@
      "label": "google privacy hub on the training default for gemini live recordings",
      "checked": "2026-12-29",
      "quote": "By default, your Gemini Live audio, video and screenshares are not used to train generative AI models."
+    },
+    "workspace_requires_history": {
+     "value": "google workspace needs gemini history on",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on workspace access with gemini history off",
+     "checked": "2026-12-29",
+     "quote": "At this time, other Connected Apps like Google Workspace are unavailable if you turn off History."
+    },
+    "live_transcripts": {
+     "value": "gemini live transcripts can train models with chat content on",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on transcript training with audio use off",
+     "checked": "2026-12-29",
+     "quote": "If your Chat content setting is on, Google still trains generative AI models on your other history, like transcripts of your chats with Gemini Live and attachments you share with it."
+    },
+    "home_recordings": {
+     "value": "google home history",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google privacy hub on the separate control for gemini for home recordings",
+     "checked": "2026-12-29",
+     "quote": "the Gemini for Home setting to improve Google services with voice, audio, and Gemini Live recordings. You can turn that setting off in your Google Home History."
+    },
+    "auto_delete_default": {
+     "value": "18 months",
+     "source": "https://support.google.com/gemini/answer/13594961?hl=en",
+     "label": "google's default auto-delete period for gemini history",
+     "checked": "2026-12-29",
+     "quote": "You can change your auto-delete setting in Gemini History from the default of 18 months to 3 months, 36 months, or indefinite."
     }
    }
   },
@@ -3454,6 +3531,20 @@
      "label": "perplexity help on when each upload stops counting",
      "checked": "2026-12-29",
      "quote": "Each upload stops counting toward your allowance about one week after you attached it, so capacity frees up gradually."
+    },
+    "computer_pro_file_size": {
+     "value": "200 mb",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help on computer file sizes for pro and max",
+     "checked": "2026-12-29",
+     "quote": "Computer accepts files of up to 200 MB on Pro and Max."
+    },
+    "long_file_extraction": {
+     "value": "selected passages from long files",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads",
+     "label": "perplexity help on how it reads long files",
+     "checked": "2026-12-29",
+     "quote": "If you upload a long file, Perplexity will extract the most important parts to provide the most relevant response to your query."
     }
    }
   },
@@ -3489,6 +3580,27 @@
      "label": "perplexity help on the pro auto-refill threshold",
      "checked": "2026-12-29",
      "quote": "Enable auto-refill to automatically purchase more credits when your balance drops below 500 credits on Pro or 2,500 credits on Max."
+    },
+    "credit_usage": {
+     "value": "varies with task complexity",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on computer task credit usage",
+     "checked": "2026-12-29",
+     "quote": "Credits are used only for Computer tasks, including the Comet Assistant in Work mode Credit consumption varies based on task complexity"
+    },
+    "pro_bonus_offer": {
+     "value": "a limited-time, one-time bonus for paid pro subscribers",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on eligibility for the limited-time pro bonus",
+     "checked": "2026-12-29",
+     "quote": "Limited-time _bonus_: Additional 35,000 credits for paid Max subscription users (one-time, expire in 30 days) 4,000 credits for paid Pro subscription users (one-time, expire in 30 days)"
+    },
+    "search_mode": {
+     "value": "search (the magnifying glass)",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+     "label": "perplexity help on selecting search before sending a task",
+     "checked": "2026-12-29",
+     "quote": "To exit Computer before you send a task, select Search (the magnifying glass icon) in the mode toggle in the input box."
     }
    }
   },
@@ -3650,6 +3762,13 @@
      "label": "typical time to issue an approved grok or supergrok refund through spacexsi",
      "checked": "2026-12-29",
      "quote": "Approved refunds are typically issued to your original payment method within 5–10 business days."
+    },
+    "team_admin": {
+     "value": "only team admins can cancel",
+     "source": "https://grok.com/help/account-and-billing/cancel",
+     "label": "who can cancel a grok team plan",
+     "checked": "2026-12-29",
+     "quote": "You're on a Teams plan without admin access. Only team admins can cancel."
     }
    }
   },
@@ -3853,6 +3972,13 @@
      "label": "who receives grok bug reports",
      "checked": "2026-12-29",
      "quote": "Reported bugs are shared with the engineering team."
+    },
+    "locked_out_support": {
+     "value": "other ways to reach us",
+     "source": "https://grok.com/safety",
+     "label": "how to reach grok support without signing in",
+     "checked": "2026-12-29",
+     "quote": "Account and support - Use the Contact support form in our help center. Can't sign in? See other ways to reach us."
     }
    }
   },
@@ -3867,6 +3993,13 @@
      "label": "grok's usual size limit for individual chat attachments",
      "checked": "2026-12-29",
      "quote": "Most files (documents, images, code, audio): up to 150 MB per file."
+    },
+    "web_batch": {
+     "value": "up to about 100 files",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "approximate number of files grok accepts at once on the web",
+     "checked": "2026-12-29",
+     "quote": "How many files at once: Web: up to ~100 files. Android: up to 20 files. iOS: multiple files supported."
     }
    }
   },
@@ -4035,6 +4168,13 @@
      "label": "google help on finding and deleting voice match setup recordings",
      "checked": "2026-12-29",
      "quote": "To find or delete the audio clips you recorded during Voice Match setup, go to g.co/assistant/enrollment-clips."
+    },
+    "routine_starters": {
+     "value": "some routine starters and actions are unsupported",
+     "source": "https://support.google.com/gemini/answer/14579631?hl=en",
+     "label": "google help on routine starters and actions that gemini cannot handle",
+     "checked": "2026-12-29",
+     "quote": "Some starters and actions aren't supported when you use a routine with Gemini."
     }
    }
   },
@@ -4070,6 +4210,20 @@
      "label": "where individual grok subscribers set their spending cap",
      "checked": "2026-12-29",
      "quote": "Under Additional usage credits, find \"Monthly additional usage limit\" and click Edit to set your spending cap."
+    },
+    "team_auto_top_up": {
+     "value": "only admins",
+     "source": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+     "label": "who can change automatic top-ups on grok team plans",
+     "checked": "2026-12-29",
+     "quote": "On Teams plans, only admins can change automatic top-up settings."
+    },
+    "team_spending_cap": {
+     "value": "one spending cap for the whole team",
+     "source": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+     "label": "how admins set the grok team spending cap",
+     "checked": "2026-12-29",
+     "quote": "Teams plans: Admins set one spending cap for the whole team, either a fixed amount or an amount per seat."
     }
    }
   },
@@ -4126,6 +4280,20 @@
      "label": "google's notebook rest api file size limit",
      "checked": "2026-12-29",
      "quote": "For larger files (up to 200 MiB), call the REST UploadSource endpoint."
+    },
+    "web_sources": {
+     "value": "public web pages",
+     "source": "https://developers.google.com/notebook/docs/quickstart",
+     "label": "google's notebook api requirements for web sources",
+     "checked": "2026-12-29",
+     "quote": "Add a public web URL, YouTube video URL, plain text, or Markdown string to your notebook."
+    },
+    "adc_project_header": {
+     "value": "x-goog-user-project",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's notebook mcp headers for application default credentials",
+     "checked": "2026-12-29",
+     "quote": "Authorization: Bearer ACCESS_TOKEN x-goog-user-project: PROJECT_ID (required when using Application Default Credentials)"
     }
    }
   },
@@ -4182,6 +4350,13 @@
      "label": "perplexity help on cancellation before account deletion",
      "checked": "2026-12-29",
      "quote": "For Perplexity Pro, cancel before deleting your account to avoid being charged."
+    },
+    "education_verification": {
+     "value": "sheerid",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on education pro verification",
+     "checked": "2026-12-29",
+     "quote": "Education Pro ($10/mo with verification from SheerID)."
     }
    }
   },
@@ -4259,6 +4434,146 @@
      "label": "grok build account data removal period",
      "checked": "2026-12-29",
      "quote": "Your account and all associated data Chat history and settings All data is removed within 30 days."
+    }
+   }
+  },
+  "grok-connectors": {
+   "name": "Grok connectors",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/connectors.md",
+   "facts": {
+    "web_path": {
+     "value": "grok.com/connectors → new connector",
+     "source": "https://docs.grok.com/grok/connectors.md",
+     "label": "where to add a built-in grok connector",
+     "checked": "2026-12-29",
+     "quote": "1. Go to grok.com/connectors. 2. Click New Connector and select the service you want to connect."
+    }
+   }
+  },
+  "gemini-connectors": {
+   "name": "Gemini Connected Apps",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/13695044?hl=en",
+   "facts": {
+    "web_path": {
+     "value": "customize → connectors",
+     "source": "https://support.google.com/gemini/answer/13695044?hl=en",
+     "label": "where to find connected apps in gemini on the web",
+     "checked": "2026-12-29",
+     "quote": "On the sidebar, click Customize. If you don't find \"Customize,\" first click More. 3. At the top, click Connectors."
+    }
+   }
+  },
+  "grok-privacy": {
+   "name": "Grok privacy controls",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/safety",
+   "facts": {
+    "private_chat_deletion": {
+     "value": "within 30 days",
+     "source": "https://grok.com/safety",
+     "label": "grok private chat removal and exclusion from training",
+     "checked": "2026-12-29",
+     "quote": "Private Chat conversations are never used for training, and they're removed from our systems within 30 days."
+    }
+   }
+  },
+  "gemini-video": {
+   "name": "Gemini video generation",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/16126339?hl=en",
+   "facts": {
+    "web_path": {
+     "value": "open sidebar → create video",
+     "source": "https://support.google.com/gemini/answer/16126339?hl=en",
+     "label": "where to create a video in gemini on the web",
+     "checked": "2026-12-29",
+     "quote": "On the top left, click Open Sidebar Create video."
+    },
+    "image_limit": {
+     "value": "up to 5 images",
+     "source": "https://support.google.com/gemini/answer/16126339?hl=en",
+     "label": "reference image limit for gemini video generation",
+     "checked": "2026-12-29",
+     "quote": "You can upload one video and up to 5 images."
+    }
+   }
+  },
+  "gemini-usage": {
+   "name": "Gemini usage limits",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+   "facts": {
+    "web_path": {
+     "value": "settings → usage limits",
+     "source": "https://support.google.com/gemini/answer/16275805?hl=en",
+     "label": "where to view gemini usage limits on the web",
+     "checked": "2026-12-29",
+     "quote": "On the web: 1. Visit gemini.google.com 2. At the bottom left, select Settings Usage Limits."
+    }
+   }
+  },
+  "perplexity-mcp": {
+   "name": "Perplexity MCP",
+   "maker": "Perplexity AI",
+   "url": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
+   "facts": {
+    "minimum_node": {
+     "value": "18.17 or later",
+     "source": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
+     "label": "perplexity mcp local server node.js requirement",
+     "checked": "2026-12-29",
+     "quote": "Install Node.js 18.17 or later (active LTS recommended)."
+    },
+    "standard_search": {
+     "value": "$0.005",
+     "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
+     "label": "perplexity search api price per standard request",
+     "checked": "2026-12-29",
+     "quote": "One POST /search with one query, up to 20 results | 1 | $5.00 ÷ 1,000 = $0.005"
+    },
+    "fast_search": {
+     "value": "$0.001",
+     "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
+     "label": "perplexity search api price per fast request",
+     "checked": "2026-12-29",
+     "quote": "One POST /search with one query and search_type: \"fast\" | 1 | $1.00 ÷ 1,000 = $0.001"
+    },
+    "context_price": {
+     "value": "$0.001 per fetched url",
+     "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
+     "label": "perplexity context api base price per fetched url",
+     "checked": "2026-12-29",
+     "quote": "It costs $1.00 per 1,000 fetched URLs ($0.001 per URL)."
+    },
+    "query_limit": {
+     "value": "five",
+     "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
+     "label": "perplexity search api query limit per billing unit",
+     "checked": "2026-12-29",
+     "quote": "A successful POST /search request containing an array of up to five queries is one billing unit."
+    },
+    "mac_menu": {
+     "value": "plugins → add custom → connector → add mcp connector",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity",
+     "label": "perplexity mac app menu for adding a remote mcp connector",
+     "checked": "2026-12-29",
+     "quote": "Open Plugins in the sidebar. 2 Select Add custom → Connector → Add MCP connector."
+    },
+    "local_timeout": {
+     "value": "5 minutes",
+     "source": "https://github.com/perplexityai/modelcontextprotocol",
+     "label": "perplexity local mcp server default timeout",
+     "checked": "2026-12-29",
+     "quote": "Set timeout: PERPLEXITY_TIMEOUT_MS=600000 (default: 5 minutes)"
+    },
+    "context_version": {
+     "value": "1.5.0 or later",
+     "source": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
+     "label": "perplexity context tool minimum local server version",
+     "checked": "2026-12-29",
+     "quote": "Calls are billed at Context API pricing. Requires local server version 1.5.0 or later"
     }
    }
   }

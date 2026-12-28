@@ -1,0 +1,206 @@
+{
+  "path": "/guides/grok-heavy",
+  "type": "guide",
+  "title": "Grok Heavy vs Ultra and what happens if you switch",
+  "nav": "grok heavy",
+  "h1": "what was grok heavy, and can i still buy it?",
+  "description": "SuperGrok Heavy is closed to new buyers. Compare Ultra and Super prices, find your renewal rate and see what happens to unused months if you switch.",
+  "keyword": "grok heavy",
+  "keywords": [
+    "grok heavy",
+    "supergrok heavy",
+    "grok 4 heavy",
+    "grok heavy price",
+    "grok heavy vs ultra"
+  ],
+  "answer": "grok 4 heavy explored several answers to one question at once.[^4] grokmag says the model combined several agents' answers.[^6] its subscription, supergrok heavy, is closed to new buyers.[^1] grokmag reports a monthly launch price of {{products.grok-heavy.launch_month}}.[^6] ultra now tops the x subscription at {{plans.grok.ultra.month}} a month.[^1] if you already have heavy, you keep your price and features until you change or cancel.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "supergrok",
+    "pricing",
+    "multi-agent",
+    "billing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok",
+    "/ai-plans/is-supergrok-worth-it",
+    "/guides/grok-5-release-date"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "p-bubbles"
+    ],
+    "bubble": "keep heavy or switch?",
+    "label": "Grok Heavy"
+  },
+  "og_line": "you can keep heavy. switching is permanent.",
+  "sections": [
+    {
+      "h": "does ultra include the same heavy mode?",
+      "md": "**spacexsi lists {{products.grok-heavy.ultra_feature}} under ultra.**[^products.grok-heavy.ultra_feature] the listing doesn't name the model or promise the same limits as heavy.[^3]\n\non a mac, press `Cmd+/` to open grok's model picker.[^products.grok-chat.picker_shortcut] note the exact name of the mode you use. if losing it would rule out a switch, ask support first. grok lets you request a reply in **Feedback**.[^5]\n\n```\ni use heavy in grok chat. if i switch from supergrok heavy to ultra, which mode should i look for in the model picker? will my weekly allowance change?\n```\n\nwait for the reply before you switch. even support can't reverse the move.[^products.grok-plan-switch.finality]"
+    },
+    {
+      "h": "why is my supergrok heavy invoice so large?",
+      "md": "**grok says a large, unexpected invoice is often for a yearly supergrok heavy subscription.**[^13] check the purchase date and your subscription history before assuming it's an api charge.[^13]\n\nif the bill covers a full year, compare it with your last annual receipt. if you still don't recognize it, send support the invoice number so they can identify the charge.[^13]\n\n- **find your rate.** grok shows {{products.grok-heavy.legacy_price_display}} for a legacy subscription.[^products.grok-heavy.legacy_price_display] use that figure when you compare renewal costs with ultra.\n- **look for a credit purchase.** open the **Billing** tab to see invoices for automatic top-ups.[^5] match the date and amount to the charge. you can download a pdf of each top-up invoice there.[^5]\n\n**before you cancel, remember that heavy is closed to new buyers.**[^1] if you subscribed on grok.com, open **Settings → Billing**.[^products.grok-cancel.supergrok_path] if you paid through apple or google play, follow the [cancellation steps for your store](/guides/cancel-grok-subscription).[^13] grok says to cancel at least {{products.grok-billing.renewal_notice}} before renewal to avoid another charge.[^products.grok-billing.renewal_notice]"
+    },
+    {
+      "h": "what happens to unused months if i switch?",
+      "md": "**switching is permanent, and you pay the full price of the new plan at checkout.**[^2][^1]\n\nif grok bills you directly for an eligible plan, it refunds unused time separately to your original payment method.[^1]\n\nfor grok purchases through the app store, spacexsi requests a refund and apple decides.[^2] if you also pay for grok build through apple, cancel it yourself in your iphone or ipad **Settings**.[^2] otherwise apple keeps billing you. ask apple for any refund.[^2]\n\n1. select **Unify** in grok.[^2] choosing an upgrade on a legacy supergrok plan also takes you to [accounts.x.ai/unify](https://accounts.x.ai/unify).[^products.grok-plan-switch.upgrade_destination]\n2. review which subscriptions you selected. grok cancels eligible plans at checkout.[^2] your new billing cycle starts on {{products.grok-plan-switch.cycle_start}}.[^products.grok-plan-switch.cycle_start]\n3. if you qualify, look for a refund covering the unused part of your old plan.[^1] depending on your bank, it can take {{products.grok-plan-switch.refund_time}} to appear.[^products.grok-plan-switch.refund_time]\n\nbought grok through google play? after switching, open your subscriptions in google play. cancel the old one if it still shows a renewal.[^2]"
+    },
+    {
+      "h": "when is a team of agents worth it?",
+      "md": "**save it for a question where competing explanations would lead you to different fixes.** for a rewrite or a fact you can find in one source, i'd stick with regular chat.\n\ngrok's research api gives a concrete example of how a team works. several agents tackle the same question at once.[^8] they can search different sources and compare findings. a lead agent pulls the evidence into one answer.[^8]\n\nsay your dashboard shows fewer orders after a checkout redesign. did sales fall, or did the site stop recording them? give grok the daily totals from your payment provider and your dashboard. leave out customer details.\n\n```\ncompare completed payments with recorded orders before and after the redesign. line up the dates and time zones first. make the case for lost sales and the case for a tracking error. what evidence goes against each? tell me which missing figure would settle it.\n```\n\nif payments held steady while recorded orders fell, investigate tracking before rolling back the redesign. if both fell, ask whether fewer shoppers reached checkout in the first place."
+    },
+    {
+      "h": "can i tell whether ultra gives me more usage than heavy?",
+      "md": "**grok publishes no direct comparison with legacy heavy.**[^1][^3] its weekly allowances for super and ultra use plus as the baseline. heavy has no published figure on that scale.[^1][^3]\n\non super and ultra, {{products.grok-usage.shared_products}} draw from the same weekly allowance.[^products.grok-usage.shared_products] using one leaves less for the others.\n\nbefore switching, open **Settings → Usage** on the web or your phone for the breakdown by product.[^7] if you're hitting a limit, [see what used your allowance](/ai-plans/grok-limits) first."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need heavy to use grok bot?",
+      "a": "no. if you already have supergrok heavy, you can use grok bot on grok.com.[^products.grok-heavy.bot_access] if you've linked heavy to a legacy cursor account, aibuildrs says switching ends that arrangement.[^14]\n\nfor new buyers, the x subscription's premium plan includes grok bot at {{plans.grok.premium.month}} a month.[^1] if that's the feature you want, [compare grok plans](/ai-plans/grok) before paying for super or ultra."
+    },
+    {
+      "q": "why can i still see supergrok heavy at work?",
+      "a": "grok business may give you access through {{products.grok-heavy.business_license}}.[^products.grok-heavy.business_license] on grok.com, use the workspace selector at the bottom left to open your team workspace.[^11] ask your team admin if you can't get in.[^11]"
+    },
+    {
+      "q": "is my old cursor ultra plan the same as ultra on the x subscription?",
+      "a": "no. legacy grok build ultra has separate monthly allowances for its own models and other models.[^10] look for the **Other Models** allowance in your editor settings to help identify the old plan.[^10]"
+    },
+    {
+      "q": "can i call grok 4 heavy through the api?",
+      "a": "the model list has no entry called grok 4 heavy.[^9] grok offers `{{products.grok-multi-agent.model_id}}` for multi-agent research through the responses api.[^8] the feature is in {{products.grok-multi-agent.status}}.[^products.grok-multi-agent.status]\n\nstart with the smaller team for a focused question.[^8] the larger team uses significantly more tokens.[^8] grok bills for tokens and server-side tool calls across the whole team.[^8] only the lead agent's answer and tool calls appear in plain text.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "spacexsi on individual prices, legacy supergrok plans and refunds",
+      "url": "https://docs.grok.com/x-subscription/pricing.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on keeping an existing plan and switching permanently",
+      "url": "https://docs.grok.com/x-subscription/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok plan features, usage allowances and cancellation notice",
+      "url": "https://grok.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the original grok 4 heavy and supergrok heavy announcement",
+      "url": "https://x.ai/news/grok-4",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok release notes on legacy prices, invoices, feedback and usage cards",
+      "url": "https://grok.com/product/grok/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grokmag on supergrok heavy's monthly launch price",
+      "url": "https://grokmag.com/grok-models/grok-heavy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on weekly allowances and the usage breakdown",
+      "url": "https://grok.com/help/usage-and-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on multi-agent research, api output and charges",
+      "url": "https://docs.grok.com/developers/model-capabilities/text/multi-agent.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok api model names and pricing",
+      "url": "https://docs.grok.com/developers/models.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on legacy cursor and grok build ultra plans",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok business licenses and workspace selection",
+      "url": "https://docs.grok.com/grok/user-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription launch announcement",
+      "url": "https://grok.com/news/x-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok faq on unexpected invoices and where to cancel supergrok",
+      "url": "https://docs.grok.com/grok/faq.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aibuildrs on switching with a linked legacy cursor account",
+      "url": "https://www.aibuildrs.com/blog/grok-heavy-vs-ultra",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "grok heavy vs ultra vs super",
+    "intro": "the x subscription opened to new customers on 12 october 2026.[^12] these are individual prices before tax.[^1] the weekly usage figures compare each plan with plus.[^1][^3]",
+    "cols": [
+      "plan",
+      "individual price",
+      "weekly usage",
+      "reason to choose it"
+    ],
+    "rows": [
+      {
+        "label": "supergrok heavy (legacy)",
+        "cells": [
+          "your existing rate",
+          "no published plus multiple",
+          "keep your current features"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "ultra",
+        "cells": [
+          "{{plans.grok.ultra.month}} monthly or {{plans.grok.ultra.year}} yearly",
+          "{{plans.grok.ultra.usage_x}}× plus",
+          "a team of experts for hard questions. original heavy mode unconfirmed."
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "super",
+        "cells": [
+          "{{plans.grok.super.month}} monthly or {{plans.grok.super.year}} yearly",
+          "{{plans.grok.super.usage_x}}× plus",
+          "lower price than ultra, with faster replies at peak times"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

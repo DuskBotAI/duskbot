@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 115,
+ "ready": 121,
  "pages": [
   {
    "order": 1,
@@ -6979,7 +6979,174 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 165,
+   "page": "/guides/is-perplexity-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-perplexity-free.json",
+   "cluster": "perplexity help",
+   "search": "is perplexity free",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "is perplexity ai free",
+    "perplexity free vs pro",
+    "perplexity free plan limits"
+   ],
+   "must_have": "Yes; the counts of the free plan first. Table free vs pro by job (quick question, research report, file, image, video, computer agent, voice). What ordinary searches cost on free. Do you need an account. Data retention default on and the switch. When free is enough, when pro is not worth it. Student and partner offers only if sourced on their page today.",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-posters",
+    "products.perplexity-privacy",
+    "products.perplexity-uploads"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 166,
+   "page": "/vs/groq-vs-grok",
+   "type": "comparison",
+   "record": "seo/pages/comparison/groq-vs-grok.json",
+   "cluster": "grok help",
+   "search": "groq vs grok",
+   "volume": 1300,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok vs groq",
+    "is groq the same as grok",
+    "groq and grok difference"
+   ],
+   "must_have": "Two unrelated things one letter apart: groq with a q is a chip and inference cloud that runs open models; grok with a k is a chatbot. Table. If you typed one and wanted the other. Can you run grok on groq (check the models list). Keys and bills: a groq key does not work with grok and the reverse (gsk_ vs xai- prefixes only if sourced). The name dispute in 2 lines. Nvidia deal, dated, from the news",
+   "facts": [
+    "models.g47",
+    "plans.grok",
+    "products.grok",
+    "products.grok-api",
+    "products.grok-on-x",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.groq-cloud",
+    "products.groq-hardware"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 167,
+   "page": "/guides/grok-not-working",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-not-working.json",
+   "cluster": "grok help",
+   "search": "grok not working",
+   "volume": 1300,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "grok was unable to finish replying 880/4",
+    "grok not responding",
+    "grok not loading",
+    "why is grok not working"
+   ],
+   "must_have": "Lead: is it grok or you, in one minute. Table of messages: \"grok was unable to finish replying\", \"high demand\", limit reached, blank page, app will not open, grok in x only -> likely cause -> fix. Order of fixes with the official one first (restart app, log out, clear cache, private window with chrome or edge). Save a long prompt before you reload. When to stop and wait. How to report to the maker",
+   "facts": [
+    "products.grok-login",
+    "products.grok-troubleshooting",
+    "products.grok-uploads",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.grok-voice"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 168,
+   "page": "/guides/grok-heavy",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-heavy.json",
+   "cluster": "grok help",
+   "search": "grok heavy",
+   "volume": 1300,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "supergrok heavy",
+    "grok 4 heavy",
+    "grok heavy price",
+    "grok heavy vs ultra"
+   ],
+   "must_have": "What heavy was, whether you can still buy it, what replaced it (ultra), what happens to people still on it. Table heavy (legacy) vs ultra vs super on what is published. Several agents on one question explained plainly. When a \"team\" mode is worth it. A yearly renewal warning: the maker says large surprise invoices are often a heavy yearly plan. If a detail is only on third-party pages, say who say",
+   "facts": [
+    "models.md",
+    "plans.grok",
+    "products.grok-billing",
+    "products.grok-cancel",
+    "products.grok-chat",
+    "products.grok-heavy",
+    "products.grok-multi-agent",
+    "products.grok-plan-switch",
+    "products.grok-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 169,
+   "page": "/guides/cancel-gemini-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-gemini-subscription.json",
+   "cluster": "google and gemini help",
+   "search": "cancel gemini subscription",
+   "volume": 1300,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "how to cancel gemini subscription 1000/0",
+    "cancel google ai pro 260/34",
+    "cancel google ai ultra",
+    "cancel gemini free trial"
+   ],
+   "must_have": "Gemini is billed as a google ai plan inside google one, so that is where you cancel. Table by where you paid (web, play, app store, workspace, phone company). The part others bury: storage. If you use more than the free storage after it ends, new gmail and uploads stop: do the check first; small sum. Downgrade to a cheaper plan instead. What stays, refund rule, family members on the plan. Trial ca",
+   "facts": [
+    "plans.gemini",
+    "products.gemini-billing",
+    "products.google-one"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 170,
+   "page": "/guides/cancel-grok-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-grok-subscription.json",
+   "cluster": "grok help",
+   "search": "how to cancel grok subscription",
+   "volume": 1600,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "cancel supergrok",
+    "cancel grok",
+    "cancel grok premium",
+    "cancel grok free trial"
+   ],
+   "must_have": "Where you paid decides where you cancel. Lead with a table: the name on your card statement or receipt -> where to cancel -> exact path -> who refunds. The X Subscription on grok.com, old supergrok, bought on x, apple, google play, old grok build plan. 24 hours before renewal rule. What you keep until the end. No cancel button: causes. Refund rules. Deleting the app does not cancel. Screenshot and",
+   "facts": [
+    "products.grok-billing",
+    "products.grok-cancel",
+    "products.grok-login",
+    "products.grok-trial"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 115
+ "written": 121
 }

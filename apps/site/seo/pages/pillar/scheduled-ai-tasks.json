@@ -15,7 +15,7 @@
     "gemini scheduled actions",
     "grok bot routines"
   ],
-  "answer": "in claude chat, describe the job and when to repeat it, then click **Schedule**.[^2] claude pro ($20 a month) supports hourly runs.[^2][^3] cowork can run while your laptop sleeps unless you select a local folder.[^2] to schedule across several ais in one place, use dusk bot, the desktop app we make: each bot has its own ai and routines. on your computer they stop when it sleeps.[^8] for daily briefings, chatgpt free allows 3 active tasks.[^1]",
+  "answer": "in claude chat, describe the job and when to repeat it, then click **Schedule**.[^2] claude pro ($20 a month) supports hourly runs.[^2][^3] it can run while your laptop sleeps unless you select a local folder.[^2] to schedule across several ais, use dusk bot, the desktop app we make: each bot has its own ai and routines. those stop when your computer sleeps, unless you use dusk cloud.[^8] for daily briefings, chatgpt free allows 3 active tasks.[^1]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",

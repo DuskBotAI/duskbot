@@ -15,7 +15,7 @@
     "human in the loop ai",
     "ai agent sandbox"
   ],
-  "answer": "**no, it isn’t safe to give ai unrestricted control of your computer.** use a separate desktop. make the agent ask before it sends, buys or deletes.[^4] in dusk bot, the desktop app we make, a new bot starts on **Full access**. emails sent through connected apps wait for your approval. messages, comments and posts can go out without asking, up to 25 a day. the email rule doesn’t cover a click on **Send** in a browser.[^2]",
+  "answer": "**no, it isn’t safe to give ai unrestricted control of your computer.** use a separate desktop. make the agent ask before it sends, buys or deletes.[^4] in dusk bot, the desktop app we make, a new bot starts on **Full access**. by default, emails sent through connected apps wait for your approval, except some outlook actions. messages, comments and posts can go out without asking, up to 25 a day. no rule covers a click on **Send** in a browser.[^2]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",
@@ -62,7 +62,7 @@
     },
     {
       "h": "which ai agent apps ask before sending an email?",
-      "md": "**dusk bot does, for email sent through a connected app.** the email waits on a card you can read and edit, even at **Full access**, the default. the exception is **Allow a daily amount**, which lets emails go too.[^2]\n\nmessages, comments and posts can go out without asking, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.\n\nnone of this covers a send button the bot clicks on a web page, or outlook's send draft, reply all and forward. to approve sends in the bot's browser too, choose openbot by copilotkit.[^6]"
+      "md": "**openbot by copilotkit and dusk bot both do.** openbot asks by default, in its own browser and in connected apps.[^6] dusk bot, which we make, asks for email sent through a connected app. the email waits on a card you can read and edit, even at **Full access**, the default.[^2]\n\nin dusk bot, messages, comments and posts can go out without asking, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**. if you choose **Allow a daily amount**, emails go out too.\n\nthe email card doesn't cover a send button the bot clicks on a web page, or outlook's send draft, reply all and forward. to approve sends in the browser too, choose openbot.[^6]"
     },
     {
       "h": "what can dusk bot do without asking?",

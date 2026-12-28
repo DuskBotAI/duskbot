@@ -32,7 +32,7 @@ make that claim. Never invent features, numbers, integrations, users, ratings or
 
 ## the ai
 - Dusk Bot has no model of its own. Bots think with an AI you already use: Claude, ChatGPT, Gemini, Grok and others. You sign in the usual way from the first screen. (/docs/getting-started)
-- It runs the AI vendors' own official command-line apps on the machine your bots live on (for example Claude Code, OpenAI's Codex CLI, GitHub Copilot CLI, OpenCode, Cline), and you sign in to them yourself. Sign-in happens in the app, never on a server. (repo: server/engine-install.ts, shared/device-sign-in.ts; /docs/your-own-server)
+- It runs the AI vendors' own official command-line apps on the machine your bots live on (for example Claude Code, OpenAI's Codex CLI, Google's Antigravity CLI, GitHub Copilot CLI, OpenCode, Cline), and you sign in to them yourself. Sign-in happens in the app, never on a server. (repo: server/engine-install.ts, server/drivers/antigravity.ts, shared/device-sign-in.ts; /docs/your-own-server)
 - No subscription? Add an API key (Anthropic, xAI, OpenRouter, Groq and anything that speaks the OpenAI API) under Settings, API keys. (/docs/getting-started)
 - All local: run Ollama or LM Studio and choose Use a local model. (/docs/getting-started)
 - Each bot has its own model; switch at any time, the bot keeps chats, files and memory. (/docs/bots)

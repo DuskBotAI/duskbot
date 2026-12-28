@@ -11,7 +11,7 @@
     "lindy ai pricing",
     "lindy ai review"
   ],
-  "answer": "dusk bot, which we make, is a lindy alternative that costs $0 for personal use on your own computer, on the ai plan you already have.[^3][^5] connect gmail and google calendar, and a dusk bot can read them, brief you on a schedule and draft replies.[^9][^10] work use needs a license, $12 a month, and your ai provider bills you separately.[^4][^3] keep lindy if your team wants one hosted assistant in slack, email and imessage.[^1][^2]",
+  "answer": "dusk bot, which we make, is a lindy alternative that costs $0 for personal use on your own computer and uses the ai plan you already have.[^3][^5] connect gmail and google calendar, and a dusk bot can read them, brief you on a schedule and draft replies.[^9][^10] work use needs a license, $12 a month, and your ai provider bills you separately.[^4][^3] keep lindy if your team wants one hosted assistant in slack, email and imessage.[^1][^2]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",
@@ -57,7 +57,7 @@
   },
   "compare": {
     "h": "the work plan behind the headline price",
-    "intro": "**count active people before comparing the headline price.** figures are as of 12 november 2026. lindy pools credits across the team; dusk bills ai separately and needs a license for work.",
+    "intro": "**count active people before comparing the headline price.** figures are as of 29 december 2026. lindy pools credits across the team; dusk bills ai separately and needs a license for work.",
     "cols": [
       "Lindy",
       "dusk bot"
@@ -100,7 +100,7 @@
       {
         "label": "team starting price",
         "cells": [
-          "from $29.99 monthly per active user for 3,000 credits",
+          "from $49.99 monthly per active user for 5,000 credits",
           "work license needed; cloud pro $50 monthly includes a license for one person"
         ],
         "src": [
@@ -155,7 +155,7 @@
       }
     ]
   },
-  "method": "**we compared the offers, not finished-task performance.** we make dusk bot. we read lindy’s homepage and pricing on 12 november 2026 alongside dusk’s docs.\n\nwe did not run identical jobs or measure success. each product counts integrations its own way. lindy’s page uses inconsistent plan names, so we left computer-use features out of the tier comparison.",
+  "method": "**we compared the offers, not finished-task performance.** we make dusk bot. we read lindy’s homepage and pricing on 29 december 2026 alongside dusk’s docs.\n\nwe did not run identical jobs or measure success. each product counts integrations its own way. lindy’s page uses inconsistent plan names, so we left computer-use features out of the tier comparison.",
   "sections": [
     {
       "h": "try the tool your team cannot work without",
@@ -163,7 +163,7 @@
     },
     {
       "h": "find out how fast your job spends credits",
-      "md": "**price the emails you need done, then ask what they spend.** as of 12 november 2026, lindy team starts at $29.99 per active user monthly.[^2]\n\n- the starting allowance is 3,000 credits\n- credits pool across the team and do not roll over\n- top-ups cost $10 per 1,000 credits\n\nask how your actual job spends that pool.\n\ndusk’s personal desktop app is free. business use needs a work license. cloud pro is $50 monthly and includes one person’s license.[^3][^4][^8] add your ai provider’s bill before calling either option cheaper."
+      "md": "**price the emails you need done, then ask what they spend.** as of 29 december 2026, lindy team starts at $49.99 per active user monthly.[^2]\n\n- the starting allowance is 5,000 credits\n- credits pool across the team, and monthly credits do not roll over\n- top-ups cost $10 per 1,000 credits\n\nask how your actual job spends that pool.\n\ndusk’s personal desktop app is free. business use needs a work license. cloud pro is $50 monthly and includes one person’s license.[^3][^4][^8] add your ai provider’s bill before calling either option cheaper."
     },
     {
       "h": "test the handoff before building a department",
@@ -173,7 +173,7 @@
   "faq": [
     {
       "q": "how many credits does lindy team include?",
-      "a": "**the starting plan lists 3,000 credits.** as of 12 november 2026, it starts at $29.99 monthly per active user. credits pool and do not roll over.[^2]"
+      "a": "**the starting plan lists 5,000 credits.** as of 29 december 2026, it starts at $49.99 monthly per active user. credits pool and do not roll over.[^2]"
     },
     {
       "q": "what do people actually use ai employees for?",
@@ -188,12 +188,12 @@
     {
       "label": "lindy work assistant",
       "url": "https://www.lindy.ai/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-29"
     },
     {
       "label": "lindy pricing, integrations and credits",
       "url": "https://www.lindy.ai/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-29"
     },
     {
       "label": "dusk personal use and ai billing",

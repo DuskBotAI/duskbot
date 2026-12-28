@@ -13,7 +13,7 @@
     "bring your own ai subscription",
     "use claude pro with other apps"
   ],
-  "answer": "dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have.[^8] dusk bot fits if you want several bots, each with its own job and memory, and no second ai bill. it runs each vendor's own command-line app, such as codex or claude code, and you sign in there yourself. personal use costs $0.[^15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.",
+  "answer": "dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have.[^8] dusk bot fits if you want several bots, each with its own job and memory, and no second ai bill. it runs each vendor's own command-line app, such as codex, claude code or google's antigravity cli, and you sign in there yourself. personal use costs $0.[^15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",
@@ -101,7 +101,7 @@
     },
     {
       "h": "which other agent apps work with a chatgpt or claude plan?",
-      "md": "**openclaw and hermes agent both take a chatgpt plan.** openai lists them for eligible go, plus, pro and business accounts, and lets you cap each app's weekly share.[^3] pick one of them if that cap matters to you. dusk bot isn't on openai's list; it runs openai's own codex cli.[^3]\n\na claude plan works wherever you sign in to the unmodified claude code app yourself.[^1] for whatsapp or a self-hosted open-source agent, start with the [openclaw comparison](/alternatives/openclaw)."
+      "md": "**openclaw and hermes agent both take a chatgpt plan.** openai lists them for eligible go, plus, pro and business accounts, and lets you cap each app's weekly share.[^3] pick one of them if that cap matters to you. dusk bot isn't on openai's list; it runs openai's own codex cli.[^3]\n\nfor claude, openclaw can use a claude code sign-in on the same computer, though anthropic may charge extra for it.[^10] the [openclaw comparison](/alternatives/openclaw) covers whatsapp and open-source picks."
     },
     {
       "h": "can i use my claude pro or max plan in another app?",

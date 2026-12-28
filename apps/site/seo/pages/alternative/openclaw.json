@@ -39,7 +39,7 @@
     "bubble": "who fixes it?"
   },
   "og_line": "what moves over and what you have to rebuild.",
-  "answer": "dusk bot, which we make, is an openclaw alternative: a desktop app for separate bots on your existing chatgpt or claude plan.[^11] personal use of dusk bot costs $0.[^26] its routines stop when your computer sleeps.[^27] for whatsapp, hermes agent is the closest open-source match.[^1] rakazo imports your schedules. in hermes you recreate them.[^5][^2] both offer hosting with ai from $20 a month.[^1][^3]",
+  "answer": "dusk bot, which we make, is an openclaw alternative: a desktop app for several bots, each with its own job, on your chatgpt or claude plan.[^11] personal use of dusk bot costs $0.[^26] its routines stop when your computer sleeps.[^27] for whatsapp, hermes agent is the closest open-source match.[^1] rakazo imports your schedules. in hermes you recreate them.[^5][^2] both offer hosting with ai for $20, billed monthly.[^1][^3]",
   "verdict": {
     "them_title": "openclaw",
     "them": [
@@ -151,11 +151,11 @@
   "sections": [
     {
       "h": "what is easier to set up than openclaw?",
-      "md": "**dusk bot installs like any desktop app, with no terminal.** open it, make a bot and give it a job.[^11] free ai models come with it, so you can start with no api key, ai account or card. add your chatgpt or claude plan later.[^25]\n\nit can bring in openclaw bots from the same computer: their settings, memory, skills and routine list. it doesn't read logins or keys, and it changes nothing in openclaw's folder.\n\nif the terminal was your only problem, try openclaw's own desktop apps first. they now guide you through a first chat without it.[^8]"
+      "md": "**dusk bot comes with free ai models, so you can start with no api key, ai account or card.**[^25] we make it. install the desktop app, make a bot and give it a job. add your chatgpt or claude plan later.[^11]\n\nit can bring in openclaw bots from the same computer: their settings, memory, skills and routine list. it doesn't read logins or keys, and it changes nothing in openclaw's folder.\n\nif the terminal was your only problem, try openclaw's own desktop apps first. they now guide you through a first chat without it.[^8]"
     },
     {
       "h": "can i keep openclaw and stop looking after the server?",
-      "md": "**yes. hostinger charges $119.76 up front to run openclaw for 24 months.** the advertised $4.99 monthly rate rises to $9.99 at renewal.[^28]\n\nopenclaw itself is free under the mit licence and has no paid tier.[^6] if you like your setup, compare [openclaw hosting prices](/alternatives/openclaw-hosting) before moving your agent.\n\nthe $20 monthly alternatives cover different costs.\n\n- **hermes cloud** comes with nous portal plus, including ai usage.[^1]\n- **rakazo standard** includes ai and $7.50 of computer time. idle time doesn’t count.[^3]\n- **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately.[^12][^26]"
+      "md": "**yes. hostinger charges $119.76 up front to run openclaw for 24 months.** the advertised $4.99 monthly rate rises to $9.99 at renewal.[^28]\n\nopenclaw itself is free under the mit licence and has no paid tier.[^6] if you like your setup, compare [openclaw hosting prices](/alternatives/openclaw-hosting) before moving your agent.\n\nthe $20 monthly alternatives cover different costs.\n\n- **hermes cloud** comes with nous portal plus, including ai usage.[^1]\n- **rakazo standard** includes $20 of credits a month, spent on ai and the bot’s computer. idle time doesn’t count.[^3]\n- **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately.[^12][^26]"
     },
     {
       "h": "can i use my chatgpt or claude plan instead of an api key?",
@@ -186,7 +186,7 @@
     },
     {
       "q": "can i keep my telegram bot if i switch from openclaw?",
-      "a": "yes. you can keep the same telegram or discord bot when you move to dusk bot.[^34] the people you’ve already allowed can still talk to it. dusk bot doesn’t support whatsapp.\n\nif you need whatsapp groups, keep openclaw.[^7] rakazo supports direct messages only on whatsapp.[^10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp.[^15][^17]"
+      "a": "yes. you can keep the same telegram or discord bot when you move to dusk bot.[^34] the people you’ve already allowed can still talk to it. dusk bot doesn’t support whatsapp.\n\nfor whatsapp groups, you can keep openclaw or move to hermes agent or nanoclaw.[^7][^35][^36] hermes ignores groups until you allow them in its settings.[^35] rakazo supports direct messages only on whatsapp.[^10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp.[^15][^17]"
     },
     {
       "q": "can i use dusk bot from my phone when my laptop is closed?",
@@ -221,7 +221,7 @@
     {
       "label": "rakazo pricing",
       "url": "https://rakazo.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-29"
     },
     {
       "label": "muse plans, meta help centre",
@@ -369,6 +369,16 @@
     {
       "label": "dusk bot changelog for telegram and discord",
       "url": "/changelog"
+    },
+    {
+      "label": "hermes agent on whatsapp groups",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/whatsapp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "nanoclaw on whatsapp chats and groups",
+      "url": "https://docs.nanoclaw.dev/channels/whatsapp",
+      "checked": "2026-12-29"
     }
   ],
   "figures": [

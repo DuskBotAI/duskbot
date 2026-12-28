@@ -102,7 +102,7 @@
     },
     {
       "h": "which ai agent has its own computer i can watch live?",
-      "md": "**a dusk bot can have its own browser, and its own desktop on dusk cloud or your server.** you keep your mouse. open **Screen** to watch it live.[^1]\n\nchoose **Take control** to click and type yourself, for a sign-in or a captcha. then hand control back.[^1] on a mac or a 64-bit windows 10 or 11 pc, you can also point a bot at your own screen, on purpose."
+      "md": "**a dusk bot can have its own browser, and its own desktop on dusk cloud or your server.** we make dusk bot. you keep your mouse, and open **Screen** to watch it live.[^1]\n\nchoose **Take control** to click and type yourself, for a sign-in or a captcha. then hand control back.[^1] grok bot lets you watch and take over too, on one cloud computer that all your bots share.[^15]\n\nyou can also point a dusk bot at your own screen on a mac, on windows, or on ubuntu in beta. on windows, look at which computer the bot is set to. on **Auto** with **Full access**, it can use your screen without asking.[^1]"
     },
     {
       "h": "how do i stop the ai or take back the mouse?",
@@ -200,6 +200,11 @@
     {
       "label": "dusk bot docs: the phone app",
       "url": "/docs/phone"
+    },
+    {
+      "label": "grok bot docs: computer and apps",
+      "url": "https://docs.x.ai/grok-bot/computer-and-apps.md",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,

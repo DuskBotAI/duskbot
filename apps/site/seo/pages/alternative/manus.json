@@ -13,7 +13,7 @@
     "manus ai review",
     "manus ai vs claude"
   ],
-  "answer": "dusk bot, which we make, is a manus alternative that runs on your own computer: macos, windows 10 and 11, or ubuntu 24.04 (beta).[^3] dusk bot fits if you want bots that keep a job and a memory, on the ai you choose. chats and files stay on your disk. your prompts still go to your ai provider unless you run a local model. personal use costs $0.[^2] pick manus for finished slides, websites and research made in its cloud.[^4]",
+  "answer": "dusk bot, which we make, is a manus alternative that runs on your own computer: macos, windows 10 and 11, or ubuntu 24.04 (beta).[^3] dusk bot fits if you want bots that keep a job and a memory, on the ai you choose. chats and files stay on your disk. your ai provider still sees your prompts and bills you separately, unless you run a local model. personal use costs $0.[^2] pick manus for finished slides and websites made in its cloud.[^11]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",
@@ -221,6 +221,11 @@
       "label": "global times: manus resumes independent operations",
       "url": "https://www.globaltimes.cn/page/202609/1369553.shtml",
       "checked": "2026-11-12"
+    },
+    {
+      "label": "manus homepage: slides and websites",
+      "url": "https://manus.im/",
+      "checked": "2026-12-29"
     }
   ],
   "quick": {

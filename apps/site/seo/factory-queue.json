@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 112,
+ "ready": 121,
  "pages": [
   {
    "order": 1,
@@ -2415,7 +2415,7 @@
    "search": "grok bot vs chatgpt",
    "volume": 320,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs grok bot"
    ],
@@ -2426,143 +2426,7 @@
     "products.chatgpt"
    ],
    "written": true,
-   "draft": {
-    "title": "Grok Bot vs ChatGPT for work that runs unattended",
-    "nav": "grok bot vs chatgpt",
-    "h1": "grok bot vs chatgpt",
-    "description": "Compare Grok Bot’s shared cloud computer with ChatGPT’s cloud browser. See which work can run unattended and when Grok Bot asks first.",
-    "og_line": "grok bot can pause for your approval.",
-    "tags": [
-     "grok-bot",
-     "chatgpt",
-     "agents"
-    ],
-    "art": {
-     "label": "Grok Bot",
-     "props": [
-      "s-computer",
-      "p-shield"
-     ],
-     "bubble": "ask me first"
-    },
-    "questions": [
-     "whose computer does the agent use?",
-     "what can keep running after i close my laptop?",
-     "does scheduling a chatgpt task give me a browser agent?",
-     "when does grok bot show me an approval card?",
-     "what do we know about when chatgpt asks first?",
-     "can an approval undo work grok bot already did?"
-    ],
-    "table": "Compare Grok Bot and ChatGPT agent by computer or browser, unattended work, plan requirement and approval rules. Flag missing ChatGPT approval details.",
-    "risk": "",
-    "related": [
-     "/vs/grok-vs-chatgpt",
-     "/vs/chatgpt-work-vs-chat",
-     "/vs/perplexity-computer-vs-claude-cowork"
-    ],
-    "sources": [
-     {
-      "label": "grok docs: overview",
-      "url": "https://docs.grok.com/grok-bot/overview.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: bots",
-      "url": "https://docs.grok.com/grok-bot/bots.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: faq",
-      "url": "https://docs.grok.com/grok-bot/faq.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: approvals",
-      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "grok docs: auto-review",
-      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: data controls",
-      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: what is chatgpt",
-      "url": "https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: free tier",
-      "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: choosing a model",
-      "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt pricing",
-      "url": "https://chatgpt.com/pricing/",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: web search",
-      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: images",
-      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: sora discontinuation",
-      "url": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: release notes",
-      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: file uploads",
-      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: memory",
-      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: projects",
-      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: connected apps",
-      "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: scheduled tasks",
-      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "chatgpt help: cloud browser",
-      "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 103,
@@ -2573,7 +2437,7 @@
    "search": "hermes vs claude code",
    "volume": 320,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes agent vs claude code",
     "claude code vs hermes"
@@ -2585,123 +2449,7 @@
     "agents.claude-code"
    ],
    "written": true,
-   "draft": {
-    "title": "Hermes Agent vs Claude Code for recurring work and code",
-    "nav": "hermes vs claude code",
-    "h1": "hermes agent vs claude code",
-    "description": "Compare a recurring inbox assistant with a coding agent that can schedule runs. See which Claude account options are clear and what’s still unknown.",
-    "og_line": "both can work on a schedule.",
-    "tags": [
-     "hermes",
-     "claude-code",
-     "automation"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-clock",
-      "p-folder"
-     ],
-     "bubble": "brief or bug fix?"
-    },
-    "questions": [
-     "which would i use for a daily brief and which for a bug fix?",
-     "what can each run on a schedule?",
-     "how do they split a change across git worktrees?",
-     "who reviews a risky command by default?",
-     "can i use my claude sign-in for hermes, and what would it cost?",
-     "which accounts can i use for claude code?"
-    ],
-    "table": "Compare Hermes Agent and Claude Code by recurring job, coding workflow, default approvals, sign-in and cost. Leave Hermes access through a Claude plan and its price unconfirmed.",
-    "risk": "",
-    "related": [
-     "/vs/claude-vs-claude-code",
-     "/guides/use-claude-code-free",
-     "/guides/claude-code-agent-teams"
-    ],
-    "sources": [
-     {
-      "label": "hermes: kanban",
-      "url": "https://hermesagent.com/docs/user-guide/features/kanban.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: security",
-      "url": "https://hermesagent.com/docs/user-guide/security.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: licence",
-      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: overview",
-      "url": "https://code.claude.com/docs/en/overview",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: cloud sessions",
-      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: llm gateway",
-      "url": "https://code.claude.com/docs/en/llm-gateway",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: authentication",
-      "url": "https://code.claude.com/docs/en/authentication",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: setup",
-      "url": "https://code.claude.com/docs/en/setup",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: memory",
-      "url": "https://code.claude.com/docs/en/memory",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: mcp",
-      "url": "https://code.claude.com/docs/en/mcp",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: scheduled tasks",
-      "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: remote control",
-      "url": "https://code.claude.com/docs/en/remote-control",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: permission modes",
-      "url": "https://code.claude.com/docs/en/permission-modes",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code docs: sandboxing",
-      "url": "https://code.claude.com/docs/en/sandboxing",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 104,
@@ -3784,7 +3532,7 @@
     "commands.openclaw-sandbox",
     "agents.openclaw"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "OpenClaw review for anyone weighing self-hosting",
     "nav": "openclaw review",
@@ -4046,7 +3794,7 @@
    "search": "openclaw heartbeat",
    "volume": 390,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw heartbeat.md",
     "openclaw heartbeat interval"
@@ -4056,48 +3804,7 @@
     "commands.openclaw-heartbeat"
    ],
    "written": true,
-   "draft": {
-    "title": "What replaced OpenClaw heartbeat and HEARTBEAT.md?",
-    "nav": "heartbeat changes",
-    "h1": "what happened to openclaw heartbeat?",
-    "description": "Find out how old heartbeat settings become automation jobs, why edits to HEARTBEAT.md have no effect and how to budget for recurring checks.",
-    "og_line": "openclaw no longer reads heartbeat.md.",
-    "tags": [
-     "openclaw",
-     "automations",
-     "heartbeat"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-clock",
-      "s-coins"
-     ],
-     "bubble": "every thirty minutes?"
-    },
-    "questions": [
-     "what replaced heartbeat in openclaw?",
-     "why did edits to heartbeat.md stop working?",
-     "what does doctor convert, and can i undo the upgrade?",
-     "why is the proactive check off on a new install?",
-     "how do i estimate tokens per check and per day?",
-     "how do i enable the job, and how often will it run?"
-    ],
-    "table": "Compare old heartbeat settings, HEARTBEAT.md and the new proactive check by what OpenClaw reads now, migration step, starting state and interval once enabled.",
-    "risk": "The conversion to automation jobs is one-way. Save the old settings before running the fix and budget for checks every 30 minutes if you enable the default job.",
-    "related": [
-     "/guides/openclaw-hooks",
-     "/guides/openclaw-mission-control",
-     "/vs/openclaw-vs-n8n"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: heartbeat migration",
-      "url": "https://docs.openclaw.ai/gateway/heartbeat.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 126,
@@ -4264,7 +3971,7 @@
    "search": "hermes agent vps",
    "volume": 390,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "hermes vps",
     "hermes agent server",
@@ -4277,84 +3984,7 @@
     "commands.hermes-permissions"
    ],
    "written": true,
-   "draft": {
-    "title": "How to run Hermes Agent on a VPS after you log out",
-    "nav": "hermes on a vps",
-    "h1": "how to set up hermes agent on a linux vps",
-    "description": "Install Hermes Agent over SSH, choose a service that survives logout and keep the web app on port 9120 out of public reach.",
-    "og_line": "log out without stopping the gateway.",
-    "tags": [
-     "hermes",
-     "vps",
-     "linux"
-    ],
-    "art": {
-     "label": "Hermes Agent",
-     "props": [
-      "s-server",
-      "p-shield"
-     ],
-     "bubble": "still running after logout?"
-    },
-    "questions": [
-     "which linux user should run hermes on my vps?",
-     "why use ssh instead of the browser console?",
-     "how do i install hermes on linux or start setup in docker?",
-     "how do i keep the user service running after i log out?",
-     "when should i install a system service that starts at boot?",
-     "why should i keep port 9120 off the public internet?",
-     "when is hermes cloud worth choosing instead?"
-    ],
-    "table": "Compare a Linux user service with linger and a system service by account, setup command, need for sudo, behavior after logout and startup at boot.",
-    "risk": "Never forward the web app on port 9120 to the internet without TLS. Use SSH for setup because a browser console can corrupt pasted commands.",
-    "related": [
-     "/guides/openclaw-mac-mini",
-     "/guides/openclaw-architecture",
-     "/guides/claude-code-tmux"
-    ],
-    "sources": [
-     {
-      "label": "hermes: gateway docs",
-      "url": "https://hermesagent.com/docs/user-guide/messaging.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: gateway docs",
-      "url": "https://hermesagent.com/docs/guides/team-telegram-assistant.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: docker",
-      "url": "https://hermesagent.com/docs/user-guide/docker.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: webapp authentication",
-      "url": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: mobile",
-      "url": "https://hermesagent.com/docs/user-guide/mobile.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: installation",
-      "url": "https://hermesagent.com/docs/getting-started/installation.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: official domains",
-      "url": "https://hermesagent.com/docs/getting-started/official-domains.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "hermes: security",
-      "url": "https://hermesagent.com/docs/user-guide/security.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 131,
@@ -4376,7 +4006,7 @@
     "commands.hermes-mobile",
     "commands.hermes-install"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to connect the Hermes Agent mobile app to your gateway",
     "nav": "hermes on mobile",
@@ -4601,7 +4231,7 @@
    "search": "openclaw change model",
    "volume": 320,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "how to change model in openclaw",
     "openclaw switch model",
@@ -4613,53 +4243,7 @@
     "commands.openclaw-openrouter"
    ],
    "written": true,
-   "draft": {
-    "title": "How to change the model in OpenClaw for one chat or for good",
-    "nav": "change models",
-    "h1": "how to change the model in openclaw",
-    "description": "Switch models for one chat or set a new default. Fix “model is not allowed” and see what to try when you hit a spending limit.",
-    "og_line": "one chat or every new chat.",
-    "tags": [
-     "openclaw",
-     "models",
-     "openrouter"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "s-signpost",
-      "p-bubbles"
-     ],
-     "bubble": "just this chat?"
-    },
-    "questions": [
-     "how do i change models for one chat?",
-     "how do i make that model the default?",
-     "why did openclaw stop picking a model for me?",
-     "how do i fix “model is not allowed”?",
-     "how do i see which fallbacks are set?",
-     "which fallback can i switch to when a provider hits its limit?"
-    ],
-    "table": "Compare switching in chat, setting a default and looking up fallbacks by task, command, where to run it and what changes.",
-    "risk": "A new default affects future chats. Try the model in the current chat before changing the default.",
-    "related": [
-     "/guides/openclaw-architecture",
-     "/guides/openclaw-web-search",
-     "/guides/claude-code-openrouter"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: models",
-      "url": "https://docs.openclaw.ai/concepts/models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: openrouter",
-      "url": "https://docs.openclaw.ai/providers/openrouter.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 136,
@@ -4985,7 +4569,7 @@
    "search": "openclaw commands",
    "volume": 390,
    "difficulty": 19,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw cli commands",
     "openclaw slash commands",
@@ -4997,125 +4581,7 @@
     "commands.openclaw-gateway-restart-stop"
    ],
    "written": true,
-   "draft": {
-    "title": "OpenClaw commands for the terminal and chat",
-    "nav": "command cheat sheet",
-    "h1": "openclaw commands and slash commands by task",
-    "description": "Find the command for the job in separate terminal and chat tables. See which commands reset a session, stop a run or delete local data.",
-    "og_line": "a fresh chat archives the old session.",
-    "tags": [
-     "openclaw",
-     "cli",
-     "slash-commands"
-    ],
-    "art": {
-     "label": "OpenClaw",
-     "props": [
-      "p-laptop",
-      "p-bubbles"
-     ],
-     "bubble": "where do i type it?"
-    },
-    "questions": [
-     "which openclaw commands do i run in the terminal?",
-     "which slash commands work in chat?",
-     "how do i see my model and remaining quota?",
-     "how do i stop a run without resetting the chat?",
-     "what's the difference between /new, /reset and /compact?",
-     "how do i restart the gateway without cutting off active work?",
-     "which uninstall command deletes local data?"
-    ],
-    "table": "Group terminal commands and chat commands in two separate tables with columns for task, command, what changes and a deletion warning where needed.",
-    "risk": "Uninstalling OpenClaw removes the gateway and local data. Removing just the gateway service keeps settings, plugins, sessions and workspaces.",
-    "related": [
-     "/guides/restart-openclaw",
-     "/guides/openclaw-gateway-token",
-     "/guides/openclaw-plugins",
-     "/guides/openclaw-telegram"
-    ],
-    "sources": [
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/onboard.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/status.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/doctor.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: gateway service",
-      "url": "https://docs.openclaw.ai/cli/gateway/service.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: restart and supervision",
-      "url": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/gateway/troubleshooting.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/dashboard.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/security.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/update.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/uninstall.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/channels.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: telegram setup",
-      "url": "https://docs.openclaw.ai/channels/telegram/setup.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/models.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: cli reference",
-      "url": "https://docs.openclaw.ai/cli/health.md",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "openclaw: slash commands",
-      "url": "https://docs.openclaw.ai/tools/slash-commands.md",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "reviewed": "2026-12-29"
   },
   {
    "order": 141,
@@ -5136,7 +4602,7 @@
     "commands.openclaw-docker",
     "commands.openclaw-sandbox"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to run OpenClaw with Docker Compose",
     "nav": "docker compose",
@@ -5209,7 +4675,7 @@
     "commands.openclaw-mcp",
     "commands.openclaw-hooks"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Can OpenClaw connect to Home Assistant?",
     "nav": "home assistant",
@@ -5288,7 +4754,7 @@
     "commands.grok-bot-which-surfaces",
     "commands.grok-bot-security"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Grok Bot for Windows on x64 and ARM64 PCs",
     "nav": "grok bot for windows",
@@ -5367,7 +4833,7 @@
     "commands.openclaw-install-errors",
     "commands.openclaw-install"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to fix the OpenClaw “command not found” error",
     "nav": "command not found",
@@ -5447,7 +4913,7 @@
     "commands.openclaw-system-requirements",
     "commands.openclaw-raspberry-pi"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "OpenClaw system requirements by workload",
     "nav": "system requirements",
@@ -5521,7 +4987,7 @@
     "commands.openclaw-gateway-errors",
     "commands.openclaw-gateway-token"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to fix OpenClaw error 1008 “pairing required”",
     "nav": "pairing required",
@@ -5813,7 +5279,67 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/openclaw-ios",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-ios.json",
+   "cluster": "openclaw help",
+   "search": "openclaw ios",
+   "volume": 390,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "openclaw iphone app",
+    "openclaw android app",
+    "openclaw mobile app"
+   ],
+   "must_have": "where the real app is, which ios it needs, the setup in order, what the phone lets the agent use, what works when the computer at home is off, and android in one section",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 151,
+   "page": "/guides/openclaw-codex",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-codex.json",
+   "cluster": "openclaw help",
+   "search": "openclaw codex",
+   "volume": 390,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "openclaw codex oauth",
+    "openclaw chatgpt subscription",
+    "codex vs openclaw"
+   ],
+   "must_have": "the plugin and sign-in commands, how to see codex is really the runtime, what a chatgpt plan covers and where it stops, and codex as the worker for one coding job",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 152,
+   "page": "/guides/openclaw-macos-app",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-macos-app.json",
+   "cluster": "openclaw help",
+   "search": "openclaw macos app",
+   "volume": 320,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "install openclaw on mac 260/16",
+    "openclaw mac app",
+    "openclaw mac download"
+   ],
+   "must_have": "app or terminal in one table, the macos version each needs, which download fits which mac, the first run, the permissions worth refusing, and taking it off again",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 118
+ "written": 129
 }

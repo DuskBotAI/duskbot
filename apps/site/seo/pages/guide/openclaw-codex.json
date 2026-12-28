@@ -1,0 +1,264 @@
+{
+  "path": "/guides/openclaw-codex",
+  "type": "guide",
+  "title": "How to run OpenClaw on Codex with a ChatGPT plan",
+  "nav": "openclaw and codex",
+  "h1": "how do i use codex in openclaw?",
+  "description": "Set up Codex OAuth or an API key in OpenClaw, see which account pays for a reply and hand Codex one coding job without changing your usual model.",
+  "keyword": "openclaw codex",
+  "keywords": [
+    "openclaw codex oauth",
+    "openclaw chatgpt subscription",
+    "codex vs openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "codex",
+    "chatgpt",
+    "how to"
+  ],
+  "related": [
+    "/guides/codex-usage-reset",
+    "/ai-plans/codex",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-key",
+      "p-laptop"
+    ],
+    "bubble": "which account pays?"
+  },
+  "og_line": "same model, different bill.",
+  "answer": "openclaw can use your chatgpt plan’s codex allowance.[^2] enable the official `@openclaw/codex` plugin and run `openclaw models auth login --provider openai` on the computer running openclaw.[^commands.openclaw-codex.oauth][^1] pick an `openai/gpt-*` model, then send `/status` in chat. look for `Runtime: OpenAI Codex` and the sign-in you expected.[^commands.openclaw-codex.runtime_check][^2]",
+  "table": {
+    "h": "which account pays for my openclaw replies?",
+    "intro": "read the runtime and sign-in together in `/status`. the same model can use your plan for one reply and an api key for the next.[^4][^commands.openclaw-codex.profile_fallback]",
+    "cols": [
+      "what you see",
+      "what pays for the reply",
+      "where to look next"
+    ],
+    "rows": [
+      {
+        "label": "codex runtime with codex oauth",
+        "cells": [
+          "your codex allowance or eligible credits",
+          "in chatgpt, open **Settings** > **Usage** for your remaining allowance and reset times"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "codex runtime with an api key",
+        "cells": [
+          "the key’s openai platform project",
+          "if you expected your plan, choose the subscription in the chat’s model and account picker"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "openclaw runtime with codex oauth",
+        "cells": [
+          "your codex allowance still applies",
+          "look for a custom endpoint or request override if you expected codex to run the task"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "either runtime with **Sign in with ChatGPT**",
+        "cells": [
+          "eligible chatgpt plan usage through token sharing",
+          "find the weekly app limit in chatgpt under **Settings** > **Usage**. openclaw doesn’t show it"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i turn on the openclaw codex plugin?",
+      "md": "**openclaw can install the official plugin for you when you connect your subscription.**[^5] openclaw handles chat channels, session files, model selection, approvals and the transcript you see. codex runs the task, resumes the thread, picks up after tool calls and compacts the conversation.[^1]\n\non the computer running your [openclaw gateway](/guides/openclaw-tutorial), you’ll need gateway administrator access. run `openclaw plugins list` in a terminal and look for `codex` in the list.[^6][^7]\n\nif it’s missing, use the exact package name below. plugins run code on the gateway computer.[^commands.openclaw-codex.install][^6]\n\n```sh\nopenclaw plugins install @openclaw/codex\n```\n\nif it’s there but disabled, turn it on with this command.[^commands.openclaw-codex.enable][^6]\n\n```sh\nopenclaw plugins enable codex\n```\n\nif `plugins.allow` has entries, include `codex` there. an empty list lets installed plugins load automatically. `plugins.deny` takes priority.[^1][^6]\n\nthe plugin comes with a codex executable. you can skip a separate cli installation for this setup.[^1]"
+    },
+    {
+      "h": "how do i sign in with chatgpt or an api key?",
+      "md": "**choose one login command. codex oauth is the default.** if you have several agents, add `--agent <id>` to the login command, replacing `<id>` with the agent’s id.[^2][^8]\n\n**chatgpt plan.** check openai’s current terms before using your subscription. run this on the gateway computer.[^commands.openclaw-codex.oauth]\n\n```sh\nopenclaw models auth login --provider openai\n```\n\napprove the one-time device code in a browser. if openclaw runs on a server, you can use your laptop’s browser. when openai turns device-code login off, sign-in falls back to a local browser.[^2]\n\n**api key.** openai bills the api project separately.[^plans.chatgpt.facts.key] get a key from the openai platform dashboard, then enter it at the terminal prompt.[^5][^commands.openclaw-codex.api_key]\n\n```sh\nopenclaw models auth login --provider openai --method api-key\n```\n\nrun `openclaw models auth list --provider openai` to find the saved profile.[^5][^8]"
+    },
+    {
+      "h": "how do i choose a model and confirm codex is running?",
+      "md": "**send `/status` in the chat you want to use and look for `Runtime: OpenAI Codex` in the reply.** the model name alone can’t tell you.[^commands.openclaw-codex.runtime_check][^4]\n\nnew subscription setups start with `openai/gpt-6-astra` as the default. signing in again keeps your current model. list your choices in the terminal.[^5][^4]\n\n```sh\nopenclaw models list --provider openai\n```\n\nto change the default model, run the command below. replace the model name if your account lacks astra. scheduled jobs that follow the default will switch too.[^9][^10]\n\n```sh\nopenclaw models set openai/gpt-6-astra\n```\n\nlet active work finish. in an existing chat, send `/new default` on its own. it archives that session and clears its pinned model.[^11][^15]\n\nby default, local codex can run commands with full access to the computer without asking.[^commands.openclaw-codex.local_default] openclaw doesn’t isolate `HOME`. when codex runs `gh`, `git` or cloud command-line tools, they can read your settings and tokens.[^commands.openclaw-codex.home_access]\n\nfor a first reply, choose **Permissions** > **Read only** in the chat box. ask a short question, then send `/status` again.[^12][^2]\n\nsend `/codex binding` to see the attached codex thread and its model settings. neither status nor binding tells you the charge for a completed request.[^1]"
+    },
+    {
+      "h": "why is openclaw using the wrong runtime or account?",
+      "md": "**look at the connection first if the runtime is wrong. look at the saved accounts if the bill is wrong.**[^4]\n\n- **codex is missing from the provider list.** that’s expected. choose an `openai/gpt-*` model. `codex` is the runtime.[^15]\n- **the runtime still says openclaw.** with the runtime unset or `auto`, codex needs an official openai or chatgpt https responses endpoint. custom headers or timeouts can keep the task on openclaw even with `agentRuntime.id` set to `\"codex\"`.[^14]\n- **codex won’t connect.** as the owner, send `/codex status` for the connection, account and rate limits. verify the plugin is enabled and allowed. custom, remote and macos desktop app-servers need codex `0.149.0` or newer.[^13][^15]\n- **an api key took over.** look for a backup key in `auth.order.openai`. to exclude it from that order, list only your subscription profile. an agent’s own account order takes priority over the shared setting.[^16][^4]"
+    },
+    {
+      "h": "how much of my chatgpt plan does openclaw use?",
+      "md": "**a long debugging job can use far more of your allowance than a short question.** the model, files, chat history and tool results all affect usage.[^3]\n\nfor gpt-6 astra, openai estimates 5 to 45 local messages per five hours on plus and standard business.[^commands.openclaw-codex.astra_estimate] that’s an estimate for local codex messages. there’s no fixed number of openclaw replies. weekly limits can apply too. pro has no five-hour limit.[^3]\n\nopenai lists codex access on free and go for the desktop app, subject to rollout. plus includes the cli and web as well.[^3]\n\non plus and pro, eligible codex requests can automatically spend credits you already have after included usage runs out.[^3] if you hit a codex limit, openclaw tries the next saved profile in order. the model and runtime stay the same.[^commands.openclaw-codex.profile_fallback]\n\nif `openclaw models status` shows `blocked:subscription_limit`, read the [reset time](/guides/codex-usage-reset) on that line. signing in again won’t bring it forward.[^5]\n\ncodex oauth can also cover image generation and transcription when your account allows them. text-to-speech needs a separate credential.[^2]"
+    },
+    {
+      "h": "can i give codex one coding job and keep my usual model?",
+      "md": "**yes. ask your agent to send codex a one-off task through the agent client protocol (acp).** your agent gets the result and writes the reply you see.[^22][^20]\n\nacp runs on the gateway computer, outside the openclaw sandbox. use a trusted project. hooks in `.codex/config.toml` can run commands as soon as the session opens without asking you.[^20]\n\n**Full access** lets the requesting agent use file tools everywhere, subject to required workspace limits. nobody reviews its commands.[^12] choosing this mode also lets the agent install plugins that run code on the gateway computer.[^commands.openclaw-codex.full_access_plugins]\n\nthe requesting chat needs **Full access**, which requires `operator.admin` rights. a sandboxed chat can’t start an acp job.[^12][^20]\n\n[install the codex cli](/guides/install-codex-cli) on the gateway computer.[^18] then install and enable the official acp plugin there.[^17]\n\n```sh\nopenclaw plugins install @openclaw/acpx\nopenclaw config set plugins.entries.acpx.enabled true\n```\n\ninclude `acpx` in any nonempty `plugins.allow` list.[^17] send `/acp doctor` in chat. by default, it checks the first agent in `acp.allowedAgents`, or `codex` if that setting is unset.[^commands.openclaw-codex.acp_probe] if the backend isn’t ready, fix the reported problem and run it again.[^17]\n\ncodex needs its own sign-in for acp. openclaw doesn’t copy your cli login into acp’s separate `CODEX_HOME`.[^17] if you can’t sign in there and don’t need the handoff, use `/codex bind` in a separate chat to work with codex directly.[^18][^22]\n\nthe manual command `/acp spawn codex --mode oneshot --thread off` starts an unbound session.[^19] for a result through your usual agent, send this message with your project in the agent’s workspace.[^19][^commands.openclaw-codex.one_shot]\n\n```text\nuse sessions_spawn with runtime: \"acp\", agentId: \"codex\", mode: \"run\".\nfind the test that covers an expired sign-in link.\ntell me the file and what it checks. if there isn't one, say so.\ndon't edit files or run commands.\n```\n\na successful handoff returns a `childSessionKey` to the agent.[^20] the default `approve-reads` policy allows reads and asks about writes and commands. if nobody can receive a required prompt, the job fails.[^18]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is sign in with chatgpt the same as codex oauth?",
+      "a": "no. the separate `--method siwc` option needs permission to share plan usage. approving identity alone saves the account but won’t let it answer. for codex login, use the default `oauth` method.[^2][^5]"
+    },
+    {
+      "q": "can openclaw reuse my existing codex cli login?",
+      "a": "cli setup keeps each agent’s login separate by default.[^5] if no openclaw account is selected, set `appServer.homeScope: \"user\"` in the codex plugin to share your login, settings and threads over `stdio` or `unix`.[^commands.openclaw-codex.cli_login][^23]\n\nto import only the login, stop the gateway. replace `<codex-home>` and `<agent-id>` with your codex folder and agent id. review the plan before running the second command. `--yes` skips confirmation.[^24]\n\n`openclaw migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai`[^commands.openclaw-codex.import_plan]\n\n`openclaw migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes`[^commands.openclaw-codex.import_login]"
+    },
+    {
+      "q": "does a local codex review count as a github review?",
+      "a": "no. reviews outside github use your general allowance.[^3] in a codex chat, send `/codex review` to review uncommitted changes in the thread’s checkout. the first reply confirms the review started. the findings come later.[^13]"
+    },
+    {
+      "q": "does openclaw send my codex logs to openai?",
+      "a": "the `/codex diagnostics` command asks before uploading thread logs to openai.[^13] openclaw separately reports installation counts, update checks and update outcomes by default. those reports exclude prompts and messages. `openclaw telemetry off` stops installation counts and optional feature statistics. setting `update.checkOnStart: false` stops gateway telemetry and automatic updates.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw codex plugin, runtime checks and native tools",
+      "url": "https://docs.openclaw.ai/plugins/codex-harness",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on codex login, chatgpt token sharing and api keys",
+      "url": "https://docs.openclaw.ai/providers/openai/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex plans, included usage, credits and reviews",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw runtime selection and which openai account pays",
+      "url": "https://docs.openclaw.ai/providers/openai/runtimes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw openai setup and subscription login recovery",
+      "url": "https://docs.openclaw.ai/providers/openai/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw plugin installation, access lists and permissions",
+      "url": "https://docs.openclaw.ai/tools/plugin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw commands for listing installed and enabled plugins",
+      "url": "https://docs.openclaw.ai/cli/plugins/list",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw model commands and saved account profiles",
+      "url": "https://docs.openclaw.ai/cli/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw default openai models and astra selection",
+      "url": "https://docs.openclaw.ai/providers/openai/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on which chats and scheduled jobs inherit a model change",
+      "url": "https://docs.openclaw.ai/gateway/config-agents/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw chat commands for new sessions and status",
+      "url": "https://docs.openclaw.ai/tools/slash-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw session permissions and access to external agents",
+      "url": "https://docs.openclaw.ai/gateway/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw codex commands, native reviews and diagnostic uploads",
+      "url": "https://docs.openclaw.ai/plugins/codex-harness/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw codex routing and request overrides",
+      "url": "https://docs.openclaw.ai/plugins/codex-harness/routing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fixes for codex runtime and connection problems",
+      "url": "https://docs.openclaw.ai/plugins/codex-harness/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw account order and api-key backup after a usage limit",
+      "url": "https://docs.openclaw.ai/concepts/model-failover",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw acp plugin installation and host requirements",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw acpx setup and default permission requests",
+      "url": "https://docs.openclaw.ai/tools/acp-agents-setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw one-off acp commands and session settings",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw acp task delivery, host access and project hooks",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/delivery",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw telemetry defaults and opt-out settings",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on native codex and external acp sessions",
+      "url": "https://docs.openclaw.ai/tools/acp-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on sharing the codex cli login, settings and threads",
+      "url": "https://docs.openclaw.ai/plugins/codex-harness/native-features",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw migration requirements and credential import flags",
+      "url": "https://docs.openclaw.ai/cli/migrate",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

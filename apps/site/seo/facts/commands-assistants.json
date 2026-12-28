@@ -88,6 +88,13 @@
      "label": "openclaw: node compatibility on macos",
      "checked": "2026-12-29",
      "quote": "Official Node 24+ macOS binaries are built for **macOS 13.5+**, the oldest release Node supports."
+    },
+    "zsh_path": {
+     "value": "if openclaw is missing from path, the installer prints the line to add to the zsh profile",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: installer scripts",
+     "checked": "2026-12-29",
+     "quote": "If `openclaw` is not on your `PATH`, prints the line to add to your shell profile. For zsh, that is `${ZDOTDIR:-$HOME}/.zshrc`."
     }
    }
   },
@@ -158,6 +165,122 @@
      "command": "curl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install.sh | bash -s -- --verbose",
      "os": "linux",
      "risk": "pipes a remote script straight into the shell"
+    },
+    "unix_path": {
+     "value": "add npm's global bin folder to the search path in zsh or bash",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: shell search path",
+     "checked": "2026-12-29",
+     "command": "export PATH=\"$(npm prefix -g)/bin:$PATH\"",
+     "quote": "export PATH=\"$(npm prefix -g)/bin:$PATH\""
+    },
+    "windows_path": {
+     "value": "windows uses the npm prefix itself as the command folder",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: windows command folder",
+     "checked": "2026-12-29",
+     "command": "npm config get prefix",
+     "quote": "Run `npm config get prefix` and add that directory to your user PATH (no `\\bin` suffix needed on Windows), then reopen PowerShell."
+    },
+    "windows_cmd": {
+     "value": "run the default npm command file to verify openclaw without changing powershell policy",
+     "source": "https://docs.openclaw.ai/platforms/windows.md",
+     "label": "openclaw: powershell execution policy",
+     "checked": "2026-12-29",
+     "command": "& \"$env:APPDATA\\npm\\openclaw.cmd\" --version",
+     "quote": "& \"$env:APPDATA\\npm\\openclaw.cmd\" --version"
+    },
+    "verify_cli": {
+     "value": "print the openclaw version to verify the terminal command",
+     "source": "https://docs.openclaw.ai/install.md",
+     "label": "openclaw: verify the install",
+     "checked": "2026-12-29",
+     "command": "openclaw --version",
+     "quote": "## Verify the install\n\n```bash\nopenclaw --version\n```"
+    },
+    "npm12_incomplete": {
+     "value": "npm 12 can exit successfully while leaving openclaw incomplete if its install scripts are blocked",
+     "source": "https://docs.openclaw.ai/install/updating.md",
+     "label": "openclaw: incomplete npm 12 installs",
+     "checked": "2026-12-29",
+     "risk": "a successful npm exit can hide an incomplete installation",
+     "quote": "Under npm 12, `--allow-scripts=openclaw` is required: without it, npm exits 0\nbut leaves the install incomplete."
+    },
+    "legacy_npm": {
+     "value": "npm 11.15 and earlier use the global install command without the scripts option",
+     "source": "https://docs.openclaw.ai/install/updating/update-methods.md",
+     "label": "openclaw: earlier npm versions",
+     "checked": "2026-12-29",
+     "command": "npm i -g openclaw@latest",
+     "risk": "install scripts can run package code on your computer",
+     "quote": "| npm 11.15 and earlier          | `npm i -g openclaw@latest`"
+    },
+    "local_bin": {
+     "value": "the local prefix installer puts commands under the openclaw home folder by default",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: local prefix installer",
+     "checked": "2026-12-29",
+     "command": "export PATH=\"$HOME/.openclaw/bin:$PATH\"",
+     "quote": "If `<prefix>/bin` is not on your `PATH`, run the command it prints. To keep it, add `export PATH=\"$HOME/.openclaw/bin:$PATH\"` to `~/.zshrc` or `~/.bashrc`."
+    },
+    "installer_rerun": {
+     "value": "rerunning the standard installers updates openclaw, keeps configuration and runs doctor repairs",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: rerunning the installer",
+     "checked": "2026-12-29",
+     "risk": "repairs can change configuration and a running gateway restarts",
+     "quote": "If you run an installer again, it updates OpenClaw and keeps your config. `install.sh` and\n`install.ps1` also run `openclaw doctor --fix`. A running Gateway restarts on its saved\nport."
+    },
+    "security_versions": {
+     "value": "use node 24.24.0 or newer on 24.x or 26.15.1 or newer on 26.x for security fixes",
+     "source": "https://docs.openclaw.ai/install/node-compatibility.md",
+     "label": "openclaw: recommended node security updates",
+     "checked": "2026-12-29",
+     "quote": "Node **24.24.0+** or **26.15.1+** is strongly recommended."
+    },
+    "git_unix_path": {
+     "value": "the git method puts the command at ~/.local/bin/openclaw on macos and linux",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: git install on macos and linux",
+     "checked": "2026-12-29",
+     "quote": "`git`: clones the repository, builds it, and creates `~/.local/bin/openclaw`."
+    },
+    "git_windows_path": {
+     "value": "the windows git installer creates openclaw.cmd in the user's .local\\bin folder",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: git install on windows",
+     "checked": "2026-12-29",
+     "quote": "`git`: clones the repository, builds it, and creates `%USERPROFILE%\\.local\\bin\\openclaw.cmd`."
+    },
+    "installer_path_line": {
+     "value": "install.sh prints the shell profile line when openclaw is missing from path",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: installer path instructions",
+     "checked": "2026-12-29",
+     "quote": "If `openclaw` is not on your `PATH`, prints the line to add to your shell profile."
+    },
+    "zsh_rehash": {
+     "value": "refresh command lookup in zsh after adding the npm bin folder to path",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: refresh zsh command lookup",
+     "checked": "2026-12-29",
+     "command": "rehash",
+     "quote": "Then open a new terminal (or run `rehash` in zsh / `hash -r` in bash)."
+    },
+    "bash_hash_reset": {
+     "value": "refresh command lookup in bash after adding the npm bin folder to path",
+     "source": "https://docs.openclaw.ai/install/node.md",
+     "label": "openclaw: refresh bash command lookup",
+     "checked": "2026-12-29",
+     "command": "hash -r",
+     "quote": "Then open a new terminal (or run `rehash` in zsh / `hash -r` in bash)."
+    },
+    "linux_prefix_repair": {
+     "value": "on linux, install.sh can switch a root-owned npm prefix to ~/.npm-global and update the shell profile",
+     "source": "https://docs.openclaw.ai/install/installer.md",
+     "label": "openclaw: linux npm permissions repair",
+     "checked": "2026-12-29",
+     "quote": "npm's global directory belongs to root. `install.sh` can switch it to `~/.npm-global` and update your shell profile. With nvm, it uses an nvm Node version instead."
     }
    }
   },
@@ -202,6 +325,85 @@
      "source": "https://docs.openclaw.ai/install.md",
      "label": "openclaw: system requirements",
      "checked": "2026-12-28"
+    },
+    "local_chat_minimum": {
+     "value": "the smallest recommended local chat model needs 8 gib of memory",
+     "source": "https://docs.openclaw.ai/gateway/local-models.md",
+     "label": "openclaw: local models",
+     "checked": "2026-12-29",
+     "quote": "The smallest recommended model needs 8 GiB of memory. Larger ones need more."
+    },
+    "node_security_versions": {
+     "value": "use node 24.24.0 or newer on 24.x or node 26.15.1 or newer for security",
+     "source": "https://docs.openclaw.ai/install/node-compatibility.md",
+     "label": "openclaw: node compatibility",
+     "checked": "2026-12-29",
+     "quote": "Node **24.24.0+** or **26.15.1+** is strongly recommended."
+    },
+    "auto_profile": {
+     "value": "the gateway defaults to auto, using lean below 8 gib and standard otherwise",
+     "source": "https://docs.openclaw.ai/gateway/config-gateway.md",
+     "label": "openclaw: gateway resource profiles",
+     "checked": "2026-12-29",
+     "quote": "`auto` (default) | Uses `lean` below 8 GiB of memory, otherwise `standard`."
+    },
+    "heap_limits": {
+     "value": "gateway status shows the configured and recommended heap limits, not current memory use",
+     "source": "https://docs.openclaw.ai/cli/gateway/query.md",
+     "label": "openclaw: gateway status",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway status",
+     "quote": "`Gateway heap:` (`service.gatewayHeap` in JSON) shows the configured heap limit\n  and the recommended one, not current memory use."
+    },
+    "local_download": {
+     "value": "the smallest managed qwen chat download is about 2.7 gb and needs 8 gib of host memory",
+     "source": "https://docs.openclaw.ai/plugins/llama-cpp.md",
+     "label": "openclaw: managed local models",
+     "checked": "2026-12-29",
+     "quote": "Qwen3.5 4B Q4_K_M       | About 2.7 GB  | 8 GiB"
+    },
+    "mac_app": {
+     "value": "the mac app needs macos 26.2 from release 2026.10.10 onward",
+     "source": "https://docs.openclaw.ai/platforms/macos.md",
+     "label": "openclaw: macos requirements",
+     "checked": "2026-12-29",
+     "quote": "**2026.10.10** and later, and builds from `main` | macOS 26.2 (Tahoe)"
+    },
+    "windows_hub": {
+     "value": "windows hub supports windows 10 20h2 or newer and windows 11",
+     "source": "https://docs.openclaw.ai/platforms/windows.md",
+     "label": "openclaw: windows hub",
+     "checked": "2026-12-29",
+     "quote": "Windows Hub is the native companion app for Windows 10 20H2+ and Windows 11."
+    },
+    "session_disk_budget": {
+     "value": "the default session disk budget is 10gb per agent",
+     "source": "https://docs.openclaw.ai/concepts/session.md",
+     "label": "openclaw: session maintenance",
+     "checked": "2026-12-29",
+     "risk": "automatic cleanup can permanently delete sessions archived by the entry limit",
+     "quote": "`maxDiskBytes`                  | `10gb`    | Disk budget per agent. Above it, old history and then sessions archived by `maxEntries` are deleted."
+    },
+    "pressure_levels": {
+     "value": "the gateway warns at 80% of a memory limit and reports critical pressure at 90%",
+     "source": "https://docs.openclaw.ai/gateway/diagnostics.md",
+     "label": "openclaw: memory pressure",
+     "checked": "2026-12-29",
+     "quote": "The Gateway warns at 80% of a memory limit and reports critical pressure at 90%."
+    },
+    "llama_linux": {
+     "value": "managed llama.cpp on linux needs glibc 2.34+ on x64 or 2.38+ on arm64, openmp and openssl 3",
+     "source": "https://docs.openclaw.ai/plugins/llama-cpp.md",
+     "label": "openclaw: managed llama.cpp requirements on linux",
+     "checked": "2026-12-29",
+     "quote": "glibc 2.34 or later on x64, 2.38 or later on arm64. Install OpenMP (`libgomp1` on Debian/Ubuntu) and OpenSSL 3 (`libssl3t64` or `libssl3`) before setup; minimal servers may lack them."
+    },
+    "update_location": {
+     "value": "the hosted service keeps approximate location with each recorded update check for three months, even with do not track set",
+     "source": "https://docs.openclaw.ai/gateway/telemetry.md",
+     "label": "openclaw: update check location and retention",
+     "checked": "2026-12-29",
+     "quote": "Cloudflare adds an approximate location to each recorded update check: country, region code, city, and time zone. This happens even with `DO_NOT_TRACK` set. The service does not store IP addresses or precise coordinates in analytics. Records are kept for **three months**."
     }
    }
   },
@@ -390,6 +592,149 @@
      "source": "https://docs.openclaw.ai/install/docker.md",
      "label": "openclaw: docker",
      "checked": "2026-12-28"
+    },
+    "build_memory": {
+     "value": "a local docker source build needs at least 6 gb of ram",
+     "source": "https://docs.openclaw.ai/install/docker/sandbox-and-troubleshooting.md",
+     "label": "openclaw: docker image builds",
+     "checked": "2026-12-29",
+     "risk": "a local build can run out of memory and exit with code 137",
+     "quote": "A local source image build needs at least 6 GB RAM. Use a larger machine class or a pre-built image and retry."
+    },
+    "checkout": {
+     "value": "get the compose files from the main branch",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: docker",
+     "checked": "2026-12-29",
+     "command": "git clone --depth 1 --branch main https://github.com/openclaw/openclaw.git",
+     "quote": "git clone --depth 1 --branch main https://github.com/openclaw/openclaw.git"
+    },
+    "sandbox_setup": {
+     "value": "opt in to agent sandbox setup before running the docker script",
+     "source": "https://docs.openclaw.ai/install/docker/compose-operations.md",
+     "label": "openclaw: docker sandbox setup",
+     "checked": "2026-12-29",
+     "command": "export OPENCLAW_SANDBOX=1",
+     "risk": "the gateway needs the host docker socket to create sandboxes",
+     "quote": "export OPENCLAW_SANDBOX=1"
+    },
+    "sandbox_failure": {
+     "value": "failed sandbox setup turns the default sandbox mode off",
+     "source": "https://docs.openclaw.ai/install/docker/compose-operations.md",
+     "label": "openclaw: failed docker sandbox setup",
+     "checked": "2026-12-29",
+     "risk": "commands can run outside the intended sandbox",
+     "quote": "If sandbox setup can't complete, the script sets `agents.defaults.sandbox.mode` to `off`."
+    },
+    "token_location": {
+     "value": "the gateway token is in the compose project's .env file",
+     "source": "https://docs.openclaw.ai/install/docker/compose-operations.md",
+     "label": "openclaw: compose gateway token",
+     "checked": "2026-12-29",
+     "risk": "the token grants access to the gateway",
+     "quote": "To find the Control UI token, read `OPENCLAW_GATEWAY_TOKEN` in `.env`."
+    },
+    "gateway_bind": {
+     "value": "the setup script uses lan inside the container so the published port works",
+     "source": "https://docs.openclaw.ai/install/docker/networking-and-storage.md",
+     "label": "openclaw: docker gateway binding",
+     "checked": "2026-12-29",
+     "risk": "keep the published gateway port private on a public server",
+     "quote": "`scripts/docker/setup.sh` defaults `OPENCLAW_GATEWAY_BIND=lan` so `http://127.0.0.1:18789` on the host works with Docker port publishing."
+    },
+    "apply_environment": {
+     "value": "recreate the gateway to load changes to the compose environment",
+     "source": "https://docs.openclaw.ai/install/docker/environment-variables.md",
+     "label": "openclaw: applying compose environment changes",
+     "checked": "2026-12-29",
+     "command": "docker compose up -d openclaw-gateway",
+     "quote": "After changing `.env` or Compose environment settings, run `docker compose up -d openclaw-gateway` to recreate the gateway with the new values. `docker compose restart` does not apply environment changes."
+    },
+    "sandbox_image": {
+     "value": "build the default sandbox image separately if it is missing",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup.md",
+     "label": "openclaw: default docker sandbox image",
+     "checked": "2026-12-29",
+     "command": "scripts/sandbox-setup.sh",
+     "quote": "The default image is `openclaw-sandbox:trixie-slim`, based on Debian 13. You must build it."
+    },
+    "sandbox_containers": {
+     "value": "list running docker sandboxes with the default name prefix",
+     "source": "https://docs.openclaw.ai/tools/multi-agent-sandbox-tools.md",
+     "label": "openclaw: verifying sandbox containers",
+     "checked": "2026-12-29",
+     "command": "docker ps --filter \"name=openclaw-sbx-\"",
+     "quote": "docker ps --filter \"name=openclaw-sbx-\""
+    },
+    "setup_rewrites_env": {
+     "value": "running setup again rewrites the compose environment file",
+     "source": "https://docs.openclaw.ai/install/docker/networking-and-storage.md",
+     "label": "openclaw: rerunning docker setup",
+     "checked": "2026-12-29",
+     "risk": "you can lose settings saved only in the file",
+     "quote": "The setup script rewrites `.env` from the shell and the defaults"
+    },
+    "clone_main": {
+     "value": "get the docker setup files from the main branch and enter the openclaw directory",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: get the docker setup files",
+     "checked": "2026-12-29",
+     "command": "git clone --depth 1 --branch main https://github.com/openclaw/openclaw.git\ncd openclaw",
+     "quote": "git clone --depth 1 --branch main https://github.com/openclaw/openclaw.git\ncd openclaw"
+    },
+    "change_image": {
+     "value": "change the image in .env, then pull and recreate the gateway with the existing compose files",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: change an existing docker image",
+     "checked": "2026-12-29",
+     "command": "docker compose pull openclaw-gateway openclaw-cli\ndocker compose stop openclaw-gateway\ndocker compose up -d openclaw-gateway",
+     "risk": "rerunning setup rewrites .env from the current shell and the defaults",
+     "quote": "For an existing installation, change `OPENCLAW_IMAGE` in `.env`, then pull and recreate the\nGateway with the same Compose files you already use:\n\n```bash\ndocker compose pull openclaw-gateway openclaw-cli\ndocker compose stop openclaw-gateway\ndocker compose up -d openclaw-gateway"
+    },
+    "mount_owner": {
+     "value": "rootful docker creates missing bind-mount folders as root, so the container's uid 1000 cannot write to them",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: prepare the host directories",
+     "checked": "2026-12-29",
+     "command": "sudo chown 1000:1000 -- \"$config_dir\" \"$workspace_dir\" \"$secrets_dir\"",
+     "risk": "use only for fresh, dedicated folders. keep ownership of existing project files intact",
+     "quote": "On rootful Docker Engine, Docker creates missing directories as\n`root`, but OpenClaw runs as `node` (UID 1000) and cannot write to them."
+    },
+    "weekly_refresh": {
+     "value": "openclaw rebuilds the latest image weekly with operating system security updates",
+     "source": "https://docs.openclaw.ai/install/docker/compose-operations.md",
+     "label": "openclaw: weekly image refreshes",
+     "checked": "2026-12-29",
+     "quote": "The `latest*`, `main*`, and `extended-stable*` moving tags are rebuilt weekly from the same release source, with current OS security updates."
+    },
+    "fixed_tags": {
+     "value": "version tags and dated image tags never change",
+     "source": "https://docs.openclaw.ai/install/docker/compose-operations.md",
+     "label": "openclaw: fixed image tags",
+     "checked": "2026-12-29",
+     "quote": "Version tags and dated `-rYYYYMMDD` tags never change. Pin one when you do not want to follow a moving tag."
+    },
+    "backup_dirs": {
+     "value": "back up the config, workspace and auth-profile secrets directories",
+     "source": "https://docs.openclaw.ai/install/docker-vm-runtime.md",
+     "label": "openclaw: persistent host state and backups",
+     "checked": "2026-12-29",
+     "quote": "export OPENCLAW_CONFIG_DIR=\"$HOME/.openclaw\"\nexport OPENCLAW_WORKSPACE_DIR=\"$HOME/.openclaw/workspace\"\nexport OPENCLAW_AUTH_PROFILE_SECRET_DIR=\"$HOME/.openclaw-auth-profile-secrets\"\n```\n\nTo use a data disk, change these paths before setup. Back up all three directories."
+    },
+    "stop_grace_period": {
+     "value": "the gateway can need 325 seconds to stop, so openclaw recommends a 340-second compose grace period",
+     "source": "https://docs.openclaw.ai/install/docker/compose-operations.md",
+     "label": "openclaw: gateway stop grace period",
+     "checked": "2026-12-29",
+     "risk": "stopping the gateway too soon can interrupt cleanup",
+     "quote": "The Gateway can need up to 325 seconds to save its state and stop. It does not wait for\nactive replies to finish. If Docker stops it sooner, cleanup can be cut short. Add this to\nyour Compose configuration:\n\n```yaml\nservices:\n  openclaw-gateway:\n    stop_grace_period: 340s"
+    },
+    "migration_exit": {
+     "value": "exit code 78 after an image upgrade can indicate a failed state migration",
+     "source": "https://docs.openclaw.ai/install/docker.md",
+     "label": "openclaw: state migration failures during image upgrades",
+     "checked": "2026-12-29",
+     "quote": "**If the Gateway keeps restarting or exits with code `78`**, it could not migrate the state\nsafely."
     }
    }
   },
@@ -1029,6 +1374,34 @@
      "label": "openclaw: how long a rate-limit fallback stays first",
      "checked": "2026-12-29",
      "quote": "the fallback is tried first for 10 minutes after its last use, up to 30 minutes in total."
+    },
+    "oversized_request": {
+     "value": "clear chat history for an oversized request, then switch to a higher limit if the first turn is still too large",
+     "source": "https://docs.openclaw.ai/concepts/model-failover.md",
+     "label": "openclaw: requests over the provider limit",
+     "checked": "2026-12-29",
+     "quote": "Use `/new` or `/reset` to clear the history. If the first turn is already too large, choose a model or provider with a higher limit."
+    },
+    "switch_cache": {
+     "value": "switching models mid-chat loses the provider’s prompt cache and can make replies slower and more expensive",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: switching models during a session",
+     "checked": "2026-12-29",
+     "quote": "Choose the model when you create a session if you can. Switching later keeps the conversation, but the reply can be slower and cost more, because the provider's prompt cache is lost."
+    },
+    "hosted_confirmation": {
+     "value": "the control ui asks before switching a chat with messages to a hosted model",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: confirmation before switching to a hosted model",
+     "checked": "2026-12-29",
+     "quote": "If a chat has messages, the Control UI asks before it switches to a hosted model. **Don't ask again** applies to this Gateway in this browser."
+    },
+    "billing_disable": {
+     "value": "billing failures disable the credential for 10 minutes",
+     "source": "https://docs.openclaw.ai/concepts/model-failover.md",
+     "label": "openclaw: billing failures and fallback providers",
+     "checked": "2026-12-29",
+     "quote": "Billing failures, such as \"insufficient credits\" or \"credit balance too low\", **disable** the credential for ten minutes, and OpenClaw moves to the next profile or provider."
     }
    }
   },
@@ -1727,6 +2100,29 @@
      "command": "openclaw mcp serve",
      "os": "any",
      "risk": "gives the connected client access to your chat channels"
+    },
+    "shared_login": {
+     "value": "openclaw shares the mcp sign-in by default",
+     "source": "https://docs.openclaw.ai/cli/mcp/transports.md",
+     "label": "openclaw: mcp transports and oauth",
+     "checked": "2026-12-29",
+     "risk": "other people using the gateway may use the same account",
+     "quote": "By default, everyone who uses OpenClaw shares\none sign-in."
+    },
+    "url_transport": {
+     "value": "openclaw defaults to sse for a remote mcp url",
+     "source": "https://docs.openclaw.ai/cli/mcp/transports.md",
+     "label": "openclaw: mcp transports and oauth",
+     "checked": "2026-12-29",
+     "quote": "Set `transport` to `\"streamable-http\"`. Without it, OpenClaw uses SSE."
+    },
+    "probe_offline": {
+     "value": "stop the gateway before a live mcp probe",
+     "source": "https://docs.openclaw.ai/cli/mcp/registry.md",
+     "label": "openclaw: mcp commands",
+     "checked": "2026-12-29",
+     "risk": "stopping the gateway pauses replies on all its channels",
+     "quote": "**While the Gateway runs,** `probe`, `doctor --probe`, and `configure --probe` do not\nwork, and `add` needs `--no-probe`. Stop the Gateway to test a server."
     }
    }
   },
@@ -1763,6 +2159,13 @@
      "checked": "2026-12-28",
      "command": "hooks.enabled",
      "os": "any"
+    },
+    "allowed_agents": {
+     "value": "omitting the webhook agent list allows all agents and an empty list allows none",
+     "source": "https://docs.openclaw.ai/gateway/config-hooks.md",
+     "label": "openclaw: webhook settings",
+     "checked": "2026-12-29",
+     "quote": "`allowedAgentIds`           | all                            | Agents that hooks can use. `[]` allows none."
     }
    }
   },
@@ -1885,6 +2288,66 @@
      "checked": "2026-12-29",
      "command": "openclaw cron edit <job-id> --every 2h",
      "quote": "openclaw cron edit <job-id> --every 2h"
+    },
+    "proactive_empty": {
+     "value": "the default proactive check skips runs while its scratch is empty",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: default proactive check",
+     "checked": "2026-12-29",
+     "quote": "It skips a run when its notes are empty."
+    },
+    "exec_followups": {
+     "value": "turn off background command completion notifications and check per-agent overrides",
+     "source": "https://docs.openclaw.ai/install/updating.md",
+     "label": "openclaw: background command follow-ups",
+     "checked": "2026-12-29",
+     "quote": "To avoid these extra model calls, set\n`tools.exec.notifyOnExit: false` and check per-agent overrides at\n`agents.entries.<id>.tools.exec.notifyOnExit`."
+    },
+    "active_hours": {
+     "value": "set the start, end and time zone for scheduled checks",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/schedules.md",
+     "label": "openclaw: active hours in the terminal",
+     "checked": "2026-12-29",
+     "quote": "--active-hours-start 08:00 \\\n  --active-hours-end 22:00 \\\n  --active-hours-timezone user"
+    },
+    "manual_hours": {
+     "value": "manual runs also respect the job's active hours",
+     "source": "https://docs.openclaw.ai/cli/cron.md",
+     "label": "openclaw: manual runs and active hours",
+     "checked": "2026-12-29",
+     "quote": "Manual runs also respect the time window."
+    },
+    "cache_interval": {
+     "value": "a job in the same session every 55 minutes keeps anthropic's one-hour prompt cache in use",
+     "source": "https://docs.openclaw.ai/reference/token-use.md",
+     "label": "openclaw: reusing a one-hour prompt cache",
+     "checked": "2026-12-29",
+     "command": "openclaw automations edit <job-id> --every 55m",
+     "risk": "each model turn costs tokens",
+     "quote": "An automation that runs in the same session every 55 minutes keeps this cache in use: `openclaw automations edit <job-id> --every 55m`. An isolated job does not."
+    },
+    "restore_backup": {
+     "value": "restore a full backup into a new or empty directory outside the live state and agent folders",
+     "source": "https://docs.openclaw.ai/cli/backup.md",
+     "label": "openclaw: restore a full archive",
+     "checked": "2026-12-29",
+     "command": "openclaw backup restore <archive.tar.gz> --target <fresh-directory>",
+     "risk": "activating the restored state loses changes since the backup",
+     "quote": "openclaw backup restore <archive.tar.gz> --target <fresh-directory>"
+    },
+    "disable_auto_update": {
+     "value": "set `OPENCLAW_NO_AUTO_UPDATE=1` in the gateway environment to keep the older release after a downgrade",
+     "source": "https://docs.openclaw.ai/cli/update/repair-and-recovery.md",
+     "label": "openclaw: downgrade and automatic updates",
+     "checked": "2026-12-29",
+     "quote": "Set `OPENCLAW_NO_AUTO_UPDATE=1` in the Gateway environment so the [auto-updater](/install/updating/automatic-updates#auto-updater) does not reapply the newer release."
+    },
+    "scratch_admin": {
+     "value": "every `scratch` command in the terminal requires `operator.admin`",
+     "source": "https://docs.openclaw.ai/cli/cron.md",
+     "label": "openclaw: automation command permissions",
+     "checked": "2026-12-29",
+     "quote": "Use `scratch` from the CLI                                       | `operator.admin`"
     }
    }
   },
@@ -2278,6 +2741,14 @@
      "command": "openclaw uninstall",
      "risk": "selecting state or workspace permanently removes the corresponding local data",
      "quote": "The prompt preselects only the Gateway service. To remove everything, also select\nstate, workspace, and app, or run `openclaw uninstall --all`."
+    },
+    "recovery_cleanup_preview": {
+     "value": "status never deletes recovery copies. preview their removal with update cleanup",
+     "source": "https://docs.openclaw.ai/cli/status.md",
+     "label": "openclaw: preview recovery copy cleanup",
+     "checked": "2026-12-29",
+     "command": "openclaw update cleanup --dry-run",
+     "quote": "Status never deletes copies. List them with `openclaw update cleanup --dry-run`"
     }
    }
   },
@@ -2681,6 +3152,52 @@
     "setup": {
      "value": null,
      "note": "same search, no documented setup steps"
+    },
+    "main_defaults": {
+     "value": "new setups expose all tool sets on the main url",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: mcp server",
+     "checked": "2026-12-29",
+     "risk": "tools added by later integrations can become available too",
+     "quote": "If the main URL exposes every set of AI tools, including sets of AI tools that integrations add later. This option is turned on by default."
+    },
+    "read_only": {
+     "value": "read-only starts off on the main url",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: mcp server",
+     "checked": "2026-12-29",
+     "risk": "device controls can be available until you turn it on",
+     "quote": "For example, it leaves out **Call action** and **Reload config entry** from the **Home Assistant** set, and the AI tools in **Device control** that control your devices. This option is turned off by default."
+    },
+    "individual_urls": {
+     "value": "individual tool set urls ignore the main url settings and are never read-only",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: mcp server",
+     "checked": "2026-12-29",
+     "risk": "the individual device control url can operate exposed devices",
+     "quote": "For example, `/api/mcp/assist` only exposes **Device control**. These URLs ignore the options below. They are never read-only, and all of them except the **Device control** URL require an administrator account."
+    },
+    "notifications": {
+     "value": "the home assistant mcp server does not support notifications",
+     "source": "https://www.home-assistant.io/integrations/mcp_server/",
+     "label": "home assistant: mcp server",
+     "checked": "2026-12-29",
+     "quote": "**Notifications**: Not supported"
+    },
+    "covers": {
+     "value": "assist can automatically expose garage doors and gates as covers",
+     "source": "https://www.home-assistant.io/voice_control/voice_remote_expose_devices/",
+     "label": "home assistant: exposed entities",
+     "checked": "2026-12-29",
+     "risk": "a cover can move the door",
+     "quote": "include garage doors and gates, so Home Assistant exposes them automatically too."
+    },
+    "auto_exposure": {
+     "value": "assist exposes new supported entities by default",
+     "source": "https://www.home-assistant.io/voice_control/voice_remote_expose_devices/",
+     "label": "home assistant: exposed entities",
+     "checked": "2026-12-29",
+     "quote": "This is the **Expose new entities** setting on the **Assist** card, under [**Settings** > **Voice assistants**](https://my.home-assistant.io/redirect/voice_assistants). It’s turned on by default."
     }
    }
   },
@@ -2747,6 +3264,14 @@
      "label": "hermes: official domains",
      "checked": "2026-12-28",
      "risk": "the maker warns of fake hermes sites and accounts"
+    },
+    "termux_status": {
+     "value": "the android package is unreliable and only the canary channel is available",
+     "source": "https://hermesagent.com/docs/getting-started/termux.md",
+     "label": "hermes: android with termux",
+     "checked": "2026-12-29",
+     "risk": "the package can install and then fail to run",
+     "quote": "The Termux package does not work reliably right now. A fix is in progress and\nwill ship soon. Until then, the steps below may fail or install a package that\ndoes not run. No stable Termux release has been published yet, so the steps\nuse the `canary` channel"
     }
    }
   },
@@ -2953,6 +3478,30 @@
      "command": "-p 127.0.0.1:9120:9120",
      "risk": "publishing plain http directly to the internet exposes session tokens",
      "quote": "bind published ports to loopback (`-p 127.0.0.1:9120:9120`) behind a host TLS reverse proxy"
+    },
+    "source_wrapper": {
+     "value": "the posix source installer puts the hermes wrapper at ~/.local/bin/hermes",
+     "source": "https://hermesagent.com/docs/getting-started/installation.md",
+     "label": "hermes: source install layout",
+     "checked": "2026-12-29",
+     "quote": "| POSIX source script | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.hermes/` |"
+    },
+    "tailscale_serve": {
+     "value": "tailscale serve forwards private https traffic to the web app on port 9120",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: tailscale serve",
+     "checked": "2026-12-29",
+     "command": "tailscale serve --bg 9120",
+     "risk": "can overwrite an existing port 443 mapping",
+     "quote": "tailscale serve --bg 9120               # prints https://<machine>.<tailnet>.ts.net/ -> http://127.0.0.1:9120"
+    },
+    "webapp_register_url": {
+     "value": "registering a public url with nous portal enables the web app and saves its external address",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: web app oauth registration",
+     "checked": "2026-12-29",
+     "command": "hermes webapp register --public-url https://hermes.example.com",
+     "quote": "Register `<public_url>/auth/callback` for a reverse proxy or tunnel. Sets `webapp.enabled: true` and `webapp.public_url`."
     }
    }
   },
@@ -3156,6 +3705,95 @@
      "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
      "label": "hermes: webapp authentication",
      "checked": "2026-12-28"
+    },
+    "store_ids": {
+     "value": "the app store id is 6807440627 and the google play id is ai.nousresearch.hermes.mobile",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-29",
+     "risk": "a look-alike can collect sign-in or pairing details",
+     "quote": "- **iOS / iPadOS (Hermes Agent by Nous Research):** [App Store](https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627)\n- **Android (Hermes Agent by Nous Research):** [Google Play](https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile)"
+    },
+    "minimum_os": {
+     "value": "iphone needs ios 26.0 or newer and android needs version 9 or newer",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-29",
+     "quote": "- **iPhone:** iOS 26.0 and newer\n- **Android:** Android 9 (API 28) and newer"
+    },
+    "self_hosted_plan": {
+     "value": "connecting to your own gateway needs no nous cloud subscription",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-29",
+     "quote": "No. You do not need a Nous Cloud subscription to connect Hermes Mobile to your own self-hosted gateway."
+    },
+    "telegram_qr": {
+     "value": "desktop can create a telegram bot by qr code, save your user id and restart the gateway",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes: desktop",
+     "checked": "2026-12-29",
+     "risk": "the account used to scan gains access and the gateway restarts",
+     "quote": "Telegram has a **Quick setup** card: click **Create with QR**, scan the code (or open the link) in Telegram, and Hermes creates the bot, detects your user ID for the allowlist, saves the credentials, and restarts the gateway for you."
+    },
+    "desktop_quit": {
+     "value": "quitting hermes desktop leaves the local gateway running",
+     "source": "https://hermesagent.com/docs/user-guide/bot-mode.md",
+     "label": "hermes: local agents and the gateway",
+     "checked": "2026-12-29",
+     "quote": "The gateway's lifetime is independent of Desktop windows."
+    },
+    "direct_url": {
+     "value": "enter the full https address without a port number under direct",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-29",
+     "quote": "Under **Direct**, enter your full address: `https://<machine>.<tailnet>.ts.net` (**no port number**). Hermes detects Nous Portal sign-in automatically and switches **Method** to **Browser**."
+    },
+    "connector_default": {
+     "value": "hermes 0.23.6 and newer install the official mobile connector by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/tools.md",
+     "label": "hermes: phone access through hermes mobile",
+     "checked": "2026-12-29",
+     "quote": "The official **Hermes Mobile** plugin (`hermes-mobile-app-connector`) is installed by default on Hermes 0.23.6 and newer."
+    },
+    "notification_setup": {
+     "value": "pair the phone for push notifications after connecting to the server",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: mobile",
+     "checked": "2026-12-29",
+     "quote": "Once connected, pair your phone with the `hermes-mobile-app-connector` plugin for push notifications:"
+    },
+    "device_grants": {
+     "value": "phone access starts off and you grant each permission per agent on the phone",
+     "source": "https://hermesagent.com/docs/user-guide/features/tools.md",
+     "label": "hermes: phone access through hermes mobile",
+     "checked": "2026-12-29",
+     "risk": "results from the phone enter the conversation and go to the model provider",
+     "quote": "Every agent starts with no device access. On the phone you grant each capability per agent (Calendar read or write, Reminders, Health read or log, Contacts, location, alarms) and choose which calendars and Health categories to share."
+    },
+    "telegram_setup": {
+     "value": "telegram setup asks for the bot token and allowed user ids",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/telegram.md",
+     "label": "hermes: telegram setup",
+     "checked": "2026-12-29",
+     "command": "hermes gateway setup",
+     "risk": "anyone with the token can control your telegram bot",
+     "quote": "Select **Telegram** when prompted. The wizard asks for your bot token and allowed user IDs, then writes the configuration for you."
+    },
+    "desktop_alerts": {
+     "value": "only when i'm away skips routine desktop alerts while you are active at your computer but keeps approvals and questions",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes mobile: desktop message alerts",
+     "checked": "2026-12-29",
+     "quote": "Choosing **Only when I’m away** skips routine alerts while you are active at your computer (approvals and questions still notify)."
+    },
+    "switch_account": {
+     "value": "for missing plans or credits, switch accounts using the exact email shown in nous portal",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes mobile: missing plans or credits",
+     "checked": "2026-12-29",
+     "quote": "Check the email shown in the bottom-left of [portal.nousresearch.com](https://portal.nousresearch.com), then log out in Hermes Mobile, tap **Switch account**, and sign in with that exact email."
     }
    }
   },
@@ -3390,6 +4028,15 @@
      "checked": "2026-12-29",
      "risk": "refreshing a shared login can invalidate the other application's copy",
      "quote": "When Hermes has no usable login of its own for `openai-codex` or `anthropic`, it can borrow the Codex CLI's `~/.codex/auth.json` and Claude Code's `~/.claude/.credentials.json` (or Keychain entry) and refresh them on your behalf."
+    },
+    "claude_store": {
+     "value": "anthropic oauth through hermes model prefers claude code's own credential store",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: anthropic oauth and credential storage",
+     "checked": "2026-12-29",
+     "command": "hermes model",
+     "risk": "refreshing a shared login can invalidate the other app's copy",
+     "quote": "When you choose Anthropic OAuth through `hermes model`, Hermes prefers Claude Code's own credential store over copying the token into `~/.hermes/.env`."
     }
    }
   },
@@ -4000,6 +4647,49 @@
      "source": "https://docs.grok.com/grok-bot/faq.md",
      "label": "grok docs: faq",
      "checked": "2026-12-28"
+    },
+    "installer_list": {
+     "value": "cursor.com/download/bot lists the current installers for every platform and format",
+     "source": "https://docs.grok.com/grok-bot/deployment.md",
+     "label": "grok bot: desktop downloads",
+     "checked": "2026-12-29",
+     "quote": "The [download page](https://cursor.com/download/bot) lists the current\n  installer for every platform and format."
+    },
+    "windows_filename": {
+     "value": "windows x64 and arm64 installers share a filename but use different download folders",
+     "source": "https://docs.grok.com/grok-bot/deployment.md",
+     "label": "grok bot: windows installer addresses",
+     "checked": "2026-12-29",
+     "quote": "# Windows x64\nhttps://downloads.cursor.com/grokbot/stable/win32-x64/{version}/Grok_Bot_{version}_Setup.exe\n\n# Windows Arm64\nhttps://downloads.cursor.com/grokbot/stable/win32-arm64/{version}/Grok_Bot_{version}_Setup.exe"
+    },
+    "windows_install": {
+     "value": "windows setup installs in the current user's local programs folder",
+     "source": "https://docs.grok.com/grok-bot/deployment.md",
+     "label": "grok bot: windows installation folder",
+     "checked": "2026-12-29",
+     "quote": "The installer installs per user, into the\n  member's profile under `%LOCALAPPDATA%\\Programs`"
+    },
+    "desktop_test": {
+     "value": "testing a routine requires the desktop app",
+     "source": "https://docs.grok.com/grok-bot/mobile.md",
+     "label": "grok bot: routine testing on desktop",
+     "checked": "2026-12-29",
+     "risk": "a test can change files and call connected tools",
+     "quote": "Testing a routine requires the desktop app."
+    },
+    "desktop_recovery": {
+     "value": "updating and recovering the cloud computer require desktop access",
+     "source": "https://docs.grok.com/grok-bot/mobile.md",
+     "label": "grok bot: cloud computer recovery",
+     "checked": "2026-12-29",
+     "quote": "Updating and recovering the computer aren't available on mobile."
+    },
+    "automatic_updates": {
+     "value": "automatic desktop updates start on and can restart the idle app while you are away",
+     "source": "https://docs.grok.com/grok-bot/settings-and-notifications.md",
+     "label": "grok bot: automatic desktop updates",
+     "checked": "2026-12-29",
+     "quote": "**Automatic updates**, in the same pane, is on by default. When it's on, a\ndownloaded update installs and the app restarts while you're away: your screen\nis locked or the screensaver is on, the computer has been idle for at least 10\nminutes, and Grok Bot isn't busy."
     }
    }
   },
@@ -4420,6 +5110,27 @@
      "source": "https://docs.grok.com/grok-bot/faq.md",
      "label": "grok docs: faq",
      "checked": "2026-12-28"
+    },
+    "routine_notifications": {
+     "value": "turn on notifications for bots that run routines to catch approvals before they expire",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: catching routine approvals",
+     "checked": "2026-12-29",
+     "quote": "To catch approvals in time, turn on **Notifications** for Bots that\nrun routines"
+    },
+    "local_tools_error": {
+     "value": "a known grok build error can report local tools are off despite a setting that permits commands",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: false local tools refusal",
+     "checked": "2026-12-29",
+     "quote": "A Bot may say \"Local tools are turned off. The user has set local tool access\nto Never.\" even though **Execution on this computer** is set to\n**Always allow** or **Ask every time**. This is a known issue on Grok Build's side."
+    },
+    "hardware_acceleration": {
+     "value": "hardware acceleration defaults to on for windows and macos and off for linux",
+     "source": "https://docs.grok.com/grok-bot/settings-and-notifications.md",
+     "label": "grok bot: blank or flickering desktop window",
+     "checked": "2026-12-29",
+     "quote": "**Use hardware acceleration** lets your graphics card draw the app. Turn it\n  off if the window flickers or stays blank, then choose **Restart now**. It's\n  on by default on macOS and Windows and off on Linux."
     }
    }
   },
@@ -4527,6 +5238,21 @@
      "label": "grok docs: faq",
      "checked": "2026-12-28",
      "risk": "allowing it lets a bot run commands on your machine"
+    },
+    "local_prompt_scope": {
+     "value": "always allow and never on the first local command prompt change access for every bot on that desktop",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: first local command approval",
+     "checked": "2026-12-29",
+     "risk": "always allow removes the per-command prompt for every bot on that desktop",
+     "quote": "**Always allow** and **Never** set **Execution on local computer** for every\nBot, and you can change the setting later in Settings."
+    },
+    "mobile_execution": {
+     "value": "the phone app can change command permissions for a listed desktop",
+     "source": "https://docs.grok.com/grok-bot/mobile.md",
+     "label": "grok bot: desktop permissions from a phone",
+     "checked": "2026-12-29",
+     "quote": "* For a computer, **Execution on this device** sets whether Bots can run\n  commands on it: **Ask every time**, **Always allow**, or **Never allow**."
     }
    }
   },
@@ -4625,6 +5351,20 @@
      "checked": "2026-12-29",
      "risk": "the card can fill in later without a separate approval",
      "quote": "A form\n  without that checkbox saves straight to Vault, so don't submit it."
+    },
+    "order_card_pay": {
+     "value": "on an order card, the bot enters saved card details after you tap pay",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: paying with a saved card",
+     "checked": "2026-12-29",
+     "quote": "It types them into a checkout after you tap **Pay** on the order\ncard, and tells you a card's details when you ask."
+    },
+    "unsaved_card_total": {
+     "value": "an unsaved card skips the order card and requires approval of the exact total in chat",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: paying without saving a card",
+     "checked": "2026-12-29",
+     "quote": "A card you don't save there gets no order card; the Bot asks you\nto approve the exact total in the chat instead."
     }
    }
   },
@@ -5001,6 +5741,14 @@
      "command": "openclaw migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes",
      "risk": "imports credentials into the selected agent without asking for confirmation",
      "quote": "openclaw migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes"
+    },
+    "acp_probe": {
+     "value": "the acp health check defaults to the first allowed agent, or codex when the list is unset",
+     "source": "https://docs.openclaw.ai/tools/acp-agents-setup.md",
+     "label": "openclaw: acp health check agent",
+     "checked": "2026-12-29",
+     "command": "/acp doctor",
+     "quote": "The check runs one harness agent: the first `acp.allowedAgents` entry, or `codex` when that is unset."
     }
    }
   },
@@ -5284,6 +6032,272 @@
      "label": "openclaw: quick chat on mac",
      "checked": "2026-12-29",
      "quote": "Quick Chat is off on new installs. Updates keep your current settings.\nIn **Dashboard → Settings → This Mac → App**, turn on **Quick chat enabled**."
+    },
+    "update_menu": {
+     "value": "the mac app checks for updates under dashboard → settings → updates → this mac",
+     "source": "https://docs.openclaw.ai/platforms/macos.md",
+     "label": "openclaw: macos app updates",
+     "checked": "2026-12-29",
+     "quote": "Open **Dashboard → Settings → Updates → This Mac** to turn automatic updates on or\noff or **Check for Updates…**."
+    },
+    "bundled_gateway_update": {
+     "value": "update the mac app to update its bundled gateway. do not use npm",
+     "source": "https://docs.openclaw.ai/platforms/mac/bundled-gateway.md",
+     "label": "openclaw: bundled gateway updates",
+     "checked": "2026-12-29",
+     "quote": "Update OpenClaw.app to update its bundled Gateway. Do not use npm."
+    }
+   }
+  },
+  "openclaw-pairing": {
+   "name": "OpenClaw pairing",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/channels/pairing",
+   "facts": {
+    "approve_device": {
+     "value": "approving a device requires the exact pending request id",
+     "source": "https://docs.openclaw.ai/cli/devices.md",
+     "label": "openclaw: device approval",
+     "checked": "2026-12-29",
+     "command": "openclaw devices approve <requestId>",
+     "risk": "gives the device the approved role and permissions",
+     "quote": "Approve a request by its exact ID."
+    },
+    "latest_preview": {
+     "value": "without a request id or with --latest, approval only previews the newest request and exits 1",
+     "source": "https://docs.openclaw.ai/cli/devices.md",
+     "label": "openclaw: preview the newest device request",
+     "checked": "2026-12-29",
+     "command": "openclaw devices approve --latest",
+     "quote": "Without an ID, or with `--latest`, the command only shows the newest request and exits `1`."
+    },
+    "reject_device": {
+     "value": "declining a device request still lets the device ask again",
+     "source": "https://docs.openclaw.ai/cli/devices.md",
+     "label": "openclaw: reject a device request",
+     "checked": "2026-12-29",
+     "command": "openclaw devices reject <requestId>",
+     "quote": "Decline a request. This does not ban the device; it can ask again."
+    },
+    "status_no_pairing": {
+     "value": "checking gateway status never creates a device pairing",
+     "source": "https://docs.openclaw.ai/cli/gateway/query.md",
+     "label": "openclaw: gateway status behavior",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway status",
+     "quote": "Status never starts, restarts, or changes the Gateway, and it never creates a\n  device pairing."
+    },
+    "browser_admin": {
+     "value": "approving a browser code grants that browser administrator control",
+     "source": "https://docs.openclaw.ai/cli/pair.md",
+     "label": "openclaw: browser pairing code permissions",
+     "checked": "2026-12-29",
+     "command": "openclaw pair ABCD-EFGH",
+     "risk": "a forwarded browser code gives the other person control of the gateway",
+     "quote": "Approve only a code you requested yourself. Approving a code that someone sent you gives their browser administrator control of your Gateway."
+    },
+    "browser_code_lifetime": {
+     "value": "a browser code works once and expires after 10 minutes",
+     "source": "https://docs.openclaw.ai/cli/pair.md",
+     "label": "openclaw: browser code expiry",
+     "checked": "2026-12-29",
+     "quote": "Codes expire after ten minutes and work once."
+    },
+    "sender_permissions": {
+     "value": "listing and approving chat senders requires administrator access while the gateway runs",
+     "source": "https://docs.openclaw.ai/cli/pairing.md",
+     "label": "openclaw: sender approval permissions",
+     "checked": "2026-12-29",
+     "quote": "Both commands need `operator.admin` when the Gateway is running."
+    },
+    "dismiss_sender": {
+     "value": "dismissing a pending chat request lets the sender request access again later",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: dismiss a chat request",
+     "checked": "2026-12-29",
+     "quote": "Choose **Dismiss** to remove a pending request without approving it. Dismissal is\nnot a permanent block; the sender can request access again later."
+    },
+    "node_request_expiry": {
+     "value": "a node’s device request expires 5 minutes after its last retry",
+     "source": "https://docs.openclaw.ai/nodes/pairing-and-status.md",
+     "label": "openclaw: node device request expiry",
+     "checked": "2026-12-29",
+     "quote": "Device requests expire 5 minutes after the device's last retry."
+    },
+    "browser_only": {
+     "value": "browser-only output omits the gateway token and password but includes a one-time pairing link",
+     "source": "https://docs.openclaw.ai/cli/dashboard.md",
+     "label": "openclaw: browser pairing from a server",
+     "checked": "2026-12-29",
+     "command": "openclaw dashboard --json --browser-only",
+     "risk": "the link gives administrator access to the browser that opens it",
+     "quote": "With `--json`, leave out the Gateway token and password and return a one-time pairing link."
+    },
+    "offline_approval": {
+     "value": "device approval on the gateway host needs no credentials when the gateway is stopped",
+     "source": "https://docs.openclaw.ai/cli/devices.md",
+     "label": "openclaw: device approval without credentials",
+     "checked": "2026-12-29",
+     "quote": "On the Gateway host, you can also stop the Gateway and run the approval command again; it then needs no credentials."
+    },
+    "terminal_first_contact": {
+     "value": "first contact with a gateway origin needs a token or password once for tui or attach",
+     "source": "https://docs.openclaw.ai/concepts/session-attachment.md",
+     "label": "openclaw: first terminal connection",
+     "checked": "2026-12-29",
+     "quote": "Run the TUI or attach command with `--token` or `--password` once."
+    },
+    "local_approval": {
+     "value": "turn off local automatic approval to require manual approval on localhost",
+     "source": "https://docs.openclaw.ai/web/control-ui/connect-and-pair.md",
+     "label": "openclaw: local browser approval",
+     "checked": "2026-12-29",
+     "quote": "To require approval for local connections too, set\n`gateway.nodes.pairing.autoApproveLocal: false`."
+    },
+    "tailscale_approval": {
+     "value": "tailscale serve automatically approves verified identities when tailscale sign-in is enabled",
+     "source": "https://docs.openclaw.ai/web/control-ui/connect-and-pair.md",
+     "label": "openclaw: automatic approval through tailscale serve",
+     "checked": "2026-12-29",
+     "quote": "`gateway.auth.allowTailscale: true` and a verified Tailscale identity"
+    },
+    "ssh_terminal": {
+     "value": "interactive browser pairing over ssh needs a terminal for the approval prompt",
+     "source": "https://docs.openclaw.ai/cli/pair.md",
+     "label": "openclaw: browser pairing over ssh",
+     "checked": "2026-12-29",
+     "command": "ssh -t host openclaw pair ABCD-EFGH",
+     "risk": "approval gives the browser administrator access to the gateway",
+     "quote": "Use `ssh -t host openclaw pair ABCD-EFGH`. Without `-t` there is no terminal for the question, so nothing is approved."
+    }
+   }
+  },
+  "openclaw-gemini": {
+   "name": "OpenClaw Gemini",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/providers/google",
+   "facts": {
+    "api_key": {
+     "value": "start guided setup with a gemini api key from google ai studio",
+     "source": "https://docs.openclaw.ai/providers/google.md",
+     "label": "openclaw: gemini api key setup",
+     "checked": "2026-12-29",
+     "command": "openclaw onboard --auth-choice gemini-api-key",
+     "risk": "running key setup again selects carbon, which needs a paid api project",
+     "quote": "openclaw onboard --auth-choice gemini-api-key"
+    },
+    "api_default": {
+     "value": "gemini api key setup and the gemini alias select google/gemini-4-carbon",
+     "source": "https://docs.openclaw.ai/providers/google.md",
+     "label": "openclaw: default gemini model",
+     "checked": "2026-12-29",
+     "quote": "`google/gemini-4-carbon` is the default. API key setup, the `gemini` alias, and\nthe `google/gemini-4` shorthand select it"
+    },
+    "ultra_pilot": {
+     "value": "the google ai ultra pilot ends on 9 january 2027 and needs the bundled google plugin enabled",
+     "source": "https://docs.openclaw.ai/providers/google-ai-ultra-plan.md",
+     "label": "openclaw: google ai ultra pilot",
+     "checked": "2026-12-29",
+     "quote": "pilot ends January 9, 2027. You need a Google AI Ultra subscription and the\nbundled `google` plugin enabled."
+    },
+    "ultra_login": {
+     "value": "sign in with a google account that has an eligible ai ultra subscription",
+     "source": "https://docs.openclaw.ai/providers/google-ai-ultra-plan.md",
+     "label": "openclaw: google ai ultra login",
+     "checked": "2026-12-29",
+     "command": "openclaw models auth login --provider google",
+     "quote": "openclaw models auth login --provider google"
+    },
+    "ultra_default": {
+     "value": "google ai ultra login recommends google/gemini-helium when you choose to set the default",
+     "source": "https://docs.openclaw.ai/providers/google-ai-ultra-plan.md",
+     "label": "openclaw: google ai ultra default model",
+     "checked": "2026-12-29",
+     "quote": "Sign in with Google is the default method. Add `--set-default` to make `google/gemini-helium` your default model, or pass `--method api-key` to add a Gemini API key instead."
+    },
+    "billing_order": {
+     "value": "chat prefers ultra and switches a plan request to api billing only when the account order lists both",
+     "source": "https://docs.openclaw.ai/providers/google.md",
+     "label": "openclaw: google account billing order",
+     "checked": "2026-12-29",
+     "risk": "listing both accounts can let a chat incur api charges when the plan runs out",
+     "quote": "OpenClaw prefers the plan when both methods are configured and never moves a\nplan request to API-key billing unless your auth order lists both."
+    },
+    "vertex_login": {
+     "value": "create application default credentials as the operating system account that runs the gateway",
+     "source": "https://docs.openclaw.ai/providers/google-vertex.md",
+     "label": "openclaw: vertex ai workstation credentials",
+     "checked": "2026-12-29",
+     "command": "gcloud auth application-default login",
+     "quote": "gcloud auth application-default login\n    ```\n\n    Run it as the Gateway's operating-system user. A regular `gcloud auth login`\n    does not create ADC."
+    },
+    "search_key": {
+     "value": "a configured gemini search api key takes priority over google ai ultra",
+     "source": "https://docs.openclaw.ai/tools/gemini-search.md",
+     "label": "openclaw: gemini search billing",
+     "checked": "2026-12-29",
+     "risk": "search can incur api charges while chat uses the plan allowance",
+     "quote": "No search API key is needed, and searches use your plan allowance. If a search API\nkey is configured, OpenClaw uses the key instead."
+    },
+    "search_rate": {
+     "value": "on the paid api tier, gemini 3 and newer models share 5,000 included searches a month, then $14 per 1,000, with a default daily cap of 1,500 per project",
+     "source": "https://ai.google.dev/gemini-api/docs/pricing",
+     "label": "google: gemini api search pricing",
+     "checked": "2026-12-29",
+     "quote": "5,000 free search requests per month (shared across all Gemini 3 and newer\nmodels), then $14 per 1,000 requests. (Subject to a default daily cap of\n1,500 requests per day (RPD) per project on the Gemini Developer API.)"
+    },
+    "old_logins": {
+     "value": "new gemini cli and antigravity oauth connections are unavailable",
+     "source": "https://docs.openclaw.ai/providers/google.md",
+     "label": "openclaw: gemini cli and antigravity sign-in restrictions",
+     "checked": "2026-12-29",
+     "quote": "OpenClaw does not offer Gemini CLI OAuth or Antigravity OAuth setup"
+    },
+    "ultra_data_use": {
+     "value": "google may use ultra prompts and responses to improve its products",
+     "source": "https://docs.openclaw.ai/providers/google-ai-ultra-plan.md",
+     "label": "openclaw: google ai ultra privacy",
+     "checked": "2026-12-29",
+     "quote": "Google may use prompts and responses to improve its products."
+    },
+    "free_data_use": {
+     "value": "google uses free-tier gemini api content to improve its products",
+     "source": "https://ai.google.dev/gemini-api/docs/pricing",
+     "label": "google: gemini api free tier",
+     "checked": "2026-12-29",
+     "quote": "Content used to improve our products"
+    },
+    "vertex_model": {
+     "value": "the vertex ai setup example sets google-vertex/gemini-3.5-flash as the primary model",
+     "source": "https://docs.openclaw.ai/providers/google-vertex.md",
+     "label": "openclaw: vertex ai default model configuration",
+     "checked": "2026-12-29",
+     "quote": "model: { primary: \"google-vertex/gemini-3.5-flash\" },"
+    },
+    "session_billing": {
+     "value": "select neon with a saved api key profile to use api billing for one session",
+     "source": "https://docs.openclaw.ai/providers/google-ai-ultra-plan.md",
+     "label": "openclaw: gemini api billing for one session",
+     "checked": "2026-12-29",
+     "command": "/model google/gemini-4-neon@<key-profile> -s",
+     "risk": "the session uses api billing instead of the ultra allowance",
+     "quote": "To use API billing in one session, send\n`/model google/gemini-4-neon@<key-profile> -s`. Replace `<key-profile>` with the\nsaved profile ID from `openclaw models status`."
+    },
+    "api_fallback": {
+     "value": "list the ultra profile first and the api key profile second to allow automatic fallback to api billing",
+     "source": "https://docs.openclaw.ai/providers/google-ai-ultra-plan.md",
+     "label": "openclaw: google ai ultra fallback to api billing",
+     "checked": "2026-12-29",
+     "command": "openclaw models auth order set --provider google <plan-profile> <key-profile>",
+     "risk": "api charges can start when the ultra allowance runs out or sign-in expires",
+     "quote": "To let OpenClaw switch from the plan to API billing when you reach the allowance\nor your sign-in expires, list both accounts in your auth order.\n\n```bash\nopenclaw models auth order set --provider google <plan-profile> <key-profile>\n```"
+    },
+    "neon_rates": {
+     "value": "neon costs $3 per million uncached input tokens and $15 per million output tokens",
+     "source": "https://docs.openclaw.ai/providers/google.md",
+     "label": "openclaw: gemini neon api rates",
+     "checked": "2026-12-29",
+     "quote": "$3 input, $15 output, $0.15 cached per million tokens"
     }
    }
   }

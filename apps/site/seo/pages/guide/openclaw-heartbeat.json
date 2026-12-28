@@ -1,0 +1,249 @@
+{
+  "path": "/guides/openclaw-heartbeat",
+  "type": "guide",
+  "title": "OpenClaw heartbeat migration, intervals and token costs",
+  "nav": "openclaw heartbeat",
+  "h1": "what happened to openclaw heartbeat?",
+  "description": "Find your old OpenClaw heartbeat, move your checklist out of HEARTBEAT.md, change the interval and use run history to estimate daily token costs.",
+  "keyword": "openclaw heartbeat",
+  "keywords": [
+    "openclaw heartbeat.md",
+    "openclaw heartbeat interval"
+  ],
+  "tags": [
+    "openclaw",
+    "automations",
+    "heartbeat"
+  ],
+  "related": [
+    "/guides/openclaw-mission-control",
+    "/guides/openclaw-hooks",
+    "/ai-plans/openclaw",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-clock",
+      "s-coins"
+    ],
+    "bubble": "every thirty minutes?"
+  },
+  "og_line": "a quiet run can still cost tokens.",
+  "answer": "openclaw replaced heartbeat with automation jobs. it no longer reads `HEARTBEAT.md` at runtime.[^commands.openclaw-heartbeat.status][^commands.openclaw-heartbeat.heartbeat_md] with the gateway running, use `openclaw automations list --all` to find yours.[^commands.openclaw-heartbeat.list_all][^6] back up before migrating. older gateways can't read the converted database.[^commands.openclaw-heartbeat.migration] new installs leave **Proactive check** off.[^commands.openclaw-heartbeat.new_install] once enabled, it normally runs every 30 minutes.[^commands.openclaw-heartbeat.interval][^2] even silent model turns cost tokens.[^1][^commands.openclaw-heartbeat.token_use]",
+  "table": {
+    "h": "where did my heartbeat go?",
+    "intro": "openclaw moved heartbeat to **Automations** in `v2026.11.5`.[^3] managed updates that support the migration convert compatible jobs automatically. look for yours before enabling another one.[^commands.openclaw-heartbeat.managed_update]",
+    "cols": [
+      "what you had",
+      "where to look now",
+      "when it runs"
+    ],
+    "rows": [
+      {
+        "label": "`heartbeat` settings",
+        "cells": [
+          "an automation with the old job's history",
+          "the same schedule and quiet hours. disabled jobs stay off"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "a checklist in `HEARTBEAT.md`",
+        "cells": [
+          "the job's private notes, called scratch",
+          "the job sets the interval. adding a note creates no schedule"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "valid `tasks:` entries in the file",
+        "cells": [
+          "separate automation jobs",
+          "each keeps its own schedule"
+        ],
+        "src": [
+          5,
+          10
+        ]
+      },
+      {
+        "label": "a fresh install",
+        "cells": [
+          "one disabled **Proactive check** job",
+          "once enabled, every 30 minutes by default. hourly with anthropic oauth or token sign-in"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i migrate my heartbeat, and can i undo it?",
+      "md": "**back up before you upgrade. the database change is one-way.** the archive includes your settings, workspaces and credentials, so keep it private.[^3][^7]\n\n```sh\nopenclaw backup create --verify\n```\n\nwait for verification to finish. look for a dated `.tar.gz` archive in the current folder, or in your home folder if the current one is part of the backup.[^commands.openclaw-heartbeat.verified_backup][^7]\n\n**to go back**, stop the gateway and other programs writing to it. save a copy of the current state first. restoring loses later changes.[^22] restore your pre-upgrade archive into a new or empty folder outside the live state and agent folders.[^commands.openclaw-heartbeat.restore_backup][^7]\n\n```sh\nopenclaw backup restore <archive.tar.gz> --target <fresh-directory>\n```\n\nreinstall the matching older package. the archive doesn't include it.[^22] set `OPENCLAW_NO_AUTO_UPDATE=1` in the gateway environment to prevent another automatic upgrade.[^commands.openclaw-heartbeat.disable_auto_update]\n\npoint `OPENCLAW_STATE_DIR` at the restored state directory. put any custom agent directories back where `manifest.json` lists them, then run `openclaw doctor`.[^7]\n\n`openclaw update` runs doctor for you. for a manual upgrade, stop the gateway before replacing the package.[^4][^17] run the new version's doctor in a separate terminal before starting the upgraded gateway. the fix applies other repairs too.[^4][^8]\n\n```sh\nopenclaw doctor --fix\n```\n\ndoctor converts `agents.defaults.heartbeat` and `agents.entries.<id>.heartbeat` and removes the old settings.[^18][^1] it handles heartbeat tasks from july 2026 onward. if doctor flags a retired top-level `heartbeat` key, upgrade through `2026.9.5` first.[^4][^17]\n\nif `openclaw doctor --lint` reports `heartbeat-file-migration-blocked`, correct the setting or `tasks:` block doctor names. keep the original file and rerun the repair.[^commands.openclaw-heartbeat.blocked_import]"
+    },
+    {
+      "h": "why did edits to heartbeat.md stop working?",
+      "md": "**openclaw now reads the checklist from the job's scratch notes.** after a successful import, doctor archives the file under `backups/heartbeat-migration/` in the state directory and removes the workspace copy.[^commands.openclaw-heartbeat.file_import][^1] if doctor finds different notes in the job, it keeps both versions. merge what you need.[^1]\n\nif your gateway service is stopped, use `openclaw gateway start` to bring it back.[^commands.openclaw-commands.gateway_start] find the job id in the full list. plain `list` hides disabled jobs.[^6]\n\n```sh\nopenclaw automations list --all\n```\n\nreplace `<job-id>` with that id. `show` gives you the delivery destination.[^6] the job details omit scratch.[^9] every `scratch` command in the terminal needs `operator.admin`, including `--set`.[^commands.openclaw-heartbeat.scratch_admin]\n\n```sh\nopenclaw automations show <job-id>\nopenclaw automations scratch <job-id> --json\n```\n\n**save any text you want to keep first.** `--set` replaces the whole note. the model sees it on every run, so leave secrets out.[^commands.openclaw-heartbeat.scratch_replace][^1] for an empty checklist, try this example.[^2]\n\n```sh\nopenclaw automations scratch <job-id> --set \"Check only for newly blocked work.\"\n```\n\nthe agent can rewrite scratch. keep permanent instructions in the job's message. this example asks for an alert only when something changes.[^1]\n\n```sh\nopenclaw automations edit <job-id> --message \"Check for newly blocked work. Report only changes that need attention; otherwise reply NO_REPLY.\"\n```"
+    },
+    {
+      "h": "how many tokens does each run use?",
+      "md": "**even a silent run uses tokens if it reaches the model.** the amount varies with the system prompt, conversation history, scratch and tool results.[^12][^9] the context size covers only the latest request and can miss earlier calls in the same run.[^12]\n\nin the [dashboard](/guides/openclaw-mission-control), choose **Automations**, select your job and choose **Activity history**. look for the token counts on past runs.[^19][^13]\n\n**no history yet?** you can run the job once while its schedule stays off.[^commands.openclaw-heartbeat.manual_run] if you set active hours, run it inside that window. manual runs follow it too.[^commands.openclaw-heartbeat.manual_hours] review [tool access](/guides/is-openclaw-safe) first. jobs inherit the owner's tool policy by default. shell commands can change or delete files without asking.[^9][^commands.openclaw-commands.host_exec_default]\n\n```sh\nopenclaw automations run <job-id>\n```\n\ncopy the returned `runId`. once the job finishes, put it in place of `<run-id>` to find that run's token count.[^6][^13]\n\n```sh\nopenclaw automations runs <job-id> --run-id <run-id>\n```\n\naverage the runs that reached the model, including quiet ones. treat missing usage as unknown.[^12] for a full day, assume each scheduled turn runs once, with no skips or retries.[^2][^11]\n\n```text\nt = total tokens from measured runs / number of measured runs\n\n30 minutes     24 × 60 / 30 = 48 runs per day\nhourly         24 / 1 = 24 runs per day\nevery 2 hours  24 / 2 = 12 runs per day\n\ndaily token estimate = t × runs per day\n```\n\nfor a [cost estimate](/ai-plans/openclaw), keep input, output, cache reads and cache writes separate. they can have different prices.[^12]\n\nshorter intervals use more tokens.[^2] if you use anthropic's one-hour prompt cache, running every 55 minutes in the same session keeps it in use. an isolated job won't.[^commands.openclaw-heartbeat.cache_interval]"
+    },
+    {
+      "h": "how do i change the heartbeat interval and turn it on?",
+      "md": "**set the interval in the dashboard or terminal.** choose **Automations**, then select the job to edit its schedule, active hours and delivery.[^21] the default job uses the main conversation and waits for the agent to be idle. it sends updates to the owner's private chat.[^1]\n\nfor a two-hour interval, use this command. `openclaw cron` is another name for `openclaw automations`.[^commands.openclaw-heartbeat.change_interval][^6]\n\n```sh\nopenclaw cron edit <job-id> --every 2h\n```\n\nfor quiet nights, add `--active-hours-start 08:00 --active-hours-end 22:00 --active-hours-timezone user` to that command. this uses your configured time zone.[^commands.openclaw-heartbeat.active_hours][^10]\n\n**add a checklist first.** the default **Proactive check** skips every run while its scratch is empty, even after you enable it.[^commands.openclaw-heartbeat.proactive_empty]\n\nto start recurring runs, use the job id you reviewed. as its verified owner you need `operator.write`.[^6][^commands.openclaw-heartbeat.new_install]\n\n```sh\nopenclaw automations enable <job-id>\n```\n\nlook for the job in `openclaw automations list` without `--all`. to pause the schedule and keep your settings, disable the job.[^6][^19]\n\n```sh\nopenclaw automations disable <job-id>\n```"
+    },
+    {
+      "h": "why did the job send me nothing?",
+      "md": "**look at the job status before running it again.** a job can run without a delivery target, and a repeat can send the same update twice.[^1] inspect the destination and recent runs.[^6][^19]\n\n```sh\nopenclaw automations show <job-id>\nopenclaw automations runs <jobId> --limit 50\n```\n\nuse the same job id in both commands.\n\n- **`ok (suppressed)`** means the job ran quietly. a model reply of `NO_REPLY` sends no alert.[^6]\n- **`ok (not delivered)`** means the job ran. look for a missing owner chat or `delivery.directPolicy: \"block\"`.[^6][^14]\n- if history says **the scratch is empty**, the job skipped the model call. with `payload.skipIfScratchEmpty: true`, headings and comments alone count as empty. missing scratch still lets the job run.[^9][^commands.openclaw-heartbeat.empty_scratch]\n- **no new history** can mean you're outside `activeHours`. the end time is excluded. `idleOnly: true` can also keep postponing work on a busy agent.[^10]\n\nif the schedule never fires, confirm the gateway is running. `cron.enabled: false` or `OPENCLAW_SKIP_CRON=1` stops automatic runs even when manual ones work.[^14][^19]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i bring a deleted heartbeat back by running doctor again?",
+      "a": "no. deleting a migrated job cancels its current run. restarts and later doctor runs leave it deleted.[^1][^6] openclaw keeps run history for 7 days, up to 2,000 runs per job.[^6]"
+    },
+    {
+      "q": "why did my scheduled job switch models?",
+      "a": "doctor removes a model override that the agent's `modelPolicy.allow` excludes and names the affected job. choose an allowed model for that job.[^1] leaving the list empty or omitting it allows any model.[^15]"
+    },
+    {
+      "q": "does the old heartbeat acknowledgement still work?",
+      "a": "use `NO_REPLY` on its own for silence. doctor converts a standalone `HEARTBEAT_OK` in saved prompts.[^4] if you copied old instructions back, change the marker yourself. even `NO_REPLY.` with a full stop goes out as text.[^6][^20]"
+    },
+    {
+      "q": "why do i still get follow-ups with heartbeat off?",
+      "a": "finished background commands, blocked tasks and restarts can prompt a follow-up without a periodic job.[^1] to stop follow-ups from finished commands, set `tools.exec.notifyOnExit: false` and check for overrides at `agents.entries.<id>.tools.exec.notifyOnExit`.[^commands.openclaw-heartbeat.exec_followups] the old heartbeat controls switch the default and migrated jobs on or off. other automations keep their schedules.[^16]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw heartbeat migration, backups and delivery",
+      "url": "https://docs.openclaw.ai/gateway/heartbeat",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw proactive schedules by sign-in method",
+      "url": "https://docs.openclaw.ai/start/openclaw",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw v2026.11.5 and the move to automations",
+      "url": "https://docs.openclaw.ai/releases/2026.11.5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw doctor, supported formats and retained settings",
+      "url": "https://docs.openclaw.ai/gateway/doctor/config-migrations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on the retired heartbeat file",
+      "url": "https://docs.openclaw.ai/reference/templates/HEARTBEAT",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw automation commands, permissions and run status",
+      "url": "https://docs.openclaw.ai/cli/cron",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw verified backups and how to restore them",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw doctor repair modes and exit codes",
+      "url": "https://docs.openclaw.ai/cli/doctor/running",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw job notes, model calls and tool access",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/payloads",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw intervals, active hours and idle agents",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/schedules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on changing the heartbeat interval",
+      "url": "https://docs.openclaw.ai/help/faq/sessions-and-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what openclaw counts in a model turn",
+      "url": "https://docs.openclaw.ai/reference/token-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw token counts in run history",
+      "url": "https://docs.openclaw.ai/releases/2026.8.1/automations-and-scheduling",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fixes for missing runs and direct messages",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw model restrictions and empty lists",
+      "url": "https://docs.openclaw.ai/concepts/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw system events and older heartbeat commands",
+      "url": "https://docs.openclaw.ai/cli/system",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw manual upgrades and older versions",
+      "url": "https://docs.openclaw.ai/install/updating",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw agent settings that need conversion",
+      "url": "https://docs.openclaw.ai/gateway/config-agents/heartbeat-compaction-and-streaming",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw job history, delivery and retries",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw silent replies and the old acknowledgement",
+      "url": "https://docs.openclaw.ai/concepts/messages",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw schedule and delivery settings",
+      "url": "https://docs.openclaw.ai/gateway/configuration/common-tasks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw precautions before downgrading",
+      "url": "https://docs.openclaw.ai/cli/update/repair-and-recovery",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

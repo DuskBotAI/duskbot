@@ -1,0 +1,235 @@
+{
+  "path": "/guides/openclaw-macos-app",
+  "type": "guide",
+  "title": "How to install OpenClaw on Mac with the app or Terminal",
+  "nav": "openclaw on mac",
+  "h1": "should i install the openclaw macos app or use terminal?",
+  "description": "Pick the right OpenClaw download for your Mac, get a reply, decide which permissions to refuse and remove the app without losing your chats.",
+  "keyword": "openclaw macos app",
+  "keywords": [
+    "install openclaw on mac",
+    "openclaw mac app",
+    "openclaw mac download"
+  ],
+  "tags": [
+    "openclaw",
+    "macos",
+    "installation",
+    "permissions"
+  ],
+  "related": [
+    "/guides/openclaw-mac-mini",
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-command-not-found",
+    "/guides/uninstall-openclaw"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-laptop",
+      "s-key"
+    ],
+    "bubble": "which download?"
+  },
+  "og_line": "your mac can run it without the app.",
+  "answer": "on macos 26.2 or later, get the openclaw menu bar app at `https://openclaw.ai/install` for chat and voice.[^1][^2] choose **Download Universal** for apple silicon or intel.[^1] open `OpenClaw.app`, leave **On this Mac** selected and click **Next**.[^5] on older macs running macos 13.5 or later, use the terminal installer for browser chat.[^commands.openclaw-install.macos_node_minimum][^6]",
+  "table": {
+    "h": "what's the difference between the mac app and terminal?",
+    "intro": "**quitting the app stops its gateway by default.[^commands.openclaw-gateway-errors.app_background] terminal setup offers to keep it running.**[^commands.openclaw-install.background_choice] the gateway is the part of openclaw that keeps your chats connected to your model.[^commands.openclaw-architecture.gateway]",
+    "cols": [
+      "install",
+      "macos required",
+      "what you get",
+      "what happens when you quit"
+    ],
+    "rows": [
+      {
+        "label": "current mac app",
+        "cells": [
+          "26.2 or later",
+          "menu bar chat, voice and a built-in gateway. no separate node install",
+          "the gateway stops. to change that, turn on **Keep OpenClaw running when the app is closed** during setup"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "terminal installer",
+        "cells": [
+          "13.5 or later with official node builds",
+          "a command line and a browser dashboard",
+          "**Yes** is the default for background use. the gateway keeps running after you close terminal"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which openclaw download fits my mac?",
+      "md": "**start with your macos version, then match the file to your chip.** as of 29 december 2026, {{commands.openclaw-macos-app.download_build}}.[^commands.openclaw-macos-app.download_build]\n\nunder **macOS desktop app**, choose **Apple silicon** for the file ending in `-arm64.dmg` or **Intel** for the one ending in `-x86_64.dmg`. the universal file has no chip suffix.[^1]\n\nif you found `2026.10.3` in the mac guide, that's an older release. `2026.10.9` was the last app for macos 15.0.[^2][^commands.openclaw-macos-app.last_macos_15] from `2026.10.10` on, the app needs macos 26.2.[^commands.openclaw-macos-app.minimum_macos]\n\non macos 15, i'd use terminal to get a current release. openclaw doesn't test or support the command line on macos 11 through 13.4.[^3]"
+    },
+    {
+      "h": "what should i see when i first open the app?",
+      "md": "**once your model passes a live test, a welcome chat opens and your agent introduces itself.**[^5]\n\n1. open the disk image. install the app at `/Applications/OpenClaw.app` and launch it there. moving it later can make macos forget permissions.[^7]\n2. click **Open** on the download warning. choose **On this Mac** and click **Next**. watch for **Getting things ready** as the gateway starts.[^5]\n3. to pick an account yourself, choose **Set up manually**. select **ChatGPT** and finish signing in through your browser, or choose **API key**.[^2][^5]\n\nautomatic setup keeps your configured model. otherwise it tries up to three connections and saves the first that answers.[^5][^commands.openclaw-macos-app.automatic_model] if it reuses your codex login, the two apps share sessions. choose **Use a separate login** to keep them apart.[^2]\n\nif a step fails, choose **Try again**. if setup finished but the chat never opened, click the openclaw menu bar icon.[^5]\n\nkeep openclaw's data on a local disk, outside icloud drive and other synced folders. sync delays and file locks can affect sessions and credentials.[^4]"
+    },
+    {
+      "h": "how do i install openclaw on mac from terminal?",
+      "md": "**run the installer once and it starts setup for you.** it reuses a compatible node or installs node 26 through homebrew. npm is the default install method.[^8]\n\nthis command runs a downloaded script immediately. you can read `https://openclaw.ai/install.sh` first. the first run may ask for an administrator password to install homebrew.[^commands.openclaw-install.installer_unix][^1]\n\nuse a browser profile only you control. setup gives it lasting administrator access to openclaw.[^9]\n\nchoose **Custom setup** and **ask first** so setup asks before looking for ai logins and keys.[^9] **Quick start** gives setup full access for that search.[^commands.openclaw-install.quick_start_access]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```\n\nif zsh can't find `openclaw`, add the `PATH` line the installer prints to your zsh profile (usually `~/.zshrc`) and open a new terminal.[^commands.openclaw-install.zsh_path][^21]\n\n- if setup didn't start, run `openclaw onboard` to begin.[^6][^commands.openclaw-commands.onboard]\n- select a connection and wait for a reply. for a trial, answer **No** to **Keep OpenClaw running in the background?** and leave terminal open. **Ctrl+C** stops the gateway and keeps your settings.[^5]\n\nwhile the gateway is running, use `openclaw dashboard` to reopen chat in your browser.[^commands.openclaw-commands.dashboard]"
+    },
+    {
+      "h": "which mac permissions can i refuse for typed chat?",
+      "md": "**you can decline Local Network access for chat with a gateway on this mac.** the prompt may name `bun`, the app's runtime. allow access if you want to find another gateway on your network.[^5][^commands.openclaw-macos-app.local_network]\n\n- skip **Microphone** and **Speech Recognition** if you're typing. in quick chat, taking a screenshot needs **Screen Recording** and pasting a reply into another app needs **Accessibility**.[^13]\n- turn off **Dashboard → Settings → This Mac → Capabilities → Allow Computer Control** for chat. it's on by default, though macos permissions still apply. once approved, the agent can click and type without asking each time.[^commands.openclaw-macos-app.computer_control][^12]\n- if you need **Accessibility**, grant it to the signed `OpenClaw.app` only. granting it to `node` lets every script that runs through it control your mac.[^7]\n\nif a tool stops with `PERMISSION_MISSING`, open **Dashboard → Settings → This Mac → Permissions**. for a previous denial, use **Open System Settings** on the card. after granting access, choose **Try again**. permission alone won't repeat the action.[^7]"
+    },
+    {
+      "h": "can openclaw still change files without those permissions?",
+      "md": "**yes. by default, openclaw can run shell commands on your mac without asking.** those commands can edit or delete files your account can reach. sandboxing starts off.[^commands.openclaw-commands.host_exec_default][^commands.openclaw-sandbox.default]\n\nafter setup, choose **Permissions → Read only** in the chat box for a conversation that needs no changes. that blocks openclaw's shell commands and limits its file tools to reading inside the session folder.[^14]\n\nthat choice applies to this chat. it won't stop a command already running or undo earlier changes.[^14]\n\n**Read only** doesn't cover plugin tools that run commands. remove those tools if the agent must never run commands.[^14] it doesn't cover a cli backend's own tools either. the cli's permission settings apply.[^14]"
+    },
+    {
+      "h": "how can i tell if the install worked?",
+      "md": "**send a short question in the dashboard. a reply confirms your model can answer through openclaw.**[^6]\n\n- in the **mac app**, open **Connection… → Connection** from the menu bar. under **Local Gateway**, green with **No channels configured** is fine for dashboard chat. for an error, choose **Retry now** or **Open logs**.[^11][^6]\n- in a new **terminal** window, run `openclaw gateway status` and look for port `18789` on a default install. if the installed service is stopped, run `openclaw gateway start` to start it.[^6][^commands.openclaw-commands.gateway_start]\n- if the **browser** shows an update screen, use chrome or firefox released within the last six months. safari needs version 26.2 or later on macos 26.2 or later.[^10][^commands.openclaw-mission-control.browser_requirements]\n\nif your message times out, look in the history before sending it again. if there's no reply, run `openclaw models status` and look for a sign-in problem.[^6][^commands.openclaw-commands.models_status]\n\nfor updates, open **Dashboard → Settings → Updates → This Mac** and choose **Check for Updates…**.[^commands.openclaw-macos-app.update_menu] look for **Update Mac app + Gateway**.[^2] update `OpenClaw.app` to update its bundled gateway. don't use npm.[^commands.openclaw-macos-app.bundled_gateway_update]"
+    },
+    {
+      "h": "how do i remove openclaw without losing my chats?",
+      "md": "**remove the app and its service. leave state and workspace unselected.** state holds chats, sign-ins and settings. the workspace holds memory files. openclaw can't undo deletion of either.[^15][^17]\n\nquit the app before you remove it. open a new terminal so it can find the app's bundled command.[^4] make a verified backup and preview all removal options without deleting anything.[^16][^18]\n\n```sh\nopenclaw backup create --verify\nopenclaw uninstall --dry-run --all\n```\n\nkeep the backup private. it contains saved credentials. copy any `.jsonl` transcripts in session folders separately, as the backup skips them.[^16]\n\nrun the interactive uninstaller below. it preselects only the gateway service. select the mac app too. deselect the service if you manage it separately and want to keep it.[^commands.openclaw-commands.uninstall][^commands.openclaw-commands.uninstall_selection]\n\n```sh\nopenclaw uninstall\n```\n\nthe mac service log stays behind. if you also installed the global npm package, [remove the separate command line install](/guides/uninstall-openclaw) with `npm rm -g openclaw` after removing its service.[^18]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does option-space do nothing?",
+      "a": "quick chat is off on new installs. in **Dashboard → Settings → This Mac → App**, turn on **Quick chat enabled**. press option-space in any app. return sends your message and shows the reply above the box.[^commands.openclaw-macos-app.quick_chat][^13]"
+    },
+    {
+      "q": "what does openclaw app update required mean?",
+      "a": "the app is too old to read your saved data. choose **Open Downloads** and install a compatible app, or wait for one. keep your data and credentials. the older app can't downgrade them.[^2]"
+    },
+    {
+      "q": "does openclaw send a list of my mac apps anywhere?",
+      "a": "the mac app matches suggestions locally. terminal setup can search clawhub by app name and send names and bundle ids to your model. **Quick start** skips that scan. set `wizard.appRecommendations` to `false` to turn it off.[^5][^19]"
+    },
+    {
+      "q": "does turning off usage statistics stop update reports?",
+      "a": "no. feature statistics are off by default. `openclaw telemetry off` also stops installation counts. the gateway still sends daily version requests and update outcomes to openclaw. the service records approximate location with the daily request.[^20] set `update.checkOnStart: false` in your config to stop these reports and automatic updates.[^20]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw mac downloads and terminal installer",
+      "url": "https://openclaw.ai/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw macos requirements, downloads and first run",
+      "url": "https://docs.openclaw.ai/platforms/macos",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw node versions and support for older macs",
+      "url": "https://docs.openclaw.ai/install/node-compatibility",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw bundled gateway, terminal commands and background operation",
+      "url": "https://docs.openclaw.ai/platforms/mac/bundled-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw first-run choices and macos permission prompts",
+      "url": "https://docs.openclaw.ai/start/onboarding",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway status and first dashboard reply",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mac permissions and recovery after a denial",
+      "url": "https://docs.openclaw.ai/platforms/mac/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw installer scripts and homebrew defaults",
+      "url": "https://docs.openclaw.ai/install/installer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw terminal setup, login discovery and browser access",
+      "url": "https://docs.openclaw.ai/cli/onboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard browser requirements",
+      "url": "https://docs.openclaw.ai/web/control-ui",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mac gateway status colours and error details",
+      "url": "https://docs.openclaw.ai/platforms/mac/health",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw desktop control requirements and approval rules",
+      "url": "https://docs.openclaw.ai/nodes/computer-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw quick chat shortcut, screenshots and dictation",
+      "url": "https://docs.openclaw.ai/platforms/mac/webchat",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw chat permission modes and their limits",
+      "url": "https://docs.openclaw.ai/gateway/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where openclaw saves chats, credentials and memory",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw verified backups and files they skip",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw uninstall choices and permanent deletion",
+      "url": "https://docs.openclaw.ai/cli/uninstall",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw removal preview, mac service logs and npm removal",
+      "url": "https://docs.openclaw.ai/install/uninstall",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw terminal setup and installed app recommendations",
+      "url": "https://docs.openclaw.ai/start/wizard-cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw update requests, usage statistics and opt-out settings",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw shell profile and path fixes for macos",
+      "url": "https://docs.openclaw.ai/install/node",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

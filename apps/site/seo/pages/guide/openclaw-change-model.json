@@ -1,0 +1,245 @@
+{
+  "path": "/guides/openclaw-change-model",
+  "type": "guide",
+  "title": "How to change the model in OpenClaw for one chat or for good",
+  "nav": "change models",
+  "h1": "how do i change the model in openclaw?",
+  "description": "Switch models in one OpenClaw chat or set a new default. Fix “model is not allowed” and add a fallback before you hit a rate limit.",
+  "keyword": "openclaw change model",
+  "keywords": [
+    "how to change model in openclaw",
+    "openclaw switch model",
+    "openclaw set default model"
+  ],
+  "tags": [
+    "openclaw",
+    "models",
+    "openrouter"
+  ],
+  "related": [
+    "/guides/best-model-for-openclaw",
+    "/guides/openclaw-commands",
+    "/guides/openclaw-openrouter"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-signpost",
+      "p-bubbles"
+    ],
+    "bubble": "only this chat?"
+  },
+  "og_line": "try it in one chat before you set the default.",
+  "answer": "send `/model list` in openclaw chat to see providers, then `/models openai` for openai’s model ids.[^commands.openclaw-change-model.browse_models][^2] use `/model openai/gpt-5.4 -s` for this chat only, replacing the example id with yours.[^1] for the shared default, run `openclaw models set <provider/model>` in your terminal. replace the whole bracketed part with the same id.[^commands.openclaw-change-model.cli]",
+  "table": {
+    "h": "which model command should i use?",
+    "intro": "**try the model in one chat before changing a default.** the new default applies to future chats that inherit it. existing chats and scheduled jobs that follow it switch on their next run.[^1][^commands.openclaw-change-model.inherited_change]\n\nopenclaw added the choice of chat, agent or shared default in 2026.8.1.[^14] changing a default from chat takes owner or admin access. use your full model id in place of `openai/gpt-5.4` or the bracketed text below.[^2]",
+    "cols": [
+      "what you want",
+      "where",
+      "command",
+      "what changes"
+    ],
+    "rows": [
+      {
+        "label": "try a model",
+        "cells": [
+          "chat",
+          "`/model openai/gpt-5.4 -s`",
+          "only this session"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "undo the trial",
+        "cells": [
+          "chat",
+          "`/model default -s`",
+          "this session follows the agent’s default again"
+        ],
+        "src": [
+          1,
+          8
+        ]
+      },
+      {
+        "label": "set one agent’s default",
+        "cells": [
+          "chat",
+          "`/model openai/gpt-5.4 -a`",
+          "changes this chat and gives the agent its own primary model. it now uses only its own fallbacks, if any"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "set the shared default from chat",
+        "cells": [
+          "chat",
+          "`/model openai/gpt-5.4 -g`",
+          "this chat and the shared default"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "set the shared default from the terminal",
+        "cells": [
+          "terminal",
+          "`openclaw models set <provider/model>`",
+          "the shared default. chats with their own model keep it"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "see the backups",
+        "cells": [
+          "terminal",
+          "`openclaw models fallbacks list`",
+          "shows the shared list in order without editing it"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i switch models for one chat?",
+      "md": "**send the model command as a separate message with `-s` at the end.**[^12] without a flag, openclaw changes only this session by default.[^commands.openclaw-change-model.chat] the flag keeps the change here even if someone set `agents.defaults.modelSelectionScope` to `agent` or `global` in settings.[^commands.openclaw-change-model.scope_flags]\n\npick a chat you’re comfortable sharing with the new provider. openclaw sends the whole conversation if it’s short, or a shortened version if it’s long. the full transcript stays in the session.[^4]\n\npick your model when you start the chat if you can. switching later loses the provider’s prompt cache, so the next reply can take longer and cost more.[^commands.openclaw-change-model.switch_cache] if the chat already has messages, the control ui asks before switching to a hosted model.[^commands.openclaw-change-model.hosted_confirmation]\n\nsend these lines one at a time. for another provider, replace `openai` on the second line. copy a full id from the results for the third line.[^1][^2]\n\n```text\n/model list\n/models openai\n/model openai/gpt-5.4 -s\n```\n\nask a question that needs no tools. by default, openclaw can run commands on the gateway computer without asking the trusted owner first.[^agents.openclaw.permission_default][^15] after you get a reply, send `/status` to see which model answered.[^commands.openclaw-change-model.reply_model]"
+    },
+    {
+      "h": "how do i set the default model in openclaw?",
+      "md": "**make sure your chosen model answered before you save it.** in the dashboard, open **Settings → Models** and choose it in the **Model** row. the form saves automatically.[^1][^5]\n\nfor the terminal route, use the computer running your [openclaw gateway](/guides/openclaw-architecture) service.[^12] replace `<provider/model>` including the brackets. the second command reads back the shared setting.[^commands.openclaw-change-model.cli][^6]\n\n```sh\nopenclaw models set <provider/model>\nopenclaw config get agents.defaults.model --json\n```\n\nlook for your model id under `primary` in the result. the first command writes `agents.defaults.model.primary` for agents that follow the shared default.[^commands.openclaw-change-model.config_key][^3]\n\nby default, the gateway loads model changes for the next turn. if you turned off automatic reloading by setting `gateway.reload.mode` to `off` in your config, you’ll need to [restart the gateway](/guides/restart-openclaw) yourself.[^13]"
+    },
+    {
+      "h": "why is openclaw still using the old model?",
+      "md": "**compare the saved default, the chat’s choice and the model that answered.** the terminal command `openclaw models status` leaves out your chat’s own choice. send `/model status` in that chat to see it.[^3][^12]\n\n- **only the test chat switched.** if openclaw couldn’t save the new default, the chat can still use your pick. read back the shared setting before you count on it elsewhere.[^commands.openclaw-change-model.failed_save][^6]\n- **one agent still uses the old model.** run `openclaw models status --agent <agentId>` with that agent’s id to see its default.[^3] to restore the shared setting, open **Settings → Agents → Overview → Model selection** and choose **Inherit default**. picking the same model by name pins that agent to it, even when the shared default changes later.[^commands.openclaw-change-model.inherit_default]\n- **one chat still uses the old model.** sending `/new` or `/reset` alone keeps the model you picked. send `/model default -s` to clear that choice. openclaw keeps the account if it works with the default.[^commands.openclaw-change-model.clear_session][^1]\n- **the right model is selected but another one replied.** a fallback can answer without changing your selection. send `/status` after the reply to see both names.[^4]"
+    },
+    {
+      "h": "how do i fix “model is not allowed”?",
+      "md": "**pick a permitted model from `/model list` or add the exact id to the list named in the error.** setting a model as the default doesn’t add it to the list.[^commands.openclaw-change-model.allowlist_error][^1]\n\n```text\nModel override \"provider/model\" is not allowed by agents.defaults.modelPolicy.allow.\n```\n\nif you manage the gateway, run `openclaw config file` to find the active file. the usual path is `~/.openclaw/openclaw.json` on the gateway computer.[^7]\n\n1. find `agents.defaults.modelPolicy.allow` in the file. if `agents.entries.*.modelPolicy.allow` exists for your agent, that list takes priority. edit it instead.[^8]\n2. add the full id in quotes alongside the existing entries. for example, add `\"openai/gpt-5.4\"` for that model alone. deleting the shared list or setting it to `[]` allows any model under that policy.[^commands.openclaw-change-model.empty_allow][^1]\n3. save and run `openclaw config validate` in the terminal. fix any errors, then retry your chat command.[^commands.openclaw-commands.config_validate][^7]\n\n`agents.defaults.models` holds aliases and model settings. adding the id there won’t change the allowlist.[^8]"
+    },
+    {
+      "h": "how do i add a fallback before i hit a limit?",
+      "md": "**choose a backup you can already use on another account or provider.** if the first account runs out of credit, a different model on that same account can hit the same block.[^4]\n\nopenclaw can send chat history to the backup automatically. another provider can charge its own rates. a backup can run even if it’s outside the list of models you can select by hand.[^4][^10]\n\nthe shared list lives at `agents.defaults.model.fallbacks` in your config.[^3] run the first command to see it. replace `<model-or-alias>` in the second with the backup’s full id, such as `anthropic/claude-sonnet-4-6` for an account with access.[^commands.openclaw-change-model.add_fallback][^4]\n\n```sh\nopenclaw models fallbacks list\nopenclaw models fallbacks add <model-or-alias>\nopenclaw models status\n```\n\nlook for the backup and its sign-in details in the last command’s output. **Model route issues** can flag missing credentials.[^commands.openclaw-commands.models_status][^3]\n\n**set a separate backup if the agent has its own primary model.** it won’t inherit the shared list.[^commands.openclaw-change-model.agent_backups] under **Settings → Agents → Overview → Model selection**, open **More settings** and choose **Edit fallback chain** in the **Fallback model** row. **No fallback model** or `fallbacks: []` turns backups off for that agent’s chats.[^5][^4]"
+    },
+    {
+      "h": "what if i’ve already hit a rate or spending limit?",
+      "md": "**select “Choose another model” on the error card to switch now.** for a usage limit, leaving the web chat open lets openclaw retry once when the limit resets. switching models cancels that retry.[^9]\n\nthe web app shows **Trying fallback model…** when an attempt starts. wait for a reply before you assume it worked. if the switch fails mid-task, see what the agent already did before trying again.[^10]\n\n- **temporary rate limit.** openclaw retries the same model first. it can then try another account with that provider before moving through the backups in order.[^4]\n- **openrouter reports a spending limit.** a `403` can mean the key or workspace has used its budget. signing in again won’t help. openclaw disables the key across all models for 10 minutes.[^commands.openclaw-change-model.billing_disable][^4] use another provider, wait for the reported reset or ask your administrator to raise the limit. lifetime workspace budgets never reset.[^commands.openclaw-openrouter.budget_error][^11]\n- **one request exceeds the provider’s entire tokens-per-minute limit.** openclaw won’t try a fallback. send `/new` or `/reset` to clear the chat history. if the first message still exceeds the limit, choose a model or provider with a higher limit.[^commands.openclaw-change-model.oversized_request][^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why did openclaw stop picking a model after an update?",
+      "a": "releases through 2026.11.6 picked a model automatically.[^commands.openclaw-change-model.old_auto_pick] when you upgrade from one of those releases, `openclaw doctor --fix` saves your previous model as `agents.defaults.model.primary`. for openai, this requires openai credentials.[^1]\n\nwithout a primary, openclaw now uses the first configured provider model. if there’s none, normal replies stop. choose a model in **Settings → Models** to resume.[^8][^commands.openclaw-change-model.no_default]"
+    },
+    {
+      "q": "why is a model missing from the picker?",
+      "a": "the picker shows only models that `agents.defaults.modelPolicy.allow` permits.[^2] `provider/*` allows every model from that provider. shared gateways also filter by role.[^1] refresh with `openclaw models list --refresh` or see hidden models with `openclaw models list --all`.[^1][^3]\n\nmissing credentials? use **Models → Connect provider**. signing in can add `<provider>/*` if the list hid that provider entirely.[^9][^5]"
+    },
+    {
+      "q": "will a model i pick in chat use my fallbacks?",
+      "a": "for a predictable result, send `/model default -s` to use the agent’s default and its configured backups.[^1][^4] openclaw’s faq says manual picks get no backup. its failover guide says an api model picked in chat can use backups, while a chat set to claude cli or gemini cli stays there.[^12][^4]"
+    },
+    {
+      "q": "why is the backup still answering after the rate limit cleared?",
+      "a": "after a rate limit, openclaw tries the working backup first for 10 minutes after its last use, up to 30 minutes total. changing the selected model or the fallback list ends that preference.[^commands.openclaw-change-model.rate_limit_window][^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw model selection, defaults and allowed models",
+      "url": "https://docs.openclaw.ai/concepts/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw chat commands and model selection flags",
+      "url": "https://docs.openclaw.ai/tools/slash-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw terminal commands for models, fallbacks and sign-in status",
+      "url": "https://docs.openclaw.ai/cli/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fallback order, limits and conversation history",
+      "url": "https://docs.openclaw.ai/concepts/model-failover",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard settings for shared and per-agent models",
+      "url": "https://docs.openclaw.ai/web/control-ui/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw commands to read and validate your settings",
+      "url": "https://docs.openclaw.ai/cli/config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw configuration file and how to edit it",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw model settings and which chats inherit them",
+      "url": "https://docs.openclaw.ai/gateway/config-agents/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw web chat model picker and recovery after a usage limit",
+      "url": "https://docs.openclaw.ai/web/control-ui/chat",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw 2026.12.17 on backup models and interrupted tasks",
+      "url": "https://docs.openclaw.ai/releases/2026.12.17",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on openrouter spending budgets and 403 errors",
+      "url": "https://docs.openclaw.ai/providers/openrouter",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw model switching and account questions",
+      "url": "https://docs.openclaw.ai/help/faq-models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "when the openclaw gateway applies model changes",
+      "url": "https://docs.openclaw.ai/gateway/configuration/hot-reload",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw 2026.8.1 model selection changes",
+      "url": "https://docs.openclaw.ai/releases/2026.8.1/models-and-providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw command execution and default approvals",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

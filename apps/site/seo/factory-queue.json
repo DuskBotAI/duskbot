@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 104,
+ "ready": 108,
  "pages": [
   {
    "order": 1,
@@ -6898,7 +6898,91 @@
    ],
    "must_have": "answer first: orchestration decides which agent works, in what order, with what context, and who has the last word; start with one agent and split only when a named limit is hit. decision table: pattern (one agent with tools, chain, router, parallel, manager and workers, handoff, peer team), use when, breaks when, rough token cost. published numbers with exact meaning: anthropic's multi-agent research post on token use, any published failure study (the mast paper) you open. tools that do it today: claude code subagents and agent teams, openai agents sdk, langgraph, microsoft agent framework, google adk, temporal or n8n for fixed steps; licence and one strength each. a worked handoff packet: exactly what one agent should pass to the next (goal, done when, files, what was ruled out, limits). what to log and how to stop a runaway. a test for \"do i need it\".",
    "written": true
+  },
+  {
+   "order": 165,
+   "page": "/guides/ai-booking-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-booking-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai booking agent",
+   "volume": 590,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "ai appointment booking agent",
+    "ai booking assistant",
+    "ai agent for appointment booking",
+    "ai scheduling agent",
+    "ai travel booking agent"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. for the business: tools that take bookings by phone, chat or web (for example square ai or squaremates, calendly, cal.ai, goodcall, retell with cal.com; read each page): price, which calendars, what happens with a double booking, how a person takes over. for the person: what chatgpt, gemini, grok bot or google's own booking features can really book today, in which countries, and where they stop at payment. a flow for a safe booking: check free slots, hold, confirm by message, write to the calendar, remind. exact settings that stop double booking (buffer, minimum notice, one source of truth). a copyable instruction for the agent with what to ask and what it must never promise. for clinics: health details need a hipaa agreement with the vendor, ask before use. mention in one line that musicians looking for a gig booking agent need another thing.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 166,
+   "page": "/guides/is-chatgpt-an-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/is-chatgpt-an-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "is chatgpt an ai agent",
+   "volume": 480,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "is chatgpt an agent",
+    "is chatgpt agentic ai",
+    "is chatgpt an ai agent or a chatbot",
+    "is chatgpt agentic",
+    "chatgpt agent"
+   ],
+   "must_have": "answer first: a plain chat answer is a chatbot; chatgpt acts as an agent when it uses tools to carry out a task (work, cloud browser, deep research, scheduled tasks, dots, codex): say exactly what is current now that agent mode was retired, from openai help pages opened today. table: feature, does it act or only answer, plan it needs, what it may do without asking, where it stops. a two-minute test: a prompt that only answers versus one that acts, and how to see the difference on screen. what it still cannot do or refuses. what it means for safety: connected apps, sign-ins, how to turn off access (exact menu path). the api versus the app. claude, gemini and copilot in one line each.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 167,
+   "page": "/guides/ai-agent-swarms",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-swarms.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent swarms",
+   "volume": 480,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "ai agent swarm",
+    "agent swarm",
+    "what is an agent swarm",
+    "ai swarm",
+    "swarm agents"
+   ],
+   "must_have": "answer first: many agents working at once on parts of one job, coordinating through shared files, messages or a lead; worth it only when the work splits cleanly and results can be checked by a machine. real published swarms with numbers and what they cost, each from the original post: anthropic's parallel claudes c compiler, cursor's long-running agents, kimi agent swarm (limits by plan), others you open. table: example, how they coordinated, how results were checked, cost published, what failed. swarm versus manager with workers versus one agent. a test for whether your job splits. what you can run today and how to turn it on (kimi, claude code agent teams, openai's old swarm repo is educational and replaced by the agents sdk). a cost sum with assumptions in a code block. the failure list: overwrites, everyone fixing the same bug, agreeing on a wrong answer, spend. how to cap it.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 168,
+   "page": "/guides/self-improving-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/self-improving-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "self improving ai agent",
+   "volume": 480,
+   "difficulty": 25,
+   "ready": true,
+   "also": [
+    "self-improving ai agents",
+    "self improving ai agents",
+    "self learning ai agent",
+    "ai agent that learns",
+    "recursive self improvement ai"
+   ],
+   "must_have": "answer first: today's agents mostly improve by saving notes, skills and better instructions, not by retraining the model. table: what changes (memory notes, skills or playbooks, prompts, code, model weights), named real example with docs opened today (hermes agent creating skills, openclaw memory or dreaming, claude skills or memory, darwin goedel machine or alphaevolve as research), who approves the change, how it goes wrong. how to set up a safe loop by hand: keep ten test jobs, write the lesson, let the agent propose a change, compare before and after, keep or undo; with a copyable lesson template and prompt. memory poisoning and drift: why an unchecked note repeats a mistake forever, and the fix. what research has and has not shown, exact claims and dates. what \"recursive self-improvement\" means and why it is not this.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 115
+ "written": 119
 }

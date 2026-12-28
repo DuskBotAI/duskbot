@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
 import { readState, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults } from './release.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
 import { run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
@@ -161,10 +161,11 @@ test('"page not found" keeps a page out when we say it, not when a company does'
   for (const theirs of ['<blockquote><p>page not found</p></blockquote>', '<a href="/y"><span>page not found</span></a>', '<h1>page not found</h1>', 'posted &quot;page not found&quot; today']) assert.deepEqual(made_(theirs), []);
 });
 
-test('the first wave keeps to its mix, and a page whose parent has no room waits', async () => {
-  const words = 'word '.repeat(150), rows = [['/s/a', 'service', 9], ['/s/b', 'service', 8], ['/s/c', 'service', 1], ['/s/a/x', 'part', 7], ['/s/c/y', 'part', 6], ['/s/b/z', 'part', 2], ['/m', 'other', 99]];
-  const host = { id: 'fake', family: { list: () => rows.map(([p, group, score]) => ({ path: p, group, score })) }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
-  const out = await choose({ hosts: [host], state: { pages: {}, held: [] }, count: 4, quota: { service: 2, part: 2 }, siteUrl, log: quiet }); assert.deepEqual(out.paths.map((x) => x.path).sort(), ['/s/a', '/s/a/x', '/s/b', '/s/b/z']);
+test('the first wave keeps to its limits, and never asks what an older page already answers', async () => {
+  const words = 'word '.repeat(150), rows = [['/s/a', 'service', 9], ['/s/b', 'service', 0.5], ['/s/c', 'service', 0.4], ['/s/a/x', 'part', 7], ['/s/a/y', 'part', 6], ['/s/a/2026-11', 'month', 5], ['/s/a/2026-10', 'month', 4], ['/s/z/2026-11', 'month', 8], ['/m/v', 'pair', 3], ['/m/w', 'pair', 0.9], ['/m/s', 'seller', 99], ['/s/claude', 'service', 50], ['/s/code', 'service', 49]];
+  const title = { '/s/claude': 'Is Claude down? Live status', '/s/code': 'Is the Claude Code down?' }, host = { id: 'fake', family: { list: () => rows.map(([p, group, score]) => ({ path: p, group, score })) }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${title[p] || p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
+  const f = { least: 1, weak_services: 1, parts: 1, months_each: 1, incidents_each: 1, months_of: ['a'], not: ['seller'] }, out = await choose({ hosts: [host], state: { pages: {}, held: [] }, count: 100, limits: firstWave(f), siteUrl, log: quiet });
+  assert.deepEqual(out.paths.map((x) => x.path).sort(), ['/m/v', '/s/a', '/s/a/2026-11', '/s/a/x', '/s/b']); assert.ok(out.skipped.every((x) => /older page/.test(x.why)) && out.skipped.length === 2);
 });
 
 // ---- the rules, with made-up answers from google ----

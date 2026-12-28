@@ -97,7 +97,7 @@ Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.jso
 git -C /code/duskbot fetch origin && git -C /code/duskbot worktree add --detach /tmp/dusk-wave origin/seo/auto && cd /tmp/dusk-wave/apps/site
 export DUSK_CATALOG_DIR=/var/lib/dusk-catalog
 nice node catalog/release.mjs --wave --first --dry-run --list ~/wave-1.tsv    # address, kind, score and title of each: read it
-nice node catalog/release.mjs --wave --first                                 # the mix is first_wave in pace.json, 2,000 in all
+nice node catalog/release.mjs --wave --first                                 # its limits are first_wave in pace.json, about 2,000 in all
 node catalog/release.mjs --status
 node catalog/release.mjs --ping                                 # 500 a day; the daily job sends the rest
 ```

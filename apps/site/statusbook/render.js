@@ -56,7 +56,7 @@ export function createPages({ siteUrl, bot, api }) {
     const months = lastMonths(s, mine, from, now), w = mine.length >= 30 ? whens(mine) : null, link = quoted(s, p), text = W.recordText(s, r, { parts: tops, run, months, link, now });
     const last = mine.find((i) => i.end !== null), planned = (d.planned || []).filter((i) => (!s.only || i.p?.some((x) => partsOf(s, d)?.some((q) => q.id === x))) && (i.until || i.at) > now - 6 * 3.6e6).sort((a, b) => a.at - b.at).slice(0, 5);
     const label = r.known ? `the last ${r.known} days, one block a day. ${r.touched ? `${plural(r.touched, 'day')} had a notice` : 'no day had a notice'}` : 'no record of past days yet';
-    const title = `${s.many ? 'Are' : 'Is'} ${s.name} down? Live status and outage history`, desc = descOf(s, r, now);
+    const ask = `${s.many ? 'Are' : 'Is'} ${s.name} down?`, title = [' Live status and outage history', ' Live status and history', ' Live status', ''].map((x) => ask + x).find((x) => x.length <= 65) || ask, desc = descOf(s, r, now);
     const body = `<div class="sb" data-status="${s.id}" data-state="${state(v)}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}"${asked ? ' data-asked' : ''}>
 <header class="sb-top wrap">${crumb(['status', FRONT], [name])}
 <h1>${be} ${esc(name)} down?</h1>
@@ -87,7 +87,7 @@ ${source(s, d, m)}
   const many = (s, t) => (s.many ? t.replace(/ is (?=down|up|having|being)/, ' are ') : t);
   const movedAt = (l, d) => Math.max(0, ...l.slice(0, 40).flatMap((i) => [i.at, i.end || 0, i.up[0]?.[0] || 0]).filter((t) => t <= Date.now())) || d.made || null;
   // the whole name, however long, since two parts may differ in one word; more when there is room
-  const partTitle = (n) => { const base = `Is ${n} down?`; for (const more of [' Status and past outages', ' Past outages', '']) if ((base + more).length <= 72) return base + more; return `Is ${W.cutTitle(n, 130)} down?`; };
+  const partTitle = (n) => { const base = `${/ apps$/i.test(n) ? 'Are' : 'Is'} ${n} down?`; for (const more of [' Status and past outages', ' Past outages', '']) if ((base + more).length <= 65) return base + more; return `Is ${W.cutTitle(n, 130)} down?`; };
   function descOf(s, r) {
     const a = `Live answer from ${its(s.officialName || s.name)} own status page.`, b = !r.known ? '' : r.count ? `${plural(r.count, 'notice')} in the last ${r.known} days${r.sized > 2 ? `, half of them over within ${span(r.typical)}` : r.sized === 1 && r.count === 1 ? `, over after ${span(r.typical)}` : ''}.` : `No notice in the last ${r.known} days.`;
     return W.describe([a, b, 'Parts, past outages and a check from your side.'], 160);
@@ -106,7 +106,7 @@ ${source(s, d, m)}
   // ---- one part of a service ----
   function part(s, slug, { d, v, p, m, now, asked }) {
     const x = p.parts.get(slug); if (!x) return null;
-    const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), full = low.includes(s.low) || s.low.includes(low) ? low : `${s.low} ${low}`, twin = q.group && own.some((y) => y !== q && y.name === q.name) ? `${q.group} ` : '', title_ = W.plain(q.name.toLowerCase().includes(s.name.toLowerCase()) && !twin ? q.name : `${s.name} ${twin}${q.name}`);
+    const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), twin = q.group && own.some((y) => y !== q && y.name === q.name) ? `${q.group} ` : '', title_ = W.saidName(s.name, `${twin}${q.name}`, `${s.id}/${slug}`);
     const listed = noticesOf(s, d).filter((i) => i.p?.length), mine = listed.filter((i) => i.p.includes(x.id)), start = listed.at(-1).at, r = record(mine, partsFrom(d, noticesOf(s, d)), now), st = v.stale ? 'unknown' : q.state, open = v.open.filter((i) => i.p?.includes(x.id));
     const others = byPart(mine, p.names).filter((o) => o.id !== x.id).map((o) => ({ ...o, n: o.list.length })), whole = sums(listed, now), here = sums(mine, now), link = quoted(s, p);
     const ans = { up: ['no.', 'it is up.'], degraded: ['partly.', 'it is having trouble.'], down: ['yes.', 'it is down.'], maintenance: ['partly.', 'it is being worked on.'], unknown: ["we can't tell", 'right now.'] }[st];
@@ -115,7 +115,7 @@ ${source(s, d, m)}
     if (here.typical !== null && whole.typical !== null && here.sized > 4) { const a = here.typical, b = whole.typical; text.push(a > b * 1.3 ? `its notices last longer than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : a < b * 0.75 ? `its notices are shorter than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : ''); }
     const body = `<div class="sb" data-status="${s.id}" data-state="${st}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}"${asked ? ' data-asked' : ''}>
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [low])}
-<h1>is ${esc(full)} down?</h1>
+<h1>${/ apps$/i.test(title_) ? 'are' : 'is'} ${esc(title_.toLowerCase())} down?</h1>
 <p class="sb-answer" data-slot="answer" aria-live="polite"><b>${ans[0]}</b> ${ans[1]}</p>
 <p class="sb-now" data-slot="now">${st === 'unknown' ? W.sentence(s, v) : `${s.from} marks ${esc(low)} as ${st === 'up' ? 'working' : st === 'down' ? 'down' : st === 'maintenance' ? 'under maintenance' : 'having trouble'}.${open.length ? ` an open notice names it: ${noticeLink(s, p, open[0], 80)}.` : ''}${st === 'up' && v.state !== 'up' && v.state !== 'quiet' && !open.length ? ` other parts of ${esc(s.low)} do have trouble.` : ''}`}</p>
 <p class="sb-check"><span data-slot="check">${checkLine(v, now, asked)}</span><a href="${api.href(s)}">all of ${esc(s.low)}</a></p></header>
@@ -128,6 +128,9 @@ ${source(s, d, m, { more: `<p>the list with the parts named goes back to ${date(
     return { title, description: desc.slice(0, 165), body, updatedAt: Math.max(...mine.slice(0, 5).map((i) => i.end || i.up[0]?.[0] || i.at)), jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [W.plain(q.name), at]]), webPage(siteUrl, at, title, desc, mine[0].end || mine[0].at)], cacheSeconds: 60 };
   }
 
+  // the service has a page of its own elsewhere on the site, and so may some of its parts: a month and a notice lead there
+  const upTo = (s, p, list) => { if (!s.path) return ''; const to = new Map([[s.path, s.low]]); for (const i of list) for (const x of i.p || []) { const at = s.elsewhere?.get(p.names.get(x)); if (at) to.set(at, small(p.names.get(x))); } return `<p class="sb-text">and right now: ${[...to].map(([at, n]) => `<a href="${at}">is ${esc(n)} down?</a>`).join(' ')}</p>`; };
+
   // ---- one month ----
   function month(s, ym, { d, p, m, now }) {
     const x = p.months.get(ym); if (!x) return null;
@@ -135,7 +138,7 @@ ${source(s, d, m, { more: `<p>the list with the parts named goes back to ${date(
     const counted = asCounted(all, now), days = Array.from({ length: n }, (_, k) => dayFacts(counted, 0, Math.min(now, b), a + k * DAY)).map((q) => (q.day > now ? { ...q, n: 0, m: 0 } : q)), past = days.filter((q) => q.day <= now), r = { count: mine.length, known: past.length, touched: past.filter((q) => q.n).length, ...sums(mine, now) };
     const prev = monthOf(a - DAY), next = monthOf(b), had = prev && monthStart(prev) >= dayStart(from) ? { month: prev, count: all.filter((i) => monthOf(i.at) === prev).length } : null;
     const tops = byPart(mine, p.names), link = quoted(s, p), busiest = past.reduce((q, y) => (!q || y.n > q.n ? y : q), null), name = monthName(ym), at = `/status/${s.id}/${ym}`;
-    const title = `${s.name} outages in ${W.cap(name)}: ${mine.length} notices, day by day`, desc = `${plural(mine.length, 'notice')} from ${its(s.name)} status page in ${W.cap(name)}, on ${r.touched} of ${past.length} days${r.sized > 2 ? `. Half were over within ${span(r.typical)}` : ''}. Every one with its length and parts.`;
+    const head = `${s.name} outages in ${W.cap(name)}`, title = [`${head}: ${mine.length} notices, day by day`, `${head}: ${mine.length} notices`].find((x) => x.length <= 65) || head, desc = `${plural(mine.length, 'notice')} from ${its(s.name)} status page in ${W.cap(name)}, on ${r.touched} of ${past.length} days${r.sized > 2 ? `. Half were over within ${span(r.typical)}` : ''}. Every one with its length and parts.`;
     const text = W.monthText(s, ym, r, had, { parts: tops, link, busiest, over });
     const nav = `<nav class="sb-turn" aria-label="other months">${p.months.has(prev) ? `<a href="/status/${s.id}/${prev}">${monthName(prev, false)}</a>` : '<span></span>'}${p.months.has(next) ? `<a href="/status/${s.id}/${next}">${monthName(next, false)}</a>` : '<span></span>'}</nav>`;
     const body = `<div class="sb" data-page="month">
@@ -147,7 +150,7 @@ ${source(s, d, m, { more: `<p>the list with the parts named goes back to ${date(
 ${reading(days, { first: dayName(a, false), say: 'one block is one day. a hole is a day with a notice, deeper when it lasted longer.', last: dayName(b - DAY, false) })}
 <section class="wrap sb-record" aria-labelledby="sum"><h2 id="sum">what kind of month it was</h2><div class="sb-say">${text.slice(1).map((t) => `<p>${t}</p>`).join('')}</div>
 ${tops.length > 1 ? `<ul class="sb-with is-wide">${tops.slice(0, 8).map((t) => { const pg = p.partById.get(t.id), nm = esc(small(t.name)); return `<li><span>${pg ? `<a href="/status/${s.id}/${pg.slug}">${nm}</a>` : nm}</span><meter min="0" max="${mine.length}" value="${t.list.length}">${t.list.length}</meter><em>${t.list.length} of ${mine.length}</em></li>`; }).join('')}</ul>` : ''}</section>
-<section class="wrap" aria-labelledby="all"><h2 id="all">every notice of the month</h2>${noticeRows(s, p, mine, { names: p.names })}</section>
+<section class="wrap" aria-labelledby="all"><h2 id="all">every notice of the month</h2>${noticeRows(s, p, mine, { names: p.names })}${upTo(s, p, mine)}</section>
 <div class="wrap">${nav}</div>
 ${source(s, d, m)}</div>`;
     return { title: W.cutTitle(title, 72), description: desc.slice(0, 165), body, updatedAt: x.at, jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [W.cap(name), at]]), webPage(siteUrl, at, title, desc, x.at)], cacheSeconds: over ? 3600 : 120 };
@@ -162,7 +165,7 @@ ${source(s, d, m)}</div>`;
     const steps = [{ at: i.at, stage: 'start', word: 'opened' }]; for (const [when, stage] of ups) { const word = { 'cause found': 'cause found', 'watching the fix': 'fix in', resolved: 'closed' }[stage]; if (word && when > steps.at(-1).at && !steps.some((x) => x.stage === stage)) steps.push({ at: when, stage, word }); }
     if (!open && steps.at(-1).stage !== 'resolved') steps.push({ at: Math.max(i.end, steps.at(-1).at + MIN), stage: 'resolved', word: 'closed' });
     const idx = all.indexOf(i), before = all.slice(idx + 1).find((x) => p.incidents.has(x.id)), after = all.slice(0, idx).reverse().find((x) => p.incidents.has(x.id)), beside = api.beside(s, i);
-    const title = `${s.name}: ${W.cutTitle(i.title, 44)}, ${W.titleDay(i.at)}`, desc = W.describe(text.map(words));
+    const title = `${s.name}: ${W.cutTitle(i.title, Math.max(24, 65 - s.name.length - W.titleDay(i.at).length - 4))}, ${W.titleDay(i.at)}`, desc = W.describe(text.map(words));
     const story = (t_, k) => { const same = k && dayStart(t_) === dayStart(ups[k - 1][0]); return `<time datetime="${iso(t_)}" data-t="${same ? 'time' : 'full'}">${hm(t_)} utc${same ? '' : ` on ${dayName(t_, false)}`}</time>`; };
     const body = `<div class="sb" data-status="${s.id}" data-page="incident" data-rev="${open ? api.rev(v) : ''}" data-at="${v.checkedAt || 0}">
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [dayName(i.at)])}
@@ -173,7 +176,7 @@ ${source(s, d, m)}</div>`;
 <div data-slot="scene">${D.climb(bot, s, steps, { open, label: `the way out: ${steps.map((x) => `${x.word} at ${hm(x.at)}`).join(', ')} utc` })}</div>
 <div class="wrap sb-main"><section aria-labelledby="story"><h2 id="story">what ${esc(s.vendor)} wrote</h2><ol class="sb-story" data-slot="history">${ups.map((u, k) => `<li><div>${story(u[0], k)}${u[1] ? `<b>${esc(u[1])}</b>` : ''}${k ? `<span>${span((u[0] - ups[0][0]) / MIN)} in</span>` : ''}</div><blockquote>${esc(W.cutTitle(u[2], 520))}</blockquote></li>`).join('')}</ol></section>
 <div><section aria-labelledby="same"><h2 id="same">at the same time</h2>${beside.length ? `<ul class="sb-tiles is-one">${beside.map((o) => `<li><a href="${o.href}"><span>${esc(o.s.low)}</span><em>${o.min === 0 ? 'the same minute' : `${span(Math.abs(o.min))} ${o.min < 0 ? 'before' : 'after'}`}</em></a></li>`).join('')}</ul><p class="sb-fine">well-known services that opened a notice within 45 minutes of this one. that can be chance.</p>` : `<p class="sb-text">nobody else that we know of. ${num(api.watched(i.at))} well-known services have a list that covers that day, and none of them opened a notice within 45 minutes of this one.</p>`}</section>
-<section aria-labelledby="now"><h2 id="now">${esc(s.low)} now</h2><ul class="sb-tiles is-one">${tile({ s, v })}</ul></section></div></div>
+<section aria-labelledby="now"><h2 id="now">${esc(s.low)} now</h2><ul class="sb-tiles is-one">${tile({ s, v })}</ul>${s.elsewhere?.size && (i.p || []).some((x) => s.elsewhere.has(p.names.get(x))) ? upTo(s, p, [i]) : ''}</section></div></div>
 <div class="wrap"><nav class="sb-turn" aria-label="other notices">${before ? `<a href="/status/${s.id}/${p.incidents.get(before.id).slug}"><small>before</small>${esc(small(W.cutTitle(before.title, 70)))}</a>` : '<span></span>'}${after ? `<a href="/status/${s.id}/${p.incidents.get(after.id).slug}"><small>after</small>${esc(small(W.cutTitle(after.title, 70)))}</a>` : '<span></span>'}</nav></div>
 ${source(s, d, m)}</div>`;
     return { title, description: desc, body, updatedAt: ups.at(-1)?.[0] || i.end || i.at, jsonLd: [ld(siteUrl, [['dusk bot', '/'], ['Status', FRONT], [s.name, api.href(s)], [`Notice of ${dayName(i.at)}`, at]]), webPage(siteUrl, at, title, desc, ups.at(-1)?.[0] || i.at)], cacheSeconds: open ? 60 : 3600 };

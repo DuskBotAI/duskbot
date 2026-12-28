@@ -149,3 +149,8 @@ test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
   assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);
 });
+
+test('part names as a person would say them, and which ones nobody types', async () => {
+  const { saidName, typed } = await import('../words.js'); for (const [s, p, want] of [['Claude', 'Claude API (api.anthropic.com)', 'the Claude API'], ['Zoom', 'Zoom Phone', 'Zoom Phone'], ['Vercel', 'Dashboard Dashboard', 'the Vercel Dashboard'], ['Monzo', '\u{1F4B8} Outbound Bank Transfers', 'Monzo Outbound Bank Transfers'], ['Jira', 'Automation for Jira', 'Automation for Jira'], ['GitHub', 'Actions', 'GitHub Actions']]) assert.equal(saidName(s, p, ''), want);
+  for (const [s, p] of [['1Password', 'USA/Global Sign in'], ['Turnitin', 'UK Feedback Studio Access'], ['ID.me', 'KBA-replacement Policies'], ['Toast', 'Mobile Dining Solutions (MDS)'], ['PowerSchool', 'HOST02'], ['Snowflake', 'AWS - US West (Oregon) Applications']]) assert.equal(typed(s, p), false, p); for (const [s, p] of [['GitHub', 'Actions'], ['Asana', 'US App'], ['Fortnite', 'Item Shop']]) assert.ok(typed(s, p));
+});

@@ -1,6 +1,10 @@
 {
   "_about": "how fast pages made from data are given to google, by the daily job (loop.mjs). plain numbers, change them here. shares are between 0 and 1. owner, 29 december 2026: about 2,000 at once first, then more by themselves after seeing how google takes them.",
-  "first_wave": { "front|service": 1100, "part": 350, "incident|month": 50, "explorer|best|provider|new|model|pair": 500 },
+  "first_wave": {
+    "_": "the best by score, 2,000 in all, within these limits. least: the lowest score that may go, services aside, of which so many of the weaker ones may. months and notices only of the services named here, so many of each. not: groups that wait",
+    "count": 2000, "least": 1, "weak_services": 250, "parts": 350, "months_each": 12, "incidents_each": 15,
+    "months_of": ["discord", "github", "aws", "cloudflare", "reddit", "outlook", "slack", "openai", "claude"], "not": ["seller"]
+  },
   "families": {
     "status": { "on": true },
     "models": { "on": true },

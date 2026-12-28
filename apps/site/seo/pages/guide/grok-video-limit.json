@@ -1,0 +1,201 @@
+{
+  "path": "/guides/grok-video-limit",
+  "type": "guide",
+  "title": "Grok video limit by plan and when it resets",
+  "nav": "grok video limit",
+  "h1": "what is the grok video limit?",
+  "description": "Find your weekly reset time, estimate how many more clips you can make and see why Grok can return a 480p video when you ask for 720p.",
+  "keyword": "grok video limit",
+  "keywords": [
+    "grok video limit",
+    "grok image limit",
+    "grok imagine limit",
+    "how many videos can grok make",
+    "grok video length limit",
+    "when does grok video limit reset"
+  ],
+  "answer": "grok publishes no fixed daily or weekly count for videos or images.[^1][^2] the x subscription includes video on premium, super and ultra.[^1] clips draw from the same weekly allowance as images and chat.[^2] open **settings → usage** for the percentage you've used and your next reset time.[^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "video",
+    "images",
+    "usage limits"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok-limits",
+    "/guides/grok-video-generator",
+    "/guides/is-grok-free"
+  ],
+  "art": {
+    "props": [
+      "s-clock",
+      "p-chart"
+    ],
+    "label": "Grok",
+    "bubble": "one more clip?"
+  },
+  "og_line": "how many clips can you still make this week.",
+  "sections": [
+    {
+      "h": "when does the grok video limit reset?",
+      "md": "**a countdown of one day can mean less than 24 hours.**[^3] grok rounds the countdown up to {{products.grok-usage-meter.reset_unit}}.[^3] if you need a clip today, look for the actual reset time.\n\non the web or in the mobile app, open **settings → usage**.[^products.grok-usage.usage_path] the progress bar shows {{products.grok-usage-meter.percentage_used}}.[^2] the same screen gives you {{products.grok-usage-meter.reset_details}} and your extra credit balance.[^2]\n\ngrok began moving supergrok subscribers away from separate daily limits in {{products.grok-usage-meter.supergrok_weekly_rollout}}.[^2] that's why an old daily allowance tells you little about what you can make today.\n\nif the bar looks high before you've made a video, read the breakdown by product.[^2] voice calls draw from the pool even while you're silent.[^2] if you use grok build on the desktop or in a terminal, look for its usage under **{{products.grok-usage-meter.unified_build_line}}**.[^3]"
+    },
+    {
+      "h": "how many more videos can i make this week?",
+      "md": "**use a clip you already need to estimate what another one will take.** grok shows usage as a percentage, and different activities spend it at different rates.[^2][^3]\n\n**if the meter already shows 100%, stop here.** another clip can spend prepaid credit.[^3] if auto top-up is on, grok can charge your saved payment method when your balance gets low.[^6] wait for the reset to avoid extra spending.\n\n1. wait until the meter shows more than {{products.grok-usage-meter.minimum_display}}. that's the minimum it displays after your first activity of the week.[^3] write down the total percentage used.\n2. make one clip in [grok chat](/guides/grok-video-generator).[^2] leave other grok work until you've taken the second reading.\n3. return to **usage** and write down the new total.[^2] keep a note of the clip's length and resolution so you can compare similar clips.\n\nsay the meter goes from 40% to 45% after one clip. here's how to estimate what's left.\n\n```text\n45 - 40 = 5 percentage points per clip\n100 - 45 = 55 percentage points left\n55 ÷ 5 = about 11 more similar clips\n```\n\nuse your own readings and round down. the estimate assumes each clip costs the same and you spend nothing else. if the meter didn't move, you can't estimate from that clip. discard any pair that spans a weekly reset.\n\nprefer a spreadsheet? enter the first reading in `a1` and the second in `a2`. include both percent signs. paste these three lines into `a3`, one formula per row.\n\n```text\n=a2-a1\n=100%-a2\n=if(a3>0,int(a4/a3),\"no estimate\")\n```\n\n`a3` shows the share that clip used. `a4` shows what's left. `a5` gives you a rough count of additional clips, rounded down."
+    },
+    {
+      "h": "why did grok give me 480p when i asked for 720p?",
+      "md": "**grok automatically switches to {{products.grok-video.fallback_resolution}} when you reach your plan's 720p cap.**[^4] you can still get a finished clip at the lower resolution.[^4]\n\ngrok doesn't publish a 720p clip count for each plan or say exactly when that cap resets.[^4] the weekly usage bar alone can't tell you how many more 720p clips you'll get.[^2][^4]\n\nif you're making a set of videos for the same project, inspect the first file's resolution before requesting the rest. don't count on a credit purchase to restore 720p. grok promises extra usage without making a resolution guarantee.[^4][^6]"
+    },
+    {
+      "h": "what's the grok video length limit?",
+      "md": "**grok gives no maximum clip length by subscription plan in its app help**.[^1][^2] to continue a video you've already made, select the three dots at its bottom right and choose **extend**.[^products.grok-video.extend_path]\n\nthe published duration limits come from the developer api. they depend on what you're asking it to do.[^5]\n\n- **generate a new clip.** the api accepts {{products.grok-video-api.duration_range}} and defaults to 8 seconds.[^5]\n- **use reference images.** the original `grok-imagine-video` model allows up to {{products.grok-video-api.reference_duration}} in reference mode.[^5]\n- **edit an existing video.** use `grok-imagine-video`.[^products.grok-video-api.edit_model] the edit keeps the original duration, up to {{products.grok-video-api.edit_duration}}, and matches the input resolution up to {{products.grok-video-api.edit_resolution}}.[^5]\n\nfor text or a starting image, `grok-imagine-video-1.5` generates native {{products.grok-video-api.native_resolution}} through the api.[^5] its reference mode tops out at 720p.[^5] don't use those api settings as a promise about your subscription."
+    },
+    {
+      "h": "what can i do when my weekly allowance runs out?",
+      "md": "**if the next clip can wait, leave it until your weekly reset.** without extra credit, paid features pause until then.[^2][^6]\n\ncheck your prepaid balance and monthly spending cap before buying credit.[^6] if you've reached the cap, buying more credit won't restart video generation.[^6]\n\n- **finish a project today.** if the cap allows it and you need more credit, buy it {{products.grok-prepaid.purchase_channel}}.[^2][^6] open [billing & invoices](https://grok.com/dashboard/billing), then **additional usage credits → buy credits** for a one-time purchase.[^6] purchases start at {{products.grok-prepaid.minimum_top_up}}.[^2] credits normally expire {{products.grok-prepaid.expiry}}.[^2]\n- **run out most weeks.** compare [grok's plan limits](/ai-plans/grok-limits) against what you've spent on top-ups. grok says a larger plan costs less per action than repeatedly buying extra credits.[^8]\n- **avoid automatic charges.** on an individual plan, open **additional usage credits**, select your setting beside **auto top-up** and turn it off.[^6] on a team plan, ask an admin to turn it off.[^products.grok-prepaid.team_auto_top_up] you can still spend credit you've already bought until you use it up or it expires.[^6]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "when does the grok image limit reset on the free plan?",
+      "a": "grok lists limited image generation on the free plan without giving a count or reset time.[^1][^2] the separate free allowances it names in its reset instructions cover chat and voice.[^2] don't use their reset times to schedule an image job."
+    },
+    {
+      "q": "do longer videos or higher resolutions use more of my weekly allowance?",
+      "a": "grok says a high-quality video uses far more of your allowance than a chat message.[^2] it doesn't publish a weekly percentage per second or resolution.[^2][^3] the original `grok-imagine-video` api does charge by length and resolution. output costs {{products.grok-video-api.output_480p}} at 480p and {{products.grok-video-api.output_720p}} at 720p.[^7]"
+    },
+    {
+      "q": "how many images can i attach to one grok video?",
+      "a": "on the grok website, you can attach {{products.grok-video.web_references}} when making a video.[^2] click the **+** beside the message box to select files, or drag them into the chat.[^2]"
+    },
+    {
+      "q": "why can't i make another video when i still have prepaid credit?",
+      "a": "you may have reached your monthly spending cap. it counts the extra usage you consume. adding money doesn't raise it.[^6] paid extras pause until next month unless the cap goes up.[^6]\n\non an individual plan, open **billing & invoices → additional usage credits → {{products.grok-prepaid.monthly_limit_label}}**.[^6] on a team plan, ask an admin to change the team's cap.[^products.grok-prepaid.team_spending_cap]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok personal plans and feature comparison",
+      "url": "https://grok.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok website and app faq on usage, images and video",
+      "url": "https://docs.grok.com/grok/faq.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription weekly pool and reset countdown",
+      "url": "https://docs.grok.com/x-subscription/usage-limits.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on the 720p video cap",
+      "url": "https://grok.com/help/imagine",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok video generation api duration and resolution limits",
+      "url": "https://docs.grok.com/developers/model-capabilities/video/generation.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription prepaid balance and spending controls",
+      "url": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok imagine video api pricing by resolution",
+      "url": "https://docs.grok.com/developers/models/grok-imagine-video",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on upgrading versus buying extra credits",
+      "url": "https://grok.com/help/usage-and-limits",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which grok plan do i need for images or video?",
+    "intro": "**if you only need still images, start with [grok's free plan](/guides/is-grok-free)**.[^1] the multiples below compare each paid plan's entire weekly allowance with plus.[^1][^3] plus itself doesn't include video.[^1]",
+    "cols": [
+      "plan",
+      "monthly price",
+      "images",
+      "video",
+      "usage"
+    ],
+    "rows": [
+      {
+        "label": "free",
+        "cells": [
+          "{{plans.grok.free.month}}",
+          "limited",
+          "no",
+          "limited"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "plus",
+        "cells": [
+          "{{plans.grok.plus.month}}",
+          "yes",
+          "no",
+          "base pool"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "premium",
+        "cells": [
+          "{{plans.grok.premium.month}}",
+          "yes",
+          "yes",
+          "{{plans.grok.premium.usage_x}}x plus"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "super",
+        "cells": [
+          "{{plans.grok.super.month}}",
+          "yes",
+          "yes",
+          "{{plans.grok.super.usage_x}}x plus"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "ultra",
+        "cells": [
+          "{{plans.grok.ultra.month}}",
+          "yes",
+          "yes",
+          "{{plans.grok.ultra.usage_x}}x plus"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  }
+}

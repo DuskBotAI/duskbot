@@ -1,0 +1,185 @@
+{
+  "path": "/guides/perplexity-review",
+  "type": "guide",
+  "title": "Perplexity review: is Pro worth paying for?",
+  "nav": "perplexity review",
+  "h1": "is perplexity good enough to pay for?",
+  "description": "What Perplexity gets right, why customers complain about billing, when Pro is worth paying for and a 10-minute check of its citations.",
+  "keyword": "perplexity review",
+  "keywords": [
+    "perplexity review",
+    "perplexity ai review",
+    "is perplexity good",
+    "is perplexity worth it",
+    "is perplexity legit"
+  ],
+  "answer": "perplexity is worth using for web research, even on the free plan.[^2][^4] you get direct links to the sources behind its answers.[^1] we'd pay for pro if search or upload limits keep interrupting work.[^2] for stories or marketing copy where voice matters, we'd pick chatgpt.[^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "perplexity",
+    "research",
+    "search",
+    "citations",
+    "ai plans"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/perplexity",
+    "/vs/perplexity-vs-chatgpt",
+    "/guides/is-perplexity-free"
+  ],
+  "art": {
+    "props": [
+      "p-magnifier",
+      "p-newspaper"
+    ],
+    "bubble": "where's that number?",
+    "label": "Perplexity"
+  },
+  "og_line": "find the line behind the number.",
+  "sections": [
+    {
+      "h": "can you trust perplexity's citations?",
+      "md": "**a citation can lead to the right study for the wrong number.**[^4]\n\nin his pcmag review, bradley liked how easily he could trace a claim back to a paper.[^4] then he followed a citation to a 2023 study. the study existed, but the statistic perplexity quoted didn't appear in it.[^4]\n\nhere's a way to spot that kind of mistake. open the numbered link and search for the figure.[^1] if it's in a table, read the column heading and the footnotes. do they describe what you asked about?"
+    },
+    {
+      "h": "what do you get for the price of perplexity pro?",
+      "md": "**think about the last search you couldn't finish.** if the source didn't support the answer, keep your money.\n\n- **occasional lookups.** the [free plan](/guides/is-perplexity-free) includes {{products.perplexity.free_basic_searches}}.[^2] you also get 3 pro searches a day and 1 research query a month.[^2]\n- **regular research.** pro costs {{plans.perplexity.pro.month}} a month or {{plans.perplexity.pro.year}} a year.[^plans.perplexity.pro.month][^plans.perplexity.pro.year] perplexity limits pro searches weekly and research queries {{products.perplexity-plans.pro_research_window}} without listing counts for individual pro.[^products.perplexity-plans.pro_search_limit][^products.perplexity-plans.pro_research_window] pro lets you switch models, which helped jayaraman avoid stiff prose.[^products.perplexity-search.model_selector][^3] if the free allowance cuts you off mid-report, try a month before committing to a year.\n- **students and educators.** look at education pro first. it includes all pro features for {{plans.perplexity.facts.edu}} a month with {{products.perplexity-plans.education_verification}} verification.[^2]\n- **large reports.** in search, the limit per file rises from {{products.perplexity-uploads.free_file_size}} on free to {{products.perplexity-uploads.pro_file_size}} on pro.[^products.perplexity-uploads.free_file_size][^products.perplexity-uploads.pro_file_size] computer accepts files up to {{products.perplexity-uploads.computer_pro_file_size}} on pro, but tasks can use credits.[^products.perplexity-uploads.computer_pro_file_size][^products.perplexity-computer.credit_usage] for long reports, read the passages you need. perplexity may extract only selected parts.[^products.perplexity-uploads.long_file_extraction]\n\nif the hard part is writing the opening paragraph, [compare perplexity and chatgpt](/vs/perplexity-vs-chatgpt) with a draft of your own."
+    },
+    {
+      "h": "is perplexity legit despite its trustpilot score?",
+      "md": "**yes. pcmag's alan bradley used the basic service in place of google for a week.**[^4] the billing complaints deserve a closer look before you enter a card.\n\ng2's 10 february 2026 review reported a winter rating of 4.5 out of 5.[^3] on 29 december 2026, trustpilot showed **1.4 out of 5 from 889 reviews**.[^5] trustpilot says it doesn't verify individual claims and warns the reviews may not represent all customers.[^5]\n\non 20 december 2026, a trustpilot reviewer wrote that his account looked free while monthly charges continued.[^5] he said support refunded only the latest payment.[^5]\n\nperplexity says trials renew at {{products.perplexity-plans.trial_renewal_rate}} unless you cancel before the trial ends.[^products.perplexity-plans.trial_renewal_rate] set a reminder when you sign up. if a charge looks wrong, go to **{{products.perplexity-plans.support_path}}**.[^products.perplexity-plans.support_path]"
+    },
+    {
+      "h": "what does perplexity do with your data?",
+      "md": "**turning off training only affects data perplexity collects afterward.**[^products.perplexity-privacy.training_opt_out_scope]\n\nperplexity turns on ai data retention by default for free, pro and max.[^6] open **settings > preferences > artificial intelligence** and turn off **ai data retention**.[^6] perplexity says it can't remove earlier training data.[^products.perplexity-privacy.prior_training_data]\n\nperplexity can still process data to run and improve the service.[^6] its data collection article doesn't name a storage country for personal searches.[^6]\n\ncomet is perplexity's browser. on 30 november 2026, reuters reported that two customers had sued perplexity over its privacy controls.[^7] as malwarebytes reported on 2 december 2026, they allege comet sent full web addresses even with history access off.[^8]\n\namazon separately alleged that perplexity used comet's assistant to access its site without permission.[^9] on 4 august 2026, the ninth circuit lifted a preliminary injunction and sent the case back to the lower court.[^9]"
+    },
+    {
+      "h": "how to check perplexity on your own topic in 10 minutes",
+      "md": "**give perplexity a question you know part of the answer to.**\n\n1. **minutes 0 to 2.** start a new session. select **search** (the magnifying glass) before sending anything.[^products.perplexity-computer.search_mode] say you're comparing two cameras. you know what one weighs and need to know whether both can record while charging. keep the weight to yourself.\n2. **minutes 2 to 4.** adapt this prompt to your topic. ask for both the detail you know and the one you need.\n   ```\n   what does [model a] weigh with the battery installed? can [model a] and [model b] record video while charging? link to each manufacturer's manual. quote the relevant lines and flag any restrictions. if the manuals don't say, tell me what's missing.\n   ```\n3. **minutes 4 to 8.** open each citation. find the detail you knew. then read the lines around the new information. does each manual mention recording while charging, or only charging with the camera off?\n4. **minutes 8 to 10.** if a link falls short, ask “which sentence supports that? quote it or withdraw the claim.” drop anything you still can't find.\n\nwould you have found the answer faster in the manuals? go straight there next time. if the links saved time, keep using free. [compare plans](/ai-plans/perplexity) once you can name the limit that cost you time."
+    }
+  ],
+  "faq": [
+    {
+      "q": "where do i turn on pro search?",
+      "a": "there isn't a separate switch. perplexity applies pro search {{products.perplexity-search.pro_search_activation}} when you use search and your plan includes it.[^products.perplexity-search.pro_search_activation]"
+    },
+    {
+      "q": "does pro include monthly credits for perplexity computer?",
+      "a": "no. individual pro includes no monthly computer credits.[^products.perplexity-computer.pro_monthly_credits] for a limited time, perplexity offers paid pro subscribers a one-time bonus of {{plans.perplexity.pro.bonus_credits}} credits.[^products.perplexity-computer.pro_bonus_offer][^plans.perplexity.pro.bonus_credits] the credits expire after {{products.perplexity-computer.pro_bonus_expiry}}.[^products.perplexity-computer.pro_bonus_expiry]"
+    },
+    {
+      "q": "can i delete my account to cancel perplexity pro?",
+      "a": "perplexity says to {{products.perplexity-plans.cancellation_order}} to avoid further charges.[^products.perplexity-plans.cancellation_order]"
+    },
+    {
+      "q": "how old do i have to be to use perplexity?",
+      "a": "you must be at least {{products.perplexity.minimum_age}} and a legal adult where you live.[^products.perplexity.minimum_age]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity help on search and numbered citations",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on individual and enterprise plans",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "soundarya jayaraman's perplexity review for g2, 10 february 2026",
+      "url": "https://learn.g2.com/perplexity-ai-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "alan bradley's week with perplexity for pcmag, 13 april 2026",
+      "url": "https://www.pcmag.com/explainers/is-perplexity-better-than-google-search-i-switched-for-a-week-to-find-out",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "trustpilot reviews of perplexity, 29 december 2026",
+      "url": "https://www.trustpilot.com/review/www.perplexity.ai",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on data collection and training preferences",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "reuters via insurance journal on the comet privacy lawsuit, 30 november 2026",
+      "url": "https://www.insurancejournal.com/news/national/2026/11/30/893959.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "malwarebytes on the comet history access allegations, 2 december 2026",
+      "url": "https://www.malwarebytes.com/blog/privacy/2026/12/comet-users-say-their-private-searches-went-to-perplexity-anyway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ninth circuit opinion in amazon v. perplexity ai, 4 august 2026",
+      "url": "https://law.justia.com/cases/federal/appellate-courts/ca9/26-1444/26-1444-2026-08-04.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "what is perplexity good at?",
+    "intro": "**this is a desk review. we did not run a test.** we read perplexity's help pages, trustpilot reviews, court news and the ninth circuit's opinion.\n\nwe compared soundarya jayaraman's 10 february 2026 review for g2 with alan bradley's 13 april 2026 review for pcmag.[^3][^4]",
+    "cols": [
+      "strong",
+      "weak",
+      "what the evidence shows"
+    ],
+    "rows": [
+      {
+        "label": "explaining studies",
+        "cells": [
+          "reporting exact figures",
+          "bradley liked the plain english. perplexity got a drone's flight ceiling wrong."
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "comparing features",
+        "cells": [
+          "finding a specific item",
+          "jayaraman compared shoes by grip. bradley preferred google for a particular product."
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "tightening sentences",
+        "cells": [
+          "writing in your voice",
+          "jayaraman liked the edits but found the default model's drafts dry."
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "summarizing research",
+        "cells": [
+          "finding a critic's own words",
+          "bradley had to ask for links to individual reviews."
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  }
+}

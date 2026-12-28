@@ -1,0 +1,176 @@
+{
+  "path": "/guides/notebooklm-mcp",
+  "type": "guide",
+  "title": "NotebookLM MCP setup for Claude Code and Cursor",
+  "nav": "notebooklm mcp",
+  "h1": "how do i set up notebooklm mcp in claude code?",
+  "description": "Connect Claude Code or Cursor to Google's official NotebookLM MCP server, fix sign-in errors and see which servers can answer questions about your sources.",
+  "keyword": "notebooklm mcp",
+  "keywords": [
+    "notebooklm mcp",
+    "notebooklm mcp server",
+    "notebooklm claude code",
+    "gemini notebook mcp"
+  ],
+  "answer": "google runs an official mcp server for notebooklm, the app now known as gemini notebook.[^2][^4] connect claude code or cursor with a personal google account and a google cloud project.[^1] you can create notebooks and add sources, but the server can't answer questions about them.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "notebooklm",
+    "gemini",
+    "mcp",
+    "claude code",
+    "google"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/notebooklm-api",
+    "/guides/what-is-mcp",
+    "/guides/perplexity-mcp"
+  ],
+  "art": {
+    "props": [
+      "s-notebook",
+      "s-plug"
+    ],
+    "bubble": "which notebook?",
+    "label": "NotebookLM"
+  },
+  "og_line": "add sources straight from claude code.",
+  "sections": [
+    {
+      "h": "how do i get a notebooklm access token?",
+      "md": "**sign in at [notebook.google.com](https://notebook.google.com) once with the personal account that holds your notebooks.**[^1]\n\nwith the google cloud cli installed, run `{{products.notebooklm-api.cli_auth_check}}` to check you're signed in.[^7] run `gcloud projects list --limit=10` to find your project id.[^1] replace `YOUR_PROJECT_ID` below and run these commands in the same terminal.[^1]\n\n```\nexport PROJECT_ID=\"YOUR_PROJECT_ID\"\ngcloud services enable notebook.googleapis.com --project=\"$PROJECT_ID\"\ngcloud auth application-default login --scopes=\"https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook\"\nexport ACCESS_TOKEN=$(gcloud auth application-default print-access-token)\n```\n\nchoose the same account when google asks you to sign in. the last command saves the token in `ACCESS_TOKEN` for the next step.[^1]\n\nprefer to have your editor handle setup? open [google's mcp instructions](https://developers.google.com/notebook/docs/mcp), select **show prompt** and copy the setup prompt into your editor.[^1]"
+    },
+    {
+      "h": "how do i add google's server to claude code or cursor?",
+      "md": "**keep your access token out of git.** claude code saves the connection privately for the current project by default.[^3]\n\n**claude code.** from your project folder, run google's command in the terminal where you created the token.[^1][^3]\n\n```\nclaude mcp add gemini-notebook-api --transport http https://notebook.googleapis.com/mcp --header \"Authorization: Bearer $ACCESS_TOKEN\" --header \"x-goog-user-project: $PROJECT_ID\"\n```\n\nan `added` message means claude code saved the settings. it hasn't verified your credentials yet.[^3] run `claude mcp list` and look for **connected** beside the server name.[^3]\n\n**cursor.** use `~/.cursor/mcp.json` for all projects or `{{products.notebooklm-mcp.cursor_project_file}}` in the project root.[^1] keep the project file out of git.\n\nrun `{{products.notebooklm-mcp.print_token}}` in a private terminal to get the token to paste.[^1] replace `YOUR_ACCESS_TOKEN` and `YOUR_PROJECT_ID` below.[^1]\n\n```\n{\n  \"mcpServers\": {\n    \"gemini-notebook-api\": {\n      \"url\": \"https://notebook.googleapis.com/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer YOUR_ACCESS_TOKEN\",\n        \"x-goog-user-project\": \"YOUR_PROJECT_ID\"\n      }\n    }\n  }\n}\n```\n\nif the file already has an `mcpServers` section, add the `gemini-notebook-api` entry alongside your other servers.[^1]"
+    },
+    {
+      "h": "what should i ask notebooklm mcp to do first?",
+      "md": "**list your notebooks before you let claude change anything.** google lets you filter the list by ownership.[^products.notebooklm-mcp.owner_filter]\n\n```\nuse gemini-notebook-api to list notebooks i own. pass the filter notebook.is_owner = true. show each title and resource name. don't make any changes.\n```\n\nmissing a notebook someone shared with you? remove the filter to include notebooks you can access but don't own.[^1]\n\nnext, give claude a public web address to import. this prompt creates a notebook in your account.[^1]\n\n```\ncreate a notebook called 'notebook api notes'. add https://developers.google.com/notebook/docs/mcp as a web source. use get_source to report its processing state. keep the source name so we can look it up again.\n```\n\nif the result says `PROCESSING`, ask claude to call `get_source` again with the same name. look for `ACTIVE` or `FAILED` before you try another import.[^1]"
+    },
+    {
+      "h": "why isn't notebooklm mcp connecting?",
+      "md": "**if claude code shows failed to connect, open `/mcp` and select `gemini-notebook-api`.** read the error in the **issue** row. **connection error** comes without further details.[^3]\n\n- **wrong notebooks.** repeat the application default login with the account you use for notebooklm. generate a fresh token and update the authorization header.[^1]\n- **404 when creating a notebook.** google returns this error if the account has never opened notebooklm.[^products.notebooklm-api.first_sign_in_error] sign in on the web once, then retry.[^1]\n- **403 with `WORKSPACE_ACCOUNT_NOT_SUPPORTED`.** google excludes workspace accounts from the preview.[^products.notebooklm-api.workspace_error][^2] turning on notebooklm for your organization won't make that account eligible.\n- **blocked by enterprise managed policy.** ask your claude code administrator which policy blocks the server. an allowlist can also hide it from the server list.[^3]\n- **missing permission.** the ordinary `gcloud auth print-access-token` command lacks the notebook scope.[^1] repeat the login above with `{{products.notebooklm-mcp.oauth_scope}}`. generate a new token and replace the saved bearer token.[^1] in claude code, find the server under your project's path in `{{products.claude-code-mcp.local_config}}`, then reconnect from `/mcp`.[^3]\n- **it worked earlier.** google's token expires after {{products.notebooklm-api.token_lifetime}}.[^1] repeat the last export command. replace the old bearer token in your client's settings.[^1] in claude code, open `/mcp`, select the server and choose **reconnect**.[^3]"
+    },
+    {
+      "h": "when should i upload the files straight to claude?",
+      "md": "**if you want to compare two drafts once, attach both documents to a claude chat.** claude accepts documents, spreadsheets and images.[^products.claude.file_uploads]\n\nsay you need to find which deadlines changed between drafts. claude needs the text of both files. google's `get_source` tool returns details about the file and its processing state.[^1]\n\nkeep a notebook if you'll return to the same sources. open its chat to ask questions and follow citations back to the documents.[^products.notebooklm.projects_or_workspaces][^products.notebooklm.sources_shown]\n\nbefore uploading private material, review **settings → privacy** in claude. personal plans let you opt out of model training.[^products.claude.training_on_your_chats] anthropic stores data in the us and other countries.[^products.claude.data_stored_in]"
+    },
+    {
+      "h": "how do i connect a community server for notebooklm chat?",
+      "md": "**both community servers use your signed-in google session.** pleaseprompto saves cookies in a chrome profile. jacob-bd extracts browser cookies to call google's internal services.[^4][^5]\n\nskip a new install of pleaseprompto's package. its owner archived the repository on {{products.notebooklm-pleaseprompto.archive_date}} and stopped issuing fixes.[^5]\n\njacob-bd warns that google can change those internal services without notice. the author also flags a possible conflict with google's terms.[^4] questions you send through this server appear in your notebook's web chat history.[^4]\n\nskip it if your google account holds sensitive data, even outside notebooklm.[^6] try it with non-sensitive sources.[^6] the wizard connects the server across your claude code projects.[^4][^3] its tools can delete sources and make notebooks public.[^4]\n\nif you accept that risk, match the package name to [jacob-bd's repository](https://github.com/jacob-bd/gemini-notebook-mcp-cli) before installing.[^4]\n\n```\nuv tool install notebooklm-mcp-cli\nnlm login --storage protected\nnlm setup\n```\n\nprotected mode encrypts your saved login and keeps the key in your operating system's keystore.[^4] for an existing login, open **{{products.notebooklm-mcp-cli.protection_menu}}** to change storage.[^4]\n\nchoose **add the mcp to my tools/agents**. highlight claude code, press space to select it and press enter.[^4] look for `{{products.notebooklm-mcp-cli.server_name}}` in `/mcp`.[^4][^3]\n\n```\nuse gemini-notebook-mcp to ask my test notebook which sources mention deadlines. include citations.\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how large a pdf can i upload through notebooklm mcp?",
+      "a": "google allows up to {{products.notebooklm-api.mcp_upload_limit}} per file through `upload_source` and recommends files {{products.notebooklm-mcp.preferred_file_size}} so the encoded data fits comfortably.[^1] for larger files up to {{products.notebooklm-api.rest_upload_limit}}, use the [notebooklm rest api](/guides/notebooklm-api) upload endpoint.[^1]"
+    },
+    {
+      "q": "can claude code refresh the notebooklm token automatically?",
+      "a": "yes, with a custom `headersHelper` command that returns fresh headers as json.[^3] for the local setup above, review the helper and trust the project directory first.[^3]\n\nclaude code runs the helper when it connects or reconnects. after a 401 or 403, it refreshes the headers and retries the tool call once.[^3] have it return both the bearer token and the `{{products.notebooklm-api.adc_project_header}}` header.[^1] google's setup command uses a fixed token.[^1]"
+    },
+    {
+      "q": "why does cursor's notebooklm configuration fail in claude code?",
+      "a": "google's cursor example leaves out the server type.[^1] claude code treats an entry without a type as a local server. add `\"type\": \"http\"` alongside `\"url\"` in the server entry or use the claude code command above.[^3]"
+    },
+    {
+      "q": "can the official notebooklm mcp server delete a notebook?",
+      "a": "no. google's preview includes tools to create, list and rename notebooks and read their details. its tool list has no delete action for notebooks or sources.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google's gemini notebook mcp setup, authentication and tools",
+      "url": "https://developers.google.com/notebook/docs/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's gemini notebook api preview and account eligibility",
+      "url": "https://developers.google.com/notebook/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's claude code mcp configuration and troubleshooting",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jacob-bd's gemini notebook mcp server, setup and authentication risks",
+      "url": "https://github.com/jacob-bd/gemini-notebook-mcp-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pleaseprompto's archived notebooklm mcp server and chrome authentication",
+      "url": "https://github.com/PleasePrompto/notebooklm-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "notebooktools on google session risks with community mcp servers",
+      "url": "https://www.notebooktools.com/blog/notebooklm-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's gemini notebook api quickstart and cli authentication",
+      "url": "https://developers.google.com/notebook/docs/quickstart",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which notebooklm mcp server should i use?",
+    "intro": "already connected? open `/mcp` in claude code and select the server to see its url or launch command.[^3] google's server uses `{{products.notebooklm-mcp.endpoint}}` over http.[^1]",
+    "cols": [
+      "server",
+      "who runs it",
+      "sign-in",
+      "what it can do",
+      "risk"
+    ],
+    "rows": [
+      {
+        "label": "google (official)",
+        "cells": [
+          "google",
+          "oauth token",
+          "create notebooks, import sources",
+          "preview can change"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "jacob-bd (community)",
+        "cells": [
+          "you, locally",
+          "browser cookies",
+          "cited chat, slides, audio",
+          "can share notebooks publicly"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "pleaseprompto (community)",
+        "cells": [
+          "you, locally",
+          "saved chrome profile",
+          "questions, citations, audio",
+          "archived, no fixes"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  }
+}

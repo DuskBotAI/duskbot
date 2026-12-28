@@ -1,0 +1,274 @@
+{
+  "path": "/vs/perplexity-vs-gemini",
+  "type": "comparison",
+  "title": "Perplexity vs Gemini for research and Google Docs",
+  "nav": "perplexity vs gemini",
+  "h1": "is perplexity better than gemini for research?",
+  "description": "Compare Perplexity and Gemini on citations, research limits, prices and Google apps. Try the same question in both and see which answer you can verify.",
+  "keyword": "perplexity vs gemini",
+  "keywords": [
+    "gemini vs perplexity",
+    "is perplexity better than gemini"
+  ],
+  "tags": [
+    "perplexity",
+    "gemini",
+    "web search",
+    "deep research",
+    "comparison"
+  ],
+  "related": [
+    "/vs/perplexity-vs-chatgpt",
+    "/vs/claude-vs-gemini",
+    "/guides/is-perplexity-free",
+    "/ai-plans/perplexity"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "perplexity",
+    "name": "Perplexity",
+    "url": "https://www.perplexity.ai"
+  },
+  "art": {
+    "label": "Perplexity / Gemini",
+    "props": [
+      "p-magnifier",
+      "p-folder"
+    ],
+    "bubble": "which column?"
+  },
+  "og_line": "find the source or work inside google docs.",
+  "answer": "pick perplexity to check web sources and gemini to work in google apps.[^1][^8] gmail's **help me write** is free with a personal google account.[^plans.gemini.facts.gmail_free] for ai inbox, start with google ai plus ({{plans.gemini.plus.month}} monthly).[^plans.gemini.facts.gmail_inbox][^8] for gemini inside google docs, start with google ai pro ({{plans.gemini.pro.month}} monthly).[^8]",
+  "verdict": {
+    "them_title": "perplexity",
+    "them": [
+      "you need to back up a figure in a proposal with the original source.[^1]",
+      "you want to choose among models from different makers on pro.[^1][^products.perplexity.default_model]"
+    ],
+    "dusk_title": "gemini",
+    "dusk": [
+      "you want to edit your draft inside google docs with google ai pro.[^8]",
+      "you already keep sources in gemini notebook (formerly notebooklm) and want them in a research report.[^6][^products.gemini-notebook.former_name] in the european economic area, connect gemini notebook manually first.[^products.gemini-notebook.eea_connection]"
+    ]
+  },
+  "compare": {
+    "h": "how do perplexity and gemini compare on personal plans?",
+    "cols": [
+      "Perplexity",
+      "Gemini"
+    ],
+    "rows": [
+      {
+        "label": "sources in web answers",
+        "cells": [
+          "numbered links to original sources",
+          "sources and related links when available"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "deep research on free plans",
+        "cells": [
+          "{{products.perplexity-research.free_monthly}}",
+          "daily limit, no fixed count listed"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "deep research on paid plans",
+        "cells": [
+          "monthly limits for average use on pro and education pro, advanced use on max",
+          "higher limits on pro and ultra. no separate count for plus"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "free plans, us monthly",
+        "cells": [
+          "standard {{plans.perplexity.free.month}}[^plans.perplexity.free.month]",
+          "free {{plans.gemini.free.month}}"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "paid plans, us monthly",
+        "cells": [
+          "pro {{plans.perplexity.pro.month}}[^plans.perplexity.pro.month] · education pro {{plans.perplexity.facts.edu}} with verification",
+          "google ai plus {{plans.gemini.plus.month}} · pro {{plans.gemini.pro.month}}"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "top plans, us monthly",
+        "cells": [
+          "max {{plans.perplexity.max.month}}[^plans.perplexity.max.month]",
+          "ultra 5x {{plans.gemini.ultra_5x.month}} · ultra 20x {{plans.gemini.ultra_20x.month}}"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "fact": "products.file_uploads",
+        "of": [
+          "perplexity",
+          "gemini"
+        ],
+        "label": "files you can upload"
+      },
+      {
+        "label": "image and video generation",
+        "cells": [
+          "both on pro and max.[^products.perplexity.video_generation] perplexity's help pages disagree on free image access.[^2][^products.perplexity.image_generation]",
+          "nano banana 3 images, omni flash video on plus and up"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "model choice",
+        "cells": [
+          "automatic on standard, model menu on pro",
+          "helium on plus, neon on pro, carbon on ultra"
+        ],
+        "src": [
+          1,
+          2,
+          8
+        ]
+      },
+      {
+        "fact": "products.mobile_apps",
+        "of": [
+          "perplexity",
+          "gemini"
+        ],
+        "label": "phone apps"
+      },
+      {
+        "label": "personal data defaults",
+        "cells": [
+          "ai training data collection on for free, pro and max",
+          "history auto-deletes after 18 months. google doesn't state the chat training default"
+        ],
+        "src": [
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which answer can you verify?",
+      "md": "**read the column heading before you trust the number.** start a fresh conversation in each app. use search in perplexity and a regular chat in gemini.[^1][^7] paste the same question into both.\n\n```text\nhow many research queries do i get each month on an individual perplexity pro plan? use only perplexity's plan comparison. link to the article, name the column and quote the cell. if there's no number, say so.\n```\n\nopen the numbered citation in perplexity.[^1] in gemini, look for **sources** beside the text or below the answer. if the button is missing, that reply has no links.[^4]\n\nthe individual pro column says **monthly limits (average use)**.[^2] the same article gives enterprise pro {{products.perplexity-research.enterprise_pro_monthly}}.[^products.perplexity-research.enterprise_pro_monthly]\n\nif either answer gives you the enterprise figure, ask it to quote the individual table's header. a working link alone wouldn't catch that mistake."
+    },
+    {
+      "h": "when should i use both for free?",
+      "md": "**use both when you need to turn a public fact into a message.** say you're telling friends what bags they can bring to a concert.\n\nask perplexity for the venue's own rules. include the show name and date. open the citation and look for exceptions for that event.[^1]\n\ncopy the relevant passage and its link into a regular gemini chat. the free plan covers everyday writing.[^8] give it this instruction.\n\n```text\ndraft a short message for our group. keep the bag dimensions exactly as written. put the venue's link at the end. leave out anything the passage doesn't cover.\n```\n\ncompare the dimensions with the original before you send it. save your [perplexity research allowance](/guides/is-perplexity-free) for a question that needs several searches.[^1][^2]"
+    },
+    {
+      "h": "how do i research my gmail and drive files without searching the web?",
+      "md": "**choose your sources before gemini starts the report.** sign in with a personal google account and keep gemini history on for gmail and drive.[^7] deep research requires you to be {{products.gemini-deep-research.minimum_age}} or older.[^products.gemini-deep-research.minimum_age]\n\nconnected app data can go into model training.[^9] in **gemini history**, turn off **chat content** to exclude future chats unless you send feedback.[^9] people can still review chats, so leave out confidential material.[^9]\n\n1. on the gemini website, open **customize → connectors**. if you can't see customize, click **more** first.[^7]\n2. find **google workspace** and click **add** if you haven't connected it. gmail and drive need that connection.[^7][^6]\n3. in the prompt box, choose **{{products.gemini-deep-research.start_path}}**. open **sources** and select gmail or drive.[^6]\n4. deselect **{{products.gemini-deep-research.default_source}}** to keep the research within your chosen sources.[^products.gemini-deep-research.default_source]\n5. enter your question and click **submit**. use **edit plan** to correct the scope, then click **start research**.[^6]\n\nwhen the report is ready, click **{{products.gemini-deep-research.open_report}}**.[^products.gemini-deep-research.open_report] in the canvas panel, choose **share & export → export to docs**.[^6] if you also want gemini working inside docs, google includes that with ai pro and ultra.[^8]"
+    },
+    {
+      "h": "how far will the research allowance go?",
+      "md": "**count searches and reports separately.** perplexity standard includes 3 pro searches a day alongside its monthly research allowance.[^2] search applies pro search automatically when your plan includes it. there's no separate switch.[^1]\n\nthe [perplexity plans](/ai-plans/perplexity) also use different time periods. individual pro limits pro searches by the week and research by the month.[^2]\n\ngemini counts the work each request takes. deep research consumes more of your allowance than a short conversation.[^5] don't turn a plan's higher usage limit into a promised number of reports.\n\non the web, open **{{products.gemini-limits.web_path}}** to see your allowance.[^products.gemini-limits.web_path] near the daily research limit, gemini tells you how many requests remain.[^6] without a subscription, you can lose access to deep research during busy periods.[^5]"
+    },
+    {
+      "h": "can i turn off training and keep gmail connected?",
+      "md": "**gemini has separate controls for history and chat training.** turning off history cuts off google workspace access. that's where to look if gmail disappears from your research sources.[^9]\n\nin **gemini history**, turn off **chat content** to exclude future chats from model training unless you send feedback.[^9] google can still have people review chats for other purposes. it keeps reviewed chats for up to 3 years, even after deletion.[^9]\n\nin perplexity, open **{{products.perplexity-privacy.training_path}}** and turn it off.[^products.perplexity-privacy.training_path] the change covers future collection. perplexity says it can't remove training data it collected earlier.[^3]\n\nneither privacy guide names a country where it keeps personal chats.[^3][^9]"
+    }
+  ],
+  "method": "we read perplexity's and google's help articles on 29 december 2026. we compared personal plans, source links and the steps for preparing a report. the example question has an answer you can look up in perplexity's own table.[^2] these sources don't tell us which app gets more questions right.",
+  "faq": [
+    {
+      "q": "can perplexity connect to gmail too?",
+      "a": "yes. perplexity computer can connect to gmail, outlook, slack and notion.[^products.perplexity.connected_apps] some free accounts get a one-time allowance of computer turns.[^products.perplexity-computer.free_turns_reset] individual pro includes no monthly computer credits, so continued use can cost extra.[^products.perplexity-computer.pro_monthly_credits]"
+    },
+    {
+      "q": "can perplexity read the slides in a video?",
+      "a": "perplexity reads the speech in an uploaded video. it misses what's on screen.[^products.perplexity.known_limit] if the figure you need appears on a slide, upload a screenshot of that slide as an image.[^products.perplexity.file_uploads]"
+    },
+    {
+      "q": "can i leave the chat while deep research runs?",
+      "a": "yes. on the web, gemini shows a notification beside the completed thread.[^products.gemini-deep-research.web_notification] on mobile, it sends a notification to your phone.[^6] to find past reports under **recent**, you need history on.[^6]"
+    },
+    {
+      "q": "can gemini add charts to a research report that uses gmail?",
+      "a": "no. google offers built-in research visuals on ai ultra, but excludes reports that use workspace sources such as gmail or drive.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity help, search modes and numbered citations",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help, individual and enterprise plan allowances",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help, data collection and training preferences",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, finding sources and related links in gemini",
+      "url": "https://support.google.com/gemini/answer/14143489?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, gemini usage limits and feature availability",
+      "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, deep research sources, limits and report exports",
+      "url": "https://support.google.com/gemini/answer/15719111?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, connecting and managing apps in gemini",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google ai subscriptions, us prices and included apps",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google gemini privacy hub, history and model training controls",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

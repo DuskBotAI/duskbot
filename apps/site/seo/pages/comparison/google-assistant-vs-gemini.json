@@ -1,0 +1,252 @@
+{
+  "path": "/vs/google-assistant-vs-gemini",
+  "type": "comparison",
+  "title": "Google Assistant vs Gemini on Android and at home",
+  "nav": "google assistant vs gemini",
+  "h1": "is gemini replacing google assistant on all my devices?",
+  "description": "Find out where Google Assistant still works, which voice commands Gemini can handle and what to do when your morning routine stops working.",
+  "keyword": "google assistant vs gemini",
+  "keywords": [
+    "gemini vs google assistant",
+    "is gemini replacing google assistant",
+    "switch back to google assistant"
+  ],
+  "tags": [
+    "google assistant",
+    "gemini",
+    "android",
+    "google home",
+    "voice assistants",
+    "comparison"
+  ],
+  "related": [
+    "/guides/turn-off-gemini",
+    "/guides/gemini-in-google-messages",
+    "/guides/gemini-gems"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "google-assistant",
+    "name": "Google Assistant",
+    "url": "https://support.google.com/assistant/thread/457649886?hl=en"
+  },
+  "art": {
+    "label": "Google Assistant / Gemini",
+    "props": [
+      "s-mobile",
+      "p-house"
+    ],
+    "bubble": "who answers now?"
+  },
+  "og_line": "same wake words, different answers.",
+  "answer": "gemini has replaced google assistant on most android phones, and you can't switch back.[^2][^products.gemini-android.assistant_return] google announced a september 3, 2026 start for the rollout and expected it to take several weeks.[^1] speakers and smart displays can still run assistant. google plans their move to gemini for home in {{products.gemini-for-home.transition_month}}.[^products.gemini-for-home.transition_month]",
+  "verdict": {
+    "them_title": "a device that still runs google assistant",
+    "them": [
+      "you rely on interpreter mode there. gemini on android lacks that mode.[^3]",
+      "you listen to podcasts through a service the gemini mobile app doesn't support.[^3]"
+    ],
+    "dusk_title": "gemini on android",
+    "dusk": [
+      "you want to search gmail or drive with gemini history on and google workspace connected.[^3][^products.gemini-history.workspace_requires_history]",
+      "you want to talk through an idea and ask follow-up questions in gemini live.[^4]"
+    ]
+  },
+  "compare": {
+    "h": "which everyday commands still work?",
+    "cols": [
+      "google assistant",
+      "gemini on android"
+    ],
+    "rows": [
+      {
+        "label": "set a timer",
+        "cells": [
+          "by voice",
+          "by voice"
+        ],
+        "src": [
+          4,
+          12
+        ]
+      },
+      {
+        "label": "make a call",
+        "cells": [
+          "call a contact by voice",
+          "call through a connected app"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "turn on the lights",
+        "cells": [
+          "by voice or in a routine",
+          "by voice with google home connected"
+        ],
+        "src": [
+          3,
+          5,
+          10
+        ]
+      },
+      {
+        "label": "start a routine",
+        "cells": [
+          "say the trigger phrase",
+          "say or type it with google home connected"
+        ],
+        "src": [
+          3,
+          5,
+          10
+        ]
+      },
+      {
+        "label": "play music",
+        "cells": [
+          "songs and radio stations",
+          "songs from supported providers, no radio stations"
+        ],
+        "src": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "label": "work offline",
+        "cells": [
+          "some phone settings by voice",
+          "some of those commands are missing"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "use the lock screen",
+        "cells": [
+          "handles hey google on a locked pixel tablet",
+          "texts with hey google, voice match and lock screen access on. some replies require unlocking"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where did the switch to google assistant button go?",
+      "md": "**google removed the shortcut from gemini's account menu.**[^2] by september 28, 2026, 9to5google found it missing with google app 17.60 stable and 17.62 beta.[^2]\n\nif you want to [turn off gemini](/guides/turn-off-gemini), you can still choose what happens when you reach for your phone.\n\nmenus vary by phone.[^products.gemini-android.power_path]\n\n- **stop the power button opening gemini.** try **{{products.gemini-android.power_path}}** or search settings for `power`, `side button` or `gesture`.[^products.gemini-android.power_search]\n- **remove the default assistant.** try **{{products.gemini-android.assistant_path}}** or search settings for `digital assistant app`.[^products.gemini-android.assistant_search] you can also choose another assistant app there.[^products.gemini-android.assistant_path]\n- **stop voice activation alone.** in gemini, open **{{products.gemini-android.voice_match_path}}** and turn off **hey google**.[^products.gemini-android.voice_match_path]"
+    },
+    {
+      "h": "where does google assistant still work?",
+      "md": "**in a car, it matters which device runs the software.**[^7] android auto follows your phone. cars with google built-in kept assistant after the mobile cutoff, though some cars already offer gemini.[^7]\n\n- **watches and headphones.** the phone rollout included paired wear os watches and compatible headphones or earbuds.[^7]\n- **tvs.** some tvs still answer hey google through assistant.[^10] the september change left tvs alone.[^7] google gave no single tv cutoff date in its announcement.[^4]\n- **speakers and smart displays.** google says you'll need to take action to upgrade.[^8] the change applies across your household, and android authority reports you can't reverse it.[^9] check compatibility first. some third-party speakers may keep limited assistant support, and sonos commands can stop working.[^9]\n\nbefore you move your home over, look for **google home → profile picture → home settings → set up gemini for home**. if the banner is missing, look for **early access** at the bottom of home settings.[^9]"
+    },
+    {
+      "h": "why did my good morning routine stop working?",
+      "md": "**if the lights come on but the news never plays, the routine has already started.** google lists news among the services missing from gemini on android.[^3]\n\n1. use the same personal google account in gemini and google home.[^10] work and school accounts can't connect google home.[^10]\n2. ask gemini to turn on a light and follow the connection prompts.[^10] if none appear, add `@google home` to your request.[^10]\n3. type the phrase you normally say, such as `good morning`.[^products.gemini-mobile.routine_start][^5]\n4. if typing works, look at voice activation first. turn on **hey google** under **voice match** and follow the setup prompts.[^3]\n5. if neither speaking nor typing works, gemini may not support the starter.[^products.gemini-mobile.routine_starters] try a **quick action** button in google home, a community tip reported by the droid guy.[^10]\n6. if only part of the routine runs, listen for the action gemini says it can't handle.[^3] try that action separately.\n\nan alarm step that asks you what time you meant needs a reply. gemini can't carry on that exchange inside a routine.[^products.gemini-mobile.routine_dialogue] leave that step out and set the alarm separately.\n\nthere's another easy mistake. if you hear the forecast but the chart disappears, the weather step worked. gemini now gives routine answers in {{products.gemini-mobile.routine_output}}.[^products.gemini-mobile.routine_output]"
+    },
+    {
+      "h": "what does gemini do better on a phone?",
+      "md": "**you can ask about something on your screen without describing it first.**[^3] open a recipe in chrome, bring up gemini and tap **{{products.gemini-mobile.screen_actions}}**.[^products.gemini-mobile.screen_actions]\n\ntry this request while the recipe is open.\n\n`which ingredients do i need to divide between steps? list when to use each part.`\n\nthen ask `what can i prepare while the oven heats up?` gemini supports follow-up questions in the same conversation.[^3]\n\nfor a recipe on paper, tap **camera** in gemini and take a photo.[^3] compare the quantities in the answer with the original before you start. gemini can get details wrong.[^3]"
+    },
+    {
+      "h": "what happens to my voice after hey google?",
+      "md": "**in standby, google assistant sends none of your speech to google.**[^3] it still listens for the wake words on gemini's behalf. after voice match recognizes you, assistant sends your request to google's servers.[^3]\n\na similar voice or recording can fool voice match.[^3] consider that before allowing texts from a locked phone.\n\na similar sound can wake it by mistake. with **keep activity** on, google saves those accidental requests in gemini apps activity too.[^products.gemini-mobile.accidental_activation] with it off, accidental requests stay out of that history.[^3]\n\nyour voice model lives on the devices where you use voice match. google may temporarily send the model and detected audio to its servers for comparison. it deletes the model and comparison data there immediately afterward.[^3]\n\nchat history has a different rule. even with history off, google keeps new chats for {{products.gemini-history.off_retention}}.[^products.gemini-history.off_retention]\n\nto stop training, turn off **chat content** and the audio, gemini live videos and screenshares setting in **gemini history**.[^11] with chat content on, google still trains on gemini live transcripts.[^products.gemini-history.live_transcripts] sending feedback can be an exception to both settings.[^11]\n\nfor gemini for home recordings, turn off the separate setting in **{{products.gemini-history.home_recordings}}**.[^products.gemini-history.home_recordings]"
+    }
+  ],
+  "method": "we read google's help pages and the rollout reports on december 29, 2026. we used google's notice for the start date and the september reporting for when the menu disappeared.[^1][^2] the comparison covers the gemini mobile app. gemini for home has its own rollout.[^8]",
+  "faq": [
+    {
+      "q": "do i have to teach gemini my voice again?",
+      "a": "no, if you already used hey google and voice match with assistant on android. gemini can use that setup straight away.[^3] if you delete your voice match model, you'll need to set it up again.[^3]"
+    },
+    {
+      "q": "why do i still hear google assistant on my pixel tablet?",
+      "a": "even with gemini as your primary assistant, {{products.gemini-mobile.pixel_tablet_locked}}.[^products.gemini-mobile.pixel_tablet_locked] that includes hub mode. a request for your calendar or email needs you to get past the lock screen. assistant can then pass the request to gemini.[^3]"
+    },
+    {
+      "q": "can a child use hey google with gemini?",
+      "a": "hey google and voice match with gemini are {{products.gemini-android.supervised_voice}}.[^products.gemini-android.supervised_voice] voice activation also depends on the language and country.[^3]"
+    },
+    {
+      "q": "how do i delete the recordings from voice match setup?",
+      "a": "open `{{products.gemini-mobile.enrollment_clips}}` to find or delete the clips you recorded during setup.[^products.gemini-mobile.enrollment_clips] to remove the voice model from your device too, choose **delete voice match model** in voice match settings.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google assistant help, mobile removal notice and rollout timing",
+      "url": "https://support.google.com/assistant/thread/457649886?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "9to5google, disappearance of the switch to google assistant shortcut",
+      "url": "https://9to5google.com/2026/09/28/google-assistant-gemini-android/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google gemini help, mobile commands, routines and voice privacy",
+      "url": "https://support.google.com/gemini/answer/14579631?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google, the move from assistant to gemini on mobile",
+      "url": "https://blog.google/products-and-platforms/products/gemini/google-assistant-gemini-mobile/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how-to geek, everyday calls, music and morning routines with assistant",
+      "url": "https://www.howtogeek.com/i-ditched-google-assistant-for-gemini-and-the-change-caught-me-off-guard/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "android headlines, offline phone commands missing from gemini",
+      "url": "https://www.androidheadlines.com/2026/09/google-assistant-killed-android-gemini.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how-to geek, which cars, watches and tvs the mobile change covered",
+      "url": "https://www.howtogeek.com/google-assistant-shuts-down-on-android-in-september/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google home help, the move to gemini for home on speakers and displays",
+      "url": "https://support.google.com/googlehome/answer/18957422?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "android authority, household upgrade steps and third-party speaker support",
+      "url": "https://www.androidauthority.com/google-assistant-to-gemini-upgrade-3741873/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the droid guy, voice timers, tv support and google home troubleshooting",
+      "url": "https://thedroidguy.com/google-assistant-gone-android-gemini-1288260",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google gemini privacy hub, chat training, recordings and feedback",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google, comparing gemini with google assistant and setting timers by voice",
+      "url": "https://gemini.google/assistant/#comparing-gemini-with-google-assistant",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

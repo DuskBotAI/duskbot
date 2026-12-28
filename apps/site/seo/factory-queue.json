@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 121,
+ "ready": 129,
  "pages": [
   {
    "order": 1,
@@ -7146,7 +7146,225 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 171,
+   "page": "/guides/perplexity-review",
+   "type": "guide",
+   "record": "seo/pages/guide/perplexity-review.json",
+   "cluster": "perplexity help",
+   "search": "perplexity review",
+   "volume": 1300,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "perplexity ai review",
+    "is perplexity good",
+    "is perplexity worth it",
+    "is perplexity legit"
+   ],
+   "must_have": "An honest desk review: say in the first section that we read the maker pages, named reviews and court news, and did not run a test. Verdict: who should pay, who should stay free, who should pick something else. Table: strong / weak / what the evidence is. Praise and complaints with the named source and date (trustpilot number with date, lawsuits as allegations, never as fact). A 10-minute check th",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-plans",
+    "products.perplexity-privacy",
+    "products.perplexity-search",
+    "products.perplexity-uploads"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 172,
+   "page": "/guides/perplexity-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/perplexity-mcp.json",
+   "cluster": "perplexity help",
+   "search": "perplexity mcp",
+   "volume": 880,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "perplexity mcp server",
+    "perplexity mcp claude code",
+    "add mcp to perplexity"
+   ],
+   "must_have": "Two directions: perplexity search INSIDE claude code/codex/cursor (needs an api key that is billed apart from pro), and other mcp servers inside perplexity. Table. Exact install commands and config for claude code, codex, cursor/claude desktop from the docs. What each tool in the server costs. Keep the key out of the config that goes to git. Errors: 401, npx missing, timeouts. Check: what does pro",
+   "facts": [
+    "plans.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-mcp",
+    "products.perplexity-plans"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 173,
+   "page": "/guides/notebooklm-api",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-api.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm api",
+   "volume": 1300,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "gemini notebook api",
+    "notebooklm api pricing",
+    "does notebooklm have an api"
+   ],
+   "must_have": "Yes there is one now; which of the two official ones (consumer gemini notebook api vs enterprise) fits, who can use it, what it can do and not (table), a first working request in curl exactly as in the docs, sign-in needed, quotas, price if published. Unofficial python library: risks first (uses your google session/cookies, can break, look-alike packages). When you do not need it: gemini api with ",
+   "facts": [
+    "products.notebooklm-api",
+    "products.notebooklm-business",
+    "products.notebooklm-limits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 174,
+   "page": "/guides/notebooklm-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/notebooklm-mcp.json",
+   "cluster": "google and gemini help",
+   "search": "notebooklm mcp",
+   "volume": 880,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "notebooklm mcp server",
+    "notebooklm claude code",
+    "gemini notebook mcp"
+   ],
+   "must_have": "There is an official server from google now and older community ones. Table official vs community (who runs it, sign-in, what it can do, risk). Risk before the community commands: they drive your logged-in google session. Setup of the official one in claude code (and one more client) exactly from the docs. Two prompts to try. What fails: wrong account, workspace admin off, scope missing. When uplo",
+   "facts": [
+    "products.claude",
+    "products.claude-code-mcp",
+    "products.notebooklm",
+    "products.notebooklm-api",
+    "products.notebooklm-mcp",
+    "products.notebooklm-mcp-cli",
+    "products.notebooklm-pleaseprompto"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 175,
+   "page": "/vs/google-assistant-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/google-assistant-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "google assistant vs gemini",
+   "volume": 1300,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "gemini vs google assistant",
+    "is gemini replacing google assistant",
+    "switch back to google assistant"
+   ],
+   "must_have": "The choice is mostly gone: say what ended when on phones and where assistant still runs (speakers, cars, watches, tv) as of today. Table: everyday command (timer, call, lights, routines, music, offline, lock screen) -> assistant -> gemini. What was lost, what is better, what to do if a routine stopped. Can you switch back, honest answer. Privacy of voice requests.",
+   "facts": [
+    "products.gemini-android",
+    "products.gemini-for-home",
+    "products.gemini-history",
+    "products.gemini-mobile"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 176,
+   "page": "/guides/grok-video-limit",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-video-limit.json",
+   "cluster": "grok help",
+   "search": "grok video limit",
+   "volume": 1000,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "grok image limit 720/3",
+    "grok imagine limit",
+    "how many videos can grok make",
+    "grok video length limit",
+    "when does grok video limit reset"
+   ],
+   "must_have": "Numbers people quote (10 a day etc) are old or guessed: the maker publishes no count today; say what it does publish: which plans have video and images at all, the shared weekly pool, relative sizes, length and resolution caps, how to see what is left and when it resets. A way to estimate your own number: note the percentage before and after one clip, small sum. What uses more (length, resolution)",
+   "facts": [
+    "plans.grok",
+    "products.grok-prepaid",
+    "products.grok-usage",
+    "products.grok-usage-meter",
+    "products.grok-video",
+    "products.grok-video-api"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 177,
+   "page": "/guides/delete-grok-account",
+   "type": "guide",
+   "record": "seo/pages/guide/delete-grok-account.json",
+   "cluster": "grok help",
+   "search": "how to delete grok account",
+   "volume": 1300,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "delete grok account",
+    "delete grok history",
+    "delete xai account"
+   ],
+   "must_have": "Cancel first, export second, delete third: why that order. Exact path. What goes (chats, api access, grok build, bots) and what does not (your x account, an apple subscription). How long it takes and if it can be undone. Smaller steps instead: delete chats, private chat, turn off training. If you only use grok in x. Can you come back with the same email. Do not invent retention times.",
+   "facts": [
+    "products.grok-billing",
+    "products.grok-cancel",
+    "products.grok-deletion",
+    "products.grok-login",
+    "products.grok-on-x",
+    "products.grok-troubleshooting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 178,
+   "page": "/vs/perplexity-vs-gemini",
+   "type": "comparison",
+   "record": "seo/pages/comparison/perplexity-vs-gemini.json",
+   "cluster": "google and gemini help",
+   "search": "perplexity vs gemini",
+   "volume": 880,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "gemini vs perplexity",
+    "is perplexity better than gemini"
+   ],
+   "must_have": "Checking sources vs working in google apps. Table: sources shown, deep research allowance on free and paid, price per tier (plans facts), files, images/video, model choice, phone, data default. How to run the same question through both and what to look at. When to use both for free.",
+   "facts": [
+    "plans.gemini",
+    "plans.perplexity",
+    "products.file",
+    "products.gemini-deep-research",
+    "products.gemini-limits",
+    "products.gemini-notebook",
+    "products.mobile",
+    "products.perplexity",
+    "products.perplexity-computer",
+    "products.perplexity-privacy",
+    "products.perplexity-research"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 121
+ "written": 129
 }

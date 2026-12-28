@@ -1,0 +1,214 @@
+{
+  "path": "/guides/delete-grok-account",
+  "type": "guide",
+  "title": "How to delete your Grok account or clear chat history",
+  "nav": "delete your grok account",
+  "h1": "how do i delete my grok account?",
+  "description": "Cancel your plan, export your chats and find the right delete button. See what you can undo and what happens to Grok Bot, API access and your X account.",
+  "keyword": "how to delete grok account",
+  "keywords": [
+    "how to delete grok account",
+    "delete grok account",
+    "delete grok history",
+    "delete xai account"
+  ],
+  "answer": "to delete your grok account at [accounts.x.ai](https://accounts.x.ai/), first cancel any paid plan where you subscribed.[^3][^5] cancel apple subscriptions separately through apple.[^5] export your chats while you still have access.[^2] deletion removes api access on the same account.[^1] sign in at [accounts.x.ai](https://accounts.x.ai/), open **data** and select **delete** beside **delete account**.[^1][^2] your x account stays separate.[^4]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "needs_review",
+    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "account deletion",
+    "privacy",
+    "billing",
+    "xai"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/cancel-grok-subscription",
+    "/guides/grok-login",
+    "/guides/best-private-ai"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "p-folder"
+    ],
+    "bubble": "save a copy first",
+    "label": "Grok"
+  },
+  "og_line": "cancel first, export next, delete last.",
+  "sections": [
+    {
+      "h": "what if i can't find my grok subscription?",
+      "md": "**sign in the same way you did when you paid.** a different login can hide an active subscription.[^1]\n\non a team plan? only team admins can cancel it.[^products.grok-cancel.team_admin] if you're leaving grok build yourself, leave or hand off the team before deleting your account.[^3]\n\nif you chose apple's hide my email, select **{{products.grok-login.apple_relay}}**.[^products.grok-login.apple_relay] typing the relay address into the email field won't bring up the subscription.[^1]\n\nif **manage subscription** won't open, try a private window or another browser.[^1] an extension can block the billing portal.[^1]\n\nstill stuck? [find the right cancellation route](/guides/cancel-grok-subscription) or reply to your receipt email with the invoice number.[^1] sort out the renewal while you can still sign in."
+    },
+    {
+      "h": "how do i export my grok chats before deleting my account?",
+      "md": "**make sure you can read the conversations you want to keep.**\n\n1. open [grok.com](https://grok.com/) and choose **{{products.grok-deletion.data_controls_path}}**.[^products.grok-deletion.data_controls_path]\n2. find **export account data** and select **export**.[^2] if you're already in [spacexsi accounts](https://accounts.x.ai/), look under **data** for **download account data**.[^2]\n3. save the download on your computer. open it and look for a phrase from a chat you care about.\n\nif you can't get a copy, request access to your information through the [spacexsi privacy portal](https://x.ai/privacy-portal/).[^6] include your full legal name, email, city, state or province and country.[^6]\n\n```\ni'd like a copy of my grok conversations before i close my account. please tell me how to download them. keep my account open for now.\n```"
+    },
+    {
+      "h": "what happens when i delete my xai account?",
+      "md": "**deleting grok also cuts off your api access if you use the same account.**[^products.grok-deletion.api_access]\n\napi billing runs separately in grok console.[^4] if you're leaving an api team, tell the admin which keys your apps use. when a team removes a member, their api keys {{products.grok-deletion.team_keys}}.[^products.grok-deletion.team_keys]\n\ngrok's help center still uses the name xai. the current account instructions call it spacexsi.[^9][^1]\n\nbefore deleting, save any chats, projects, uploaded files and imagine creations you want to keep.[^2] check that your download contains what you need.\n\nif you're still in **data controls** after exporting, find **delete account** and select **delete**.[^2] grok opens the **data** section of [spacexsi accounts](https://accounts.x.ai/) where you finish deleting the account.[^2]\n\non your phone, open the grok app and look under **settings → data controls → delete account**.[^2]\n\nto undo the request, [sign back in](/guides/grok-login) on any spacexsi website within {{products.grok-login.restore_window}} and confirm that you want the account back.[^4]\n\nspacexsi normally removes your account data, including chat history, within {{products.grok-deletion.data_window}}.[^products.grok-deletion.data_window] it can keep data longer for legal, compliance or safety reasons.[^6]"
+    },
+    {
+      "h": "how do i delete grok build and grok bot?",
+      "md": "**deleting your grok build account also deletes grok bot.**[^products.grok-deletion.bot_account] grok build treats account deletion as permanent.[^3] don't count on the restoration period for regular grok here.[^3]\n\n1. open [grok build settings](https://grok.com/dashboard/my-settings) and scroll to **danger zone**.[^products.grok-deletion.build_path]\n2. if a team blocks deletion, {{products.grok-deletion.build_team_step}} first.[^products.grok-deletion.build_team_step]\n3. beside **delete account**, click **delete**. type the word **delete** in capital letters and confirm.[^3]\n\ngrok build removes your chats, settings and other account data within {{products.grok-deletion.build_window}}.[^products.grok-deletion.build_window] your local project files and the code you wrote stay on your computer.[^3]"
+    },
+    {
+      "h": "how do i delete grok history without closing my account?",
+      "md": "**you can erase old conversations and decide separately what grok learns from new ones.**[^6][^8]\n\n- **old chats.** delete a conversation from its menu, or choose **delete all conversations** in **data controls** to clear your history.[^2]\n- **old uploads.** remove files directly at [grok.com/files](https://grok.com/files) to free up storage.[^7]\n- **your next chat.** private chat keeps the conversation out of your history. grok never uses it for training.[^6][^8]\n- **regular chats.** open **settings → data controls** and turn off **improve the model** to keep conversations out of training.[^8]\n\ndeleted an individual chat by mistake? open [deleted conversations](https://grok.com/deleted-conversations) within 30 days to restore it.[^2] deleted generated images and videos can't be restored there.[^1]\n\nspacexsi normally removes both deleted conversations and private chats from its systems within 30 days.[^6] it can keep them longer for legal, compliance or safety reasons.[^6]"
+    },
+    {
+      "h": "what if i only use grok on x?",
+      "md": "**start in x if that's where you chat with grok.** x's privacy policy covers those conversations.[^6]\n\nusing x to sign in to grok.com is a separate choice. when you do, you can let x share your grok conversation history with spacexsi.[^6]\n\nto clear all your grok conversations on x, open x settings and choose **{{products.grok-on-x.delete_history_path}}**.[^products.grok-on-x.delete_history_path] confirm **delete your interactions, inputs, and results**.[^10]\n\nturning off training is a separate step.[^10] to change what trains grok on x, open **privacy & safety → data sharing and personalization → grok & third-party collaborators → data sharing**.[^products.grok-on-x.training_path] untick the option that allows training on your public data and grok interactions.[^products.grok-on-x.training_path]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use the same email again after deleting grok?",
+      "a": "spacexsi allows different sign-in methods to use the same email.[^4] it doesn't say when you can sign up again with your original method after deletion.[^4] to recover your old account, sign in the way you did before within {{products.grok-login.restore_window}} and confirm restoration.[^4]"
+    },
+    {
+      "q": "how do i delete grok if i lost my authenticator?",
+      "a": "without recovery codes, spacexsi can't reset your multi-factor authentication.[^4] ask support to delete the account.[^4] if you're locked out, open [grok safety](https://grok.com/safety) and follow **{{products.grok-troubleshooting.locked_out_support}}** under **account and support**.[^products.grok-troubleshooting.locked_out_support]"
+    },
+    {
+      "q": "can i get a refund when i leave grok?",
+      "a": "for grok or supergrok purchases on the web or google play, sign in and submit the spacexsi refund request form for review.[^1] apple handles app store refunds.[^1] grok api credits are nonrefundable.[^1]"
+    },
+    {
+      "q": "can i recover a generated image or video i deleted from grok?",
+      "a": "no. grok permanently deletes generated images and videos when you remove them.[^1] they don't go into **deleted conversations**.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok faq on accounts, subscriptions, api access and support",
+      "url": "https://docs.grok.com/grok/faq.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ai toolbox walkthrough of grok's export and deletion buttons",
+      "url": "https://www.ai-toolbox.co/grok-management-and-productivity/how-to-delete-grok-xai-account-2026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build instructions for deleting your account and grok bot",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi accounts faq on restoration, sign-in and api billing",
+      "url": "https://docs.grok.com/console/faq/accounts.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how to cancel the x subscription and separate apple subscriptions",
+      "url": "https://docs.grok.com/x-subscription/cancel.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi privacy policy on deletion, retention and grok on x",
+      "url": "https://spacexsi.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on file storage and data controls",
+      "url": "https://grok.com/help/files-and-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok safety controls for training, private chats and deleted conversations",
+      "url": "https://grok.com/safety",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on xai accounts and billing",
+      "url": "https://grok.com/help/account-and-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x help on deleting grok conversations and turning off training",
+      "url": "https://help.x.com/en/using-x/about-grok",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "where should i cancel before deleting grok?",
+    "intro": "grok recommends canceling at least {{products.grok-billing.renewal_notice}} before renewal.[^products.grok-billing.renewal_notice] canceling the x subscription leaves any separate apple subscription for grok build running.[^5]",
+    "cols": [
+      "where you paid",
+      "how to stop renewal"
+    ],
+    "rows": [
+      {
+        "label": "the x subscription on grok.com",
+        "cells": [
+          "open [billing & invoices](https://grok.com/dashboard/billing). {{products.grok-cancel.web_path}}.[^products.grok-cancel.web_path]"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "older supergrok on the web",
+        "cells": [
+          "{{products.grok-cancel.supergrok_path}} → manage subscription"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "older grok build web plan",
+        "cells": [
+          "open [cursor billing](https://cursor.com/dashboard/billing). {{products.grok-cancel.build_path}}.[^products.grok-cancel.build_path]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "grok build through apple",
+        "cells": [
+          "on your iphone or ipad, open **{{products.grok-cancel.apple_path}}** and choose the cancellation option.[^products.grok-cancel.apple_path]"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "supergrok through the app store",
+        "cells": [
+          "cancel through apple"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "google play",
+        "cells": [
+          "cancel in the google play store"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "the x subscription on x",
+        "cells": [
+          "cancel in x"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  }
+}

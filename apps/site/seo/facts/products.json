@@ -2145,6 +2145,48 @@
      "source": "https://search.google/ways-to-search/ai-mode/",
      "label": "google: ai mode",
      "checked": "2026-12-28"
+    },
+    "notebook_path": {
+     "value": "ai mode history → add notebook",
+     "source": "https://support.google.com/websearch/answer/17499802?hl=en",
+     "label": "google search help on creating a notebook in ai mode",
+     "checked": "2026-12-29",
+     "quote": "On the left, select AI Mode history. 3. Select Add notebook."
+    },
+    "history_path": {
+     "value": "my activity → search services history → search → ai mode → apply",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help on finding ai mode activity",
+     "checked": "2026-12-29",
+     "quote": "Go to Search Services History in My Activity 2. Click Search to filter by specific Search services or features. 3. Select the AI Mode checkbox and click Apply."
+    },
+    "deletion_delay": {
+     "value": "up to 24 hours",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help on deleted threads remaining visible in history",
+     "checked": "2026-12-29",
+     "quote": "Threads you delete from this view may still appear in your Search Services History in My Activity for up to 24 hours."
+    },
+    "paid_models": {
+     "value": "helium, neon and carbon",
+     "source": "https://support.google.com/websearch/answer/16011537?hl=en",
+     "label": "google search help on additional ai mode models for pro and ultra subscribers aged 18 or older",
+     "checked": "2026-12-29",
+     "quote": "Gemini Helium, Neon, and Carbon are available to Google AI Pro and Ultra subscribers 18 and above."
+    },
+    "drive_calendar_region": {
+     "value": "english in the us",
+     "source": "https://support.google.com/websearch/answer/16859283?hl=en",
+     "label": "google search help on calendar and drive connection availability",
+     "checked": "2026-12-29",
+     "quote": "Connecting to Google Calendar and Google Drive is only available in the US in English."
+    },
+    "unpersonalized_option": {
+     "value": "try without personalization",
+     "source": "https://support.google.com/websearch/answer/17212611?hl=en",
+     "label": "google search help on requesting an answer without personal information",
+     "checked": "2026-12-29",
+     "quote": "To get a response without using your personal info: Below the summary, select Try without personalization."
     }
    }
   },
@@ -2264,6 +2306,27 @@
      "label": "where to delete all grok conversation history on x",
      "checked": "2026-12-29",
      "quote": "Select \"Privacy & Safety\" Select \"Data sharing and personalization\" Select \"Grok\" You will see \"Delete Conversation History\""
+    },
+    "training_option": {
+     "value": "training and fine-tuning on your public data and grok interactions",
+     "source": "https://help.x.com/en/using-x/about-grok",
+     "label": "which data sharing option to untick for grok training on x",
+     "checked": "2026-12-29",
+     "quote": "Select or de-select the option \"Allow your public data as well as your interactions, inputs, and results with Grok and xAI to be used for training and fine-tuning.\""
+    },
+    "personalization_path": {
+     "value": "privacy & safety → data sharing and personalization → grok & third-party collaborators → grok personalization",
+     "source": "https://help.x.com/en/using-x/about-grok",
+     "label": "where to control grok personalization in x settings",
+     "checked": "2026-12-29",
+     "quote": "Select \"Privacy & Safety\" Scroll to \"Data sharing and personalization\" Select \"Grok & Third-party Collaborators\" You will see \"Grok Personalization\""
+    },
+    "personalization_option": {
+     "value": "allow x to personalize your experience with grok",
+     "source": "https://help.x.com/en/using-x/about-grok",
+     "label": "grok personalization checkbox in x settings",
+     "checked": "2026-12-29",
+     "quote": "You will see \"Grok Personalization\" Select or de-select the option \"Allow ‎>x<‎‎ to personalize your experience with Grok\""
     }
    }
   },
@@ -2670,6 +2733,13 @@
      "label": "google help on connecting gemini notebook in the european economic area",
      "checked": "2026-12-29",
      "quote": "In the European Economic Area, you'll need to connect it manually."
+    },
+    "former_name": {
+     "value": "notebooklm",
+     "source": "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/",
+     "label": "google's announcement of the notebooklm rename",
+     "checked": "2026-12-29",
+     "quote": "We're renaming NotebookLM to Gemini Notebook."
     }
    }
   },
@@ -3503,6 +3573,20 @@
      "label": "grok pricing on access to the latest models",
      "checked": "2026-12-29",
      "quote": "Get Premium Everything in Plus, and: 4x more usage compared to Plus AI features Grok Bot Latest Grok models"
+    },
+    "free_image_generation": {
+     "value": "limited",
+     "source": "https://grok.com/pricing",
+     "label": "image generation on grok's free plan",
+     "checked": "2026-12-29",
+     "quote": "Image generation Limited Included Included Included Included"
+    },
+    "video_start_plan": {
+     "value": "premium",
+     "source": "https://grok.com/pricing",
+     "label": "first personal grok plan that includes video generation",
+     "checked": "2026-12-29",
+     "quote": "Video generation Not included Not included Included Included Included"
     }
    }
   },
@@ -3636,6 +3720,13 @@
      "label": "perplexity help on training data collected before opting out",
      "checked": "2026-12-29",
      "quote": "Previously collected training data cannot be deleted or removed"
+    },
+    "training_path": {
+     "value": "settings → preferences → artificial intelligence → ai data retention",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+     "label": "perplexity help on finding the ai training switch",
+     "checked": "2026-12-29",
+     "quote": "1 Navigate to your Settings 2 Go to the Preferences page 3 Under Artificial Intelligence, locate the AI data retention toggle"
     }
    }
   },
@@ -4000,6 +4091,27 @@
      "label": "approximate number of files grok accepts at once on the web",
      "checked": "2026-12-29",
      "quote": "How many files at once: Web: up to ~100 files. Android: up to 20 files. iOS: multiple files supported."
+    },
+    "sign_in_prompt": {
+     "value": "sign in before you pick a file",
+     "source": "https://grok.com/product/grok/changelog",
+     "label": "when grok asks signed-out visitors to sign in for attachments",
+     "checked": "2026-12-29",
+     "quote": "Signed out, the attach button now asks you to sign in before you pick a file."
+    },
+    "attach_button": {
+     "value": "the + icon next to the message input",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "where to attach a file in grok chat",
+     "checked": "2026-12-29",
+     "quote": "In any chat, click or tap the + icon next to the message input."
+    },
+    "large_pdf_threshold": {
+     "value": "100 pages",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "when grok focuses on text and key visuals in a pdf",
+     "checked": "2026-12-29",
+     "quote": "For large PDFs (over 100 pages), Grok focuses on text and key visuals"
     }
    }
   },
@@ -4014,6 +4126,20 @@
      "label": "how to end a grok voice session",
      "checked": "2026-12-29",
      "quote": "Start voice mode from the waveform button in the chat bar, and tap the X button to end the voice session."
+    },
+    "context_start": {
+     "value": "inside the same chat",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how grok voice mode includes earlier chat messages",
+     "checked": "2026-12-29",
+     "quote": "Voice mode includes earlier messages from a conversation only when you start it from inside that chat."
+    },
+    "silent_usage": {
+     "value": "quiet stretches count toward paid voice usage",
+     "source": "https://docs.grok.com/grok/faq.md",
+     "label": "how silence during a grok voice call affects paid usage",
+     "checked": "2026-12-29",
+     "quote": "On paid plans, voice usage draws from your shared weekly usage pool based on audio time, including quiet stretches while a call stays open."
     }
    }
   },
@@ -4294,6 +4420,13 @@
      "label": "google's notebook mcp headers for application default credentials",
      "checked": "2026-12-29",
      "quote": "Authorization: Bearer ACCESS_TOKEN x-goog-user-project: PROJECT_ID (required when using Application Default Credentials)"
+    },
+    "cli_auth_check": {
+     "value": "gcloud auth list",
+     "source": "https://developers.google.com/notebook/docs/quickstart",
+     "label": "google's gemini notebook api quickstart and cli authentication",
+     "checked": "2026-12-29",
+     "quote": "Check if the gcloud CLI is installed and authenticated (gcloud auth list)."
     }
    }
   },
@@ -4357,6 +4490,13 @@
      "label": "perplexity help on education pro verification",
      "checked": "2026-12-29",
      "quote": "Education Pro ($10/mo with verification from SheerID)."
+    },
+    "api_credits": {
+     "value": "no complimentary api credits",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity api credit allowance and billing",
+     "checked": "2026-12-29",
+     "quote": "Pay-as-you-go pricing: Buy credits or set up auto top-off No access to advanced models or Pro features within the web/app interface No complimentary API credits"
     }
    }
   },
@@ -4371,6 +4511,13 @@
      "label": "perplexity help on automatic pro search activation",
      "checked": "2026-12-29",
      "quote": "Pro Search isn't a separate toggle: when you use Search, Perplexity applies it automatically if your plan includes it."
+    },
+    "model_selector": {
+     "value": "model choice on pro",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+     "label": "perplexity help on choosing a model with pro",
+     "checked": "2026-12-29",
+     "quote": "choose between different AI models when submitting queries, giving you more control and flexibility over the type of response you receive. This feature is available to Perplexity Pro subscribers."
     }
    }
   },
@@ -4471,11 +4618,18 @@
    "url": "https://grok.com/safety",
    "facts": {
     "private_chat_deletion": {
-     "value": "within 30 days",
-     "source": "https://grok.com/safety",
-     "label": "grok private chat removal and exclusion from training",
+     "value": "within 30 days unless longer retention is necessary for legal, compliance or safety reasons",
+     "source": "https://spacexsi.com/legal/privacy-policy",
+     "label": "spacexsi privacy policy, private chat retention and exceptions",
      "checked": "2026-12-29",
-     "quote": "Private Chat conversations are never used for training, and they're removed from our systems within 30 days."
+     "quote": "your conversations will be deleted from SpaceXSI systems within 30 days unless it is necessary that they be kept longer for legal, compliance, or safety purposes."
+    },
+    "google_oauth_training": {
+     "value": "google apps content accessed through google oauth stays out of training",
+     "source": "https://spacexsi.com/legal/privacy-policy",
+     "label": "spacexsi privacy policy, google apps content and model training",
+     "checked": "2026-12-29",
+     "quote": "For users who opt to connect to Google Apps via Google OAuth, SpaceXSI shall not use any Google Apps content for any of its internal AI or other training purposes"
     }
    }
   },
@@ -4497,6 +4651,27 @@
      "label": "reference image limit for gemini video generation",
      "checked": "2026-12-29",
      "quote": "You can upload one video and up to 5 images."
+    },
+    "create_path": {
+     "value": "open sidebar → create video",
+     "source": "https://support.google.com/gemini/answer/16126339?hl=en",
+     "label": "where to start a video in gemini on a computer",
+     "checked": "2026-12-29",
+     "quote": "On your computer, go to gemini.google.com. 2. On the top left, click Open Sidebar Create video."
+    },
+    "default_orientation": {
+     "value": "landscape",
+     "source": "https://support.google.com/gemini/answer/16126339?hl=en",
+     "label": "gemini video aspect ratio for text and reference prompts",
+     "checked": "2026-12-29",
+     "quote": "For text prompts, the default is landscape. If you upload a reference image or video, the aspect ratio will match your uploaded content."
+    },
+    "standard_length": {
+     "value": "3 to 10 seconds",
+     "source": "https://support.google.com/gemini/answer/16126339?hl=en",
+     "label": "gemini video duration and the longer ultra allowance",
+     "checked": "2026-12-29",
+     "quote": "Video length: Videos can be from 3 seconds to up to 10 seconds long or up to 15 seconds for users with an AI Ultra subscription."
     }
    }
   },
@@ -4574,6 +4749,482 @@
      "label": "perplexity context tool minimum local server version",
      "checked": "2026-12-29",
      "quote": "Calls are billed at Context API pricing. Requires local server version 1.5.0 or later"
+    },
+    "fast_search_version": {
+     "value": "1.3.0 or later",
+     "source": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
+     "label": "perplexity fast search minimum local server version",
+     "checked": "2026-12-29",
+     "quote": "Requires local server version 1.3.0 or later; the hosted server already supports it."
+    },
+    "claude_member_menu": {
+     "value": "customize → connectors",
+     "source": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
+     "label": "perplexity connector menu for claude team and enterprise members",
+     "checked": "2026-12-29",
+     "quote": "Once the connector is available, open Customize > Connectors and select Connect next to Perplexity."
+    },
+    "oauth_redirect_url": {
+     "value": "https://www.perplexity.ai/rest/connections/oauth_callback",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors",
+     "label": "perplexity custom connector oauth redirect url",
+     "checked": "2026-12-29",
+     "quote": "The redirect URL to register is: https://www.perplexity.ai/rest/connections/oauth_callback"
+    },
+    "enterprise_oauth_redirect_url": {
+     "value": "https://enterprise.perplexity.ai/rest/connections/oauth_callback",
+     "source": "https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors",
+     "label": "perplexity enterprise subdomain oauth redirect url",
+     "checked": "2026-12-29",
+     "quote": "For organizations on the Enterprise subdomain, use: https://enterprise.perplexity.ai/rest/connections/oauth_callback"
+    }
+   }
+  },
+  "perplexity-research": {
+   "name": "Perplexity Research",
+   "maker": "Perplexity AI",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "facts": {
+    "free_monthly": {
+     "value": "1 research query a month",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on the standard plan research allowance",
+     "checked": "2026-12-29",
+     "quote": "Research Queries | 1/month | Monthly limits (average use) | Monthly limits (average use) | Monthly limits (advanced use)"
+    },
+    "enterprise_pro_monthly": {
+     "value": "50 research queries a month",
+     "source": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "label": "perplexity help on the enterprise pro research allowance",
+     "checked": "2026-12-29",
+     "quote": "Feature | Enterprise Pro | Enterprise Max | | --- | --- | --- | | Pro Searches | Extended limits (400/week) | Highest limits (4000/week) | | Research Queries | Extended limits (50/month)"
+    }
+   }
+  },
+  "gemini-deep-research": {
+   "name": "Gemini Deep Research",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/15719111?hl=en",
+   "facts": {
+    "minimum_age": {
+     "value": "18",
+     "source": "https://support.google.com/gemini/answer/15719111?hl=en",
+     "label": "google help on the age and sign-in requirements for deep research",
+     "checked": "2026-12-29",
+     "quote": "To use Deep Research, you need to: Be 18 or over. Be signed in to the Gemini app."
+    },
+    "start_path": {
+     "value": "add files → deep research",
+     "source": "https://support.google.com/gemini/answer/15719111?hl=en",
+     "label": "google help on starting deep research on a computer",
+     "checked": "2026-12-29",
+     "quote": "In the text box, click Add Files Deep Research."
+    },
+    "default_source": {
+     "value": "google search",
+     "source": "https://support.google.com/gemini/answer/15719111?hl=en",
+     "label": "google help on excluding web search from deep research",
+     "checked": "2026-12-29",
+     "quote": "Google Search is included as a source by default. To limit your research to other selected sources, deselect Google Search."
+    },
+    "open_report": {
+     "value": "open",
+     "source": "https://support.google.com/gemini/answer/15719111?hl=en",
+     "label": "google help on opening a completed deep research report",
+     "checked": "2026-12-29",
+     "quote": "When your report is ready, click Open."
+    },
+    "web_notification": {
+     "value": "beside the chat thread with your completed report",
+     "source": "https://support.google.com/gemini/answer/15719111?hl=en",
+     "label": "google help on deep research notifications in the web app",
+     "checked": "2026-12-29",
+     "quote": "In the web app: Next to the chat thread with your completed report."
+    }
+   }
+  },
+  "gemini-limits": {
+   "name": "Gemini usage limits",
+   "maker": "Google",
+   "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+   "facts": {
+    "web_path": {
+     "value": "settings → usage limits",
+     "source": "https://support.google.com/gemini/answer/16275805?hl=en",
+     "label": "google help on finding gemini usage limits on the web",
+     "checked": "2026-12-29",
+     "quote": "On the web: 1. Visit gemini.google.com 2. At the bottom left, select Settings Usage Limits."
+    }
+   }
+  },
+  "notebooklm-mcp": {
+   "name": "Gemini Notebook MCP server",
+   "maker": "Google",
+   "url": "https://developers.google.com/notebook/docs/mcp",
+   "facts": {
+    "endpoint": {
+     "value": "https://notebook.googleapis.com/mcp",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's remote notebook mcp endpoint",
+     "checked": "2026-12-29",
+     "quote": "The Gemini Notebook API provides a remote Model Context Protocol (MCP) server at https://notebook.googleapis.com/mcp."
+    },
+    "oauth_scope": {
+     "value": "https://www.googleapis.com/auth/notebook",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's required notebook mcp oauth scope",
+     "checked": "2026-12-29",
+     "quote": "OAuth 2.0 scope | https://www.googleapis.com/auth/notebook"
+    },
+    "cursor_project_file": {
+     "value": ".cursor/mcp.json",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's cursor project configuration path",
+     "checked": "2026-12-29",
+     "quote": "Add the server to .cursor/mcp.json in your project root (or ~/.cursor/mcp.json globally)"
+    },
+    "owner_filter": {
+     "value": "notebook.is_owner = true",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's notebook ownership filter for list_notebooks",
+     "checked": "2026-12-29",
+     "quote": "pageSize, pageToken, filter (notebook.is_owner = true or notebook.is_owner = false)"
+    },
+    "preferred_file_size": {
+     "value": "under about 1 mb",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's recommended file size for notebook mcp tool calls",
+     "checked": "2026-12-29",
+     "quote": "prefer files under about 1 MB so the base64 payload fits comfortably in a tool call"
+    },
+    "print_token": {
+     "value": "gcloud auth application-default print-access-token",
+     "source": "https://developers.google.com/notebook/docs/mcp",
+     "label": "google's command to print an application default access token",
+     "checked": "2026-12-29",
+     "quote": "export ACCESS_TOKEN=$(gcloud auth application-default print-access-token)"
+    }
+   }
+  },
+  "notebooklm-mcp-cli": {
+   "name": "Gemini Notebook CLI and MCP server",
+   "maker": "jacob-bd",
+   "url": "https://github.com/jacob-bd/gemini-notebook-mcp-cli",
+   "facts": {
+    "protection_menu": {
+     "value": "nlm setup → credential protection",
+     "source": "https://github.com/jacob-bd/gemini-notebook-mcp-cli",
+     "label": "jacob-bd's menu for changing saved login protection",
+     "checked": "2026-12-29",
+     "quote": "Existing profiles keep their mode; change it any time in nlm setup → Credential protection."
+    },
+    "server_name": {
+     "value": "gemini-notebook-mcp",
+     "source": "https://github.com/jacob-bd/gemini-notebook-mcp-cli",
+     "label": "jacob-bd's configured mcp server name",
+     "checked": "2026-12-29",
+     "quote": "The configured MCP server name is now gemini-notebook-mcp."
+    }
+   }
+  },
+  "notebooklm-pleaseprompto": {
+   "name": "NotebookLM MCP Server",
+   "maker": "PleasePrompto",
+   "url": "https://github.com/PleasePrompto/notebooklm-mcp",
+   "facts": {
+    "archive_date": {
+     "value": "10 september 2026",
+     "source": "https://github.com/PleasePrompto/notebooklm-mcp",
+     "label": "github archive date for pleaseprompto's notebooklm mcp server",
+     "checked": "2026-12-29",
+     "quote": "This repository was archived by the owner on Sep 10, 2026. It is now read-only."
+    }
+   }
+  },
+  "google-photos": {
+   "name": "Google Photos",
+   "maker": "Google",
+   "url": "https://gemini.google/subscriptions/",
+   "facts": {
+    "free_photo_to_video": {
+     "value": "limited photo-to-video generations",
+     "source": "https://gemini.google/subscriptions/",
+     "label": "google photos allowance on the free us plan",
+     "checked": "2026-12-29",
+     "quote": "Google Photos | | | | | | | Remix generations | Limited | More | Expanded | Higher | Highest | | Photo-to-video generations | Limited | More | Expanded | Higher | Highest |"
+    }
+   }
+  },
+  "claude-projects": {
+   "name": "Claude Projects",
+   "maker": "Anthropic",
+   "url": "https://claude.com/pricing",
+   "facts": {
+    "free_limit": {
+     "value": "5",
+     "source": "https://claude.com/pricing",
+     "label": "anthropic's project limit on the free plan",
+     "checked": "2026-12-29",
+     "quote": "Projects | Up to 5 | Yes | Yes | Yes |"
+    }
+   }
+  },
+  "duckai-history": {
+   "name": "Duck.ai Recent Chats",
+   "maker": "DuckDuckGo",
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai",
+   "facts": {
+    "pin_limit": {
+     "value": "5 chats",
+     "source": "https://duckduckgo.com/duckduckgo-help-pages/duckai",
+     "label": "duck.ai pinned chats and the fire button",
+     "checked": "2026-12-29",
+     "quote": "You can also pin up to 5 chats to the top of your recent chats list for quick access and to prevent them from being deleted by the Fire Button within Duck.ai."
+    }
+   }
+  },
+  "mistral-vibe": {
+   "name": "Mistral Vibe",
+   "maker": "Mistral AI",
+   "url": "https://mistral.ai/pricing",
+   "facts": {
+    "free_scheduled_tasks": {
+     "value": "5",
+     "source": "https://mistral.ai/pricing",
+     "label": "mistral vibe scheduled task limit on the free plan",
+     "checked": "2026-12-29",
+     "quote": "Task scheduling Schedule prompts, agents, or workflows to run automatically at set times. | Up to 5 | Unlimited Subject to fair usage limits and Mistral's Terms of Service."
+    }
+   }
+  },
+  "claude-code-mcp": {
+   "name": "Claude Code MCP",
+   "maker": "Anthropic",
+   "url": "https://code.claude.com/docs/en/mcp",
+   "facts": {
+    "local_config": {
+     "value": "~/.claude.json",
+     "source": "https://code.claude.com/docs/en/mcp",
+     "label": "anthropic's configuration file for local mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Claude Code stores it in ~/.claude.json under that project's path."
+    }
+   }
+  },
+  "lumo-privacy": {
+   "name": "Lumo privacy and chat history",
+   "maker": "Proton",
+   "url": "https://proton.me/lumo",
+   "facts": {
+    "saved_chats": {
+     "value": "zero-access encryption, so even proton can't read saved chats",
+     "source": "https://proton.me/lumo",
+     "label": "proton on who can read saved lumo conversations",
+     "checked": "2026-12-29",
+     "quote": "All conversations with Lumo are stored with zero-access encryption, so no one (not even Proton) can access them."
+    },
+    "model_training": {
+     "value": "proton says it doesn't use your data to train ai models",
+     "source": "https://proton.me/lumo",
+     "label": "proton on lumo data and model training",
+     "checked": "2026-12-29",
+     "quote": "we never use your data to train AI models."
+    },
+    "free_history": {
+     "value": "limits on messages and saved history",
+     "source": "https://proton.me/lumo",
+     "label": "proton on message and chat history limits for lumo's free plan",
+     "checked": "2026-12-29",
+     "quote": "Free Try Lumo No credit card required Includes: Limited messages and chat history"
+    }
+   }
+  },
+  "gemini-docs": {
+   "name": "Gemini in Google Docs",
+   "maker": "Google",
+   "url": "https://support.google.com/docs/answer/14206696?hl=en",
+   "facts": {
+    "side_panel": {
+     "value": "switch to side panel",
+     "source": "https://support.google.com/a/users/answer/15146419?hl=en",
+     "label": "google workspace help on moving gemini out of the docs bottom bar",
+     "checked": "2026-12-29",
+     "quote": "To switch between the two formats, click Switch to side panel or Switch to bottom bar."
+    },
+    "eligible_plan": {
+     "value": "an eligible google workspace or google ai plan",
+     "source": "https://support.google.com/docs/answer/14206696?hl=en",
+     "label": "google docs help on plan eligibility for gemini",
+     "checked": "2026-12-29",
+     "quote": "This feature requires an eligible Google Workspace or Google AI plan."
+    }
+   }
+  },
+  "google-workspace-smart-features": {
+   "name": "Google Workspace smart features",
+   "maker": "Google",
+   "url": "https://support.google.com/mail/answer/15604322?hl=en",
+   "facts": {
+    "drive_path": {
+     "value": "settings → settings → privacy → manage workspace smart feature settings",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "google help on finding the workspace smart feature switch in drive",
+     "checked": "2026-12-29",
+     "quote": "On your computer, go to Drive. 2. At the top right, click Settings Settings. 3. Click Privacy. 4. Click Manage Workspace smart feature settings."
+    },
+    "scope": {
+     "value": "all devices and apps where you're signed in",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "google help on smart feature settings across devices",
+     "checked": "2026-12-29",
+     "quote": "Changes to smart feature settings apply across all devices and apps where you're signed in."
+    },
+    "mobile_devices": {
+     "value": "android, iphone or ipad",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "google help on changing smart feature settings in mobile gmail",
+     "checked": "2026-12-29",
+     "quote": "You can change smart feature settings on your computer or in the Gmail app for Android, iPhone, or iPad."
+    },
+    "off_by_default": {
+     "value": "the european economic area, japan, switzerland or the uk",
+     "source": "https://support.google.com/mail/answer/15604322?hl=en",
+     "label": "google help on countries and regions where smart features start off",
+     "checked": "2026-12-29",
+     "quote": "By default, smart feature settings are off if you live in: The European Economic Area Japan Switzerland The United Kingdom"
+    }
+   }
+  },
+  "gemini-workspace-admin": {
+   "name": "Gemini in Workspace admin controls",
+   "maker": "Google",
+   "url": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/manage-access-to-gemini-features-in-workspace-services",
+   "facts": {
+    "console_path": {
+     "value": "menu → ai and agents → settings → gemini in workspace",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/manage-access-to-gemini-features-in-workspace-services",
+     "label": "google admin help on finding gemini in workspace",
+     "checked": "2026-12-29",
+     "quote": "In the Google Admin console, go to Menu AI and agents Settings Gemini in Workspace."
+    },
+    "supported_editions": {
+     "value": "enterprise standard, enterprise plus, the teaching and learning add-on, education plus and google ai pro for education",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/manage-access-to-gemini-features-in-workspace-services",
+     "label": "google admin help on editions with gemini feature access controls",
+     "checked": "2026-12-29",
+     "quote": "Supported editions for this feature: Enterprise Standard and Enterprise Plus; Teaching and Learning add-on and Education Plus; and Google AI Pro for Education."
+    },
+    "group_priority": {
+     "value": "group settings override organizational units",
+     "source": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/manage-access-to-gemini-features-in-workspace-services",
+     "label": "google admin help on which gemini access setting takes priority",
+     "checked": "2026-12-29",
+     "quote": "Group settings override organizational units."
+    }
+   }
+  },
+  "google-ai-overviews": {
+   "name": "Google AI Overviews",
+   "maker": "Google",
+   "url": "https://support.google.com/websearch/answer/14901683?hl=en",
+   "facts": {
+    "mobile_followup": {
+     "value": "show more → ask anything",
+     "source": "https://support.google.com/websearch/answer/14901683?hl=en",
+     "label": "google search help on continuing an ai overview in ai mode on mobile",
+     "checked": "2026-12-29",
+     "quote": "Select Show more at the bottom of the AI Overview to open the detailed view. Type your follow-up question in the Ask anything bar"
+    },
+    "links_filter": {
+     "value": "web",
+     "source": "https://support.google.com/websearch/answer/14901683?hl=en",
+     "label": "google search help on showing text links without ai overviews",
+     "checked": "2026-12-29",
+     "quote": "you can select the Web filter after you perform a search. This filter displays only text-based links without features like AI Overviews."
+    }
+   }
+  },
+  "github-copilot": {
+   "name": "GitHub Copilot",
+   "maker": "GitHub",
+   "url": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+   "facts": {
+    "organization_request": {
+     "value": "get copilot from an organization",
+     "source": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+     "label": "github copilot settings option for requesting a work seat",
+     "checked": "2026-12-29",
+     "quote": "Go to https://github.com/settings/copilot and, where available, request access under \"Get Copilot from an organization.\""
+    },
+    "extra_credit": {
+     "value": "$0.01 usd per ai credit",
+     "source": "https://docs.github.com/en/copilot/get-started/plans",
+     "label": "github copilot business and enterprise usage beyond pooled credits",
+     "checked": "2026-12-29",
+     "quote": "These licenses contribute credits to a shared pool, and usage beyond the pool is charged at $0.01 USD per AI credit."
+    }
+   }
+  },
+  "copilot-personal": {
+   "name": "Microsoft Copilot personal plans",
+   "maker": "Microsoft",
+   "url": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+   "facts": {
+    "regular_month": {
+     "value": "$9.99",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+     "label": "microsoft 365 personal regular starting monthly price in the us",
+     "checked": "2026-12-29",
+     "quote": "Microsoft 365 Personal Originally starting from $9.99 now starting from $6.99 /first month"
+    },
+    "credits_menu": {
+     "value": "services & subscriptions",
+     "source": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+     "label": "microsoft account menu for remaining copilot credits and limits",
+     "checked": "2026-12-29",
+     "quote": "You can check your remaining credits and limits in your Microsoft account under Services & subscriptions."
+    }
+   }
+  },
+  "copilot-app": {
+   "name": "Microsoft Copilot app",
+   "maker": "Microsoft",
+   "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+   "facts": {
+    "account_labels": {
+     "value": "work or personal",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+     "label": "microsoft copilot account labels beside the profile",
+     "checked": "2026-12-29",
+     "quote": "You can see which account you're in by looking for the \"Work\" or \"Personal\" label next to your profile in the navigation pane."
+    }
+   }
+  },
+  "copilot-code": {
+   "name": "Microsoft Copilot Code",
+   "maker": "Microsoft",
+   "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+   "facts": {
+    "desktop_menu": {
+     "value": "code in the tab switcher on the left",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+     "label": "where to open copilot code in the microsoft desktop app",
+     "checked": "2026-12-29",
+     "quote": "Open the Microsoft Copilot desktop app. 2. Select Code in the tab switcher in the left side panel."
+    },
+    "first_access": {
+     "value": "windows insider program",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+     "label": "first participants in the personal copilot code preview",
+     "checked": "2026-12-29",
+     "quote": "Copilot Code for personal accounts is available first to participants in the Windows Insider Program."
+    },
+    "shared_limit_period": {
+     "value": "weekly",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+     "label": "copilot code and cowork shared allowance on personal premium and pro plans",
+     "checked": "2026-12-29",
+     "quote": "Copilot Code has a weekly AI limit that's included with your Microsoft 365 Premium or Microsoft 365 Pro subscription and shared with Cowork."
     }
    }
   }

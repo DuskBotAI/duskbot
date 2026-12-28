@@ -34,7 +34,7 @@ async function load() {
     const db = client.db(process.env.MONGODB_DB), all = (name, fields) => db.collection(name).find({}, { projection: { _id: 0, ...Object.fromEntries(fields.map(field => [field, 1])) } }).toArray();
     const [accounts, identities, checkouts, subscriptions, invoices, clouds] = await Promise.all([all("accounts", ["id", "email", "createdAt"]), all("identities", ["accountId", "provider", "subject"]),
       all("billing_checkouts", ["id", "accountId", "email", "trialDays", "trialRefused", "createdAt", "cart.desktop.kind"]), all("billing_subscriptions", ["id", "accountId", "checkoutId", "trialEndsAt"]),
-      all("billing_invoices", ["accountId", "status", "createdAt", "amountCents"]), all("clouds", ["accountId", "suspended", "managed.providerLock.reason"])]);
+      all("billing_invoices", ["accountId", "status", "createdAt", "amountCents", "trialFee"]), all("clouds", ["accountId", "suspended", "managed.providerLock.reason"])]);
     return { accounts, identities, checkouts, subscriptions, invoices, clouds };
   } finally { await client.close(); }
 }
@@ -44,7 +44,7 @@ const data = await load(), secret = randomBytes(32), mail = createMailLookup(dns
 const accounts = new Map(data.accounts.map(row => [row.id, row]));
 const identities = Map.groupBy(data.identities, row => row.accountId);
 const trialSubs = new Set(data.subscriptions.filter(row => row.trialEndsAt !== undefined).map(row => row.checkoutId));
-const paid = new Set(data.invoices.filter(row => row.status === "paid" && row.amountCents > 0).map(row => row.accountId));
+const paid = new Set(data.invoices.filter(row => row.status === "paid" && row.amountCents > 0 && !row.trialFee).map(row => row.accountId));
 const locked = new Set(data.clouds.filter(row => row.suspended?.startsWith("abuse") || row.managed?.providerLock?.reason?.startsWith("abuse_")).map(row => row.accountId));
 const since = Date.now() - days * DAY;
 const trials = data.checkouts.filter(row => row.trialDays !== undefined && row.email).sort((a, b) => a.createdAt - b.createdAt);

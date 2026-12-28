@@ -2,13 +2,13 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Cloud, Monitor, Power, Server } from "@/icons";
 import type { WorkspaceSummary } from "../../../../shared/dashboard-protocol";
 import { useCloud } from "../data/cloud";
-import { checkoutProblem } from "../lib/checkout-problem";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import { wakeCloud } from "../data/cloud-wake";
 import { api } from "../lib/api";
 import type { CheckoutSource, CloudDesktop, PlanCatalog } from "../data/contracts";
 import { bundleOf, desktopOf, dollars, planSpecLine } from "../data/pricing";
 import { planSelection, type PaidPlan } from "./plan-sheet";
-import { checkoutDone, trialAction, usePlanChoice } from "./cloud-offer";
+import { askedPaid, checkoutDone, trialAction, usePlanChoice } from "./cloud-offer";
 import { useSession } from "../data/session";
 import { duration } from "../lib/format";
 import { Link, navigate } from "../lib/router";
@@ -112,7 +112,7 @@ export function QuickPick({ catalog, source, className, onDone, secondary }: { s
   const go = async () => {
     setBusy(true); setError(null);
     try {
-      if (await checkout({ source, kind: "plan", selection: planSelection(catalog, pick, { interval: "month", work: false }), bundle: null })) {
+      if (await checkout({ source, kind: "plan", selection: planSelection(catalog, pick, { interval: "month", work: false }), bundle: null, ...askedPaid(catalog, chosen?.desktop) })) {
         toast(checkoutDone(catalog, chosen?.desktop));
         if (onDone) await onDone(); else navigate("/cloud");
       } else setError(checkoutProblem());
@@ -131,7 +131,7 @@ export function QuickPick({ catalog, source, className, onDone, secondary }: { s
         </div>
       </fieldset>
       <p className="mt-4 text-13 text-ink-3">always available, cancel any time.</p>
-      {error ? <p role="alert" className="mt-2 text-13 text-bad">{error}</p> : catalog.trialNote && <p className="mt-2 text-13 text-ink-3">{catalog.trialNote}</p>}
+      {error ? <p role={problemLook(error).role} className={`mt-2 text-13 ${problemLook(error).tone}`}>{error}</p> : catalog.trialNote && <p className="mt-2 text-13 text-ink-3">{catalog.trialNote}</p>}
       <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
         {secondary}
         <Button variant="primary" onClick={() => void go()} disabled={busy || !chosen}>{busy ? "opening checkout" : trialAction(catalog, chosen?.desktop) ?? `continue, ${dollars(chosen?.monthly ?? 0)}/mo`}</Button>

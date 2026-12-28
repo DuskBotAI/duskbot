@@ -31,7 +31,7 @@ export function createAdminRoutes(ctx: BillingContext) {
       if (kind === "none") throw new Error("Bundle desktop missing.");
       const desktop = config.desktops[kind], spec = bundle.cart.desktop.spec ?? desktop.machine;
       const license = bundle.cart.license.kind === "team" ? config.licenses.team : null;
-      return { tier: bundle.id, label: bundle.label, price: { currency: "USD", interval: "month", amount: bundle.monthlyCents }, ...(trial.days && trialCovers(bundle.cart) && (!trial.desktops || trial.desktops.some(size => size === kind)) ? { trialDays: trial.days } : {}),
+      return { tier: bundle.id, label: bundle.label, price: { currency: "USD", interval: "month", amount: bundle.monthlyCents }, ...(trial.days && trialCovers(bundle.cart) && (!trial.desktops || trial.desktops.some(size => size === kind)) ? { trialDays: trial.days } : {}), ...("paid" in trial && trial.paid && trialCovers(bundle.cart) ? { trialPaid: trial.paid } : {}),
         allowances: { cpus: spec.vcpu, memoryMb: spec.ramGb * 1024, diskGb: spec.diskGb, maxDiskGb: kind === "dedicated" ? config.dedicated.diskGb.max : spec.diskGb,
           computers: desktop.botComputers ?? 0, ...config.appAllowances[kind], ...(desktop.priority ? {} : { sleeps: true as const }),
           ...(license ? { seats: license.maxMembers, includedSeats: license.includedMembers, ...(license.extraMemberCents ? { extraSeatCents: license.extraMemberCents } : {}) } : {}) } };
@@ -86,8 +86,8 @@ export function createAdminRoutes(ctx: BillingContext) {
       ...(view.lastReportAt === null ? {} : { lastSeenAt: view.lastReportAt }),
       ...(["stopped", "ended"].includes(status) && c.destroyAt !== null ? { deleteAfter: c.destroyAt } : {}),
       removable: status === "ended" || status === "checkout",
-      ...(isPrimary && runs ? { renewal: { trial: sub.trialEndsAt !== undefined, endsAt: sub.cancelAtPeriodEnd ? sub.currentPeriodEnd : null, keptDays: config.graceDays } } : {}),
-      ...(owing ? { payment: { fixBy: sub!.fixBy!, ...(sub!.trialUnpaid ? { trial: true } : {}) } } : {}),
+      ...(isPrimary && runs ? { renewal: { trial: sub.trialEndsAt !== undefined && !sub.trialPaid, ...(sub.trialPaid ? { trialPaid: true } : {}), endsAt: sub.cancelAtPeriodEnd ? sub.currentPeriodEnd : null, keptDays: config.graceDays } } : {}),
+      ...(owing ? { payment: { fixBy: sub!.fixBy!, ...(sub!.trialUnpaid ? { trial: true } : {}), ...(sub!.trialHold ? { hold: sub!.trialHold } : {}) } } : {}),
       cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false, renewsAt: sub?.currentPeriodEnd ?? null };
   }
   /** `moves`: the app may move this computer's (or a server's) bots into this ready Cloud by itself; only its owner's */
@@ -163,10 +163,13 @@ export function createAdminRoutes(ctx: BillingContext) {
         const add = route === "clouds", cart = bundleCart(add ? data.tier : data.plan, add ? data.interval : "month");
         const source = add ? optionalText(data.source) : text(data.source);
         if (add && service.licenseCheck(account).license?.status === "active") cart.license = { kind: "none" };
-        if (!add && service.subscriptions(account.id).some(s => s.status !== "ended")) throw new BillingError(409, "already_subscribed");
+        if (!add && service.subscriptions(account.id).some(s => s.status !== "ended" && !s.trialHold)) throw new BillingError(409, "already_subscribed");
         const name = add ? cloudName(data.name) : undefined;
         const swatch = !add || data.color === undefined ? null : color(data.color);
-        const answer = await service.checkout(account, { kind: "cart", cart, ...(name ? { name } : {}), ...(swatch ? { color: swatch } : {}) }, { source });
+        // released apps can't show this answer's words, and a paid trial's page opens to nobody unsaid: a 404 sends them to the plans page
+        // on the web, which says them. an app that shows `trialPaid` sends it back
+        const said = data.trialPaid === true ? { trialPaid: true as const } : {};
+        const answer = await service.checkout(account, { kind: "cart", cart, ...said, ...(name ? { name } : {}), ...(swatch ? { color: swatch } : {}) }, { source });
         return send(add ? { cloudId: answer.cloudId, checkoutUrl: answer.checkoutUrl } : { url: answer.checkoutUrl });
       }
       if (route === "feedback") {
@@ -183,7 +186,7 @@ export function createAdminRoutes(ctx: BillingContext) {
           if (preview.timing === "scheduled" || preview.timing === "undo") throw new BillingError(409, "plan_change_unavailable");
           for (const [key, value] of confirmations) if (value.expiresAt <= now() || value.accountId === account.id) confirmations.delete(key);
           confirmations.set(preview.confirmation, { accountId: account.id, plan: data.plan, subscriptionId: sub.id, expiresAt: preview.expiresAt });
-          return send({ tier: data.plan, from: sub.bundle ?? "custom", price: preview.quote.totalCents, chargeNow: preview.chargeNowCents, tax: preview.taxCents, currency: "USD", trial: preview.timing === "trial",
+          return send({ tier: data.plan, from: sub.bundle ?? "custom", price: preview.quote.totalCents, chargeNow: preview.chargeNowCents, tax: preview.taxCents, currency: "USD", trial: preview.timing === "trial" && !preview.trialPaid, ...(preview.trialPaid ? { trialPaid: true } : {}),
             confirmation: preview.confirmation, expiresAt: preview.expiresAt, nextBillingAt: preview.nextChargeAt });
         }
         const token = text(data.confirmation), confirmation = confirmations.get(token);
@@ -240,6 +243,7 @@ export function createAdminRoutes(ctx: BillingContext) {
       }
       throw new BillingError(404, "not_found");
     } catch (error) {
+      if (error instanceof BillingError && error.said) { json(res, 404, { error: "trial_on_web", message: error.said }); return true; }
       const known = error instanceof BillingError || error instanceof CloudError, code = known ? error.code : "failed";
       const blocked = route === "clouds" ? code === "rate_limited" ? "rate" : ["checkout_open", "cap"].includes(code) ? code : null : null;
       json(res, known ? error.status : 500, { error: code, ...(blocked ? { addBlocked: blocked } : {}), ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });

@@ -15,6 +15,8 @@ export interface CreateCheckoutInput {
   returnUrl: string;
   /** a free trial before the first charge (dodo subscription_data.trial_period_days) */
   trialDays?: number;
+  /** what the trial charges today, for the fake provider; dodo reads it from the product */
+  trialCents?: number;
   /** local quote for the fake provider; never sent to dodo */
   billing?: { interval: "month" | "year" | null; amountCents: number; currency: string };
 }
@@ -101,6 +103,10 @@ export interface BillingProvider {
   /** a url the owner's browser may open for this payment's invoice */
   invoiceUrl(paymentId: string): Promise<string | null>;
   invoicePdf(paymentId: string): Promise<{ contentType: string; body: Buffer } | null>;
+  /** closes an unpaid payment page, which stays payable for a day; `paid`: somebody already paid on it or is paying now */
+  expireCheckout?(sessionId: string): Promise<"closed" | "paid">;
+  /** one payment as the provider has it, with the tax and settlement its list leaves out */
+  payment?(paymentId: string): Promise<Record<string, unknown>>;
   /** one page (SYNC_PAGE) of the provider's past records, newest first, for the owner's backfill; absent where the
    *  provider keeps no history to read */
   list?(resource: ProviderResource, page: number): Promise<Array<Record<string, unknown>>>;

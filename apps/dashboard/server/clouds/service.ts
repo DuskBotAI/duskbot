@@ -473,9 +473,9 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     },
     abandon(id) { const c = requireCloud(id); if (c.status === "checkout") { c.status = "destroyed"; save(c); } },
     movable(id, plan) { const c = get(id); return !!c && movable(c, plan); },
-    revivable(id, plan) {
+    revivable(id, plan, options) {
       const c = get(id);
-      if (!c || !c.ended && c.reopenedUntil === undefined || c.status === "destroyed" || c.status === "destroying" || c.suspended !== null || c.placement !== plan.placement) return false;
+      if (!c || !c.ended && c.reopenedUntil === undefined && !options?.paused || c.status === "destroyed" || c.status === "destroying" || c.suspended !== null || c.placement !== plan.placement) return false;
       if (c.backend) return !!managed && managed.kinds.includes(plan.kind) && managed.revivable(c);
       return !managed?.kinds.includes(plan.kind) && (c.destroyAt === null || c.destroyAt > now());
     },

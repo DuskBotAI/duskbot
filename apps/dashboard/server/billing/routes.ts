@@ -1,3 +1,4 @@
+import { declined } from "../analytics/index.ts";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CheckoutItem } from "../../../../shared/billing-api.ts";
@@ -73,7 +74,7 @@ export function createBillingRoutes(ctx: BillingContext) {
         if (!ctx.opsToken || !opsAllowed(req.headers.authorization, ctx.opsToken)) throw new BillingError(404, "not_found");
         const owner = ctx.findAccount(text((await body(req)).email).trim().toLowerCase());
         if (!owner) throw new BillingError(404, "not_found");
-        json(res, 200, { ok: true, accountId: owner.id, trialDays: service.allowTrial(owner) }); return true;
+        json(res, 200, { ok: true, accountId: owner.id, ...service.allowTrial(owner) }); return true;
       }
       const purge = /^\/v1\/billing\/ops\/clouds\/(c[0-9a-f]{24})\/delete$/.exec(path);
       if (purge && method === "POST") {
@@ -132,9 +133,9 @@ export function createBillingRoutes(ctx: BillingContext) {
             const parsed = service.quote(cartInput(data.cart)).cart;
             const name = data.name === undefined ? undefined : cloudName(data.name), swatch = data.color === undefined ? undefined : color(data.color);
             if (swatch === null) invalid();
-            item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }) };
+            item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }), ...(data.trialPaid === true || data.trialPaid === "asked" ? { trialPaid: data.trialPaid } : {}) };
           } else return invalid();
-          return send(await service.checkout(account, item, { source: data.source }));
+          return send(await service.checkout(account, item, { source: data.source, from: { web: true, declined: declined(req) } }));
         }
         if (path === "/v1/billing/fake/complete" && ctx.fake) {
           const data = await body(req), id = text(data.checkoutId);
@@ -194,7 +195,7 @@ export function createBillingRoutes(ctx: BillingContext) {
       const known = error instanceof BillingError || error instanceof CloudError || error instanceof AuthError;
       const code = known ? error.code : "failed";
       const status = webhook ? code === "bad_signature" ? 401 : known && error.status === 400 ? 400 : 500 : known ? error.status : 500;
-      json(res, status, { error: messages[code] ?? "Request failed.", code, ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });
+      json(res, status, { error: (error instanceof BillingError ? error.said : undefined) ?? messages[code] ?? "Request failed.", code, ...(error instanceof BillingError && error.said ? { terms: true } : {}), ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });
       return true;
     }
   };

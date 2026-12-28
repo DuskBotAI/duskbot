@@ -80,16 +80,16 @@ describe("ordinary customers", () => {
 
 describe("links", () => {
   it("counts a device that ran a trial, a crowd behind one address, and a blocked account's traces, each under high alone", () => {
-    expect(line([{ who: someone("a.person@gmail.com", { device: "install-1" }), at: NOW - 40 * DAY }]).length).toBe(1);
+    expect(line([{ who: someone("ada.person@gmail.com", { device: "install-1" }), at: NOW - 40 * DAY }]).length).toBe(1);
     const key = trialKey(secret, "device", "install-1");
     const check: TrialCheck = { id: "tc", accountId: "acct_x", at: NOW - 5 * DAY, expiresAt: NOW + DAY, score: 0, signals: [], ranAt: NOW - 5 * DAY, keys: [{ k: key, until: NOW + DAY }] };
-    const who = someone("b.person@gmail.com", { device: "install-1" });
+    const who = someone("ben.person@gmail.com", { device: "install-1" });
     const signals = (checks: TrialCheck[], blocked = new Set<string>(), person = who) => trialSignals(person, personKeys(secret, person), { at: NOW, checkouts: [], invoices: [], checks, blocked }, rules);
     expect(signals([check])).toEqual(["fresh_account", "device_repeat"]);
     expect(signals([{ ...check, ranAt: undefined }])).toEqual(["fresh_account"]);
     expect(signals([{ ...check, keys: [{ k: key, until: NOW - 1 }] }])).toEqual(["fresh_account"]);
     expect(signals([], new Set([key]))).toEqual(["fresh_account", "linked_blocked"]);
-    const near = someone("c.person@gmail.com", { address: "203.0.113.4" });
+    const near = someone("cat.person@gmail.com", { address: "203.0.113.4" });
     expect(signals([], new Set(personKeys(secret, near).filter(k => k.startsWith("address:"))), near)).toEqual(["fresh_account", "near_blocked"]);
     const crowd = line(Array.from({ length: 6 }, (_, n) => ({ who: someone(`crowd-${"abcdef"[n]}xyz@gmail.com`, { address: "203.0.113.4" }) })));
     expect(crowd[5]).toMatchObject({ signals: ["fresh_account", "network_crowd"], level: "medium" });

@@ -27,7 +27,8 @@ export interface ActionTool { name: string; title: string; about: string; proper
 
 interface CloudRow { id: string; name: string; accountId: string; owner: string | null; status: string; suspended: boolean; ended: boolean; destroyAt: number | null; updateTo: string | null; reopenedUntil: number | null; egress: { bytes: number; state: string } | null; actions: Record<string, boolean> }
 interface Subscription { id: string; plan: string | null; interval: string; status: string; totalCents: number; periodEnd: number | null; openEnded: boolean; cancelAtPeriodEnd: boolean; comp: boolean; dodo: boolean; mode: string; createdAt: number; cloudId: string | null; leftover: boolean }
-interface UserDetail { account: { id: string; email: string; admin?: { owner: boolean; role: string | null } }; subscriptions: Subscription[]; billing: { grants: boolean; provider: string; mode: string } }
+interface UserDetail { account: { id: string; email: string; admin?: { owner: boolean; role: string | null }; trialScore?: TrialScore | null }; subscriptions: Subscription[]; billing: { grants: boolean; provider: string; mode: string } }
+interface TrialScore { done: string; since: number | null; signup: { score: number; line: number; facts: Array<{ points: number; words: string }> }; use: { score: number; line: number; facts: Array<{ points: number; words: string }> } | null }
 
 const day = (at: number | null) => at === null ? "no date" : new Date(at).toISOString().slice(0, 10);
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -46,7 +47,7 @@ const CLOUD_EFFECTS: Record<string, (row: CloudRow, args: Args) => string[]> = {
   resume: () => ["The machine starts and its bots come back within a few minutes."],
   unblock: () => ["It goes back to asleep. Nothing starts until its owner, a message or you wake it."],
   "retry-setup": () => ["Its next setup attempt runs on the next pass, from the step that failed."],
-  block: () => ["The machine stops and the owner can't start it: no wake, routine or setup until it is unblocked.", "Its data, plan and payments don't change. The owner is told to write to us."],
+  block: () => ["The machine stops and the owner can't start it: no wake, routine or setup until it is unblocked.", "Its data stays. A paying customer's plan and payments don't change; a free trial's plan is cancelled at the payment provider, so it is never charged.", "If it is a free trial blocked by mistake, the provider can't take that back: unblocked, it runs to the day its trial would have ended and then stops without a charge. The `trial` tool's allow then keeps the rules off the account, but gives back no time lost to a block; to go on after that they start the plan at a new checkout.", "The owner is told to write to us."],
   delete: (_, args) => [...(args.allow_admin_owned === true ? ["The guard for clouds of an admin account is being skipped: this may be your own."] : []), "This skips the retention wait and the owner's undo window.", "A final backup is taken, then the machine and its disk are deleted. It can't be undone.", "The owner is emailed that it was deleted."],
   "end-trial": () => ["This is the home update's trial, not a customer's free trial.", "The update on trial is kept now, so the next release can install at the next quiet moment."],
   "update-now": row => [`Home release ${row.updateTo ?? "pending"} installs on the next pass, even while its owner is on it. The home restarts.`],
@@ -134,6 +135,15 @@ export const ACTION_TOOLS: readonly ActionTool[] = [
       if (!live!.leftover) throw new ToolError("Only a plan made in the payment provider's other mode can become a comp.");
       return { body: {}, effects: ["It becomes free and open-ended, and nothing bills it again."] };
     }),
+  } },
+  { name: "trial", title: "Free trial", about: "The way back when the trial rules were wrong about a person. Why they acted is in `trialScore` on the `people` and `clouds` answers.", properties: { id: text("the account's id (acct_…)") }, actions: {
+    allow: { about: "vouch for an account: it is never scored again, and a paused trial of it runs again with the time it lost", twice: true, takes: ["id"], needs: ["id"], routes: ["POST /users/:id/trial-allow", "GET /users/:id"],
+      async plan(args, client) {
+        const { id, detail } = await person(args, client), score = detail.account.trialScore ?? null, paused = score?.done === "paused", told = (part: { score: number; line: number; facts: Array<{ points: number; words: string }> }) => `${part.score} of ${part.line} points (${part.facts.map(fact => `${fact.words}: ${fact.points}`).join("; ") || "nothing"})`;
+        return { method: "POST", path: `/users/${id}/trial-allow`, body: { confirm: id }, subject: `${detail.account.email} (${id})${paused ? ", whose free trial is paused" : ""}`, state: { account: id, email: detail.account.email, done: score?.done ?? "none", since: score?.since ?? null },
+          effects: ["The trial rules never look at this account again.", ...(paused ? ["Its paused trial runs again now, with the time it lost added to its end, and its cloud starts.", "It renews at the new end if the payment provider still can; one the provider already ended runs its time and ends without a charge."] : ["Nothing of it is paused now. A cloud blocked for abuse stays blocked: lift that with cloud_power unblock."]),
+            ...(score ? [`Sign-up: ${told(score.signup)}.`, ...(score.use ? [`Machine: ${told(score.use)}.`] : [])] : [])] };
+      } },
   } },
   { name: "admin_role", title: "Admin role", about: "Gives or takes the limited growth role in the admin panel.", properties: { id: text("the account's id"), role: { enum: ["growth", "none"] } }, actions: {
     set: { about: "set the role", twice: true, takes: ["id", "role"], needs: ["id", "role"], routes: ["POST /users/:id/admin-role", "GET /users/:id"],

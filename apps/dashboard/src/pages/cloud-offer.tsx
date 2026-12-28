@@ -5,7 +5,7 @@ import cloudPink from "../art/cloud-pink.png";
 import computer from "../art/s-computer.webp";
 import poster from "../art/wide-layers.webp";
 import { useCloud } from "../data/cloud";
-import { checkoutProblem } from "../lib/checkout-problem";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import type { CheckoutSource, PlanCatalog } from "../data/contracts";
 import { bundleOf, dollars } from "../data/pricing";
 import { useSession } from "../data/session";
@@ -35,12 +35,24 @@ export function Points({ className }: { className?: string }) {
 
 export const CHECKOUT_SOON = "paid plans open soon. your account is ready, and we'll email you when checkout opens.";
 
-type TrialTerms = Pick<PlanCatalog, "trialDays" | "trialDesktops">;
+type TrialTerms = Pick<PlanCatalog, "trialDays" | "trialDesktops" | "trialPaid">;
 /** the free days a first plan on this machine starts with: a dedicated machine is paid from its first day */
 export const trialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialDays && desktop !== "dedicated" && (!desktop || !catalog.trialDesktops || catalog.trialDesktops.some((id) => id === desktop)) ? catalog.trialDays : undefined);
-/** the checkout button while a first plan starts free, else null */
-export const trialAction = (catalog: TrialTerms | null, desktop?: string | null) => { const days = trialFor(catalog, desktop); return days ? `start ${days}-day free trial` : null; };
-export const checkoutDone = (catalog: TrialTerms | null, desktop?: string | null) => (trialFor(catalog, desktop) ? "your free trial started. your dusk cloud is being set up." : "paid. your dusk cloud is being set up.");
+/** the paid trial a first plan on this machine starts with, for whoever gets no free one */
+export const paidTrialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialPaid && desktop !== "dedicated" ? catalog.trialPaid : undefined);
+/** goes with a checkout whose button said only the charge today */
+export const askedPaid = (catalog: TrialTerms | null, desktop?: string | null) => (paidTrialFor(catalog, desktop) ? { trialPaid: "asked" as const } : {});
+/** the words before a plan's price: what it starts with */
+export const trialLead = (catalog: TrialTerms | null, desktop?: string | null): string => {
+  const days = trialFor(catalog, desktop), paid = paidTrialFor(catalog, desktop);
+  return days ? `free for ${days} ${days === 1 ? "day" : "days"}, then ` : paid ? `$${paid.today} today for ${paid.days} ${paid.days === 1 ? "day" : "days"}, then ` : "";
+};
+/** the checkout button while a first plan starts with a trial, else null */
+export const trialAction = (catalog: TrialTerms | null, desktop?: string | null) => {
+  const days = trialFor(catalog, desktop), paid = paidTrialFor(catalog, desktop);
+  return days ? `start ${days}-day free trial` : paid ? `try ${paid.days} days for $${paid.today}` : null;
+};
+export const checkoutDone = (catalog: TrialTerms | null, desktop?: string | null) => (paidTrialFor(catalog, desktop) ? "your trial started. your dusk cloud is being set up." : trialFor(catalog, desktop) ? "your free trial started. your dusk cloud is being set up." : "paid. your dusk cloud is being set up.");
 
 /** checkout for a plan in one click: monthly, the first region, personal use; the plans page has every option */
 export function useQuickCheckout(source: CheckoutSource) {
@@ -52,7 +64,7 @@ export function useQuickCheckout(source: CheckoutSource) {
     if (!catalog) return;
     if (catalog.checkoutOpen === false) { setError(CHECKOUT_SOON); return; }
     setBusy(true); setError(null);
-    const ok = await checkout({ source, kind: "plan", selection: planSelection(catalog, plan, { interval: "month", work: false }), bundle: null });
+    const ok = await checkout({ source, kind: "plan", selection: planSelection(catalog, plan, { interval: "month", work: false }), bundle: null, ...askedPaid(catalog, bundleOf(catalog, plan)?.desktop) });
     if (ok) toast(checkoutDone(catalog, bundleOf(catalog, plan)?.desktop));
     else setError(checkoutProblem());
     setBusy(false);
@@ -85,7 +97,7 @@ export function CloudHero({ source = "dash_home" }: { source?: CheckoutSource })
         <div className="pop rounded-[20px] bg-pop p-6 text-ink max-md:order-last max-sm:p-5">
           <h2 id="cloud-hero-title" className="text-28 font-medium tracking-[-0.04em] text-balance">give your bots a computer that never sleeps.</h2>
           <Points className="mt-5" />
-          {error && <p role="alert" className="mt-4 text-14 text-bad">{error}</p>}
+          {error && <p role={problemLook(error).role} className={`mt-4 text-14 ${problemLook(error).tone}`}>{error}</p>}
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="primary" onClick={() => void buy("starter")} disabled={busy || !catalog}>
               {busy ? <><LoaderCircle size={17} strokeWidth={2} className="spin" aria-hidden />opening checkout</> : trialAction(catalog) ?? "get dusk cloud"}

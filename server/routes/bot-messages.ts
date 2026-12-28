@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { parseVoiceCall, VOICE_CALL_NOTE } from "../local-voice/call-note.ts";
+import { parseEndedVoiceCall, parseVoiceCall, VOICE_CALL_NOTE } from "../local-voice/call-note.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 
@@ -9,7 +9,7 @@ import { normalizeReaction, reactionAnswer } from "../../shared/reactions.ts";
 import type { WidgetAction } from "../../shared/widget.ts";
 import { parseFollowUp } from "../../shared/follow-up.ts";
 import { compactFocus, COMPACT_FOCUS_MAX, nothingNewToCompact, parseChatCommand } from "../../shared/chat-commands.ts";
-import type { ResolvedSender } from "../../shared/wire.ts";
+import type { LiveCallRecord, ResolvedSender } from "../../shared/wire.ts";
 import { admit } from "../admission.ts";
 import { dismissQuestionCard } from "../card-dismissal.ts";
 import { AppMessageRate, appContextBlock, prepareAppMessage } from "../chat-apps.ts";
@@ -89,6 +89,8 @@ export interface BotMessageRouteDeps {
   /** A bot just made writes its first message; `template` is the ready-made bot it came from. */
   introduceBot(botId: string, opts: { template?: string; origin?: "import"; trigger: UsageTrigger }): Promise<"started" | "fallback" | "skipped">;
   messageSender(auth: RequestAuth): ResolvedSender | undefined;
+  /** Leaves the finished call's row in its chat. */
+  recordCall(input: { threadId: string; botName: string; record: LiveCallRecord }): void;
   cloudGuestSendRefusal(auth: RequestAuth, threadId: string): string | null;
   cloudThreadRefusal(auth: RequestAuth, threadId: string): string | null;
   cardAnswerRefusal(auth: RequestAuth, threadId: string, requestId: string, behavior: string): string | null;
@@ -535,6 +537,31 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (outcome === "skipped") return json(res, 200, { skipped: true });
       return json(res, outcome === "started" ? 202 : 201, { ok: true, threadId: bot.threadId });
     }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/voice-call\/end$/);
+    if (m && method === "POST") {
+      const ended = parseEndedVoiceCall(await readBody(req));
+      if (!ended) return json(res, 400, { error: "a finished call needs threadId, callId, seconds and client" });
+      requirePinnedClientThread(m[1], ended.threadId);
+      const bot = requestedTaskBot(m[1], ended.threadId);
+      const notYours = cloudThreadRefusal(auth, ended.threadId);
+      if (notYours) return json(res, 403, { error: notYours });
+      const messages = store.messagesFor(ended.threadId);
+      const recorded = messages.some((message) => message.call?.callId === ended.callId);
+      const spoken = messages.some((message) => message.role === "user" && message.callId === ended.callId);
+      if (spoken && !recorded) {
+        const endedAt = Date.now();
+        deps.recordCall({
+          threadId: ended.threadId,
+          botName: bot.name,
+          record: {
+            kind: "voice", callId: ended.callId, botId: bot.id, client: ended.client,
+            startedAt: endedAt - ended.seconds * 1000, endedAt, seconds: ended.seconds, endReason: "hung-up",
+          },
+        });
+      }
+      return json(res, 200, { ok: true });
+    }
+
     m = path.match(/^\/api\/bots\/([\w-]+)\/compact$/);
     if (m && method === "POST") {
       const body = await readBody(req);

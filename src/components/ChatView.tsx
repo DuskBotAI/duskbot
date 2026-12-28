@@ -108,7 +108,7 @@ import { ConnectorCard } from "./ConnectorCard";
 import { SecretRequestCard } from "./SecretRequestCard";
 import { SignInRequestCard } from "./SignInRequestCard";
 import { RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
-import { CallRecordRow } from "./CallRecordRow";
+import { CallJumpContext, CallRecordRow, useCallCards, useOutsideCallCards } from "./CallRecordRow";
 import { AttachmentGallery, collectMessageFiles, replyAttachmentGroup, splitMessageAttachments } from "./AttachmentGallery";
 import { ScreenFrame } from "./ScreenFrame";
 import { noteMediaSizes } from "@/lib/image-cache";
@@ -1043,9 +1043,9 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const liveTools = useLiveToolIds(messages, bot);
   const showToolCalls = showToolCallsEnabled(state.config);
   const shows = useChatShows(state.config, state.instances);
-  const isVisibleRow = useCallback((message: Message) => !hiddenChatRow(message, bot.id, showToolCalls, shows.compactions), [bot.id, showToolCalls, shows.compactions]);
+  const { inCallCard, callJump, focus } = useCallCards(messages, state.focusMessage, bot.threadId, dispatch);
+  const isVisibleRow = useCallback((message: Message) => !inCallCard.has(message.id) && !hiddenChatRow(message, bot.id, showToolCalls, shows.compactions), [inCallCard, bot.id, showToolCalls, shows.compactions]);
   const latestVisibleIndex = useMemo(() => messages.findLastIndex(isVisibleRow), [messages, isVisibleRow]);
-  const focus = state.focusMessage?.threadId === bot.threadId ? state.focusMessage : null;
 
   const {
     scrollRef,
@@ -1188,8 +1188,8 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   // the bubble the line hangs under keeps its pinched corner until the line has finished leaving, as grok's does
   const presenceLingers = useLingering(presenceVisible, STATUS_EXIT_MS);
   const expandedTail = following && latestVisibleIndex >= 0 && latestVisibleIndex < tailWindowStart(messages.length);
-  const paintedMessages = useFirstPaintRows(transcriptKey, windowedMessages, expandedTail || Boolean(focus && !focus.consumed) || laterCount > 0 || unreadDivider.messageId !== null, scrollRef, following && unreadDivider.messageId === null);
-  const lastShownRow = windowedMessages.findLast((message) => !quietRow(message, showToolCalls));
+  const paintedMessages = useFirstPaintRows(transcriptKey, useOutsideCallCards(windowedMessages, inCallCard), expandedTail || Boolean(focus && !focus.consumed) || laterCount > 0 || unreadDivider.messageId !== null, scrollRef, following && unreadDivider.messageId === null);
+  const lastShownRow = windowedMessages.findLast((message) => !inCallCard.has(message.id) && !quietRow(message, showToolCalls));
   const lastRowIsBubble = Boolean(lastShownRow && isBotTextRow(lastShownRow, bot.id));
   const presenceUnderBubble = lastRowIsBubble;
   const lastRowUnderLine = useRef<string | undefined>(undefined);
@@ -1398,7 +1398,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
             <div ref={topSentinelRef} className="h-2 w-full pointer-events-none" aria-hidden="true" />
           ) : null}
           {(windowedMessages.length === 0 || (latestVisibleIndex === -1 && hiddenCount === 0 && !bot.hasMore)) && !bot.busy && !transcriptPending && !greetingWritten && <EmptyChat bot={bot} />}
-          <ChatRowsContext.Provider value={rows}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
+          <ChatRowsContext.Provider value={rows}><CallJumpContext value={callJump}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
             <MessagesList
               messages={stoppedShown && !presenceShown && stopTail.note ? paintedMessages.filter((message) => message !== stopTail.note) : paintedMessages}
               transcript={messages}
@@ -1420,7 +1420,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
               onReply={selectReply}
               seamId={lastRowIsBubble && presenceShown && !artifactDraft ? lastShownRow?.id ?? null : null}
             />
-          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
+          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></CallJumpContext></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
           {laterCount > 0 && (
             // clear of the jump-to-latest button, which floats over the transcript's last 40px while this shows
             <div className="mb-10 flex justify-center">

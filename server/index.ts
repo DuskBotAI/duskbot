@@ -13311,7 +13311,7 @@ const references = createReferences({ store, documentsDir: join(DATA_DIR, "bot-d
   resolveAndSendRoutine, resolveAndSendProfile, resolveAndSendModel, resolveSkillRequest, sendSkillResolution, answerRequest,
   deliverLateQuestionAnswer, stopThreadForPerson, cancelDirectTurnDispatch, revokeInternalCapabilitiesForThread,
   cancelGroupTurnOperations, closeOpenApprovals, harnessCardOutcome, answeredIn: (threadId, requestId) => automationReports.answeredIn(teamMessages.inbox.answeredIn(threadId, requestId), requestId), pressRecords: proactive.brief.pressRecords, serverPress: proactive.brief.serverPress,
-  goals: oneOnOneGoals, referenceSources: references.forSend, inboxReply: teamMessages.replyIn, typedCardAnswer: askCards.typed, ...(CLOUD_TEAM ? { teamAiOwnerName: () => teamAiOwner(teamOwners.people?.list() ?? [], teamHost.personName)?.name ?? "" } : {}),
+  recordCall: recordFinishedCall, goals: oneOnOneGoals, referenceSources: references.forSend, inboxReply: teamMessages.replyIn, typedCardAnswer: askCards.typed, ...(CLOUD_TEAM ? { teamAiOwnerName: () => teamAiOwner(teamOwners.people?.list() ?? [], teamHost.personName)?.name ?? "" } : {}),
   relayedReaction: (threadId, messageId, person, emoji) => void store.setReaction(threadId, messageId, relayedPersonKey(person),
     { emoji, name: person.name ?? person.email, at: Date.now() }),
 }));
@@ -13730,6 +13730,21 @@ function liveCallTitle(botId: string, threadId: string, excerpt: string): Promis
   const gate = threadTitleGate(bot);
   return gate.ok ? generateThreadTitle(gate.instance, excerpt, "call") : null;
 }
+/** One "call" row per call: its id, times and length, never anything said on it. */
+function recordFinishedCall(input: Parameters<typeof recordLiveCall>[1]): void {
+  const row = recordLiveCall({
+    chatExists: (botId, threadId) => Boolean(store.taskByThread(botId, threadId)),
+    appendMessage: (threadId, message) => store.appendMessage(threadId, message),
+  }, input);
+  if (!row) return;
+  void titleLiveCall({
+    messagesFor: (threadId) => store.messagesFor(threadId),
+    patchMessage: (threadId, messageId, patch) => store.patchMessage(threadId, messageId, patch),
+    excerpt: callTitleExcerpt,
+    title: liveCallTitle,
+    scrub: redactSecretsInText,
+  }, { threadId: input.threadId, row });
+}
 const liveCalls = new LiveCallController({
   store,
   send: async ({ auth, botId, threadId, text, callId }) => {
@@ -13767,22 +13782,7 @@ const liveCalls = new LiveCallController({
   openSocket: openLiveSocket,
   attachUrl: (sessionId, endpoint) => liveAttachUrl(sessionId, endpoint),
   speakable: (text) => toUtterances(text),
-  // One "call" row per call: its id, times and length, never anything said on it.
-  recordCall: (input) => {
-    const row = recordLiveCall({
-      chatExists: (botId, threadId) => Boolean(store.taskByThread(botId, threadId)),
-      appendMessage: (threadId, message) => store.appendMessage(threadId, message),
-    }, input);
-    if (row) {
-      void titleLiveCall({
-        messagesFor: (threadId) => store.messagesFor(threadId),
-        patchMessage: (threadId, messageId, patch) => store.patchMessage(threadId, messageId, patch),
-        excerpt: callTitleExcerpt,
-        title: liveCallTitle,
-        scrub: redactSecretsInText,
-      }, { threadId: input.threadId, row });
-    }
-  },
+  recordCall: recordFinishedCall,
   log: (line) => console.log(line),
 });
 sessions.onSessionRevoked((sessionId) => liveCalls.sessionRevoked(sessionId));

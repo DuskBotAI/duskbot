@@ -175,7 +175,7 @@ function micBlocked(capabilities: DesktopCapabilities, pageMic: "allowed" | "ref
     : { notice: t("call.live.micBlocked"), action: "retry", micSettings: true };
 }
 
-function liveClient(capabilities: DesktopCapabilities): "desktop" | "web" {
+export function liveClient(capabilities: DesktopCapabilities): "desktop" | "web" {
   return inWebBrowser(capabilities) ? "web" : "desktop";
 }
 

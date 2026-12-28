@@ -2,10 +2,10 @@
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Message } from "@/state/store";
-import { CallRecordRow } from "./CallRecordRow";
+import { CallJumpContext, CallRecordRow } from "./CallRecordRow";
 
 const at = 1_700_000_000_000;
 const msg = (id: string, fields: Partial<Message>): Message => ({ id, role: "bot", kind: "text", at, ...fields }) as Message;
@@ -89,5 +89,13 @@ describe("CallSheet", () => {
     openSheet();
     flushSync(() => sheet()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     expect(sheet()).toBeNull();
+  });
+
+  it("opens by itself for a line someone jumped to, and calls a built-in voice call a voice call", async () => {
+    const voice = { ...record, call: { ...record.call!, kind: "voice" as const } };
+    flushSync(() => root.render(createElement(CallJumpContext, { value: { rowId: voice.id, messageId: "b1" } }, createElement(CallRecordRow, { message: voice, transcript, botName: "Kiwi", threadId: "t", busy: false, hasMore: false }))));
+    await vi.waitFor(() => expect(sheet()).not.toBeNull());
+    expect(sheet()?.textContent).toContain("Voice call");
+    expect(sheet()?.querySelector('[data-call-line="b1"]')?.textContent).toContain("MOCA-295");
   });
 });

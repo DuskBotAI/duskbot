@@ -522,7 +522,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
   routineStart?: RoutineStartLine;
   /** Terminal receipt for a bounded multi-bot channel goal. */
   goalRun?: GroupGoalRunCardData;
-  /** call rows (kind "call"): the finished Live call this row records. */
+  /** call rows (kind "call"): the finished call this row records. */
   call?: LiveCallRecord;
   /** activity messages: tool name + outcome. */
   tool?: {

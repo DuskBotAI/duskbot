@@ -147,7 +147,7 @@
     },
     {
       "h": "how do i keep the same task list across sessions?",
-      "md": "**start each session with the same `CLAUDE_CODE_TASK_LIST_ID`.** claude code uses that name for a folder under `~/.claude/tasks/`.[^commands.claude-code-tasks.shared_list]\n\nfor a new shared list, run this in each bash or zsh terminal on the same machine. use the same name when you come back to the project.\n\n```sh\nCLAUDE_CODE_TASK_LIST_ID=csv-export claude\n```\n\nboth sessions need the four task tools. if your model needs the setting above, put both variables on the same line when you start claude code.[^4]\n\n```sh\nCLAUDE_CODE_ENABLE_TODO_TOOLS=1 CLAUDE_CODE_TASK_LIST_ID=csv-export claude\n```\n\ncreate the tasks in the first terminal. in the second, ask claude which step depends on the failing test. if the list is empty, compare the names you used and make sure both sessions have the task tools.[^4]\n\nthe shared name covers the to-do list. `/tasks` still shows background work for the current session.[^2][^4] to hand off a failure, ask claude in the first terminal to add the test name and error to the task details.[^3]"
+      "md": "**start each session with the same `CLAUDE_CODE_TASK_LIST_ID`.** claude code uses that name for a folder under `~/.claude/tasks/`.[^commands.claude-code-tasks.shared_list]\n\nfor a new shared list, run this in each bash or zsh terminal on the same machine. use the same name when you come back to the project. claude code deletes saved lists after 30 days by default, so keep a longer plan in a file.[^7]\n\n```sh\nCLAUDE_CODE_TASK_LIST_ID=csv-export claude\n```\n\nboth sessions need the four task tools. if your model needs the setting above, put both variables on the same line when you start claude code.[^4]\n\n```sh\nCLAUDE_CODE_ENABLE_TODO_TOOLS=1 CLAUDE_CODE_TASK_LIST_ID=csv-export claude\n```\n\ncreate the tasks in the first terminal. in the second, ask claude which step depends on the failing test. if the list is empty, compare the names you used and make sure both sessions have the task tools.[^4]\n\nthe shared name covers the to-do list. `/tasks` still shows background work for the current session.[^2][^4] to hand off a failure, ask claude in the first terminal to add the test name and error to the task details.[^3]"
     },
     {
       "h": "how do i move a running command into the background?",
@@ -209,6 +209,11 @@
     {
       "label": "what claude code restores when you resume a session",
       "url": "https://code.claude.com/docs/en/scheduled-tasks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what claude code deletes and when",
+      "url": "https://code.claude.com/docs/en/claude-directory",
       "checked": "2026-12-29"
     }
   ],

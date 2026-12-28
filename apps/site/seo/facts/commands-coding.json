@@ -5636,9 +5636,9 @@
      "checked": "2026-12-29"
     },
     "size_limit": {
-     "value": "23 mebibytes rendered, with v2.1.348 or later required above 16 mebibytes",
-     "source": "https://code.claude.com/docs/en/artifacts",
-     "label": "claude code artifact size limits",
+     "value": "up to 32 mebibytes per page or file from claude code v2.1.352 onward",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code changelog",
      "checked": "2026-12-29"
     }
    }
@@ -5863,7 +5863,7 @@
      "checked": "2026-12-29"
     },
     "terminal_default": {
-     "value": "interactive terminal sessions start in auto mode by default from v2.1.283",
+     "value": "from v2.1.283, interactive terminal sessions default to auto when available and to manual otherwise",
      "source": "https://code.claude.com/docs/en/permission-modes",
      "label": "starting permission mode",
      "checked": "2026-12-29"
@@ -6544,7 +6544,7 @@
      "risk": "edits working files and uses tokens"
     },
     "reviewers": {
-     "value": "four parallel reviewers cover reuse, simplification, efficiency and the level of abstraction",
+     "value": "parallel reviewers cover reuse, simplification, efficiency and the level of abstraction",
      "source": "https://code.claude.com/docs/en/commands",
      "label": "claude code commands",
      "checked": "2026-12-29",

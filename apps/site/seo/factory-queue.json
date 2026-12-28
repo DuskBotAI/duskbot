@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 116,
+ "ready": 129,
  "pages": [
   {
    "order": 1,
@@ -6962,7 +6962,322 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 166,
+   "page": "/guides/claude-code-agent-view",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-agent-view.json",
+   "cluster": "claude code help",
+   "search": "claude code agent view",
+   "volume": 590,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude agents command",
+    "claude code background agents",
+    "claude code agents dashboard"
+   ],
+   "must_have": "one screen for all background sessions: open it, start one, read states and icons, peek and reply, attach and detach, filter, stop against delete (delete can lose uncommitted work in a worktree: say it before the key), what runs when you close the terminal or the laptop sleeps, how it differs from subagents, agent teams and desktop's sidebar in a small table, how it uses up your limits.",
+   "facts": [
+    "commands.claude-code-agent-view"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 167,
+   "page": "/guides/claude-code-architecture",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-architecture.json",
+   "cluster": "claude code help",
+   "search": "claude code architecture",
+   "volume": 480,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "how claude code works",
+    "claude code internals",
+    "claude code agent loop"
+   ],
+   "must_have": "a map for someone who wants the picture: the pieces (the program on your machine, the model in the cloud, tools, context, permissions, sessions on disk, extensions) in a table with where each lives and what you can change; one request followed from enter to edit; what leaves your computer; what runs where in local, cloud and remote control; where files are on disk.",
+   "facts": [
+    "commands.claude-code-architecture"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 168,
+   "page": "/guides/claude-code-artifacts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-artifacts.json",
+   "cluster": "claude code help",
+   "search": "claude code artifacts",
+   "volume": 590,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "claude code artifact",
+    "claude code publish artifact",
+    "claude artifacts in claude code"
+   ],
+   "must_have": "what an artifact made from claude code is (a page on claude.ai made from a session), how to ask for one, who can open it, how sharing works per plan, how to update, find and delete it, what it cannot do (no backend, limits), when to use a plain html file or a real deploy instead, how an admin or you turn it off.",
+   "facts": [
+    "commands.claude-code-artifacts"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 169,
+   "page": "/guides/claude-code-environment-variables",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-environment-variables.json",
+   "cluster": "claude code help",
+   "search": "claude code environment variables",
+   "volume": 590,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "claude code env vars",
+    "claude code environment variables list",
+    "claude code settings env",
+    "anthropic_api_key claude code"
+   ],
+   "must_have": "the dozen that people really need, in a table grouped by want (sign-in and bill, model, limits and timeouts, privacy, proxy, turning things off) with the exact name and an example value; how to set one for a single run, for a shell, or in settings.json env, on mac, linux and powershell; how to check what is set; the trap: ANTHROPIC_API_KEY makes you pay api rates instead of using the plan; never commit a key.",
+   "facts": [
+    "commands.claude-code-environment-variables"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 170,
+   "page": "/guides/claude-code-frontend-design-skill",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-frontend-design-skill.json",
+   "cluster": "claude code help",
+   "search": "claude code frontend design skill",
+   "volume": 590,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "frontend design skill",
+    "claude frontend design plugin",
+    "anthropic frontend-design skill"
+   ],
+   "must_have": "what the skill is (instructions by anthropic, not a design tool), install command from the marketplace, how to tell it loaded, a prompt that gives it something to work with (audience, one reference, real words, what to avoid), before and after of the brief not of a result, what it does not do, how to change it or make your own copy with your brand, licence.",
+   "facts": [
+    "commands.claude-code-frontend-design-skill"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 171,
+   "page": "/guides/claude-code-game-studios",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-game-studios.json",
+   "cluster": "claude code help",
+   "search": "claude code game studios",
+   "volume": 480,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code game studio",
+    "donchitos claude code game studios",
+    "claude code game development"
+   ],
+   "must_have": "what the project is (a third-party template of agents, skills and hooks by donchitos), what a solo game maker gets, setup steps from its readme, which engines, first command, how much ceremony it adds, how to use a part of it, licence, last release, what to look at before running someone else's hooks.",
+   "facts": [
+    "commands.claude-code-game-studios"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 172,
+   "page": "/guides/claude-code-in-cursor",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-in-cursor.json",
+   "cluster": "claude code help",
+   "search": "claude code in cursor",
+   "volume": 720,
+   "difficulty": 12,
+   "ready": false,
+   "also": [
+    "how to use claude code in cursor",
+    "claude code cursor extension",
+    "cursor claude code setup"
+   ],
+   "must_have": "yes: install the claude code extension in cursor, or run the cli in its terminal.",
+   "facts": [
+    "commands.claude-code-in-cursor"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29",
+   "problems": [
+    "/guides/claude-code-in-cursor: 1 paragraph(s) over 60 words, e.g. \"cursor’s desktop app now goes by grok build. 5 its model picker sits a...\""
+   ]
+  },
+  {
+   "order": 173,
+   "page": "/guides/claude-code-insights",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-insights.json",
+   "cluster": "claude code help",
+   "search": "claude code insights",
+   "volume": 390,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude code /insights",
+    "claude insights command"
+   ],
+   "must_have": "what the report holds, how to run it, where the html file is saved, what it reads (sessions on this machine) and whether anything is sent to a model, how far back it can look given transcript clean-up, how to turn its advice into a rule or a skill, where it is not available, how to delete it.",
+   "facts": [
+    "commands.claude-code-insights"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 174,
+   "page": "/guides/claude-code-new-line",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-new-line.json",
+   "cluster": "claude code help",
+   "search": "claude code new line",
+   "volume": 390,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "claude code multiline",
+    "shift enter claude code",
+    "claude code line break",
+    "shift+enter not working claude code"
+   ],
+   "must_have": "the answer in one line: the key that works everywhere, then shift+enter by terminal in a table (works, needs /terminal-setup, needs a setting), option+enter on mac, tmux lines, vs code and desktop, how to swap enter and shift+enter, writing a long prompt in your editor.",
+   "facts": [
+    "commands.claude-code-new-line"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 175,
+   "page": "/guides/claude-code-notifications",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-notifications.json",
+   "cluster": "claude code help",
+   "search": "claude code notifications",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code notification when done",
+    "claude code sound when finished",
+    "claude code notify hook"
+   ],
+   "must_have": "get told when claude is done or waiting: the built-in terminal notification and which terminals show it, the setting for a bell, a hook with a copyable command for mac, linux and windows, only-when-waiting against every-stop, phone push through remote control.",
+   "facts": [
+    "commands.claude-code-notifications"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 176,
+   "page": "/guides/claude-code-permissions",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-permissions.json",
+   "cluster": "claude code help",
+   "search": "claude code permissions",
+   "volume": 590,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code allowed tools",
+    "claude code permission rules",
+    "claude code allow all commands",
+    "stop claude code asking for permission"
+   ],
+   "must_have": "how to stop the prompts that waste time and keep the ones that matter: allow, ask and deny rules, the order they are read, rule syntax with exact examples for bash, files, web and mcp, where to save them, a copyable starter block, how to see which rule fired, what a deny rule on Read does not stop.",
+   "facts": [
+    "commands.claude-code-permissions"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 177,
+   "page": "/guides/claude-code-simplify",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-simplify.json",
+   "cluster": "claude code help",
+   "search": "claude code simplify",
+   "volume": 390,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude code /simplify",
+    "claude simplify command",
+    "code simplifier claude code"
+   ],
+   "must_have": "what /simplify does today (four reviewers, applies the fixes, does not hunt bugs), how to point it at part of the change, how it differs from /code-review and from the code-simplifier plugin (table), what changed between versions, a safe order: commit, run, read the diff, run tests, how to undo, what it costs in tokens.",
+   "facts": [
+    "commands.claude-code-simplify"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 178,
+   "page": "/guides/claude-code-to-figma",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-to-figma.json",
+   "cluster": "claude code help",
+   "search": "claude code to figma",
+   "volume": 720,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "claude code figma",
+    "figma mcp claude code",
+    "figma to claude code",
+    "send claude code ui to figma"
+   ],
+   "must_have": "both directions: a running page from claude code into editable figma layers, and a figma frame into code.",
+   "facts": [
+    "commands.claude-code-to-figma"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 179,
+   "page": "/guides/claude-code-zed",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-zed.json",
+   "cluster": "claude code help",
+   "search": "claude code zed",
+   "volume": 480,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude code in zed",
+    "claude code acp",
+    "zed claude agent",
+    "agent client protocol claude code"
+   ],
+   "must_have": "two ways: zed's claude agent over acp, or the claude cli in zed's terminal.",
+   "facts": [
+    "commands.claude-code-zed"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 116
+ "written": 130
 }

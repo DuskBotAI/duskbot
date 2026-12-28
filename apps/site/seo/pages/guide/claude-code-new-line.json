@@ -1,0 +1,243 @@
+{
+  "path": "/guides/claude-code-new-line",
+  "type": "guide",
+  "title": "Claude Code new line shortcut and Shift+Enter fixes",
+  "nav": "claude code new line",
+  "h1": "how do i start a new line in claude code without sending?",
+  "description": "Press Ctrl+J to add a line without sending in Claude Code. Find the Shift+Enter fix for your terminal or take back a prompt that’s still queued.",
+  "keyword": "claude code new line",
+  "keywords": [
+    "claude code multiline",
+    "shift enter claude code",
+    "claude code line break",
+    "shift+enter not working claude code"
+  ],
+  "tags": [
+    "claude code",
+    "keyboard shortcuts",
+    "terminal"
+  ],
+  "related": [
+    "/guides/best-terminal-for-claude-code",
+    "/guides/claude-code-tmux",
+    "/guides/claude-code-cheat-sheet",
+    "/guides/claude-code-vs-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-key",
+      "p-laptop"
+    ],
+    "bubble": "one more line"
+  },
+  "og_line": "start a new line without sending the prompt.",
+  "answer": "press [[Ctrl+J]] in any claude code terminal to start a new line without sending. you can also type a backslash (`\\`) and press [[Enter]].[^commands.claude-code-new-line.newline] press [[Ctrl+J]] twice to leave a blank line between paragraphs. [[Enter]] alone sends the prompt. [[Shift+Enter]] depends on your terminal.[^1]",
+  "table": {
+    "h": "which terminals support shift+enter in claude code?",
+    "intro": "find the [terminal you run claude code in](/guides/best-terminal-for-claude-code). if you use tmux, you’ll need its settings too.[^1] on windows, the version number below belongs to the terminal app.",
+    "cols": [
+      "where you type",
+      "new line",
+      "what you need"
+    ],
+    "rows": [
+      {
+        "label": "ghostty, kitty, iterm2 or wezterm",
+        "cells": [
+          "[[Shift+Enter]]",
+          "no setup since claude code v2.1.0"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "warp or windows terminal 1.25 and later",
+        "cells": [
+          "[[Shift+Enter]]",
+          "no setup"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "foot or alacritty 0.16 and later",
+        "cells": [
+          "[[Shift+Enter]]",
+          "claude code v2.1.269 or later"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "vs code, cursor or devin desktop terminal",
+        "cells": [
+          "[[Shift+Enter]]",
+          "run `/terminal-setup` once"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "zed or alacritty before 0.16",
+        "cells": [
+          "[[Shift+Enter]]",
+          "run `/terminal-setup` once"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "windows terminal before 1.25",
+        "cells": [
+          "[[Ctrl+J]]",
+          "[[Shift+Enter]] sends the prompt"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "gnome-terminal or jetbrains terminals such as pycharm",
+        "cells": [
+          "[[Ctrl+J]]",
+          "[[Shift+Enter]] is unavailable"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "apple terminal",
+        "cells": [
+          "[[Option+Enter]]",
+          "on macos 26 and earlier, turn on `Use Option as Meta Key` in your profile. on macos 27, try [[Shift+Enter]] first"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "tmux inside a terminal that supports the shortcut",
+        "cells": [
+          "[[Shift+Enter]]",
+          "enable extended keys and reconnect"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "vs code extension’s chat panel",
+        "cells": [
+          "[[Shift+Enter]]",
+          "no terminal setup"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what if i sent the first line by mistake?",
+      "md": "**if the message is still in the queue, press [[Up]] from the first line of the input box.** claude code puts the queued messages back in your draft, one per line.[^commands.claude-code-new-line.take_back] add the missing lines with [[Ctrl+J]].\n\navoid [[Esc]] while the unfinished message waits in the queue. that interrupts the current turn and sends what’s waiting.[^2]\n\nif claude has already started answering the unfinished prompt, press [[Esc]] to stop the response. claude keeps the work it has done so far. send the missing instructions to redirect claude.[^2]\n\n**does it happen right after a paste?** claude code v2.1.326 fixed a bug where [[Shift+Enter]] or [[Option+Enter]] could send the prompt immediately after pasting.[^4] to see whether you need to [update claude code](/guides/update-claude-code), run this in your shell.[^1]\n\n```sh\nclaude --version\n```"
+    },
+    {
+      "h": "how do i add a new line in vs code?",
+      "md": "**in the extension’s chat panel, press [[Shift+Enter]]. in the integrated terminal, run `/terminal-setup` once.**[^5][^commands.claude-code-new-line.terminal_setup]\n\nfor the terminal, open claude code directly in vs code, outside tmux or screen. the command writes a keyboard shortcut and changes two editor settings. it turns off terminal graphics acceleration and adjusts mouse wheel scrolling.[^1]\n\nat the claude code prompt, type this command. the same command works in cursor, devin desktop, zed and alacritty before 0.16.[^1]\n\n```text\n/terminal-setup\n```\n\n`Installed VSCode terminal Shift+Enter key binding` means claude code added the shortcut. `VSCode terminal Shift+Enter key binding already configured` means it left the existing shortcut alone. running it again won’t replace that binding.[^1]\n\nto restore graphics acceleration, set `terminal.integrated.gpuAcceleration` to `\"auto\"` and reload the editor window.[^1]\n\nif you use the [claude code extension](/guides/claude-code-vs-code) and keep sending drafts early, open settings with [[Cmd+,]] on mac or [[Ctrl+,]] on windows and linux. search for `Claude Code` and turn on `useCtrlEnterToSend`. send with [[Cmd+Enter]] or [[Ctrl+Enter]] instead.[^6][^commands.claude-code-new-line.vs_code_send]"
+    },
+    {
+      "h": "how do i get option+enter working on a mac?",
+      "md": "**set your terminal to treat the option key as meta, then press [[Option+Enter]] for a new line.**[^1]\n\n- **apple terminal.** open `Settings` → `Profiles` → `Keyboard` and turn on `Use Option as Meta Key`.[^commands.claude-code-new-line.apple_meta]\n- **iterm2.** open `Settings` → `Profiles` → `Keys` → `General`. set both `Left Option key` and `Right Option key` to `Esc+`.[^1]\n- **vs code terminal.** add `\"terminal.integrated.macOptionIsMeta\": true` to your vs code settings.[^1]\n\nin apple terminal, `/terminal-setup` enables the option setting only on macos 26 and earlier. it also turns off the profile’s audible bell unless you use screen reader mode.[^1]\n\nin iterm2, stick with [[Shift+Enter]] if that’s all you need. running `/terminal-setup` there gives terminal applications clipboard access for `/copy`.[^1]"
+    },
+    {
+      "h": "why does shift+enter send the prompt inside tmux?",
+      "md": "**tmux needs extended keys even when the shortcut works outside it.**[^commands.claude-code-new-line.tmux_keys] if your terminal needs `/terminal-setup`, run that in claude code outside tmux first.[^1]\n\nadd these two lines to `~/.tmux.conf` on the machine running tmux.[^1]\n\n```text\nset -s extended-keys on\nset -as terminal-features 'xterm*:extkeys'\n```\n\napply the file from a shell inside tmux.[^1]\n\n```sh\ntmux source-file ~/.tmux.conf\n```\n\nwith the default tmux shortcuts, press [[Ctrl+B]], release both keys, then press [[D]] to detach.[^8] if you have one session, reconnect from your shell with this command.[^8]\n\n```sh\ntmux attach\n```\n\nrestart claude code inside the session. reloading the file alone leaves out that last step.[^1] if you have several sessions, [reconnect to the right tmux session](/guides/claude-code-tmux) before restarting."
+    },
+    {
+      "h": "can i make enter add a line and shift+enter send?",
+      "md": "**yes. swap `chat:newline` and `chat:submit` in your claude code keyboard shortcuts.** first make sure your terminal can distinguish [[Shift+Enter]] from [[Enter]].[^1]\n\nat the claude code prompt, open `~/.claude/keybindings.json` with this command.[^commands.claude-code-new-line.keybindings]\n\n```text\n/keybindings\n```\n\nuse this example for a new file. if you already have a `Chat` block, keep your other shortcuts and add the two entries inside its `bindings` object.[^3]\n\n```json\n{\n  \"bindings\": [\n    {\n      \"context\": \"Chat\",\n      \"bindings\": {\n        \"enter\": \"chat:newline\",\n        \"shift+enter\": \"chat:submit\"\n      }\n    }\n  ]\n}\n```\n\nsave the file. claude code picks up the change without a restart.[^3] to go back, remove the two entries you added or restore their previous values.\n\nclaude code added `/keybindings` in v2.1.18 and `chat:newline` in v2.1.47. v2.1.141 fixed a bug that could stop another send shortcut working after you reassigned [[Enter]].[^4]"
+    },
+    {
+      "h": "how do i write a long prompt in my editor?",
+      "md": "**press [[Ctrl+G]] at the claude code prompt to open your draft in your default text editor.** the longer shortcut, [[Ctrl+X]] then [[Ctrl+E]], does the same thing.[^commands.claude-code-new-line.editor]\n\nif you’re replying to a list of suggestions, you can keep claude’s last reply above your draft while you write. open settings from the claude code prompt.[^2]\n\n```text\n/config\n```\n\nturn on `Show last response in external editor`. the next time you open the editor, claude code puts the reply above your prompt as lines starting with `#`. it removes that block when you save.[^2]\n\nfor a shorter edit, [[Ctrl+A]] and [[Ctrl+E]] jump to the start and end of the current line. the [claude code cheat sheet](/guides/claude-code-cheat-sheet) has the other editing shortcuts.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i write a multiline prompt in claude desktop?",
+      "a": "in the [claude desktop app](/guides/claude-code-gui), [[Enter]] sends your prompt from the `Code` tab. press [[Cmd+/]] on mac or [[Ctrl+/]] on windows to see the shortcuts available there.[^7]\n\nfor a long prompt, write the instructions in a project file such as `brief.txt`. type `@brief.txt` in the prompt box to include it. in a cloud session, the file list can take until after your first message to appear.[^7]"
+    },
+    {
+      "q": "why did my pasted lines turn into a single label?",
+      "a": "claude code folds a paste into a label when it exceeds 800 characters or three lines.[^commands.claude-code-new-line.paste_limit] it sends the full text behind the label when you submit.[^1]\n\nfor a whole log, save it to a file and ask claude to read it. the vs code terminal can drop characters from very large pastes before claude code gets them.[^1]"
+    },
+    {
+      "q": "how do i insert a new line in vim mode?",
+      "a": "press [[Ctrl+J]] in `INSERT` mode. [[Enter]] still sends the prompt. in `NORMAL` mode, use `o` or `O` to open a new line.[^1]"
+    },
+    {
+      "q": "why does the up arrow move through my prompt instead of showing history?",
+      "a": "claude code moves through the rows of your draft first, including rows where a long line wrapped. press [[Up]] again from the first row to reach history. if you have messages waiting in the queue, that same key brings them back for editing first.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code terminal setup and multiline prompts",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code prompt editing and queued messages",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "customizing claude code keyboard shortcuts",
+      "url": "https://code.claude.com/docs/en/keybindings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code shortcut changes and bug fixes by version",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "writing prompts in the vs code extension",
+      "url": "https://code.claude.com/docs/en/vs-code-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vs code extension settings and shortcuts",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude desktop prompt box and code tab shortcuts",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "detaching and reconnecting to a tmux session",
+      "url": "https://github.com/tmux/tmux/wiki/Getting-Started",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

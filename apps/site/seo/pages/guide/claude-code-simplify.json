@@ -1,0 +1,245 @@
+{
+  "path": "/guides/claude-code-simplify",
+  "type": "guide",
+  "title": "Claude Code /simplify vs the Code Simplifier plugin",
+  "nav": "claude code /simplify",
+  "h1": "what does /simplify do in claude code?",
+  "description": "Run Claude Code’s /simplify on one file or a pull request. See what it edits, when to use /code-review, how to track tokens and how to undo changes.",
+  "keyword": "claude code simplify",
+  "keywords": [
+    "claude code /simplify",
+    "claude simplify command",
+    "code simplifier claude code"
+  ],
+  "tags": [
+    "claude code",
+    "code review",
+    "skills"
+  ],
+  "related": [
+    "/guides/claude-code-subagents",
+    "/guides/claude-code-ultrareview",
+    "/guides/claude-code-best-practices",
+    "/guides/claude-code-plugins"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-magnifier",
+      "p-folder"
+    ],
+    "bubble": "keep the useful bits"
+  },
+  "og_line": "clean up the code. review the edits.",
+  "answer": "claude code’s built-in `/simplify` runs reviewers in parallel and applies cleanup fixes to your files.[^commands.claude-code-simplify.reviewers][^commands.claude-code-simplify.cleanup] it skips correctness bugs, so use `/code-review` to find those.[^commands.claude-code-simplify.bugs] commit your work first. at the claude code prompt, type `/simplify` followed by a file path to narrow the review.[^commands.claude-code-simplify.target]",
+  "table": {
+    "h": "should i use /simplify, /code-review or the code-simplifier plugin?",
+    "intro": "choose by what you want claude to change. the cleanup reviewers use tokens, and their fixes can change your files.[^5][^1] a local bug review works on any plan and counts toward your plan usage or api bill.[^2]\n\ncommit your work before a background review with `--fix` so you can undo its edits with git. `/rewind` restores only files claude had already edited in your conversation.[^2]",
+    "cols": [
+      "what you want",
+      "what to use",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "clean up the code you changed",
+        "cells": [
+          "`/simplify`",
+          "a few agents review the changes in parallel and claude applies cleanup fixes"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "clean up one file",
+        "cells": [
+          "`/simplify src/checkout/shipping.ts`",
+          "claude directs the cleanup review at that path"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "clean up a pull request",
+        "cells": [
+          "`/simplify` followed by the pull request reference",
+          "the pull request becomes the review target"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "find bugs before editing",
+        "cells": [
+          "`/code-review`",
+          "claude reports correctness bugs in the conversation"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "find and fix bugs in one directory",
+        "cells": [
+          "`/code-review --fix src/checkout`",
+          "claude applies findings to your working tree under your current permission mode"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "improve readability as you work",
+        "cells": [
+          "`code-simplifier` plugin",
+          "the agent can work on recent edits without a separate request. you can also name a function"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "read the changes yourself",
+        "cells": [
+          "`/diff`",
+          "see claude’s edits alongside your other uncommitted changes"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "confirm the change works in the app",
+        "cells": [
+          "`/verify`",
+          "claude runs the app to verify the change"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i run /simplify on one file?",
+      "md": "**commit the working version first, then put the file path after `/simplify`.** you can also give it a pull request reference.[^commands.claude-code-simplify.target]\n\nsuppose you changed the shipping calculation and the checkout screen. stage the working changes you want to keep, including their tests. git records those staged changes in the commit.[^7]\n\nin your shell, from the project directory, make a local commit.\n\n```sh\ngit commit -m \"handle free shipping at checkout\"\n```\n\nthe cleanup uses tokens and applies edits. in `auto` mode, claude code can approve actions without asking you. eligible terminal sessions default to `auto` from v2.1.283 unless you choose another mode.[^5][^13]\n\nat the claude code prompt, type `/` to open the command menu. start typing `simplify` to filter it.[^1] to review the shipping calculation, enter the full line.\n\n```text\n/simplify src/checkout/shipping.ts\n```\n\nfor the changed code as a whole, leave off the path.[^1]\n\n```text\n/simplify\n```"
+    },
+    {
+      "h": "what do the reviewers look for?",
+      "md": "**each reviewer looks for a different way to simplify the change.** the [claude code subagents](/guides/claude-code-subagents) work in parallel.[^commands.claude-code-simplify.reviewers]\n\nhere’s what each question could mean for the shipping calculation.\n\n- **reuse.** does another part of checkout already have a helper for calculating shipping?\n- **simplification.** could an early return for an empty cart remove a level of nesting?\n- **efficiency.** does the function look up the same shipping rate for every item?\n- **level of abstraction.** does the checkout screen need to know how the carrier calculates its rates?\n\nthose questions leave one important issue open. a missing shipping rate and a rate of zero can mean different things. use a test to make sure the cleanup keeps that distinction. for a separate bug review, use `/code-review`.[^commands.claude-code-simplify.bugs]"
+    },
+    {
+      "h": "how do i see exactly what /simplify changed?",
+      "md": "**open the diff, select the cleanup turn and read its edits before running your tests.** the turn view helps when you already had other changes in the same file.[^6]\n\nat the claude code prompt, enter the diff command.\n\n```text\n/diff\n```\n\n- **fullscreen terminal.** the panel needs v2.1.287 or later, a git repository and a terminal at least 110 columns wide. click `source` in the panel header. use [[Up]] and [[Down]] to select the cleanup turn, then press [[Enter]]. expand the count line to see test and generated files the panel leaves out.[^6]\n- **classic terminal.** press [[Tab]] to reach `source`. select the turn with the arrow keys and press [[Enter]]. select a file and press [[Enter]] again to read its changes.[^6]\n\nchoose `Current` to return to the working tree.[^6] if your last commit contains the working version, you can also compare the tracked files against it from your shell.[^8]\n\n```sh\ngit diff HEAD\n```\n\nnow run your project’s tests. for the checkout example, include an empty cart, a free shipping rate and a missing rate. keep the cleanup in a separate commit if you accept it. the [claude code best practices guide](/guides/claude-code-best-practices) covers giving claude a way to verify its work."
+    },
+    {
+      "h": "how do i undo a /simplify edit?",
+      "md": "**use git to undo selected edits if you committed before the cleanup.** claude code’s rewind menu can miss changes made by subagents.[^11]\n\nif the working version is still your latest commit and you haven’t staged the cleanup, you can restore one change at a time. git added `restore` in v2.23.0.[^9][^10]\n\n**copy the file first if it contains other work you need.** git can’t reliably recover edits you discard without ever committing them.[^10]\n\nin your shell, run this from the project directory. replace the example path with your file.\n\n```sh\ngit restore --patch --source=HEAD --worktree -- src/checkout/shipping.ts\n```\n\ngit asks which blocks of changes to restore from the last commit.[^9] if a block mixes your work with an unwanted cleanup, decline that block and edit it by hand.\n\n**if you didn’t commit**, copy your current files before using rewind. restoring code can also discard your own later edits.[^11] at the claude code prompt, open the rewind menu.\n\n```text\n/rewind\n```\n\nselect the prompt that started the cleanup, then choose **restore code** to keep the conversation. that option appears when the checkpoint has file changes to restore. read the diff again for edits the checkpoint missed.[^11]"
+    },
+    {
+      "h": "why did /simplify disappear or start looking for bugs?",
+      "md": "**claude code changed what `/simplify` does several times in may 2026.** the cleanup command returned in its current form in v2.1.154.[^commands.claude-code-simplify.cleanup_version]\n\nat the claude code prompt, open **settings → status** to see your version.[^1]\n\n```text\n/status\n```\n\n- **v2.1.63, 28 february.** anthropic added `/simplify` and `/batch` as bundled commands.[^4]\n- **v2.1.147, 21 may.** anthropic renamed `/simplify` to `/code-review` and removed the old cleanup behavior.[^4]\n- **v2.1.152, 27 may.** `/simplify` called `/code-review --fix`, which also looked for bugs.[^4]\n- **v2.1.154, 28 may.** `/simplify` went back to cleanup and applying fixes.[^4]\n- **v2.1.328, 19 november.** on most models, `/code-review` narrowed its reports to bugs and violations of `CLAUDE.md` rules.[^4]\n\n[update claude code](/guides/update-claude-code) if you have the older behavior. on a recent version, look for `disableBundledSkills` or an entry that turns `simplify` off in `skillOverrides`.[^12]\n\nif you’re looking in `/skills`, try the `/` command menu instead. the local terminal’s `/skills` list leaves out bundled skills. a personal or project skill with the same name can also replace the bundled one.[^12]"
+    },
+    {
+      "h": "how many tokens does /simplify use?",
+      "md": "**the token count varies with the work.** each reviewer sends its own requests on top of your main conversation.[^commands.claude-code-simplify.agent_usage] a cleanup can use tokens even when you keep none of the edits.\n\nfor an estimate, run this at the claude code prompt immediately before and after the cleanup. let other work finish first.\n\n```text\n/usage\n```\n\nunder `Session`, compare the token counts for each model. the difference includes any other requests during that interval.[^commands.claude-code-simplify.session_tokens]\n\non pro, max, ultra, team and enterprise, the usage breakdown also shows the share that went to skills and subagents. press [[d]] for the last day or [[w]] for the last week. those figures cover local activity on this machine.[^5]\n\nthe `Estimated cost` figure is meant for api users. on pro, max and ultra, it isn’t your bill.[^5] for a small rename you can read in one glance, skip the cleanup review."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to install the code-simplifier plugin?",
+      "a": "no. `/simplify` comes with claude code.[^1] the separate `code-simplifier` plugin adds an agent that focuses on recently modified code. it can improve names, reduce nesting and replace nested ternaries with clearer conditions.[^commands.claude-code-simplify.plugin][^3]\n\nchoose the plugin if you want that agent to work proactively or to review a particular function. the [claude code plugins guide](/guides/claude-code-plugins) covers inspecting and installing it."
+    },
+    {
+      "q": "can i get cleanup suggestions without letting claude edit files?",
+      "a": "yes, for code claude has already read. ask a [side question with /btw](/guides/claude-code-btw). the side question has no tools, so it can’t open another file or make edits.[^6]\n\nat the claude code prompt, ask about the code already in the conversation.\n\n```text\n/btw which parts of the shipping calculation could i simplify without changing how it handles missing rates?\n```"
+    },
+    {
+      "q": "does claude code run /simplify automatically before every commit?",
+      "a": "the bundled skill doesn’t trigger that instruction. from v2.1.286, claude code can tell claude to run a custom `simplify` skill before commits, except for changes to docs or tests.[^12]\n\nthe skill must come from enterprise, personal or project files and load when the session starts. claude must have permission to invoke it, and `includeGitInstructions` must be on.[^12]"
+    },
+    {
+      "q": "should i run /simplify before a pull request review?",
+      "a": "run it first if you already want to clean up the code. read the edits and run tests before asking for a bug review. if a test already fails, start with the failure so you have fewer changes to investigate.\n\nfor a local review of a particular pull request, use its number at the claude code prompt. this counts toward your plan usage or api billing.[^2]\n\n```text\n/code-review 1234\n```\n\nfor a deeper review in the cloud, see [how claude code ultrareview works](/guides/claude-code-ultrareview).[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code commands and bundled skills",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "local code review, targets and fixes",
+      "url": "https://code.claude.com/docs/en/code-review-local",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "code simplifier in the claude marketplace",
+      "url": "https://claude.com/marketplace/plugins/code-simplifier",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code changelog",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code token costs and usage breakdown",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code diff controls and side questions",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what git records in a commit",
+      "url": "https://git-scm.com/docs/git-commit",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "comparing working files with a git commit",
+      "url": "https://git-scm.com/docs/git-diff",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "restoring selected changes with git",
+      "url": "https://git-scm.com/docs/git-restore",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pro git on undoing changes and recovering work",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code rewind and subagent limitations",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bundled skills, naming conflicts and commit instructions",
+      "url": "https://code.claude.com/docs/en/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code permission modes and terminal defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

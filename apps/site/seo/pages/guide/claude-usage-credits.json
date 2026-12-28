@@ -24,7 +24,8 @@
     "/ai-plans/claude-limits",
     "/guides/claude-api-pricing",
     "/ai-plans/claude-pro-vs-max",
-    "/guides/how-many-tokens-claude-pro"
+    "/guides/how-many-tokens-claude-pro",
+    "/guides/claude-tool-use-limit"
   ],
   "connectors": [],
   "art": {

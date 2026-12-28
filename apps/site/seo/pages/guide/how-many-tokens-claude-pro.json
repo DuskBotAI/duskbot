@@ -23,7 +23,8 @@
     "/ai-plans/claude-limits",
     "/guides/claude-api-pricing",
     "/guides/claude-usage-credits",
-    "/guides/reduce-claude-code-token-usage"
+    "/guides/reduce-claude-code-token-usage",
+    "/guides/claude-tool-use-limit"
   ],
   "connectors": [],
   "art": {

@@ -36,7 +36,7 @@
     "bubble": "which ones to keep?"
   },
   "og_line": "four of these are already in claude.",
-  "answer": "pick `internal-comms` for weekly updates and `skill-creator` for a routine you keep explaining to claude.[^commands.claude-skills-list.skill_creator] **you can skip the downloads for word, excel, powerpoint and pdf.**[^commands.claude-skills-list.built_in_skills] with code execution on, claude uses those four built-in skills automatically when you ask for the file.[^1]",
+  "answer": "our first picks are `internal-comms` for weekly updates and `skill-creator` for a routine you keep explaining to claude.[^commands.claude-skills-list.skill_creator] **you can skip the downloads for word, excel, powerpoint and pdf.**[^commands.claude-skills-list.built_in_skills] with code execution on, claude uses those four built-in skills automatically when you ask for the file.[^1]",
   "table": {
     "h": "which claude skill fits my job?",
     "intro": "we picked nine anthropic skills for distinct jobs, and the first four come with claude.[^commands.claude-skills-list.selection_source][^commands.claude-skills-list.built_in_skills] we read what each does and the licence for its github example. nobody here ran a contest. the examples can behave differently from the versions in claude.[^commands.claude-skills-list.example_limitations]",

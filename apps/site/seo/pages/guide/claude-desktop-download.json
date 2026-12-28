@@ -23,7 +23,8 @@
     "/guides/claude-chrome-extension",
     "/guides/claude-mcp",
     "/guides/claude-cowork-windows",
-    "/vs/claude-vs-claude-code"
+    "/vs/claude-vs-claude-code",
+    "/guides/claude-tool-use-limit"
   ],
   "connectors": [],
   "art": {

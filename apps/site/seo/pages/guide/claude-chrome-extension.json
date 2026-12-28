@@ -35,7 +35,7 @@
     "bubble": "ask before clicking"
   },
   "og_line": "give claude its own chrome profile.",
-  "answer": "**the claude chrome extension needs a paid plan and can click through sites you’re signed in to**[^commands.claude-chrome.eligible_plans][^commands.claude-chrome.signed_in_access].\ninstall anthropic’s **claude** from the chrome web store in desktop chrome[^1][^commands.claude-chrome.supported_browser].\nhidden instructions on a page can trick claude into sharing private data[^commands.claude-chrome.prompt_injection_risk].\nstart in a separate profile and choose **manually approve**[^commands.claude-chrome.separate_browser_profile][^commands.claude-chrome.manually_approve].",
+  "answer": "the claude chrome extension needs a paid plan and can click through sites you’re signed in to.[^commands.claude-chrome.eligible_plans][^commands.claude-chrome.signed_in_access] install anthropic’s **claude** from the chrome web store in desktop chrome.[^1][^commands.claude-chrome.supported_browser] hidden instructions on a page can trick claude into sharing private data.[^commands.claude-chrome.prompt_injection_risk] start in a separate profile and choose **manually approve**.[^commands.claude-chrome.separate_browser_profile][^commands.claude-chrome.manually_approve]",
   "table": {
     "h": "what should i let claude do in chrome?",
     "intro": "start with a job you can verify by looking at the open tabs.[^commands.claude-chrome.recommended_tasks] keep the accounts on the right out of claude’s browser profile yourself. don’t count on the extension to block them.[^commands.claude-chrome.sites_to_avoid]",

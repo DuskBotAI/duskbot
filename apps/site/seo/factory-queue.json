@@ -5957,6 +5957,28 @@
   },
   {
    "order": 231,
+   "page": "/guides/claude-chrome-extension",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-chrome-extension.json",
+   "cluster": "claude app help",
+   "search": "claude chrome extension",
+   "volume": 40500,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "claude in chrome",
+    "claude browser extension",
+    "is the claude chrome extension safe"
+   ],
+   "must_have": "plan needed, install and pin steps, which browsers work, the permission modes in plain words with what each one lets claude do without asking, a table of jobs it is good at against sites to keep it off, what goes wrong and the fix, and how it differs from the built-in browser in the claude app. the risk (a web page can carry hidden instructions) belongs near the top. name the official store listing and warn about look-alikes without inventing any",
+   "facts": [
+    "commands.claude-chrome"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 232,
    "page": "/guides/claude-free-plan",
    "type": "guide",
    "record": "seo/pages/guide/claude-free-plan.json",
@@ -5979,7 +6001,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 232,
+   "order": 233,
    "page": "/guides/claude-api-key",
    "type": "guide",
    "record": "seo/pages/guide/claude-api-key.json",
@@ -6001,7 +6023,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 233,
+   "order": 234,
    "page": "/guides/claude-desktop-download",
    "type": "guide",
    "record": "seo/pages/guide/claude-desktop-download.json",
@@ -6024,637 +6046,7 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 234,
-   "page": "/guides/claude-for-excel",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-for-excel.json",
-   "cluster": "claude app help",
-   "search": "claude for excel",
-   "volume": 9900,
-   "difficulty": 2,
-   "ready": true,
-   "also": [
-    "claude excel add-in",
-    "claude in excel",
-    "how to use claude in excel"
-   ],
-   "must_have": "plan needed, which excel versions work, add-in steps for yourself and for a company, four prompts that name cells and an expected check, what it can and cannot do in a table (macros, pivot tables, charts, conditional formatting, file size, as the source says), how changes are shown and undone, what data goes where, and when to use claude sheets or an uploaded file in place of the add-in. warn about formulas from strangers in a workbook (prompt injection) if the source says so",
-   "facts": [
-    "commands.claude-excel"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
    "order": 235,
-   "page": "/guides/can-claude-generate-images",
-   "type": "guide",
-   "record": "seo/pages/guide/can-claude-generate-images.json",
-   "cluster": "claude app help",
-   "search": "can claude generate images",
-   "volume": 9900,
-   "difficulty": 19,
-   "ready": true,
-   "also": [
-    "claude image generation",
-    "does claude make images",
-    "can claude make pictures"
-   ],
-   "must_have": "no photos or illustrations, yes to charts, diagrams, svg, interactive visuals, designs. a table: what you want, whether claude makes it, what to ask for, or what kind of tool to use. how to save an svg or design as png. a prompt that writes a good image prompt for another tool. can it read images (yes, and limits). connectors that make images inside claude only if a source says so. no exact third party quality claims",
-   "facts": [
-    "commands.claude-images"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 236,
-   "page": "/guides/claude-artifacts",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-artifacts.json",
-   "cluster": "claude app help",
-   "search": "claude artifacts",
-   "volume": 9900,
-   "difficulty": 19,
-   "ready": true,
-   "also": [
-    "what are claude artifacts",
-    "how to share claude artifacts",
-    "claude artifacts examples"
-   ],
-   "must_have": "what it is in one line, kinds in a table with what each exports to, how to make, find, edit, version and restore one, who can see a shared or published one and how to take it back, whether viewers use your usage or theirs, storage and limits, plan differences, three first artifacts worth making with prompts, and what an artifact cannot do. privacy trap: what a public link shows",
-   "facts": [
-    "commands.claude-artifacts"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 237,
-   "page": "/guides/claude-mcp",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-mcp.json",
-   "cluster": "claude app help",
-   "search": "claude mcp",
-   "volume": 6600,
-   "difficulty": 25,
-   "ready": true,
-   "also": [
-    "claude desktop mcp",
-    "add mcp server to claude",
-    "claude custom connector"
-   ],
-   "must_have": "the three ways in a table: directory connector, custom connector by address, local server through a desktop extension or the config file, with plan, where it runs, whether it works on the phone, who sees the data. steps for each with the exact menu, a copyable claude_desktop_config.json with its file path on mac, windows and linux if the sources have it, how to tell it works, common failures and fixes, and what to look at before trusting a server. what mcp is in one line and link /guides/what-is-mcp. claude code users: link /guides/claude-code-mcp-servers",
-   "facts": [
-    "commands.claude-app-mcp"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 238,
-   "page": "/guides/claude-certification",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-certification.json",
-   "cluster": "claude app help",
-   "search": "claude certification",
-   "volume": 4400,
-   "difficulty": 13,
-   "ready": true,
-   "also": [
-    "claude architect exam",
-    "claude certified architect",
-    "claude certification cost",
-    "anthropic certification"
-   ],
-   "must_have": "who may sit it (partner network members) said first, the exams by name and code in a table with who each is for, how to register, exam format and price only where anthropic or pearson states them, retake rules, how to prepare for free, what to do if your firm is not a partner, and an honest word on what a certificate proves. warn that practice question sites are not anthropic. do not copy exam questions",
-   "facts": [
-    "commands.claude-certification"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 239,
-   "page": "/guides/how-many-tokens-claude-pro",
-   "type": "guide",
-   "record": "seo/pages/guide/how-many-tokens-claude-pro.json",
-   "cluster": "claude app help",
-   "search": "how many tokens in claude pro",
-   "volume": 2900,
-   "difficulty": 20,
-   "ready": true,
-   "also": [
-    "claude pro token limit",
-    "claude token limit",
-    "claude tokens per 5 hours",
-    "what is a token in claude"
-   ],
-   "must_have": "anthropic publishes no token number for pro, said first, then what it does publish: relative usage, five hour and weekly limits, context window per model in a table. why a chat of the same length can use very different amounts. a small worked sum of how a long chat re-reads itself, labelled as arithmetic with assumptions. how to see your own use. how to use fewer. tokens in words. api token prices: one link to /guides/claude-api-pricing. link /ai-plans/claude-limits for resets, do not repeat it",
-   "facts": [
-    "commands.claude-tokens"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 240,
-   "page": "/guides/best-claude-model",
-   "type": "guide",
-   "record": "seo/pages/guide/best-claude-model.json",
-   "cluster": "claude app help",
-   "search": "best claude model",
-   "volume": 3600,
-   "difficulty": 9,
-   "ready": true,
-   "also": [
-    "claude models comparison 2400/17",
-    "which claude model should i use",
-    "claude opus vs sonnet vs haiku",
-    "claude model list"
-   ],
-   "must_have": "one default for the reader who will not read on, per plan (free, pro, max). table of the current models: what each is for, which plan has it, context, relative price through models.* tokens, speed as anthropic words it. a decision by job (email, long document, code, hard analysis, bulk cheap work). effort setting explained. what happens to usage when you pick the bigger one. older models still selectable in one line. link the two head to head pages for detail and do not repeat them: /vs/claude-sonnet-vs-opus and /vs/claude-fable-vs-opus",
-   "facts": [
-    "commands.claude-models-choice"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 241,
-   "page": "/guides/claude-free-trial",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-free-trial.json",
-   "cluster": "claude app help",
-   "search": "claude free trial",
-   "volume": 3600,
-   "difficulty": 21,
-   "ready": true,
-   "also": [
-    "claude pro free trial",
-    "claude guest pass",
-    "claude pro trial 7 days"
-   ],
-   "must_have": "no public trial of pro at checkout; the real one is a guest pass from a paying friend: who can give one, who can redeem, seven days, card needed, it renews, how to cancel in time, countries left out of the holiday extra. then the cheapest honest way to try pro without one (one month, then cancel) and what a refund covers. never tell readers to buy or trade passes, the terms forbid it. link the free plan page for what costs nothing",
-   "facts": [
-    "commands.claude-trial"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 242,
-   "page": "/guides/claude-for-legal-work",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-for-legal-work.json",
-   "cluster": "claude app help",
-   "search": "claude for legal work",
-   "volume": 3600,
-   "difficulty": 19,
-   "ready": true,
-   "also": [
-    "claude for lawyers",
-    "claude legal plugin",
-    "can lawyers use claude",
-    "claude for contract review"
-   ],
-   "must_have": "tool facts only, no legal advice: say to ask your bar and your firm. what anthropic itself says on privilege, confidentiality, training and retention per plan type, in a table (consumer plan, team, enterprise). the legal plugins, connectors and word redlining as they exist today with plan. four jobs with prompts that force it to quote the clause and page. known limit: invented citations, with the rule to open every case. settings to change before the first file",
-   "facts": [
-    "commands.claude-legal"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 243,
-   "page": "/guides/claude-motion",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-motion.json",
-   "cluster": "claude app help",
-   "search": "claude motion",
-   "volume": 3600,
-   "difficulty": 18,
-   "ready": true,
-   "also": [
-    "claude motion graphics",
-    "claude video generator",
-    "can claude make videos",
-    "claude animation"
-   ],
-   "must_have": "which plans have it, said first, and that pro, max and ultra do not. what it makes and what it does not (no realistic footage). steps, limits on length, clips and export formats with voiceover rules by region. what a pro user can do in its place, only from sources (an animated artifact, claude code). a prompt template with audience, place, length, scenes. before you share: rights and labels. the look-alike site claude-motion.com is not anthropic: say it neutrally or leave out",
-   "facts": [
-    "commands.claude-motion"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 244,
-   "page": "/guides/claude-startup-program",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-startup-program.json",
-   "cluster": "claude app help",
-   "search": "claude startup program",
-   "volume": 2900,
-   "difficulty": 9,
-   "ready": true,
-   "also": [
-    "claude for startups",
-    "anthropic startup program",
-    "anthropic startup credits",
-    "claude startup credits"
-   ],
-   "must_have": "applications are closed today, say it first with the date and source, and how to hear about the next cohort. what members get and the catch on each (new to team only, one time credit). who qualified. what to do now in a table: other credits that are open and stated by a source in the packet (max and ultra monthly api credits, open source program), cost cutting on the api (batch, caching) with one line each. a checklist to have ready for the next opening, from the official terms only. no invented odds",
-   "facts": [
-    "commands.claude-startups"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 245,
-   "page": "/guides/claude-memory",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-memory.json",
-   "cluster": "claude app help",
-   "search": "claude memory",
-   "volume": 2900,
-   "difficulty": 13,
-   "ready": true,
-   "also": [
-    "does claude have memory",
-    "claude memory settings",
-    "how to delete claude memory",
-    "claude import memory from chatgpt"
-   ],
-   "must_have": "yes, on by default, where the list is. how to see, edit, delete, pause and reset, with exact menu paths. what goes in and what stays out. projects and incognito. how to bring memory from chatgpt or another ai, and take it out. table: chat search against memory against project instructions against preferences, for what each is right. what deleting a chat does to memory. privacy: training setting. claude code memory is another thing: link /guides/claude-code-memory",
-   "facts": [
-    "commands.claude-app-memory"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 246,
-   "page": "/guides/claude-family-plan",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-family-plan.json",
-   "cluster": "claude app help",
-   "search": "claude family plan",
-   "volume": 2400,
-   "difficulty": 14,
-   "ready": true,
-   "also": [
-    "can i share claude with family",
-    "share claude account",
-    "claude plan for two people"
-   ],
-   "must_have": "no family plan. account sharing is against the terms, quote where. the sums in a table for two and four people through price tokens: separate pro plans monthly and yearly, team seats with the minimum, one pro and the rest free, gifts. what a team plan shares and does not (chats private?, admin can see what, domain rules) from sources. children: minimum age. how to gift a subscription. a rule by household",
-   "facts": [
-    "commands.claude-family"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 247,
-   "page": "/guides/claude-tool-use-limit",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-tool-use-limit.json",
-   "cluster": "claude app help",
-   "search": "claude reached its tool-use limit for this turn",
-   "volume": 2400,
-   "difficulty": 9,
-   "ready": true,
-   "also": [
-    "claude tool use limit",
-    "claude tool-use limit continue",
-    "claude stops mid task"
-   ],
-   "must_have": "press continue, first line. what it is: one reply made too many tool calls, not your five hour or weekly limit, which are different messages: a table to tell the messages apart. anthropic gives no number for the apps: say so. before pressing continue on jobs that send, buy or change things, look at what already ran. how to make it rarer (smaller batches, fewer connectors on, ask for a plan with stops) with two copyable prompts. a resume message if continue fails. for people using the api: pause_turn with its documented meaning. be careful to mark what is anthropic documentation and what is reported by users",
-   "facts": [
-    "commands.claude-tool-limit"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 248,
-   "page": "/guides/claude-design-skill",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-design-skill.json",
-   "cluster": "claude app help",
-   "search": "claude design skill",
-   "volume": 2400,
-   "difficulty": 14,
-   "ready": true,
-   "also": [
-    "claude frontend design skill",
-    "claude design",
-    "claude skills for design",
-    "claude canvas design skill"
-   ],
-   "must_have": "tell apart claude design (a part of the claude app that makes designs), and design skills (folders of instructions, such as anthropic's frontend-design and canvas-design in its public repository). which to use when, in a table. how to add a skill in the claude app and where it is in claude code (one line, the claude code track has its own page). how to write a small design skill of your own: a complete SKILL.md the reader can copy with brand colours, type, spacing, bans, in under 40 lines. what to look at in a stranger's skill before adding it. licence note of the repository if the source has it",
-   "facts": [
-    "commands.claude-design-skill"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 249,
-   "page": "/guides/claude-discount",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-discount.json",
-   "cluster": "claude app help",
-   "search": "claude discount",
-   "volume": 1900,
-   "difficulty": 7,
-   "ready": true,
-   "also": [
-    "claude promo code",
-    "claude pro discount",
-    "claude coupon",
-    "claude pro annual discount"
-   ],
-   "must_have": "no public code, say what anthropic itself says about coupons. every real way to pay less in a table with who it is for, how much and the catch: yearly pro through price tokens and the sum saved, gift, nonprofits, teachers, universities, open source, startups (closed), guest pass, holiday double usage with its end date. why a code says it is not available for your account. app store prices. avoid coupon sites, shared logins and resold accounts. do not repeat student detail: link it",
-   "facts": [
-    "commands.claude-discount"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 250,
-   "page": "/guides/claude-for-outlook",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-for-outlook.json",
-   "cluster": "claude app help",
-   "search": "claude for outlook",
-   "volume": 1900,
-   "difficulty": 10,
-   "ready": true,
-   "also": [
-    "claude outlook add-in",
-    "claude outlook integration",
-    "connect claude to outlook"
-   ],
-   "must_have": "add-in against the microsoft 365 connector: a table of where you type, what it reads, whether it can send, plan, account type (work or personal). install steps, versions that work, admin approval. what it may do without asking and that drafts wait for you in the add-in. five prompts. what does not work (shared mailboxes and so on, as the source lists). mail from strangers can carry instructions: the risk and the setting. common problems",
-   "facts": [
-    "commands.claude-outlook"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 251,
-   "page": "/guides/claude-for-word",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-for-word.json",
-   "cluster": "claude app help",
-   "search": "claude for word",
-   "volume": 1900,
-   "difficulty": 17,
-   "ready": true,
-   "also": [
-    "claude word add-in",
-    "claude in microsoft word",
-    "claude tracked changes"
-   ],
-   "must_have": "plan and word versions, add steps, how tracked changes and comments work and how to be sure they are on, a table: add-in, claude docs, or upload the file, for which job. prompts for tightening, redlining against a standard, answering comments, keeping numbering. limits as the source lists. hidden text and strangers' files risk. what is kept of the conversation. what to look over before you accept all",
-   "facts": [
-    "commands.claude-word"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 252,
-   "page": "/guides/cancel-claude-subscription",
-   "type": "guide",
-   "record": "seo/pages/guide/cancel-claude-subscription.json",
-   "cluster": "claude app help",
-   "search": "cancel claude subscription",
-   "volume": null,
-   "difficulty": null,
-   "ready": true,
-   "also": [
-    "how to cancel claude pro",
-    "claude refund",
-    "cancel claude max",
-    "claude cancel on iphone"
-   ],
-   "must_have": "steps by where they paid: web or desktop, iphone, android, team, gift, in one table plus numbered steps. how long before renewal. what you keep and until when: chats, projects, claude code, credits. refund rules with the europe and uk 14 days, apple, google. cancel is not delete: what deleting the account does. if the button is missing or a charge came after. downgrade in place of cancelling. export your data first",
-   "facts": [
-    "commands.claude-cancel"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 253,
-   "page": "/guides/claude-slides",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-slides.json",
-   "cluster": "claude app help",
-   "search": "claude slides",
-   "volume": 8100,
-   "difficulty": 11,
-   "ready": true,
-   "also": [
-    "claude powerpoint 2900/2",
-    "claude for powerpoint",
-    "can claude make powerpoint",
-    "claude google slides"
-   ],
-   "must_have": "the choice first: claude slides in the claude app, the powerpoint add-in, or claude in google slides, in a table with plan, where the file lives, uses your template or not, exports. then steps for each, one good brief to copy, how to keep a company template, what breaks on export and what to look over before presenting",
-   "facts": [
-    "commands.claude-slides"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 254,
-   "page": "/guides/claude-dispatch",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-dispatch.json",
-   "cluster": "claude app help",
-   "search": "claude dispatch",
-   "volume": 8100,
-   "difficulty": 14,
-   "ready": true,
-   "also": [
-    "claude cowork dispatch",
-    "what happened to claude dispatch",
-    "claude dispatch not working",
-    "claude dispatch alternative"
-   ],
-   "must_have": "dispatch is retired, with the date. save your memory and chats now: steps, plans, the 30 day window. what stopped, including scheduled tasks on your computer. table: what you used dispatch for, what does it now (cowork in the cloud, projects beta, claude code remote control), what it needs switched on. honest gap: it is not feature for feature. dusk bot may be named once as another way to message a bot that works on your own computer from a phone, we make it, with its limit",
-   "facts": [
-    "commands.claude-dispatch"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 255,
-   "page": "/guides/claude-for-small-business",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-for-small-business.json",
-   "cluster": "claude app help",
-   "search": "claude for small business",
-   "volume": 4400,
-   "difficulty": 6,
-   "ready": true,
-   "also": [
-    "claude small business plugin",
-    "claude for business",
-    "claude plan for small business"
-   ],
-   "must_have": "it is a plugin on top of a paid plan, not a separate plan: say so first. what it connects to and the workflows as counted by anthropic today, install steps, which plan for one person and for a small team with a worked sum using price tokens, one first job done step by step, what always waits for your yes, what not to hand it (payroll or tax without a person), and when a cheaper tool or none is right",
-   "facts": [
-    "commands.claude-small-business"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 256,
-   "page": "/guides/how-to-pronounce-claude",
-   "type": "guide",
-   "record": "seo/pages/guide/how-to-pronounce-claude.json",
-   "cluster": "claude app help",
-   "search": "how to pronounce claude",
-   "volume": 3600,
-   "difficulty": 0,
-   "ready": true,
-   "also": [
-    "claude name meaning ai 2400/3",
-    "why is claude called claude",
-    "claude pronunciation"
-   ],
-   "must_have": "short page, 350 words of body or so. english: klawd, rhymes with \"awed\" or \"fraud\", one syllable, not cloud and not clod-ay; ipa uk and us with source; french klohd with source. why the name: reported to honour claude shannon, say who reports it and that it is reported; the old latin root of the name with its source and no drama. how to say claude code and claude opus is common sense, keep it to one line. no invented quotes",
-   "facts": [
-    "commands.claude-name"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 257,
-   "page": "/guides/claude-usage-credits",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-usage-credits.json",
-   "cluster": "claude app help",
-   "search": "claude usage credits",
-   "volume": 2400,
-   "difficulty": 0,
-   "ready": true,
-   "also": [
-    "claude extra usage",
-    "claude usage bundles",
-    "claude credits vs api credits",
-    "turn off claude usage credits"
-   ],
-   "must_have": "what it is and that it is billed at api rates on top of the plan. how to turn on, set a monthly cap, auto reload and turn off. table: usage credits, usage bundles, monthly api credits, promo or guest credits: who gets them, where they work, when they expire, refund or not. a worked sum with model price tokens for one long reply, labelled as an example. fable on pro needs credits. credits against upgrading: a rule. what claude code does with them. /ai-plans/claude-limits covers resets",
-   "facts": [
-    "commands.claude-usage-credits"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 258,
-   "page": "/guides/claude-prompts",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-prompts.json",
-   "cluster": "claude app help",
-   "search": "claude prompts",
-   "volume": 2400,
-   "difficulty": 14,
-   "ready": true,
-   "also": [
-    "best claude prompts",
-    "claude prompt examples",
-    "how to write prompts for claude",
-    "claude prompts for work"
-   ],
-   "must_have": "twelve or so complete prompts in code blocks grouped by job (sort out a messy thread, cut a long document to decisions, compare two offers, turn notes into a brief, prepare a hard conversation, find what is missing in a plan, rewrite in my voice, make a table from text, check my own draft, learn a topic, plan a week, extract data), each with the one line to change and what to look over in the answer. what anthropic says works, applied, in five lines. a before and after. how to keep a prompt as project instructions or a skill. do not say any was tested",
-   "facts": [
-    "commands.claude-prompting"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 259,
-   "page": "/guides/claude-for-nonprofits",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-for-nonprofits.json",
-   "cluster": "claude app help",
-   "search": "claude for nonprofits",
-   "volume": 1900,
-   "difficulty": 15,
-   "ready": true,
-   "also": [
-    "claude nonprofit discount",
-    "claude nonprofit pricing",
-    "anthropic nonprofit"
-   ],
-   "must_have": "how much off which plan exactly as anthropic states today, who qualifies and how it is verified, which organisations are left out, steps to apply, a worked sum for five staff through price tokens and the discount if a number is published, connectors and the nonprofit plugin and what they do, three jobs (grant draft from last year's, donor thank-you list, board pack) with donor data care, and the free routes for a one person charity. if a number is not published now, say so",
-   "facts": [
-    "commands.claude-nonprofits"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 260,
-   "page": "/guides/claude-roblox-studio",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-roblox-studio.json",
-   "cluster": "claude app help",
-   "search": "connect claude to roblox studio",
-   "volume": 1900,
-   "difficulty": 4,
-   "ready": true,
-   "also": [
-    "claude roblox studio mcp",
-    "how to use claude with roblox studio",
-    "roblox studio mcp server"
-   ],
-   "must_have": "the switch is built into studio now: exact clicks, quick connect for claude desktop and claude code, then the config file only as a fallback with the exact json and path from roblox for windows and mac. how to know it worked (green indicator, a harmless first message). a first job on a copy of the place. what claude can change, that it can open other places too, how to save a version before. free claude or paid: what the sources say, and usage runs out. fixes table: claude not in list, no green light, two studios open, tools missing. ages: claude needs 18+, so a parent or another tool for minors, from the source",
-   "facts": [
-    "commands.claude-roblox"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 261,
-   "page": "/guides/claude-chrome-extension",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-chrome-extension.json",
-   "cluster": "claude app help",
-   "search": "claude chrome extension",
-   "volume": 40500,
-   "difficulty": 3,
-   "ready": true,
-   "also": [
-    "claude in chrome",
-    "claude browser extension",
-    "is the claude chrome extension safe"
-   ],
-   "must_have": "plan needed, install and pin steps, which browsers work, the permission modes in plain words with what each one lets claude do without asking, a table of jobs it is good at against sites to keep it off, what goes wrong and the fix, and how it differs from the built-in browser in the claude app. the risk (a web page can carry hidden instructions) belongs near the top. name the official store listing and warn about look-alikes without inventing any",
-   "facts": [
-    "commands.claude-chrome"
-   ],
-   "written": true,
-   "reviewed": "2026-12-29"
-  },
-  {
-   "order": 262,
    "page": "/guides/claude-student-discount",
    "type": "guide",
    "record": "seo/pages/guide/claude-student-discount.json",
@@ -6677,7 +6069,119 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 263,
+   "order": 236,
+   "page": "/guides/claude-for-excel",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-excel.json",
+   "cluster": "claude app help",
+   "search": "claude for excel",
+   "volume": 9900,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "claude excel add-in",
+    "claude in excel",
+    "how to use claude in excel"
+   ],
+   "must_have": "plan needed, which excel versions work, add-in steps for yourself and for a company, four prompts that name cells and an expected check, what it can and cannot do in a table (macros, pivot tables, charts, conditional formatting, file size, as the source says), how changes are shown and undone, what data goes where, and when to use claude sheets or an uploaded file in place of the add-in. warn about formulas from strangers in a workbook (prompt injection) if the source says so",
+   "facts": [
+    "commands.claude-excel"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 237,
+   "page": "/guides/can-claude-generate-images",
+   "type": "guide",
+   "record": "seo/pages/guide/can-claude-generate-images.json",
+   "cluster": "claude app help",
+   "search": "can claude generate images",
+   "volume": 9900,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "claude image generation",
+    "does claude make images",
+    "can claude make pictures"
+   ],
+   "must_have": "no photos or illustrations, yes to charts, diagrams, svg, interactive visuals, designs. a table: what you want, whether claude makes it, what to ask for, or what kind of tool to use. how to save an svg or design as png. a prompt that writes a good image prompt for another tool. can it read images (yes, and limits). connectors that make images inside claude only if a source says so. no exact third party quality claims",
+   "facts": [
+    "commands.claude-images"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 238,
+   "page": "/guides/claude-artifacts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-artifacts.json",
+   "cluster": "claude app help",
+   "search": "claude artifacts",
+   "volume": 9900,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "what are claude artifacts",
+    "how to share claude artifacts",
+    "claude artifacts examples"
+   ],
+   "must_have": "what it is in one line, kinds in a table with what each exports to, how to make, find, edit, version and restore one, who can see a shared or published one and how to take it back, whether viewers use your usage or theirs, storage and limits, plan differences, three first artifacts worth making with prompts, and what an artifact cannot do. privacy trap: what a public link shows",
+   "facts": [
+    "commands.claude-artifacts"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 239,
+   "page": "/guides/claude-slides",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-slides.json",
+   "cluster": "claude app help",
+   "search": "claude slides",
+   "volume": 8100,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude powerpoint 2900/2",
+    "claude for powerpoint",
+    "can claude make powerpoint",
+    "claude google slides"
+   ],
+   "must_have": "the choice first: claude slides in the claude app, the powerpoint add-in, or claude in google slides, in a table with plan, where the file lives, uses your template or not, exports. then steps for each, one good brief to copy, how to keep a company template, what breaks on export and what to look over before presenting",
+   "facts": [
+    "commands.claude-slides"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 240,
+   "page": "/guides/claude-dispatch",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-dispatch.json",
+   "cluster": "claude app help",
+   "search": "claude dispatch",
+   "volume": 8100,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude cowork dispatch",
+    "what happened to claude dispatch",
+    "claude dispatch not working",
+    "claude dispatch alternative"
+   ],
+   "must_have": "dispatch is retired, with the date. save your memory and chats now: steps, plans, the 30 day window. what stopped, including scheduled tasks on your computer. table: what you used dispatch for, what does it now (cowork in the cloud, projects beta, claude code remote control), what it needs switched on. honest gap: it is not feature for feature. dusk bot may be named once as another way to message a bot that works on your own computer from a phone, we make it, with its limit",
+   "facts": [
+    "commands.claude-dispatch"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
    "page": "/guides/claude-for-teachers",
    "type": "guide",
    "record": "seo/pages/guide/claude-for-teachers.json",
@@ -6700,7 +6204,369 @@
    "reviewed": "2026-12-29"
   },
   {
-   "order": 264,
+   "order": 242,
+   "page": "/guides/claude-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-mcp.json",
+   "cluster": "claude app help",
+   "search": "claude mcp",
+   "volume": 6600,
+   "difficulty": 25,
+   "ready": true,
+   "also": [
+    "claude desktop mcp",
+    "add mcp server to claude",
+    "claude custom connector"
+   ],
+   "must_have": "the three ways in a table: directory connector, custom connector by address, local server through a desktop extension or the config file, with plan, where it runs, whether it works on the phone, who sees the data. steps for each with the exact menu, a copyable claude_desktop_config.json with its file path on mac, windows and linux if the sources have it, how to tell it works, common failures and fixes, and what to look at before trusting a server. what mcp is in one line and link /guides/what-is-mcp. claude code users: link /guides/claude-code-mcp-servers",
+   "facts": [
+    "commands.claude-app-mcp"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 243,
+   "page": "/guides/claude-for-small-business",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-small-business.json",
+   "cluster": "claude app help",
+   "search": "claude for small business",
+   "volume": 4400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "claude small business plugin",
+    "claude for business",
+    "claude plan for small business"
+   ],
+   "must_have": "it is a plugin on top of a paid plan, not a separate plan: say so first. what it connects to and the workflows as counted by anthropic today, install steps, which plan for one person and for a small team with a worked sum using price tokens, one first job done step by step, what always waits for your yes, what not to hand it (payroll or tax without a person), and when a cheaper tool or none is right",
+   "facts": [
+    "commands.claude-small-business"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/guides/claude-certification",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-certification.json",
+   "cluster": "claude app help",
+   "search": "claude certification",
+   "volume": 4400,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "claude architect exam",
+    "claude certified architect",
+    "claude certification cost",
+    "anthropic certification"
+   ],
+   "must_have": "who may sit it (partner network members) said first, the exams by name and code in a table with who each is for, how to register, exam format and price only where anthropic or pearson states them, retake rules, how to prepare for free, what to do if your firm is not a partner, and an honest word on what a certificate proves. warn that practice question sites are not anthropic. do not copy exam questions",
+   "facts": [
+    "commands.claude-certification"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 245,
+   "page": "/guides/how-to-pronounce-claude",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-pronounce-claude.json",
+   "cluster": "claude app help",
+   "search": "how to pronounce claude",
+   "volume": 3600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude name meaning ai 2400/3",
+    "why is claude called claude",
+    "claude pronunciation"
+   ],
+   "must_have": "short page, 350 words of body or so. english: klawd, rhymes with \"awed\" or \"fraud\", one syllable, not cloud and not clod-ay; ipa uk and us with source; french klohd with source. why the name: reported to honour claude shannon, say who reports it and that it is reported; the old latin root of the name with its source and no drama. how to say claude code and claude opus is common sense, keep it to one line. no invented quotes",
+   "facts": [
+    "commands.claude-name"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/guides/best-claude-model",
+   "type": "guide",
+   "record": "seo/pages/guide/best-claude-model.json",
+   "cluster": "claude app help",
+   "search": "best claude model",
+   "volume": 3600,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude models comparison 2400/17",
+    "which claude model should i use",
+    "claude opus vs sonnet vs haiku",
+    "claude model list"
+   ],
+   "must_have": "one default for the reader who will not read on, per plan (free, pro, max). table of the current models: what each is for, which plan has it, context, relative price through models.* tokens, speed as anthropic words it. a decision by job (email, long document, code, hard analysis, bulk cheap work). effort setting explained. what happens to usage when you pick the bigger one. older models still selectable in one line. link the two head to head pages for detail and do not repeat them: /vs/claude-sonnet-vs-opus and /vs/claude-fable-vs-opus",
+   "facts": [
+    "commands.claude-models-choice"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 247,
+   "page": "/guides/claude-free-trial",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-free-trial.json",
+   "cluster": "claude app help",
+   "search": "claude free trial",
+   "volume": 3600,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "claude pro free trial",
+    "claude guest pass",
+    "claude pro trial 7 days"
+   ],
+   "must_have": "no public trial of pro at checkout; the real one is a guest pass from a paying friend: who can give one, who can redeem, seven days, card needed, it renews, how to cancel in time, countries left out of the holiday extra. then the cheapest honest way to try pro without one (one month, then cancel) and what a refund covers. never tell readers to buy or trade passes, the terms forbid it. link the free plan page for what costs nothing",
+   "facts": [
+    "commands.claude-trial"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 248,
+   "page": "/guides/claude-for-legal-work",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-legal-work.json",
+   "cluster": "claude app help",
+   "search": "claude for legal work",
+   "volume": 3600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "claude for lawyers",
+    "claude legal plugin",
+    "can lawyers use claude",
+    "claude for contract review"
+   ],
+   "must_have": "tool facts only, no legal advice: say to ask your bar and your firm. what anthropic itself says on privilege, confidentiality, training and retention per plan type, in a table (consumer plan, team, enterprise). the legal plugins, connectors and word redlining as they exist today with plan. four jobs with prompts that force it to quote the clause and page. known limit: invented citations, with the rule to open every case. settings to change before the first file",
+   "facts": [
+    "commands.claude-legal"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 249,
+   "page": "/guides/claude-motion",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-motion.json",
+   "cluster": "claude app help",
+   "search": "claude motion",
+   "volume": 3600,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude motion graphics",
+    "claude video generator",
+    "can claude make videos",
+    "claude animation"
+   ],
+   "must_have": "which plans have it, said first, and that pro, max and ultra do not. what it makes and what it does not (no realistic footage). steps, limits on length, clips and export formats with voiceover rules by region. what a pro user can do in its place, only from sources (an animated artifact, claude code). a prompt template with audience, place, length, scenes. before you share: rights and labels. the look-alike site claude-motion.com is not anthropic: say it neutrally or leave out",
+   "facts": [
+    "commands.claude-motion"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 250,
+   "page": "/guides/how-many-tokens-claude-pro",
+   "type": "guide",
+   "record": "seo/pages/guide/how-many-tokens-claude-pro.json",
+   "cluster": "claude app help",
+   "search": "how many tokens in claude pro",
+   "volume": 2900,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "claude pro token limit",
+    "claude token limit",
+    "claude tokens per 5 hours",
+    "what is a token in claude"
+   ],
+   "must_have": "anthropic publishes no token number for pro, said first, then what it does publish: relative usage, five hour and weekly limits, context window per model in a table. why a chat of the same length can use very different amounts. a small worked sum of how a long chat re-reads itself, labelled as arithmetic with assumptions. how to see your own use. how to use fewer. tokens in words. api token prices: one link to /guides/claude-api-pricing. link /ai-plans/claude-limits for resets, do not repeat it",
+   "facts": [
+    "commands.claude-tokens"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 251,
+   "page": "/guides/claude-startup-program",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-startup-program.json",
+   "cluster": "claude app help",
+   "search": "claude startup program",
+   "volume": 2900,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude for startups",
+    "anthropic startup program",
+    "anthropic startup credits",
+    "claude startup credits"
+   ],
+   "must_have": "applications are closed today, say it first with the date and source, and how to hear about the next cohort. what members get and the catch on each (new to team only, one time credit). who qualified. what to do now in a table: other credits that are open and stated by a source in the packet (max and ultra monthly api credits, open source program), cost cutting on the api (batch, caching) with one line each. a checklist to have ready for the next opening, from the official terms only. no invented odds",
+   "facts": [
+    "commands.claude-startups"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 252,
+   "page": "/guides/claude-memory",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-memory.json",
+   "cluster": "claude app help",
+   "search": "claude memory",
+   "volume": 2900,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "does claude have memory",
+    "claude memory settings",
+    "how to delete claude memory",
+    "claude import memory from chatgpt"
+   ],
+   "must_have": "yes, on by default, where the list is. how to see, edit, delete, pause and reset, with exact menu paths. what goes in and what stays out. projects and incognito. how to bring memory from chatgpt or another ai, and take it out. table: chat search against memory against project instructions against preferences, for what each is right. what deleting a chat does to memory. privacy: training setting. claude code memory is another thing: link /guides/claude-code-memory",
+   "facts": [
+    "commands.claude-app-memory"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 253,
+   "page": "/guides/claude-family-plan",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-family-plan.json",
+   "cluster": "claude app help",
+   "search": "claude family plan",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "can i share claude with family",
+    "share claude account",
+    "claude plan for two people"
+   ],
+   "must_have": "no family plan. account sharing is against the terms, quote where. the sums in a table for two and four people through price tokens: separate pro plans monthly and yearly, team seats with the minimum, one pro and the rest free, gifts. what a team plan shares and does not (chats private?, admin can see what, domain rules) from sources. children: minimum age. how to gift a subscription. a rule by household",
+   "facts": [
+    "commands.claude-family"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 254,
+   "page": "/guides/claude-usage-credits",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-usage-credits.json",
+   "cluster": "claude app help",
+   "search": "claude usage credits",
+   "volume": 2400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude extra usage",
+    "claude usage bundles",
+    "claude credits vs api credits",
+    "turn off claude usage credits"
+   ],
+   "must_have": "what it is and that it is billed at api rates on top of the plan. how to turn on, set a monthly cap, auto reload and turn off. table: usage credits, usage bundles, monthly api credits, promo or guest credits: who gets them, where they work, when they expire, refund or not. a worked sum with model price tokens for one long reply, labelled as an example. fable on pro needs credits. credits against upgrading: a rule. what claude code does with them. /ai-plans/claude-limits covers resets",
+   "facts": [
+    "commands.claude-usage-credits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 255,
+   "page": "/guides/claude-tool-use-limit",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-tool-use-limit.json",
+   "cluster": "claude app help",
+   "search": "claude reached its tool-use limit for this turn",
+   "volume": 2400,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude tool use limit",
+    "claude tool-use limit continue",
+    "claude stops mid task"
+   ],
+   "must_have": "press continue, first line. what it is: one reply made too many tool calls, not your five hour or weekly limit, which are different messages: a table to tell the messages apart. anthropic gives no number for the apps: say so. before pressing continue on jobs that send, buy or change things, look at what already ran. how to make it rarer (smaller batches, fewer connectors on, ask for a plan with stops) with two copyable prompts. a resume message if continue fails. for people using the api: pause_turn with its documented meaning. be careful to mark what is anthropic documentation and what is reported by users",
+   "facts": [
+    "commands.claude-tool-limit"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 256,
+   "page": "/guides/claude-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-prompts.json",
+   "cluster": "claude app help",
+   "search": "claude prompts",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "best claude prompts",
+    "claude prompt examples",
+    "how to write prompts for claude",
+    "claude prompts for work"
+   ],
+   "must_have": "twelve or so complete prompts in code blocks grouped by job (sort out a messy thread, cut a long document to decisions, compare two offers, turn notes into a brief, prepare a hard conversation, find what is missing in a plan, rewrite in my voice, make a table from text, check my own draft, learn a topic, plan a week, extract data), each with the one line to change and what to look over in the answer. what anthropic says works, applied, in five lines. a before and after. how to keep a prompt as project instructions or a skill. do not say any was tested",
+   "facts": [
+    "commands.claude-prompting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 257,
+   "page": "/guides/claude-design-skill",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-design-skill.json",
+   "cluster": "claude app help",
+   "search": "claude design skill",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude frontend design skill",
+    "claude design",
+    "claude skills for design",
+    "claude canvas design skill"
+   ],
+   "must_have": "tell apart claude design (a part of the claude app that makes designs), and design skills (folders of instructions, such as anthropic's frontend-design and canvas-design in its public repository). which to use when, in a table. how to add a skill in the claude app and where it is in claude code (one line, the claude code track has its own page). how to write a small design skill of your own: a complete SKILL.md the reader can copy with brand colours, type, spacing, bans, in under 40 lines. what to look at in a stranger's skill before adding it. licence note of the repository if the source has it",
+   "facts": [
+    "commands.claude-design-skill"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 258,
    "page": "/guides/best-claude-skills",
    "type": "guide",
    "record": "seo/pages/guide/best-claude-skills.json",
@@ -6718,6 +6584,140 @@
    "must_have": "say how the list was chosen: published by anthropic, or the maker named, licence and what it does read from the source; nobody here ran a contest. a table of eight to ten with who makes it, what job, where to get it, what it needs. which are already built into claude (word, excel, powerpoint, pdf). how to add one in two lines and link /guides/claude-skills. how many is too many, from what the source says on loading. the safety look before adding one from a stranger, as a checklist. what to skip",
    "facts": [
     "commands.claude-skills-list"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 259,
+   "page": "/guides/claude-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-discount.json",
+   "cluster": "claude app help",
+   "search": "claude discount",
+   "volume": 1900,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "claude promo code",
+    "claude pro discount",
+    "claude coupon",
+    "claude pro annual discount"
+   ],
+   "must_have": "no public code, say what anthropic itself says about coupons. every real way to pay less in a table with who it is for, how much and the catch: yearly pro through price tokens and the sum saved, gift, nonprofits, teachers, universities, open source, startups (closed), guest pass, holiday double usage with its end date. why a code says it is not available for your account. app store prices. avoid coupon sites, shared logins and resold accounts. do not repeat student detail: link it",
+   "facts": [
+    "commands.claude-discount"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 260,
+   "page": "/guides/claude-for-outlook",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-outlook.json",
+   "cluster": "claude app help",
+   "search": "claude for outlook",
+   "volume": 1900,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude outlook add-in",
+    "claude outlook integration",
+    "connect claude to outlook"
+   ],
+   "must_have": "add-in against the microsoft 365 connector: a table of where you type, what it reads, whether it can send, plan, account type (work or personal). install steps, versions that work, admin approval. what it may do without asking and that drafts wait for you in the add-in. five prompts. what does not work (shared mailboxes and so on, as the source lists). mail from strangers can carry instructions: the risk and the setting. common problems",
+   "facts": [
+    "commands.claude-outlook"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 261,
+   "page": "/guides/claude-for-word",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-word.json",
+   "cluster": "claude app help",
+   "search": "claude for word",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude word add-in",
+    "claude in microsoft word",
+    "claude tracked changes"
+   ],
+   "must_have": "plan and word versions, add steps, how tracked changes and comments work and how to be sure they are on, a table: add-in, claude docs, or upload the file, for which job. prompts for tightening, redlining against a standard, answering comments, keeping numbering. limits as the source lists. hidden text and strangers' files risk. what is kept of the conversation. what to look over before you accept all",
+   "facts": [
+    "commands.claude-word"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 262,
+   "page": "/guides/claude-for-nonprofits",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-nonprofits.json",
+   "cluster": "claude app help",
+   "search": "claude for nonprofits",
+   "volume": 1900,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude nonprofit discount",
+    "claude nonprofit pricing",
+    "anthropic nonprofit"
+   ],
+   "must_have": "how much off which plan exactly as anthropic states today, who qualifies and how it is verified, which organisations are left out, steps to apply, a worked sum for five staff through price tokens and the discount if a number is published, connectors and the nonprofit plugin and what they do, three jobs (grant draft from last year's, donor thank-you list, board pack) with donor data care, and the free routes for a one person charity. if a number is not published now, say so",
+   "facts": [
+    "commands.claude-nonprofits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 263,
+   "page": "/guides/claude-roblox-studio",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-roblox-studio.json",
+   "cluster": "claude app help",
+   "search": "connect claude to roblox studio",
+   "volume": 1900,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude roblox studio mcp",
+    "how to use claude with roblox studio",
+    "roblox studio mcp server"
+   ],
+   "must_have": "the switch is built into studio now: exact clicks, quick connect for claude desktop and claude code, then the config file only as a fallback with the exact json and path from roblox for windows and mac. how to know it worked (green indicator, a harmless first message). a first job on a copy of the place. what claude can change, that it can open other places too, how to save a version before. free claude or paid: what the sources say, and usage runs out. fixes table: claude not in list, no green light, two studios open, tools missing. ages: claude needs 18+, so a parent or another tool for minors, from the source",
+   "facts": [
+    "commands.claude-roblox"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 264,
+   "page": "/guides/cancel-claude-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-claude-subscription.json",
+   "cluster": "claude app help",
+   "search": "cancel claude subscription",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "how to cancel claude pro",
+    "claude refund",
+    "cancel claude max",
+    "claude cancel on iphone"
+   ],
+   "must_have": "steps by where they paid: web or desktop, iphone, android, team, gift, in one table plus numbered steps. how long before renewal. what you keep and until when: chats, projects, claude code, credits. refund rules with the europe and uk 14 days, apple, google. cancel is not delete: what deleting the account does. if the button is missing or a charge came after. downgrade in place of cancelling. export your data first",
+   "facts": [
+    "commands.claude-cancel"
    ],
    "written": true,
    "reviewed": "2026-12-29"

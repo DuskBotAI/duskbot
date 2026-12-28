@@ -35,7 +35,7 @@
     "bubble": "skip the json"
   },
   "og_line": "the switch is already in studio.",
-  "answer": "claude is **18+** and can change any place you can open, so save a version first.[^commands.claude-roblox.minimum_age][^commands.claude-roblox.access_scope] in studio, open **Assistant** → **…** → **Manage MCP Servers**, turn on **Enable Studio as MCP server**, then enable **Claude Desktop** or **Claude Code** under **Quick connect**.[^commands.claude-roblox.enable_studio_mcp] restart claude and look for the green indicator.[^1]",
+  "answer": "in roblox studio, open **Assistant** → **…** → **Manage MCP Servers**, turn on **Enable Studio as MCP server**, then enable **Claude Desktop** or **Claude Code** under **Quick connect**.[^commands.claude-roblox.enable_studio_mcp] restart claude and look for the green indicator.[^1] save a version first, because claude can change any place you can open. you must be **18 or older** to use claude.[^commands.claude-roblox.access_scope][^commands.claude-roblox.minimum_age]",
   "table": {
     "h": "why won’t claude connect to roblox studio?",
     "intro": "start with what you see in studio. a missing app and a missing connection have different fixes.",

@@ -24,7 +24,8 @@
     "/ai-plans/claude",
     "/ai-plans/claude-limits",
     "/guides/claude-free-trial",
-    "/guides/use-claude-code-free"
+    "/guides/use-claude-code-free",
+    "/guides/how-to-pronounce-claude"
   ],
   "connectors": [],
   "art": {
@@ -36,7 +37,7 @@
     "bubble": "do i need pro?"
   },
   "og_line": "the clock starts with your first message.",
-  "answer": "yes, claude’s free plan requires phone verification by text but no credit card.[^3][^commands.claude-free.credit_card] you can chat, search the web, create files and run code.[^commands.claude-free.free_capabilities] there’s no fixed message count.[^commands.claude-free.message_count] your session allowance refills five hours after your first message.[^commands.claude-free.session_reset] anthropic’s pricing table lists a weekly limit on free but gives no number.[^commands.claude-free.free_usage_limits] pay if limits regularly interrupt your work.",
+  "answer": "yes, claude has a free plan. it needs phone verification by text but no credit card.[^3][^commands.claude-free.credit_card] you can chat, search the web, create files and run code.[^commands.claude-free.free_capabilities] there’s no fixed message count.[^commands.claude-free.message_count] your session allowance refills five hours after your first message.[^commands.claude-free.session_reset] anthropic’s pricing table lists a weekly limit on free but gives no number.[^commands.claude-free.free_usage_limits] pay if limits regularly interrupt your work.",
   "table": {
     "h": "what does claude pro add to the free plan?",
     "intro": "as of 29 december 2026, pro gives you more usage, more models and tools for working inside other apps.[^commands.claude-free.when_to_upgrade] both plans include memory, app connections and [artifacts](/guides/claude-artifacts).[^commands.claude-free.free_capabilities]",

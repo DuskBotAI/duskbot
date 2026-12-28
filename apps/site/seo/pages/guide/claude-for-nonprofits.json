@@ -23,7 +23,8 @@
     "/ai-plans/claude-team-and-enterprise",
     "/guides/claude-discount",
     "/guides/claude-for-small-business",
-    "/guides/claude-free-plan"
+    "/guides/claude-free-plan",
+    "/guides/claude-for-teachers"
   ],
   "connectors": [],
   "art": {
@@ -35,7 +36,7 @@
     "bubble": "does our charity qualify?"
   },
   "og_line": "what five staff would pay.",
-  "answer": "the monthly total for five claude team seats is $40 on nonprofit standard or $15 on nonprofit access.[^commands.claude-nonprofits.team_pricing_tiers] access is for charities based in low- or middle-income countries.[^commands.claude-nonprofits.access_rate_eligibility] compared with standard team seats billed monthly, five staff save $85 or $110 before tax.[^1][^commands.claude-nonprofits.five_staff_comparison] anthropic doesn’t state the nonprofit billing period.[^1] apply through goodstack for team or contact sales for enterprise.[^1]",
+  "answer": "**verified nonprofits pay less for claude team.** for five seats, the monthly total is $40 on nonprofit standard, or $15 on nonprofit access, which is for charities based in low- or middle-income countries.[^commands.claude-nonprofits.team_pricing_tiers][^commands.claude-nonprofits.access_rate_eligibility] compared with standard team seats billed monthly, five staff save $85 or $110 before tax.[^1][^commands.claude-nonprofits.five_staff_comparison] anthropic doesn’t state the nonprofit billing period.[^1] apply through goodstack for team or contact sales for enterprise.[^1]",
   "table": {
     "h": "which organisations qualify for claude for nonprofits?",
     "intro": "as of 29 december 2026, a private k-12 school can qualify. a university can’t.[^commands.claude-nonprofits.school_eligibility][^2] look up the organisation that will hold the account.",

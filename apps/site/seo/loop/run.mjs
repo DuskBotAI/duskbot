@@ -25,7 +25,7 @@ import { weeklyReport } from './report.mjs';
 import { buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
 import { reloadFacts } from '../facts.mjs';
-import { apply, asShown, checkFacts, clearRight, lastDay, loadFacts, namedValues, readSource, saveFacts, saysOld, sourceMemory, usedFacts } from './truth.mjs';
+import { apply, asShown, checkFacts, clearRight, lastDay, lostValues, oldValues, loadFacts, namedValues, readSource, saveFacts, saysOld, sourceMemory, usedFacts } from './truth.mjs';
 import { inStock, markLive, readQueue, releasePace, toWrite } from './stock.mjs';
 import { CodexDown, runCodex, writerFor } from './writer.mjs';
 import { refreshFacts, writeAndReview } from './write.mjs';
@@ -66,7 +66,7 @@ function outOfDate(records, state) {
   if (!moved.length) return [];
   return records.filter((r) => r.indexable || waitsInStock(r)).map((r) => { const raw = asWritten(r); return { path: r.path, raw, facts: saysOld(raw, moved, cleared[r.path]) }; }).filter((o) => o.facts.length);
 }
-const whatChanged = (facts) => facts.slice(0, 4).map((f) => `${f.name}, ${f.field.replace(/_/g, ' ')}: "${f.node.was.at(-1).value}" is now "${f.node[f.key]}"`).join('; ');
+const whatChanged = (facts) => facts.slice(0, 4).map((f) => `${f.name}, ${f.field.replace(/_/g, ' ')}: "${oldValues(f).join('" or "')}" is now "${f.node[f.key]}"`).join('; ');
 const clear = (state, more) => { const all = state.read('cleared.json', {}); for (const [p, refs] of Object.entries(more)) all[p] = { ...all[p], ...refs }; state.write('cleared.json', all); };
 const waitsInStock = (r) => r.review?.status === 'approved' && ['draft', 'queued'].includes(r.state.status);
 const stockOf = (ctx, snapshot, records, release) => inStock({ records, release, queue: readQueue(), tracked: [...ctx.seeds.keywords, ...(snapshot.tracked?.keywords || [])], hold: new Set(outOfDate(records, ctx.state).map((o) => o.path)) });
@@ -125,10 +125,13 @@ async function day(ctx) {
   const giveUp = (action, why) => { log(`  dropped: ${why.join('; ').slice(0, 900)}`); state.write('tries.json', [...state.read('tries.json', []), { path: action.path, kind: action.kind, at: today, why: why.slice(0, 8) }].slice(-300)); };
 
   // 1. the newest released site, plus the loop's own changes
-  const { merged, replaced } = await mergeMain({ ref, log });
+  const factsBefore = loadFacts().facts, { merged, replaced } = await mergeMain({ ref, log });
   let ledger = readLedger();
   for (const e of ledger) if (!e.verdict && replaced.some((f) => f.endsWith(e.file))) e.verdict = 'replaced';
   if (merged) {
+    reloadFacts();
+    const lost = lostValues(factsBefore, loadFacts().facts);
+    if (lost.length) { ctx.sources.forget(lost); log(`facts: main's version replaced the loop's, so these are read again: ${lost.join(', ')}`); }
     saveLedger(ledger);
     try { await draw({ python: settings.python }); await buildAndCheck(); } catch (err) { throw new NeedsPerson(`${settings.base} with the loop's pages on it does not pass the site's checks: ${err.message}`); }
     await commit(`seo loop: ${settings.base} merged in, ${today}`);

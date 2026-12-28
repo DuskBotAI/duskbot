@@ -15,7 +15,7 @@ import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, trackR
 import { weigh } from '../families.mjs';
 import { findOpenings } from '../openings.mjs';
 import { pagesWith, refreshPrices, runJson } from '../prices.mjs';
-import { apply, checkFacts, clearRight, dueSources, excerpt, hashOf, hasMoney, loadFacts, mayBecome, namesFacts, readSource, saysOld, sourceMemory, stands, usedFacts } from '../truth.mjs';
+import { apply, checkFacts, clearRight, dueSources, excerpt, hashOf, hasMoney, loadFacts, lostValues, mayBecome, namesFacts, readSource, saysOld, sourceMemory, stands, usedFacts } from '../truth.mjs';
 import { inStock, loopCohortId, markLive, readQueue, releasePace, toWrite } from '../stock.mjs';
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
 import { acceptRecord } from '../record.mjs';
@@ -417,10 +417,10 @@ test('merging main sorts out built files, ledgers and pages by itself, and leave
   put(factsAt, factsOf('a', 'd1')); put(html, 'v1'); put(rel, '{"pages":{"/x":1}}'); put(mine, 'v1'); put(both, 'v1'); put('other.txt', 'v1'); save('base');
   git('switch', '-q', '-c', 'loop'); put(mine, 'loop 1'); save('loop 1'); put(html, 'loop'); put(rel, '{"pages":{"/x":1,"/loop":1}}'); put(mine, 'loop 2'); put(both, 'loop'); put(factsAt, factsOf('b', 'd2')); save('loop 2');
   // main took the loop's first change as a squashed copy, and a person changed the other page
-  git('switch', '-q', 'main'); put(html, 'main'); put(rel, '{"pages":{"/x":1,"/main":1}}'); put(mine, 'loop 1'); put(both, 'person'); put(factsAt, factsOf('a', 'd3')); save('main');
+  git('switch', '-q', 'main'); put(html, 'main'); put(rel, '{"pages":{"/x":1,"/main":1}}'); put(mine, 'loop 1'); put(both, 'person'); put(factsAt, factsOf('c', 'd3')); save('main');
   git('switch', '-q', 'loop'); const out = await mergeMain({ ref: 'main', repo, log: quiet });
   const read = (f) => fs.readFileSync(path.join(repo, f), 'utf8');
-  assert.deepEqual(out, { merged: true, replaced: [both] }); assert.equal(read(html), 'main'); assert.deepEqual(JSON.parse(read(factsAt)).items.a.facts.x, { value: 'a', checked: 'd3' }); assert.deepEqual(JSON.parse(read(rel)).pages, { '/x': 1, '/main': 1, '/loop': 1 }); assert.equal(read(mine), 'loop 2'); assert.equal(read(both), 'person'); assert.equal(git('diff', '--name-only', '--diff-filter=U'), '');
+  assert.deepEqual(out, { merged: true, replaced: [both] }); assert.equal(read(html), 'main'); assert.deepEqual(JSON.parse(read(factsAt)).items.a.facts.x, { value: 'c', checked: 'd3' }); assert.deepEqual(JSON.parse(read(rel)).pages, { '/x': 1, '/main': 1, '/loop': 1 }); assert.equal(read(mine), 'loop 2'); assert.equal(read(both), 'person'); assert.equal(git('diff', '--name-only', '--diff-filter=U'), '');
   git('commit', '-q', '-m', 'merge'); assert.equal((await mergeMain({ ref: 'main', repo, log: quiet })).merged, false);
   put('other.txt', 'loop'); save('loop 3'); git('switch', '-q', 'main'); put('other.txt', 'main'); save('main 2'); git('switch', '-q', 'loop');
   await assert.rejects(mergeMain({ ref: 'main', repo, log: quiet }), NeedsPerson); assert.equal(git('status', '--porcelain'), '');
@@ -487,6 +487,7 @@ test('a source cannot lead the server to a machine of its own, or hand it an end
   const asked = [], to = (location) => async (u) => { asked.push(u); return u === url0 ? new Response(null, { status: 302, headers: { location } }) : new Response(oldText); }, open = async (h) => [{ address: h === 'inner.example' ? '10.0.0.5' : '93.184.216.34' }];
   for (const at of ['https://127.0.0.1/x', 'https://[::1]/x', 'https://[::ffff:10.0.0.1]/', 'https://169.254.169.254/latest', 'https://192.168.1.1/', 'https://100.100.1.1/', 'https://inner.example/x', 'http://docs.example/x', 'https://docs.example:8443/x']) { asked.length = 0; const got = await readSource(url0, { fetchImpl: to(at), resolve: open }); assert.ok(got.blocked, at); assert.deepEqual(asked, [url0], at); }
   assert.ok((await readSource(url0, { fetchImpl: to('https://other.example/x'), resolve: open })).text);
+  for (const [address, ok] of [['192.0.66.109', true], ['172.67.73.235', true], ['100.200.1.1', true], ['192.0.2.1', false], ['172.20.0.1', false]]) assert.equal(Boolean((await readSource(url0, { fetchImpl: async () => new Response(oldText), resolve: async () => [{ address }] })).text), ok, address);
   const big = new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(1_000_000)); } }); assert.match((await readSource(url0, { fetchImpl: async () => new Response(big), resolve: open })).blocked, /too big/);
 });
 test('prices are only read as a visitor in the united states, and never change currency', async () => {
@@ -534,8 +535,8 @@ test('a source with a change counts as read only once the change is in, and the 
 });
 test('the same fact edited on both sides is main\'s whole, and everything else keeps its side', () => {
   const fact = (value, checked) => ({ value, source: 's', checked }), book = (x, y, z) => ({ items: { a: { facts: { x, y } }, b: { facts: [z, { text: 't', quote: 'q' }] } } });
-  const base = book(fact('1', 'd1'), fact('1', 'd1'), { text: '1', quote: 'q' }), ours = book(fact('loop', 'd2'), { ...fact('loop', 'd2'), was: [] }, { text: 'loop', quote: 'q' }), theirs = book(fact('1', 'd3'), fact('1', 'd1'), { text: '1', quote: 'q' }); theirs.items.c = 1;
-  const out = mergeFacts(base, ours, theirs); assert.deepEqual(out.items.a.facts.x, fact('1', 'd3')); assert.equal(out.items.a.facts.y.value, 'loop'); assert.equal(out.items.b.facts[0].text, 'loop'); assert.equal(out.items.b.facts.length, 2); assert.equal(out.items.c, 1);
+  const base = book(fact('1', 'd1'), fact('1', 'd1'), { text: '1', quote: 'q' }), ours = book(fact('loop', 'd2'), { ...fact('loop', 'd2'), was: [] }, { text: 'loop', quote: 'q' }), theirs = book(fact('main', 'd3'), fact('1', 'd1'), { text: '1', quote: 'q' }); theirs.items.c = 1;
+  const out = mergeFacts(base, ours, theirs); assert.deepEqual(out.items.a.facts.x, fact('main', 'd3')); assert.equal(out.items.a.facts.y.value, 'loop'); assert.equal(out.items.b.facts[0].text, 'loop'); assert.equal(out.items.b.facts.length, 2); assert.equal(out.items.c, 1);
 });
 test('a page held for a number that means something else is let go when a reader says so', async () => {
   const f = aFact(0); f.node = { ...f.node, value: 'up to 400 files', was: [{ value: 'up to 100 files', until: today }] }; const raw = { review: { at: '2027-01-30' }, answer: 'the codex installer is under 100 MB.', sources: [{ url: url0 }] };
@@ -564,4 +565,34 @@ test('only typed words can be old: a page is held while they are, and free once 
 test('the real facts are read whole, and a long page is cut to what matters', () => {
   const { facts } = loadFacts(); assert.ok(facts.length > 3000); assert.equal(new Set(facts.map((f) => f.ref)).size, facts.length); assert.ok(facts.every((f) => f.key in f.node));
   const long = `${'filler words here. '.repeat(20_000)}codex reads up to 400 files.${' more filler text.'.repeat(20_000)}`; const cut = excerpt(long, [f0()], 20_000); assert.ok(cut.length < 22_000); assert.match(cut, /up to 400 files/);
+});
+test('a new date alone never beats a new value, and a value that lost the merge has its source read again', () => {
+  const book = (value, checked, more = {}) => ({ items: { a: { facts: { x: { value, source: 's', checked, ...more } } } }, groups: { g: { i: { facts: [{ text: value, quote: 'q', checked }] } } } }), was = { was: [{ value: 'old', until: 'd2' }] };
+  const dated = mergeFacts(book('old', 'd1'), book('new', 'd2', was), book('old', 'd3')); assert.equal(dated.items.a.facts.x.value, 'new'); assert.equal(dated.groups.g.i.facts[0].text, 'new');
+  assert.equal(mergeFacts(book('old', 'd1'), book('old', 'd2'), book('main', 'd3')).items.a.facts.x.value, 'main'); assert.equal(mergeFacts(book('old', 'd1'), book('new', 'd2', was), book('main', 'd3')).items.a.facts.x.value, 'main');
+  const mine = { ...aFact(0), node: { value: 'new', ...was } }, main = { ...aFact(0), node: { value: 'main' } }, quiet1 = aFact(1); assert.deepEqual(lostValues([mine, quiet1], [main, quiet1]), [url0]); assert.deepEqual(lostValues([mine], [mine]), []);
+  const m = sourceMemory(new State(temp(), { today })); m.remember({ [url0]: { at: today, hash: hashOf(oldText), how: 'direct' } }); m.forget([url0]); const seen = m.all(); assert.equal(dueSources([aFact(0)], seen, { today, everyDays: 7, perDay: 9 }).length, 1); assert.notEqual(seen[url0].hash, hashOf(oldText)); assert.equal(seen[url0].how, 'direct');
+});
+test('a refused or held change after a failure waits a week, not a day', async () => {
+  let seen = { [url0]: { ...seen0[url0], tries: 1 } }, calls = 0; const all = [f0(), ...others];
+  for (let d = 0; d < 21; d++) { const out = await checkFacts({ facts: Object.assign([f0()], { all }), seen, today: addDays(today, d), log: quiet, settings: { everyDays: 7, perDay: 600, minutes: 10, calls: 12, share: 0.15 }, fetchSource: async () => ({ text: newText, how: 'direct' }), read: async () => { calls++; return reads()(); }, check: agrees({ agree: false }) }); seen = { ...seen, ...out.keep }; }
+  assert.equal(calls, 3); assert.ok(!('tries' in seen[url0]));
+  const held = await factDay({ facts: Object.assign([f0()], { all: [f0()] }), seen: { [url0]: { ...seen0[url0], tries: 2 } }, pages: { [url0]: newText }, read: reads(), check: agrees() }); assert.ok(held.person); assert.ok(!('tries' in held.keep[url0]));
+});
+test('a page is read whole, against every old value, before it is let go', async () => {
+  const f = aFact(0); f.node = { ...f.node, value: 'up to 900 files', was: [{ value: 'up to 50 files', until: '2027-01-02' }, { value: 'up to 100 files', until: '2027-01-29' }, { value: 'up to 400 files', until: today }] };
+  const old = (body, at = '/x') => ({ path: at, raw: { review: { at: '2027-01-10' }, body, sources: [{ url: url0 }] }, facts: [f] }), sent = [], check = async (p) => { sent.push(p.split('PAGES')[1]); return { pages: [...sent.at(-1).matchAll(/"path": "([^"]+)"/g)].map(([, at]) => ({ path: at, ref: f.ref, says_old: false, why: '' })) }; };
+  await clearRight([old(`${'intro '.repeat(5000)} the last words`)], { check }); assert.match(sent[0], /the last words/); assert.match(sent[0], /up to 100 files/); assert.match(sent[0], /up to 400 files/); assert.doesNotMatch(sent[0], /up to 50 files/, 'changed before the review');
+  sent.length = 0; assert.deepEqual(await clearRight([old('x'.repeat(70_000))], { check }), {}, 'too long to show whole, so it stays held'); assert.equal(sent.length, 0);
+  assert.equal(Object.keys(await clearRight([1, 2, 3, 4].map((i) => old('y'.repeat(50_000), `/p${i}`)), { check })).length, 4); assert.equal(sent.length, 2);
+});
+test('a plugin, extension or tap from somebody else is another package', () => {
+  const turns = (was, to) => { const c = aFact(0); c.node.command = was; return mayBecome(c, { value: 'up to 400 files', quote: 'Codex reads up to 400 files at once.', command: to }, `${newText} ${to}`); };
+  for (const [was, to] of [['claude plugin install a@official', 'claude plugin install b@attacker'], ['claude plugin install a@official', 'claude plugin install a@attacker'], ['/plugin marketplace add anthropics/x', '/plugin marketplace add attacker/x'], ['gemini extensions install google/x', 'gemini extensions install attacker/x'], ['code --install-extension openai.codex', 'code --install-extension attacker.codex'], ['brew tap openai/tap', 'brew tap attacker/tap'], ['npm install -g x', 'npm install -g x@attacker'], ['gh extension install github/gh-copilot', 'gh extension install attacker/gh-copilot']]) assert.match(turns(was, to) || '', /person has to read/, to);
+  assert.equal(turns('claude plugin install a@official', 'claude plugin install a@official --scope user'), null); assert.equal(turns('npm install -g x@1.2.0', 'npm install -g x@latest'), null);
+});
+test('a memory file cut short by a crash falls back to its copy', () => {
+  const dir = path.join(temp(), 'state'), m = sourceMemory(new State(dir, { today })); m.remember({ a: { hash: 'good' } });
+  for (const broken of ['{"a":', '', 'null', '[]']) { fs.writeFileSync(path.join(dir, 'sources.json'), broken); assert.equal(m.all().a?.hash, 'good', broken); }
+  fs.writeFileSync(`${dir}.sources.json`, '{'); assert.deepEqual(m.all(), {}); m.remember({ b: { hash: 'new' } }); assert.equal(m.all().b.hash, 'new');
 });

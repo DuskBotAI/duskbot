@@ -61,7 +61,7 @@ const isHtml = (type, body) => /html/i.test(type) || /^\s*<(?:!doctype|html)/i.t
 // a page this short is an error or a wall, unless it is a plain text file
 const thin = (how) => (how === 'plain' ? 80 : 400);
 // ── reading only what is public ──
-const inside = (ip) => { const v4 = /^(?:::ffff:)?(\d+)\.(\d+)\.\d+\.\d+$/i.exec(ip); if (v4) { const [x, y] = [Number(v4[1]), Number(v4[2])]; return x === 0 || x === 10 || x === 127 || x >= 224 || (x === 100 && y >= 64 && y < 128) || (x === 169 && y === 254) || (x === 172 && y >= 16 && y < 32) || (x === 192 && (y === 168 || y === 0)) || (x === 198 && (y === 18 || y === 19)); } return !/^[23]/.test(ip); };
+const inside = (ip) => { const v4 = /^(?:::ffff:)?(\d+)\.(\d+)\.(\d+)\.\d+$/i.exec(ip); if (v4) { const [x, y, z] = v4.slice(1).map(Number); return x === 0 || x === 10 || x === 127 || x >= 224 || (x === 100 && y >= 64 && y < 128) || (x === 169 && y === 254) || (x === 172 && y >= 16 && y < 32) || (x === 192 && (y === 168 || (y === 0 && (z === 0 || z === 2)))) || (x === 198 && (y === 18 || y === 19)); } return !/^[23]/.test(ip); };
 async function mustBePublic(u, resolve) {
   const host = u.hostname.replace(/^\[|\]$/g, '');
   if (u.protocol !== 'https:' || u.username || (u.port && u.port !== '443')) throw new Error('leads to an address that is not plain https');
@@ -119,14 +119,18 @@ export const onPage = (quote, text) => { const q = squash(quote); return q.lengt
 // ── what a source may change ──
 // what a line would make a reader run or visit: the packages it installs, the github owners it names, its hosts and its shell marks
 const grab = (s, re) => [...String(s || '').matchAll(re)].map((m) => m[1].toLowerCase());
-const packages = (s) => [...String(s || '').matchAll(/\b(?:npm|pnpm|yarn|bun|pip3?|pipx|uv|uvx|npx|bunx|brew|winget|scoop|choco|cargo|go|gem|apt|apt-get|dnf|snap|docker)\s+([^|&;\n]*)/gi)].flatMap((m) => m[1].toLowerCase().split(/\s+/)).filter((w) => /[a-z]/.test(w) && !w.startsWith('-') && !/^(?:i|install|add|global|tool|run|exec|update|upgrade|uninstall|remove|pull|cask|package|the|a|an|of|or|and|on|in|with|for)$/.test(w)).map((w) => w.replace(/(?<=.)@[\w.^~-]+$/, ''));
+const bareName = (w) => w.replace(/(?<=.)@(?:v?\d[\w.^~-]*|latest|next|beta|stable)$/, '');
+const packages = (s) => [...String(s || '').matchAll(/\b(?:npm|pnpm|yarn|bun|pip3?|pipx|uv|uvx|npx|bunx|brew|winget|scoop|choco|cargo|go|gem|apt|apt-get|dnf|snap|docker)\s+([^|&;\n]*)/gi)].flatMap((m) => m[1].toLowerCase().split(/\s+/)).filter((w) => /[a-z]/.test(w) && !w.startsWith('-') && !/^(?:i|install|add|global|tool|run|exec|update|upgrade|uninstall|remove|pull|cask|package|the|a|an|of|or|and|on|in|with|for)$/.test(w)).map(bareName);
+// plugins, extensions and taps are packages too, and what follows their @ is whose shop they come from
+const plugins = (s) => [...String(s || '').matchAll(/(?:\b(?:plugins?|extensions?|marketplaces?|tap|skills?|mcp|connectors?)\s+(?:marketplace\s+)?|--)(?:(?:install|add|update|upgrade|enable|link|install-extension)(?:\s+|=))?([^|&;\n]*)/gi)].flatMap((m) => m[1].toLowerCase().split(/\s+/)).filter((w) => /^@?[\w.-]+[@/][\w./@-]+$/.test(w) || /^[\w-]+\.[\w-]+$/.test(w)).map(bareName);
 const owners = (s) => grab(s, /(?:github\.com|raw\.githubusercontent\.com|gitlab\.com|ghcr\.io)[/:]([\w.-]+)/gi);
 const hosts = (s) => [...grab(s, /\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})\b(?!\()/gi), ...grab(s, /https?:\/\/([^/\s"'|]+)/gi)];
 const marks = (s) => (String(s || '').match(/\|\|?|&&?|;|\$\(|`|<|>|\bsudo\b|\biex\b|\beval\b/g) || []);
 const isCommand = (s) => /^\s*(?:npm|pnpm|yarn|bun|pip3?|pipx|uvx?|npx|bunx|brew|winget|scoop|choco|cargo|go|gem|apt(?:-get)?|dnf|snap|docker|curl|wget|irm|iwr|git|bash|sh|zsh|powershell|sudo|python3?|node)\b/i.test(String(s || ''));
 function runsNew(was, next, command) {
   const news = (f) => f(next).filter((x) => !f(was).includes(x));
-  if (news(packages).length) return `names another package (${news(packages)[0]})`;
+  if (news(packages).length) return `names another package or plugin (${news(packages)[0]})`;
+  if (news(plugins).length) return `names another package or plugin (${news(plugins)[0]})`;
   if (news(owners).length) return `names another owner (${news(owners)[0]})`;
   if (news(hosts).length) return `names another address (${news(hosts)[0]})`;
   if (command || isCommand(next)) {
@@ -197,6 +201,12 @@ export function apply(moved, today) {
   }
 }
 
+// the sources of values the loop had put in and that main's version replaced
+export function lostValues(before, after) {
+  const now = new Map(after.map((f) => [f.ref, f]));
+  return [...new Set(before.filter((f) => f.node.was && now.has(f.ref) && now.get(f.ref).node[f.key] !== f.node[f.key]).map((f) => now.get(f.ref).url))];
+}
+
 // ── pages that still say the old thing ──
 const numbers = (s) => String(s || '').match(/\$?\d[\d.,]*\d?(?:\s?(?:k|m|gb|mb|tb|%)\b)?/gi) || [];
 const has = (text, words) => new RegExp(`(?<![\\w$.,-])${words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-]|[.,]\\d)`, 'i').test(text);
@@ -219,11 +229,17 @@ export function saysOld(raw, facts, cleared = {}) {
 // facts each page does not really say in their old form: { path: { ref: day } }. no answer means it does say it
 export const SAYS = object({ pages: { type: 'array', items: object({ path: { type: 'string' }, ref: { type: 'string' }, says_old: { type: 'boolean' }, why: { type: 'string' } }) } });
 export const lastDay = (f) => f.node.was.at(-1).until;
+// a page is shown whole or not at all, with every old value since its review
+const PAGE_MOST = 60_000, ONE_CALL = 150_000;
+export const oldValues = (f, since = '') => [...new Set(f.node.was.filter((w) => w.until >= since).flatMap((w) => [w.value, w.command]).filter(Boolean))];
 export async function clearRight(old, { check }) {
-  if (!old.length) return {};
-  const asked = old.map(({ path: at, raw, facts }) => ({ path: at, text: strings(omit(raw, COPY_NOT)).join('\n').slice(0, 14_000), facts: facts.map((f) => ({ ref: f.ref, about: f.name, field: f.field, was: f.node.was.at(-1).value, now: f.node[f.key] })) }));
-  const { pages } = await check(`${brief('truth-page')}\n\nPAGES\n${JSON.stringify(asked, null, 1)}\n`, SAYS), out = {};
-  for (const { path: at, facts } of old) for (const f of facts) { const said = pages.filter((p) => p.path === at && p.ref === f.ref); if (said.length === 1 && !said[0].says_old) (out[at] ??= {})[f.ref] = lastDay(f); }
+  const asked = old.map(({ path: at, raw, facts }) => ({ path: at, text: strings(omit(raw, COPY_NOT)).join('\n'), facts: facts.map((f) => ({ ref: f.ref, about: f.name, field: f.field, was: oldValues(f, raw.review?.at), now: f.node[f.key] })) })).filter((a) => a.text.length <= PAGE_MOST);
+  const calls = [], out = {};
+  for (const a of asked) { const last = calls.at(-1); if (last && last.size + a.text.length <= ONE_CALL) { last.list.push(a); last.size += a.text.length; } else calls.push({ list: [a], size: a.text.length }); }
+  for (const { list } of calls) {
+    const { pages } = await check(`${brief('truth-page')}\n\nPAGES\n${JSON.stringify(list, null, 1)}\n`, SAYS);
+    for (const { path: at, facts } of old.filter((o) => list.some((l) => l.path === o.path))) for (const f of facts) { const said = pages.filter((p) => p.path === at && p.ref === f.ref); if (said.length === 1 && !said[0].says_old) (out[at] ??= {})[f.ref] = lastDay(f); }
+  }
   return out;
 }
 
@@ -232,9 +248,13 @@ export async function clearRight(old, { check }) {
 // folder, for the day that folder is lost
 export function sourceMemory(state) {
   const copy = `${state.dir}.sources.json`; let waiting = {};
-  const all = () => { const kept = state.read('sources.json', null); if (kept) return kept; try { return JSON.parse(fs.readFileSync(copy, 'utf8')); } catch { return {}; } };
+  // a file cut short by a crash is no reason to forget the good one beside it
+  const whole = (read) => { try { const kept = read(); return kept && typeof kept === 'object' && !Array.isArray(kept) ? kept : null; } catch { return null; } };
+  const all = () => whole(() => state.read('sources.json', null)) || whole(() => JSON.parse(fs.readFileSync(copy, 'utf8'))) || {};
   const remember = (more) => { const next = { ...all(), ...more }; state.write('sources.json', next); if (!state.dry) { fs.writeFileSync(`${copy}.tmp`, JSON.stringify(next) + '\n', { mode: 0o600 }); fs.renameSync(`${copy}.tmp`, copy); } };
   return { all, remember,
+    // these are read again first thing, whatever their text says
+    forget(urls) { remember(Object.fromEntries(urls.map((u) => [u, { ...omit(all()[u] || {}, ['tries']), at: '', hash: 'read again' }]))); },
     take(keep, moved) { const urls = new Set(moved.map((m) => m.url)); remember(Object.fromEntries(Object.entries(keep).filter(([u]) => !urls.has(u)))); waiting = Object.fromEntries(Object.entries(keep).filter(([u]) => urls.has(u))); },
     // a change the site's own checks refuse comes back in a few days, not every morning
     postpone(today) { remember(Object.fromEntries(Object.keys(waiting).map((u) => { const was = all()[u]; return [u, { ...was, at: today, tries: (was?.tries || 0) + 1 }]; }))); waiting = {}; },
@@ -272,10 +292,10 @@ export async function checkFacts({ facts, seen, today, settings, fetchSource, re
   await Promise.all(Array.from({ length: Math.min(8, lanes.length) }, async () => { while (lanes.length) for (const [i, d] of lanes.shift().entries()) {
     if (late(0.5)) return;
     if (i) await sleep(gapMs);
-    const was = seen[d.url] || {}, got = await fetchSource(d.url, was.how || null, hasMoney(d.facts));
+    const was = seen[d.url] || {}, calm = omit(was, ['tries']), got = await fetchSource(d.url, was.how || null, hasMoney(d.facts));
     count.sources++;
-    if (got.dead) { count.dead++; const dead = (was.dead || 0) + 1; keep[d.url] = { ...was, at: today, dead }; notes.push(`a source is gone (${got.dead}), so ${d.facts.length} facts rest on nothing: ${d.url}`); continue; }
-    if (got.blocked) { count.blocked++; const fails = (was.fails || 0) + 1; keep[d.url] = { ...was, at: today, fails }; if (fails >= 2) notes.push(`a source could not be read ${fails} weeks in a row (${got.blocked}): ${d.url}`); continue; }
+    if (got.dead) { count.dead++; const dead = (was.dead || 0) + 1; keep[d.url] = { ...calm, at: today, dead }; notes.push(`a source is gone (${got.dead}), so ${d.facts.length} facts rest on nothing: ${d.url}`); continue; }
+    if (got.blocked) { count.blocked++; const fails = (was.fails || 0) + 1; keep[d.url] = { ...calm, at: today, fails }; if (fails >= 2) notes.push(`a source could not be read ${fails} weeks in a row (${got.blocked}): ${d.url}`); continue; }
     const hash = hashOf(got.text), next = { at: today, hash, how: got.how };
     // the first look only remembers the page: its facts were read by hand on their checked day. one older than two weeks is read now
     if (!was.hash && d.facts.every((f) => daysBetween(f.node.checked || '2000-01-01', today) <= 14)) { count.first++; keep[d.url] = next; } else if (was.hash === hash && !was.tries) { count.same++; keep[d.url] = next; } else {
@@ -297,7 +317,7 @@ export async function checkFacts({ facts, seen, today, settings, fetchSource, re
       moved.push(...out.moved); refused.push(...out.refused.map((r) => ({ ...r, url: d.url })));
       if (out.gone.length) notes.push(`${out.gone.length} facts are not on their source any more, kept as they were: ${out.gone.slice(0, 4).join(', ')} (${d.url})`);
       // a refused change is read again next week, so its old hash stays
-      keep[d.url] = out.refused.length ? { ...seen[d.url], at: today, how: d.next.how } : d.next;
+      keep[d.url] = out.refused.length ? { ...omit(seen[d.url] || {}, ['tries']), at: today, how: d.next.how } : d.next;
     } catch (err) {
       const out = err instanceof BudgetSpent || err.down;
       if (!out) { const tries = (seen[d.url]?.tries || 0) + 1; keep[d.url] = { ...seen[d.url], at: today, tries }; if (tries >= 3) notes.push(`the readers failed ${tries} times on ${d.url}: ${err.message.slice(0, 100)}`); }
@@ -319,7 +339,7 @@ export async function checkFacts({ facts, seen, today, settings, fetchSource, re
   for (const [file, n, of] of files) held.push(`${n} of ${of} facts in ${file}.json`);
   const stop = (m) => pages.some(([u]) => u === m.url) || files.some(([f]) => f === m.fact.file);
   // what is held is looked at again next week, with its old page remembered
-  for (const m of moved.filter(stop)) keep[m.url] = { ...seen[m.url], at: today };
+  for (const m of moved.filter(stop)) keep[m.url] = { ...omit(seen[m.url] || {}, ['tries']), at: today };
   const person = held.length ? `${held.join(', ')} would have changed within 7 days, so those were left as they are; the other facts went on` : null;
   if (person) notes.push(person);
   return { moved: moved.filter((m) => !stop(m)), refused, notes, keep, count, person };

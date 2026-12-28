@@ -48,14 +48,17 @@ export function merge3(base, ours, theirs) {
   return out;
 }
 
-// facts files: one fact is one thing, so its value never ends up beside the other side's source or date. main wins a clash.
-// the loop never adds or drops a fact, so a list is main's, with the loop's newer version of each entry main left alone
+// facts files: one fact is one thing, so its value never ends up beside the other side's source or date. main wins a clash,
+// but a side that only wrote a new date on a fact did not change it. the loop never adds or drops a fact, so a list is main's,
+// with the loop's version of each entry main left alone
 export function mergeFacts(base, ours, theirs) {
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), plain = (v) => v && typeof v === 'object' && !Array.isArray(v), one = (v) => plain(v) && ('value' in v || 'quote' in v);
+  const plain = (v) => v && typeof v === 'object' && !Array.isArray(v), one = (v) => plain(v) && ('value' in v || 'quote' in v);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), undated = (v) => (one(v) ? { ...v, checked: '' } : v), alike = (a, b) => same(undated(a), undated(b));
   if (same(ours, base)) return theirs;
   if (same(theirs, base)) return ours;
-  if (Array.isArray(theirs) && Array.isArray(ours) && Array.isArray(base)) return theirs.map((t) => { const i = base.findIndex((b) => same(b, t)); return i >= 0 && i < ours.length ? ours[i] : t; });
-  if (!plain(theirs) || !plain(ours) || one(theirs) || one(ours)) return theirs;
+  if (one(theirs) || one(ours)) return alike(theirs, base) && !alike(ours, base) ? ours : theirs;
+  if (Array.isArray(theirs) && Array.isArray(ours) && Array.isArray(base)) return theirs.map((t) => { const i = base.findIndex((b) => alike(b, t)); return i >= 0 && i < ours.length ? mergeFacts(base[i], ours[i], t) : t; });
+  if (!plain(theirs) || !plain(ours)) return theirs;
   return Object.fromEntries(Object.keys(theirs).map((k) => [k, k in ours ? mergeFacts(base?.[k], ours[k], theirs[k]) : theirs[k]]));
 }
 

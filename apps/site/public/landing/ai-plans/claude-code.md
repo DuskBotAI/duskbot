@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-code
 
 claude pro includes claude code for $20 a month or $200 up front for a year. max costs $100 a month and ultra costs $200 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-code#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-code#how-made) · [Deutsch](https://dusk.bot/de/claude-code-kosten) · [Português](https://dusk.bot/pt-br/claude-code-preco)
 
 sign in with your claude account to use your plan's allowance. if you use an api key, anthropic bills by the token even when you have usage left. [2]
 

@@ -10,7 +10,7 @@ dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, cl
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-your-ai-subscription#how-made)
 
-dusk bot fits if you want several bots, each with its own job and memory, and no second ai bill. it runs each vendor's own command-line app, such as codex or claude code, and you sign in there yourself. personal use costs $0. [15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.
+dusk bot fits if you want several bots with their own jobs and no second ai bill. it runs each vendor's own command-line app, such as codex, claude code or google's antigravity cli, and you sign in there yourself. personal use costs $0. [15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.
 
 ## what the vendor pages say about sign-in
 
@@ -45,7 +45,7 @@ dusk is independent. anthropic, openai, google and xai do not own, fund or affil
 
 **openclaw and hermes agent both take a chatgpt plan.** openai lists them for eligible go, plus, pro and business accounts, and lets you cap each app's weekly share. [3] pick one of them if that cap matters to you. dusk bot isn't on openai's list; it runs openai's own codex cli. [3]
 
-a claude plan works wherever you sign in to the unmodified claude code app yourself. [1] for whatsapp or a self-hosted open-source agent, start with the [openclaw comparison](https://dusk.bot/alternatives/openclaw).
+for claude, openclaw can use a claude code sign-in on the same computer, though anthropic may charge extra for it. [10] the [openclaw comparison](https://dusk.bot/alternatives/openclaw) covers whatsapp and open-source picks.
 
 ## can i use my claude pro or max plan in another app?
 

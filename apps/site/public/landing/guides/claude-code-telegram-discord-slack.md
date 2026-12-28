@@ -10,7 +10,7 @@ url: https://dusk.bot/guides/claude-code-telegram-discord-slack
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-code-telegram-discord-slack#how-made)
 
-discord and imessage work the same way. it's a research preview, and it answers only while that session is open on a computer that's on. the old slack app is retired. to text a bot with a memory and a schedule instead, use dusk bot, the desktop app we make.
+discord and imessage work the same way. it's a research preview, and it answers only while that session is open on a computer that's on. for slack, team and enterprise plans have claude tag. to text a bot with a memory and a schedule instead, use dusk bot, the desktop app we make.
 
 ## every route, side by side
 

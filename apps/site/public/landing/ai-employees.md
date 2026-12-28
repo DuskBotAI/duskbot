@@ -6,11 +6,11 @@ url: https://dusk.bot/ai-employees
 
 # what are ai employees and how much do they cost?
 
-an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes. a dusk bot work license costs $12 a month on your computer. [1]
+an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-employees#how-made)
 
-we make dusk bot, a desktop app, for people who want to choose the ai for each role. [8] if you prefer ready-made roles, sintra costs $48.50 month to month. [3] start with a weekly task you can verify in two minutes.
+dusk bot, the desktop app we make, costs $12 a month for work on your computer. [1] it suits people who want to choose the ai for each role. [8] your ai provider bills you separately. if you prefer ready-made roles, sintra costs $48.50 month to month. [3] start with a weekly task you can verify in two minutes.
 
 ## how much does an ai employee cost per month?
 

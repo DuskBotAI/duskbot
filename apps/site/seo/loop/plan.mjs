@@ -1,5 +1,6 @@
 // picks the day's few changes. no model decides here: every action gets a score, the extra visits it could bring in 28
 // days, so the same data always gives the same plan
+import { isForeign } from '../languages/words.mjs';
 import { decide } from '../jobs/prune-report.mjs';
 import { daysBetween, PACE } from './config.mjs';
 import { familyOf, familyOfPage, isMoneyFamily, weigh } from './families.mjs';
@@ -193,7 +194,8 @@ export function buildPlan({ snapshot, records, ledger, tries = [], growth, today
   for (const [path, w] of wanted) if (free(path) && (typeOf(path) || typeNamed.get(path)) && w.score > 1) add({ kind: 'new', family: familyOf(w.queries[0].q), type: typeOf(path) || typeNamed.get(path), path, score: w.score, queries: list(w.queries), questions: w.queries.map((q) => q.q).filter(isQuestion), why: `${w.queries.reduce((n, q) => n + q.volume, 0)} searches a month and no page for them` });
   const loose = new Map(), ours = isOurs;
   const note = (q, weight, extra = {}) => loose.set(q, { q, ...loose.get(q), ...extra, weight: (loose.get(q)?.weight || 0) + weight });
-  for (const p of Object.values(snapshot.pages)) for (const q of p.queries) if (!homed.has(q.q) && ours(q.q) && tokens(q.q).length >= 2 && !fits(q.q, bestFit(q.q, all).fit)) note(q.q, q.impressions * ctrAt(5) + (isAssistant(q.q) ? 2 : 0), { impressions: q.impressions, position: q.position });
+  // a search answered by a page in another language (seo/languages) needs no english page
+  for (const [path, p] of Object.entries(snapshot.pages)) if (!isForeign(path)) for (const q of p.queries) if (!homed.has(q.q) && ours(q.q) && tokens(q.q).length >= 2 && !fits(q.q, bestFit(q.q, all).fit)) note(q.q, q.impressions * ctrAt(5) + (isAssistant(q.q) ? 2 : 0), { impressions: q.impressions, position: q.position });
   for (const k of homeless) if (ours(k.q)) note(k.q, demandOf(k, 0) + (k.rivals || 0) * 1.5, { volume: k.volume, kd: k.kd });
   for (const q of missed) if (!fits(q, bestFit(q, all).fit)) note(q, 1);
   for (const c of clusters([...loose.values()])) {

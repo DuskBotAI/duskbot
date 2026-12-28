@@ -13,7 +13,7 @@
     "best self-hosted ai",
     "open source self hosted ai agent"
   ],
-  "answer": "a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads.[^32] dusk bot, which we make, suits people who want several bots with separate memories.[^18] personal use costs $0 and work use $12 a month.[^15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model.[^1][^13] to run the chat model there too, it needs at least 8 gib.[^10] to search files offline, use localai with a local model.[^14][^19]",
+  "answer": "a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads.[^32] dusk bot, which we make, suits people who want several bots with separate memories.[^18] personal use costs $0 and work use $12 a month.[^15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model.[^1][^13] with a local chat model it needs 8 gib.[^10] to search files offline, use localai with a local model.[^14][^19]",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",

@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/grok
 
 grok has a $0 plan with limited chat and image generation. [1] in the us, plus costs $8 a month, premium $30, super $100 and ultra $200. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok#how-made) · [Deutsch](https://dusk.bot/de/grok-kosten)
 
 premium is the first plan with grok bot, xai's agent app. [1] paying yearly saves about 17% on any paid personal plan. [2]
 

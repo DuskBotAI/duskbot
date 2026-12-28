@@ -10,7 +10,7 @@ url: https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
 
-in dusk bot, the desktop app we make, a new bot starts on **Full access**. emails sent through connected apps wait for your approval. messages, comments and posts can go out without asking, up to 25 a day. the email rule doesn’t cover a click on **Send** in a browser. [2]
+in dusk bot, the desktop app we make, a new bot starts on **Full access**. by default, emails sent through connected apps wait for your approval, except some outlook actions. messages, comments and posts can go out without asking, up to 25 a day. no rule covers a click on **Send** in a browser. [2]
 
 ## how do i know if an ai agent has too much access?
 
@@ -58,11 +58,11 @@ one app approval can last up to 24 hours in the same session. it expires after 2
 
 ## which ai agent apps ask before sending an email?
 
-**dusk bot does, for email sent through a connected app.** the email waits on a card you can read and edit, even at **Full access**, the default. the exception is **Allow a daily amount**, which lets emails go too. [2]
+**openbot by copilotkit and dusk bot both do.** openbot asks by default, in its own browser and in connected apps. [6] dusk bot, which we make, asks for email sent through a connected app. the email waits on a card you can read and edit, even at **Full access**, the default. [2]
 
-messages, comments and posts can go out without asking, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
+in dusk bot, messages, comments and posts can go out without asking, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**. if you choose **Allow a daily amount**, emails go out too.
 
-none of this covers a send button the bot clicks on a web page, or outlook's send draft, reply all and forward. to approve sends in the bot's browser too, choose openbot by copilotkit. [6]
+the email card doesn't cover a send button the bot clicks on a web page, or outlook's send draft, reply all and forward. to approve sends in the browser too, choose openbot. [6]
 
 ## what can dusk bot do without asking?
 

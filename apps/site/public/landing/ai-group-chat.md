@@ -28,7 +28,7 @@ one question, and each bot in the group answers for its own job. demo data.
 
 ## how do you set up a group chat with several ais?
 
-this is a room of separate bots, not a model picker: each has its own job, permissions and ai account. it runs on macos, windows and linux (beta).
+this is a room of separate bots, not a model picker: each has its own job, permissions and choice of ai. dusk bot runs on macos, windows and linux (beta).
 
 1. make one bot per job through **new bot**, and pick an ai for each.
 2. put the bots in a group. each keeps its own ai and permissions. [1]
@@ -37,7 +37,7 @@ this is a room of separate bots, not a model picker: each has its own job, permi
 
 **a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out. every bot that answers also uses its own ai plan.
 
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent), [discord](https://dusk.bot/integrations/discord)
+see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
 
 ## room one: a writing desk
 
@@ -48,6 +48,8 @@ group instructions: "the writer proposes wording. the editor checks clarity and 
 start with: "@writer, shorten this introduction for a new reader. keep the claims. @editor, wait for my review request." then ask the editor to compare it with the original.
 
 pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
+
+see also: [discord](https://dusk.bot/integrations/discord)
 
 **one draft, passed round the room**
 

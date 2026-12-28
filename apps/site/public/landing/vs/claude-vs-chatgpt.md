@@ -8,7 +8,7 @@ url: https://dusk.bot/vs/claude-vs-chatgpt
 
 pick claude if you write reports from a stack of documents. pick chatgpt if you need original illustrations or want to share a whole project with a coauthor. [7] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/claude-vs-chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/claude-vs-chatgpt#how-made) · [Deutsch](https://dusk.bot/de/claude-oder-chatgpt) · [Português](https://dusk.bot/pt-br/claude-ou-chatgpt)
 
 both have a free plan, and claude pro and chatgpt plus each cost $20 a month. [15] [23] claude free holds up to five projects. [1] chatgpt free sets no project cap, but each holds only five files. [2]
 

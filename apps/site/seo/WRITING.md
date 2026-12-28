@@ -164,6 +164,12 @@ What an independent reviewer had to correct on the first 17 pages, so do not rep
 
 `node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.
 
+## pages in other languages
+
+German and Brazilian Portuguese pages are in `seo/languages/<lang>/<name>.json`, apart from `seo/pages`, so the daily loop never rewrites them. Each is written for that reader, not translated. `en` names the english page it pairs with; the build adds hreflang to both. Prices are named the same way (`{{claude.pro.month}}`), and what a buyer in that country sees is under `local` in `plans.json` (`{{local.de.chatgpt.plus.month}}`), read every day from that country. Never write that two prices are equal or one is half the other: print the sum (`{{ratio a b}}`). The labels around a page are in `seo/languages/words.mjs`. Only `"review": {"status": "approved"}` goes out, after one reader checked the language and another the facts.
+
+`node build-pages.mjs ../.. && node seo/languages/check.mjs` must print `all checks pass`.
+
 ## claims the build refuses
 
 Never imply that an AI vendor endorses, approves or partners with Dusk Bot, and never call any AI free or unlimited (the

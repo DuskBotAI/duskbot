@@ -10,7 +10,7 @@ dusk bot, which we make, is a manus alternative that runs on your own computer: 
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/manus#how-made)
 
-dusk bot fits if you want bots that keep a job and a memory, on the ai you choose. chats and files stay on your disk. your prompts still go to your ai provider unless you run a local model. personal use costs $0. [2] pick manus for finished slides, websites and research made in its cloud. [4]
+dusk bot fits if you want bots that keep a job and a memory, on the ai you choose. chats and files stay on your disk. your ai provider still sees your prompts and bills you separately, unless you run a local model. personal use costs $0. [2] pick manus for finished slides and websites made in its cloud. [11]
 
 ## the short version
 
@@ -119,6 +119,7 @@ read the september 2026 independence report alongside the original announcement.
 8. [dusk routines](https://dusk.bot/docs/routines)
 9. [dusk phone pairing](https://dusk.bot/docs/phone)
 10. [global times: manus resumes independent operations](https://www.globaltimes.cn/page/202609/1369553.shtml), checked 12 november 2026
+11. [manus homepage: slides and websites](https://manus.im/), checked 29 december 2026
 
 ## read next
 

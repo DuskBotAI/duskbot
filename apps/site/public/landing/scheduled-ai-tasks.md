@@ -10,7 +10,7 @@ in claude chat, describe the job and when to repeat it, then click **Schedule**.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/scheduled-ai-tasks#how-made)
 
-cowork can run while your laptop sleeps unless you select a local folder. [2] to schedule across several ais in one place, use dusk bot, the desktop app we make: each bot has its own ai and routines. on your computer they stop when it sleeps. [8] for daily briefings, chatgpt free allows 3 active tasks. [1]
+it can run while your laptop sleeps unless you select a local folder. [2] to schedule across several ais, use dusk bot, the desktop app we make: each bot has its own ai and routines. those stop when your computer sleeps, unless you use dusk cloud. [8] for daily briefings, chatgpt free allows 3 active tasks. [1]
 
 ## how many tasks can i schedule and what does it cost?
 

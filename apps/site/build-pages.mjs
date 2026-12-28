@@ -12,6 +12,7 @@ import { buildSeo, seoFooter } from './seo/build-seo.mjs';
 import { writeSitemaps, robotsTxt, llmsTxt } from './seo/sitemaps.mjs';
 import { pageMarkdown } from './seo/page-markdown.mjs';
 import { buildStatus, statusRedirects } from './status/pages.mjs';
+import { LANGS, alternates, buildLanguages, languageLinks, loadPages } from './seo/languages/build.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, 'public', 'landing');
@@ -260,32 +261,35 @@ const ogCard = (name) => {
   if (!has(`art/og6/${c.id}.jpg`)) throw new Error(`the share card art/og6/${c.id}.jpg is not drawn: python3 art-src/og6/render.py`);
   return { wide: `/art/og6/${c.id}.jpg`, alt: c.alt };
 };
+// the pages in other languages (seo/languages), and which address says the same in which language, for hreflang
+const FOREIGN = WAITLIST_HOME ? [] : loadPages(), HREFLANG = alternates(FOREIGN);
 const ld = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 // page: its name (home, download, docs ...); at: its address on the site; section: the nav item it sits under;
 // kind: extra classes on <main>; scripts, styles: more files after the shared ones; jsonld: structured data for search engines
 // email_off: cloudflare's scrape shield email obfuscation leaves addresses between these comments as written, so crawlers
 // and pages without js see hello@dusk.bot instead of [email protected]
-export function layout({ title, description, body, page, at, section = page, og = section, ogImage: ogFile, ogType = 'website', ogAlt, kind = '', scripts = [], styles = [], jsonld = [], noindex = false }) {
+export function layout({ title, description, body, page, at, section = page, og = section, ogImage: ogFile, ogType = 'website', ogAlt, kind = '', scripts = [], styles = [], jsonld = [], noindex = false, lang = null }) {
+  const L = lang ? LANGS[lang] : null, say = (label) => L?.site[label] ?? label;
   const home = page === 'home';
   const card = ogFile ? { wide: ogFile, alt: ogAlt } : ogCard(og);
   const address = at ?? (home ? '/' : `/${page}`);
   const here_ = (href) => (href === address ? ' aria-current="page"' : href === `/${section}` ? ' class="is-here"' : '');
-  const links = (list) => list.map(([href, label]) => `<a href="${href}"${here_(href)}>${label}</a>`).join('');
-  const foot = ([head, list]) => `<div><h2>${head}</h2>${list.map(([href, label]) => `<a href="${href}"${href === address ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>`;
+  const links = (list) => list.map(([href, label]) => `<a href="${href}"${here_(href)}>${say(label)}</a>`).join('');
+  const foot = ([head, list]) => `<div><h2>${say(head)}</h2>${list.map(([href, label]) => `<a href="${href}"${href === address ? ' aria-current="page"' : ''}>${say(label)}</a>`).join('')}</div>`;
   const brand = '<a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a>';
   const css = home ? ['site.css', 'motion-kit-v2.css', 'home.css', ...(has('home-window.css') ? ['home-window.css'] : [])] : ['site.css', 'pages.css', ...styles.filter(has)];
   const tail = home
     ? `<script src="${stamped('motion.min.js')}" defer></script>\n<script src="${stamped('motion-kit-v2.js')}" defer></script>\n<script src="${stamped('home.js')}" defer></script>${has('mascot.js') ? `\n<script src="${stamped('mascot.js')}" defer></script>` : ''}\n<script src="${stamped('site.js')}" defer></script>`
     : ['mascot.js', 'site.js', 'pages.js', ...scripts].filter(has).map((file) => `<script src="${stamped(file)}" defer></script>`).join('\n');
   return `<!doctype html>
-<html lang="en">
+<html lang="${L ? L.tag : 'en'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#ffffff">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">\n<link rel="alternate" type="text/markdown" href="${address === '/' ? '/index' : address}.md">`}
+<meta name="theme-color" content="#ffffff">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">\n<link rel="alternate" type="text/markdown" href="${address === '/' ? '/index' : address}.md">${(HREFLANG.get(address) || []).map(([tag, to]) => `\n<link rel="alternate" hreflang="${tag}" href="${SITE_URL}${to}">`).join('')}`}
 <meta property="og:site_name" content="dusk bot">
 <meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${SITE_URL}${address}">
@@ -308,17 +312,17 @@ ${css.map((file) => `<link rel="stylesheet" href="${stamped(file)}">`).join('\n'
 </head>
 <body${home ? ' class="is-home"' : ''}>
 <!--email_off-->
-<a class="skip" href="#main">skip to the page</a>
-<header class="bar">${brand}<nav aria-label="main">${links(NAV)}<a class="cta" href="${APP_URL}/">sign in</a></nav><details class="menu"><summary><span class="vh">menu</span><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="every page">${links(MENU)}<a class="cta" href="${APP_URL}/">sign in</a></nav></details></header>
+<a class="skip" href="#main">${L ? L.skip : 'skip to the page'}</a>
+<header class="bar">${brand}<nav aria-label="${L ? L.main : 'main'}">${links(NAV)}<a class="cta" href="${APP_URL}/">${say('sign in')}</a></nav><details class="menu"><summary><span class="vh">${L ? L.menu : 'menu'}</span><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="${L ? L.every : 'every page'}">${links(MENU)}<a class="cta" href="${APP_URL}/">${say('sign in')}</a></nav></details></header>
 <main id="main" class="${home ? 'home' : `inner${kind ? ' ' + kind : ''}`}">
 ${macros(body).replace(/(src=")\/(art\/[\w./-]+)"/g, (_, lead, file) => `${lead}${stamped(file)}"`)}
 </main>
 <footer class="foot">
 <div class="foot-in">
-<div class="foot-brand">${brand}<p>a team of ai bots that runs where you want it to.</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
+<div class="foot-brand">${brand}<p>${L ? L.tagline : 'a team of ai bots that runs where you want it to.'}</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
 ${FOOT.map(foot).join('\n')}
 </div>
-<p class="foot-fine"><span data-dusk>made at dusk. the bots did most of it.</span>${home ? ' the bots, chats and numbers shown on this page are samples.' : ''}</p>
+<p class="foot-fine">${L ? `<span>${L.fine}</span>` : '<span data-dusk>made at dusk. the bots did most of it.</span>'}${home ? ' the bots, chats and numbers shown on this page are samples.' : ''}</p>
 </footer>
 ${trackerTag()}${tail}
 <!--/email_off-->
@@ -483,11 +487,14 @@ for (const [name, colour] of CREW) fs.writeFileSync(path.join(bots_, `${name}.sv
 fs.writeFileSync(path.join(bots_, 'kit-white.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400" shape-rendering="crispEdges">${pixelBot('kit').replace('fill="#fff" d', 'fill="#212121" d').replace('currentColor', '#fff')}</svg>\n`);
 
 const docs = buildDocs({ here, site, markdown, layout, macros, strip, slug, text, write, esc, icon });
-const seo = buildSeo({ site, markdown, layout, macros, text, write, esc, icon, bot, SITE_URL, release, waitlistHome: WAITLIST_HOME, sameAs: SAME_AS });
+const seo = buildSeo({ site, markdown, layout, macros, text, write, esc, icon, bot, SITE_URL, release, waitlistHome: WAITLIST_HOME, sameAs: SAME_AS, languageLinks: (at) => languageLinks(HREFLANG, at) });
 
 // the "is it down" pages, which server.js fills in live (status/)
 const statusCards = (at) => { const c = OG6.find((x) => x.status === at); if (!c || !has(`art/og6/${c.id}.jpg`)) throw new Error(`${at}: no share card (python3 art-src/og6/render.py)`); return { ogImage: `/art/og6/${c.id}.jpg`, ogAlt: c.alt }; };
 if (!WAITLIST_HOME) buildStatus({ site, layout, write, SITE_URL, cards: statusCards, sameAs: SAME_AS });
+
+// the pages in other languages, after the english ones they point at
+buildLanguages({ pages: FOREIGN, site, layout, write, SITE_URL, markdown, esc, text, bot, card: ogCard('home'), builtPaths: new Set(built.map((b) => b.address)), sameAs: SAME_AS });
 
 // the rest of what a site answers: where robots may go, every page, the installable-app manifest, and the short addresses
 fs.writeFileSync(path.join(site, 'robots.txt'), robotsTxt(SITE_URL));

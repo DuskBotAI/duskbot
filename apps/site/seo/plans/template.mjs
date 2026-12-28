@@ -26,7 +26,7 @@ export function worth(price, hour, mins) {
 }
 export function planBlocks({ esc, table, srcRefs, day }) {
   const short = (iso) => `<time datetime="${iso}">${day(iso).replace(/ ([a-z]{3})[a-z]* /, ' $1 ')}</time>`;
-  const newest = entries(PLANS).map(({ entry: e }) => e.checked).sort().at(-1);
+  const newest = entries({ vendors: PLANS.vendors }).map(({ entry: e }) => e.checked).sort().at(-1);
   // a value last read before the newest read carries its own day, right beside it
   const dated = (html, ...list) => { const old = list.filter((e) => e?.checked && e.checked < newest).map((e) => e.checked).sort()[0]; return old ? `${html} <small>(read ${short(old)})</small>` : html; };
   const none = (e) => (e?.note ? esc(e.note) : NONE);
@@ -68,7 +68,7 @@ export function planBlocks({ esc, table, srcRefs, day }) {
     // dated changes: what the vendor announced, then every value our own record has seen change
     changes: (r, s, h) => {
       const said = s.vendors.flatMap((v) => PLANS.vendors[v].changes.map((c) => [c.date, esc(PLANS.vendors[v].name.toLowerCase()), `"${esc(c.what.value)}"${oneRef(r, c.what.source)}`]));
-      const seen = entries(PLANS).filter(({ ref, entry: e }) => s.vendors.includes(ref.split('.')[0]) && e.history?.length && e.read).flatMap(({ ref, entry: e }) => e.history.map((x, i) => [x.until, esc(PLANS.vendors[ref.split('.')[0]].name.toLowerCase()), `${esc(nameOf(ref))}: from ${esc(count(x.value))} to ${esc(count((e.history[i + 1] || e).value))}`]));
+      const seen = entries({ vendors: PLANS.vendors }).filter(({ ref, entry: e }) => s.vendors.includes(ref.split('.')[0]) && e.history?.length && e.read).flatMap(({ ref, entry: e }) => e.history.map((x, i) => [x.until, esc(PLANS.vendors[ref.split('.')[0]].name.toLowerCase()), `${esc(nameOf(ref))}: from ${esc(count(x.value))} to ${esc(count((e.history[i + 1] || e).value))}`]));
       const rows = [...said, ...seen].sort((a, b) => b[0].localeCompare(a[0]));
       const when = (d) => (d.length === 7 ? day(`${d}-01`).replace(/^\d+ /, '') : short(d));
       return `${rows.length ? table(['when', 'who', 'what changed'], rows.map(([d, ...x]) => [when(d), ...x]), label(r, h)) : ''}<p class="seo-fact">our own record of these prices starts on 28 december 2026. ${seen.length ? '' : 'nothing here has changed since. '}when one does, the old value stays here with its dates.</p>`;
@@ -135,7 +135,7 @@ export function planBlocks({ esc, table, srcRefs, day }) {
 <p class="seo-fact" data-calc-note>shown for ${esc(job.name.replace(/^one /, 'a '))}, ${times} times a month: ${count(job.input)} tokens in, ${job.cached * 100}% of them from cache, ${count(job.output)} out, longest prompt ${count(job.prompt)}.</p>${jobNote()}`;
   }
 
-  const dates = () => entries(PLANS).map(({ entry: e }) => e.checked).sort();
+  const dates = () => entries({ vendors: PLANS.vendors }).map(({ entry: e }) => e.checked).sort();
   // when the index was last read, said plainly: the day, and how many values are older than it
   function lastRead() {
     const all = dates(), late = all.filter((d) => d < newest).length;

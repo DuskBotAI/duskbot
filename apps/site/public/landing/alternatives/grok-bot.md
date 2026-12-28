@@ -10,7 +10,7 @@ dusk bot, which we make, is a grok bot alternative that costs $0 for personal us
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
 
-dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan. it can import a grok bot with its skills, memories and paused routines. bots stop when your computer sleeps. [39] rakazo is open source, with hosting and ai from $20 a month. [23] [21] to keep your chats too, use openmausbot's desktop connector. [34]
+dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan. it can import a grok bot with its skills, memories and paused routines. bots stop when your computer sleeps. [39] rakazo is open source, with hosting and ai for $20, billed monthly. [23] [21] to keep your grok bot chats, use openmausbot's desktop connector. [34]
 
 ## the short version
 
@@ -87,7 +87,7 @@ if you’d buy claude pro only for mausbot, grok bot wins on price. premium alon
 
 starter includes 100 computer-hours a month. each hour on a small computer counts as half an hour. the allowance resets on the first of each month, utc. [19]
 
-rakazo standard costs $20 a month including ai and $7.50 of computer time. idle time doesn’t count. [21]
+rakazo standard costs $20 a month. that includes $20 of credits, spent on ai and the bot’s computer. idle time doesn’t count. [21]
 
 ## which alternatives work with my chatgpt or claude plan?
 
@@ -201,7 +201,7 @@ dusk cloud wakes to run routines on time and includes models. [5] [7] you can al
 18. [openclaw faq: hardware and hosting](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 28 december 2026
 19. [mausbot pricing](https://mausbot.com/pricing), checked 28 december 2026
 20. [openmausbot licensing](https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md), checked 28 december 2026
-21. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+21. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 22. [rakazo model subscriptions](https://rakazo.com/docs/model-subscriptions), checked 28 december 2026
 23. [rakazo repository](https://github.com/elie222/rakazo), checked 28 december 2026
 24. [turnstone pricing](https://turnstone.bot/pricing), checked 28 december 2026

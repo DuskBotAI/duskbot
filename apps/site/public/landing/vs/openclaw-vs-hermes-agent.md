@@ -118,7 +118,9 @@ keep either app up to date, read skills before installing them and keep the gate
 
 ## what if i want several bots with separate jobs?
 
-**dusk bot can bring in bots from both openclaw and hermes agent.** each one keeps its own memory and ai, and they can work together in a group chat. personal use on your computer costs $0. [32]
+**openclaw can already run several separate agents behind one gateway.** [6] dusk bot does it in a desktop app, and you pick a different ai for each bot. they can work together in a group chat.
+
+it can bring in bots from both openclaw and hermes agent. personal use on your computer costs $0. [32]
 
 stay with openclaw or hermes if you need whatsapp or open-source software. dusk bot has no whatsapp, and its code is source-available. [32]
 

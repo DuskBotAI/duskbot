@@ -10,7 +10,7 @@ dusk bot, which we make, is a desktop app for running a team of ai agents that w
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · [how we made this](https://dusk.bot/ai-teammates#how-made)
 
-in a group, dusk bots hand work to each other by @mention. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. [2] it fits solo founders and small teams. personal use costs $0. work use needs a license. [5]
+in a group, dusk bots hand work to each other by @mention. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. [2] it fits founders and small teams. personal use costs $0, and a work license is $12 a month. [5]
 
 ## fill a gap, not a roster
 

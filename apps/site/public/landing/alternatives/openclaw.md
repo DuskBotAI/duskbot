@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/openclaw
 
 # which openclaw alternative should i use?
 
-dusk bot, which we make, is an openclaw alternative: a desktop app for separate bots on your existing chatgpt or claude plan. [11] personal use of dusk bot costs $0. [26]
+dusk bot, which we make, is an openclaw alternative: a desktop app for several bots, each with its own job, on your chatgpt or claude plan. [11]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made) · [Deutsch](https://dusk.bot/de/openclaw-alternative)
 
-its routines stop when your computer sleeps. [27] for whatsapp, hermes agent is the closest open-source match. [1] rakazo imports your schedules. in hermes you recreate them. [5] [2] both offer hosting with ai from $20 a month. [1] [3]
+personal use of dusk bot costs $0. [26] its routines stop when your computer sleeps. [27] for whatsapp, hermes agent is the closest open-source match. [1] rakazo imports your schedules. in hermes you recreate them. [5] [2] both offer hosting with ai for $20, billed monthly. [1] [3]
 
 ## the short version
 
@@ -42,7 +42,7 @@ if you want to stop managing a server, compare the hosted prices. switching to a
 
 ## what is easier to set up than openclaw?
 
-**dusk bot installs like any desktop app, with no terminal.** open it, make a bot and give it a job. [11] free ai models come with it, so you can start with no api key, ai account or card. add your chatgpt or claude plan later. [25]
+**dusk bot comes with free ai models, so you can start with no api key, ai account or card.** [25] we make it. install the desktop app, make a bot and give it a job. add your chatgpt or claude plan later. [11]
 
 it can bring in openclaw bots from the same computer: their settings, memory, skills and routine list. it doesn't read logins or keys, and it changes nothing in openclaw's folder.
 
@@ -59,7 +59,7 @@ openclaw itself is free under the mit licence and has no paid tier. [6] if you l
 the $20 monthly alternatives cover different costs.
 
 - **hermes cloud** comes with nous portal plus, including ai usage. [1]
-- **rakazo standard** includes ai and $7.50 of computer time. idle time doesn’t count. [3]
+- **rakazo standard** includes $20 of credits a month, spent on ai and the bot’s computer. idle time doesn’t count. [3]
 - **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately. [12] [26]
 
 **who does the updates next**
@@ -137,7 +137,7 @@ hermes agent and nanoclaw use the mit licence. [1] [9] rakazo uses apache 2.0. [
 
 yes. you can keep the same telegram or discord bot when you move to dusk bot. [34] the people you’ve already allowed can still talk to it. dusk bot doesn’t support whatsapp.
 
-if you need whatsapp groups, keep openclaw. [7] rakazo supports direct messages only on whatsapp. [10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp. [15] [17]
+for whatsapp groups, you can keep openclaw or move to hermes agent or nanoclaw. [7] [35] [36] hermes ignores groups until you allow them in its settings. [35] rakazo supports direct messages only on whatsapp. [10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp. [15] [17]
 
 ### can i use dusk bot from my phone when my laptop is closed?
 
@@ -151,7 +151,7 @@ get the iphone app from the app store or the android `.apk` from [our download p
 
 1. [hermes agent and nous portal plans](https://hermesagent.com/), checked 28 december 2026
 2. [hermes: migrate from openclaw](https://hermesagent.com/docs/guides/migrate-from-openclaw), checked 28 december 2026
-3. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+3. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 4. [muse plans, meta help centre](https://www.meta.com/help/subscriptions/1021145227643680/), checked 28 december 2026
 5. [rakazo import](https://rakazo.com/docs/import-an-agent), checked 28 december 2026
 6. [openclaw faq: what it is and who funds it](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
@@ -183,6 +183,8 @@ get the iphone app from the app store or the android `.apk` from [our download p
 32. [openclaw sandboxing defaults](https://docs.openclaw.ai/gateway/sandboxing), checked 28 december 2026
 33. [rakazo desktop requirements and licence](https://github.com/elie222/rakazo), checked 28 december 2026
 34. [dusk bot changelog for telegram and discord](https://dusk.bot/changelog)
+35. [hermes agent on whatsapp groups](https://hermesagent.com/docs/user-guide/messaging/whatsapp), checked 29 december 2026
+36. [nanoclaw on whatsapp chats and groups](https://docs.nanoclaw.dev/channels/whatsapp), checked 29 december 2026
 
 ## read next
 

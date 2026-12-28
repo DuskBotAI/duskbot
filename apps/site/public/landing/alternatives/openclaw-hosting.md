@@ -79,11 +79,13 @@ renewal      24 × $9.99 = $239.76
 
 hostinger and elestio handle server security, updates and backups. [4] [5] you still decide which skills to install, which inbox to connect and who can message openclaw.
 
-## what is the alternative to managed openclaw hosting?
+## what else can i use instead of managed openclaw hosting?
 
 **dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle, wakes up in seconds and includes daily backups. [14] your ai provider bills you separately. [19]
 
-dusk bot can bring in your openclaw bots first, with their memory, skills and routine list. if you rely on whatsapp, stay with openclaw: dusk bot doesn't support it.
+if openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.
+
+if you want ai usage in the price, hermes agent's $20 plan includes it. [13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it.
 
 ## do i need a mac mini for openclaw?
 

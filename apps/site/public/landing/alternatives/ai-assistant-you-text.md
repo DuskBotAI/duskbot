@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/ai-assistant-you-text
 
 # which ai assistants can you text like a coworker?
 
-dusk bot, which we make, gives you several ai coworkers to text, each with its own job and memory.
+dusk bot, which we make, is a desktop app that gives you several ai coworkers to text, each with its own job and memory.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/ai-assistant-you-text#how-made)
 
-you can text dusk bot in its iphone or android app, or in telegram, discord, sms and email. [12] [21] it has no whatsapp or imessage. for those, poke is the quickest: it's free to start, with nothing to install. [1] [2] openclaw and hermes agent also answer in whatsapp, from a computer you run. [19] [20]
+text a dusk bot from its iphone or android app, telegram, discord, sms or email while your computer is on, or any time with dusk cloud. [12] [21] it has no whatsapp or imessage. for those, poke is the quickest: free to start, nothing to install. [1] [2] openclaw and hermes agent answer there too, with more setup. [19] [20]
 
 ## the short version
 

@@ -40,7 +40,9 @@ stop when all tests pass or the same test fails 3 times.
 list what you changed and what you skipped."
 ```
 
-keep the **stop when** line. without it, claude can keep spending your plan's allowance on the same failure.\n\nbefore you close the lid, open the session at [claude.ai/code](https://claude.ai/code) and look for the failing test by name. if the test needs a file you never added to git, the cloud copy won't have it. [1]
+keep the **stop when** line. without it, claude can keep spending your plan's allowance on the same failure.
+
+before you close the lid, open the session at [claude.ai/code](https://claude.ai/code) and look for the failing test by name. if the test needs a file you never added to git, the cloud copy won't have it. [1]
 
 to start from your phone, tap **code** in the claude app. choose the repository and branch, then send the task. [18]
 

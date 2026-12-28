@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 type Availability = boolean | null;
-type LocalVoiceStatus = { available: boolean; reason?: string };
+type LocalVoiceStatus = { available: boolean };
 
 const UNANSWERED_RETRY_MS = 5_000;
 
@@ -22,7 +22,7 @@ async function placeAnswer(): Promise<LocalVoiceStatus | null> {
     const res = await fetch("/api/voice/local");
     if (!res.ok) return null;
     const body: Partial<LocalVoiceStatus> = await res.json();
-    return { available: body.available === true, ...(typeof body.reason === "string" ? { reason: body.reason } : {}) };
+    return { available: body.available === true };
   } catch {
     return null;
   }

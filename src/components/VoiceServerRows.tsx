@@ -102,7 +102,7 @@ export function BotVoiceNotice() {
 
   return (
     <div data-bot-voice-missing="" role="alert" className="flex flex-col gap-1.5">
-      <SettingRow title={t("settings.voice.botVoice.title")} subtitle={builtIn?.reason ?? t("settings.voice.botVoice.body")}>
+      <SettingRow title={t("settings.voice.botVoice.title")} subtitle={t("settings.voice.botVoice.body")}>
         {!open && <button type="button" data-bot-voice-fix="" className="ui-button ui-button-primary" onClick={() => setOpen(true)}>{t("settings.voice.botVoice.fix")}</button>}
       </SettingRow>
       {open && (

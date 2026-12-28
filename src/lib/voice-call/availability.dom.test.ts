@@ -12,14 +12,12 @@ const fetchMock = vi.fn(() => (answers.shift() ?? (() => Promise.reject(new Type
 async function mountButton() {
   const availability = await import("./availability");
   const seen: Array<boolean | null> = [];
-  const reasons: Array<string | undefined> = [];
   function Probe() {
     seen.push(availability.useLocalVoiceCall());
-    reasons.push(availability.useLocalVoiceStatus()?.reason);
     return null;
   }
   flushSync(() => root.render(createElement(Probe)));
-  return { availability, seen, reasons };
+  return { availability, seen };
 }
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
@@ -55,17 +53,15 @@ describe("whether a call with the built-in voice can run on this place", () => {
   });
 
   it("asks the new place afresh when the phone switches to another computer or cloud", async () => {
-    answers.push(() => Promise.resolve(Response.json({ available: false, reason: "ONNX Runtime is missing." })));
+    answers.push(() => Promise.resolve(Response.json({ available: false })));
     answers.push(() => Promise.resolve(Response.json({ available: true })));
-    const { availability, seen, reasons } = await mountButton();
+    const { availability, seen } = await mountButton();
     await settle();
     expect(availability.localVoiceCallKnown()).toBe(false);
-    expect(reasons.at(-1)).toBe("ONNX Runtime is missing.");
     flushSync(() => availability.forgetLocalVoiceCall());
     await settle();
     expect(availability.localVoiceCallKnown()).toBe(true);
     expect(seen.at(-1)).toBe(true);
-    expect(reasons.at(-1)).toBeUndefined();
   });
 
   it("asks nothing for a call button on a page that cannot make calls", async () => {

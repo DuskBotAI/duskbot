@@ -1,0 +1,388 @@
+{
+  "path": "/mcp/sharepoint",
+  "type": "mcp",
+  "server": "sharepoint",
+  "part": "work",
+  "title": "SharePoint MCP server setup with Microsoft Work IQ",
+  "nav": "sharepoint",
+  "h1": "how to set up read-only sharepoint mcp",
+  "description": "Connect to Microsoft’s SharePoint MCP tools with read-only access. Get the Work IQ URL, admin steps and a shorter route for file search in Claude.",
+  "keyword": "sharepoint mcp",
+  "keywords": [
+    "sharepoint mcp server",
+    "sharepoint mcp url",
+    "work iq sharepoint mcp",
+    "sharepoint mcp claude code",
+    "sharepoint mcp codex",
+    "sharepoint mcp cursor",
+    "claude sharepoint connector"
+  ],
+  "tags": [
+    "mcp",
+    "sharepoint",
+    "microsoft 365",
+    "work iq"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/claude-connectors",
+    "/guides/claude-code-mcp-servers",
+    "/mcp/google-drive"
+  ],
+  "art": {
+    "label": "SharePoint",
+    "props": [
+      "p-folder",
+      "s-key"
+    ],
+    "bubble": "which library?"
+  },
+  "og_line": "find the library before opening a file.",
+  "answer": "microsoft’s official sharepoint mcp tools run in public preview at `{{mcp.sharepoint.address}}` through work iq.[^mcp.sharepoint.preview][^mcp.sharepoint.address] sign in through microsoft entra with a registered app and your work or school account.[^2]\n\nyou don’t need a microsoft 365 copilot license.[^mcp.sharepoint.license] your admin must approve the app and cover you under a spending policy.[^2] microsoft bills usage in copilot credits.[^mcp.sharepoint.cost]",
+  "before": "only searching files in claude? skip to **Microsoft 365** in the claude row.[^8]\n\nfor work iq, request `WorkIQ.Read` as your only work iq permission. it covers more than one site.[^3] tenant policy blocks changes by default.[^mcp.sharepoint.writes] with `WorkIQ.Act` and a policy change, your app could share files or delete libraries.[^1][^4]\n\nask for an approved client id. if you need one, send your admin these steps.[^2]\n\n1. a global or billing admin sets up usage-based billing and activates the default spending policy.[^2][^5] a global admin then [enables work iq once](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/enable-work-iq).[^25]\n2. in the microsoft 365 admin center, open **Copilot** → **Cost Management** → **Configuration**. confirm an identity-based policy covers your group and **Work IQ API for custom apps and agents**.[^2][^5] if you set a user limit, allow at least 2,000 credits per person monthly.[^mcp.sharepoint.budget]\n3. in **Entra ID** → **App registrations** → **New registration**, name the app. choose **Accounts in this organizational directory only** → **Register**.[^2]\n4. under **API permissions** → **Add a permission** → **APIs my organization uses**, find `fdcc1f02-fc51-4226-8753-f668596af7f7`.[^2] select **Delegated permissions** → `WorkIQ.Read` → **Add permissions**. review permissions before selecting **Grant admin consent**.[^2][^3]\n5. for `localhost` callbacks, open **Authentication** → **Redirect URI configuration** → **Add Redirect URI** → **Mobile and desktop applications**.[^6] for `http://127.0.0.1` use **Manifest** as shown below.[^15]\n\nreplace `YOUR_CLIENT_ID` with **Overview** → **Application (client) ID**.[^2]\n\nsign-in through the shared `/organizations` endpoint remains unconfirmed for single-tenant apps. if your app selects it or `/common`, stop and confirm support with the service and connector owners.[^2]",
+  "apps": {
+    "unlisted": true,
+    "steps": {
+      "claude-code": [
+        {
+          "text": "register `http://localhost:8080/callback` in entra.[^7]"
+        },
+        {
+          "code": "claude mcp add-json sharepoint '{\"type\":\"http\",\"url\":\"https://workiq.svc.cloud.microsoft/mcp\",\"oauth\":{\"clientId\":\"YOUR_CLIENT_ID\",\"callbackPort\":8080,\"scopes\":\"api://workiq.svc.cloud.microsoft/WorkIQ.Read\"}}'",
+          "label": "in your project terminal"
+        },
+        {
+          "text": "in `/mcp`, select `sharepoint` and sign in.[^7]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "for file search, use **Microsoft 365**. an entra global admin must consent. on team and enterprise, a claude owner enables it first.[^8]"
+        },
+        {
+          "text": "write tools start on for organizations that first added the connector after november 9, 2026. for earlier setups, anthropic scheduled untouched, blocked tools to switch to **Always ask** on or after december 9.[^9] **Always allow** can let claude delete folders without asking.[^9][^10]"
+        },
+        {
+          "text": "to stay read-only, ask your admin to set every write tool, including new ones, to **Blocked** under **Organization settings** → **Connectors** → **Microsoft 365**.[^9]"
+        },
+        {
+          "text": "choose **Connectors** → **Microsoft 365** → **Add** → **Work or school account**. sign in. turn off unwanted tools under **Tool permissions**.[^8]"
+        },
+        {
+          "text": "skip the custom connector for sharepoint tools. claude takes scopes from the server.[^12] microsoft’s example requests `WorkIQAgent.Ask`, which needs separate admin consent and permits writes.[^2][^3] that scope alone hides `/sharepoint` paths.[^1][^11] use claude code, codex or grok build to request `WorkIQ.Read`."
+        }
+      ],
+      "codex": [
+        {
+          "text": "if `add` starts sign-in, cancel before approving.[^27] copy the exact callback codex prints, including any characters after `/callback`.[^14]"
+        },
+        {
+          "code": "codex mcp add sharepoint --url https://workiq.svc.cloud.microsoft/mcp --oauth-client-id YOUR_CLIENT_ID",
+          "label": "in your terminal"
+        },
+        {
+          "text": "in entra, open the app’s **Manifest**. add the callback to `publicClient.redirectUris` and choose **Save**. keep existing entries.[^13][^15]"
+        },
+        {
+          "code": "\"publicClient\": {\n  \"redirectUris\": [\"http://127.0.0.1/callback/XuuuHAzzHOni\"]\n}",
+          "label": "example only, use your printed callback"
+        },
+        {
+          "text": "`--scopes` applies to one login. for future sign-ins, find `[mcp_servers.sharepoint]` in `~/.codex/config.toml` and put this line right after `url = …`, above `[mcp_servers.sharepoint.oauth]` [^14]"
+        },
+        {
+          "code": "scopes = [\"api://workiq.svc.cloud.microsoft/WorkIQ.Read\"]",
+          "label": "keep read-only access"
+        },
+        {
+          "code": "codex mcp login sharepoint --scopes api://workiq.svc.cloud.microsoft/WorkIQ.Read",
+          "label": "after registering the callback"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "register `http://localhost:8787/callback` for grok build desktop. merge this into `~/.cursor/mcp.json` and sign in through your browser. `offline_access` lets entra issue a refresh token.[^16][^28]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"sharepoint\": {\n      \"url\": \"https://workiq.svc.cloud.microsoft/mcp\",\n      \"auth\": {\n        \"CLIENT_ID\": \"YOUR_CLIENT_ID\",\n        \"scopes\": [\"offline_access\", \"api://workiq.svc.cloud.microsoft/WorkIQ.Read\"]\n      }\n    }\n  }\n}",
+          "label": "for every project"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "under **Plugins** → **MCP servers** → **Add server**, choose **Connect to a URL**. paste `{{mcp.sharepoint.address}}` and open **Edit details** → **Sign-in app**. fill **Client ID** and **Scopes**.[^17]"
+        },
+        {
+          "code": "offline_access api://workiq.svc.cloud.microsoft/WorkIQ.Read",
+          "label": "read-only access with token refresh"
+        },
+        {
+          "text": "save and copy the displayed redirect, including its port.[^17] in entra’s **Manifest**, add it to `publicClient.redirectUris`. keep existing entries.[^13][^15]"
+        },
+        {
+          "code": "\"publicClient\": {\n  \"redirectUris\": [\"http://127.0.0.1:YOUR_PORT/mcp-oauth/callback\"]\n}",
+          "label": "use the port shown in the editor"
+        },
+        {
+          "text": "choose **Save** in entra, then **Sign in** in the editor.[^17]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "work iq needs `WorkIQ.Act`, tenant approval and your own sharepoint permissions for these changes.[^1][^4]",
+    "rows": [
+      {
+        "label": "documents",
+        "cells": [
+          "read selected pages or find a passage",
+          "move, rename or recycle files"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "lists and libraries",
+        "cells": [
+          "inspect columns and views",
+          "edit items or delete a list or library"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "sharing",
+        "cells": [
+          "see who can open a file",
+          "send a sharing link or remove direct access"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ],
+    "after": "to undo a deletion, open **Recycle bin**, select the item and choose **Restore**. the site and site collection bins share a 93-day window from deletion.[^18]"
+  },
+  "first": {
+    "ask": "which document libraries can work iq see on the sharepoint site linked below? return names only. don’t open files or change anything.",
+    "why": "paste the site url after the question. compare library names under **Settings** → **Site contents** → **Contents**.[^19] missing one? open it with the same work account.[^1]"
+  },
+  "sections": [
+    {
+      "h": "does the url need my tenant id?",
+      "md": "no. microsoft’s catalog entry for work iq sharepoint mcp points to the legacy preview server.[^20][^21]\n\n`https://agent365.svc.cloud.microsoft/agents/tenants/YOUR_TENANT_ID/servers/mcp_SharePointRemoteServer`\n\n`YOUR_TENANT_ID` means your entra tenant id. microsoft recommends the shared work iq endpoint for new connections.[^21][^22]"
+    },
+    {
+      "h": "can i limit access to one site?",
+      "md": "a link narrows your question. `WorkIQ.Read` covers other microsoft 365 data you can see.[^3] claude’s [microsoft 365 connector](/guides/claude-connectors) also searches across sites. it doesn’t support `Sites.Selected`.[^8]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "work iq is missing under **API permissions**",
+      "why": "your tenant may lack the work iq service principal.",
+      "fix": "ask a global admin to provision it, then search by resource id.",
+      "src": [
+        2,
+        25
+      ]
+    },
+    {
+      "see": "sign-in reports a single-tenant error with `/organizations` or `/common`",
+      "why": "your app uses a shared sign-in endpoint with a single-tenant registration.",
+      "fix": "keep the tenant restriction. send microsoft support the error, time and correlation id.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "see": "`AADSTS9010010` or `invalid_target` in claude",
+      "why": "claude sends the mcp url as the oauth resource. entra may reject it.",
+      "fix": "send microsoft support the error, time and correlation id. leave the app id uri unchanged.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "see": "`search_paths` finds nothing under `/sharepoint`",
+      "why": "`WorkIQAgent.Ask` alone hides these paths.",
+      "fix": "get admin consent for `WorkIQ.Read` and sign in again requesting it.",
+      "src": [
+        1,
+        3,
+        26
+      ]
+    },
+    {
+      "see": "work iq reports a billing error",
+      "why": "the spending policy may exclude your group.",
+      "fix": "ask the billing admin to review group membership, services and credit limits.",
+      "src": [
+        2,
+        5
+      ]
+    }
+  ],
+  "simpler": "for one list, choose **Export** → **Export to CSV**. on mac, select **Export to CSV** directly. remove private rows and columns before sharing.[^23]",
+  "faq": [
+    {
+      "q": "what’s sharepoint embedded mcp for?",
+      "a": "microsoft’s `@microsoft/spe-mcp` runs locally to help developers build and manage sharepoint embedded apps.[^24]"
+    },
+    {
+      "q": "why didn’t microsoft ask for consent?",
+      "a": "prior admin consent can skip that prompt. your own sharepoint permissions still apply.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft: sharepoint tools in work iq",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/sharepoint-iq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: connect work iq to claude",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: work iq api permissions",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: work iq mcp tenant policy",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/policy-governance-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: copilot credit spending policies",
+      "url": "https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-manage-copilot-credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: add an entra redirect uri",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp sign-in and scopes",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connect to microsoft 365",
+      "url": "https://support.claude.com/en/articles/15183774-connect-to-microsoft-365",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: microsoft 365 admin setup and write permissions",
+      "url": "https://support.claude.com/en/articles/12542951-set-up-the-microsoft-365-connector",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: microsoft 365 file tools",
+      "url": "https://support.claude.com/en/articles/12684923-microsoft-365-connector-security-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: introducing sharepoint tools in work iq",
+      "url": "https://techcommunity.microsoft.com/blog/SPBlog/introducing-sharepoint-tools-in-work-iq/4569917",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: how claude requests oauth scopes",
+      "url": "https://claude.com/docs/connectors/building/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: public client redirects in the graph app manifest",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-microsoft-graph-app-manifest",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp clients, callbacks and scopes",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: loopback redirect restrictions",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reply-url",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: desktop mcp and static oauth",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "duskbotai: custom mcp servers and sign-in apps",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: recover deleted sharepoint items",
+      "url": "https://support.microsoft.com/en-us/sharepoint/admin/restore-items-in-the-recycle-bin-that-were-deleted-from-sharepoint-or-teams",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: sharepoint site contents",
+      "url": "https://support.microsoft.com/en-us/sharepoint/sites-pages/sharepoint-site-contents-page",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: work iq sharepoint connector catalog",
+      "url": "https://learn.microsoft.com/en-us/mcp-servers/reference/w/workiqsharepoint/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: legacy sharepoint mcp server",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-sharepoint-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: choosing a server in agent 365",
+      "url": "https://learn.microsoft.com/en-us/microsoft-agent-365/tooling-servers-overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: export a sharepoint list",
+      "url": "https://support.microsoft.com/en-us/sharepoint/lists/data-and-lists/export-to-excel-from-sharepoint-or-lists",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: sharepoint embedded mcp server",
+      "url": "https://learn.microsoft.com/en-us/sharepoint/dev/embedded/build/sharepoint-embedded-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: enable work iq in a tenant",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/enable-work-iq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: work iq mcp overview",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp add and automatic login",
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/cli/src/mcp_cmd.rs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: offline access and refresh tokens",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

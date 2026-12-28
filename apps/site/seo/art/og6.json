@@ -2160,6 +2160,12 @@
   "hash": "f6298f1e50832854"
  },
  {
+  "id": "mcp--context7",
+  "seo": "/mcp/context7",
+  "alt": "connect the context7 mcp server: a green pixel bot standing beside the Context7 mark on a hill under a blue pixel sky",
+  "hash": "ba764bce9957cff5"
+ },
+ {
   "id": "mcp--figma",
   "seo": "/mcp/figma",
   "alt": "connect the figma mcp server: a purple pixel bot standing beside the Figma mark on a hill under a blue pixel sky",
@@ -2170,6 +2176,12 @@
   "seo": "/mcp/github",
   "alt": "connect the github mcp server: a blue pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
   "hash": "1a5f7035e62285b9"
+ },
+ {
+  "id": "mcp--godot",
+  "seo": "/mcp/godot",
+  "alt": "connect the godot mcp server: a yellow pixel bot standing beside the Godot mark on a hill under a blue pixel sky",
+  "hash": "56a6eaa6a5805699"
  },
  {
   "id": "mcp--jira",
@@ -2188,6 +2200,12 @@
   "seo": "/mcp/linear",
   "alt": "connect the linear mcp server: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
   "hash": "2ea2ff2a80ac06da"
+ },
+ {
+  "id": "mcp--microsoft-learn",
+  "seo": "/mcp/microsoft-learn",
+  "alt": "connect the microsoft learn mcp server: a blue pixel bot standing beside the Microsoft Learn mark on a hill under a blue pixel sky",
+  "hash": "2911de67a8403892"
  },
  {
   "id": "mcp--notion",
@@ -2218,6 +2236,12 @@
   "seo": "/mcp/salesforce-dx",
   "alt": "connect the salesforce dx mcp server: a green pixel bot standing beside the Salesforce DX mark on a hill under a blue pixel sky",
   "hash": "dc9d2fe97b15f366"
+ },
+ {
+  "id": "mcp--sharepoint",
+  "seo": "/mcp/sharepoint",
+  "alt": "connect the sharepoint mcp server: an orange pixel bot standing beside the SharePoint mark on a hill under a blue pixel sky",
+  "hash": "25a3f42f23222e6c"
  },
  {
   "id": "mcp--slack",

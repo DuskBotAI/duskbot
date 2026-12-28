@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 117,
+ "ready": 121,
  "pages": [
   {
    "order": 1,
@@ -6940,7 +6940,87 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 167,
+   "page": "/mcp/godot",
+   "type": "mcp",
+   "record": "seo/pages/mcp/godot.json",
+   "cluster": "mcp",
+   "search": "godot mcp",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "godot mcp server 390/3"
+   ],
+   "must_have": "community only. godot has no server of its own that the sources show",
+   "facts": [
+    "mcp.godot"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 168,
+   "page": "/mcp/context7",
+   "type": "mcp",
+   "record": "seo/pages/mcp/context7.json",
+   "cluster": "mcp",
+   "search": "context7 mcp",
+   "volume": 2400,
+   "difficulty": 26,
+   "ready": true,
+   "also": [
+    "context7 mcp server 720/38"
+   ],
+   "must_have": "what is sent to them, the free limits without a key, private repos cost, the cli plus skills route",
+   "facts": [
+    "mcp.context7"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 169,
+   "page": "/mcp/sharepoint",
+   "type": "mcp",
+   "record": "seo/pages/mcp/sharepoint.json",
+   "cluster": "mcp",
+   "search": "sharepoint mcp",
+   "volume": 720,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "sharepoint mcp server 320/8"
+   ],
+   "must_have": "microsoft's work iq sharepoint server is a preview: licence, admin consent, address pattern with tenant. claude's microsoft 365 connector as the plain route: verify",
+   "facts": [
+    "mcp.sharepoint"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 170,
+   "page": "/mcp/microsoft-learn",
+   "type": "mcp",
+   "record": "seo/pages/mcp/microsoft-learn.json",
+   "cluster": "mcp",
+   "search": "microsoft learn mcp server",
+   "volume": 480,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "microsoft learn mcp 320/29"
+   ],
+   "must_have": "open, free, no sign-in, read only",
+   "facts": [
+    "mcp.microsoft-learn"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 117
+ "written": 121
 }

@@ -1,0 +1,255 @@
+{
+  "path": "/mcp/microsoft-learn",
+  "type": "mcp",
+  "server": "microsoft-learn",
+  "part": "code",
+  "title": "Microsoft Learn MCP server setup without a sign-in",
+  "nav": "microsoft learn",
+  "h1": "how to connect the microsoft learn mcp server",
+  "description": "Connect the free Microsoft Learn MCP server to Claude Code, Claude, Codex or Grok Build. Check the connection with an Azure Functions lookup.",
+  "keyword": "microsoft learn mcp server",
+  "keywords": [
+    "microsoft learn mcp",
+    "microsoft learn mcp server url",
+    "microsoft docs mcp",
+    "microsoft learn mcp claude code",
+    "microsoft learn mcp codex",
+    "microsoft learn mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "microsoft learn",
+    "documentation",
+    "azure"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/context7",
+    "/mcp/azure-devops",
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "label": "Microsoft Learn",
+    "props": [
+      "s-books",
+      "p-magnifier"
+    ],
+    "bubble": "what’s the default?"
+  },
+  "og_line": "the sample isn’t always the default.",
+  "answer": "the official microsoft learn mcp server is free at `{{mcp.microsoft-learn.address}}`.[^mcp.microsoft-learn.address][^mcp.microsoft-learn.cost] you don’t need a microsoft account or an api key.[^mcp.microsoft-learn.sign_in]\n\nit’s read-only. all three tools search or fetch public docs and code samples.[^mcp.microsoft-learn.read_only][^2] it can tell you the default retry delay for an azure queue trigger. it can’t see what you set in your own function app.",
+  "before": "microsoft receives the search text or article url your app sends.[^1] keep connection strings and customer names out of searches. for a failed queue trigger, start with the setting name `visibilityTimeout` instead of pasting the log.",
+  "after": "look for a `microsoft_docs_fetch` call when you ask the first question below. a correct answer alone doesn’t tell you if your app used learn.[^1]",
+  "apps": {
+    "notes": {
+      "claude": "choose **Microsoft Learn** by microsoft. the listing uses this exact address.[^3] if you add a [custom connector](/guides/claude-connectors), choose **No sign-in**.[^5]",
+      "codex": "use the regular learn address for codex. the experimental `/openai-compatible` address targets openai deep research models.[^1]",
+      "cursor": "grok build asks before running a tool by default. click the arrow beside its name to review the search text or article url before approving.[^6][^1]"
+    },
+    "steps": {
+      "claude-code": [
+        {
+          "text": "using a claude.ai login? open `/mcp` first. if **Microsoft Learn** is already active, you can skip the install.[^4]"
+        },
+        {
+          "code": "/plugin install microsoft-docs@claude-plugins-official",
+          "label": "in claude code, install microsoft’s plugin"
+        },
+        {
+          "text": "restart claude code. the plugin includes the learn server and skills for docs, api references and creating skills.[^1][^12]"
+        },
+        {
+          "text": "want the server alone? skip the plugin and run this in your project folder instead.[^4][^2]"
+        },
+        {
+          "code": "claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp",
+          "label": "terminal alternative without the extra skills"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "your app discovers the available tools when it connects. it decides when to call them. none of microsoft’s current learn tools can change your azure resources or learn profile.[^8][^2]",
+    "rows": [
+      {
+        "label": "documentation",
+        "cells": [
+          "`microsoft_docs_search` finds relevant passages and links to the articles",
+          "no"
+        ],
+        "src": [
+          1,
+          13
+        ]
+      },
+      {
+        "label": "full articles",
+        "cells": [
+          "`microsoft_docs_fetch` reads a microsoft docs url and returns the article as markdown",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "code samples",
+        "cells": [
+          "`microsoft_code_sample_search` finds examples with an optional programming language filter",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "use microsoft_docs_fetch to read https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-queue\n\nwhat’s the default visibilityTimeout for a queue trigger? what value does the host.json example use? return both times with labels.",
+    "why": "on learn, find `visibilityTimeout` under **host.json settings**. the **Default** column says `00:00:00`. the example above it sets `00:00:30`.[^7]\n\nif you get only 30 seconds, ask for the table row."
+  },
+  "sections": [
+    {
+      "h": "which azure functions timeout did it find?",
+      "md": "give learn the hosting plan and say what timed out. the default `functionTimeout` is 5 minutes on consumption and 30 minutes on flex consumption.[^9]\n\nan http trigger has 230 seconds to respond on either plan. ask for the footnote under **Function app timeout duration** before changing your settings.[^9]"
+    },
+    {
+      "h": "can i get shorter search results?",
+      "md": "microsoft offers an experimental option to cap each search response. for a 2,000-token limit, use this address when adding the server.[^1][^8] put the address in quotes if you paste it into a terminal command.[^4]\n\n`https://learn.microsoft.com/api/mcp?maxTokenBudget=2000`\n\nthe cap can cut a passage short. ask your app to fetch the matching article when you need the rest. fetch still returns the whole article.[^mcp.microsoft-learn.search_budget]"
+    },
+    {
+      "h": "can it look up our azure devops work items?",
+      "md": "learn can explain a work item field. it can’t read your sprint or pull requests. those belong to the separate [azure devops mcp server](/mcp/azure-devops).[^2][^10]\n\nfor a field definition, learn is enough. the azure devops server uses your permissions to read and change your organization’s work items, wikis and pull requests.[^10]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "opening the address in a browser gives `405 Method Not Allowed`",
+      "why": "the endpoint expects an mcp request over streamable http.",
+      "fix": "paste `{{mcp.microsoft-learn.address}}` into your app’s mcp settings. use a docs lookup to verify the connection.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "see": "the app answers without calling a learn tool",
+      "why": "the model can answer from memory even when learn is available.",
+      "fix": "ask it to use `microsoft_docs_search` and return the article link. for a known url, name `microsoft_docs_fetch` instead.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "search returns no results",
+      "why": "a broad description can miss the terminology microsoft uses.",
+      "fix": "replace `retry delay` with `azure functions queue trigger visibilityTimeout` and search again.",
+      "src": [
+        1,
+        7
+      ]
+    },
+    {
+      "see": "a tool call starts returning `400` or `404`",
+      "why": "your app may still have an old tool name or parameter list.",
+      "fix": "reconnect the server so your app requests the current tool list. retry the lookup.",
+      "src": [
+        8
+      ]
+    }
+  ],
+  "simpler": "need one section from a known article? with node.js 22 or later, microsoft’s cli can fetch it without adding an mcp server.[^11]\n\n```sh\nnpx @microsoft/learn-cli fetch \"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-queue\" --section \"host.json settings\"\n```",
+  "faq": [
+    {
+      "q": "how quickly do new docs show up?",
+      "a": "microsoft updates the search index as content changes and refreshes the entire index daily. a newly published change can take time to appear.[^2]"
+    },
+    {
+      "q": "does free access mean unlimited searches?",
+      "a": "no. microsoft applies rate limits but gives no request count in its faq.[^mcp.microsoft-learn.rate_limits] if you already have the article link, ask for one fetch instead of repeated searches."
+    },
+    {
+      "q": "can i restrict learn to one sdk version?",
+      "a": "the server has no general filter for that. include the package name and version in your question. ask for the api reference link so you can compare versions.[^14]\n\ncode sample search has a separate language filter. you can ask for python examples without getting c# snippets.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft: learn mcp tools, installation and troubleshooting",
+      "url": "https://github.com/MicrosoftDocs/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: learn mcp server overview and limitations",
+      "url": "https://learn.microsoft.com/en-us/training/support/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: microsoft learn marketplace listing",
+      "url": "https://claude.com/marketplace/plugins/microsoft-learn",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp and claude.ai connectors",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors and sign-in methods",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approval and arguments",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: azure queue storage triggers and host.json defaults",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-queue",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: learn mcp tool discovery and token budgets",
+      "url": "https://learn.microsoft.com/en-us/training/support/mcp-best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: azure functions hosting plans and timeout duration",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale#function-app-timeout-duration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: azure devops mcp server and organization data",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: learn cli requirements and section commands",
+      "url": "https://github.com/MicrosoftDocs/mcp/blob/main/cli/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: microsoft docs plugin and included skills",
+      "url": "https://claude.com/marketplace/plugins/microsoft-docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft engineering: how the learn mcp server works",
+      "url": "https://devblogs.microsoft.com/engineering-at-microsoft/how-we-built-the-microsoft-learn-mcp-server/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: learn mcp filtering and rate limits",
+      "url": "https://learn.microsoft.com/en-us/training/support/mcp-faq",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

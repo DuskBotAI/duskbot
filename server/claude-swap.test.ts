@@ -81,6 +81,8 @@ describe("a disk that refuses while Claude is replaced", () => {
     layClaude(own, "2.1.314");
     await expect(replace("2.1.358", "beside", { files: { rename, remove: refuse } })).rejects.toThrow("does not start");
     expect(await answers(cli)).toBe("2.1.314");
+    // in its own place again, not run from where it was kept
+    expect(claudeCopy(cli)).not.toContain(".dusk-before-");
     await replace("2.1.358");
     expect([await answers(cli), beside()]).toEqual(["2.1.358", []]);
   });

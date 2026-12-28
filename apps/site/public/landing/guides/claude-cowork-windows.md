@@ -26,6 +26,8 @@ web and mobile support lists pro, max, ultra and team, with team in beta there. 
 
 match your distribution and plan to those options before installing.
 
+see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
+
 ## the desktop window doesn't keep new tasks local
 
 **new cowork tasks keep running in the cloud.** since 6 october 2026, new cowork tasks on pro, max and ultra run in the cloud. anthropic removed **only on your computer**. you can't switch it back. [1]
@@ -117,7 +119,7 @@ match the named distribution and keep the beta label visible.
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
+- [**how do i keep hermes agent running on a vps?** log out, then text your bot.](https://dusk.bot/guides/hermes-agent-vps)
 - [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

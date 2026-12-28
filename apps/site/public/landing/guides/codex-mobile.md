@@ -24,6 +24,8 @@ you can start or continue a task without a separate codex download. [1] on iphon
 | decide whether a command can run [1] | open the request from your connected computer | read the command and choose **approve** or **deny** |
 | review the fix [1] [3] | open the changed files and test results | the diff shows the lines codex added or removed |
 
+see also: [hermes on mobile](https://dusk.bot/guides/hermes-agent-mobile), [openclaw on iphone](https://dusk.bot/guides/openclaw-ios)
+
 ## how do i pair my phone with my mac or windows pc?
 
 on your mac or pc, open **settings** in the chatgpt desktop app and choose **connections**. a paired phone can direct codex to use that computer's files and signed-in accounts. only pair devices you own and trust. [2]
@@ -76,8 +78,6 @@ make sure chatgpt is running on the computer and **allow other devices to connec
 - **signed out recently?** signing out turns off remote control but keeps the pairing. sign back in and turn remote control back on. [2]
 - **old connection?** if you haven't used the connection since 8 june 2026, update both apps and pair again. [2]
 - **computer listed, approval missing?** if the desktop chat is waiting for you, scan the qr code again or restart pairing from the computer. [2]
-
-see also: [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
 
 ## questions
 

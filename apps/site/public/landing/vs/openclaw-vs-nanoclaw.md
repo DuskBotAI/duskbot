@@ -39,7 +39,7 @@ pick nanoclaw if you want a smaller codebase you can inspect and change yourself
 | runs on windows? [8] [9] | yes, a windows hub app, native cli, or wsl2 | yes, through the windows subsystem for linux (wsl2) with docker |
 | open source? [10] [11] | yes, mit licence | yes, mit licence |
 
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent), [hermes agent alternatives](https://dusk.bot/alternatives/hermes-agent)
 
 ## can you read nanoclaw in an evening?
 

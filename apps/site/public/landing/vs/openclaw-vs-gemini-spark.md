@@ -133,11 +133,11 @@ no. deleting gemini history leaves remote browser cookies and files on google's 
 
 ## read next
 
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
 - [**google ai vs chatgpt** when to search and when to stay in chat.](https://dusk.bot/vs/google-ai-vs-chatgpt)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**muse vs chatgpt** both can message you first.](https://dusk.bot/vs/muse-vs-chatgpt)
 - [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -25,7 +25,7 @@ start with ollama and a local model that supports tools. ollama can install clau
 | tools [1] [7] | a local model with tool support for file edits | ollama has limited support for hosted web search and can't force a specific tool call |
 | phone and voice [6] | a claude account with the gateway settings removed | remote control and voice dictation are unavailable with a gateway key |
 
-see also: [claude code router](https://dusk.bot/guides/claude-code-router)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router), [openclaw with ollama](https://dusk.bot/guides/openclaw-ollama)
 
 ## how do i start claude code with ollama in one line?
 

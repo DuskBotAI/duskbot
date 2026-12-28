@@ -31,7 +31,7 @@ from the docs, read 28 december 2026.
 | ultrareview [5] | `/code-review ultra` in claude code | cloud reviewers look for bugs. you need a claude.ai sign-in. after any free runs, a review typically costs $5 to $25 in usage credits. `/ultrareview` is an alias |
 | a plan before edits [6] [3] | `claude --permission-mode plan` in your terminal | starts plan mode, the replacement for `/ultraplan` |
 
-see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude alternatives](https://dusk.bot/alternatives/claude)
+see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan)
 
 ## when should i use ultrathink vs ultracode?
 
@@ -160,6 +160,6 @@ yes. with the session switch off, put the word between backticks. to keep typing
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

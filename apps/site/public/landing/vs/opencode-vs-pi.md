@@ -26,7 +26,7 @@ by default, both can edit your code without asking. [3] [4] when the read tool o
 - you want to change a tool's arguments before it runs. [11]
 - you like to go back to an earlier question and keep both versions of the conversation. [13]
 
-see also: [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
+see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
 
 ## what comes with opencode and pi?
 

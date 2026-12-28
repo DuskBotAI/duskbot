@@ -56,8 +56,6 @@ see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [skip 
 
 mcp does not certify a server or promise an approval pause. if those answers are unclear, use files you intentionally attach while you find out.
 
-see also: [uninstall claude code](https://dusk.bot/guides/uninstall-claude-code)
-
 ## sometimes you need a method instead
 
 **if the bot already has the files, better instructions may fix the problem.** use [claude skills](https://dusk.bot/guides/claude-skills) for a review method, format or reference material you want it to reuse.
@@ -114,9 +112,9 @@ find a narrower option before connecting it.
 
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 - [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
+- [**how do i install and enable hermes agent plugins?** see which plugins can run and when.](https://dusk.bot/guides/hermes-agent-plugins)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

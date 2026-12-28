@@ -26,7 +26,7 @@ for a browser that can fill out forms, chatgpt plus costs $20 a month. [2] [4] g
 - you need a browser that can look up a shipment using the tracking number in your email. [4]
 - you want a daily reminder on the free plan and don't mind a flexible delivery time. [22]
 
-see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
+see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 
 ## how do grok and chatgpt compare?
 
@@ -42,6 +42,8 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 | can it run on a schedule? [24] [22] | yes, automations on a schedule or a trigger | yes, one-time and recurring tasks, free plan included |
 | is there a coding app? [21] [25] | yes, grok build, the new name for cursor | yes, codex, inside the chatgpt desktop app and in the cloud |
 | what can go wrong? [18] [26] | can repeat misleading or wrong facts found in public information | can sound confident when wrong, and can make up quotes or citations |
+
+see also: [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok)
 
 ## is grok better than chatgpt for breaking news?
 
@@ -139,11 +141,11 @@ yes. the x subscription gives grok, grok build and grok bot a shared weekly allo
 
 ## read next
 
+- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

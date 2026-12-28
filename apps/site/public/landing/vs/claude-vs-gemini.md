@@ -41,7 +41,7 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 | standard api price per million tokens [15] [16] | opus 5.6 costs $4 for input and $20 for output | gemini 4 carbon costs $4 for input and $20 for output |
 | example job, 20,000 uncached input tokens and 4,000 billed output tokens [15] [16] | $0.16 on opus 5.6 | $0.16 on gemini 4 carbon |
 
-see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
 
 ## should i pick gemini if i use gmail and google docs?
 
@@ -149,7 +149,7 @@ neither is a substitute for the original. anthropic warns that claude can invent
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
+- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

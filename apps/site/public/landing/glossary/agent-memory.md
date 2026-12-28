@@ -36,7 +36,7 @@ a bot can pick up facts from your own messages. look in settings under about me 
 
 **keep a one-off detail in the task if it would confuse the next one.** dusk bot is more setup than you need for a single packing list. if you already use it and want to stop using saved notes, switch off let this bot use memory. the files stay on disk. turning memory off doesn't erase them. [1]
 
-see also: [ai routine](https://dusk.bot/glossary/ai-routine), [claude code memory](https://dusk.bot/guides/claude-code-memory)
+see also: [claude code memory](https://dusk.bot/guides/claude-code-memory), [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## questions
 

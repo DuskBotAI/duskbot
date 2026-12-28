@@ -25,7 +25,7 @@ if you need work to continue while your only computer is off, neither fits. both
 | can i use an api key? [1] [2] | yes, an anthropic console key | no. sign in on pro, max, ultra, team or enterprise |
 | can i approve tool use from my phone? [2] [3] | yes, if the channel relays permission prompts to your chat | yes, in the connected claude app |
 
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [openclaw on telegram](https://dusk.bot/guides/openclaw-telegram)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 ## do claude code channels still work if i close the terminal?
 
@@ -131,6 +131,8 @@ send the bot a direct message to get a code. paired senders can approve commands
 ```
 
 send the task in a new direct message. the discord plugin drops the message that triggered pairing. [7]
+
+see also: [hermes on discord](https://dusk.bot/guides/hermes-agent-discord)
 
 ## who can message claude code if the allowlist is empty?
 

@@ -37,7 +37,7 @@ if you're choosing a chat app, compare gemini with chatgpt. [4] google ai plus, 
 | how plans affect search [1] [2] [5] | google ai plus, pro and ultra raise gemini app limits. pro and ultra also add models in ai mode | you can search on any plan or without signing in. usage limits vary by plan |
 | what can go wrong [1] [2] | ai mode can miss context on a page it links to | a search citation can be out of date or wrong |
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
 
 ## is google ai mode the same as the gemini app?
 

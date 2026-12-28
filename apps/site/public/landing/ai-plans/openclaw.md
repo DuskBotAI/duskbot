@@ -26,7 +26,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 if you also sign up for chatgpt plus today, budget $139.76 for both payments. only the first month of plus is in that total. [2]
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus), [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [zapier pricing](https://dusk.bot/ai-plans/zapier)
 
 ## what if i already pay for chatgpt plus?
 
@@ -57,7 +57,7 @@ we assume 150,000 input tokens per run, with 80% cached, and 3,000 output tokens
 
 in this example, 98 briefings on sonnet cost more than a month of vm 1 at renewal. if you only read the briefing over breakfast, run it once each morning.
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
+see also: [n8n pricing](https://dusk.bot/ai-plans/n8n)
 
 ## do i need a vps to run openclaw?
 
@@ -122,11 +122,11 @@ yes. hostinger includes credits with managed openclaw. when they run out, you ca
 
 ## read next
 
+- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

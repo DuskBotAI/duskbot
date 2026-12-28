@@ -2517,6 +2517,231 @@
       "cohort": "auto-2026-12-28",
       "status": "live",
       "live_at": "2026-12-29"
+    },
+    "/guides/best-model-for-hermes-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-connectors": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-for-teams": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-for-windows": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-not-working": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-prompts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-dashboard": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-discord": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-kanban": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-mobile": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-plugins": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-use-cases": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-vps": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/is-grok-bot-safe": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-change-model": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-codex": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-command-not-found": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-commands": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-discord": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-docker": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-gui-501-gateway-error": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-heartbeat": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-home-assistant": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-imessage": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-ios": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-macos-app": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-memory": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-ollama": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-openrouter": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-pairing-required": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-raspberry-pi": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-sandbox": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-system-requirements": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-tutorial": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-whatsapp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/uninstall-hermes-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-bot-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-bot-vs-grok": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-bot-vs-hermes-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/hermes-agent-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/hermes-agent-vs-opencode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
     }
   }
 }

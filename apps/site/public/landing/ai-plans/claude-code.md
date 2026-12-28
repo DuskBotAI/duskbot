@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
+see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows), [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
 
 ## claude code cost calculator: api or subscription?
 

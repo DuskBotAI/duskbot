@@ -73,7 +73,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 the optional opencode go subscription covers a selection of lower-cost models, mostly open-weight. kimi k3 is one example. go plus raises the limits on the same models. [3]
 
-see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
 
 ## how long does opencode go last?
 

@@ -1218,5 +1218,320 @@
   "kind": "new",
   "at": "2026-12-29",
   "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--best-model-for-hermes-agent",
+  "path": "/guides/best-model-for-hermes-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-connectors",
+  "path": "/guides/grok-bot-connectors",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-for-teams",
+  "path": "/guides/grok-bot-for-teams",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-for-windows",
+  "path": "/guides/grok-bot-for-windows",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-not-working",
+  "path": "/guides/grok-bot-not-working",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-prompts",
+  "path": "/guides/grok-bot-prompts",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--grok-bot-review",
+  "path": "/guides/grok-bot-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-dashboard",
+  "path": "/guides/hermes-agent-dashboard",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-discord",
+  "path": "/guides/hermes-agent-discord",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-kanban",
+  "path": "/guides/hermes-agent-kanban",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-mobile",
+  "path": "/guides/hermes-agent-mobile",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-plugins",
+  "path": "/guides/hermes-agent-plugins",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-review",
+  "path": "/guides/hermes-agent-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-use-cases",
+  "path": "/guides/hermes-agent-use-cases",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--hermes-agent-vps",
+  "path": "/guides/hermes-agent-vps",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--is-grok-bot-safe",
+  "path": "/guides/is-grok-bot-safe",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-change-model",
+  "path": "/guides/openclaw-change-model",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-codex",
+  "path": "/guides/openclaw-codex",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-command-not-found",
+  "path": "/guides/openclaw-command-not-found",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-commands",
+  "path": "/guides/openclaw-commands",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-discord",
+  "path": "/guides/openclaw-discord",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-docker",
+  "path": "/guides/openclaw-docker",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-gemini",
+  "path": "/guides/openclaw-gemini",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-gui-501-gateway-error",
+  "path": "/guides/openclaw-gui-501-gateway-error",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-heartbeat",
+  "path": "/guides/openclaw-heartbeat",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-home-assistant",
+  "path": "/guides/openclaw-home-assistant",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-imessage",
+  "path": "/guides/openclaw-imessage",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-ios",
+  "path": "/guides/openclaw-ios",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-macos-app",
+  "path": "/guides/openclaw-macos-app",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-memory",
+  "path": "/guides/openclaw-memory",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-ollama",
+  "path": "/guides/openclaw-ollama",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-openrouter",
+  "path": "/guides/openclaw-openrouter",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-pairing-required",
+  "path": "/guides/openclaw-pairing-required",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-raspberry-pi",
+  "path": "/guides/openclaw-raspberry-pi",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-review",
+  "path": "/guides/openclaw-review",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-sandbox",
+  "path": "/guides/openclaw-sandbox",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-system-requirements",
+  "path": "/guides/openclaw-system-requirements",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-tutorial",
+  "path": "/guides/openclaw-tutorial",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--openclaw-whatsapp",
+  "path": "/guides/openclaw-whatsapp",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-guides--uninstall-hermes-agent",
+  "path": "/guides/uninstall-hermes-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-bot-vs-chatgpt",
+  "path": "/vs/grok-bot-vs-chatgpt",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-bot-vs-grok",
+  "path": "/vs/grok-bot-vs-grok",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--grok-bot-vs-hermes-agent",
+  "path": "/vs/grok-bot-vs-hermes-agent",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--hermes-agent-vs-claude-code",
+  "path": "/vs/hermes-agent-vs-claude-code",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
+ },
+ {
+  "id": "2026-12-29-new-vs--hermes-agent-vs-opencode",
+  "path": "/vs/hermes-agent-vs-opencode",
+  "kind": "new",
+  "at": "2026-12-29",
+  "live_at": null
  }
 ]

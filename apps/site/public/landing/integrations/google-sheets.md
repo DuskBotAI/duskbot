@@ -96,7 +96,7 @@ every friday at 2 pm, read the weekly totals table in my sales sheet. report the
 
 fridays at 14:00 · a date range, missing weeks and a proposed chart
 
-see also: [airtable](https://dusk.bot/integrations/airtable), [typeform](https://dusk.bot/integrations/typeform)
+see also: [airtable](https://dusk.bot/integrations/airtable)
 
 ## what it asks you first
 
@@ -105,6 +105,8 @@ see also: [airtable](https://dusk.bot/integrations/airtable), [typeform](https:/
 on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first. [3]
 
 that rule doesn't cover a **Send** button the bot clicks on a web page.
+
+see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 

@@ -491,6 +491,10 @@
   "hash": "3c86decb4eb4b366",
   "lastmod": "2026-12-29"
  },
+ "/guides/best-model-for-hermes-agent": {
+  "hash": "0fb4659d8c98a850",
+  "lastmod": "2026-12-29"
+ },
  "/guides/best-model-for-openclaw": {
   "hash": "6038bdef68ab54fe",
   "lastmod": "2026-12-29"
@@ -723,17 +727,73 @@
   "hash": "5153fdd827928960",
   "lastmod": "2026-12-28"
  },
+ "/guides/grok-bot-connectors": {
+  "hash": "ffd9b1413946ee99",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-bot-for-teams": {
+  "hash": "fbd441112a4850fa",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-bot-for-windows": {
+  "hash": "cb54f1bf5c7bfafe",
+  "lastmod": "2026-12-29"
+ },
  "/guides/grok-bot-marketplace": {
   "hash": "ecacf2a510cdd7cd",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-bot-not-working": {
+  "hash": "e66cb9f83cdcbe99",
   "lastmod": "2026-12-29"
  },
  "/guides/grok-bot-pricing": {
   "hash": "19f35099f5b50025",
   "lastmod": "2026-12-29"
  },
+ "/guides/grok-bot-prompts": {
+  "hash": "906d68301e96996a",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/grok-bot-review": {
+  "hash": "30962c7da80ab1fc",
+  "lastmod": "2026-12-29"
+ },
  "/guides/grok-tasks": {
   "hash": "770eea0008d44bfc",
   "lastmod": "2026-12-28"
+ },
+ "/guides/hermes-agent-dashboard": {
+  "hash": "24b025946eab1d66",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-discord": {
+  "hash": "09c2c6e8db2e3d99",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-kanban": {
+  "hash": "7f54418f9deb2a56",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-mobile": {
+  "hash": "655a5a358b0e323f",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-plugins": {
+  "hash": "1d83e8ae306004f6",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-review": {
+  "hash": "1222712476d6db24",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-use-cases": {
+  "hash": "5fa4ef7ebd9e3c40",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/hermes-agent-vps": {
+  "hash": "ac8fa8e4e5e3f82d",
+  "lastmod": "2026-12-29"
  },
  "/guides/how-accurate-is-chatgpt": {
   "hash": "86624694d87188fa",
@@ -763,6 +823,10 @@
   "hash": "9607a32bfe2472ae",
   "lastmod": "2026-12-29"
  },
+ "/guides/is-grok-bot-safe": {
+  "hash": "cbee2ec18763905c",
+  "lastmod": "2026-12-29"
+ },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
   "hash": "f37f8278ad0163e9",
   "lastmod": "2026-12-29"
@@ -787,29 +851,85 @@
   "hash": "4a31e3b8ef9688d1",
   "lastmod": "2026-12-28"
  },
+ "/guides/openclaw-change-model": {
+  "hash": "ad8f030030fc75d0",
+  "lastmod": "2026-12-29"
+ },
  "/guides/openclaw-clawdbot-moltbot-explained": {
   "hash": "43fd5b172ab23fa1",
   "lastmod": "2026-12-28"
  },
+ "/guides/openclaw-codex": {
+  "hash": "e6014b6c235d86f7",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-command-not-found": {
+  "hash": "d07121d96a75674a",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-commands": {
+  "hash": "352a9db4bb8d97a5",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-discord": {
+  "hash": "f4066e79fa739993",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-docker": {
+  "hash": "add4d38565c844e2",
+  "lastmod": "2026-12-29"
+ },
  "/guides/openclaw-gateway-token": {
   "hash": "6bd56ad089754b2c",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-gemini": {
+  "hash": "c148c4dcf0b57f75",
   "lastmod": "2026-12-29"
  },
  "/guides/openclaw-gmail": {
   "hash": "85e3b44ceef58bda",
   "lastmod": "2026-12-28"
  },
+ "/guides/openclaw-gui-501-gateway-error": {
+  "hash": "1297bce5c54892b2",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-heartbeat": {
+  "hash": "4124f2ab7c6c924c",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-home-assistant": {
+  "hash": "47b8015a0a21a060",
+  "lastmod": "2026-12-29"
+ },
  "/guides/openclaw-hooks": {
   "hash": "c8726d8f1b3a4216",
   "lastmod": "2026-12-28"
+ },
+ "/guides/openclaw-imessage": {
+  "hash": "c91708e06895344a",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-ios": {
+  "hash": "f76c4b1ac90f2bb4",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-mac-mini": {
   "hash": "a503c71256dddbba",
   "lastmod": "2026-12-29"
  },
+ "/guides/openclaw-macos-app": {
+  "hash": "3f3bb41c1e3fe57c",
+  "lastmod": "2026-12-29"
+ },
  "/guides/openclaw-mcp": {
   "hash": "6feed7cdae81fbef",
   "lastmod": "2026-12-28"
+ },
+ "/guides/openclaw-memory": {
+  "hash": "30d1f76ca99e9528",
+  "lastmod": "2026-12-29"
  },
  "/guides/openclaw-mission-control": {
   "hash": "8a78c0d6472fcdb2",
@@ -817,6 +937,18 @@
  },
  "/guides/openclaw-obsidian": {
   "hash": "42b4ce46711ac7bd",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-ollama": {
+  "hash": "1086e86ae4908b88",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-openrouter": {
+  "hash": "a2001fa0c02a8c3e",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-pairing-required": {
+  "hash": "bce631bb71e4ba83",
   "lastmod": "2026-12-29"
  },
  "/guides/openclaw-plugins": {
@@ -827,17 +959,41 @@
   "hash": "105f49ed0c9837cb",
   "lastmod": "2026-12-29"
  },
+ "/guides/openclaw-raspberry-pi": {
+  "hash": "21614be522de28b3",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-review": {
+  "hash": "3202cf2ad3546c5b",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-sandbox": {
+  "hash": "57533af39134a160",
+  "lastmod": "2026-12-29"
+ },
  "/guides/openclaw-slack": {
   "hash": "28c51f5ee190c027",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/openclaw-system-requirements": {
+  "hash": "c3c81b8effa00d82",
   "lastmod": "2026-12-29"
  },
  "/guides/openclaw-telegram": {
   "hash": "1eac59434da85897",
   "lastmod": "2026-12-29"
  },
+ "/guides/openclaw-tutorial": {
+  "hash": "71da92a149e98c3f",
+  "lastmod": "2026-12-29"
+ },
  "/guides/openclaw-web-search": {
   "hash": "d1766c8d273060fc",
   "lastmod": "2026-12-28"
+ },
+ "/guides/openclaw-whatsapp": {
+  "hash": "ea7dc8832d15bcbc",
+  "lastmod": "2026-12-29"
  },
  "/guides/restart-openclaw": {
   "hash": "c37ca78aac72da70",
@@ -854,6 +1010,10 @@
  "/guides/uninstall-claude-code": {
   "hash": "e3c662682297dbe5",
   "lastmod": "2026-12-28"
+ },
+ "/guides/uninstall-hermes-agent": {
+  "hash": "8741b5cb2ba6dce3",
+  "lastmod": "2026-12-29"
  },
  "/guides/uninstall-openclaw": {
   "hash": "b590f4defeeb4371",
@@ -1387,9 +1547,21 @@
   "hash": "119dc40c39fe0156",
   "lastmod": "2026-12-29"
  },
+ "/vs/grok-bot-vs-chatgpt": {
+  "hash": "7212337891a48f33",
+  "lastmod": "2026-12-29"
+ },
  "/vs/grok-bot-vs-claude": {
   "hash": "e40c408d38d771b0",
   "lastmod": "2026-12-28"
+ },
+ "/vs/grok-bot-vs-grok": {
+  "hash": "977c9a688c963081",
+  "lastmod": "2026-12-29"
+ },
+ "/vs/grok-bot-vs-hermes-agent": {
+  "hash": "c7c6f695375a0b21",
+  "lastmod": "2026-12-29"
  },
  "/vs/grok-bot-vs-muse": {
   "hash": "f3b1eb0ccde523c9",
@@ -1402,6 +1574,14 @@
  "/vs/grok-vs-claude": {
   "hash": "40e89ef8784ca39e",
   "lastmod": "2026-12-28"
+ },
+ "/vs/hermes-agent-vs-claude-code": {
+  "hash": "2dd9614898814545",
+  "lastmod": "2026-12-29"
+ },
+ "/vs/hermes-agent-vs-opencode": {
+  "hash": "a20d90faad458a64",
+  "lastmod": "2026-12-29"
  },
  "/vs/kimi-vs-claude": {
   "hash": "c722ed93ca2f6191",
@@ -1500,12 +1680,12 @@
   "lastmod": "2026-12-29"
  },
  "/guides": {
-  "hash": "37579e4795615077",
+  "hash": "592d14c9415213e6",
   "lastmod": "2026-12-29"
  },
  "/alternatives": {
-  "hash": "d53242af764f36ee",
-  "lastmod": "2026-12-28"
+  "hash": "60b1f71425c66f06",
+  "lastmod": "2026-12-29"
  },
  "/integrations": {
   "hash": "e6f1f614f11fa796",

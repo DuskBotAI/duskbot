@@ -53,7 +53,7 @@ if you've already run out, enter 100 and the day it happened. grok chat and grok
 
 if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
 
-see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
+see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits)
 
 ## should i upgrade to super or buy extra credit?
 
@@ -112,7 +112,7 @@ to make your allowance last longer, try these changes.
 - schedule [grok bot routines](https://dusk.bot/guides/grok-tasks) a few times a day instead of every few minutes. [4]
 - limit slack triggers to a quiet channel. a busy one can use a week's allowance in a day. [5]
 
-see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
+see also: [grok bot for teams](https://dusk.bot/guides/grok-bot-for-teams)
 
 ## what happens when i hit the weekly limit?
 

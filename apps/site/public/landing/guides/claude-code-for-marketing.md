@@ -45,7 +45,7 @@ orders open friday. first orders of $50 or more get free standard shipping.
 
 before publishing, compare the final [newsletter](https://dusk.bot/use-cases/newsletter) and [social posts](https://dusk.bot/use-cases/social-media-posting) with the offer. include subject lines, preview text and links.
 
-see also: [chatgpt for content creation](https://dusk.bot/guides/chatgpt-for-content-creation), [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
+see also: [hermes vs claude code](https://dusk.bot/vs/hermes-agent-vs-claude-code), [chatgpt for content creation](https://dusk.bot/guides/chatgpt-for-content-creation)
 
 ## what else can marketers do with claude code?
 

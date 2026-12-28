@@ -23,7 +23,7 @@ on plus and business standard, codex draws from both a five-hour allowance and a
 | automatic or global reset [2] | openai decides which accounts and limits get a refill, and when | nothing to redeem or save. no tracker can predict the next offer |
 | paid instant reset [2] | as of 28 december 2026, purchases of instant resets are paused | if a past purchase didn't refill your allowance, contact openai support from the account that paid |
 
-see also: [gemini usage limits](https://dusk.bot/ai-plans/gemini-limits), [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
+see also: [gemini usage limits](https://dusk.bot/ai-plans/gemini-limits)
 
 ## how do i see my codex reset time in the terminal?
 
@@ -38,6 +38,8 @@ look for **resets** beside the percentage left. [4] the codex cli shows the time
 if the time is missing, look up the same limit in chatgpt under **settings > usage**. [1] on plus or business standard, use the reset calculator to work out when your five hours end.
 
 both slash commands are from the docs, read 28 december 2026. [7]
+
+see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
 
 ## when do the five hours start?
 

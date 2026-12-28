@@ -119,7 +119,7 @@ the x subscription replaced standalone supergrok for new customers on 12 october
 
 before you connect a paid account, look up your local price and your provider’s current terms for automation.
 
-see also: [zapier pricing](https://dusk.bot/ai-plans/zapier)
+see also: [claude api pricing](https://dusk.bot/guides/claude-api-pricing)
 
 ## when is it worth paying for hosting?
 
@@ -202,7 +202,7 @@ add the app fee, hosting and ai charges for the month. count each expense once, 
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

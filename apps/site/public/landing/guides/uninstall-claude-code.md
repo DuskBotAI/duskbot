@@ -100,6 +100,8 @@ claude auth logout
 
 deleting `~/.claude/` can leave your claude code login in the mac keychain. on linux and windows, the folder contains your login in `.credentials.json` by default. keep backups private. [6]
 
+see also: [uninstall hermes](https://dusk.bot/guides/uninstall-hermes-agent)
+
 ## what files does claude code leave behind?
 
 your personal files stay in your home folder (`~` on mac and linux, `%USERPROFILE%` on windows). if you set `CLAUDE_CONFIG_DIR`, look there instead. [3]
@@ -203,8 +205,6 @@ sed -i '\|downloads.claude.ai/claude-code/apk|d' /etc/apk/repositories
 rm /etc/apk/keys/claude-code.rsa.pub
 ```
 
-see also: [claude code pricing](https://dusk.bot/ai-plans/claude-code)
-
 ## questions
 
 ### can i delete one project's claude code history without uninstalling?
@@ -244,10 +244,10 @@ no. the vs code chat panel uses its own copy of claude code. the terminal comman
 ## read next
 
 - [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

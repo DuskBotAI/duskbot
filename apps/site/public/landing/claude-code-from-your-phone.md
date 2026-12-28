@@ -22,7 +22,7 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 | cloud session [2] [4] | work on a github branch with the laptop off | nothing on your end |
 | channels [3] | send instructions by telegram, discord or imessage | claude code with the channel enabled |
 
-see also: [claude code channels](https://dusk.bot/guides/claude-code-channels)
+see also: [claude code channels](https://dusk.bot/guides/claude-code-channels), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 **where the work happens while you hold the phone**
 
@@ -63,8 +63,6 @@ both session types offer **accept edits**, **plan** and **auto** when available.
 - on **iphone**, look under **settings**, **notifications**, **claude**. focus modes and scheduled summaries can delay alerts.
 - on **android**, exclude claude from battery optimisation. [1]
 
-see also: [codex mobile](https://dusk.bot/guides/codex-mobile)
-
 ## can i run claude code from my phone with my laptop off?
 
 **yes. start a cloud session in the claude app.** a local session pauses when your laptop sleeps. remote control reconnects when it wakes and gets back online. [1] [4]
@@ -74,8 +72,6 @@ see also: [codex mobile](https://dusk.bot/guides/codex-mobile)
 3. describe the task and send it. you can close the app and come back later. [2]
 
 by default, claude works on a fresh copy of that branch on anthropic's computers. it can't see edits you haven't pushed. the work counts towards your plan limits. there's no separate charge for the computer. [2]
-
-see also: [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan)
 
 ## why is claude code remote control not working?
 

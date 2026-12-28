@@ -23,7 +23,7 @@ suppose it's wednesday. the shorter limit resets at noon and the weekly limit re
 
 in the codex cli, type `/status` during a session to see what's left. [2]
 
-see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset), [install codex cli](https://dusk.bot/guides/install-codex-cli)
+see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset)
 
 ## why is send greyed out on instant?
 
@@ -60,6 +60,8 @@ on plus, **Fast** uses your allowance at twice the **Standard** rate on gpt-6.3 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **chatgpt pro and business premium have only a weekly limit on shared usage.** business standard works like plus. if chatgpt shows a separate notice for a model or feature, use the reset time in that notice. [4]
+
+see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
 
 ## what counts toward my chatgpt plus limit?
 
@@ -128,9 +130,9 @@ no. we make dusk bot, a desktop app for running ai bots. when a bot runs openai'
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
+- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -23,6 +23,8 @@ the [model context protocol (mcp)](https://dusk.bot/guides/what-is-mcp) lets one
 | where do i set it up? [16] [2] | in openclaw, choose **settings → mcp → add server** | set the other app to launch `openclaw mcp serve` |
 | how do i test it? [1] [2] | stop the gateway for `openclaw mcp doctor <name> --probe`, then start it again and try a search | keep the gateway running. call `conversations_list` to see chats without posting |
 
+see also: [openclaw home assistant](https://dusk.bot/guides/openclaw-home-assistant)
+
 ## how do i add an mcp server to openclaw?
 
 in openclaw's web dashboard, open **settings → mcp**. choose **add server** under **configured servers**. [16]
@@ -104,7 +106,7 @@ choose a read-only account for lookups and limit the tools your agent can see. o
 
 a read-only mcp server doesn't make the agent read-only. by default, openclaw's `exec` tool runs commands on the gateway computer without asking. those commands can change or delete files. if the agent doesn't need a shell, add `exec` to `tools.deny` in its [tool permissions](https://dusk.bot/guides/is-openclaw-safe). [10]
 
-see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw), [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
+see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 ## why does the mcp server show up but its tools are missing?
 
@@ -156,11 +158,11 @@ each update check is stored with an approximate location, down to the city. feat
 
 ## read next
 
-- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
-- [**how do i set up an openclaw slack bot?** two tokens, no public address.](https://dusk.bot/guides/openclaw-slack)
-- [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
+- [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
+- [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

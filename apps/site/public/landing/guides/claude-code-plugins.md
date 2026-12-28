@@ -27,7 +27,7 @@ start with what runs on its own. even at local scope, a plugin's scripts can rea
 | team install [2] [5] | **project** | commit `.claude/settings.json` to share the setting. each teammate still installs the plugin |
 | removal [1] [4] | **installed** in `/plugin` | back up saved data before uninstalling at each scope. restart open sessions, then look for unused dependencies and cached files |
 
-see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
+see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
 
 ## what can a claude code plugin change without asking?
 

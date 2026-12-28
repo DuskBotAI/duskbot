@@ -58,6 +58,8 @@ claude code normally evaluates each completed turn. if a subagent or background 
 
 press CtrlO in the terminal to see why the evaluator reached its verdict. [1] the evaluator's tokens count toward your usage on top of the main turn. [1]
 
+see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands), [openclaw not found](https://dusk.bot/guides/openclaw-command-not-found)
+
 ## how do i set a turn limit or stop a goal early?
 
 tell claude when to stop in the goal itself. you can give a turn count or a time limit. [1] the evaluator reads that limit at the end of a turn. don't count on a time limit to interrupt a long command mid-run. [1]

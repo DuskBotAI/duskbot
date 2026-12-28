@@ -37,7 +37,7 @@ choose opencode for a coding agent that can track down bugs and edit your projec
 | model costs [6] [13] [16] | run a local model or use a provider's plan or api key | some chat models cost nothing inside opencode. that offer doesn't carry over to other apps |
 | open source? [25] [26] | yes, mit licence | yes, mit licence |
 
-see also: [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [claude code harness](https://dusk.bot/guides/claude-code-harness), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
+see also: [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode), [claude code harness](https://dusk.bot/guides/claude-code-harness), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude)
 
 ## can i start opencode from an openclaw chat?
 

@@ -28,7 +28,7 @@ monthly prices in us dollars as of 28 december 2026.
 | grok bot routines [6] [7] | $30 for premium on the x subscription | as often as every 5 minutes, or on an event | 50 routines per bot | yes |
 | dusk bot routines [8] [9] | $0 for personal use on your computer, $12 for a work license | set in chat, for example every 15 minutes | no routine count listed | yes on dusk cloud (from $20) or your own server |
 
-see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines), [ai routine](https://dusk.bot/glossary/ai-routine)
+see also: [ai routine](https://dusk.bot/glossary/ai-routine), [claude code /goal](https://dusk.bot/guides/claude-code-goal)
 
 ## how do i set up a scheduled task in claude?
 

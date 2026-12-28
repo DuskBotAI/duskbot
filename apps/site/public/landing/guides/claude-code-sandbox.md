@@ -29,7 +29,7 @@ claude code can read a file even when the sandbox blocks a write to it. [1] the 
 | retry outside the sandbox [1] [7] | no | auto mode or a matching allow rule can approve an unsandboxed retry without asking you |
 | run commands from a malicious repository [3] [9] | no guarantee | a hostile project can get around the sandbox. anthropic says it is not a security boundary |
 
-see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
+see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox), [openclaw sandbox](https://dusk.bot/guides/openclaw-sandbox)
 
 ## when should i run claude code in a container?
 
@@ -78,8 +78,6 @@ bash commands can delete project files without a prompt if you choose **auto-all
 in claude code v2.1.345 and later, auto-allow leaves auto mode's review in place. on earlier versions, auto-allow can skip that review. [7]
 
 [skipping permissions](https://dusk.bot/guides/claude-code-dangerously-skip-permissions) removes most safety checks across tools. keep those checks on. the bash sandbox alone can't protect the rest of your computer. [5] [3]
-
-see also: [is it safe to let ai use your computer](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 
 ## how can i tell if sandboxing is working?
 
@@ -131,9 +129,9 @@ claude code's checkpoints can't restore a file that only bash touched. use a bac
 
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

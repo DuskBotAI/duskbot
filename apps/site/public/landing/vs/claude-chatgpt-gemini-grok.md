@@ -24,8 +24,6 @@ i'd keep gemini and claude on their free plans. gemini can work from a short rec
 - you cover a story as it breaks. grok can find the original posts on x alongside news coverage. [4]
 - you illustrate the story yourself. in chatgpt, you can mark a spot on a photo and describe the edit you want. [6]
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
-
 ## how do the four ai assistants compare?
 
 you can start with any of the four without paying. we compared personal accounts on 28 december 2026.
@@ -44,7 +42,7 @@ you can start with any of the four without paying. we compared personal accounts
 | coding tool [28] [29] [30] [31] | yes, claude code, on paid plans | yes, codex, inside the chatgpt desktop app and in the cloud | yes, google antigravity, also built into the mac app | yes, grok build, the new name for cursor |
 | easy to miss [9] [6] [15] [7] | claude skips images inside word files | a photo edit can change areas outside your selection | study notebooks need history on | making videos uses the same weekly supergrok allowance as chat |
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini), [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark), [google ai vs chatgpt](https://dusk.bot/vs/google-ai-vs-chatgpt)
 
 ## which two are worth keeping together?
 
@@ -144,7 +142,7 @@ i'd use gemini omni for repeated edits if you have a google ai plan. [14] for a 
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
-- [**google ai vs chatgpt** when to search and when to stay in chat.](https://dusk.bot/vs/google-ai-vs-chatgpt)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 

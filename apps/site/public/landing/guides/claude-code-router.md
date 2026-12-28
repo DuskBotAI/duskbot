@@ -25,7 +25,7 @@ use ccr to share routing rules across coding tools. point claude code and codex 
 | spend openrouter credits [5] | connect claude code directly to `https://openrouter.ai/api` with an openrouter key | openrouter only guarantees compatibility when anthropic serves the model directly |
 | run a model locally [6] [4] | ollama's claude code launcher. pick a local model with tool support | anthropic doesn't support non-claude models through any gateway, including a local one |
 
-see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama), [claude code for free](https://dusk.bot/guides/use-claude-code-free)
+see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [claude code with ollama](https://dusk.bot/guides/claude-code-ollama)
 
 ## how do i set up claude code router with npm?
 
@@ -172,11 +172,11 @@ no. remote control and voice dictation are unavailable with a gateway key. to [u
 
 ## read next
 
+- [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

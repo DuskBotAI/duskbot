@@ -23,7 +23,7 @@ choose an internal hook for those events, a webhook for requests from another ap
 | summarise new mail in gmail [3] [7] | the gmail trigger via google pub/sub | anyone whose email reaches the watched inbox. the mail watcher provides the token |
 | watch a mailbox without a public url [4] | the imap mail trigger | a sender who matches `allowedSenders` and passes authentication. an empty list disables that account |
 
-see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
+see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
 
 ## how do i set up my first internal hook?
 
@@ -180,11 +180,11 @@ no. an internal hook can't cancel a tool call by returning a value. an openclaw 
 
 ## read next
 
+- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
 - [**how do i set up the openclaw browser relay?** see which tabs your agent can use.](https://dusk.bot/guides/openclaw-browser-relay)
 - [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
 - [**what is openclaw mission control?** the built-in dashboard is the control ui.](https://dusk.bot/guides/openclaw-mission-control)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

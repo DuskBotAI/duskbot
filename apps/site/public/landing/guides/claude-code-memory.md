@@ -54,7 +54,7 @@ claude writes a separate markdown file for each note. the `type` field near the 
 
 claude skips details it can read from the code or `CLAUDE.md` files. asking claude to remember something saves it in your auto memory. [1] if the whole team needs the correction, add it to the project's `CLAUDE.md` and commit the file.
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory), [obsidian](https://dusk.bot/integrations/obsidian)
+see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory), [agent memory](https://dusk.bot/glossary/agent-memory)
 
 ## where does claude code store auto memory?
 

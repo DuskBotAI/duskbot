@@ -26,7 +26,7 @@ the plugin adds skills and agents to claude code. omc's setup wizard also writes
 | licence [4] | omc's code uses the mit licence | keep the copyright and permission notices if you distribute copies. some bundled libraries have separate terms |
 | removal [1] [8] | choose disable or uninstall under **installed** in claude code's plugin panel. [22] | restore your instructions separately. save any plans and skills you want from `.omc/` |
 
-see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins)
+see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins), [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
 
 ## what can claude code do without omc?
 

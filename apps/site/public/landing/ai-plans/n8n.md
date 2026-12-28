@@ -65,7 +65,7 @@ if you only need the spreadsheet row, zapier uses 600 tasks. that fits professio
 
 business costs more per run than pro, even before hosting. consider it if you need single sign-on, separate test and production environments, or version control with git. [2]
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
+see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
 
 ## does n8n charge per user or per step?
 
@@ -119,7 +119,7 @@ your workflows keep running, but n8n may charge for extra executions. if you use
 
 ## read next
 
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)

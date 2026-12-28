@@ -41,8 +41,6 @@ see also: [whatsapp](https://dusk.bot/integrations/whatsapp), [poke vs dusk bot]
 | work that starts later [11] [16] [7] [9] [15] | routines created in chat; local computer must be awake | reminders and scheduled tasks; background automations on pro | built-in scheduler with delivery to chat channels | plain-language cron scheduling through the gateway | scheduled tasks and background monitoring consume credits |
 | can the laptop be off? [3] [4] [7] [9] [12] [14] | pair to dusk cloud; pairing to your computer needs it on with dusk running | work runs in poke's cloud | run the agent on your server instead of the laptop | use a server or the optional hosted cloud agent | use the cloud computer rather than local mode |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
-
 ![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
 
 you ask in a chat, and the answer comes back as something you can use. demo data.

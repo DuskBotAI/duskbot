@@ -23,7 +23,7 @@ read from anthropic's docs on 28 december 2026.
 | claude tag in slack [3] | slack, by tagging claude | nothing of yours | team and enterprise plans only |
 | a bot in dusk bot [5] [6] | telegram, discord, sms, email or its phone app | your computer or server; on dusk cloud a message wakes it | ongoing jobs with a memory and a schedule |
 
-see also: [claude code channels](https://dusk.bot/guides/claude-code-channels), [discord](https://dusk.bot/integrations/discord)
+see also: [discord](https://dusk.bot/integrations/discord), [claude code channels](https://dusk.bot/guides/claude-code-channels)
 
 ## how do you connect claude code to telegram?
 

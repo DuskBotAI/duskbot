@@ -21,7 +21,7 @@ openclaw's imap plugin connects to that mailbox directly, so you don't need a pu
 | alerts for a gmail label [4] [7] | openclaw's gmail wizard and google pub/sub, a notification service | the wizard makes a web address public by default. mail goes to your usual agent unless you choose a reader |
 | help replying [8] [6] | a sandboxed reader suggests wording. you send the reply in gmail | a malicious email could prompt a reply. gmail's draft permission includes sending |
 
-see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark), [chatgpt email](https://dusk.bot/guides/chatgpt-email)
 
 ## how do i keep the rest of my gmail private?
 
@@ -159,10 +159,10 @@ no. with hooks enabled and `hooks.gmail.account` set, the gateway starts the wat
 ## read next
 
 - [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**what are openclaw hooks and who can trigger them?** an email sender needs no webhook token.](https://dusk.bot/guides/openclaw-hooks)
+- [**should i install the openclaw macos app or use terminal?** your mac can run it without the app.](https://dusk.bot/guides/openclaw-macos-app)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

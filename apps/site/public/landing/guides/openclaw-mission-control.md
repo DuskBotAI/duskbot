@@ -25,7 +25,7 @@ openclaw has no official feature called mission control. [3] a screenshot with t
 | find openclaw mission control on github [1] | `abhi1693/openclaw-mission-control` | skip a new install. the owner archived the project and ended security updates |
 | see agents at virtual desks [2] | tenacitos, a third-party dashboard | it runs on the same computer as openclaw and can edit workspace files |
 
-see also: [is chatgpt safe?](https://dusk.bot/guides/is-chatgpt-safe)
+see also: [hermes agent dashboard](https://dusk.bot/guides/hermes-agent-dashboard), [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
 
 ## how do i open the openclaw dashboard safely?
 
@@ -42,8 +42,6 @@ commands from the docs, read 28 december 2026. [15]
 bookmark the plain address openclaw prints in the terminal. the link openclaw sends to your browser or clipboard is different. anyone who can reach your gateway and use that link first gets admin access. [4] [16]
 
 if the plain address brings up **gateway secret**, confirm it's your gateway before entering your [openclaw gateway token](https://dusk.bot/guides/openclaw-gateway-token) or password. openclaw usually pairs a new browser automatically when you sign in directly on the gateway computer. [14] [9]
-
-see also: [openclaw browser relay](https://dusk.bot/guides/openclaw-browser-relay)
 
 ## how do i open the dashboard if openclaw runs on a server?
 
@@ -139,11 +137,11 @@ stop the gateway and replace the exposed token. when you bring the gateway back 
 
 ## read next
 
+- [**how do i set up the openclaw browser relay?** see which tabs your agent can use.](https://dusk.bot/guides/openclaw-browser-relay)
 - [**what are openclaw hooks and who can trigger them?** an email sender needs no webhook token.](https://dusk.bot/guides/openclaw-hooks)
 - [**how do i install openclaw plugins safely?** see what runs before you install.](https://dusk.bot/guides/openclaw-plugins)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

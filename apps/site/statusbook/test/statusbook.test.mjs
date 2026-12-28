@@ -85,7 +85,7 @@ test('the rhythm: said as it is, faster with trouble, and an answer older than t
   assert.match(see('/status/acme'), /every 5 minutes/); assert.match(see('/status/calm'), /every 3 hours, more often while it has trouble, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
   t += 5 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 5 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
   t += 61 * MIN; assert.match(see('/status/calm'), /we can't tell right now/);
-  answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); await f.book.check('calm'); assert.equal(f.book.every('calm'), 5 * MIN); assert.match(see('/status/calm'), /every 5 minutes/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 5); await f.stop();
+  answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); await f.book.check('calm'); assert.equal(f.book.every('calm'), 20 * MIN); assert.match(see('/status/calm'), /every 20 minutes/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 20); await f.stop();
 });
 test('opening an old page asks again, once, and not without end', async () => {
   let t = NOW; const { f, ask } = await family(good(), { now: () => t }); f.book.start(); t += 20 * MIN; const n = ask.log.length; const o = f.render('/status/calm'); assert.match(o.body, /data-asked/); assert.match(text(o), /asking again now/); assert.ok(o.cacheSeconds <= 5);

@@ -35,7 +35,7 @@ parts of a shared feed (`group:Fortnite` for a whole group).
 
 ## asking the feeds (`BUDGET` in book.js)
 
-The 150 most looked for feeds every 5 minutes, the next 500 every 30, the rest every 3 hours. Any of them every 5 minutes while it has trouble or an open notice.
+The 150 most looked for feeds every 5 minutes, the next 500 every 30, the rest every 3 hours. One with trouble or an open notice every 5, 10 or 20 minutes in the same order.
 Opening a page whose answer is older than 5 minutes asks again at once (60 such a minute at most) and the page picks the new answer up by itself.
 Most feeds sit with one provider, which also answers the live `/is-claude-down` pages from the same server address, so these hold for everything above, long lists and opened pages too:
 at most **2 requests a second** in total and one at a time for each provider (`statuspage`, `betterstack`, `instatus`, `statusio`, or the company's own host), with `If-None-Match`.
@@ -58,4 +58,5 @@ rsync -a --chmod=D755,F644 <folder>/status/ contabo:/var/lib/dusk-catalog/status
 
 `<folder>/status` holds `s/<feed>.json` (parts and notices of each feed) and `state.json` (when each was asked). Data older than a few hours is fine:
 the first round of checks takes about half an hour, the most looked for first, and until its turn a page says it cannot tell. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
+`node statusbook/tools/find.mjs` looks for companies we do not read yet; its head says how the list is judged before anything of it is used.
 `node statusbook/tools/bots.mjs` redraws `bots.json` when the mascots change. Tests: `node --test statusbook/test/*.test.mjs`.

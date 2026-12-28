@@ -8,7 +8,8 @@ import { KINDS } from './formats.js';
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const BUDGET = {
   every: [5 * MIN, 30 * MIN, 3 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
-  openEvery: 5 * MIN,                              // any of them while it has trouble or an open notice
+  openEvery: [5 * MIN, 10 * MIN, 20 * MIN],        // the same three while one has trouble or an open notice. about one in ten does, and
+                                                   // with 5 minutes for all of those the whole would be over the two a second below
   wantAfter: 5 * MIN, wantsAMinute: 60,            // somebody opened a page with an older answer: ask now, within this limit
   // most of these pages sit with one provider, which also answers the live /is-claude-down pages from this server's address. so:
   gap: 500,                                        // between the starts of any two requests, whoever they go to: two a second
@@ -169,7 +170,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
 
   // how often this one is asked right now, and how old an answer may get before it says nothing about now: twice that
-  const usual = (id) => B.every[(sources[id].t || 3) - 1], every = (id) => { const e = usual(id); return meta.get(id).hot ? Math.min(e, B.openEvery) : e; };
+  const usual = (id) => B.every[(sources[id].t || 3) - 1], every = (id) => { return meta.get(id).hot ? Math.min(usual(id), B.openEvery[(sources[id].t || 3) - 1]) : usual(id); };
   const limitOf = (id) => 2 * every(id);
   // somebody is looking at it: an answer older than five minutes is fetched again, ahead of the queue. true when it will be
   function want(id) {

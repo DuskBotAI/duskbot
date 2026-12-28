@@ -20,7 +20,7 @@ export function createJsonStore<T extends object>(file: string, initial: () => T
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null, closed = false;
   function commit() {
     if (timer) clearTimeout(timer);
     timer = null;
@@ -28,7 +28,8 @@ export function createJsonStore<T extends object>(file: string, initial: () => T
     renameSync(`${file}.tmp`, file);
   }
   function changed() {
-    if (timer) return;
+    // a late cosmetic write after close would land over what the next start keeps
+    if (timer || closed) return;
     timer = setTimeout(commit, 1000);
     timer.unref();
   }
@@ -37,6 +38,6 @@ export function createJsonStore<T extends object>(file: string, initial: () => T
     commit,
     changed,
     changedRow: changed,
-    close() { if (timer) commit(); },
+    close() { closed = true; if (timer) commit(); },
   };
 }

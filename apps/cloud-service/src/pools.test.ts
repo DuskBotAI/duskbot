@@ -2,7 +2,7 @@
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, it, vi } from "vitest";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
-import { createPoolGuard, createPoolNames, MINER_COMMAND, POOL_ADDRESSES, poolBlockCommand, POOL_LIFT_COMMAND, POOLS_LOOK_MS, POOL_TRIES, TRIAL_LOOK_MS } from "./pools.ts";
+import { createPoolGuard, createPoolNames, minerCommand, POOL_ADDRESSES, poolBlockCommand, POOL_LIFT_COMMAND, POOLS_LOOK_MS, POOL_TRIES, TRIAL_LOOK_MS } from "./pools.ts";
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -78,12 +78,12 @@ it("a trial is looked at every minute, a customer's cloud every five", async () 
 });
 
 /** runs the look's own script over a made-up /proc; `spends` is the processor time a program uses while it is watched */
-function machine(rows: Record<number, { up: number; args: string[]; exe?: string; spends?: number; home?: boolean }>) {
-  const script = MINER_COMMAND.slice(MINER_COMMAND.indexOf("'") + 1, -1).replaceAll("'\\''", "'"), ended: number[] = [], said: string[] = []; let later = false;
+function machine(rows: Record<number, { up: number; args: string[]; exe?: string; spends?: number; home?: boolean; name?: string }>, trial = true) {
+  const command = minerCommand(trial), script = command.slice(command.indexOf("'") + 1, -1).replaceAll("'\\''", "'"), ended: number[] = [], said: string[] = []; let later = false;
   const file = (path: string) => {
     if (path === "/proc/stat") return "cpu  10 0 10 80 0 0 0 0 0 0\n";
     const [, pid, name] = /^\/proc\/(\d+)\/(\w+)$/.exec(path)!, row = rows[Number(pid)]; if (!row || ended.includes(Number(pid))) throw new Error("ENOENT");
-    if (name === "stat") return `${pid} (a b) S ${row.up} ${Array(9).fill(0).join(" ")} ${2000 + (later ? row.spends ?? 0 : 0)} 0 0 0 20 0 1 0 77 0`;
+    if (name === "stat") return `${pid} (${row.name ?? "a b"}) S ${row.up} ${Array(9).fill(0).join(" ")} ${2000 + (later ? row.spends ?? 0 : 0)} 0 0 0 20 0 1 0 77 0`;
     return name === "cmdline" ? row.args.join("\0") : name === "cgroup" ? `0::/system.slice/${row.home === false ? "ssh" : "omb-home"}.service\n` : row.exe ?? "";
   };
   const fs = { readFileSync: (path: string, as?: string) => as ? file(path) : Buffer.from(file(path)), readdirSync: () => ["1", ...Object.keys(rows), "self"], statSync: (path: string) => ({ size: file(path).length }) };
@@ -98,6 +98,21 @@ it("knows the miners of 2026-12-28 by how they were started, and ends what they 
   expect(renamed.ended).toEqual([20, 21, 22, 23]); expect(renamed.said).toMatch(/^miners 1 cpu \d+ \d+ sure 1$/);
   const looped = machine({ ...HOME, 40: { up: 1, args: ["bash", "-c", "while true; do bash super.sh; sleep 3; done"] }, 41: { up: 40, args: ["bash", "super.sh"] }, 42: { up: 41, args: ["./seine", "--pool-url=stratum+tcp://127.0.0.1:33333", "--address=7ese"], spends: 100 }, 43: { up: 41, args: ["python3", "bridge.py"] } });
   expect(looped.ended).toEqual([40, 41, 42, 43]);
+});
+
+it("on a customer's cloud ends the miner and the shell loop that starts it again, and none of the customer's own programs", () => {
+  const miner = { args: ["./x", "--pool-url", "stratum+tcp://127.0.0.1:33333", "--address", "7ese"], spends: 100 };
+  const customer = machine({ ...HOME, 40: { up: 1, name: "bash", args: ["bash", "-c", "while true; do ./x; done"] }, 41: { up: 40, name: "sh", args: ["sh", "run.sh"] }, 42: { up: 41, ...miner }, 50: { up: 1, name: "node", args: ["node", "shop.js"] }, 51: { up: 50, args: ["postgres"] } }, false);
+  expect(customer.ended).toEqual([40, 41, 42]);
+  const underNode = machine({ ...HOME, 50: { up: 1, name: "node", args: ["node", "agent.js"] }, 51: { up: 50, ...miner }, 52: { up: 50, args: ["postgres"] } }, false);
+  expect(underNode.ended).toEqual([51]);
+});
+
+it("never takes a search or a text about mining for a miner", () => {
+  const POOL = "stratum+tcp://pool.example:3333", words = ["rg", "-u", "stratum+tcp://", "."];
+  const found = machine({ ...HOME, 20: { up: 11, args: words, exe: "ripgrep gethash", spends: 100 }, 21: { up: 11, args: ["rg", "-u", POOL, "."], exe: "ripgrep", spends: 100 }, 22: { up: 11, args: ["git", "log", "-S", POOL, "--user=x"], exe: "git sha256digest", spends: 100 },
+    23: { up: 11, args: ["python3", "article.py", `--about=how ${POOL} works`, "--user=me"], spends: 100 }, 24: { up: 11, args: ["./engine"], exe: "stratum+tcp gethash sha256digest", spends: 100 } });
+  expect(found).toEqual({ ended: [], said: expect.stringMatching(/ sure 0$/) });
 });
 
 it("knows a renamed miner by its own words, whatever it was started with", () => {

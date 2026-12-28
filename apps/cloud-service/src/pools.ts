@@ -208,7 +208,7 @@ const read = (path) => { try { return fs.readFileSync(path, "latin1"); } catch {
 const stat = (pid) => { const text = read("/proc/" + pid + "/stat"), f = text.slice(text.lastIndexOf(")") + 2).split(" "); return f.length > 20 ? { cpu: Number(f[11]) + Number(f[12]), born: f[19] } : null; };
 const all = () => new Map(fs.readdirSync("/proc").filter((name) => /^[0-9]+$/.test(name) && Number(name) > 1 && Number(name) !== process.pid).map((pid) => [pid, stat(pid)]));
 const TALK = ["stratum+tcp", "stratum+ssl", "mining.subscribe", "mining.authorize", "donate-level", "submit_claimed_hash"];
-const COIN = ["randomx", "cryptonight", "ghostrider", "verushash", "yespower", "yescrypt", "kawpow", "argon2/chukwa", "argon2id_fill", "heavyhash", "astrobwt", "minotaurx", "ethash", "sha256d", "hashrate"];
+const COIN = ["randomx", "cryptonight", "ghostrider", "verushash", "yespower", "yescrypt", "kawpow", "argon2/chukwa", "argon2id_fill", "heavyhash", "astrobwt", "minotaurx", "hashrate"];
 const holds = (pid) => {
   try {
     const path = "/proc/" + pid + "/exe", size = fs.statSync(path).size;
@@ -218,8 +218,8 @@ const holds = (pid) => {
   } catch { return false; }
 };
 const asks = (pid) => {
-  const args = read("/proc/" + pid + "/cmdline").split(String.fromCharCode(0)), pool = /^(?:daemon[+])?stratum[0-9]?[+](?:tcp|ssl|tls|ws|wss)s?:[/][/]/i;
-  const points = args.some((arg) => pool.test(arg) || /^-o/.test(arg) && pool.test(arg.slice(2)) || /^--[a-z-]+=/i.test(arg) && pool.test(arg.slice(arg.indexOf("=") + 1)));
+  const args = read("/proc/" + pid + "/cmdline").split(String.fromCharCode(0)), pool = /^(?:daemon[+])?stratum[0-9]?[+](?:tcp|ssl|tls|ws|wss)s?:[/][/][^/ ]+:[0-9]+/i, flag = /^(?:-o|-P|--(?:url|pool|pool-url|pool-address|server|proxy))$/;
+  const points = args.some((arg, n) => pool.test(arg) && flag.test(args[n - 1] || "") || /^-o/.test(arg) && pool.test(arg.slice(2)) || /^--[a-z-]+=/i.test(arg) && pool.test(arg.slice(arg.indexOf("=") + 1)));
   return points && args.some((arg) => /^(?:-u|-O|--(?:user|userpass|address|wallet|worker|pool-worker|pool-user|pool-pass|rig-id|payout-address|mining-address))(?:=|$)/.test(arg));
 };
 const before = all();
@@ -228,10 +228,17 @@ let ended = 0;
 const busy = [...all()].map(([pid, now]) => ({ pid, now, was: before.get(pid) })).filter((p) => p.now && p.was && p.now.born === p.was.born && p.now.cpu - p.was.cpu >= 10 && p.now.cpu >= 1000)
   .sort((a, b) => (b.now.cpu - b.was.cpu) - (a.now.cpu - a.was.cpu)).slice(0, 12);
 const odd = new Set(process.arch === "x64" && busy.length ? String(spawnSync("/usr/bin/python3", ["-I", "-c", ${JSON.stringify(ROUNDING_SCRIPT)}, ...busy.slice(0, 6).map((p) => p.pid)], { timeout: 8000, encoding: "utf8" }).stdout || "").split(String.fromCharCode(10)) : []);
+const row = (pid) => { const text = read("/proc/" + pid + "/stat"), at = text.lastIndexOf(")"); return text ? { name: text.slice(text.indexOf("(") + 1, at), up: text.slice(at + 2).split(" ")[1], home: read("/proc/" + pid + "/cgroup").includes("/omb-home.service"), main: read("/proc/" + pid + "/cmdline").includes("cloud-home-start.js") } : null; };
 let sure = 0;
-for (const { pid, now } of busy) { const known = asks(pid) || holds(pid); if ((known || odd.has(pid)) && (stat(pid) || {}).born === now.born) { try { process.kill(Number(pid), "SIGKILL"); ended++; if (known) sure++; } catch {} } }
-if (sure) {
-  const row = (pid) => { const text = read("/proc/" + pid + "/stat"); return text ? { up: text.slice(text.lastIndexOf(")") + 2).split(" ")[1], home: read("/proc/" + pid + "/cgroup").includes("/omb-home.service"), main: read("/proc/" + pid + "/cmdline").includes("cloud-home-start.js") } : null; };
+const loops = new Set();
+for (const { pid, now } of busy) {
+  const known = asks(pid) || holds(pid);
+  if (!(known || odd.has(pid)) || (stat(pid) || {}).born !== now.born) continue;
+  if (known) for (let up = (row(pid) || {}).up, one = row(up); one && one.home && !one.main && /^(?:ba|da|z|a|k)?sh$/.test(one.name); up = one.up, one = row(up)) loops.add(up);
+  try { process.kill(Number(pid), "SIGKILL"); ended++; if (known) sure++; } catch {}
+}
+for (const pid of loops) try { process.kill(Number(pid), "SIGKILL"); } catch {}
+if (sure && SWEEP) {
   const rows = new Map([...all().keys()].map((pid) => [pid, row(pid)]).filter(([, one]) => one));
   const left = new Set([...rows].filter(([, one]) => one.home && one.up === "1" && !one.main).map(([pid]) => pid));
   for (let grew = left.size > 0; grew;) { grew = false; for (const [pid, one] of rows) if (left.has(one.up) && !left.has(pid)) { left.add(pid); grew = true; } }
@@ -239,7 +246,9 @@ if (sure) {
 }
 const cpu = read("/proc/stat").split("\\n")[0].trim().split(/ +/).slice(1, 9).map(Number), total = cpu.reduce((sum, n) => sum + n, 0);
 console.log("miners " + ended + " cpu " + (total - cpu[3] - cpu[4]) + " " + total + " sure " + sure);`;
-export const MINER_COMMAND = `sudo -n ${HOME_NODE_BIN} -e ${shellQuote(MINER_SCRIPT)}`;
+/** `sweep`, on a free trial: everything the home was left running ends with a miner found beyond doubt. On a customer's cloud
+ *  only the miner and the shell loop that starts it again do */
+export const minerCommand = (sweep: boolean) => `sudo -n ${HOME_NODE_BIN} -e ${shellQuote(`const SWEEP = ${sweep};\n${MINER_SCRIPT}`)}`;
 
 /** a trial that used nearly the whole processor this many looks in a row (two hours): only the operator hears of it */
 const FLAT_SHARE = 0.9, FLAT_LOOKS = 24;
@@ -294,7 +303,7 @@ export function createPoolGuard(deps: PoolGuardDeps) {
         return;
       }
       if (!due(c)) return;
-      const done = await deps.provider.run(serverId, `${poolBlockCommand(await deps.names())}; ${MINER_COMMAND}`, 25).catch(() => null);
+      const done = await deps.provider.run(serverId, `${poolBlockCommand(await deps.names())}; ${minerCommand(deps.trial(c))}`, 25).catch(() => null);
       if (closed || c.serverId !== serverId || c.managed !== b || c.suspended !== null) return;
       const out = done?.stdout ?? "", read = /^pools (\d+) (\d+)(?: (\d+))?$/m.exec(out), look = /^miners (\d+) cpu (\d+) (\d+)(?: sure (\d+))?$/m.exec(out), recent = !!last && t - last.at <= TRIES_WINDOW_MS;
       const tries = read && recent ? Number(read[1]) + Number(read[3] ?? 0) : 0, named = read && recent ? Number(read[2]) : 0, miners = look ? Number(look[1]) : 0;

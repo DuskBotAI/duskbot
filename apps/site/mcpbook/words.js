@@ -30,7 +30,7 @@ export function headline(r, w) {
 const RUNTIME = { npm: (p) => `node.js${p.x?.node ? ` ${p.x.node.replace(/\s*\|\|.*$/, '').replace(/^[\^~]|>=\s*/g, '').replace(/^v/, '').replace(/\.0\.0$|\.0$/, '')} or newer` : ''}`, pypi: (p) => { const v = /(?:>=|~=|==)\s*(3\.\d+)/.exec(p.x?.python || '')?.[1]; return `uv${v ? `, which fetches python ${v} or newer for you` : ''}`; }, oci: () => 'docker, running', nuget: () => 'the .net 10 sdk', cargo: () => 'rust', mcpb: () => 'claude desktop' };
 export const runtime = (p) => (p.x?.node && !/^\s*(?:>=|\^|~)?\s*v?\d+(?:\.\d+)*(?:\.x)?\s*(?:\|\|.*)?$/.test(p.x.node) ? 'node.js' : RUNTIME[p.type]?.(p) || p.type);
 export const MADE = { npm: ['npm', (id) => `https://www.npmjs.com/package/${id}`], pypi: ['pypi', (id) => `https://pypi.org/project/${id}/`], nuget: ['nuget', (id) => `https://www.nuget.org/packages/${id}`], cargo: ['crates.io', (id) => `https://crates.io/crates/${id}`], oci: ['a container registry', (id) => (/^(?:docker\.io\/)?[\w-]+\/[\w.-]+(?::[\w.-]+)?$/.test(id) ? `https://hub.docker.com/r/${id.replace(/^docker\.io\//, '').replace(/:.*$/, '')}` : null)], mcpb: ['a file to download', (id) => id] };
-export const licence = (l) => (!l || l === 'NOASSERTION' ? null : l);
+export const licence = (l) => (!l || l === 'NOASSERTION' || /^see licen[cs]e/i.test(l) ? null : l.replace(/^LicenseRef-/, ''));
 
 const BROAD = {
   wallet: (n) => [`it asks for the private key of a wallet (${n})`, 'whoever holds that key can spend everything in the wallet. if you try it, make a new wallet with a small amount in it.'],
@@ -43,11 +43,11 @@ const BROAD = {
 // what is worth knowing before you add it. bad first, then careful, then good
 export function notes(r, w, today) {
   const out = [], say = (tone, t, d = '') => out.push({ tone, t, d }), days = (d) => (Date.parse(today) - Date.parse(d)) / 864e5, g = r.r, by = r.m.name, pk = w.pkg?.x, codeLicence = licence(g?.licence), pkLicence = licence(pk?.licence);
-  if (r.old) say('bad', 'its maker marked it as retired in the registry', r.why ? `the reason given: "${r.why}"` : 'it may still work, but expect no fixes.');
+  if (r.old) say('bad', 'its maker says it is retired', r.why ? `the reason given: "${r.why}"` : 'it may still work, but expect no fixes.');
   if (g?.gone) say('bad', 'the repository it names is not there', `github shows nothing at ${g.at}. it was deleted or it is private, so nobody outside can read the code.`);
   if (g?.archived) say('bad', 'the repository is archived', `its maker closed it for changes${g.commit ? `. the last commit was on ${date(g.commit)}` : ''}. it may run for years, but nobody will fix it.`);
   if (pk?.dead) say('bad', `${MADE[w.pkg.type][0]} marks the package as withdrawn`, `the note says: "${pk.dead}"`);
-  for (const b of r.broad || []) say('care', ...BROAD[b.id](b.name));
+  for (const b of r.broad || []) { const [t, d] = BROAD[b.id](b.name); say('care', b.need ? t : t.replace(/^it asks for/, 'it can take').replace(/^it wants to log/, 'it can log'), d); }
   if (w.net?.wants === 'pay' || /\b(x402|pay[- ]per[- ](?:call|use|query)|per call|\$0?\.\d+)\b/i.test(r.d)) say('care', 'calls can cost money', 'its maker charges for some calls or for all of them. look up the price first, an agent can call many times in a minute.');
   if (w.net?.url.startsWith('http:')) say('care', 'the address is plain http', 'what you send, a key included, can be read on the way.');
   if (pk?.script) say('care', 'it runs a script while it installs', 'npm lists an install script in this package. that is normal for some, but it is code that runs before you have started anything.');
@@ -61,7 +61,7 @@ export function notes(r, w, today) {
   if (r.pub && days(r.pub) < 30 && (g?.stars || 0) < 50) say('care', 'it is new', `in the registry since ${date(r.pub)}, so few people have used it for long.`);
   if (r.m.kind === 'domain') say('good', `the maker controls ${by}`, 'the registry checked that before it let the entry in.'); else say('good', `published by ${by} on github`, 'the registry checked that sign-in. it says who, not how good.');
   if (w.net?.wants === 'oauth') say('good', 'you sign in at the service itself', 'no key sits in a file, and you can take the access back there.');
-  if (codeLicence || (g?.made && pkLicence)) say('good', `the code is public, under ${codeLicence || pkLicence}`, g.stars >= 5 && !g.other ? `${plural(g.stars, 'star')} on github.` : '');
+  if (codeLicence || (g?.licence === 'NOASSERTION' && pkLicence)) say('good', `the code is public, under ${codeLicence || pkLicence}`, g.stars >= 5 && !g.other ? `${plural(g.stars, 'star')} on github.` : '');
   if (pk?.proof) say('good', 'the package shows where it was built', 'npm links it to the public build that made it.');
   if (r.last && days(r.last) < 60) say('good', `looked after`, `the last sign of work was ${ago(r.last, today)}.`);
   if (w.pkg && !w.pkg.need.some((e) => e.isSecret) && !(w.pkg.env || []).some((e) => e.isSecret) && !r.broad) say('good', 'it asks for no key', w.net ? 'when you run it on your own computer.' : '');

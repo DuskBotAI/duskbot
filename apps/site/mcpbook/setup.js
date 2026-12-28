@@ -11,7 +11,7 @@ const shout = (s) => String(s).replace(/([a-z])([A-Z])/g, '$1_$2').replace(/[^A-
 const your = (s) => `YOUR_${shout(s).replace(/^YOUR_/, '')}`;
 // "{api_key}" and "<api key>" in a value become something a reader sees he has to fill in
 const fill = (v) => String(v).replace(/\$?\{(?:env:|input:)?([\w. -]{1,60})\}|<([\w. -]{1,60})>/g, (_, a, b) => your(a || b));
-export const local = (slug) => { let n = slug.replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, '').slice(0, 32).replace(/-+$/, ''); if (!/^[a-z]/.test(n)) n = `mcp-${n}`.slice(0, 32).replace(/-+$/, ''); return TAKEN.has(n) ? `${n}-server` : n; };
+export const local = (slug) => { let n = slug.replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, ''); if (n.length > 32) n = n.slice(0, 32).replace(n[32] === '-' ? /-+$/ : /-[^-]*$/, ''); if (!/^[a-z]/.test(n)) n = `mcp-${n}`.slice(0, 32).replace(/-+$/, ''); return TAKEN.has(n) ? `${n}-server` : n; };
 const quote = (w) => (PLAIN.test(w) ? w : `'${w}'`);
 
 // the command a package is started with: { command, args, env: [[name, value]] }, or null when it cannot be written safely
@@ -34,7 +34,7 @@ export function headersOf(r, wants) {
   return use.map((h) => {
     const raw = h.value ?? '', m = /^([\w-]+ )?\$?\{(?:env:|input:)?([\w. -]{1,60})\}$/.exec(raw) || (h.value === undefined || !PLAIN.test(raw.replace(/ /g, '')) ? [null, /^authorization$/i.test(h.name) ? 'Bearer ' : '', null] : null);
     if (!m) return { name: h.name, fixed: raw };
-    const env = shout(m[2] && !/^(token|key|api_?key|value|secret|access_?token)$/i.test(m[2]) ? m[2] : `${r.name}_${m[2] || (/authorization/i.test(h.name) ? 'token' : h.name.replace(/^x-/i, ''))}`).replace(/^(\d)/, 'KEY_$1'); return { name: h.name, before: m[1] || '', env };
+    const env = ((what) => (what.startsWith(shout(r.name)) ? what : (m[2] && !/^(?:TOKEN|KEY|API_?KEY|VALUE|SECRET|ACCESS_?TOKEN)$/.test(what) ? what : shout(`${r.name}_${what}`))))(shout(m[2] || (/authorization/i.test(h.name) ? 'token' : h.name.replace(/^x-/i, '')))).replace(/^(\d)/, 'KEY_$1'); return { name: h.name, before: m[1] || '', env };
   });
 }
 export const usable = (url) => SAFE_URL.test(fill(url).replace(/^(https?:\/\/)YOUR_([A-Z_0-9]+)\./, '$1your-$2.')) && !/@/.test(url.split('/')[2] || '');

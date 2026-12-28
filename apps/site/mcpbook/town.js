@@ -50,7 +50,7 @@ export function street({ spots, art, say }) {
 // the whole town. houses: [{ id, label, href, n, open, key, own }], biggest first. one window stands for `per` servers
 export function town({ houses, say, per, arts = [] }) {
   const one = (size) => {
-    const S = SIZES[size], ground = S.h - S.floor, u = size === 's' ? 3 : 4, room = Math.floor((ground - 40) / u), set = houses.slice(0, size === 'l' ? 14 : size === 'm' ? 9 : 5), out = [];
+    const S = SIZES[size], ground = S.h - S.floor, u = size === 's' ? 2 : 4, room = Math.floor((ground - 40) / u), set = houses.slice(0, size === 'l' ? 14 : size === 'm' ? 9 : 5), out = [];
     const built = set.map((h) => { const w = Math.max(6, Math.round(h.n / per)), most = Math.floor((room - 16) / 5); let cols = Math.max(4, Math.ceil(w / most)); while (w / cols > most * 0.8 && cols < 12) cols++; const rows = Math.ceil(w / cols), W = cols * 4 + 3; return { h, w, cols, rows, W, slot: Math.max(W * u, wide(h.label, S.font)) + u * 3 }; });
     // tallest near the middle, so it reads as a town and not as a chart
     const row = []; [...built].sort((a, b) => b.rows - a.rows).forEach((b, i) => (i % 2 ? row.push(b) : row.unshift(b))); while (row.length > 1 && row.reduce((n, b) => n + b.slot, 0) > S.w - 16) row.splice(row[0].h.n < row.at(-1).h.n ? 0 : row.length - 1, 1);

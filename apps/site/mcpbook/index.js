@@ -36,23 +36,23 @@ export function createFamily({ dataDir, asset, log = console, now = Date.now, fe
 
   // what the registry changed since the data was built. a new server waits for the next build, because nothing about it is checked yet
   async function news() {
-    const since = new Date(Date.parse(changes.seen) - HOUR).toISOString(), started = new Date(now()).toISOString(); let cursor = '';
+    const since = new Date(Date.parse(changes.seen) - HOUR).toISOString(), started = new Date(now()).toISOString(), known = await names(); let cursor = '';
     for (let n = 0; n < 200 && !stopped; n++) {
       const res = await fetchImpl(`${REGISTRY}?limit=100&updated_since=${encodeURIComponent(since)}${cursor && `&cursor=${encodeURIComponent(cursor)}`}`, { headers: { 'user-agent': 'dusk.bot mcp directory (+https://dusk.bot/mcp/servers)' }, signal: AbortSignal.timeout(30_000) }); if (!res.ok) throw new Error(`the registry answered ${res.status}`);
-      const d = await res.json(); for (const x of d.servers || []) { const m = x._meta?.['io.modelcontextprotocol.registry/official'] || {}; if (m.isLatest === false) continue; if (!names().has(x.server.name)) { if (m.status === 'active' && m.publishedAt > changes.built) changes.fresh++; continue; } const s = shape(x); changes.news[s.n] = { slug: names().get(s.n), day: today(), v: s.v, upd: s.upd, ...(m.status !== 'active' && { old: true, why: s.why, gone: m.status === 'deleted' || undefined }), ...(s.net && { net: s.net }) }; }
+      const d = await res.json(); for (const x of d.servers || []) { const m = x._meta?.['io.modelcontextprotocol.registry/official'] || {}; if (m.isLatest === false) continue; if (!known.has(x.server.name)) { if (m.status === 'active' && m.publishedAt > changes.built) changes.fresh++; continue; } const s = shape(x); changes.news[s.n] = { slug: known.get(s.n), day: today(), v: s.v, upd: s.upd, ...(m.status !== 'active' && { old: true, why: s.why, gone: m.status === 'deleted' || undefined }), ...(s.net && { net: s.net }) }; }
       cursor = d.metadata?.nextCursor; if (!cursor) break; await new Promise((r) => { setTimeout(r, 400).unref?.(); });
     }
     changes.seen = started; dirty = true; save(true); note = `${store.rows.length} servers, built ${store.day}, ${changes.fresh} new ones wait for the next build`;
   }
   // names are only needed to read changes, so they are gathered for that and let go again
-  let known = null; function names() { if (!known) { known = new Map(); for (let i = 0; i < store.rows.length; i++) known.set(store.read(i).n, store.rows[i][0]); setTimeout(() => { known = null; }, 60_000).unref?.(); } return known; }
+  async function names() { const known = new Map(); for (let i = 0; i < store.rows.length; i++) { known.set(store.read(i).n, store.rows[i][0]); if (i % 1000 === 999) await new Promise((r) => { setImmediate(r); }); } return known; }
 
   async function step() {
     if (stopped) return;
     try {
       read(); if (store) { if (now() - readAt > 6 * HOUR) { readAt = now(); await news(); }
-        // the best known 400 come round every few hours, the others in about ten days
-        const i = turn % 4 === 0 ? (turn / 4) % Math.min(400, store.rows.length) : (turn * 7) % store.rows.length; turn++; const r = patch(store.read(i));
+        // the best known 400 come round in about five hours, all of them in about two weeks. where we were is kept over a restart
+        const n = store.rows.length, next = (k, of) => { for (let j = 0; j < of; j++) { changes[k] = ((changes[k] || 0) + 1) % of; if (store.rows[changes[k]][5] & BIT.net) break; } return changes[k]; }, i = turn++ % 4 === 0 ? next('hot', Math.min(400, n)) : next('cold', n); const r = patch(store.read(i));
         for (const x of (r.net || []).slice(0, 2)) { const a = await probeImpl(x.url, x.type); if (a.is === 'skip') continue; const was = changes.heard[x.url], fails = a.is === 'up' ? 0 : (was?.[5] || 0) + 1; if (a.is === 'unsure' && was) continue; changes.heard[x.url] = [a.is, a.wants || null, a.why || null, a.s || 0, today(), fails]; dirty = true; } save(); }
     } catch (err) { log.warn(`mcp: ${err.message}`); }
     if (!stopped) { timer = setTimeout(step, gap); timer.unref?.(); }

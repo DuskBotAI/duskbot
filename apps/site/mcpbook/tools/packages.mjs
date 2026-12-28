@@ -44,6 +44,6 @@ const ASK = {
 };
 const lines = {};
 for (const s of pick(json(dir, 'registry.json'), ranks(dir)).entries) for (const p of s.pkg || []) { const key = `${p.type} ${p.id}`; if (!ASK[p.type] || (had.has(key) && Date.now() - had.get(key).t < FRESH)) continue; had.set(key, { t: Date.now() }); (lines[p.type] ??= []).push([key, p.id, p.v]); }
-const out = fs.createWriteStream(file, { flags: 'a' }), many = { npm: 10, pypi: 8, nuget: 3, cargo: 1, oci: 4, mcpb: 6 }; console.log(Object.entries(lines).map(([k, l]) => `${l.length} ${k}`).join(', ') || 'nothing to ask'); let done = 0;
+const out = fs.createWriteStream(file, { flags: 'a' }), many = { npm: 24, pypi: 8, nuget: 3, cargo: 1, oci: 4, mcpb: 6 }; console.log(Object.entries(lines).map(([k, l]) => `${l.length} ${k}`).join(', ') || 'nothing to ask'); let done = 0;
 await Promise.all(Object.entries(lines).flatMap(([k, l]) => Array.from({ length: many[k] }, async () => { for (let x; (x = l.shift());) { let r = null; try { r = await ASK[k](x[1], x[2]); } catch { r = null; } if (r) out.write(`${JSON.stringify({ key: x[0], t: Date.now(), ...r })}\n`); if (++done % 1000 === 0) console.log(done); } })));
 out.end(() => { console.log('done', done); process.exit(0); });

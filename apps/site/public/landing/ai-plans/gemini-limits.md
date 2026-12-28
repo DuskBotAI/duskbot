@@ -119,10 +119,10 @@ google can temporarily restrict deep research on the free plan when demand is hi
 ## read next
 
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
 - [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
-- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
-- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
-- [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
+- [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
+- [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
+- [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -20,7 +20,9 @@
   "related": [
     "/guides/uninstall-openclaw",
     "/guides/openclaw-telegram",
-    "/guides/best-model-for-openclaw"
+    "/guides/best-model-for-openclaw",
+    "/guides/openclaw-command-not-found",
+    "/guides/openclaw-commands"
   ],
   "connectors": [],
   "art": {

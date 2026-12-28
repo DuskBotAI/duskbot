@@ -79,11 +79,11 @@ openclaw models auth login --provider llama-cpp --method local
 
 ## how do i know if openclaw can still find my notes?
 
-search for a distinctive word from a note in an old qmd collection. your agent can quote `MEMORY.md` even if search is broken. openclaw loads that file at the start of a session. [13]
+search for a distinctive word from a note in an old qmd collection. your agent can quote `MEMORY.md` even if search is broken. openclaw loads that file at the start of a private session. [13]
 
 openclaw indexes the original notes again at the next sync. [1] the first search can start a rebuild. a paid embedding provider can charge you for that work. [7]
 
-you can leave the gateway running for this search. replace `query` with the word you picked. [13] [7]
+you can leave the gateway running for this search. replace `query` with the word you picked. [14] [7]
 
 ```
 openclaw memory search "query"
@@ -95,7 +95,7 @@ look for the original file path in the results. the command searches your defaul
 - **openclaw finds the filename but misses a paraphrase.** a filename match can work without embeddings. in the control ui, open **memory → overview → test** to see if the provider responds. [4] [7]
 - **openclaw warns that results are stale.** give the rebuild time to finish. openclaw can still show matches from the previous index while it works. [1] [7]
 
-see also: [claude code memory](https://dusk.bot/guides/claude-code-memory)
+see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
 
 ## when do i need to rebuild the memory index myself?
 
@@ -129,7 +129,7 @@ yes. qmd still runs as a separate local search tool. installing qmd again won't 
 
 ### do i need to import my openclaw memory after qmd?
 
-no. openclaw stores notes as plain markdown files in the agent workspace. [13] the control ui's import option brings in notes from codex, claude code and hermes. openclaw reads your existing notes where they are. [13] [2]
+no. openclaw stores notes as plain markdown files in the agent workspace. [14] the control ui's import option brings in notes from codex, claude code and hermes. openclaw reads your existing notes where they are. [14] [2]
 
 ### what if i already deleted the qmd settings?
 
@@ -149,15 +149,16 @@ recover the folder list from your backup and add the paths to `memory.search.ext
 10. [qmd query expansion and hyde](https://github.com/tobi/qmd/blob/main/docs/SYNTAX.md), checked 28 december 2026
 11. [openclaw 2026.9.7 release notes on standalone qmd files](https://docs.openclaw.ai/releases/2026.9.7.md), checked 28 december 2026
 12. [openclaw repairs with an external gateway supervisor](https://docs.openclaw.ai/cli/doctor/recovery.md), checked 28 december 2026
-13. [openclaw: memory](https://docs.openclaw.ai/concepts/memory.md), checked 28 december 2026
+13. [openclaw: user model](https://docs.openclaw.ai/concepts/user-model.md), checked 29 december 2026
+14. [openclaw: memory overview](https://docs.openclaw.ai/concepts/memory.md), checked 28 december 2026
 
 ## read next
 
-- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**how do i set up an openclaw slack bot?** two tokens, no public address.](https://dusk.bot/guides/openclaw-slack)
-- [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
-- [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
+- [**how do i connect openclaw to imessage?** keep system integrity protection on.](https://dusk.bot/guides/openclaw-imessage)
+- [**how do i set up openclaw on my iphone?** your phone still needs a running gateway.](https://dusk.bot/guides/openclaw-ios)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

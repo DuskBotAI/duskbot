@@ -1,0 +1,250 @@
+{
+  "path": "/guides/openclaw-gui-501-gateway-error",
+  "type": "guide",
+  "title": "How to fix the OpenClaw gui/501 error on a Mac",
+  "nav": "openclaw gui/501 error",
+  "h1": "how do i fix the openclaw gui/501 error on my mac?",
+  "description": "Fix OpenClaw’s gui/501 error over SSH or on a headless Mac. Find the right desktop account and tell a missing LaunchAgent from a stopped one.",
+  "keyword": "openclaw gui/501 error",
+  "keywords": [
+    "bootstrap failed gui/501",
+    "openclaw gateway launchd error",
+    "openclaw could not find domain gui/501"
+  ],
+  "tags": [
+    "openclaw",
+    "macos",
+    "gateway"
+  ],
+  "related": [
+    "/guides/restart-openclaw",
+    "/guides/openclaw-mac-mini",
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-imessage",
+    "/guides/openclaw-ios"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-laptop",
+      "s-key"
+    ],
+    "bubble": "who’s signed in?"
+  },
+  "og_line": "find the account that owns the gateway.",
+  "answer": "on a mac, `gui/501` is the desktop `launchd` domain for user id `501`.[^commands.openclaw-gateway-errors.launchd_check][^1] if openclaw can’t find it, sign in to the desktop as the gateway service owner. ssh alone may leave it unavailable.[^commands.openclaw-gateway-errors.launchd_gui_domain][^2] run `openclaw gateway status --deep` first. if the service is installed but stopped, run `openclaw gateway start` next.[^1]",
+  "table": {
+    "h": "what should i look for if bootstrap failed?",
+    "intro": "**look for what macos couldn’t find.** if it can’t inspect the desktop session, it’s too early to conclude the service is missing.[^1] run the commands on the mac that hosts the gateway. the examples use the default profile.[^1][^5]",
+    "cols": [
+      "symptom",
+      "run first",
+      "look for",
+      "next step"
+    ],
+    "rows": [
+      {
+        "label": "`gui/501` over ssh",
+        "cells": [
+          "`openclaw gateway status --deep`",
+          "macos can’t inspect the gui domain",
+          "sign in to the owner’s desktop and retry"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "macos can’t find the service",
+        "cells": [
+          "`openclaw gateway status --deep`",
+          "no service for your profile",
+          "see if the mac app runs the gateway itself"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "gateway went quiet",
+        "cells": [
+          "`launchctl print gui/$UID/ai.openclaw.gateway`",
+          "`state = not running`",
+          "fix any reported startup error, then start the service"
+        ],
+        "src": [
+          3,
+          1
+        ]
+      },
+      {
+        "label": "gateway keeps restarting",
+        "cells": [
+          "`tail -n 80 ~/Library/Logs/openclaw/gateway.log`",
+          "`EADDRINUSE` or `another gateway instance is already listening`",
+          "look for both gateway and node launchagents before changing ports"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "running but unreachable",
+        "cells": [
+          "`openclaw gateway status`",
+          "compare the connection address with `Listening:`",
+          "if there’s no listener, read `Last gateway error:`"
+        ],
+        "src": [
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why does ssh work if macos can’t find domain gui/501?",
+      "md": "**ssh can give you a shell while the gateway’s owner is still signed out of the desktop.**[^2][^8] openclaw installs its mac background service as a `LaunchAgent`. that’s a job `launchd` runs for one signed-in account.[^7][^8]\n\nif your headless [mac mini](/guides/openclaw-mac-mini) has rebooted, sign in locally or through **Screen Sharing** if you’ve set it up. choose the mac account that owns the service. another account’s desktop won’t do.[^9][^commands.openclaw-gateway-errors.launchd_gui_domain]\n\nif the gateway has to run before anyone signs in, openclaw suggests a custom system `LaunchDaemon`. you’d have to provide and manage it yourself.[^commands.openclaw-gateway-errors.headless_mac][^7]\n\na system job with the same label blocks openclaw’s own service. inspect it with `sudo launchctl print system/<label>` using your gateway label in place of `<label>`. the default is `ai.openclaw.gateway`.[^commands.openclaw-gateway-errors.system_inspect][^7]\n\n- **keep the system job:** remove the user launchagent and set `OPENCLAW_SERVICE_REPAIR_POLICY=external` when running doctor.[^7]\n- **keep the launchagent:** unload the system job with `sudo launchctl bootout system/<label>` and move its plist out of `/Library/LaunchDaemons`. sign in to the owner’s desktop and run `openclaw gateway install` next.[^commands.openclaw-gateway-errors.system_bootout]"
+    },
+    {
+      "h": "which commands show the gateway and its launchagent?",
+      "md": "**start with gateway status, then ask macos for the job’s state.** open a terminal on the owner’s desktop. use the same openclaw profile that runs the gateway.[^1][^12]\n\nfor the default profile, run `export OPENCLAW_PROFILE=default` first in every terminal you use.[^commands.openclaw-gateway-errors.default_profile] otherwise, `openclaw` may inspect a different profile.[^17] leave `$UID` as written so the command uses your account’s id.[^commands.openclaw-gateway-restart-stop.status][^commands.openclaw-gateway-errors.launchd_check]\n\n```sh\nopenclaw gateway status --deep\nlaunchctl print gui/$UID/ai.openclaw.gateway | grep -E 'state|last exit|runs'\n```\n\n- **gateway status** looks for extra services without changing the gateway.[^4] compare `Config (cli)` with `Config (service)` in the output. if the paths differ, review your profile and `OPENCLAW_STATE_DIR` setting before installing anything.[^6]\n- **launchctl** shows the state, last exit and run count. if you see `state = not running`, macos found the job. read the exit details before starting it.[^3]\n\n**named profile?** replace `<name>` and its brackets with the profile name and run `export OPENCLAW_PROFILE=<name>` first.[^17] in the second command, change the label to `ai.openclaw.<profile>` using that same name in place of `<profile>` and its brackets.[^5][^commands.openclaw-gateway-errors.profile_label]"
+    },
+    {
+      "h": "do i need to install the gateway service again?",
+      "md": "**only install a missing service if you want the gateway to run in the background.**[^1] if the mac app manages your gateway, use its settings below instead.[^5]\n\nif you see `SERVICE_DEFINITION_UNKNOWN`, restore access to the service files or `launchd` first. a forced install won’t help.[^11]\n\n- **old or duplicate services:** run `openclaw doctor` in a terminal. review which services it offers to remove. press **Enter** to keep them.[^commands.openclaw-gateway-errors.doctor_cleanup]\n- **outdated service:** let active work finish first. the repair restarts the managed gateway once, even if nothing changes. run `openclaw doctor --fix` to apply repairs without prompts. it skips duplicate cleanup.[^1][^commands.openclaw-gateway-errors.doctor_fix]\n\nif you manage the gateway from a terminal, skip the install command for an existing service. before installing a missing one, press **Ctrl+C** in any terminal running that gateway in the foreground.[^15]\n\n```sh\nopenclaw gateway install\n```\n\ninstallation starts the service without waiting for it to be ready.[^commands.openclaw-gateway-errors.install_service] run the next command after installation or on its own for a stopped service. it waits for a healthy gateway.[^commands.openclaw-gateway-restart-stop.start]\n\n```sh\nopenclaw gateway start\n```\n\n`already-running` means it’s ready. `still-starting` with exit code `2` means startup is taking longer. give it time and run `openclaw gateway status --deep` again.[^11]"
+    },
+    {
+      "h": "what keeps openclaw running after i quit the mac app?",
+      "md": "**turn on background hosting in the mac app.** by default, quitting a freshly installed app also stops its gateway.[^commands.openclaw-gateway-errors.app_background] mac app releases from `2026.10.10` onward require macos 26.2 or later.[^10]\n\nopen **Dashboard → Settings → This Mac** and enable **Keep OpenClaw running when the app is closed**. it’s off by default and unavailable for gateways you manage yourself. **OpenClaw Active** switches the launchagent on or off.[^10][^5]\n\nafter a normal stop, macos starts the service again at the next login. if you previously used `openclaw gateway stop --disable` it stays off until you run `openclaw gateway start` yourself.[^commands.openclaw-gateway-errors.next_login]\n\nbefore leaving the mac unattended, [review who can use the gateway](/guides/is-openclaw-safe). by default, a trusted owner’s commands can run directly on the mac without a prompt.[^agents.openclaw.permission_default][^commands.openclaw-sandbox.default]"
+    },
+    {
+      "h": "when should i use a safe restart or kickstart?",
+      "md": "**if the gateway still answers, use a [safe restart](/guides/restart-openclaw) to give replies time to finish.** an immediate restart cuts off replies in progress. the safe option waits up to five minutes for active work, then restarts anyway.[^commands.openclaw-gateway-restart-stop.safe_restart][^12]\n\n```sh\nopenclaw gateway restart --safe\n```\n\nexit code `0` here means the gateway received the request. run `openclaw gateway status` afterward to see whether it came back.[^12]\n\n**if macos stopped the job**, try the normal start first. the `-k` option can kill a running gateway and interrupt work. use it only if the default launchagent still shows `state = not running` after you’ve fixed any startup error.[^3][^commands.openclaw-gateway-errors.launchd_kickstart]\n\n```sh\nlaunchctl kickstart -k gui/$UID/ai.openclaw.gateway\n```"
+    },
+    {
+      "h": "what if another program has the gateway port?",
+      "md": "**if the gateway keeps restarting with `EADDRINUSE`, look for duplicate launchagents first.** both `ai.openclaw.gateway.plist` and `ai.openclaw.node.plist` in `~/Library/LaunchAgents/` can point to a restart loop.[^commands.openclaw-gateway-errors.eaddrinuse][^5]\n\nif you don’t use node features on this mac, remove the node service with `openclaw node uninstall` first. skip that step if you need those features.[^commands.openclaw-gateway-errors.node_uninstall]\n\ninstall this wrapper to clear the `launchd` variables. the reinstall can restart a running gateway, so let active work finish first.[^3][^11]\n\n```sh\nmkdir -p ~/.local/bin\ncat >~/.local/bin/openclaw-launchd-workaround <<'EOF'\n#!/bin/sh\nset -eu\nunset OPENCLAW_LAUNCHD_LABEL LAUNCH_JOB_LABEL LAUNCH_JOB_NAME XPC_SERVICE_NAME || true\nexec openclaw \"$@\"\nEOF\nchmod 700 ~/.local/bin/openclaw-launchd-workaround\n\nopenclaw gateway install \\\n  --wrapper ~/.local/bin/openclaw-launchd-workaround \\\n  --force\n```\n\n**for a busy port without the restart loop, find out which program is listening before you change ports.** the default port is `18789`. replace `<port>` including the brackets with the port from your status output.[^6][^commands.openclaw-gateway-errors.port_listener]\n\n```sh\nlsof -nP -iTCP:<port> -sTCP:LISTEN\n```\n\nif you recognize an unwanted process, stop it normally. if the program needs to stay, choose an unused port for openclaw.[^commands.openclaw-gateway-errors.port_in_use]\n\nan installed service can keep its old port after you edit `gateway.port`.[^7] reinstalling replaces the launcher and managed environment. it can restart a live gateway, so let active work finish first.[^13][^11]\n\nfor a service you manage from the terminal, use its usual profile and environment. replace `<port>` with the new number in both lines.[^6][^commands.openclaw-gateway-errors.service_port]\n\n```sh\nopenclaw config set gateway.port <port>\nopenclaw gateway install --force --port <port>\n```\n\nif the old port still shows up, look for a saved `--port` argument or `OPENCLAW_GATEWAY_PORT` in the environment. both take priority over the `gateway.port` setting.[^7]"
+    },
+    {
+      "h": "how can i tell the fix worked?",
+      "md": "**look for `Runtime: running`, a successful connection and the `Capability` you expect.**[^7] add `--require-rpc` to make sure the gateway can answer a read request.[^commands.openclaw-gateway-errors.require_rpc]\n\n```sh\nopenclaw gateway status --deep --require-rpc\n```\n\nordinary status can exit with code `0` even when the gateway is unhealthy. this version waits during startup and returns a nonzero code if the read fails.[^4]\n\nif the gateway answers but messages still don’t arrive, run `openclaw channels status --probe` to test each account. when the gateway is unreachable, that command can only show saved settings.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i run openclaw from ssh until i can sign in to the desktop?",
+      "a": "yes, if `gateway.mode` is `local` and the gateway port is free. run `openclaw gateway run` in the foreground and leave that terminal open. closing it stops the gateway.[^16][^6] before you sign in to the desktop, press **Ctrl+C** in that terminal to free the port for the launchagent at login.[^15][^11]"
+    },
+    {
+      "q": "why does my gateway profile named mac fail at login?",
+      "a": "the app reserves `ai.openclaw.mac.plist` for **Launch at Login**. turning it on can replace that profile’s service file. turning it off removes the file. avoid `mac` as a profile name in any capitalization.[^5]"
+    },
+    {
+      "q": "where can i find the startup error if the dashboard won’t open?",
+      "a": "in the mac menu bar, choose **Connection… → Connection**. under **Local Gateway** select **Open logs**.[^14] for the default profile, look in `~/Library/Logs/openclaw/gateway.log` for early failures. named profiles use `gateway-<profile>.log` instead.[^5]"
+    },
+    {
+      "q": "why does the gateway come back when i open the dashboard?",
+      "a": "a network drop during sleep can crash an older gateway. if `openclaw gateway stability --bundle latest` shows a network error at sleep time, upgrade any version older than `2026.5.26`.[^3]\n\non a dedicated mac, open **Dashboard → Settings → This Mac** and enable **Keep computer awake**. it’s off by default and works only while the mac is connected and hosting.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw gateway recovery by service state and mac account",
+      "url": "https://docs.openclaw.ai/cli/doctor/recovery",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on inspecting launchd over ssh",
+      "url": "https://docs.openclaw.ai/releases/2026.11.10",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on stopped mac services, sleep and port conflicts",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway status, connection tests and exit codes",
+      "url": "https://docs.openclaw.ai/cli/gateway/query",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mac app defaults, service labels and startup logs",
+      "url": "https://docs.openclaw.ai/platforms/mac/bundled-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on busy ports and mismatched settings",
+      "url": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway health, service ports and system launchdaemons",
+      "url": "https://docs.openclaw.ai/gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mac login requirements for background services",
+      "url": "https://docs.openclaw.ai/start/wizard-cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on signing in through screen sharing and keeping a mac awake",
+      "url": "https://docs.openclaw.ai/platforms/mac/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mac app requirements and settings",
+      "url": "https://docs.openclaw.ai/platforms/macos",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway installation, startup and login behavior",
+      "url": "https://docs.openclaw.ai/cli/gateway/service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw restart timing and service ownership",
+      "url": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on what a service reinstall replaces",
+      "url": "https://docs.openclaw.ai/gateway/doctor/gateway-and-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mac menu bar health and logs",
+      "url": "https://docs.openclaw.ai/platforms/mac/health",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on switching from a terminal to a background service",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw foreground gateway and terminal shutdown",
+      "url": "https://docs.openclaw.ai/cli/gateway/running",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on selecting the mac profile in a terminal",
+      "url": "https://docs.openclaw.ai/platforms/mac/switch-to-npm",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

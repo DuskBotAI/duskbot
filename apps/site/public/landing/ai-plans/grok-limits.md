@@ -18,6 +18,8 @@ xai doesn't publish a fixed message count. grok chat and grok build share the al
 
 say you run out on tuesday and your allowance resets on friday. you can wait until friday or use prepaid credit to keep working. [3]
 
+see also: [grok high demand](https://dusk.bot/guides/grok-high-demand), [grok video limit](https://dusk.bot/guides/grok-video-limit)
+
 ## how much grok usage does each plan include?
 
 | plan | a month | usage | last read |
@@ -32,8 +34,6 @@ say you run out on tuesday and your allowance resets on friday. you can wait unt
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **try plus if you keep hitting the free plan's limits on chat or grok build.** premium is the first plan that includes [grok bot](https://dusk.bot/guides/grok-bot-pricing), xai's agent app. [4] [1]
-
-see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## why does grok build ask for credits when i have usage left?
 
@@ -127,10 +127,10 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 ## read next
 
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
-- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
-- [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
-- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
+- [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
+- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**how do i use grok for the first time?** four prompts for your first ten minutes.](https://dusk.bot/guides/how-to-use-grok)
+- [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

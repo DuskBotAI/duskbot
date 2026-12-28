@@ -1,0 +1,116 @@
+{
+ "path": "/pt-br/ia-para-estudantes",
+ "title": "Gemini para estudantes e mais 4 IAs para estudar grátis",
+ "nav": "IA para estudantes",
+ "h1": "Gemini para estudantes: regras da oferta e IAs grátis para estudar",
+ "description": "Google AI Plus grátis para universitários no Brasil: regras, resgate até 31/12/2026 e como evitar a cobrança. E o que ChatGPT, Claude e Perplexity dão de graça.",
+ "keywords": [
+  "Gemini para estudantes",
+  "Gemini Pro estudante",
+  "Google AI Plus para estudantes",
+  "melhor IA para estudar",
+  "Claude para estudantes",
+  "ChatGPT para estudantes",
+  "GitHub Copilot Student",
+  "Perplexity Education Pro"
+ ],
+ "answer": "A oferta do Gemini para universitários no Brasil dá 1 ano de Google AI Plus grátis e tem 31 de dezembro de 2026 como último dia de resgate.[^stu-gem-br] Depois dessa data, veja em `one.google.com/ai-student` se há outra rodada. Quem ativou precisa cancelar antes do fim do teste para não pagar {{local.br.gemini.plus.month}} por mês.[^stu-gem-br] Para estudar sem a oferta, comece pelas versões gratuitas.",
+ "sections": [
+  {
+   "h": "O que cada IA oferece a estudantes no Brasil",
+   "md": "**O Google AI Pro era o plano da promoção de 2025. A oferta brasileira de 2026 é do AI Plus.**[^stu-g1][^stu-gem-br]\n\nO Plus para estudantes inclui 400 GB de armazenamento, limites de uso maiores e envio ilimitado de materiais de aula para os notebooks de estudo.[^stu-gem-br]\n\n| Ferramenta | Benefício estudantil |\n| --- | --- |\n| Gemini | 1 ano de AI Plus grátis, com resgate até 31/12/2026. Depois, {{local.br.gemini.plus.month}} por mês se não cancelar.[^stu-gem-br] |\n| ChatGPT | 4 meses de Plus grátis só nos EUA. Oferta encerrada em 31/10/2026.[^stu-gpt] |\n| Claude | Plano para instituições, contratado pela faculdade. Para alunos, há os programas Claude Campus Ambassador e Student Builder.[^stu-claude-edu][^stu-claude] |\n| GitHub Copilot | Copilot Student grátis para alunos verificados pelo GitHub Education.[^gh-stu] |\n| Perplexity | Education Pro por US$ {{perplexity.facts.edu}} por mês, com verificação pela SheerID.[^perplexity-plans] |\n\nA promoção do ChatGPT exigia matrícula em uma instituição de ensino superior habilitada nos Estados Unidos.[^stu-gpt] No caso do Claude, vale perguntar à faculdade se ela já oferece acesso aos alunos. A Anthropic negocia o plano educacional com a instituição.[^stu-claude-edu]"
+  },
+  {
+   "h": "Como resgatar o Gemini para estudantes",
+   "md": "**Use a mesma conta pessoal do Gmail do início ao fim.**[^stu-g1]\n\nO último dia para resgatar essa oferta é 31 de dezembro de 2026.[^stu-gem-br] Depois dessa data, consulte `one.google.com/ai-student` para ver se o Google abriu outra rodada.[^stu-g1]\n\nVocê precisa estar matriculado no ensino superior. A Central de Ajuda do Google exige 18 anos ou mais, enquanto a página brasileira diz “mais de 18 anos”.[^stu-g1][^stu-gem-br] Se você tem exatamente 18, confirme a idade na Conta do Google e veja se a oferta aparece.[^stu-g1]\n\n1. Entre em `one.google.com/ai-student` com seu Gmail pessoal. O Google não aceita a conta fornecida pela faculdade.[^stu-g1]\n2. Selecione a oferta para estudantes e confira se ela indica 1 ano de Google AI Plus grátis.[^stu-g1][^stu-gem-br]\n3. Confirme sua matrícula pela SheerID. Informe a mesma data de nascimento que consta na Conta do Google.[^stu-g1]\n4. Volte à oferta, escolha uma forma de pagamento válida e conclua a assinatura. Se você não cancelar antes do fim do teste, o Google AI Plus passa a cobrar {{local.br.gemini.plus.month}} por mês automaticamente.[^stu-g1][^stu-gem-br]\n\nA campanha brasileira anuncia 1 ano grátis, e a qualificação precisa ser verificada a cada ano para manter o acesso ao plano.[^stu-gem-br]"
+  },
+  {
+   "h": "O que fazer se a SheerID recusar a matrícula",
+   "md": "**Confira o nome e a data do comprovante antes de tentar de novo.**[^stu-g1]\n\nO documento precisa mostrar seu nome completo, o nome ou logotipo da instituição e uma data que comprove a matrícula atual.[^stu-g1]\n\n- **Carteirinha sem validade.** Envie a grade de horários do período atual ou uma captura de tela do portal do aluno que mostre os dados exigidos.[^stu-g1]\n- **Matrícula aprovada, mas a oferta não aparece.** Confira qual Gmail está aberto. A verificação fica vinculada à conta usada no início do cadastro.[^stu-g1]\n- **Documento em análise.** A resposta costuma levar alguns minutos, mas pode demorar dias na volta às aulas. Evite reenviar o formulário enquanto espera.[^stu-g1]\n\nDepois de 3 tentativas sem aprovação dos documentos, procure o suporte da SheerID pelo e-mail `customerservice@sheerid.com`.[^stu-g1]"
+  },
+  {
+   "h": "Como evitar a cobrança depois do ano grátis",
+   "md": "**Anote quando termina o seu teste assim que ativar o benefício.**\n\nO prazo de 31 de dezembro vale só para o resgate, não para o cancelamento. Para evitar a primeira cobrança, cancele a assinatura do Google AI Plus no Google One antes de terminar o seu ano grátis.[^stu-gem-br][^stu-g1]\n\nO Google informa que vai avisar sobre a mudança para o plano pago.[^stu-g1] Vale também colocar um lembrete no calendário. Se você mantiver a assinatura por mais 3 meses depois do teste, vai gastar {{times local.br.gemini.plus.month 3}} pelo preço anunciado.[^google-plans-br]\n\nSe você só usa o Gemini Live para tirar dúvidas em voz alta, fique com a versão gratuita. Ela já inclui esse recurso e 15 GB de armazenamento. O Plus oferece 400 GB.[^google-plans-br] Compare os [planos e preços do Gemini](/pt-br/gemini-preco) antes de renovar."
+  },
+  {
+   "h": "Qual é a melhor IA para estudar de graça?",
+   "md": "**Para uma prova baseada nos slides do professor, comece pelo Gemini.**\n\n- **Gemini para montar um simulado.** Envie os slides e peça `Use só este material. Faça uma pergunta por vez e espere minha resposta. Se eu errar, indique o slide que devo reler.`[^stu-gem-br]\n- **[ChatGPT grátis](/pt-br/chatgpt-gratis) para ensaiar a apresentação do TCC.** Cole o resumo e peça `Faça o papel da banca e me pergunte por que escolhi esse método.`[^chatgpt-pricing]\n- **[Claude grátis](/pt-br/claude-gratis) para revisar um argumento.** Cole um parágrafo e peça que aponte qual conclusão ficou sem evidência. Tente corrigir o trecho por conta própria.[^claude-pricing][^stu-claude-edu]\n- **GitHub Copilot Student para praticar programação.** Mostre a função que escreveu e peça uma pista sobre o erro antes de pedir a solução completa.[^gh-stu]\n- **Perplexity para levantar fontes de um seminário.** Comece pela busca básica e leia os textos originais antes de citá-los. O plano gratuito inclui 3 buscas Pro por dia.[^perplexity-plans]\n\nSe as buscas básicas dão conta dos seus trabalhos, poupe a mensalidade do Education Pro. O plano pago faz mais sentido para quem precisa analisar arquivos com frequência ou usar mais buscas avançadas.[^perplexity-plans]"
+  },
+  {
+   "h": "Como ativar o GitHub Copilot Student",
+   "md": "**A aprovação no GitHub Education e a ativação do Copilot são etapas separadas.**[^gh-stu]\n\n1. Acesse `github.com/settings/education/benefits` e, se ainda precisar comprovar a matrícula, clique em “Start an application”.[^gh-stu]\n2. Na seção “Free GitHub developer resources for students and teachers”, clique em “Learn more”.[^gh-stu]\n3. Siga as instruções para ativar o Copilot Student e configurar as opções de uso.[^gh-stu]\n\nSe aparecer apenas a tela de pagamento, não conclua a compra. O benefício pode levar alguns dias para ser liberado. Se o problema persistir, procure o suporte do GitHub. A empresa verifica todo mês se você continua atendendo aos requisitos.[^gh-stu]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Já usei o Gemini Pro grátis em 2025. Posso pegar o AI Plus?",
+   "a": "Sim, quem já terminou o teste estudantil do Google AI Pro de 2025 pode se qualificar para a oferta do Plus. O Google exige uma nova confirmação dos requisitos.[^stu-gem-br]"
+  },
+  {
+   "q": "Aluno do ensino médio tem direito ao Gemini grátis por um ano?",
+   "a": "A promoção brasileira exige matrícula no ensino superior.[^stu-gem-br] Para estudar sem essa promoção, o Gemini tem uma versão gratuita com Gemini Live, Canvas e Gemini Notebook.[^google-plans-br]"
+  },
+  {
+   "q": "Preciso cancelar o Google One que já pago para usar a oferta?",
+   "a": "Depende de quem cobra a assinatura. Se você paga pelo Google Play, pode trocar de plano durante o cadastro. Se paga pela App Store, por uma operadora ou por outro parceiro, o Google exige que você cancele a assinatura com o parceiro antes de resgatar a oferta.[^stu-g1]"
+  },
+  {
+   "q": "Quem participa de um plano família do Google One pode resgatar o benefício?",
+   "a": "Se outra pessoa criou o plano e você participa como membro do grupo familiar, o Google exige que você saia do grupo antes de resgatar a oferta nessa conta.[^stu-g1]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "stu-gem-br": {
+   "label": "Google Gemini para estudantes no Brasil, benefícios e condições da promoção",
+   "url": "https://gemini.google/br/students/?hl=pt-BR",
+   "checked": "2026-12-29"
+  },
+  "stu-g1": {
+   "label": "Google One, requisitos e instruções para resgatar ofertas estudantis (em inglês)",
+   "url": "https://support.google.com/googleone/answer/17422238?hl=en",
+   "checked": "2026-12-29"
+  },
+  "stu-gpt": {
+   "label": "OpenAI, condições e encerramento da promoção estudantil do ChatGPT Plus nos EUA (em inglês)",
+   "url": "https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students",
+   "checked": "2026-12-29"
+  },
+  "stu-claude-edu": {
+   "label": "Anthropic, recursos e plano do Claude para o ensino superior (em inglês)",
+   "url": "https://claude.com/solutions/education",
+   "checked": "2026-12-29"
+  },
+  "stu-claude": {
+   "label": "Anthropic, contratação do Claude para instituições de ensino (em inglês)",
+   "url": "https://claude.com/contact-sales/education-plan",
+   "checked": "2026-12-29"
+  },
+  "gh-stu": {
+   "label": "GitHub, como obter e ativar o Copilot Student gratuitamente (em inglês)",
+   "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+   "checked": "2026-12-29"
+  },
+  "perplexity-plans": {
+   "label": "Perplexity, preços e limites dos planos gratuito e Education Pro (em inglês)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-pricing": {
+   "label": "OpenAI, recursos dos planos gratuitos e pagos do ChatGPT (em inglês)",
+   "url": "https://chatgpt.com/pricing/",
+   "checked": "2026-12-29"
+  },
+  "claude-pricing": {
+   "label": "Anthropic, planos individuais e versão gratuita do Claude (em inglês)",
+   "url": "https://claude.com/pricing",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

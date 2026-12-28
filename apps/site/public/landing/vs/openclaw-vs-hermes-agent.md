@@ -43,7 +43,7 @@ openclaw's gateway can route your work slack to one agent and your personal tele
 | claude sign-in [11] [7] | can reuse your claude cli login. anthropic may charge extra | max with purchased usage credits only. the plan allowance stays untouched |
 | imports [15] [5] | hermes agent, claude and codex | openclaw, with a preview before you confirm |
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
+see also: [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 
 ## can openclaw learn from mistakes like hermes agent?
 
@@ -196,11 +196,11 @@ openclaw and hermes agent are open source under the mit licence. [30] [8] dusk b
 
 ## read next
 
+- [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
+- [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 - [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
-- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
-- [**openclaw vs nemoclaw** same assistant. what can it reach?](https://dusk.bot/vs/openclaw-vs-nemoclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

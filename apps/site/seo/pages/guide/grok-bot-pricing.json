@@ -27,7 +27,8 @@
     "/vs/grok-bot",
     "/guides/grok-tasks",
     "/guides/how-much-does-an-ai-agent-cost",
-    "/alternatives/grok-bot"
+    "/alternatives/grok-bot",
+    "/guides/grok-bot-for-teams"
   ],
   "art": {
     "label": "Grok Bot",

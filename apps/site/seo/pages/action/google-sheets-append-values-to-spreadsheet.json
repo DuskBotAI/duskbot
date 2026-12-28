@@ -27,9 +27,7 @@
     "googlesheets"
   ],
   "related": [
-    "/integrations/google-sheets",
-    "/integrations/google-sheets/update-spreadsheet-values",
-    "/integrations/google-sheets/upsert-rows"
+    "/integrations/google-sheets"
   ],
   "art": {
     "logo": "sheets",
@@ -45,7 +43,7 @@
     "toolkit": "googlesheets",
     "slug": "GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND"
   },
-  "what": "**use append for a log that keeps growing.** each new entry gets a row after the existing table. the bot reads tab names and column headings before writing.\n\nname the tab exactly and compare the proposed column order with its headings. “attendance” and “session log” can be different places in the same file.\n\nsay whether codes should stay literal text or whether sheets should interpret values such as dates.\n\nfind the file with [search spreadsheets](/integrations/google-sheets/search-spreadsheets) and read its headings with [get spreadsheet values](/integrations/google-sheets/get-spreadsheet-values). rows that may already exist suit [upsert rows](/integrations/google-sheets/upsert-rows) better.",
+  "what": "**use append for a log that keeps growing.** each new entry gets a row after the existing table. the bot reads tab names and column headings before writing.\n\nname the tab exactly and compare the proposed column order with its headings. “attendance” and “session log” can be different places in the same file.\n\nsay whether codes should stay literal text or whether sheets should interpret values such as dates.\n\nfind the file with [search spreadsheets](/integrations/google-sheets) and read its headings with [get spreadsheet values](/integrations/google-sheets). rows that may already exist suit [upsert rows](/integrations/google-sheets/append-values-to-spreadsheet) better.",
   "uses": [
     "**finish the workshop register.** add the attendance entries from your session records.",
     "**extend the loan log.** append equipment loans after approval.",

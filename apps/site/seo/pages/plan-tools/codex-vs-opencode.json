@@ -1,0 +1,99 @@
+{
+  "path": "/ai-plans/codex-vs-opencode",
+  "type": "plan-tools",
+  "title": "Codex vs OpenCode with ChatGPT Plus: what changes?",
+  "nav": "codex vs opencode",
+  "h1": "should i use codex or opencode with chatgpt plus?",
+  "description": "Codex and OpenCode share your ChatGPT Plus allowance. Learn why the same model can give different results and when to pay for OpenCode Go.",
+  "keyword": "codex vs opencode",
+  "keywords": [
+    "codex vs opencode",
+    "opencode vs codex",
+    "opencode chatgpt plan"
+  ],
+  "answer": "chatgpt plus covers both codex and opencode for {{chatgpt.plus.month}} a month. they share one allowance.[^chatgpt-plus][^opencode-providers] choose codex for cloud tasks and automatic github reviews.[^codex-pricing] choose opencode if you want models from several providers in one menu.[^opencode-providers] adding the optional opencode go plan brings the monthly total to {{sum chatgpt.plus.month opencode.go.month}}.[^opencode-go]",
+  "tags": [
+    "codex",
+    "opencode",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/claude-code-vs-opencode",
+    "/ai-plans/codex-vs-cursor",
+    "/ai-plans/openrouter"
+  ],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-plug",
+      "s-computer"
+    ],
+    "bubble": "same plan works in both"
+  },
+  "og_line": "switching tools won't reset your limit.",
+  "sections": [
+    {
+      "h": "why can the same gpt model give different results?",
+      "md": "**codex and opencode can give the model different instructions even when you type the same prompt.**\n\nsay you keep your test command in a `CLAUDE.md` file at the project root. [opencode reads it](https://opencode.ai/docs/instructions/) if there's no `AGENTS.md` file there. [codex skips it](https://learn.chatgpt.com/docs/agent-configuration/agents-md) unless you add `CLAUDE.md` to its list of fallback filenames.\n\nstart both tools in the project root. ask each which test command it would run and where it found it. if they disagree, put the command in a shared `AGENTS.md` file and restart both sessions."
+    },
+    {
+      "h": "how do i use chatgpt plus in opencode?",
+      "md": "**sign in with chatgpt inside opencode.** openai lists opencode as an open source integration.[^chatgpt-signin] you don't need an api key or an opencode go subscription.[^opencode-providers][^opencode-go]\n\n1. run `/connect` in opencode and select **OpenAI**.\n2. choose **Sign in with ChatGPT** and allow opencode to use your plan.\n3. run `/models` to pick a gpt model.[^opencode-providers]\n\nopencode shows no cost for these requests because your subscription covers them. they still count toward your [codex allowance](/ai-plans/codex).[^opencode-providers] if you enter an openai api key instead, openai bills you separately.[^codex-pricing]"
+    },
+    {
+      "h": "can i limit how much of my chatgpt plan opencode uses?",
+      "md": "**yes. open Settings > Usage in chatgpt.** under **App limits**, find opencode and select **Manage limits**. choose a percentage of your weekly allowance and select **Save**.[^chatgpt-plan-apps]\n\nopencode can hit that cap while you still have usage left for codex. the cap doesn't reserve anything for opencode. if you use up the week's allowance in codex on thursday, switching tools on friday won't help.[^chatgpt-signin]\n\nrun `/status` in the codex cli to see what's left.[^codex-pricing]\n\non plus, connected apps stop at the plan limit unless you let them spend credits. if you turn on both credit use and automatic purchases, openai can charge you as you keep working.[^chatgpt-plan-apps]"
+    },
+    {
+      "h": "what does opencode go add to chatgpt plus?",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.plus",
+          "opencode.go",
+          "opencode.go_plus"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**go gives you a separate allowance for other coding models.** go plus raises the limits on those models. neither plan adds gpt usage to chatgpt plus.[^opencode-go]\n\nthe weekly cap covers all paid go models together. opencode sets it at {{opencode.facts.week_pct}}% of your monthly allowance. {{opencode.facts.reset}}[^opencode-go]\n\nonce you hit the cap, switching to another paid go model won't help. if you turn on **Use balance**, opencode charges further requests to your workspace balance.[^opencode-go]"
+    },
+    {
+      "h": "should i add opencode go or upgrade to chatgpt pro?",
+      "md": "**add go if you can move some work to other models.** for example, use a go model to write test fixtures and save your gpt allowance for debugging.\n\n```text\nmonthly subscriptions\nchatgpt plus + opencode go       {{sum chatgpt.plus.month opencode.go.month}}\nchatgpt plus + opencode go plus  {{sum chatgpt.plus.month opencode.go_plus.month}}\nchatgpt pro 100                  {{chatgpt.pro_100.month}}\n```\n\n**consider chatgpt pro 100 if you need gpt throughout a long coding session.** on plus, you can hit the shorter limit with plenty left for the week.[^chatgpt-plus] pro keeps only the weekly limit.[^chatgpt-pro]"
+    },
+    {
+      "h": "can i use codex and opencode together?",
+      "md": "**yes. write the fix in opencode and have codex review it on github.** connect your repository to codex, then post `@codex review` in a [pull request comment](https://learn.chatgpt.com/docs/third-party/github). chatgpt plus also includes automatic reviews and a slack integration.[^codex-pricing]\n\nif you prefer chat, we make dusk bot, a desktop app that runs both command-line tools on your computer. sign in to codex with chatgpt or pick another model through opencode.[^dusk-start] when you [switch models](/docs/bots), your bot keeps its chats, files and memory. local bots stop when your computer sleeps.[^dusk-cloud]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use opencode go in codex cli?",
+      "a": "yes. follow [opencode's codex setup](https://opencode.ai/docs/console/harnesses/codex/) to add go as a provider. use a key from the workspace with the go subscription. requests to go models use your go allowance.[^opencode-go]"
+    },
+    {
+      "q": "can both tools run local models?",
+      "a": "yes. start ollama and download a model. opencode lists local models in its `/models` menu.[^opencode-providers] in a terminal, run `codex --oss --local-provider ollama` to [use ollama in codex](https://learn.chatgpt.com/docs/config-file/config-advanced)."
+    },
+    {
+      "q": "are codex cli and opencode open source?",
+      "a": "yes. openai publishes [codex cli](https://github.com/openai/codex) under the apache 2.0 license. opencode is also open source.[^opencode-docs]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

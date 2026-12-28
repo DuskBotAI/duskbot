@@ -33,3 +33,28 @@ test('the model list carries a tag, and asking again with it answers 304 with no
   assert.equal(await again.text(), '');
   assert.equal((await fetch(url, { headers: { 'if-none-match': 'W/"00000000"' } })).status, 200);
 });
+
+test('an assistant that asks for markdown gets the page as markdown, a browser gets html', async (t) => {
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const server = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('.', import.meta.url), env: { ...process.env, PORT: String(port), MONGODB_URI: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(() => server.kill());
+  await new Promise((resolve) => { let said = ''; server.stdout.on('data', (chunk) => { said += chunk; if (said.includes(`127.0.0.1:${port}`)) resolve(); }); });
+  const get = (at, accept) => fetch(`http://127.0.0.1:${port}${at}`, { headers: accept ? { accept } : {} });
+  for (const [at, page] of [['/', '/'], ['/pricing', '/pricing']]) {
+    const asked = await get(at, 'text/markdown, text/html;q=0.8');
+    assert.equal(asked.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    assert.equal(asked.headers.get('cache-control'), 'no-store');
+    assert.equal(asked.headers.get('x-robots-tag'), 'noindex');
+    assert.equal(asked.headers.get('link'), `<https://dusk.bot${page}>; rel="canonical"`);
+    assert.match(await asked.text(), /^---\ntitle: /);
+    for (const accept of [undefined, 'text/html,application/xhtml+xml,*/*;q=0.8', 'text/html, text/markdown;q=0.5']) {
+      const html = await get(at, accept);
+      assert.equal(html.headers.get('content-type'), 'text/html; charset=utf-8');
+      assert.equal(html.headers.get('x-robots-tag'), null);
+    }
+  }
+  const direct = await get('/pricing.md');
+  assert.equal(direct.status, 200);
+  assert.equal(direct.headers.get('link'), '<https://dusk.bot/pricing>; rel="canonical"');
+  assert.equal((await get('/nothing-here', 'text/markdown')).status, 404);
+});

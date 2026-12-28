@@ -70,15 +70,6 @@
     "before": "the next step still says “send samples”. bernadette confirms delivery and asks for a tuesday fitting. the rep also mentions a possible second order.",
     "after": "the rep updates the next step and books the fitting separately. the forecast keeps its amount and close date until the buyer confirms an order."
   },
-  "saves": {
-    "estimate": "around 12 minutes for a batch like this",
-    "formula": "6 call notes × 4 minutes reconciling each = 24 minutes\n6 proposals × 2 minutes reviewing and entering each = 12 minutes\n24 - 12 = 12 minutes",
-    "assumptions": [
-      "time both approaches on six deals",
-      "include collecting ids and correcting any proposals",
-      "exclude call note writing only if you already do it"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "overwriting an amount with a range",

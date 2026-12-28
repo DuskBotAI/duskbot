@@ -1,0 +1,105 @@
+{
+  "path": "/ai-plans/chatgpt-plus-vs-pro",
+  "type": "plan-choice",
+  "title": "ChatGPT Plus vs Pro | Is the extra {{diff chatgpt.pro_100.month chatgpt.plus.month}} a month worth it?",
+  "nav": "chatgpt plus vs pro",
+  "h1": "is chatgpt pro worth {{diff chatgpt.pro_100.month chatgpt.plus.month}} more a month than plus?",
+  "description": "ChatGPT Pro starts at {{chatgpt.pro_100.month}} a month, {{ratio chatgpt.pro_100.month chatgpt.plus.month}} times the price of Plus. See which limit goes away and when API credits cover the upgrade.",
+  "keyword": "chatgpt plus vs pro",
+  "keywords": [
+    "chatgpt plus vs pro",
+    "chatgpt pro vs plus",
+    "chatgpt pro 100",
+    "chatgpt pro worth it"
+  ],
+  "answer": "chatgpt plus ({{chatgpt.plus.month}} a month) is getting {{chatgpt.plus.usage}}.[^chatgpt-plus] chatgpt pro starts at {{chatgpt.pro_100.month}} and removes the shorter limit.[^chatgpt-pro] keep plus for everyday work. choose pro if the shorter limit keeps interrupting you. pro 100 also breaks even if its credits cover {{diff chatgpt.pro_100.month chatgpt.plus.month}} of your monthly api bill.",
+  "tags": [
+    "chatgpt",
+    "plans",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/ai-plans/is-chatgpt-plus-worth-it",
+    "/ai-plans/chatgpt-limits",
+    "/ai-plans/codex"
+  ],
+  "art": {
+    "label": "Chatgpt",
+    "props": [
+      "s-signpost",
+      "p-chart"
+    ],
+    "bubble": "try pro 100, not 200"
+  },
+  "og_line": "see which limit you hit before upgrading.",
+  "sections": [
+    {
+      "h": "does chatgpt pro give you {{ratio chatgpt.pro_100.month chatgpt.plus.month}} times as many messages?",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.plus",
+          "chatgpt.pro_100",
+          "chatgpt.pro_200"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "api",
+          "read"
+        ]
+      },
+      "md": "**there's no fixed message count.** pro includes more weekly usage than plus, but openai doesn't say how much more.[^chatgpt-pricing][^chatgpt-pro]\n\ncomparing several bids against a spreadsheet can use more of your allowance than summarising a paragraph. the model and reasoning level matter too.[^chatgpt-pro]"
+    },
+    {
+      "h": "how can i tell which limit stopped me?",
+      "md": "**open Settings in chatgpt, then Usage.** you'll see what's left and when each limit resets. if a feature still shows a separate limit, use the reset time in that notice.[^chatgpt-plus]\n\n- **codex stops by lunchtime on monday.** if only the shorter limit ran out, pro 100 would let you keep using your weekly allowance.[^chatgpt-pro]\n- **you use up the week by thursday.** {{quote chatgpt.facts.both}} for a one-off deadline, look for chatgpt credits under Usage. if your task qualifies, compare the cost with the {{diff chatgpt.pro_100.month chatgpt.plus.month}} monthly upgrade.[^chatgpt-plus]\n\nplain text replies on instant don't use the shared allowance on either plan. if chatgpt switches to higher reasoning, that step counts.[^chatgpt-plus][^chatgpt-pro]"
+    },
+    {
+      "h": "when does the api credit pay for the upgrade?",
+      "md": "**pro 100 breaks even at {{diff chatgpt.pro_100.month chatgpt.plus.month}} a month in eligible api charges you'd pay anyway.** openai bills api use separately on plus. eligible pro 100 subscribers can claim up to {{chatgpt.pro_100.api_credit}} a month.[^chatgpt-plus][^chatgpt-pricing]\n\nif you only use chatgpt and codex, count the api credit as zero. it doesn't refill your shared allowance. openai's rules also exclude codex sessions that use an api key.[^chatgpt-api-credits]\n\nsay your app costs {{chatgpt.pro_100.api_credit}} a month to run on the openai api. if all the calls qualify and you have the full credit, here's the bill.\n\n```text\nplus and api      {{chatgpt.plus.month}} + {{chatgpt.pro_100.api_credit}} = {{sum chatgpt.plus.month chatgpt.pro_100.api_credit}}\npro 100 and api  {{chatgpt.pro_100.month}} + {{chatgpt.pro_100.api_credit}} - {{chatgpt.pro_100.api_credit}} = {{chatgpt.pro_100.month}}\n```\n\nto claim the credit, open **Settings**, then **Billing** and link an api organisation you own. use the same email for both accounts. your paid pro plan must be at least seven days old.[^chatgpt-api-credits] openai prorates your first credit for the rest of the billing cycle. unused credit expires when that cycle ends.[^chatgpt-pricing]"
+    },
+    {
+      "h": "should i choose pro 100, pro 200 or pro 500?",
+      "md": "**start with pro 100 if you want longer sessions.** you get the pro model in chat, which plus leaves out.[^chatgpt-models] openai lists more memory and deep research on pro, describing both as “maximum” without giving a count.[^chatgpt-pricing]\n\n- **pro 200** gives you more weekly usage and ultrafast on gpt-6.2 sol work. the default gpt-6.2 sol in chatgpt doesn't offer that speed.[^chatgpt-pro]\n- **pro 500** has the largest weekly allowance and offers ultrafast on more models. gpt-6.3 astra doesn't support ultrafast on any tier.[^chatgpt-pro]"
+    },
+    {
+      "h": "should i buy a second plus account instead?",
+      "md": "**keep one account if you're trying to finish a long codex session.** two plus accounts keep your chats, memory and projects separate.\n\nif you can split the work, keep your code in codex and move the writing to [claude pro](/ai-plans/claude-pro-vs-chatgpt-plus).[^chatgpt-pricing][^claude-pricing]\n\n```text\nchatgpt plus   {{chatgpt.plus.month}}\nclaude pro     {{claude.pro.month}}\nmonthly total  {{sum chatgpt.plus.month claude.pro.month}}\n```\n\nwe make dusk bot, a desktop app for running several ai bots. if you use it for a morning report, try one of the free models that come with the app first. the bot keeps its files and memory without using your plus allowance.[^dusk-start]\n\nreview the first few reports for omissions. on your computer, the routine needs dusk bot open and the machine awake."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is chatgpt pro {{chatgpt.pro_100.month}} or {{chatgpt.pro_200.month}} a month?",
+      "a": "both are current plans. openai offers pro 100 at {{chatgpt.pro_100.month}}, pro 200 at {{chatgpt.pro_200.month}} and pro 500 at {{chatgpt.pro_500.month}} per month in the us.[^chatgpt-pro][^codex-pricing]"
+    },
+    {
+      "q": "does chatgpt pro give better answers than plus?",
+      "a": "not automatically. both plans start on instant for everyday questions. plus already lets you choose higher reasoning. pro adds the highest reasoning level for demanding tasks like comparing several bids.[^chatgpt-models][^chatgpt-pro]"
+    },
+    {
+      "q": "can i switch back to plus after a month?",
+      "a": "yes. look under Settings, then My Plan for available changes. if you cancel pro, you normally keep access until the end of the billing period.[^chatgpt-pro]"
+    },
+    {
+      "q": "does switching pro tiers reset my weekly limit?",
+      "a": "not necessarily. if you switch from pro 200 to pro 100 in the same usage week, openai counts what you've already used against the smaller allowance. you could have nothing left until the weekly reset.[^chatgpt-pro]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "holds": [
+    [
+      "chatgpt.pro_100.month",
+      "chatgpt.pro_100.api_credit"
+    ]
+  ]
+}

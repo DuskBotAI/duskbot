@@ -1,0 +1,302 @@
+{
+  "path": "/guides/best-terminal-for-claude-code",
+  "type": "guide",
+  "title": "Best terminal for Claude Code on Mac, Linux and Windows",
+  "nav": "best terminal for claude code",
+  "h1": "what's the best terminal for claude code?",
+  "description": "Compare Ghostty, iTerm2, Kitty, Windows Terminal and more for Shift+Enter, alerts, copying over SSH and image paste. See what works before you switch.",
+  "keyword": "best terminal for claude code",
+  "keywords": [
+    "claude code terminal",
+    "ghostty claude code",
+    "iterm2 claude code"
+  ],
+  "tags": [
+    "claude code",
+    "terminal",
+    "keyboard shortcuts",
+    "ssh"
+  ],
+  "related": [
+    "/guides/claude-code-cheat-sheet",
+    "/guides/claude-code-tmux",
+    "/guides/update-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-key",
+      "p-laptop"
+    ],
+    "bubble": "did that send?"
+  },
+  "og_line": "start a new line without sending the prompt.",
+  "answer": "for claude code, pick ghostty on mac or kitty on linux if you want shift+enter and desktop alerts without setup.[^1] on windows, use windows terminal 1.25 or later for shift+enter.[^1] already using iterm2? keep it and enable alerts in your profile. for a new line in any terminal, press [[Ctrl J]].[^commands.claude-code-terminals.newline_universal]",
+  "table": {
+    "h": "what works out of the box in each claude code terminal?",
+    "intro": "in a local fullscreen session, drag across text and release to copy it.[^3] over ssh, your terminal decides whether to accept text from the server.[^4]\n\nimage shortcuts are for local sessions.[^commands.claude-code-keyboard-shortcuts.paste_image] where listed, previews need fullscreen and don't work through third-party providers.[^13] the table covers sessions outside tmux. shortcuts and commands from the docs, read 28 december 2026.",
+    "cols": [
+      "terminal",
+      "shift+enter for a new line",
+      "claude code alerts",
+      "copy over ssh",
+      "image paste and previews"
+    ],
+    "rows": [
+      {
+        "label": "ghostty",
+        "cells": [
+          "yes",
+          "desktop if claude code detects ghostty",
+          "allowed",
+          "[[Ctrl V]]. previews from claude code 2.1.353[^13]"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "kitty",
+        "cells": [
+          "yes",
+          "desktop if claude code detects kitty",
+          "allowed",
+          "[[Ctrl V]]. previews from claude code 2.1.353[^13]"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "iterm2",
+        "cells": [
+          "yes",
+          "enable profile alerts",
+          "off by default. hold [[Option]] and drag",
+          "[[Cmd V]] or [[Ctrl V]].[^2] previews need iterm2 3.7.9+ and claude code 2.1.354+[^13]"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "apple terminal",
+        "cells": [
+          "anthropic suggests it on macos 27.[^13] use [[Ctrl J]] on older versions",
+          "silent. optional flash or dock bounce",
+          "no automatic copy. hold [[Fn]] and drag",
+          "[[Ctrl V]]"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "windows terminal",
+        "cells": [
+          "yes from 1.25. use [[Ctrl J]] on older versions",
+          "none",
+          "supported",
+          "[[Alt V]] including wsl"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "wezterm",
+        "cells": [
+          "yes",
+          "none",
+          "allowed",
+          "[[Ctrl V]]. on windows or wsl, [[Alt V]]"
+        ],
+        "src": [
+          1,
+          10
+        ]
+      },
+      {
+        "label": "warp",
+        "cells": [
+          "yes",
+          "none",
+          "blocked by default",
+          "[[Ctrl V]]. on windows or wsl, [[Alt V]]"
+        ],
+        "src": [
+          1,
+          11
+        ]
+      },
+      {
+        "label": "vs code terminal",
+        "cells": [
+          "needs terminal setup",
+          "none",
+          "supported since 1.91",
+          "[[Ctrl V]]. on windows or wsl, [[Alt V]]"
+        ],
+        "src": [
+          1,
+          12
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "should i switch from iterm2 or kitty to ghostty for claude code?",
+      "md": "keep iterm2 if missed alerts are the only reason you're thinking of switching. open **settings**, then **profiles**, then **terminal**. turn on **notification center alerts**. under **filter alerts**, enable **send escape sequence-generated alerts**.[^1][^7]\n\nghostty makes copying from a trusted server easier. programs on that server can replace your clipboard without asking.[^5] iterm2 blocks those requests by default.[^4] i'd keep that protection if i worked on servers other people control.\n\nkitty already gives you shift+enter and desktop alerts.[^1] ghostty distributes its own mac build and relies on others for linux packages.[^15] kitty publishes builds for both systems.[^16]"
+    },
+    {
+      "h": "how do i stop shift+enter from sending half a prompt?",
+      "md": "press [[Ctrl J]] or type a backslash followed by [[Enter]]. both add a line in gnome terminal and jetbrains editors, where shift+enter can't do that.[^commands.claude-code-terminals.no_shift_enter]\n\nin vs code, cursor and devin desktop, claude code's setup command adds shift+enter. it also turns off graphics acceleration in the terminal and changes mouse wheel sensitivity.[^1] stick with [[Ctrl J]] to leave your editor settings alone.\n\nskip this command in iterm2. shift+enter already works there, and the command grants programs clipboard access after a restart.[^1]\n\nfor vs code, cursor, devin desktop, zed or alacritty before 0.16, run this once at the claude code prompt.[^commands.claude-code-terminals.terminal_setup] use the terminal itself, outside tmux or screen.\n\n```\n/terminal-setup\n```\n\nfoot and alacritty 0.16 or later handle shift+enter without setup on claude code 2.1.269 or later.[^1]\n\nneed more room? {{commands.claude-code-keyboard-shortcuts.editor}}.[^commands.claude-code-keyboard-shortcuts.editor] the [claude code cheat sheet](/guides/claude-code-cheat-sheet) covers editing and recovering drafts."
+    },
+    {
+      "h": "why didn't claude code tell me it was done?",
+      "md": "claude code waits about 60 seconds after a reply before sending an idle alert.[^14] claude code skips that alert if you've typed since the reply or a background agent is still running. a permission prompt needs about 6 seconds without a keystroke before claude code alerts you.[^14]\n\nif ghostty or kitty stays quiet, make sure your operating system allows notifications from that terminal.[^1] for a bell in any terminal, add this field to `~/.claude/settings.json` alongside your existing settings.[^commands.claude-code-terminals.bell]\n\n```json\n{\n  \"preferredNotifChannel\": \"terminal_bell\"\n}\n```\n\nyour terminal decides whether the bell makes a sound. in apple terminal, turn on **audible bell** under **settings**, **profiles**, **advanced** to hear it.[^1]"
+    },
+    {
+      "h": "why is my clipboard still empty after copying over ssh?",
+      "md": "your terminal can refuse a copy request. over ssh, claude code can confirm it sent the request, called `OSC 52`, even if your clipboard never changed.[^4]\n\nfor a single selection in iterm2, hold [[Option]] while you drag, then press [[Cmd C]]. in apple terminal, hold [[Fn]] while you drag, then copy the same way.[^4] both leave clipboard permissions alone.\n\nallowing clipboard writes lets any program running in iterm2 replace what you copied. find the switch under **settings**, **general**, **selection**, **applications in terminal may access clipboard**.[^8] restart iterm2 after enabling it.[^1]\n\nto copy just the code from the latest reply, enter this at the claude code prompt.[^commands.claude-code-slash-commands.copy]\n\n```\n/copy\n```\n\nwhen the reply contains code blocks, pick the one you want. if your terminal blocks clipboard writes, press [[w]] in the picker to save the selection to a file on the server.[^17]\n\ncopying locally on linux? fullscreen selection uses `wl-copy` on wayland or `xclip` or `xsel` on x11. without one of those tools, switching terminal apps won't fix the missing copy.[^3]"
+    },
+    {
+      "h": "can i paste a screenshot if my terminal can't show pictures?",
+      "md": "yes. a numbered image tag at the cursor means claude code attached your screenshot.[^commands.claude-code-keyboard-shortcuts.paste_image] when claude links to the image in a reply, hold [[Cmd]] on mac or [[Ctrl]] on windows or linux. click the link to open the picture in your usual viewer.[^20]\n\nif no tag appears, drag the image file into the prompt.[^20] wsl accepts both [[Ctrl V]] and [[Alt V]], so use [[Alt V]] if the terminal intercepts [[Ctrl V]].[^18] on linux, claude code can tell you which clipboard package is missing, `wl-clipboard` or `xclip`.[^13]\n\nif your version predates previews in the table, [update claude code](/guides/update-claude-code). in iterm2, open a tab outside tmux to see previews.[^13]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does shift+enter work in ghostty until i open tmux?",
+      "a": "tmux sends plain enter by default. tmux also blocks desktop alerts on the way back to ghostty. the [claude code tmux settings](/guides/claude-code-tmux) cover extended keys for new lines and notification forwarding for visible panes.[^1]"
+    },
+    {
+      "q": "why does option+p type a symbol on my mac?",
+      "a": "your terminal may be using option to type special characters. claude code needs option as meta to switch models with [[Option P]].[^commands.claude-code-keyboard-shortcuts.switch_model] \n\nghostty already treats option as alt on u.s. layouts. on other layouts, set `macos-option-as-alt` to `left` and keep the right option key for accents.[^5] in iterm2, choose **esc+** for the option keys under **settings**, **profiles**, **keys**, **general**.[^1]"
+    },
+    {
+      "q": "does a new terminal make claude code ask before every edit?",
+      "a": "no. from version 2.1.283, claude code starts interactive terminal sessions in auto mode by default when available.[^commands.claude-code-modes.default_start] background checks can let edits and commands run without asking. at an empty prompt, press [[Shift Tab]] until you see manual mode to approve most edits yourself.[^commands.claude-code-modes.manual]"
+    },
+    {
+      "q": "does switching terminals turn off claude code diagnostics?",
+      "a": "no. on a direct connection, claude code sends usage metrics to anthropic and third-party logging services by default. setting `DISABLE_TELEMETRY=1` stops those metrics and can disable remote control.[^19] where error reporting is on, `DISABLE_ERROR_REPORTING=1` stops reports to the third-party error tracker.[^19]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on terminal setup, shift+enter, alerts and tmux",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code keyboard shortcuts and image paste",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code fullscreen selection and local clipboards",
+      "url": "https://code.claude.com/docs/en/fullscreen",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on getting copied text back over ssh",
+      "url": "https://code.claude.com/docs/en/troubleshooting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ghostty defaults for clipboard access, notifications and option",
+      "url": "https://ghostty.org/docs/config/reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kitty clipboard permissions",
+      "url": "https://sw.kovidgoyal.net/kitty/conf/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "iterm2 profile alerts and filters",
+      "url": "https://iterm2.com/documentation-preferences-profiles-terminal.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "iterm2 clipboard permissions for terminal programs",
+      "url": "https://iterm2.com/documentation-preferences-general.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on windows terminal clipboard support over ssh",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/set-clipboard",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "wezterm clipboard escape sequences",
+      "url": "https://wezterm.org/escape-sequences.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "warp default clipboard access",
+      "url": "https://docs.warp.dev/terminal/settings/all-settings/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on clipboard support in the vs code terminal",
+      "url": "https://code.visualstudio.com/updates/v1_91",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code release notes on apple terminal and image previews",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on when permission and idle alerts fire",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ghostty downloads for mac and linux",
+      "url": "https://ghostty.org/docs/install/binary",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kitty builds for mac and linux",
+      "url": "https://sw.kovidgoyal.net/kitty/binary/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code commands and the copy picker",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code keybindings for image paste on wsl",
+      "url": "https://code.claude.com/docs/en/keybindings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude code usage metrics and error reports",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on dragging images into claude code and opening them in a viewer",
+      "url": "https://code.claude.com/docs/en/common-workflows",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

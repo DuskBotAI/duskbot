@@ -46,7 +46,7 @@ yes, with a [routine](/docs/routines). on your own computer the computer has to 
 
 ### is it safe to let bots click around?
 
-bots ask before the scary stuff: sending, buying, deleting. you choose how much each may do alone, you can watch, and you can take the mouse at any moment. see [a bot's computer](/docs/computer).
+a new bot asks before it pays or emails through a connected app. messages and posts can go out, up to 25 a day. you choose how much each may do alone, you can watch, and you can take the mouse at any moment. see [a bot's computer](/docs/computer).
 
 ### do i need dusk cloud?
 

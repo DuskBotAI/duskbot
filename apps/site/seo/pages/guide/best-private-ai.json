@@ -1,0 +1,504 @@
+{
+  "path": "/guides/best-private-ai",
+  "type": "guide",
+  "title": "10 private AI assistants compared by who can read your chats",
+  "nav": "best private ai",
+  "h1": "what's the best private ai assistant?",
+  "description": "Jan keeps offline chats on your computer. Compare 10 private AI assistants by who can read a prompt, where chats stay, price and sign-in requirements.",
+  "keyword": "best private ai",
+  "keywords": [
+    "best private ai",
+    "private ai assistant",
+    "best private ai assistant",
+    "most private ai",
+    "private ai"
+  ],
+  "answer": "the most private ai is one that runs on your own computer. download a model in jan, go offline, and the chat never leaves the machine. on a phone, use pocketpal, or locally ai on an iphone. all three cost $0. if you need a cloud model, maple is built so its own staff can't read your chats, and $0 covers 100 requests a day. proton's lumo needs no account, though its server reads each message to answer it.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "tags": [
+    "privacy",
+    "local",
+    "models",
+    "open-source",
+    "buying-guide"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/open-source-ai-assistant",
+    "/guides/best-ai-app-for-iphone",
+    "/alternatives/chatgpt",
+    "/guides/self-hosted-ai-agent"
+  ],
+  "art": {
+    "props": [
+      "p-bubbles",
+      "s-key"
+    ],
+    "bubble": "who can read this?"
+  },
+  "og_line": "who sees your words before you get a reply.",
+  "table": {
+    "h": "who can read your prompt?",
+    "intro": "offline chat keeps your words on your device. in the cloud, who sees them depends on the model and mode.\n\nwe compared official guides, policies, prices and app store listings on 28 december 2026. these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot.",
+    "cols": [
+      "app and mode",
+      "who can read it?",
+      "where does history stay?",
+      "account needed?",
+      "price"
+    ],
+    "rows": [
+      {
+        "label": "jan offline",
+        "cells": [
+          "nobody at jan",
+          "your computer",
+          "no",
+          "$0"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "lm studio offline",
+        "cells": [
+          "nobody at lm studio",
+          "your computer",
+          "unconfirmed",
+          "$0"
+        ],
+        "src": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "pocketpal offline",
+        "cells": [
+          "nobody at pocketpal",
+          "your phone",
+          "no",
+          "$0 for chat"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "locally ai offline",
+        "cells": [
+          "nobody at locally ai",
+          "your iphone",
+          "no",
+          "$0"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "confer",
+        "cells": [
+          "the model inside sealed hardware, nobody at confer",
+          "encrypted on confer's servers",
+          "yes",
+          "free download. $34.99 membership (us). billing period and free chat allowance unclear"
+        ],
+        "src": [
+          9,
+          10,
+          11,
+          42
+        ]
+      },
+      {
+        "label": "maple chat",
+        "cells": [
+          "the model inside isolated hardware. kagi gets the model's web search queries",
+          "encrypted on maple's servers",
+          "yes",
+          "$0 for 100 requests/day. quick picks the model. web searches use several"
+        ],
+        "src": [
+          12,
+          13,
+          14,
+          35
+        ]
+      },
+      {
+        "label": "proton lumo",
+        "cells": [
+          "proton's model server reads the whole chat with each message",
+          "your device with encrypted sync to proton. guest chats disappear at session end",
+          "no",
+          "$0 with message limits"
+        ],
+        "src": [
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      {
+        "label": "duck.ai",
+        "cells": [
+          "the model provider unless you choose zero provider visibility",
+          "your device by default, optional encrypted sync. provider retention varies",
+          "no",
+          "$0 with a daily limit"
+        ],
+        "src": [
+          19,
+          20,
+          21,
+          45
+        ]
+      },
+      {
+        "label": "venice, private mode",
+        "cells": [
+          "venice or its model partner",
+          "your device by default. pro adds optional encrypted backups to venice",
+          "no",
+          "$0 plan includes 10 text prompts/day with an account. guest limit unclear"
+        ],
+        "src": [
+          22,
+          23,
+          24,
+          43
+        ]
+      },
+      {
+        "label": "kagi assistant",
+        "cells": [
+          "kagi and the model provider",
+          "kagi deletes threads 24 hours after the last message by default",
+          "yes",
+          "free trial capped at 100 interactions. quick $5/month, research and flagship models $25/month"
+        ],
+        "src": [
+          25,
+          26,
+          27
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "does saving a chat on my computer keep it private?",
+      "md": "no. a chat saved on your laptop can still reach a model provider.\n\nsay you want help softening a resignation letter. in **lm studio**, download a model and disconnect before pasting it.[^6]\n\n**duck.ai** saves chats on your device by default. depending on the model, the provider could see the whole letter, signature included.[^19][^45]\n\nduck.ai is unavailable in afghanistan, belarus, china, cuba, iran, kosovo, myanmar, north korea, russia, syria, venezuela and yemen.[^49]"
+    },
+    {
+      "h": "what's the most private ai for my computer?",
+      "md": "jan is our [open source pick](/guides/open-source-ai-assistant) for offline chat.[^1][^3] it doesn't log prompts. analytics stay off until you opt in. change that anytime in settings.[^2]\n\n**lm studio** handles documents offline once you download a model.[^6] the desktop app is closed source.[^29] cloud models and web search send requests off your computer.[^4]\n\nboth need apple silicon on a mac. jan requires macos 13.6 or later. lm studio needs macos 14 or later.[^31][^30]"
+    },
+    {
+      "h": "which ai works offline on my phone?",
+      "md": "on android, download a model in pocketpal before going offline. choose one that fits your phone's memory and storage. leave web search, page reading, remote servers and online voices off.[^7]\n\nour [iphone pick](/guides/best-ai-app-for-iphone), **locally ai**, runs on ios 18.1 or later. skip lm link for offline chat.[^8] pocketpal works from ios 15.1.[^32]"
+    },
+    {
+      "h": "can cloud chat keep staff out?",
+      "md": "confer and maple encrypt prompts on your device. only isolated parts of the server, called enclaves, can open them.[^9][^12]\n\nif you use up maple pro's monthly balance, extra credits cost more. maple never buys them for you.[^35]\n\nmaple's terms require you to be at least 18, even on the free plan.[^50] confer's minimum is 13, with a parent's permission under 18.[^42]\n\n**confer** checks the software handling your chat against a public log of signed releases.[^9] its founder says some users missed features of proprietary models.[^33]\n\nwith **maple**, your app verifies maple's enclave. that enclave checks the one running the model. web searches send the model's query to kagi.[^13] maple can collect your ip address.[^34]\n\nmaple pro costs $20 a month and includes $20 of usage at each model's rate.[^35]"
+    },
+    {
+      "h": "can proton read my lumo chats?",
+      "md": "proton's model server reads the whole conversation with every message. proton can't decrypt your saved history.[^15][^16] guest chats disappear when the session ends.[^17]\n\nwith web search on, partners may get a simplified version of your question.[^16]\n\nsend feedback and lumo's team gets your anonymised prompt and reply. for apertus replies, university researchers may get both along with your feedback.[^16]\n\nproton publishes lumo's app code.[^36]"
+    },
+    {
+      "h": "how long can providers keep my prompt?",
+      "md": "duck.ai providers normally delete prompts and replies after answering. duck.ai's terms allow up to 30 days, longer for safety or legal reasons.[^19][^45]\n\n**duck.ai** includes claude haiku on its $0 plan without an account.[^20][^21][^46] to keep prompts from the host, choose a model marked **zero provider visibility**.[^45]\n\n**kagi** lets you keep threads permanently. paid plans cap usage by token cost.[^25] providers have their own limits. kagi lists 30 days for claude models across several providers, two years for flagged prompts.[^26]"
+    },
+    {
+      "h": "which venice mode is private?",
+      "md": "only end-to-end encryption hides your prompt from venice. you need a paid account and a supported model. pro costs $18 a month. some models use credits.[^22][^23] you lose web search, link reading, uploads and memory.[^44]\n\nvenice pro includes 100 credits a month. encrypted models billed by credit cost extra beyond that.[^51]\n\npaid **tee** mode isolates the model, but venice's relay can read your prompt.[^44] **private**, the default, relies on contracts. in **anonymous**, assume the provider saves it.[^22]"
+    },
+    {
+      "h": "what stays local in a dusk bot routine?",
+      "md": "a weekly notes summary can run on your computer. set up a dusk bot routine with a local model in ollama or lm studio.[^37][^38] chats, files and memory stay on disk.[^39]\n\nnew dusk bots start on full access, so their routines can edit or delete files and change connected apps without asking.[^48]\n\nkeep the computer awake and dusk bot open. when you return, routines missed by less than 12 hours run once. older runs get skipped.[^37]\n\nconnected apps like gmail see what the bot does there, and those actions can pass through our relay and composio. choose a cloud model and your prompts go straight to its provider.[^39] dusk bot is source-available. work use needs a licence.[^40]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what is the most private ai?",
+      "a": "a downloaded model running offline on a device only you can access. jan and pocketpal both work that way.[^1][^7]"
+    },
+    {
+      "q": "does turning off chatgpt training remove my chats?",
+      "a": "no. turn off **improve the model for everyone** and your chats can still appear in history.[^47]"
+    },
+    {
+      "q": "does no training mean nobody reads my chats?",
+      "a": "no. kagi says it doesn't train on chats.[^25] its provider table marks training for qwen3.8 flash as unverified.[^26] kagi staff can review reported threads, which kagi deletes after 30 days.[^41]"
+    },
+    {
+      "q": "what does it cost to run ai locally?",
+      "a": "jan costs $0.[^3] on windows 10 or later, you need 8 gb of ram and 10 gb of free disk space. jan recommends 16 gb of ram. use an x64 chip with avx2 or windows on arm. jan lists 6 gb of video memory for nvidia, amd or intel arc graphics.[^28]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "jan desktop and offline use",
+      "url": "https://docs.jan.ai/desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan privacy and optional analytics",
+      "url": "https://raw.githubusercontent.com/janhq/jan/docs-stable/docs/content/desktop/privacy.mdx",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan desktop price and source code",
+      "url": "https://jan.ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio app privacy policy",
+      "url": "https://lmstudio.ai/app-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio local and cloud prices",
+      "url": "https://lmstudio.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio offline chat and documents",
+      "url": "https://lmstudio.ai/docs/app/offline",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pocketpal features that use the internet",
+      "url": "https://raw.githubusercontent.com/a-ghorbani/PocketPal-ai/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "locally ai on the us app store",
+      "url": "https://apps.apple.com/us/app/locally-ai-by-lm-studio/id6741426692",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how confer verifies private inference",
+      "url": "https://confer.to/blog/2026/01/private-inference/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "confer accounts and chat encryption",
+      "url": "https://confer.to/privacy/index.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "confer membership on the us app store",
+      "url": "https://apps.apple.com/us/app/confer-private-ai/id6760171224",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "maple chat encryption and free plan",
+      "url": "https://maple.ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how maple stores and syncs encrypted chat history",
+      "url": "https://maple.ai/blog/maple-vs-venice",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "maple account setup",
+      "url": "https://maple.ai/blog/getting-started-with-maple-ai-a-step-by-step-guide",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "proton on how lumo processes a prompt",
+      "url": "https://proton.me/blog/lumo-security-model",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lumo privacy policy and saved history",
+      "url": "https://lumo.proton.me/legal/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lumo guest sessions and feedback",
+      "url": "https://proton.me/support/lumo-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lumo plans and limits",
+      "url": "https://proton.me/lumo/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duck.ai privacy terms and provider retention",
+      "url": "https://duckduckgo.com/duckai/privacy-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duckduckgo on using duck.ai without an account",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/approach-to-ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duck.ai daily limits",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/usage-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice privacy modes and local chat history",
+      "url": "https://venice.ai/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice prices and free allowance",
+      "url": "https://venice.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice privacy policy for visitors without an account",
+      "url": "https://venice.ai/legal/privacy-policy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kagi assistant history and training policy",
+      "url": "https://help.kagi.com/kagi/ai/assistant.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kagi's retention table by model provider",
+      "url": "https://help.kagi.com/kagi/ai/llms-privacy.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kagi plans and trial",
+      "url": "https://kagi.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan memory requirements for windows",
+      "url": "https://jan.ai/docs/desktop/windows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio desktop licence",
+      "url": "https://lmstudio.ai/app-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio system requirements",
+      "url": "https://lmstudio.ai/docs/app/system-requirements",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan for mac requirements",
+      "url": "https://jan.ai/docs/desktop/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pocketpal on the us app store",
+      "url": "https://apps.apple.com/us/app/pocketpal-ai/id6502579498",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "confer's founder on model limitations",
+      "url": "https://confer.to/blog/2026/03/encrypted-meta/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "maple privacy notice",
+      "url": "https://maple.ai/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "maple pricing and monthly balances",
+      "url": "https://maple.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "proton's list of open source apps and audits",
+      "url": "https://proton.me/community/open-source",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot local models",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot privacy and data",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "dusk bot licence",
+      "url": "/license"
+    },
+    {
+      "label": "kagi privacy policy for reported threads",
+      "url": "https://kagi.com/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "confer account requirement",
+      "url": "https://confer.to/terms/index.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice encrypted backups",
+      "url": "https://venice.ai/faqs/all",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice encrypted mode limits",
+      "url": "https://venice.ai/blog/venice-launches-end-to-end-encrypted-ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duck.ai provider exceptions",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/ai-chat-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duck.ai model list",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/chat-models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt data controls",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: what it can do without asking",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "duck.ai: who can use it",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/duckai-unsupported-regions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "maple chat: who can use it",
+      "url": "https://maple.ai/terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice: charges and limits",
+      "url": "https://venice.ai/mobile/purchase-credits",
+      "checked": "2026-12-28"
+    }
+  ]
+}

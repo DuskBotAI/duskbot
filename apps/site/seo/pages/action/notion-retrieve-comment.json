@@ -27,7 +27,6 @@
   ],
   "related": [
     "/integrations/notion",
-    "/integrations/notion/fetch-comments",
     "/integrations/notion/get-page-markdown"
   ],
   "art": {

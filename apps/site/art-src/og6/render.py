@@ -33,6 +33,10 @@ async def main():
                 done[c['id']] = c['hash']
             await b.close()
     ids = {c['id'] for c in cards}
+    # a planned page may have its card before its record
+    planned = {p.lstrip('/').replace('/', '--') for p in json.load(open(os.path.join(dusk, 'seo', 'planned.json')))['paths']}
+    planned |= {p.lstrip('/').replace('/', '--') for p in json.load(open(os.path.join(dusk, 'seo', 'art', 'ahead.json')))}
+    ids |= planned
     for f in glob.glob(os.path.join(out, '*.jpg')):
         if os.path.basename(f)[:-4] not in ids: os.remove(f)
     json.dump({k: v for k, v in sorted(done.items()) if k in ids}, open(ledger, 'w'), indent=1)

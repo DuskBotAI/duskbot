@@ -5,12 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { trackingLink } from './check-index.mjs';
+import { strayBold } from './seo/quality.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, 'public', 'landing');
 const redirects = JSON.parse(fs.readFileSync(path.join(root, '_redirects.json'), 'utf8'));
-// files that deploy.sh and publish-downloads.sh put on the site, so they are not in the repo
-const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//];
+// files that deploy.sh and publish-downloads.sh put on the site, so they are not in the repo, and what server.js makes itself (status/)
+const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//, /^\/status(\/[a-z-]+)?\.(json|xml|svg)$/];
 // the account app (DUSK_APP_URL, the same default as build-pages.mjs) and its api are served beside the site on the same origin
 const APP_PATH = (process.env.DUSK_APP_URL || '/dashboard').replace(/\/+$/, '');
 const ELSEWHERE = APP_PATH.startsWith('/') ? [APP_PATH, '/v1'] : ['/v1'];
@@ -98,11 +99,13 @@ for (const file of pages.filter((f) => f.endsWith('.html'))) {
 
 // structured data: every block parses, says what it is, and has what google needs for its type, with absolute addresses
 const abs = (u) => typeof u === 'string' && /^https:\/\/[^/]+\//.test(u);
+const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, '');
 const isoDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d);
 let blocks = 0;
 for (const file of pages.filter((f) => f.endsWith('.html'))) {
   const at = addressOf(file) || '/';
-  for (const [, raw] of fs.readFileSync(file, 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+  const page = fs.readFileSync(file, 'utf8');
+  for (const [, raw] of page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     blocks++;
     let d; try { d = JSON.parse(raw); } catch { problems.push(`${at}: structured data that does not parse`); continue; }
     const bad = (why) => problems.push(`${at}: ${d['@type']} ${why}`);
@@ -119,14 +122,33 @@ for (const file of pages.filter((f) => f.endsWith('.html'))) {
     } else if (d['@type'] === 'Organization') {
       if (!d.name || !abs(d.url) || !abs(d.logo)) bad('needs a name, url and logo');
     } else if (d['@type'] === 'SoftwareApplication') {
-      if (!d.name || !d.offers || d.offers.price === undefined) bad('needs a name and an offer with a price');
+      const offers = [d.offers].flat().filter(Boolean), shown = text(page);
+      if (!d.name || !offers.length || offers.some((o) => o.price === undefined || o.priceCurrency !== 'USD')) bad('needs a name, and a price in usd on every offer');
+      if (offers.length > 1) for (const o of offers) if (!shown.includes(`$${o.price}`)) bad(`names $${o.price}, which the page does not show`);
       if (d.aggregateRating || d.review) bad('carries ratings or reviews; only real ones may ever go here');
+    } else if (d['@type'] === 'WebPage') {
+      if (!abs(d.url) || !d.name || !isoDay(d.dateModified)) bad('needs a url, a name and a dateModified');
+      // a live status page shows when it was checked instead
+      else if (!/^\/(status$|is-.*-down$)/.test(at) && !page.includes(`datetime="${d.dateModified}"`)) bad(`says it changed on ${d.dateModified}, which the page does not show`);
+    } else if (d['@type'] === 'Dataset') {
+      if (!d.name || !d.description || d.description.length < 50 || d.description.length > 5000) bad('needs a name and a description of 50 to 5000 characters');
+      if (!isoDay(d.dateModified) || !d.creator?.name) bad('needs a dateModified and a creator');
+      if (!(d.distribution || []).length) bad('has no file to download');
+      for (const f of d.distribution || []) if (!abs(f.contentUrl) || !fs.existsSync(path.join(root, new URL(f.contentUrl).pathname))) bad(`offers ${f.contentUrl}, which is not there`);
+    } else if (d['@type'] === 'WebApplication') {
+      if (!d.name || !abs(d.url) || d.offers?.price === undefined || !d.applicationCategory) bad('needs a name, a url, a category and an offer with a price');
     } else if (d['@type'] === 'FAQPage') {
       if (!(d.mainEntity || []).length) bad('has no questions');
     } else problems.push(`${at}: structured data of a type this check doesn't know (${d['@type']}); add a rule for it`);
   }
 }
 console.log(`structured data: ${blocks} blocks checked`);
+
+// markdown bold that reached a page as asterisks
+for (const file of pages.filter((f) => f.endsWith('.html') && !servedElsewhere(addressOf(f)))) {
+  const bold = strayBold(fs.readFileSync(file, 'utf8'));
+  if (bold) problems.push(`${addressOf(file) || '/'}: shows raw ** marks: "${bold}"`);
+}
 
 // share cards: every page names a card that is on disk, at the size it says, under 150 kb, with alt text and an x card
 let cards = 0;

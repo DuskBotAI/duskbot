@@ -18,11 +18,10 @@
     "scheduling"
   ],
   "related": [
-    "/integrations/google-calendar",
-    "/integrations/google-calendar/patch-event"
+    "/integrations/google-calendar"
   ],
   "og_line": "a new appointment, with the details checked.",
-  "what": "**book the slot you agreed, on the calendar you meant.** choose your primary calendar, or ask the bot to list your calendars. look up availability separately before booking.\n\n- timed entries need a start and an end or duration\n- all-day entries end on the following date for a single day\n- eligible events request a meet link by default; turn it off for a simple reminder\n\nthis action books without looking for clashes. ask [query calendar availability](/integrations/google-calendar/query-calendar-availability) first. got a detail wrong after booking? fix it with [patch event](/integrations/google-calendar/patch-event).",
+  "what": "**book the slot you agreed, on the calendar you meant.** choose your primary calendar, or ask the bot to list your calendars. look up availability separately before booking.\n\n- timed entries need a start and an end or duration\n- all-day entries end on the following date for a single day\n- eligible events request a meet link by default; turn it off for a simple reminder\n\nthis action books without looking for clashes. ask [query calendar availability](/integrations/google-calendar/query-calendar-availability) first. got a detail wrong after booking? fix it with [patch event](/integrations/google-calendar/create-event).",
   "uses": [
     "**keep confirmed exhibition dates visible.** add an all-day entry.",
     "**reserve the workshop slot.** include the street address and duration.",

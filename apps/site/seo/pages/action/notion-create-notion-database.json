@@ -27,8 +27,7 @@
   ],
   "related": [
     "/integrations/notion",
-    "/integrations/notion/fetch-database",
-    "/integrations/notion/insert-row-database"
+    "/integrations/notion/fetch-database"
   ],
   "art": {
     "logo": "notion",

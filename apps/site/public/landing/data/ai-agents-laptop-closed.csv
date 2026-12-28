@@ -1,0 +1,23 @@
+product,maker,runs_with_laptop_closed,plan,usd_per_month,ai,where_it_runs,basis,note,source,price_source,checked
+chatgpt scheduled tasks,OpenAI,yes,free,0,included,openai's cloud,runs in its cloud,"3 active tasks, each at most once a day",https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt,,2026-12-28
+gemini schedules,Google,yes,personal google account,0,included,google's cloud,runs in its cloud,up to 10 active; still rolling out to personal accounts,https://support.google.com/gemini/answer/16316416?hl=en,,2026-12-28
+muse,Meta,yes,free,0,included,meta's cloud,says so,up to a usage limit; paid plans from $20; not in every country yet,https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
+openbot cloud,CopilotKit,yes,free,0,your own,openbot's cloud,runs in its cloud,the first 500 runs are free; team is from $5 a user,https://open.bot/pricing,,2026-12-28
+openclaw on hostinger,"OpenClaw, hosted by Hostinger",yes,"managed openclaw, vm 1",4.99,yours or their credits,hostinger's servers,says so,"$119.76 up front for 24 months, then $9.99 a month",https://www.hostinger.com/managed-openclaw,,2026-12-28
+mausbot cloud,OpenMausBot,yes,starter,15,your own,mausbot's cloud,says so,100 computer-hours a month,https://mausbot.com/pricing,,2026-12-28
+poke,The Interaction Company,yes,pro,19,included,poke's cloud,runs in its cloud,background automations start on pro; there is a free plan without them,https://poke.com/pricing,,2026-12-28
+dusk cloud,dusk bot,yes,plus,20,"your own, or the free models it comes with",a computer dusk hosts,says so,sleeps when idle and wakes for work; personal use,https://dusk.bot/docs/dusk-cloud,https://dusk.bot/pricing,2026-12-28
+claude cowork,Anthropic,yes,claude pro,20,included,anthropic's cloud,says so,a task that needs your own files or browser still needs the desktop app open,https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork,https://claude.com/pricing,2026-12-28
+claude duet,Anthropic,yes,claude pro,20,included,anthropic's cloud,says so,"not on plans billed in the uk, switzerland or the eea",https://support.claude.com/en/articles/17631495-get-started-with-claude-duet,https://claude.com/pricing,2026-12-28
+claude code scheduled tasks,Anthropic,yes,claude pro,20,included,anthropic's cloud,runs in its cloud,research preview; works on code repositories,https://code.claude.com/docs/en/routines,https://claude.com/pricing,2026-12-28
+dots,OpenAI,yes,chatgpt plus,20,included,openai's cloud,runs in its cloud,"still rolling out to plus, with a daily limit",https://help.openai.com/en/articles/20001530-getting-started-with-your-dot,https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus,2026-12-28
+"hermes agent, hosted",Nous Research,yes,nous portal plus,20,included,nous research's cloud,says so,one cloud agent,https://hermesagent.com/,,2026-12-28
+"rakazo, hosted",Inbox Zero,yes,standard,20,"included, or your own",rakazo's cloud,runs in its cloud,$16 a month if you pay yearly,https://rakazo.com/pricing,,2026-12-28
+grok bot,xAI,yes,x subscription premium,30,included,xai's cloud,says so,shares one weekly usage pool with grok,https://docs.x.ai/grok-bot/faq.md,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
+turnstone cloud,Crow Inc.,yes,cloud standard,49,your own,turnstone's cloud,says so,"2 cpus, 8 gb of memory",https://turnstone.bot/pricing,,2026-12-28
+lindy,Lindy,yes,team,49.99,included,lindy's cloud,runs in its cloud,"5,000 credits a month; free credits last 7 days",https://www.lindy.ai/pricing,,2026-12-28
+"dusk bot, on your own server",dusk bot,yes,"free app, your server",,your own,a server you rent,says so,you pay the server; the app is free for personal use,https://dusk.bot/docs/your-own-server,,2026-12-28
+"openclaw, on your own server",OpenClaw,yes,"free, your server",,your own,a server you rent,runs in its cloud,free and open source; you pay the server and the ai,https://docs.openclaw.ai/help/faq/what-is-openclaw,,2026-12-28
+"dusk bot, on your laptop",dusk bot,no,free,0,"your own, or the free models it comes with",your computer,says so,nothing runs while it sleeps; a routine missed by under 12 hours runs once when you're back,https://dusk.bot/docs/routines,,2026-12-28
+"turnstone, on your laptop",Crow Inc.,no,free,0,your own,your computer,says so,works while the computer is on,https://turnstone.bot/pricing,,2026-12-28
+"mausbot, on your laptop",OpenMausBot,no,free,0,your own,your computer,says so,runs while the computer is on,https://mausbot.com/pricing,,2026-12-28

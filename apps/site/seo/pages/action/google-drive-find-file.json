@@ -26,8 +26,7 @@
     "googledrive"
   ],
   "related": [
-    "/integrations/google-drive",
-    "/integrations/google-drive/export-google-workspace-file"
+    "/integrations/google-drive"
   ],
   "art": {
     "logo": "drive",

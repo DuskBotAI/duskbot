@@ -114,7 +114,7 @@ const SIGNAL_WORDS: Record<string, string> = { own_domain: "own mail domain", di
   caught_card: "most trials on this kind of card were just blocked", caught_device: "most trials with this device name were just blocked", caught_domain: "most trials from this mail domain were just blocked",
   odd_dots: "odd dots in the address", made_up_name: "made-up looking name",
   unexplained_use: "the machine is busy with work no bot, job, browser or update explains", unexplained_hour: "for an hour", detached_program: "one program left running on its own holds it", no_bot_turn: "no bot worked",
-  long_connection: "that program keeps a long outside connection", signup_medium: "medium sign-up risk", signup_high: "high sign-up risk", caught_trait: "shares a card kind, device name or domain with trials just blocked" };
+  long_connection: "that program keeps a long outside connection", traced_program: "a debugger is attached to a program on it", unjudged_use: "the last looks at it ran out of time", signup_medium: "medium sign-up risk", signup_high: "high sign-up risk", caught_trait: "shares a card kind, device name or domain with trials just blocked" };
 const wordsOf = (signal: string) => SIGNAL_WORDS[signal] ?? signal.replace(/_/g, " ");
 export const factWords = (signals: readonly string[]) => signals.map(wordsOf).join(", ");
 /** the trial rules' view of a person in one line, or null when there is nothing to look at */

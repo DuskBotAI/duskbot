@@ -32,6 +32,7 @@ import { createHomeUpdates, createReleaseFile, type HomeRelease } from "./home-u
 import { createComputerHealth } from "./computer-health.ts";
 import { createDiskUpkeep } from "./disk-upkeep.ts";
 import { createPolicySource, UPDATE_POLICY_PATH, type PolicySource } from "./update-policy.ts";
+import { watchScope, type WatchScope } from "./watch.ts";
 
 /** a retention notice: the plain letter, and what it is about for a richer rendering */
 export interface CloudLetter { subject: string; text: string; notice?: { kind: NoticeKind; at: number | null; link?: string } }
@@ -62,6 +63,7 @@ export interface ManagedCloudDeps {
   trialUse?: import("./lifecycle.ts").LifecycleDeps["trialUse"];
   poolNames?: () => Promise<string[]>;
   miningGuard?: boolean;
+  miningWatch?: WatchScope;
   /** the provider's prices and start limits, for the ledger, the policy and the rails (the Pro plan's by default) */
   costProfile?: ProviderCostProfile;
   /** rails over the policy's (the provider's scale by default) */
@@ -297,7 +299,7 @@ export function managedCloudFromEnv(env: NodeJS.ProcessEnv, options: ManagedClou
     backups: createBackupStore({ dir: env.DUSK_MANAGED_BACKUP_DIR || join(options.dataDir, "managed-backups"), now: options.now }),
     audit: createAudit({ dataDir: options.dataDir, now: options.now, alert: options.alert }),
     alert: options.alert, abuseLocked: options.abuseLocked, freeTrial: options.freeTrial, trialUse: options.trialUse,
-    ...(options.loopback ? { poolNames: async () => [] } : {}), miningGuard: env.DUSK_MINING_GUARD !== "off",
+    ...(options.loopback ? { poolNames: async () => [] } : {}), miningGuard: env.DUSK_MINING_GUARD !== "off", miningWatch: watchScope(env.DUSK_MINING_WATCH),
     mono: options.now === Date.now ? () => performance.now() : undefined,
     entitlement: cloud => entitlementOf(options.subscriptions(), cloud, options.now()),
     notify: (cloud, kind, at, link) => options.mail?.(cloud, { ...noticeText(kind, { name: cloud.name, at, dashboardUrl: options.publicUrl, link }), notice: { kind, at, link } }) });

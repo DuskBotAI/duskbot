@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { createClientActivity } from "./client-activity.ts";
 import { countTraits, type GroupTrial } from "./trial-guard.ts";
-import { isCaught, knownMail, madeUpName, oddDots, ORDINARY_SIGNALS, personKeys, traitKeys, TRIAL_RULES, trialRules, trialSignals, trialVerdict } from "./trial-risk.ts";
+import { isCaught, knownMail, madeUpName, oddDots, ORDINARY_SIGNALS, personKeys, traitKeys, TRIAL_RULES, trialRules, trialUseMode, trialSignals, trialVerdict } from "./trial-risk.ts";
 import type { ClientFacts, Trait, TrialPerson } from "./trial-risk.ts";
-import { nextLook, noteWork, useScore, useSignals } from "./trial-use.ts";
+import { nextLook, noteWork, overLine, useScore, useSignals } from "./trial-use.ts";
 import type { MachineUse, UseInput, UseLook, UseSplit } from "./trial-use.ts";
 
 const NOW = Date.UTC(2026, 11, 28, 12), MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, rules = TRIAL_RULES;
@@ -104,7 +104,7 @@ function machine(percent: number, extra: Partial<MachineUse> & { by?: keyof UseS
     top: { seconds: percent / 100 * 600 * CORES, cores: 1, memoryMb: 300, orphan: true, longConnection: true }, ...rest };
 }
 const input = (extra: Partial<UseInput> = {}): UseInput => ({ use: machine(45), at: NOW, work: { readAt: NOW, workAt: null, upkeepAt: null }, upSince: NOW - 11 * MINUTE, createdAt: NOW - 15 * MINUTE, client: unseen, desktop: true, signup: "low", caught: false, ...extra });
-const pauses = (given: UseInput) => { const signals = useSignals(given, rules); return { signals, score: useScore(signals, rules), over: signals.includes("unexplained_use") && useScore(signals, rules) >= rules.use.line }; };
+const pauses = (given: UseInput) => { const signals = useSignals(given, rules); return { signals, score: useScore(signals, rules), over: overLine(signals, rules) }; };
 
 describe("what a running trial's machine does", () => {
   it("puts a hidden miner over the line at its first full ten minutes, and needs two looks in a row", () => {
@@ -115,6 +115,30 @@ describe("what a running trial's machine does", () => {
     expect(nextLook(look, "c1", input({ at: look!.at + 5_000, use: machine(45, { at: look!.at + 5_000 }) }), rules)).toBeNull();
     expect(nextLook({ ...look!, over: 1 }, "c1", input({ at: NOW + HOUR, use: machine(45, { at: NOW + HOUR }), work: { readAt: NOW + HOUR, workAt: null, upkeepAt: null } }), rules)!.over).toBe(1);
     expect(nextLook({ ...look!, over: 1 }, "c2", input({ at: NOW + 5 * MINUTE, use: machine(45, { at: NOW + 5 * MINUTE }) }), rules)!.over).toBe(1);
+  });
+  it("a traced program and a machine that could not be judged add points, and can never pause alone, whatever the operator's own numbers are", () => {
+    const plain = pauses(input({ work: { readAt: NOW, workAt: NOW - 90 * HOUR, upkeepAt: null } })), more = pauses(input({ use: machine(45, { traced: true, unjudged: true }), work: { readAt: NOW, workAt: NOW - 90 * HOUR, upkeepAt: null } }));
+    expect(more.score).toBe(plain.score + 2); expect(more.signals).toEqual(expect.arrayContaining(["traced_program", "unjudged_use"])); expect(more.over).toBe(false);
+    expect(pauses(input({ use: machine(3, { traced: true, unjudged: true }) }))).toMatchObject({ signals: [], over: false });
+    // a table that leaves them no room starts as before, without them; only a weight set by hand can be wrong
+    const tight = JSON.stringify({ use: { line: 13 } }), late = trialRules(tight).use.weights; expect([late.traced_program, late.unjudged_use]).toEqual([0, 0]);
+    expect(trialRules(JSON.stringify({ use: { line: 14 } })).use.weights).toMatchObject({ traced_program: 1, unjudged_use: 0 });
+    expect(() => trialRules(JSON.stringify({ use: { line: 13, weights: { traced_program: 1 } } }))).toThrow("DUSK_TRIAL_RULES");
+  });
+  it("looks counted while the score only recorded do not count once it may pause, nor the other way round", () => {
+    const at = (n: number) => input({ at: NOW + n * MINUTE, use: machine(45, { at: NOW + n * MINUTE }), work: { readAt: NOW + n * MINUTE, workAt: null, upkeepAt: null } });
+    let look: UseLook | undefined; for (let n = 0; n < 7; n++) look = nextLook(look, "c1", at(n), rules)!; expect(look!.over).toBe(7);
+    const first = nextLook(look, "c1", at(7), rules, true)!; expect(first.over).toBe(1); expect(nextLook(first, "c1", at(8), rules, true)!.over).toBe(2); expect(nextLook(first, "c1", at(8), rules)!.over).toBe(1);
+  });
+  it("a bot's work for its person speaks for the trial", () => {
+    const all = { client: { ...unseen, app: false }, signup: "high" as const, caught: true, upSince: NOW - 3 * HOUR, use: machine(95, { hourPercent: 95, traced: true, unjudged: true }) };
+    for (const worked of [{ work: { readAt: NOW, workAt: NOW - 2 * HOUR, upkeepAt: null } }, { client: { ...all.client, bots: true } }]) {
+      const given = input({ ...all, ...worked }), signals = useSignals(given, rules); expect(useScore(signals, rules)).toBeGreaterThanOrEqual(rules.use.line); expect(overLine(signals, rules)).toBe(false); expect(nextLook(undefined, "c1", given, rules)!.over).toBe(0);
+    }
+    expect(overLine(useSignals(input(all), rules), rules)).toBe(true);
+  });
+  it("the use score only records unless told otherwise, and a wrong word is refused", () => {
+    expect([undefined, "", "watch", "on", "off"].map(trialUseMode)).toEqual(["watch", "watch", "watch", "on", "off"]); expect(() => trialUseMode("yes")).toThrow("Invalid DUSK_TRIAL_USE.");
   });
   it("one that opened our page is over the line once the hour, its sign-up and its device name join", () => {
     const paged = { client: { ...seen, app: false } };

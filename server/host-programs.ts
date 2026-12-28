@@ -8,7 +8,7 @@ import { basename, delimiter, dirname, isAbsolute, join, relative, resolve } fro
 import { dataDirFor } from "../electron/legacy-names.mjs";
 import { cloudRole } from "./bot-box/detect.ts";
 import { codeTrustProblem } from "./code-trust.ts";
-import { augmentedPath, splitCliString } from "./env-path.ts";
+import { augmentedPath, findCliCandidates, splitCliString } from "./env-path.ts";
 import { fixtureServer, temporaryRoots } from "./fixture-server.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
 
@@ -82,15 +82,21 @@ export function programPlace(path: string): Place {
 
 /** Why a program someone set for an AI may not run here, or null. `names`: the engines' own program names. A bare name
  * must be one of them; a path must be a copy the app installed, or an engine of the system's. Never with arguments: a
- * shell or an interpreter is a system program too. */
-export function engineProgramRefusal(cli: string, names: ReadonlySet<string>): string | null {
+ * shell or an interpreter is a system program too. `boxed`: helpers run in the bot box here, so an engine may also be the
+ * copy its own name finds, where a vendor's installer left it in HOME: that name runs it already, and only in a box. */
+export function engineProgramRefusal(cli: string, names: ReadonlySet<string>, boxed = false): string | null {
   const program = cli.trim();
   if (!guardsPrograms() || !program) return null;
   if (/[\s"'\0]/.test(program)) return PROGRAM_REFUSED;
   if (!isAbsolute(program)) return names.has(program) ? null : PROGRAM_REFUSED;
+  if (boxed && names.has(basename(program)) && findCliCandidates(basename(program)).includes(program)) return null;
   const place = programPlace(program);
   return place === "app" || (place === "system" && names.has(basename(program))) ? null : PROGRAM_REFUSED;
 }
+
+/** The copies found of an engine that may be set for it: what is offered is accepted. */
+export const offeredPrograms = (found: readonly string[], names: ReadonlySet<string>, boxed: boolean): string[] =>
+  found.filter((path) => engineProgramRefusal(path, names, boxed) === null);
 
 /** The program names of the engines these drivers run. */
 export function engineProgramNames(drivers: ReadonlyArray<{ defaultConfig(): unknown }>): Set<string> {

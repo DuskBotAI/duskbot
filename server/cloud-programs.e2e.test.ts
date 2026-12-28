@@ -108,6 +108,7 @@ describe.skipIf(process.platform === "win32")("programs on a Cloud home", () => 
     const claude = (await api("GET", "/api/instances?fresh=1")).body.instances.find((one: any) => one.instanceId === "claude");
     expect(claude.snapshot).toMatchObject({ state: "available" });
     expect(claude.cli ?? "claude").not.toContain("saved-earlier");
+    expect(claude.snapshot.warning).toEqual({ title: "Your CLI path isn't used", message: "The CLI path you set isn't used, because dusk cloud only runs an AI from where dusk bot installed it." });
     expect(log).toContain("engines: claude is set to a program outside dusk bot's own engine folders, so its default runs instead");
     expect(existsSync(ran())).toBe(false);
   });
@@ -117,6 +118,15 @@ describe.skipIf(process.platform === "win32")("programs on a Cloud home", () => 
     for (const cli of ["claude", own]) expect((await api("POST", "/api/cli-test", { cli, driver: "claudeAgent" })).body, cli).toEqual({ ok: true, version: "2.1.0 (Claude Code)" });
     for (const cli of [own, ""]) expect((await api("PATCH", "/api/instances/claude", { cli })).status, cli).toBe(200);
     expect(JSON.parse(readFileSync(join(data, "config.json"), "utf8")).instances.claude.config?.cli).toBeUndefined();
+    expect((await api("GET", "/api/instances?fresh=1")).body.instances.find((one: any) => one.instanceId === "claude").snapshot.warning, "said only while the path is saved").toBeUndefined();
+  });
+
+  it("every copy Set CLI offers is one it accepts", async () => {
+    program(join(home, ".local", "bin", "claude"), "echo 1.0.0");
+    const offered = (await api("GET", "/api/cli-candidates?name=claude")).body.candidates;
+    expect(offered).toContain(join(data, "tools", "npm", "bin", "claude"));
+    for (const cli of offered) expect((await api("PATCH", "/api/instances/claude", { cli })).status, cli).toBe(200);
+    expect((await api("PATCH", "/api/instances/claude", { cli: "" })).status).toBe(200);
   });
 
   it("a bot can't work in the folders the server runs from, and still works in a project", async () => {

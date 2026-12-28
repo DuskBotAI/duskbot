@@ -1,6 +1,7 @@
 // Provider instance registry, port of upstream's ProviderInstanceRegistryLive behavior, minus Effect.
 import { findCliCandidates } from "../env-path.ts";
-import { engineProgramNames, engineProgramRefusal } from "../host-programs.ts";
+import { botBox } from "../bot-box/box.ts";
+import { engineProgramNames, engineProgramRefusal, offeredPrograms } from "../host-programs.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor, standaloneLookupPath } from "../engine-install.ts";
 import { installStandaloneEngine, isAppStandaloneCopy, type StandaloneInstalled } from "../engine-standalone.ts";
 import type { ProgressSink } from "../install-progress.ts";
@@ -73,12 +74,26 @@ function cliOfRaw(raw: unknown): string | undefined {
   return typeof cli === "string" && cli ? cli : undefined;
 }
 
+/** Said in the engine's own status while its saved path is not used. */
+export const PATH_NOT_USED = {
+  title: "Your CLI path isn't used",
+  message: "The CLI path you set isn't used, because dusk cloud only runs an AI from where dusk bot installed it.",
+} as const;
+function withPathNotice(snapshot: ProviderSnapshot, dropped: boolean): ProviderSnapshot {
+  if (!dropped) return snapshot;
+  // the notice shows beside an available engine; an unavailable one shows only its reason
+  if (snapshot.state === "unavailable") return { ...snapshot, reason: [snapshot.reason, PATH_NOT_USED.message].filter(Boolean).join(" ") };
+  return snapshot.warning ? snapshot : { ...snapshot, warning: PATH_NOT_USED };
+}
+
 /** The saved settings without a program path this home may not run (host-programs.ts), so the engine runs from where the
  * app installed it: a path saved before the check, or restored from a backup, never starts. */
-function withAllowedCli(instanceId: InstanceId, raw: unknown, driver: AnyProviderDriver): unknown {
+function withAllowedCli(instanceId: InstanceId, raw: unknown, driver: AnyProviderDriver, dropped: Set<InstanceId>): unknown {
+  dropped.delete(instanceId);
   const cli = cliOfRaw(raw);
-  if (!cli || !engineProgramRefusal(cli, engineProgramNames([driver]))) return raw;
+  if (!cli || !engineProgramRefusal(cli, engineProgramNames([driver]), botBox.enabled())) return raw;
   console.warn(`engines: ${instanceId} is set to a program outside dusk bot's own engine folders, so its default runs instead`);
+  dropped.add(instanceId);
   const { cli: _cli, ...rest } = raw as Record<string, unknown>;
   return rest;
 }
@@ -124,6 +139,7 @@ type SharedRead = { generation: number; settledAt?: number; read: Promise<Provid
 export class ProviderRegistry {
   private byId = new Map<InstanceId, RegistryEntry>();
   private cliByInstance = new Map<InstanceId, string>();
+  private readonly droppedCli = new Set<InstanceId>();
   private lastSnapshots = new Map<InstanceId, ProviderSnapshot>();
   private lastGenerations = new Map<InstanceId, number>();
   private seeds = new Map<InstanceId, ProviderSnapshot>();
@@ -268,7 +284,7 @@ export class ProviderRegistry {
       };
     }
     try {
-      const raw = withAllowedCli(instanceId, entry.config, driver);
+      const raw = withAllowedCli(instanceId, entry.config, driver, this.droppedCli);
       const config = raw === undefined ? driver.defaultConfig() : driver.decodeConfig(raw);
       // The RAW config: decodeConfig fills in the driver default, which would flag every instance as overridden.
       const rawCli = cliOfRaw(raw);
@@ -586,7 +602,7 @@ export class ProviderRegistry {
       if (!name) return [];
       const cached = candidatesByName.get(name);
       if (cached) return cached;
-      const found = findCliCandidates(name);
+      const found = offeredPrograms(findCliCandidates(name), engineProgramNames([driver!]), botBox.enabled());
       candidatesByName.set(name, found);
       return found;
     };
@@ -599,7 +615,7 @@ export class ProviderRegistry {
             instanceId: entry.instanceId,
             driverKind: entry.shadow.driverKind,
             displayName: entry.shadow.displayName ?? entry.shadow.driverKind,
-            snapshot: { state: "unavailable", reason: entry.shadow.reason } satisfies ProviderSnapshot,
+            snapshot: withPathNotice({ state: "unavailable", reason: entry.shadow.reason }, this.droppedCli.has(entry.instanceId)),
             models: { default: "", options: [] },
             capabilities: { computerMcp: false, agentsMcp: false, localComputerMcp: false },
             access: driver?.metadata.access ?? "subscription",
@@ -612,7 +628,7 @@ export class ProviderRegistry {
         }
         const inst = entry.live;
         const cli = this.cliByInstance.get(inst.instanceId);
-        const snapshot = withWslNotice(await statusOf(inst), cli);
+        const snapshot = withPathNotice(withWslNotice(await statusOf(inst), cli), this.droppedCli.has(inst.instanceId));
         return {
           instanceId: inst.instanceId,
           driverKind: inst.driverKind,

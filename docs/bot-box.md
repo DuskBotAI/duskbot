@@ -65,15 +65,21 @@ HOME and the bots' folders are written from inside boxes, so on a Cloud home not
 by a program outside one (`server/host-programs.ts`; no other host changes).
 
 - **A program set for an AI** (Settings' Set CLI and its Test, a saved or restored `config.cli`) runs only when it is a
-  copy the app installed (`<data>/tools`) or an engine of the system's that root alone can write. Every link on the way
+  copy the app installed (`<data>/tools`), an engine of the system's that root alone can write, or, while helpers are
+  boxed, the copy the engine's own name finds (a vendor's installer leaves it in HOME). Set CLI offers only those. Every link on the way
   is judged by itself, and arguments, shells and interpreters are refused. It is checked when it is set, when the engine
-  loads (a refused one falls back to the engine's default) and, outside a box, as it starts.
+  loads (a refused one falls back to the engine's default, and its status
+  says so) and, outside a box, as it starts.
 - **Every helper start is boxed** (`server/procs.ts` `helperBox`): version checks, sign-ins, model lists, background
   text, keep-warm pings, vendor installers, the MCP servers of chat apps and checks, and the git of checkpoints. The
   box's process namespace is what ends whatever they started: a process that starts its own session or forks twice is
   still in it, and the kernel ends the namespace with its first process. It needs no root and no change to the unit; a
   cgroup per run would need delegation, and a subreaper only finds what it is still alive to find. Sign-ins and vendor
   installers keep the machine's network (a sign-in ends on a loopback page), git has none.
+- **Names.** Every box has the one file `/etc/resolv.conf` leads to, when that is a link into `/run` (systemd-resolved,
+  resolvconf, NetworkManager), and nothing else of `/run` (`server/bot-box/resolver.ts`). It matters to boxes on the
+  machine's network, sign-ins and installers, which last minutes: each start reads the link again. A box of its own
+  network asks the egress gate, outside the box, so a network change never leaves it with an old server.
 - **The server's own tools** (docker, npm, the browser engine, ssh) stay outside. They are looked up only where no bot
   writes, docker and npm read the server's own settings (`<data>/host`), and ssh takes only plain connection settings
   from `~/.ssh/config` (`Host`, `HostName`, `User`, `Port`, `IdentityFile` and the like; no `ProxyCommand`, `Include` or

@@ -7,6 +7,10 @@ import { BotBox, BoxRunner, BOX_EGRESS_PORT, flyApiPrivate, procHidepid, writeSe
 import { visibleInBox } from "./plan.ts";
 import { DENIED_SYSCALLS, seccompBytes } from "./seccomp.ts";
 import { engineInstallRoots, npmEnginesPrefix } from "../engine-roots.ts";
+import { CursorAgentDriver } from "../drivers/acp/cursor.ts";
+import { resetPathCache } from "../env-path.ts";
+import { ProviderRegistry } from "../harness/registry.ts";
+import { engineProgramNames, engineProgramRefusal, PROGRAM_REFUSED } from "../host-programs.ts";
 import { openAppClient } from "../mcp-app-connections.ts";
 import { probeMcpServer } from "../mcp-probe.ts";
 import { execCli, spawnCli } from "../procs.ts";
@@ -279,6 +283,7 @@ describe("a Cloud home's own starts", () => {
     vi.stubEnv("HOME", dir);
     vi.stubEnv("DUSK_DATA_DIR", dataDir);
     vi.stubEnv("DUSK_CLOUD_ROLE", "home");
+    vi.stubEnv("DUSK_ALLOW_REAL_ENGINES", "1");
     const env = { ...process.env, PATH: `${bin}:/usr/bin:/bin`, OWN_KEY: "set" };
     await botBox.start({
       dataDir, home: dir, port: 8799, denyEnv: new Set(), env: { DUSK_CLOUD_ROLE: "home" }, log: () => {},
@@ -302,6 +307,27 @@ describe("a Cloud home's own starts", () => {
     expect(argv(), "a tool of the server's own is no bot's").toBeNull();
     expect((await exec("dusk-no-such-engine")).error).toMatchObject({ code: "ENOENT" });
     expect(argv()).toBeNull();
+
+    // where Cursor's installer leaves it: HOME, which only a box may run from
+    const vendor = join(dir, ".local", "bin", "cursor-agent");
+    mkdirSync(dirname(vendor), { recursive: true });
+    writeFileSync(vendor, "#!/bin/sh\necho 7.7.7\n", { mode: 0o755 });
+    writeFileSync(join(dir, "cursor-agent"), "#!/bin/sh\n", { mode: 0o755 });
+    resetPathCache();
+    const cursor = new ProviderRegistry([CursorAgentDriver]), names = engineProgramNames([CursorAgentDriver]);
+    await cursor.load({ cursor: { driver: CursorAgentDriver.driverKind, config: { cli: vendor } } });
+    const [offered] = await cursor.describe();
+    expect(offered!.cliCandidates).toContain(vendor);
+    for (const path of offered!.cliCandidates!) expect(engineProgramRefusal(path, names, botBox.enabled()), path).toBeNull();
+    expect(offered!.cli).toBe(vendor);
+    await cursor.disposeAll();
+    // a copy its name does not find, another program's name there, and one no box would hold stay refused
+    expect(engineProgramRefusal(join(dir, "cursor-agent"), names, true)).toBe(PROGRAM_REFUSED);
+    expect(engineProgramRefusal(vendor, engineProgramNames([]), true)).toBe(PROGRAM_REFUSED);
+    expect(engineProgramRefusal(vendor, names, false)).toBe(PROGRAM_REFUSED);
+    rmSync(record, { force: true });
+    expect((await exec(vendor, { env: { ...env, PATH: `${dirname(vendor)}:${env.PATH}` } })).out).toBe("7.7.7");
+    expect(argv(), "and it runs in a box").toContain("--unshare-pid");
 
     const place = join(dataDir, "workspaces", "bot-a");
     mkdirSync(place, { recursive: true });

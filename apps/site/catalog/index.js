@@ -32,7 +32,7 @@ export function createCatalog({ dir, root, siteData = null, siteUrl = 'https://d
   function begin(f) {
     if (ending || stopped !== null || f.thread) return;
     let t;
-    try { t = new Worker(worker, { workerData: { id: f.id, dir, root, siteUrl, poll, siteData }, resourceLimits: { maxOldGenerationSizeMb: f.heapMb, stackSizeMb: 4 }, env: { TZ: 'UTC' } }); } catch (err) { return end(f, `could not start (${err.message})`); }
+    try { t = new Worker(worker, { workerData: { id: f.id, dir, root, siteUrl, poll, siteData }, resourceLimits: { maxOldGenerationSizeMb: f.heapMb, maxYoungGenerationSizeMb: 6, stackSizeMb: 4 }, env: { TZ: 'UTC' } }); } catch (err) { return end(f, `could not start (${err.message})`); }
     f.thread = t;
     f.starting = setTimeout(() => { if (f.thread === t && !f.ready) end(f, 'took too long to load'); }, L.startMs); f.starting.unref();
     t.on('message', (m) => {

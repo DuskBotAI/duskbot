@@ -1,5 +1,5 @@
 // how things are said. every sentence is made from that page's own numbers, and one with nothing to say is left out
-import { MIN, DAY, lengthOf, monthStart } from './facts.js';
+import { MIN, DAY, lengthOf, monthStart, clean } from './facts.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]).replace(/[\u2014\u2013]/g, '-');
 export const plain = (v) => String(v ?? '').replace(/[\u2014\u2013]/g, '-');
@@ -42,7 +42,12 @@ const THEN = { up: 'was up', mostly: 'was mostly up', quiet: 'had no open notice
 export const TROUBLE = new Set(['mostly', 'degraded', 'down']);
 const badParts = (v) => (v.parts || []).filter((p) => p.state === 'down' || p.state === 'degraded').sort((a, b) => (a.state === 'down' ? 0 : 1) - (b.state === 'down' ? 0 : 1));
 // parts that share a name on one page are told apart by their group
-export function partName(p, all) { const same = all && all.some((q) => q !== p && q.name === p.name); return small(same && p.group ? `${p.group}, ${p.name}` : p.name); }
+export function partName(p, all) { const same = all && all.some((q) => q !== p && q.name === p.name); return small(same && p.group ? `${p.group}, ${clean(p.name)}` : clean(p.name)); }
+// what a part is called when it stands alone, in a title: with the service in front, once, and an article where people use one
+export function fullName(s, p, all) {
+  const nice = s.names?.[p.name]; if (nice) return nice;
+  return saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name));
+}
 
 export function answer(name, v) {
   if (v.state === 'unknown') return v.checkedAt ? ["we can't tell", 'right now.'] : ["we can't tell", 'yet.'];
@@ -154,19 +159,16 @@ export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim
 export { DAY, monthStart };
 
 // ---- names a person would type ----
-// a few parts whose own name says less than what they are
-const SAID = { 'reddit/native-mobile-apps': 'the Reddit app' };
 // "Claude API (api.anthropic.com)" is the Claude API: no address or bare initials in brackets, no picture signs, no word twice in a row
-export function saidName(service, part, key) {
-  if (SAID[key]) return SAID[key];
+export function saidName(service, part) {
   const bare = plain(part).replace(/[\p{Extended_Pictographic}\uFE0F\u2122\u00AE]/gu, '').replace(/\s*\((?:[\w-]+\.)+[a-z]{2,}\)|\s*\([A-Z]{2,5}\)/g, '').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
   let n = ` ${bare.toLowerCase()} `.includes(` ${service.toLowerCase()} `) || bare.toLowerCase().startsWith(service.toLowerCase()) ? bare : `${service} ${bare}`;
   n = n.replace(/\b([\w.]+(?: [\w.]+)?) \1\b/gi, '$1');
-  return /\b(?:API|Console|App|Website|Network|Dashboard|Web Portal|Marketplace|Item Shop|Mobile Apps?)$/i.test(n) && !/^the /i.test(n) ? `the ${n}` : n;
+  return /\b(?:API|Console|App|Website|Network|Dashboard|Web Portal|Marketplace|Item Shop|Developer Portal|Mobile Apps?)$/i.test(n) && !/^the /i.test(n) ? `the ${n}` : n;
 }
 // would somebody type this part's name after the service's? four words at most, no codes, no places in front of a longer name
 export function typed(service, part) {
-  const n = saidName(service, part, '').replace(/^the /, ''), own = (n.toLowerCase().startsWith(service.toLowerCase()) ? n.slice(service.length) : n).trim(), w = own.split(/[\s,]+/).filter(Boolean);
+  const n = saidName(service, part).replace(/^the /, ''), own = (n.toLowerCase().startsWith(service.toLowerCase()) ? n.slice(service.length) : n).trim(), w = own.split(/[\s,]+/).filter(Boolean);
   if (w.length > 4 || /[/\\()&]|polic(?:y|ies)|\b\d{3}|\b[A-Z]{3,}\d{2}\b|\b[a-z]{2}-[a-z]+-\d\b|usability|solutions|components|provisioning|ingestion/i.test(own)) return false;
   return !(w.length > 2 && /^(?:us|usa|uk|eu|emea|apac|latam|aws|azure|gcp|canada|europe|carrier)\b/i.test(own));
 }

@@ -133,6 +133,14 @@ test('words of a feed are never code, on any page or file', async () => {
   assert.doesNotMatch(f.files('/status/acme.xml').body, /<script/); const j = JSON.parse(f.files('/status/acme.json').body); assert.equal(j.state, 'up'); assert.equal(j.last_90_days.notices, 6);
   assert.match(f.files('/status/acme.svg').body, /^<svg/); assert.match(f.files('/status/acme.ics').body, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/); assert.equal(f.files('/status/nobody.json'), null); assert.ok(JSON.parse(f.files('/status/all.json').body).services.length === 3); await f.stop();
 });
+test('two rivals get a page when both lists say something, at one address', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), answers = { ...good(), 'https://status.calm.test/api/v2/incidents.json': list([inc('c1', 40, 39), inc('c2', 2400, 2399)]) };
+  const f = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme'], ['acme', 'calm'], ['acme', 'nobody']], fetch: net(answers), now: () => NOW, log: quiet }); await f.start({ poll: false }); for (const id of ['acme', 'calm']) await f.book.check(id, { list: true });
+  // acme's own list only reaches back 18 days, which is too little to compare
+  assert.ok(![...f.list()].some((x) => x.group === 'pair')); f.book.get('acme').made = NOW - 200 * DAY; f.book.put('acme', f.book.get('acme')); await f.stop();
+  const g = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme']], now: () => NOW, log: quiet }); await f.book.save(true); await g.start({ poll: false });
+  assert.deepEqual([...g.list()].filter((x) => x.group === 'pair').map((x) => x.path), ['/status/acme-vs-calm']); const o = text(g.render('/status/acme-vs-calm')); assert.match(o, /calm, lately/); assert.match(o, /acme had a notice on 6 of the last 90 days, calm on 1/); assert.deepEqual(g.render('/status/calm-vs-acme'), { redirect: '/status/acme-vs-calm' }); assert.ok(!g.owns('/status/acme-vs-nobody')); await g.stop();
+});
 test('the older pages keep their address', async () => {
   const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), log: quiet, now: () => NOW }); assert.deepEqual(f.render('/status/claude'), { redirect: '/is-claude-down' }); assert.ok(![...f.list()].some((x) => x.path === '/status/claude')); await f.stop();
 });
@@ -145,12 +153,21 @@ test('the list of services: every one has a feed, a name and a kind we can read,
   for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && s.url.startsWith('https://'), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
   const t = (n) => Object.values(r.sources).filter((x) => x.t === n).length; assert.ok(t(1) <= 150 && t(2) <= 500);
 });
+test('names: the service once, no address in it, an article where people use one', () => {
+  const s = { name: 'Box', low: 'box' }, n = (p, all = [p]) => W.fullName(s, p, all), twins = [{ name: 'Sign', group: 'Box Web' }, { name: 'Sign', group: 'Box Api' }];
+  assert.equal(n({ name: 'API (api.box.com)' }), 'the Box API'); assert.equal(n(twins[0], twins), 'Box Web Sign'); assert.equal(n({ name: 'Box - Uploads' }), 'Box Uploads'); assert.equal(n({ name: '\u{1f4b8} Transfers' }), 'Box Transfers'); assert.equal(W.fullName({ ...s, names: { X: 'the Box thing' } }, { name: 'X' }, []), 'the Box thing');
+});
+test('a notice about a part with a service of its own has one page', () => {
+  const d = { parts: [{ id: 'a', name: 'Login', group: 'Fort', state: 'up' }, { id: 'b', name: 'Shop', state: 'up' }, { id: 'c', name: 'Web', state: 'up' }], inc: ['1', '2', '3'].map((id, k) => ({ id, title: `Trouble ${id}`, at: NOW - (k + 1) * DAY, end: NOW - (k + 1) * DAY + 3 * H, impact: 'major', p: ['a'], up: [[NOW, 'resolved', LONG], [NOW - 1, '', LONG]] })), planned: [], full: true };
+  const all = [{ id: 'epic', name: 'Epic', vol: 9e5 }, { id: 'fort', name: 'Fort', only: ['group:Fort'], vol: 5 }], [epic, fort] = all.map((s) => planOf(s, d, NOW, all));
+  assert.equal(fort.bySlug.size, 3); assert.equal(epic.bySlug.size, 0); assert.equal([...epic.incidents.values()][0].owner, 'fort'); assert.equal(epic.parts.size, 0);
+});
 test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
   assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);
 });
 
 test('part names as a person would say them, and which ones nobody types', async () => {
-  const { saidName, typed } = await import('../words.js'); for (const [s, p, want] of [['Claude', 'Claude API (api.anthropic.com)', 'the Claude API'], ['Zoom', 'Zoom Phone', 'Zoom Phone'], ['Vercel', 'Dashboard Dashboard', 'the Vercel Dashboard'], ['Monzo', '\u{1F4B8} Outbound Bank Transfers', 'Monzo Outbound Bank Transfers'], ['Jira', 'Automation for Jira', 'Automation for Jira'], ['GitHub', 'Actions', 'GitHub Actions']]) assert.equal(saidName(s, p, ''), want);
+  const { saidName, typed } = await import('../words.js'); for (const [s, p, want] of [['Claude', 'Claude API (api.anthropic.com)', 'the Claude API'], ['Zoom', 'Zoom Phone', 'Zoom Phone'], ['Vercel', 'Dashboard Dashboard', 'the Vercel Dashboard'], ['Monzo', '\u{1F4B8} Outbound Bank Transfers', 'Monzo Outbound Bank Transfers'], ['Jira', 'Automation for Jira', 'Automation for Jira'], ['GitHub', 'Actions', 'GitHub Actions']]) assert.equal(saidName(s, p), want);
   for (const [s, p] of [['1Password', 'USA/Global Sign in'], ['Turnitin', 'UK Feedback Studio Access'], ['ID.me', 'KBA-replacement Policies'], ['Toast', 'Mobile Dining Solutions (MDS)'], ['PowerSchool', 'HOST02'], ['Snowflake', 'AWS - US West (Oregon) Applications']]) assert.equal(typed(s, p), false, p); for (const [s, p] of [['GitHub', 'Actions'], ['Asana', 'US App'], ['Fortnite', 'Item Shop']]) assert.ok(typed(s, p));
 });

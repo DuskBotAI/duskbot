@@ -36,6 +36,87 @@
   "og_line": "one claude plan, two coding tools, and the rules to check.",
   "sections": [
     {
+      "h": "what's the difference between claude code and opencode?",
+      "show": {
+        "t": "agents",
+        "rows": [
+          {
+            "fact": "agents.models",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "models"
+          },
+          {
+            "fact": "agents.runs_on",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "where you use it"
+          },
+          {
+            "fact": "agents.runs_where",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "where it runs"
+          },
+          {
+            "fact": "agents.permission_default",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "what it does without asking"
+          },
+          {
+            "fact": "agents.sandbox",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "sandbox"
+          },
+          {
+            "fact": "agents.scheduled_runs",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "scheduled runs"
+          },
+          {
+            "fact": "agents.remote_or_phone",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "from your phone"
+          },
+          {
+            "fact": "agents.open_source",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "open source"
+          },
+          {
+            "fact": "agents.known_limit",
+            "of": [
+              "claude-code",
+              "opencode"
+            ],
+            "label": "a limit to know"
+          }
+        ]
+      },
+      "md": "**choose claude code in manual mode if you want to approve edits yourself.**\n\nin auto mode, a model reviews actions for you. opencode can edit files outside your project folder without asking by default. keep that in mind if the next folder holds another client’s work."
+    },
+    {
       "h": "can i use my claude subscription in opencode?",
       "md": "**opencode says yes. its [Claude Agent](https://opencode.ai/docs/claude-agent) runs the copy of claude code on your computer.** it doesn't work in remote workspaces.[^opencode-providers]\n\n1. install claude code 2.1.248 or later on the computer running the opencode server.\n2. if your shell sets `ANTHROPIC_API_KEY`, unset it first. claude code gives the key priority and bills you separately.[^claude-code-plan]\n3. run `claude auth login` in your terminal and sign in with your claude account.\n4. in opencode, run `/connect` and choose **Claude Agent**. then run `/models` and pick a claude model.[^opencode-providers]\n\n**check anthropic's rules before you rely on this.** they let you sign in to an unmodified copy of claude code with your own subscription. they bar other developers from routing requests through your plan credentials on your behalf. they don't mention opencode.[^claude-code-legal]\n\n[anthropic's login help](https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account) prefers api keys for third-party tools. it says anthropic can charge that use to usage credits instead of your plan, and can act against tools that try to route third-party traffic against plan limits. in june 2026 it said third-party app use [still draws from your plan for now](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)."
     },
@@ -105,9 +186,7 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "status": "needs_review"
   },
   "voice": 2
 }

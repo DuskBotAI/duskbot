@@ -1,7 +1,7 @@
 {
   "path": "/ai-plans/cursor",
   "type": "plan-price",
-  "title": "Cursor pricing and limits after the move to Grok Build",
+  "title": "Cursor pricing ({{asof grok}}): Grok Build plans and limits",
   "nav": "cursor pricing",
   "h1": "how much does cursor cost now?",
   "description": "Cursor is now Grok Build. Plus costs {{grok.plus.month}} a month and Premium costs {{grok.premium.month}}. Claude costs extra on Premium. See what you give up if you leave Cursor Pro.",
@@ -56,6 +56,22 @@
         ]
       },
       "md": "**choose plus if you code with grok or composer and keep running out on the free plan.** pick premium for cloud agents or access to claude in the editor.[^grok-pricing][^x-limits]\n\npremium gives you {{grok.premium.usage_x}} times the weekly allowance of plus.[^x-pricing] grok chat and grok build share that allowance. a long debugging session in chat on monday leaves less for edits on tuesday.[^x-limits]"
+    },
+    {
+      "h": "which grok plan do i need for cursor?",
+      "show": {
+        "t": "fit",
+        "plans": [
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra"
+        ],
+        "used": 100,
+        "days": 3,
+        "note": "open usage in the grok dashboard. use the percentage spent since your last reset. nothing leaves your browser."
+      },
+      "md": "**if plus runs out on day three, premium would last the week at that pace.**[^x-pricing]\n\nuse the whole weekly pool. grok chat, grok build and grok bot share it. if you’ve run out, enter 100% and the day it happened. a week of coding can use a different amount than a week of chat.[^x-limits]\n\nthe estimate covers grok and composer only. claude and gpt in grok build cost extra credit from the first request.[^x-pricing]"
     },
     {
       "h": "how much does claude add to my cursor bill?",
@@ -119,9 +135,13 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "status": "needs_review"
   },
-  "voice": 2
+  "voice": 2,
+  "holds": [
+    [
+      "grok.premium.usage_x",
+      "4"
+    ]
+  ]
 }

@@ -36,6 +36,87 @@
   "og_line": "some chats count against your coding time.",
   "sections": [
     {
+      "h": "what's the difference between claude code and codex?",
+      "show": {
+        "t": "agents",
+        "rows": [
+          {
+            "fact": "agents.models",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "models"
+          },
+          {
+            "fact": "agents.runs_on",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "where you use it"
+          },
+          {
+            "fact": "agents.runs_where",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "where it runs"
+          },
+          {
+            "fact": "agents.permission_default",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "what it does without asking"
+          },
+          {
+            "fact": "agents.sandbox",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "sandbox"
+          },
+          {
+            "fact": "agents.scheduled_runs",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "scheduled runs"
+          },
+          {
+            "fact": "agents.remote_or_phone",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "from your phone"
+          },
+          {
+            "fact": "agents.open_source",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "open source"
+          },
+          {
+            "fact": "agents.known_limit",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "a limit to know"
+          }
+        ]
+      },
+      "md": "**pick codex if you want a sandbox in powershell on windows.**\n\ncodex runs natively with its sandbox on and network access off by default. claude code runs on windows too. to sandbox its shell commands, run it in wsl2 and turn the sandbox on."
+    },
+    {
       "h": "does chat count against my coding limit?",
       "md": "**claude chat and claude code share an allowance.** if you spend the morning drafting a design document in claude, you'll have less left to build the feature that afternoon.[^claude-limits]\n\non chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation.[^chatgpt-plus]"
     },
@@ -149,9 +230,7 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "status": "needs_review"
   },
   "voice": 2
 }

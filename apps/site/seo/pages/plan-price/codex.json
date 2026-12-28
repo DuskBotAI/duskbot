@@ -1,7 +1,7 @@
 {
   "path": "/ai-plans/codex",
   "type": "plan-price",
-  "title": "Codex pricing by ChatGPT plan and the cost of API access",
+  "title": "Codex pricing ({{asof chatgpt}}): plans, credits and API cost",
   "nav": "codex pricing",
   "h1": "how much does codex cost?",
   "description": "ChatGPT Plus includes the Codex CLI for {{chatgpt.plus.month}} a month. Find out when Codex uses credits and what five nightly runs cost with an API key.",
@@ -62,6 +62,25 @@
       "md": "**there's no fixed message count.** on chatgpt plus, openai is rolling out {{chatgpt.plus.usage}}.[^chatgpt-plus] in the shorter window, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} local messages on gpt-6.2 sol.[^codex-pricing]\n\n| model | estimated local messages on plus |\n| --- | --- |\n| gpt-6.2 sol | {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} |\n| gpt-6.3 astra | {{chatgpt.facts.astra_low}} to {{chatgpt.facts.astra_high}} |\n| gpt-6 luna | {{chatgpt.facts.luna_low}} to {{chatgpt.facts.luna_high}} |\n\nexpect fewer messages when codex traces a bug across a project. small edits can put you near the high end. cloud tasks draw on the same allowance and can use more per request.[^codex-pricing]\n\nbefore upgrading for more messages, type `/model` in the codex cli and try luna. at the low end of both ranges, openai estimates about {{ratio chatgpt.facts.luna_low chatgpt.facts.astra_low}} times as many messages on luna as on astra.[^codex-pricing]"
     },
     {
+      "h": "codex cost calculator: api vs chatgpt plus and pro",
+      "show": {
+        "t": "hours",
+        "plans": [
+          "chatgpt.plus",
+          "chatgpt.pro_100",
+          "chatgpt.pro_200"
+        ],
+        "models": [
+          "gpt-6.3-astra",
+          "gpt-6.2-sol",
+          "gpt-6-luna"
+        ],
+        "hours": 20,
+        "note": "the token counts are an example. change them to match your own sessions. nothing leaves your browser."
+      },
+      "md": "**one large request can cost more than several small ones with the same total input.**\n\nthe example counts tokens by the hour. openai applies higher rates when a single request exceeds {{longfrom chatgpt sol}} input tokens, including cached ones.[^openai-api]\n\nwe chose the starting figures and left out cache writes and tool fees. plus or pro only beats a higher api bill if the work fits your weekly limit.[^chatgpt-plus][^chatgpt-pro]"
+    },
+    {
       "h": "how much does codex cost with an api key?",
       "show": {
         "t": "breakeven",
@@ -109,9 +128,7 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "status": "needs_review"
   },
   "voice": 2
 }

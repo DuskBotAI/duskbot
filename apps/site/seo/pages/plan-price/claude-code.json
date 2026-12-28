@@ -1,7 +1,7 @@
 {
   "path": "/ai-plans/claude-code",
   "type": "plan-price",
-  "title": "Claude Code pricing with Pro ({{claude.pro.month}} a month) or an API key",
+  "title": "Claude Code pricing ({{asof claude}}): plans and API calculator",
   "nav": "claude code pricing",
   "h1": "how much does claude code cost?",
   "description": "Claude Pro includes Claude Code for {{claude.pro.month}} a month. Compare Max and Ultra limits, see what two sessions cost and find out when an API key adds charges.",
@@ -57,6 +57,26 @@
       "md": "**every paid claude plan gives you access to claude code.** the free plan doesn't.[^claude-pricing] if you already have a standard team seat, you don't need premium to use claude code.[^claude-code-page]\n\non [claude enterprise](/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates.[^claude-enterprise]"
     },
     {
+      "h": "claude code cost calculator: api or subscription?",
+      "show": {
+        "t": "hours",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "models": [
+          "claude-fable-5-2",
+          "claude-opus-5-6",
+          "claude-sonnet-5-6",
+          "claude-haiku-5-5"
+        ],
+        "hours": 20,
+        "note": "in claude code, /usage shows what your session’s tokens would cost at api rates. nothing leaves your browser."
+      },
+      "md": "**a cheaper plan saves you money only if your busiest week fits.**\n\nwe chose the token counts as an example. try lowering the share read from cache. even with the same hours, you’ll see the api bill rise.[^claude-api]\n\nwe leave out cache writes and tool fees. the pro price excludes fable, which uses paid credits. on max and ultra, fable can use up to half your weekly allowance.[^claude-pricing]"
+    },
+    {
       "h": "how long can i use claude code on pro?",
       "md": "**claude pro has no fixed number of coding hours.** the model and the size of your files matter.[^claude-pricing] chat and claude code share the same allowance. spend the morning in chat tracing a bug and you'll have less left to fix it in claude code.[^claude-limits]\n\nopen **settings** in claude and select **usage** to see [both reset times](/ai-plans/claude-limits). your first message starts the session clock. your weekly allowance resets at a fixed time, even if you start a new session.[^claude-limits]\n\nfor a few evenings a week, try pro. if you keep running out mid-task, max gives you {{claude.max.usage_x}} times pro's allowance per session and per week. for long jobs, ultra removes the session limit on verified accounts. the weekly limit still applies.[^claude-code-plan][^claude-pricing]"
     },
@@ -109,9 +129,7 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "status": "needs_review"
   },
   "voice": 2
 }

@@ -1,9 +1,9 @@
 {
   "path": "/ai-plans/chatgpt-plus-vs-pro",
   "type": "plan-choice",
-  "title": "ChatGPT Plus vs Pro | Is the extra {{diff chatgpt.pro_100.month chatgpt.plus.month}} a month worth it?",
+  "title": "ChatGPT Plus vs Pro: {{chatgpt.plus.month}} a month or {{chatgpt.pro_100.month}}, {{chatgpt.pro_200.month}}, {{chatgpt.pro_500.month}}",
   "nav": "chatgpt plus vs pro",
-  "h1": "is chatgpt pro worth {{diff chatgpt.pro_100.month chatgpt.plus.month}} more a month than plus?",
+  "h1": "chatgpt plus vs pro: is it worth {{diff chatgpt.pro_100.month chatgpt.plus.month}} more a month?",
   "description": "ChatGPT Pro starts at {{chatgpt.pro_100.month}} a month, {{ratio chatgpt.pro_100.month chatgpt.plus.month}} times the price of Plus. See which limit goes away and when API credits cover the upgrade.",
   "keyword": "chatgpt plus vs pro",
   "keywords": [
@@ -42,7 +42,8 @@
         "plans": [
           "chatgpt.plus",
           "chatgpt.pro_100",
-          "chatgpt.pro_200"
+          "chatgpt.pro_200",
+          "chatgpt.pro_500"
         ],
         "cols": [
           "month",
@@ -91,9 +92,7 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "status": "needs_review"
   },
   "voice": 2,
   "holds": [

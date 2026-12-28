@@ -39,7 +39,7 @@ import { useOfferedComposerFiles } from "@/lib/composer-offers";
 import { DEVS_CHOICE, MentionMenu, teammateChoices, type MentionChoice } from "./MentionMenu"; import { useTeammates } from "@/state/team-people"; import { hiddenFromSidebar, useViewerEmail } from "@/lib/default-bot";
 import { SlashCommandMenu } from "./SlashCommandMenu";
 import { MentionTextarea } from "./MentionTextarea";
-import { ComposerAttachments, ComposerAttachmentStrip, pathForFile } from "./ComposerAttachments"; import { ComposerFailedSends } from "./ComposerFailedSends"; import { AttachNoticeCard, PickProblemCard, useComposerFilePickers } from "./ComposerFilePickers";
+import { ComposerAttachments, ComposerAttachmentStrip, pathForFile } from "./ComposerAttachments"; import { ComposerFailedSends } from "./ComposerFailedSends"; import { ComposerNoticeSlot } from "./ComposerNoticeSlot"; import { ComposerSheets } from "./ComposerSheets"; import { UsageBanner } from "./native/UsageMeter"; import { AttachNoticeCard, PickProblemCard, useComposerFilePickers } from "./ComposerFilePickers";
 import { PointedChips } from "./app/PointedChips"; import { SetupRequestChip, setupRequestPlaceholder } from "./SetupOffer";
 import { takePointedChips } from "@/lib/pointed-chips";
 import { withoutCitationMarkers } from "@/lib/citations";
@@ -145,6 +145,7 @@ export const Composer = memo(function Composer({
   onConsumeReply,
   onRestoreReply,
   locked: setupLocked = false,
+  usageEngine,
 }: {
   bot?: Bot;
   group?: Group;
@@ -155,6 +156,8 @@ export const Composer = memo(function Composer({
   onConsumeReply?: () => void;
   onRestoreReply?: (message: Message, threadId: string) => void;
   locked?: boolean;
+  /** the engine whose usage limit may be said here, unless the chat already says it */
+  usageEngine?: string;
 }) {
   const bot = profile ? currentTaskBot(profile) : undefined;
   const locked = setupLocked || Boolean(bot?.awaitingThreadSnapshot);
@@ -670,16 +673,7 @@ export const Composer = memo(function Composer({
       text: failed.requestText,
       replyToId: failed.replyToId,
       threadId: failed.threadId, mentions: failed.mentions, refs: refsForSend(failed.refs),
-      onError: () => {
-        rememberFailedComposerSend(draftId, {
-          sendId: failed.sendId,
-          text: failed.text,
-          requestText: failed.requestText,
-          replyToId: failed.replyToId,
-          threadId: failed.threadId, mentions: failed.mentions, refs: failed.refs,
-          channelMode: failed.channelMode, attachments: failed.attachments,
-        });
-      },
+      onError: () => rememberFailedComposerSend(draftId, failed),
     };
     if (group) {
       dispatch({ type: "sendGroup", groupId: group.id, mode: failedMode, ...retry });
@@ -691,6 +685,8 @@ export const Composer = memo(function Composer({
     const next = editFailedComposerSend(draftId, failed); restoreMentionPicks(draftId, failed.mentions); restoreRefPicks(draftId, failed.refs); setCaret(next.length);
     requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(next.length, next.length); });
   };
+  const failedRows = { sends: failedSends, onRetry: retryFailedSend, onEdit: editFailedSend, onDismiss: (failed: FailedComposerSend) => forgetFailedComposerSend(draftId, failed.id) };
+  const usage = { usageEngine, onSeeUsage: () => dispatch(openSettings("usage")) };
   const keyGate = useKeyGate({ text, reset: `${threadId}\n${effectiveText}`, messages: group ? undefined : bot?.messages, botName: bot?.name ?? group?.name ?? "",
     keep: (rest) => { editText(rest); setCaret(rest.length); }, focus: () => requestAnimationFrame(() => inputRef.current?.focus()) }); const clearField = () => { editText(""); setCaret(0); };
   const send = (followUp: FollowUp | undefined = followUpFor(false)) => {
@@ -953,7 +949,6 @@ export const Composer = memo(function Composer({
       </AnimatePresence>
       <div className="pointer-events-auto relative w-full">
         {keyGate.warning(send)}
-        <ComposerFailedSends sends={failedSends} onRetry={retryFailedSend} onEdit={editFailedSend} onDismiss={(failed) => forgetFailedComposerSend(draftId, failed.id)} />
         <SlashCommandMenu listRef={commandListRef} motion={commandMotion} commands={commandCandidates} highlight={highlight}
           onPick={pickCommand} onHighlight={setHighlight} />
         <MentionMenu listRef={mentionListRef} motion={mentionMotion} choices={candidates} highlight={highlight}
@@ -999,6 +994,7 @@ export const Composer = memo(function Composer({
           }}
           onEdit={locked ? undefined : editQueued}
         />
+        {simpleDock ? <ComposerSheets {...failedRows} {...usage} /> : <ComposerNoticeSlot><div><UsageBanner {...usage} /></div></ComposerNoticeSlot>}
         <div className="relative">
           {/* Plain canvas behind the composer and the strip below it, from the composer's top edge, so the transcript
               ends at the composer with no fade. */}
@@ -1011,6 +1007,7 @@ export const Composer = memo(function Composer({
           style={pillHeight === undefined ? undefined : { height: pillHeight }} className={cn("@container/composer relative z-[1]", singleRow ? "flex items-end gap-2" : simpleDock ? cn(SIMPLE_COMPOSER, multiline ? "rounded-[18px]" : "rounded-[22px]") : cn("rounded-2xl px-2 py-1.5", ELEVATED_FLOAT))}>
         {simpleDock && !locked && <ComposerResizeEdge shellRef={shellRef} inputRef={inputRef} onResizing={setResizing} />}
         <div ref={pillContentRef} className={singleRow ? cn("flex min-h-[48px] min-w-0 flex-1 flex-col justify-center rounded-[24px] p-2", ELEVATED_FLOAT) : simpleDock ? "flex shrink-0 flex-col" : "contents"}>
+        {singleRow && failedSends.length > 0 && <ComposerFailedSends {...failedRows} />}
         {replyTo && <ComposerReplyStrip message={replyTo} fallbackName={bot?.name} onClear={onClearReply} />}
         {quote && <ComposerSelectionQuote quote={quote} onClear={clearQuote} />}<SelectionAskPill enabled={!singleRow && !locked} onAsk={askAboutSelection} /><ComposerAttachmentStrip items={attachments} onRemove={removeAttachment} onRetry={retryUpload} onDisplayInChatBox={displayPasteInChatBox} onNotice={setAttachmentNotice} flash={attachmentFlash} />
         <div data-composer-row data-glyph-swap={glyphs.swapped ? "" : undefined} data-glyph-from-held={glyphs.swapped && glyphs.fromHeld ? "" : undefined} style={simpleDock ? slot.vars : undefined} className={cn("flex items-end", simpleDock ? cn("gap-2", stacked && "gap-y-2") : "gap-1", !singleRow && !simpleDock && "@max-[30rem]/composer:flex-wrap", stacked && "flex-wrap")}>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { reportShownError } from "@/lib/error-reports";
+import { useFailedComposerSends } from "@/lib/drafts";
 import { t } from "@/lib/i18n";
 import { friendlyError } from "@/lib/plain-error";
 import { plainCauseReason } from "../../shared/failure-plan";
@@ -104,10 +105,19 @@ export function ChatErrorCard({ tone = "danger", icon, title, details, children,
   );
 }
 
-export function ChatErrorBanner({ message, onDismiss, botId }: { message: string | null; onDismiss: () => void; botId?: string }) {
+export function ChatErrorBanner({ message, sendId, draftId = "", onDismiss, botId }: {
+  message: string | null;
+  /** The send it is about: its own card in this chat's composer says why, so the banner stays away. */
+  sendId?: string;
+  draftId?: string;
+  onDismiss: () => void;
+  botId?: string;
+}) {
+  const failedSends = useFailedComposerSends(draftId);
   if (!message) return null;
   const refused = errorWaitsForFix(message) ? plainCauseReason(message) : undefined;
   if (refused) return <RefusedSendCard reason={refused} cause={message} botId={botId} onDismiss={onDismiss} />;
+  if (failedSends.some((failed) => failed.sendId === sendId)) return null;
   const plain = friendlyError(message);
   return (
     <div className="mb-2 w-full px-5">

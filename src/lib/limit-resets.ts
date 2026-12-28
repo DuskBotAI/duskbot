@@ -61,9 +61,10 @@ export function noteTurnForLimits(event: Pick<RuntimeEvent, "type"> & { ok?: boo
 }
 
 /** Every engine's limit, kept fresh while something on screen shows it. */
-export function useEngineLimits(): EngineLimit[] {
+export function useEngineLimits(shown = true): EngineLimit[] {
   const [engines, setEngines] = useState<EngineLimit[]>(() => report?.engines ?? []);
   useEffect(() => {
+    if (!shown) return;
     const listener = (next: EngineLimitsReport) => setEngines(next.engines);
     listeners.add(listener);
     if (report) setEngines(report.engines);
@@ -75,7 +76,7 @@ export function useEngineLimits(): EngineLimit[] {
       if (!listeners.size && timer) { clearInterval(timer); timer = null; }
       if (!listeners.size && unlisten) { unlisten(); unlisten = null; }
     };
-  }, []);
+  }, [shown]);
   return engines;
 }
 

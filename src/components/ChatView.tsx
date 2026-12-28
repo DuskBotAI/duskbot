@@ -158,7 +158,6 @@ import { pendingApprovals } from "./PendingApproval";
 import { SettledChangeEvent, showsSettledChange } from "./ApprovalCard";
 import { TranscriptAnnouncer } from "./TranscriptAnnouncer";
 import { JumpToLatestButton } from "./JumpToLatestButton";
-import { UsageBanner } from "./native/UsageMeter";
 import { mayTakeOver, useRescueGrace } from "@/lib/rescue-grace";
 import { answeringModel } from "@/lib/thread-backup";
 import { openSettings } from "@/lib/open-settings";
@@ -1224,6 +1223,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const stepFailed = lastForLine?.kind === "activity" && lastForLine.tool?.ok === false;
   const moodOfShownWords = (shown: string | null) => workingMood({ phase: shown && !shown.startsWith("label:") ? shown : writing ? TYPING_PHASE : now.phase, waiting: waitingOnSomeone, failed: stepFailed });
   const rescuing = useRescueGrace(Boolean(bot.busy), mayTakeOver(bot, state.instances), `${bot.id}:${bot.threadId}`);
+  const limitSaid = Boolean(rescuing || trailing?.failures.length || (lastShownRow && codexUsageLimitReached(`${lastShownRow.text ?? ""} ${lastShownRow.tool?.name ?? ""}`)));
   const answering = answeringModel(profile, bot.threadId, bot.modelSelection);
   const folded = useMemo(() => {
     const ids = new Set(foldedNoticeIds(trailing));
@@ -1482,17 +1482,16 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
           stays mounted and its card decides whether it shows */}
       <ComposerNoticeSlot>
         {/* grok's usage warning rides just above the composer, near or at a limit; a failed reply's card already says so, so it wins */}
-        {canWrite !== false && !rescuing && !trailing?.failures.length && !(lastShownRow && codexUsageLimitReached(`${lastShownRow.text ?? ""} ${lastShownRow.tool?.name ?? ""}`)) && (
+        {canWrite !== false && !limitSaid && (
           // empty, it takes no room: its padding coming and going with a turn moved the whole chat 8px
           <div className="pointer-events-auto px-5 pb-2 empty:hidden">
             <WeeklyLimitLine onSeeUsage={() => dispatch(openSettings("usage"))} error={state.error} clearError={clearLimitError} />
-            <UsageBanner engine={answering.instanceId} onSeeUsage={() => dispatch(openSettings("usage"))} />
           </div>
         )}
         {/* grok says what went wrong, or a passing note, in one quiet line just above the message box; at the top it ran
             into the transcript's first time stamp */}
         <div className="pointer-events-auto"><ChatNotice notice={state.notice} /></div>
-        <div className="pointer-events-auto"><ChatErrorBanner message={state.error} botId={bot.id} onDismiss={() => dispatch({ type: "error", message: null })} /><CompactBusyCard bot={bot} /></div>
+        <div className="pointer-events-auto"><ChatErrorBanner message={state.error} sendId={state.errorSendId} draftId={canWrite === false ? undefined : `bot:${bot.id}:${bot.threadId}`} botId={bot.id} onDismiss={() => dispatch({ type: "error", message: null })} /><CompactBusyCard bot={bot} /></div>
         <div className="pointer-events-auto">{canWrite !== false && !trailing?.failures.length && !trailing?.notices.length && <ComposerSignInNotice bot={bot} />}</div>
         <div className="pointer-events-auto">{!trailing?.failures.length && <ScreenAccessNotice bot={bot} />}</div>
       </ComposerNoticeSlot>
@@ -1508,6 +1507,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
         onConsumeReply={consumeReply}
         onRestoreReply={restoreReply}
         onEditLast={onEditLast}
+        usageEngine={limitSaid ? undefined : answering.instanceId}
       />
       )}
       </div>

@@ -596,7 +596,7 @@ export interface AppState {
   sync: Record<SyncPart, SyncState>;
   /** where the list and open chat on screen came from; `hydrated` is set with "fresh" only */
   source: DataSource;
-  error: string | null;
+  error: string | null; errorSendId?: string;
   notice: { kind: "thread-gone" | "bot-gone" | "steer-images" | "note"; botName: string | null; text?: string;
     /** an AI found on this computer the note offers to turn on; `connect`: none, so the note opens the connect flow */
     found?: { instanceId: string; name: string }; connect?: true } | null;
@@ -778,7 +778,7 @@ export type Action =
   | { type: "loadFailed" }
   | { type: "loadWaking" }
   | { type: "sync"; part: SyncPart; sync: SyncState }
-  | { type: "error"; message: string | null }
+  | { type: "error"; message: string | null; sendId?: string }
   | { type: "notice"; notice: AppState["notice"] }
   | { type: "revealThread"; threadId: string }
   | { type: "toggleSettings"; open?: boolean; section?: BotSettingsSection; botId?: string }
@@ -1460,7 +1460,7 @@ export function reducer(state: AppState, received: Action): AppState { const act
         ...(action.message && state.selectedId
           ? withMascotMotion(state, state.selectedId, "alert")
           : state),
-        error: action.message,
+        error: action.message, errorSendId: action.sendId,
       };
     case "toggleSettings": {
       if (action.botId !== undefined && !state.bots.some((bot) => bot.id === action.botId && !bot.hidden)) return state;
@@ -2177,7 +2177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const olderPagesInFlight = new Set<string>();
     const newTaskOnce = createNewTaskOnce();
     let creatingBot = false;
-    const showError = (e: unknown) => { if (isBotLimitRefusal(e)) return; if (isNoAiRefusal(e)) { const found = refusalFoundAi(e); wrapped({ type: "notice", notice: { kind: "note", botName: null, text: e.message, ...(found ? { found } : refusalConnects(e) ? { connect: true as const } : {}) } }); } else rawDispatch({ type: "error", message: friendlyError(e) }); };
+    const showError = (e: unknown, sendId?: string) => { if (isBotLimitRefusal(e)) return; if (isNoAiRefusal(e)) { const found = refusalFoundAi(e); wrapped({ type: "notice", notice: { kind: "note", botName: null, text: e.message, ...(found ? { found } : refusalConnects(e) ? { connect: true as const } : {}) } }); } else rawDispatch({ type: "error", message: friendlyError(e), sendId }); };
     const showSavedState = (owner: SavedOwner) => (error: unknown) => {
       showError(error);
       void api<SavedSnapshot>("/api/bots?messages=0").then((snapshot) => {
@@ -2499,7 +2499,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               if (threadId) {
                 rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
               }
-              showError(error);
+              showError(error, sendId);
               action.onError?.(error);
             });
           break;
@@ -2739,7 +2739,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               if (threadId) {
                 rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
               }
-              showError(error);
+              showError(error, sendId);
               action.onError?.(error);
             });
           break;

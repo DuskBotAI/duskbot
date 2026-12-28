@@ -576,7 +576,8 @@
 .chat-column-dock[data-grok-inset] {
   max-width: calc(var(--chat-column-max) + 2rem);
 }
-.chat-column-dock[data-grok-inset] > .px-5 {
+.chat-column-dock[data-grok-inset] > .px-5,
+.chat-column-dock[data-grok-inset] > [data-composer-notices] .px-5 {
   padding-inline: 1rem;
 }
 .chat-column-dock[data-grok-inset] [data-composer-backdrop] {

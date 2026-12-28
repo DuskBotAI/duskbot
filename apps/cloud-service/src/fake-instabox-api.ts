@@ -57,6 +57,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       machine.files.set(CONTROL_FILE, Buffer.from(control[1]!));
       return { exitCode: 0, stdout: "control updated\n" };
     }
+    if (cmd.includes("inet dusk_pools")) return { exitCode: 0, stdout: "pools 0 0 0\nminers 0 cpu 0 0\n" };
     if (cmd.includes(COMPUTER_CHECK_MARK)) return { exitCode: 0, stdout: `${computerAnswers.shift() ?? "ok"}\n` };
     if (cmd.includes(DISK_UPKEEP_MARK)) return { exitCode: 0, stdout: `${diskAnswers.shift() ?? "disk root 40 9000000 data 20 16000000 freed 0"}\n` };
     if (cmd.includes("omb-home install")) return { exitCode: 0, stdout: "installed\n" };

@@ -445,8 +445,8 @@ export function createBillingService(options: BillingServiceOptions) {
     if (!account) return config.trial.days;
     const email = trialEmail(account.email);
     const owners = new Set([account.id, ...state.customers.filter(entry => trialEmail(entry.email) === email).map(entry => entry.accountId)]);
-    // a prepaid card's refusal leaves a trial on another card; the other refusals leave none, so the next checkout is a plain purchase
-    if (state.checkouts.some(checkout => owners.has(checkout.accountId) && (checkout.trialRefused === "card_used" || checkout.trialRefused === "card_region"))) return null;
+    // a prepaid card's refusal leaves a trial on another card; any other refusal leaves none, so the next checkout is a plain purchase
+    if (state.checkouts.some(checkout => owners.has(checkout.accountId) && checkout.trialRefused === "card_used")) return null;
     return state.subscriptions.some(sub => owners.has(sub.accountId) && usedPlan(sub)) ? null : config.trial.days;
   }
   const trialSize = (cart: Pick<Cart, "desktop">) => cart.desktop.kind === "shared_s" ? "small" as const : "large" as const;
@@ -467,9 +467,9 @@ export function createBillingService(options: BillingServiceOptions) {
     return allowed.large ? { days } : { days, desktops: ["shared_s"], note: TRIAL_COPY.trial_smaller };
   }
   /** why this account's newest trial was ended before it ran, for the app's offer; a week after, nothing */
-  function trialRefusal(account: AccountRef): TrialRefusal | null {
+  function trialRefusal(account: AccountRef): TrialRefusal | "card_region" | null {
     const latest = state.checkouts.filter(checkout => checkout.accountId === account.id && checkout.trialDays !== undefined).sort((a, b) => b.createdAt - a.createdAt)[0];
-    return latest?.trialRefused && latest.createdAt > now() - 7 * day ? latest.trialRefused : null;
+    return latest?.trialRefused && latest.createdAt > now() - 7 * day ? latest.trialCardRegion ? "card_region" : latest.trialRefused : null;
   }
   const cardKey = (card: ProviderCard) => createHash("sha256").update(`trial-card\n${card.network}\n${card.last4}\n${card.country ?? ""}\n${card.exp ?? ""}`).digest("base64url").slice(0, 32);
   /** a trial checkout's first payment, the provider's card check: a prepaid card, a UnionPay card issued in China or a card that already ran a trial on
@@ -479,7 +479,9 @@ export function createBillingService(options: BillingServiceOptions) {
     checkout.card = { key, type: card.type, country: card.country };
     const ran = (other: StoredCheckout) => other.id !== checkout.id && other.accountId !== checkout.accountId && other.card?.key === key && other.trialDays !== undefined && !other.trialRefused
       && state.subscriptions.some(sub => sub.checkoutId === other.id && usedPlan(sub));
-    const refusal: TrialRefusal | null = card.network === "unionpay" && card.country === "CN" ? "card_region" : card.type === "prepaid" ? "prepaid" : state.checkouts.some(ran) ? "card_used" : null;
+    const region = card.network === "unionpay" && card.country === "CN";
+    if (region) checkout.trialCardRegion = true;
+    const refusal: TrialRefusal | null = region ? "card_used" : card.type === "prepaid" ? "prepaid" : state.checkouts.some(ran) ? "card_used" : null;
     if (refusal) { checkout.trialRefused = refusal; refuseTrial(checkout); }
   }
   /** ends a refused trial's subscription here and at the provider before anything is charged. a cloud that already
@@ -489,7 +491,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (checkout.providerSubscriptionId) queueProviderCancel(checkout.providerSubscriptionId, true);
     const sub = state.subscriptions.find(row => row.checkoutId === checkout.id);
     if (!sub || sub.status === "ended") return;
-    delete sub.trialEndsAt; sub.currentPeriodStart = null; sub.currentPeriodEnd = null; sub.cancelAtPeriodEnd = false; sub.trialRefused = checkout.trialRefused;
+    delete sub.trialEndsAt; sub.currentPeriodStart = null; sub.currentPeriodEnd = null; sub.cancelAtPeriodEnd = false; sub.trialRefused = checkout.trialRefused; if (checkout.trialCardRegion) sub.trialCardRegion = true;
     const started = sub.cloudId !== null && clouds.get(sub.cloudId)?.status !== "checkout";
     if (!started) dropNeverPaid(sub, checkout);
     else endSubscription(sub, checkout.email);

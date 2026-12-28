@@ -101,7 +101,7 @@ export interface SubscriberRow {
 }
 const FLAG_LABEL: Record<NonNullable<Sub["trialFlags"]>[number], string> = { email_sibling: "address like another trial's", declined_first: "a card declined first" };
 function trialCheck(sub: Sub): string | null {
-  if (sub.trialRefused) return sub.trialRefused === "card_region" ? "trial refused: China UnionPay card" : sub.trialRefused === "prepaid" ? "trial refused: prepaid card" : "trial refused: card had a trial";
+  if (sub.trialRefused) return sub.trialCardRegion ? "trial refused: China UnionPay card" : sub.trialRefused === "prepaid" ? "trial refused: prepaid card" : "trial refused: card had a trial";
   return sub.trialFlags?.length ? `flagged: ${sub.trialFlags.map(flag => FLAG_LABEL[flag]).join(", ")}` : null;
 }
 const SIGNAL_WORDS: Record<string, string> = { own_domain: "own mail domain", disposable_domain: "throwaway mail domain", shared_mail_server: "mail server shared with other trials' domains", domain_repeat: "another trial from its domain today",

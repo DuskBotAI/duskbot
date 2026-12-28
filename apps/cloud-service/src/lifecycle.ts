@@ -255,9 +255,9 @@ export function createLifecycle(deps: LifecycleDeps) {
   const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
     on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
     mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
-    alert: (c, since, found, blocked, count) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : "tried to mine"}`,
-      `cloud ${c.id}: ${found === "miner" ? `${count} mining ${count === 1 ? "program was" : "programs were"} running and got ended.` : found === "flat" ? "a free trial used its whole processor for two hours. No mining was seen, so nothing was changed; look at it in admin." : `${count} connections to mining pools were refused.`}${
-        blocked ? " It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : found === "flat" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
+    alert: (c, since, found, blocked, count) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : found === "rules" ? "mining rules keep failing" : "tried to mine"}`,
+      `cloud ${c.id}: ${found === "rules" ? "its firewall refused the mining rules three times in a row, so mining is not blocked there. Nothing changed for its owner." : found === "miner" ? `${count} mining ${count === 1 ? "program was" : "programs were"} running and got ended.` : found === "flat" ? "a free trial used its whole processor for two hours. No mining was seen, so nothing was changed; look at it in admin." : `${count} connections to mining pools were refused.`}${
+        blocked ? " It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : found === "flat" || found === "rules" ? "" : " It was not blocked by itself. In admin, block it if it is abuse."}`)) });
   /** the home's power memory (its starts, stops, failed starts and activity), checked on every read */
   function memory(c: StoredCloud): PowerMemory {
     const b = state(c), m = b.power ?? freshMemory(now());
@@ -1098,7 +1098,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const b = state(c);
     if (b.limitStreak || b.setupRetries) { b.limitStreak = 0; b.setupRetries = 0; deps.save(c); }
     if (c.status === "running" || c.status === "sleeping") {
-      await pools.step(c, c.status === "running" && b.wakeStartedAt === null).catch(error => console.warn(`managed: the mining check of ${c.id} failed: ${(error as Error).message}`));
+      pools.look(c, () => c.status === "running" && state(c).wakeStartedAt === null);
       await egress.step(c, c.status === "running" && b.wakeStartedAt === null).catch(error => console.warn(`managed: the egress check of ${c.id} failed: ${(error as Error).message}`));
     }
   }

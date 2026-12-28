@@ -36,6 +36,10 @@ const ORDINARY_PORTS = "{ 21, 22, 25, 53, 80, 110, 143, 443, 465, 587, 853, 989,
 
 export interface PoolState {
   serverId: string; at: number; tries: number;
+  /** looks that found a miner running */
+  miners?: number;
+  /** looks in a row whose rules did not go in */
+  failed?: number;
   /** mining was first seen: enough refused tries, or a miner running */
   seenAt: number | null;
   /** the operator heard of tries at a named pool */
@@ -109,65 +113,77 @@ export const POOL_LIFT_COMMAND = `export PATH="$PATH:/usr/sbin:/sbin"; if sudo -
 
 /** RandomX, the algorithm of the coins worth mining on a processor, switches the processor between all four of its rounding
  *  modes all the time, and hiding that costs a miner nearly all of its speed (github.com/tevador/randomx-sniffer). Other
- *  software stays on one, or on two or three for interval arithmetic. Reads the mode of each process's busiest threads
- *  40 times, a thread standing still for well under a millisecond each time, and prints the processes that use all four.
- *  A thread is let go when this ends, however it ends. */
+ *  software stays on one, or on two or three for interval arithmetic. Reads the mode of each process's busiest threads up
+ *  to 40 times and prints the processes that use all four. Only a thread that is computing is ever stopped, for well under
+ *  a millisecond: one waiting in a call would see it interrupted. A thread that does not stop in time is let go by ending
+ *  here, which frees every thread this holds. */
 const ROUNDING_SCRIPT = `import ctypes, os, sys, time
 libc = ctypes.CDLL(None, use_errno=True)
 libc.ptrace.argtypes = [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]
 libc.ptrace.restype = ctypes.c_long
-SEIZE, INTERRUPT, GETFPREGS, DETACH, WALL = 0x4206, 0x4207, 14, 17, 0x40000000
-def spent(pid, tid):
+SEIZE, INTERRUPT, GETFPREGS, CONT, DETACH, WALL = 0x4206, 0x4207, 14, 7, 17, 0x40000000
+end = time.monotonic() + 4
+def state(pid, tid):
     try:
         f = open("/proc/%s/task/%s/stat" % (pid, tid)).read().rsplit(")", 1)[1].split()
-        return int(f[11]) + int(f[12])
+        return f[0], int(f[11]) + int(f[12])
     except (OSError, IndexError, ValueError):
-        return 0
-def stopped(tid):
-    for _ in range(200):
+        return "X", 0
+def stop(tid):
+    if libc.ptrace(INTERRUPT, tid, None, None) != 0:
+        return None
+    for _ in range(100):
         got, status = os.waitpid(tid, WALL | os.WNOHANG)
         if got:
             return status if os.WIFSTOPPED(status) else None
-        time.sleep(0.0001)
-    return None
-def modes(tid):
-    seen, regs = [], ctypes.create_string_buffer(512)
+        time.sleep(0.0002)
+    os._exit(3)
+def go(how, tid, status):
+    libc.ptrace(how, tid, None, ctypes.c_void_p(0 if status >> 16 else os.WSTOPSIG(status)))
+def modes(pid, tid):
+    seen, regs, until = [], ctypes.create_string_buffer(512), min(end, time.monotonic() + 0.6)
     if libc.ptrace(SEIZE, tid, None, None) != 0:
         return seen
     try:
-        for _ in range(40):
-            if libc.ptrace(INTERRUPT, tid, None, None) != 0:
-                break
-            status = stopped(tid)
+        while len(seen) < 40 and time.monotonic() < until:
+            time.sleep(0.004)
+            if state(pid, tid)[0] != "R":
+                continue
+            status = stop(tid)
             if status is None:
-                break
+                return seen
             if libc.ptrace(GETFPREGS, tid, None, regs) == 0:
                 seen.append(int.from_bytes(regs.raw[24:28], "little") >> 13 & 3)
-            event = status >> 16
-            signal = 0 if event else os.WSTOPSIG(status)
-            libc.ptrace(7, tid, None, ctypes.c_void_p(signal))
-            time.sleep(0.004)
-        libc.ptrace(INTERRUPT, tid, None, None)
-        status = stopped(tid)
-        if status is not None:
-            libc.ptrace(DETACH, tid, None, ctypes.c_void_p(0 if status >> 16 else os.WSTOPSIG(status)))
+            go(CONT, tid, status)
+        if state(pid, tid)[0] == "R":
+            status = stop(tid)
+            if status is not None:
+                go(DETACH, tid, status)
     except OSError:
         pass
     return seen
-for pid in sys.argv[1:]:
+def threads(pid):
     try:
-        tids = sorted(os.listdir("/proc/%s/task" % pid), key=lambda tid: -spent(pid, tid))[:2]
+        return {tid: state(pid, tid)[1] for tid in os.listdir("/proc/%s/task" % pid)}
     except OSError:
-        continue
-    for tid in tids:
-        seen = modes(int(tid))
-        if len(set(seen)) == 4 and sum(mode != 0 for mode in seen) * 3 >= len(seen):
-            print(pid)
+        return {}
+first = {pid: threads(pid) for pid in sys.argv[1:]}
+time.sleep(0.3)
+for pid, was in first.items():
+    now = threads(pid)
+    for tid in sorted(now, key=lambda tid: was.get(tid, now[tid]) - now[tid])[:2]:
+        if time.monotonic() >= end:
+            os._exit(0)
+        if now[tid] - was.get(tid, now[tid]) < 3:
+            break
+        seen = modes(pid, int(tid))
+        if len(seen) >= 12 and len(set(seen)) == 4 and sum(mode != 0 for mode in seen) * 3 >= len(seen):
+            print(pid, flush=True)
             break
 `;
 /** Runs on the machine as root. A process is a miner when it is busy and its program holds a miner's words, a way to
- *  talk to a pool together with a coin's algorithm (a renamed one still does), one of its arguments is a pool's
- *  address or a miner's own switch, or it computes the way only RandomX does. Every word alone, and any text merely about mining, matches nothing. It is ended at
+ *  talk to a pool together with a coin's algorithm (a renamed one still does), it was started the way a miner is, with a
+ *  pool's address and a user as switches, or it computes the way only RandomX does. Every word alone, and any text merely about mining, matches nothing. It is ended at
  *  once. Prints how many were ended and the machine's processor counters. */
 const MINER_SCRIPT = `const fs = require("fs"), { spawnSync } = require("child_process");
 const read = (path) => { try { return fs.readFileSync(path, "latin1"); } catch { return ""; } };
@@ -183,7 +199,10 @@ const holds = (pid) => {
     return TALK.some((word) => bytes.includes(word)) && COIN.some((word) => bytes.includes(word));
   } catch { return false; }
 };
-const asks = (pid) => read("/proc/" + pid + "/cmdline").split(String.fromCharCode(0)).some((arg) => /^(?:-o|--url=)?(?:daemon[+])?stratum[0-9]?[+](?:tcp|ssl|tls)(?:s)?:[/][/]/i.test(arg) || /^--donate-level(?:=[0-9]+)?$/.test(arg));
+const asks = (pid) => {
+  const args = read("/proc/" + pid + "/cmdline").split(String.fromCharCode(0)), pool = /^(?:daemon[+])?stratum[0-9]?[+](?:tcp|ssl|tls)s?:[/][/]/i;
+  return args.some((arg, n) => /^(?:-o|--url)$/.test(args[n - 1] || "") && pool.test(arg) || /^(?:-o|--url=)/.test(arg) && pool.test(arg.replace(/^(?:-o|--url=)/, ""))) && args.some((arg) => /^(?:-u|-O|--user|--userpass)(?:=|$)/.test(arg));
+};
 const before = all();
 Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
 let ended = 0;
@@ -197,7 +216,13 @@ export const MINER_COMMAND = `sudo -n ${HOME_NODE_BIN} -e ${shellQuote(MINER_SCR
 
 /** a trial that used nearly the whole processor this many looks in a row (two hours): only the operator hears of it */
 const FLAT_SHARE = 0.9, FLAT_LOOKS = 24;
-export type MiningFound = "tries" | "named" | "miner" | "flat";
+/** a program found once may be an honest one that only looks like a miner: it is ended, and a trial is blocked when it is back */
+const MINER_LOOKS = 2;
+/** the operator hears once that a machine's rules keep failing */
+const RULES_FAILED = 3;
+/** looks running at once; the rest wait their turn */
+const LOOKS_AT_ONCE = 6;
+export type MiningFound = "tries" | "named" | "miner" | "flat" | "rules";
 export interface PoolGuardDeps {
   /** false: nothing is looked at, and the rules already in place come off (DUSK_MINING_GUARD=off) */
   on: boolean;
@@ -213,7 +238,20 @@ export interface PoolGuardDeps {
   names(): Promise<string[]>;
 }
 export function createPoolGuard(deps: PoolGuardDeps) {
-  return {
+  const looking = new Set<string>(), waiting: Array<() => void> = [];
+  let running = 0;
+  const guard = {
+    /** a look on its own time, so no pass over the clouds ever waits for one */
+    look(c: StoredCloud, up: () => boolean): void {
+      if (looking.has(c.id) || !up() || !due(c)) return;
+      looking.add(c.id);
+      void (async () => {
+        if (running >= LOOKS_AT_ONCE) await new Promise<void>(resolve => waiting.push(resolve)); else running++;
+        try { await guard.step(c, up()); }
+        catch (error) { console.warn(`managed: the mining check of ${c.id} failed: ${(error as Error).message}`); }
+        finally { looking.delete(c.id); const next = waiting.shift(); if (next) next(); else running--; }
+      })();
+    },
     /** one look at a running cloud: right after each wake, then every POOLS_LOOK_MS */
     async step(c: StoredCloud, up: boolean): Promise<void> {
       const b = c.managed, serverId = c.serverId;
@@ -226,12 +264,13 @@ export function createPoolGuard(deps: PoolGuardDeps) {
         deps.save(c);
         return;
       }
-      if (last && t - last.at < POOLS_LOOK_MS && last.at >= c.powerSince) return;
+      if (!due(c)) return;
       const done = await deps.provider.run(serverId, `${poolBlockCommand(await deps.names())}; ${MINER_COMMAND}`, 25).catch(() => null);
+      if (c.serverId !== serverId || c.managed !== b || c.suspended !== null) return;
       const out = done?.stdout ?? "", read = /^pools (\d+) (\d+)(?: (\d+))?$/m.exec(out), look = /^miners (\d+) cpu (\d+) (\d+)$/m.exec(out), recent = !!last && t - last.at <= TRIES_WINDOW_MS;
       const tries = read && recent ? Number(read[1]) + Number(read[3] ?? 0) : 0, named = read && recent ? Number(read[2]) : 0, miners = look ? Number(look[1]) : 0;
-      if (!read && !last) console.warn(`managed: cloud ${c.id}: the mining pools could not be blocked, tried again`);
-      const next: PoolState = { serverId, at: t, tries: (last?.tries ?? 0) + tries, seenAt: last?.seenAt ?? null, namedAt: last?.namedAt ?? null, flatAt: last?.flatAt ?? null, cpu: null };
+      const next: PoolState = { serverId, at: t, tries: (last?.tries ?? 0) + tries, seenAt: last?.seenAt ?? null, miners: (last?.miners ?? 0) + (miners ? 1 : 0),
+        failed: read ? 0 : (last?.failed ?? 0) + (done ? 1 : 0), namedAt: last?.namedAt ?? null, flatAt: last?.flatAt ?? null, cpu: null };
       b.pools = next;
       if (look) {
         const busy = Number(look[2]), total = Number(look[3]), was = recent ? last?.cpu : null, spent = was ? total - was.total : 0;
@@ -241,7 +280,7 @@ export function createPoolGuard(deps: PoolGuardDeps) {
       if (next.tries >= POOL_TRIES || miners > 0 || next.seenAt !== null) {
         const first = next.seenAt === null, count = miners || next.tries;
         next.seenAt ??= t;
-        const blocked = trial && deps.mining(c, next.seenAt);
+        const blocked = trial && (next.tries >= POOL_TRIES || next.miners! >= MINER_LOOKS) && deps.mining(c, next.seenAt);
         if (first) { deps.log(c, "mining_refused", blocked ? "blocked" : "seen", { tries: next.tries, miners }); deps.alert(c, next.seenAt, miners ? "miner" : "tries", blocked, count); }
       } else if (named >= POOL_TRIES && next.namedAt === null) {
         next.namedAt = t;
@@ -250,7 +289,13 @@ export function createPoolGuard(deps: PoolGuardDeps) {
         next.flatAt = t;
         deps.log(c, "mining_refused", "flat_out", { looks: next.cpu!.flat }); deps.alert(c, t, "flat", false, next.cpu!.flat);
       }
+      if (next.failed === RULES_FAILED && last?.failed !== RULES_FAILED) { deps.log(c, "mining_refused", "rules_failed", {}); deps.alert(c, t, "rules", false, RULES_FAILED); }
       deps.save(c);
     },
   };
+  function due(c: StoredCloud) {
+    const last = c.managed?.pools;
+    return !deps.on || !last || last.serverId !== c.serverId || last.at < c.powerSince || deps.now() - last.at >= POOLS_LOOK_MS;
+  }
+  return guard;
 }

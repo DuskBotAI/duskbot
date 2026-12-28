@@ -60,9 +60,29 @@ it("a paying customer's cloud that mines is never blocked: the miner is ended, t
   }
 });
 
-it("a trial with a miner running is blocked at that look", async () => {
+it("one program that looks like a miner is ended and costs a trial nothing more; found again, the trial is blocked", async () => {
   const f = guard(); f.say("pools 0 0 0\nminers 1 cpu 1 2"); await f.step();
-  expect(f.mining).toHaveBeenCalledTimes(1); expect(f.alert).toHaveBeenCalledWith(f.c, expect.any(Number), "miner", true, 1);
+  expect(f.alert).toHaveBeenCalledWith(f.c, expect.any(Number), "miner", false, 1);
+  f.say("pools 0 0 0\nminers 0 cpu 2 4"); f.advance(); await f.step(); expect(f.mining).not.toHaveBeenCalled();
+  f.say("pools 0 0 0\nminers 1 cpu 3 6"); f.advance(); await f.step();
+  expect(f.mining).toHaveBeenCalledTimes(1); expect(f.alert).toHaveBeenCalledTimes(1);
+});
+
+it("rules that keep failing are told to the operator once, and a machine that does not answer is not a failure", async () => {
+  const f = guard(false); f.say("miners 0 cpu 1 2"); for (let n = 0; n < 6; n++) { await f.step(); f.advance(); }
+  expect(f.alert.mock.calls.map(call => call[2])).toEqual(["rules"]);
+  const gone = guard(false); gone.run.mockRejectedValue(new Error("away")); for (let n = 0; n < 6; n++) { await gone.step(); gone.advance(); }
+  expect(gone.alert).not.toHaveBeenCalled();
+});
+
+it("looks never hold up their caller, run a few at a time, and one cloud has one at once", async () => {
+  let open = 0, most = 0; const release: Array<() => void> = [];
+  const run = vi.fn(async () => { most = Math.max(most, ++open); await new Promise<void>(resolve => release.push(resolve)); open--; return { ok: true, stdout: "pools 0 0 0\nminers 0 cpu 1 2" }; });
+  const g = createPoolGuard({ on: true, provider: { run } as never, now: () => 1_000_000, save: () => {}, log: () => {}, trial: () => false, mining: () => false, alert: () => {}, names: async () => [] });
+  const clouds = Array.from({ length: 20 }, (_, n) => ({ id: `c${n}`, serverId: `m_${n}`, suspended: null, powerSince: 0, managed: {} }) as unknown as StoredCloud);
+  for (const c of [...clouds, ...clouds]) expect(g.look(c, () => true)).toBeUndefined();
+  while (clouds.some(c => !c.managed!.pools)) { await new Promise(resolve => setTimeout(resolve, 0)); release.splice(0).forEach(done => done()); }
+  expect(run).toHaveBeenCalledTimes(20); expect(most).toBe(6);
 });
 
 it("a trial flat out for two hours only tells the operator, once; real work with pauses, or a customer's, tells nobody", async () => {

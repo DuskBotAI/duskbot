@@ -1009,7 +1009,7 @@ describe("free trial", () => {
       vi.spyOn(console, "warn").mockImplementation(() => {});
       provider.card = { ...visa, network: "UnionPay", type: "debit", country: "CN" };
       const { checkout, sub } = await buy(desktopOnly());
-      expect(checkout.trialRefused).toBe("card_region"); expect(sub.status).toBe("ended");
+      expect(checkout).toMatchObject({ trialRefused: "card_used", trialCardRegion: true }); expect(sub.status).toBe("ended");
       expect(store.state.invoices.filter(row => row.amountCents > 0)).toEqual([]);
       expect(service.trialRefusal(owner)).toBe("card_region"); expect(service.trialDays(owner)).toBeNull();
       const paid = await buy(desktopOnly());

@@ -74,8 +74,13 @@ install -d -m 755 /var/lib/dusk-catalog
 install -d -o agent -g agent -m 755 /var/lib/dusk-catalog/release
 ```
 
-**2. First data.** Build it on the Mac (each family's README says how), look at it locally, then copy it while the site is not using the folder:
-before the first deploy, or with a `STOP` file in place.
+**2. First data.** Build it on the Mac or Oracle, never on the server, into one folder `<data>`:
+
+- status: `node statusbook/tools/build.mjs <data>/status` (about 20 minutes, see `statusbook/README.md`)
+- models: a few seconds with `node models/refresh.mjs <data>/models`. The first set, made on 29 december 2026, is copied as it is, so the price history starts that day
+
+Hold each against the site with `DUSK_CATALOG_DIR=<data> node catalog/audit.mjs status` (or `models`). Then copy it while the site is not using the folder: before the
+first deploy, or with a `STOP` file in place. Copy models once only: a second copy puts the price history kept on the server back to the old one.
 
 ```sh
 rsync -a --chmod=D755,F644 <data>/status/ contabo:/var/lib/dusk-catalog/status/

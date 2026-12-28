@@ -3,7 +3,7 @@
 export const FAMILIES = {
   status: { module: '../statusbook/index.js', prefixes: ['/status/'], heapMb: 192 },
   models: { module: '../models/index.js', prefixes: ['/models', '/models/'], heapMb: 192 },
-  mcp: { module: '../mcp/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128 },
+  mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128 },
   // made-up pages for the tests and for load numbers; only there when DUSK_CATALOG_FAMILIES names it
   fake: { module: './fake/index.js', prefixes: ['/fake', '/fake/'], heapMb: 192, only: 'named' },
 };

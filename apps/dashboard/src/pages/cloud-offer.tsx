@@ -35,12 +35,22 @@ export function Points({ className }: { className?: string }) {
 
 export const CHECKOUT_SOON = "paid plans open soon. your account is ready, and we'll email you when checkout opens.";
 
-type TrialTerms = Pick<PlanCatalog, "trialDays" | "trialDesktops">;
+type TrialTerms = Pick<PlanCatalog, "trialDays" | "trialDesktops" | "trialPaid">;
 /** the free days a first plan on this machine starts with: a dedicated machine is paid from its first day */
 export const trialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialDays && desktop !== "dedicated" && (!desktop || !catalog.trialDesktops || catalog.trialDesktops.some((id) => id === desktop)) ? catalog.trialDays : undefined);
-/** the checkout button while a first plan starts free, else null */
-export const trialAction = (catalog: TrialTerms | null, desktop?: string | null) => { const days = trialFor(catalog, desktop); return days ? `start ${days}-day free trial` : null; };
-export const checkoutDone = (catalog: TrialTerms | null, desktop?: string | null) => (trialFor(catalog, desktop) ? "your free trial started. your dusk cloud is being set up." : "paid. your dusk cloud is being set up.");
+/** the paid trial a first plan on this machine starts with, for whoever gets no free one */
+export const paidTrialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialPaid && desktop !== "dedicated" ? catalog.trialPaid : undefined);
+/** the words before a plan's price: what it starts with */
+export const trialLead = (catalog: TrialTerms | null, desktop?: string | null): string => {
+  const days = trialFor(catalog, desktop), paid = paidTrialFor(catalog, desktop);
+  return days ? `free for ${days} ${days === 1 ? "day" : "days"}, then ` : paid ? `$${paid.today} today for ${paid.days} ${paid.days === 1 ? "day" : "days"}, then ` : "";
+};
+/** the checkout button while a first plan starts with a trial, else null */
+export const trialAction = (catalog: TrialTerms | null, desktop?: string | null) => {
+  const days = trialFor(catalog, desktop), paid = paidTrialFor(catalog, desktop);
+  return days ? `start ${days}-day free trial` : paid ? `try ${paid.days} days for $${paid.today}` : null;
+};
+export const checkoutDone = (catalog: TrialTerms | null, desktop?: string | null) => (paidTrialFor(catalog, desktop) ? "your trial started. your dusk cloud is being set up." : trialFor(catalog, desktop) ? "your free trial started. your dusk cloud is being set up." : "paid. your dusk cloud is being set up.");
 
 /** checkout for a plan in one click: monthly, the first region, personal use; the plans page has every option */
 export function useQuickCheckout(source: CheckoutSource) {

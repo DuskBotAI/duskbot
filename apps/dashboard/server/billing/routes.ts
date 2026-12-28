@@ -133,7 +133,7 @@ export function createBillingRoutes(ctx: BillingContext) {
             const parsed = service.quote(cartInput(data.cart)).cart;
             const name = data.name === undefined ? undefined : cloudName(data.name), swatch = data.color === undefined ? undefined : color(data.color);
             if (swatch === null) invalid();
-            item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }) };
+            item = { kind: "cart", cart: parsed, ...(name === undefined ? {} : { name }), ...(swatch === undefined ? {} : { color: swatch }), ...(data.trialPaid === true ? { trialPaid: true as const } : {}) };
           } else return invalid();
           return send(await service.checkout(account, item, { source: data.source, from: { web: true, declined: declined(req) } }));
         }
@@ -195,7 +195,7 @@ export function createBillingRoutes(ctx: BillingContext) {
       const known = error instanceof BillingError || error instanceof CloudError || error instanceof AuthError;
       const code = known ? error.code : "failed";
       const status = webhook ? code === "bad_signature" ? 401 : known && error.status === 400 ? 400 : 500 : known ? error.status : 500;
-      json(res, status, { error: messages[code] ?? "Request failed.", code, ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });
+      json(res, status, { error: (error instanceof BillingError ? error.said : undefined) ?? messages[code] ?? "Request failed.", code, ...(error instanceof BillingError && error.url ? { checkoutUrl: error.url } : {}) });
       return true;
     }
   };

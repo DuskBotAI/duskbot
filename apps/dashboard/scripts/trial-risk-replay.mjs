@@ -17,6 +17,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ALIVE_ACCOUNTS, ALIVE_MS, APP_EVENTS, PAIRED_EVENTS, PERSON_EVENTS } from "../server/billing/client-activity.ts";
+import { paidFor } from "../server/billing/store.ts";
 import { countTraits } from "../server/billing/trial-guard.ts";
 import { isCaught, keyUntil, knownMail, domainOf, personKeys, SILENT_SIGNALS, TRAIT_SIGNALS, traitKeys, trialRules, trialSignals, trialVerdict } from "../server/billing/trial-risk.ts";
 import { useScore, useSignals } from "../server/billing/trial-use.ts";
@@ -32,7 +33,7 @@ export function replay(data, { rules, now, days = 14, cardAnyNetwork = false }) 
   const accounts = new Map(data.accounts.map(row => [row.id, row])), identities = by(data.identities, "accountId"), checks = new Map((data.checks ?? []).map(row => [row.accountId, row]));
   const activity = new Map((data.activity ?? []).map(row => [row.accountId, row])), turns = new Map((data.turns ?? []).map(row => [row.accountId, row.turns])), optOut = new Set(data.optOut ?? []);
   const desktops = by((data.sessions ?? []).filter(row => row.kind === "desktop"), "accountId"), blockedAtOf = new Map((data.blocks ?? []).map(row => [row.cloudId, row.at]));
-  const paid = new Set(data.invoices.filter(row => row.status !== "failed" && row.amountCents > 0).map(row => row.accountId));
+  const paid = new Set(data.invoices.filter(row => paidFor(row)).map(row => row.accountId));
   const miners = new Map();
   for (const cloud of data.clouds) if (cloud.suspended?.startsWith("abuse") || cloud.managed?.providerLock?.reason?.startsWith("abuse_")) {
     const at = blockedAtOf.get(cloud.id) ?? checks.get(cloud.accountId)?.blockedAt ?? cloud.managed?.providerLock?.since ?? cloud.managed?.pools?.seenAt ?? cloud.updatedAt ?? now;
@@ -137,7 +138,7 @@ async function fromDatabase(env, since) {
     const all = (name, fields, filter = {}) => db.collection(name).find(filter, { projection: { _id: 0, ...Object.fromEntries(fields.map(field => [field, 1])) }, maxTimeMS }).toArray();
     const [accounts, identities, sessions, checkouts, subscriptions, invoices, checks, clouds, switches] = await Promise.all([all("accounts", ["id", "createdAt", "signedUpFrom.at"]), all("identities", ["accountId", "provider", "subject"]),
       all("sessions", ["accountId", "kind", "name", "platform", "createdAt"], { kind: { $in: ["desktop", "mobile"] } }), all("billing_checkouts", ["id", "accountId", "email", "trialDays", "trialRefused", "createdAt", "source", "cart.desktop.kind", "card.country", "card.type", "card.network"]),
-      all("billing_subscriptions", ["id", "accountId", "checkoutId", "cloudId", "trialEndsAt", "createdAt", "source", "review"]), all("billing_invoices", ["accountId", "status", "createdAt", "amountCents"]),
+      all("billing_subscriptions", ["id", "accountId", "checkoutId", "cloudId", "trialEndsAt", "createdAt", "source", "review"]), all("billing_invoices", ["accountId", "status", "createdAt", "amountCents", "trialFee"]),
       all("billing_trial_checks", ["accountId", "blockedAt", "allowedAt", "quiet"]), all("clouds", ["id", "accountId", "subscriptionId", "suspended", "updatedAt", "managed.providerLock", "managed.pools"]),
       db.collection("stores").findOne({ _id: "analytics" }, { projection: { optOut: 1 }, maxTimeMS })]);
     const ids = [...new Set(checkouts.filter(row => row.trialDays !== undefined && row.createdAt >= since).map(row => row.accountId))], activity = [], turns = [];

@@ -25,7 +25,7 @@ export type Place = "this computer" | "own server" | "dusk cloud";
 /** a short name for a person that says nothing about who they are; the same account always gets the same one */
 export const handleOf = (accountId: string) => `p-${createHash("sha256").update(accountId).digest("hex").slice(0, 6)}`;
 
-type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem" | "trialHold" | "trialFlags" | "trialRefused" | "trialCardRegion" | "trialCardGroup">>;
+type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem" | "trialHold" | "trialFeeCents" | "trialFlags" | "trialRefused" | "trialCardRegion" | "trialCardGroup">>;
 /** a subscription that counts: bought (no grant or review plan) and past its checkout; the view it is read through already holds one money mode */
 export const countsAsBought = (sub: Sub) => !isOpsMade(sub) && sub.status !== "pending";
 
@@ -48,7 +48,7 @@ export const monthlyOf = (sub: Pick<Sub, "totalCents" | "cart">) => (sub.cart as
 export function statusLine(sub: Sub, now: number): string {
   const bucket = bucketOf(sub, now);
   const inTrial = sub.trialEndsAt !== undefined && sub.trialEndsAt > now && bucket !== "cancelled";
-  const trial = inTrial ? `trial day ${Math.min(Math.max(1, Math.ceil((sub.trialEndsAt! - sub.createdAt) / DAY)), Math.floor((now - sub.createdAt) / DAY) + 1)} of ${Math.max(1, Math.ceil((sub.trialEndsAt! - sub.createdAt) / DAY))}` : null;
+  const trial = inTrial ? `${sub.trialFeeCents ? "paid " : ""}trial day ${Math.min(Math.max(1, Math.ceil((sub.trialEndsAt! - sub.createdAt) / DAY)), Math.floor((now - sub.createdAt) / DAY) + 1)} of ${Math.max(1, Math.ceil((sub.trialEndsAt! - sub.createdAt) / DAY))}` : null;
   if (bucket === "cancelling") return trial ? `${trial}, cancelling` : "cancelling";
   if (bucket === "cancelled") return "cancelled";
   if (bucket === "payment_problem") return sub.trialHold ? "trial paused" : "payment problem";

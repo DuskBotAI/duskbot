@@ -100,11 +100,15 @@ export interface Catalog {
   trialDays?: number;
   /** the desktops this account's trial covers, when that is not every shared one */
   trialDesktops?: Array<Exclude<DesktopKind, "none">>;
+  /** instead of trialDays: a first plan on a shared desktop starts with this many days for `todayCents`, charged at the checkout
+   *  (tax on top), then its normal price. Never call it free; trialNote says the same in words */
+  trialPaid?: TrialPaid;
   /** why this account's trial covers less, or none, in words for the person */
   trialNote?: string;
   /** measured wake times per desktop kind (wake request to the desktop answering again), only once enough wakes were seen */
   wake?: Partial<Record<Exclude<DesktopKind, "none">, WakeStat>>;
 }
+export interface TrialPaid { days: number; todayCents: number }
 export interface WakeStat { medianMs: number; p90Ms: number; samples: number }
 
 export interface CartLine {
@@ -136,7 +140,9 @@ export const checkoutSource = (value: unknown): CheckoutSource | null =>
 export interface FunnelRow { source: CheckoutSource | "unknown"; started: number; paid: number; active: number }
 export interface FunnelView { v: typeof BILLING_API_VERSION; from: number; to: number; rows: FunnelRow[]; totals: Omit<FunnelRow, "source"> }
 
-export type CheckoutItem = { kind: "cart"; cart: Cart; name?: string; color?: CloudSwatch };
+/** `trialPaid`: the button that was pressed said what a paid trial charges today and after. Without it the first ask answers 409
+ *  trial_unavailable with those words, and the next one opens the page */
+export type CheckoutItem = { kind: "cart"; cart: Cart; name?: string; color?: CloudSwatch; trialPaid?: true };
 /** `revives`: paying brings back this account's paused cloud (`cloudId`) with its data instead of a new one. The same
  * cart while its checkout is still open answers that checkout again. */
 export interface CheckoutAnswer { v: typeof BILLING_API_VERSION; checkoutId: string; checkoutUrl: string; cloudId: string | null; revives: boolean }
@@ -158,6 +164,8 @@ export interface SubscriptionView {
   createdAt: number;
   /** a free trial: nothing is charged until then, the first charge comes at this time unless cancelled */
   trialEndsAt?: number;
+  /** with trialEndsAt: the trial was paid for (Catalog.trialPaid), so it is not a free one */
+  trialPaid?: true;
   /** a confirmed downgrade waiting for the next billing date */
   scheduledChange?: ScheduledChangeView;
   /** payment_problem only: a charge failed, so its cloud is stopped; its data is deleted then unless a payment goes through
@@ -287,6 +295,8 @@ export interface ChangePreview {
   taxCents: number;
   /** it ends the free trial today */
   endsTrial?: true;
+  /** the trial it is made in was paid for, so it is not a free one */
+  trialPaid?: true;
   /** when the new plan (and its machine) starts */
   effectiveAt: number;
   /** the next charge after this change, at the new plan's price before tax, and when */

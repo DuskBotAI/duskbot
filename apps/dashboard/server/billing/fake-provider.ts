@@ -46,7 +46,7 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
       next_billing_date: new Date(sub.nextBillingAt).toISOString(), cancel_at_next_billing_date: sub.cancel, status: "active" };
   }
   function payment(input: CreateCheckoutInput, customerId: string, subscriptionId: string | null, free = false) {
-    const paymentId = id("pay_"), amount = free ? 0 : input.billing?.amountCents ?? 0, currency = input.billing?.currency ?? "USD";
+    const paymentId = id("pay_"), amount = free ? input.trialCents ?? 0 : input.billing?.amountCents ?? 0, currency = input.billing?.currency ?? "USD";
     payments.set(paymentId, { amount, currency });
     return delivery("payment.succeeded", { payment_id: paymentId, subscription_id: subscriptionId, customer: { customer_id: customerId }, metadata: { checkoutId: input.checkoutId, accountId: input.accountId }, total_amount: amount, currency,
       ...(provider.card ? { card_network: provider.card.network, card_last_four: provider.card.last4, card_type: provider.card.type, card_issuing_country: provider.card.country,

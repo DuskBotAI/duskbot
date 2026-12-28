@@ -68,11 +68,15 @@ claim a success). Tests and local fixtures keep JSON files in the data folder.
 | `infra_usage_daily` | each managed cloud's InstaBox usage and cost per UTC day, collected hourly (yesterday and today rewritten in place); written outside the writer lease | `day\|cloudId` | `day`, `(cloudId, day)` |
 | `locks` | the writer lease | | |
 
-A free trial paused by the trial rules is on its `billing_subscriptions` row: `status: "payment_problem"` with a trial's
-`paymentProblem` and `trialHold` (`since`, points, facts). `trialResumed` says an operator's allow lifted it, when, and how
-much time was given back; `pending` stays until the payment provider renews it again. A card's kind is `card.country`,
-`card.network` and `card.type` on `billing_checkouts` (`network` is absent on older rows). None of these needs a migration
-or an index, and a build that does not know them still loads the rows: it treats a paused trial as an unpaid one.
+A free trial paused by the trial rules is on its `billing_subscriptions` row: `status: "payment_problem"` with a
+trial's `paymentProblem` and `trialHold` (`since`, points, facts). `trialResumed` says an operator's allow lifted it,
+when, and how much time was given back; `pending` stays until the payment provider renews it again. A card's kind is
+`card.country`, `card.network` and `card.type` on `billing_checkouts` (`network` is absent on older rows). A paid
+trial (`DUSK_TRIAL_PAID`) has `trialFee` (cents, product) on its checkout, `trialFeeCents` on its subscription and
+`trialFee: true` on the invoice of its charge, which counts as no payment for a plan anywhere (`paidFor` in
+`billing/store.ts`, `withoutTrialCharges` in `admin/money-mode.ts`). `feeWait` holds a start the provider announced
+before that charge was seen. None of these needs a migration or an index, and a build that does not know them still
+loads the rows: it treats a paused trial as an unpaid one.
 
 Every row carries `_n`, its insertion number, so arrays load back in order. Sessions expire in the service itself
 (`expiresAt` is a number, not a TTL date).

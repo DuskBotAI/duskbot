@@ -204,10 +204,10 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     const same = blockedAccounts().has(account.id) || samePerson(account, keys, blocked);
     return { keys, verdict, same, held, small: !same && verdict.trialOnSmall, large: !same && verdict.trialOnLarge };
   }
-  /** which trials this account may start; every failure in here reads as "all of them" */
-  function allowed(account: { id: string; email: string }, start?: TrialStart): { small: boolean; large: boolean } {
-    const all = { small: true, large: true };
-    return safely("so the trial is offered", () => { if (!enforced || skip(account)) return all; const { small, large } = decide(account, start); return { small, large }; }, all);
+  /** which free trials this account may start, and whether that is because it already had one or was blocked (`same`); every failure in here reads as "all of them" */
+  function allowed(account: { id: string; email: string }, start?: TrialStart): { small: boolean; large: boolean; same: boolean } {
+    const all = { small: true, large: true, same: false };
+    return safely("so the trial is offered", () => { if (!enforced || skip(account)) return all; const { small, large, same } = decide(account, start); return { small, large, same }; }, all);
   }
   /** a rule that breaks never stops a checkout, a payment's webhook or an account's deletion */
   function safely<T>(then: string, work: () => T, otherwise: T): T {
@@ -296,7 +296,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     },
     attack: () => safely("so no attack is seen", attack, null),
     vouched: (accountId: string) => safely("so the account reads as not vouched for", () => rowOf(accountId)?.allowedAt !== undefined, false), caughtMs: rules.caught.days * DAY,
-    line: rules.use.line, endMs: rules.use.endMinutes * 60_000,
+    decideMs: rules.counts.decideSeconds * 1000, line: rules.use.line, endMs: rules.use.endMinutes * 60_000,
     /** the name and country on a trial's card check: a match with another trial is shown to the operator, never refused */
     payer(accountId: string, name: string, country: string | null) { safely("so its payer is not compared", () => {
       if (options.mode === "off" || options.exempt(emailOf(accountId) ?? "")) return;

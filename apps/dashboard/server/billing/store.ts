@@ -53,6 +53,9 @@ export interface StoredCheckout {
   trialCardGroup?: true;
   /** its trial covers the small size only: moving to the largest one ends the trial and is paid */
   trialSmall?: true;
+  /** its trial is a paid one: the charge today before tax, and the provider product it was opened with. that product is the cart's
+   *  plan, so it stays bound to it here whatever the environment says later */
+  trialFee?: { cents: number; productId: string };
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
 }
 /** a keyed hash (trial-risk.ts trialKey) and when it is dropped */
@@ -123,6 +126,10 @@ export interface StoredSubscription {
   /** the operator lifted a pause at `at` and gave `lostMs` back; `pending` until the provider renews it again from the new date, or
    *  proved that it can't */
   trialResumed?: { at: number; lostMs: number; pending?: true };
+  /** its trial was paid for, for this much before tax: that is not a payment for the plan (paidFor) */
+  trialFeeCents?: number;
+  /** the provider started it before its trial's charge was seen: nothing runs until the payment comes, which plays this again */
+  feeWait?: { since: number; at: number; nextBillingAt: number | null; customerId: string | null; productId: string | null; addons: Array<{ addonId: string; quantity: number }>; lookedAt?: number };
   /** when the provider ended its subscription while the trial still ran: the plan runs here to the trial's end, then ends */
   providerEndedAt?: number;
   /** App Review's demo plan (POST /v1/billing/ops/review): never counted as revenue */
@@ -144,7 +151,11 @@ export interface StoredInvoice {
   currency: string; status: "paid" | "failed" | "refunded"; description: string; createdAt: number;
   /** as on StoredSubscription */
   mode?: BillingMode;
+  /** a paid trial's own charge: the money is real, but nobody became a customer by it */
+  trialFee?: true;
 }
+/** money paid for a plan. whoever asks whether somebody ever paid, or a plan was, asks this: a paid trial's charge is not it */
+export const paidFor = (row: Pick<StoredInvoice, "status" | "amountCents" | "trialFee">) => row.status !== "failed" && row.amountCents > 0 && !row.trialFee;
 export type BillingMode = "test" | "live";
 /** where a paying customer first came from, copied from analytics at their first payment so it outlives the raw events */
 export interface Attribution { source: string; channel: string; campaign: string | null; referrer: string | null; country: string | null; firstSeen: number | null }

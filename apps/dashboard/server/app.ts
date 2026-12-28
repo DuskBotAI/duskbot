@@ -341,7 +341,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
   auth.onAccountDeleted((_id, email) => { if (courtesy(email)) send(email, accountDeletedEmail(emailCfg, { email: email ?? "" })); });
   function billingNotice(notice: BillingNotice) {
     const cloud = notice.kind !== "receipt" && notice.cloudId ? billing.clouds.get(notice.cloudId) : null;
-    if (notice.kind === "receipt" && !opsPayment(notice.invoiceId)) analytics.track("checkout_paid", { accountId: notice.accountId, props: { amountCents: notice.amountCents } });
+    // a paid trial's charge is no payment for a plan: the plan's own first one is
+    if (notice.kind === "receipt" && !notice.trialCharge && !opsPayment(notice.invoiceId)) analytics.track("checkout_paid", { accountId: notice.accountId, props: { amountCents: notice.amountCents } });
     if (notice.kind === "receipt") { if (courtesy(emailOf(notice.accountId))) sendTo(notice.accountId, "required", receiptEmail(emailCfg, { ...notice, receiptId: notice.invoiceId, cloud: notice.cloudId !== null })); }
     else if (!courtesy(emailOf(notice.accountId))) return;
     else if (notice.kind === "payment_failed") sendTo(notice.accountId, "required", paymentFailedEmail(emailCfg, { ...notice, cloudName: cloud?.name ?? null }));
@@ -480,7 +481,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const alertsEnv = options.admin?.environment ?? (dev ? "development" : "production");
   const alerts = createAlerts({ kinds: alertsEnv === "production" ? parseAlerts((options.admin?.env ?? process.env).DUSK_ADMIN_ALERTS) : new Set(), emails: () => adminEmails, mailer: outbound, sink: analytics.sink, now, email: emailCfg,
     panelUrl: `${publicUrl}${ADMIN_PATH}`, totals: (from, to) => ({ accounts: auth.directory().accounts.length, signups: auth.directory().accounts.filter(account => account.createdAt >= from && account.createdAt < to).length,
-      paid: billing.store.state.invoices.filter(invoice => invoice.status === "paid" && invoice.createdAt >= from && invoice.createdAt < to).length, waitlist: null,
+      paid: billing.store.state.invoices.filter(invoice => invoice.status === "paid" && !invoice.trialFee && invoice.createdAt >= from && invoice.createdAt < to).length, waitlist: null,
       money: moneyDigestOf({ ...ledgerState(), accounts: new Map(auth.directory().accounts.map(account => [account.id, { email: account.email, createdAt: account.createdAt }])) }, from, to),
       clouds: cloudDigest(billing.clouds.all?.() ?? [], from, to, id => isTestAccount(emailOf(id))) }),
     churnCents: churnThreshold((options.admin?.env ?? process.env).DUSK_ALERT_CHURN_CENTS) });

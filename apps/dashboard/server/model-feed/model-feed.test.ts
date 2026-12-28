@@ -165,6 +165,15 @@ describe("the job", () => {
     expect(t.h.logs.join()).not.toContain("grok could not");
   });
 
+  it("takes the vendor's other spelling of a model for the same one", async () => {
+    const t = setup();
+    t.h.w.dev.anthropic!.models["claude-opus-5.5"] = row("claude-opus-5.5", "Claude Opus 5.5", "2026-12-20");
+    t.h.w.pages["claude-api"] += "| Claude API ID | `claude-opus-5.5` |\n";
+    await t.feed.tick();
+    expect(await bare(t)).toBe(true);
+    expect(t.reports).toEqual([]);
+  });
+
   it("refuses more new models at once than a launch day has", async () => {
     const t = setup();
     for (let i = 1; i <= 9; i++) { t.h.w.dev.xai!.models[`grok-5.${i}`] = row(`grok-5.${i}`, `Grok 5.${i}`, "2026-12-21"); t.h.w.pages.grok += `| grok-5.${i} (x) | 1M | $1 |\n`; }
@@ -265,25 +274,72 @@ describe("the served file", () => {
     t.h.now += 20_000;
     expect(await ask(t.feed)).toMatchObject({ status: 200, body: good });
     t.restart();
-    expect(await ask(t.feed)).toMatchObject({ served: true, status: 503 });
+    expect(await ask(t.feed)).toMatchObject({ status: 200, body: good });
+    const first = setup();
+    first.h.siteUp = false;
+    expect(await ask(first.feed)).toMatchObject({ served: true, status: 503 });
     t.h.siteUp = true;
     t.restart();
     const load = t.store.load;
     t.store.load = async () => { throw new Error("mongo is away"); };
     expect(await ask(t.feed)).toMatchObject({ served: true, status: 503 });
     t.store.load = load;
+    t.h.now += 20_000;
     expect(idsOf((await ask(t.feed)).body!, "claude")[0]).toBe("claude-opus-5-6");
   });
 
-  it("does not make an app wait for a store that hangs", async () => {
-    const t = setup();
-    t.store.load = () => new Promise(() => {});
+  it("does not make apps or the job wait for a store that hangs", async () => {
+    const t = setup(), load = vi.fn(() => new Promise<never>(() => {}));
+    t.store.load = load;
     vi.useFakeTimers();
     try {
       const answer = ask(t.feed);
       await vi.advanceTimersByTimeAsync(4_000);
       expect(await answer).toMatchObject({ served: true, status: 503 });
+      expect(await ask(t.feed)).toMatchObject({ served: true, status: 503 });
+      expect(load).toHaveBeenCalledTimes(1);
+      t.h.now += 20_000;
+      const round = t.feed.tick();
+      await vi.advanceTimersByTimeAsync(4_000);
+      await round;
+      expect(load).toHaveBeenCalledTimes(2);
     } finally { vi.useRealTimers(); }
+  });
+
+  it("keeps the newest list the site had when the site goes back to an earlier one, also after a restart", async () => {
+    const t = setup(), newer = siteDoc();
+    newer.updatedAt = "2026-12-20T12:00:00.000Z";
+    newer.engines.claude.models.unshift({ id: "claude-fable-9", label: "Claude Fable 9" });
+    t.h.siteText = JSON.stringify(newer);
+    await t.feed.tick();
+    const good = (await ask(t.feed)).body!;
+    t.h.siteText = JSON.stringify(siteDoc());
+    for (let n = 0; n < 3; n++) { t.h.now += 20_000; expect((await ask(t.feed)).body).toBe(good); }
+    expect(t.h.logs.filter(line => line.includes("older than"))).toHaveLength(1);
+    t.restart();
+    expect((await ask(t.feed)).body).toBe(good);
+    // a later date is an edit, also one that takes a model away
+    t.h.siteText = JSON.stringify({ ...siteDoc(), updatedAt: "2026-12-21T12:00:00.000Z" });
+    t.h.now += 20_000;
+    expect(idsOf((await ask(t.feed)).body!, "claude")).not.toContain("claude-fable-9");
+  });
+
+  it("does not lose a new model to an app that asks while it is written", async () => {
+    const t = setup(), { add, load } = t.store;
+    launch(t.h.w);
+    let asked: Promise<unknown> = Promise.resolve();
+    t.store.add = async items => {
+      const before = await load();
+      let end = () => {};
+      t.store.load = () => new Promise(resolve => { end = () => resolve(before); });
+      asked = ask(t.feed);
+      t.store.load = load;
+      await add(items);
+      setTimeout(end, 5);
+    };
+    await t.feed.tick();
+    await asked;
+    expect(idsOf((await ask(t.feed)).body!, "claude")[0]).toBe("claude-opus-5-6");
   });
 
   it("has a model whose write failed on the way back, and one another process added", async () => {
@@ -292,6 +348,7 @@ describe("the served file", () => {
     t.store.add = async items => { await add(items); t.store.load = async () => { throw new Error("gone"); }; throw new Error("timed out"); };
     await t.feed.tick();
     t.store.add = add; t.store.load = load;
+    t.h.now += 20_000;
     expect(idsOf((await ask(t.feed)).body!, "claude")[0]).toBe("claude-opus-5-6");
     await t.store.add([{ ...addition, engine: "grok", row: { id: "grok-5", label: "Grok 5", add: true } }]);
     t.h.now += HOUR;

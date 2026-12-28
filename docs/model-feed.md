@@ -55,5 +55,8 @@ site's own one (`scripts/site-release-files.ts`). It reads the latter at `/relea
 job added, so the job never makes an edit look old and its models never end up in the site's file. The served file is always one
 second newer than the site's.
 
+The account service keeps the newest list the site ever had. A site put back to an earlier day therefore takes no model away: only a
+list with a later `updatedAt` replaces it.
+
 The deploy stops when the site's list cannot be read, and when a newer checkout lacks a model the site has. To take a model away
 on purpose, name it in `feed.skip`.

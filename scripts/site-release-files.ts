@@ -78,8 +78,13 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
   const takeTheirs = !here || there.updatedAt > here.updatedAt;
   if (!takeTheirs) {
     const said = skipped(hereText!);
-    const lost = Object.entries(there.engines).flatMap(([engine, { models }]) => models.filter(row => !here.engines[engine]?.models.some(own => own.id === row.id)).map(row => `${engine}:${row.id}`)).filter(key => !said.has(key));
-    if (lost.length) throw new Error(`this checkout's models.json is newer than the site's but lacks ${lost.join(", ")}, so every app would lose it; add the row back, or name it in "feed": {"skip": [...]} to take it away on purpose`);
+    const lost = Object.entries(there.engines).flatMap(([engine, { models }]) => models.filter(row => !here.engines[engine]?.models.some(own => own.id === row.id && (own.add || !row.add))).map(row => `${engine}:${row.id}`)).filter(key => !said.has(key));
+    if (lost.length) throw new Error(`this checkout's models.json is newer than the site's but lacks ${lost.join(", ")} or its "add", so every app would lose it; add the row back, or name it in "feed": {"skip": [...]} to take it away on purpose`);
+  }
+
+  if (takeTheirs && here) {
+    const only = Object.entries(here.engines).flatMap(([engine, { models }]) => models.filter(row => !there.engines[engine]?.models.some(own => own.id === row.id)).map(row => `${engine}:${row.id}`));
+    if (only.length) log(`warning: this checkout's models.json has ${only.join(", ")}, but the site's list is newer and is kept; set updatedAt to now in both copies to ship it`);
   }
 
   let best = local;

@@ -95,6 +95,17 @@ describe("the site's release files before a deploy", () => {
     for (const stamp of [less[0], "2026-12-28T18:00:00.000Z"]) expect(await after(list(stamp, [...less[1]]), fresh)).toMatchObject({ changed: expect.stringContaining("lacks claude:model-b"), version: "0.2.43" });
     const said = list(less[0], [...less[1]], { feed: { skip: ["claude:model-b"] } });
     expect(await after(said, fresh)).toMatchObject({ changed: [], text: said });
+    // a row without its "add" is as good as gone from the pickers
+    const unmarked = JSON.stringify({ schema: 1, updatedAt: less[0], engines: { claude: { models: [{ id: "model-a", label: "model-a", add: true }, { id: "model-b", label: "model-b" }] } } });
+    expect(await after(unmarked, fresh)).toMatchObject({ changed: expect.stringContaining("claude:model-b") });
+  });
+
+  it("says which model of an older checkout does not ship", async () => {
+    const s = site("0.2.43", 44), said: string[] = [];
+    writeFileSync(join(s.rel, "models.json"), list("2026-12-12T12:00:00.000Z", ["model-a", "model-c"]));
+    const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.43"), [LIST]: fresh });
+    await syncSiteRelease({ siteDir: s.dir, fetchImpl, keys, log: line => said.push(line) });
+    expect(said).toEqual([expect.stringMatching(/claude:model-c.*updatedAt/)]);
   });
 
   it("never takes a newer version no pinned key signed", async () => {

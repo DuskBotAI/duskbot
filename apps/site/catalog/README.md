@@ -91,6 +91,9 @@ rsync -a --chmod=D755,F644 <data>/models/ contabo:/var/lib/dusk-catalog/models/
 **3. Deploy.** The code must be on `main` too, or the seo loop refuses to push. Preview first: `apps/site/deploy.sh preview`. It reads the same folder and asks nobody.
 Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.json` and one page of each family. All of them say `noindex` now.
 
+The first data is some hours old, so at first most status pages say they cannot tell. The first round goes out at 2 requests a second and takes about 40 minutes: wait with
+wave 1 until the note in `/catalog/health.json` says only a few feeds are without a fresh answer.
+
 **4. Wave 1**, as `agent` on the server, from a copy of the branch that is live:
 
 ```sh

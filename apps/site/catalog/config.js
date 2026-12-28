@@ -18,7 +18,7 @@ export const LIMITS = {
   // requests one family may have open at once; the next ones hear "try again"
   waiting: 200,
   // answers kept in memory by the thread that serves visitors
-  cacheMb: 32,
+  cacheMb: 12,
   // a broken family is started again after 1 s, then twice as long each time, up to this
   restartMs: 5 * 60_000,
   // how often the release file and the STOP file are looked at

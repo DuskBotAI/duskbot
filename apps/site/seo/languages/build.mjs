@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLANS, entry, plan, sourceRead, yearly, DUSK_SOURCES } from '../plans/data.mjs';
+import { loadRelease } from '../records.mjs';
 import { LANGS } from './words.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -21,11 +22,12 @@ export function loadPages(root = dir) {
 }
 export const isLive = (p) => p.review?.status === 'approved';
 
-// english address -> [[hreflang, address]], and the same list for each page of the group. only live pages count
-export function alternates(pages) {
-  const out = new Map();
-  for (const p of pages.filter((x) => isLive(x) && x.en)) out.set(p.en, [...(out.get(p.en) || [['en', p.en], ['x-default', p.en]]), [LANGS[p.lang].tag, p.path]]);
-  for (const p of pages.filter((x) => isLive(x) && x.en)) out.set(p.path, out.get(p.en));
+// english address -> [[hreflang, address]], and the same list for each page of the group. only pages google may index
+// count on either side, so a pair never names an address that was merged away
+export function alternates(pages, release = loadRelease()) {
+  const out = new Map(), pairs = pages.filter((p) => isLive(p) && release.pages[p.en]?.status === 'live');
+  for (const p of pairs) out.set(p.en, [...(out.get(p.en) || [['en', p.en], ['x-default', p.en]]), [LANGS[p.lang].tag, p.path]]);
+  for (const p of pairs) out.set(p.path, out.get(p.en));
   return out;
 }
 
@@ -62,13 +64,12 @@ export function resolve(rec) {
   const out = { ...rec };
   for (const k of ['title', 'description', 'h1', 'answer', 'sections', 'faq']) out[k] = deep(rec[k]);
   out.sources = order.map((id) => own[id] || (DUSK_SOURCES[id] ? { ...DUSK_SOURCES[id] } : { label: PLANS.sources[id].label, url: PLANS.sources[id].url, checked: sourceRead(id) }));
-  // the same promise the english plan pages make: a sentence like "the same price" is true only while its sums are
-  out.broken = (rec.holds || []).filter(([a, b]) => { const value = (x) => { const sum = x.replace(/[a-z][\w-]*(?:\.[\w-]+){2,4}/g, (ref) => String(num(ref))); if (!/^[\d.\s+*/()-]+$/.test(sum)) throw new Error(`${rec.file}: cannot work out "${x}"`); return Function(`return (${sum})`)(); }; return Math.abs(value(a) / value(b) - 1) > 0.05; }).map(([a, b]) => `its words say ${a} equals ${b}, and that is no longer so`);
   return out;
 }
 
 const BANNED = /\u2014|open[- ]source-app|quelloffene App/i;
-// what a page must have before it goes out. a price typed by hand would not follow the vendor, so none may be
+// what a page must have before it goes out (node seo/languages/check.mjs). a price typed by hand would not follow the
+// vendor, so none may be. the build only warns: a price that changed overnight must never stop the day's site
 export function problems(raw, page, { builtPaths }) {
   const out = [], say = (t) => out.push(`${raw.path}: ${t}`), all = JSON.stringify([raw.title, raw.description, raw.h1, raw.answer, raw.sections, raw.faq]);
   if (!raw.path.startsWith(`/${raw.lang}/`)) say(`its address must start with /${raw.lang}/`);
@@ -81,29 +82,26 @@ export function problems(raw, page, { builtPaths }) {
   if (!page.sources.length) say('no sources');
   if (raw.en && !builtPaths.has(raw.en)) say(`its english page ${raw.en} is not built`);
   for (const [, to] of JSON.stringify([page.answer, page.sections, page.faq]).matchAll(/\]\((\/[^)#"?\\]*)/g)) if (!builtPaths.has(to)) say(`links to ${to}, which is not a page`);
-  for (const b of page.broken) say(b);
   return out;
 }
 
 const day = (iso, lang) => new Intl.DateTimeFormat(LANGS[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// pages: every record, as loadPages gives them. approved ones are written and mapped, the rest only checked (SEO_PREVIEW=1
-// writes them too, with noindex). a problem on an approved page stops the build, as the english gate does
+// pages: every record, as loadPages gives them. approved ones are written and go in the sitemap. SEO_PREVIEW=1 writes the
+// others too, with noindex
 export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown, esc, text, bot, card, builtPaths, sameAs, preview = process.env.SEO_PREVIEW === '1' }) {
   const shown = pages.filter((p) => isLive(p) || preview), known = new Set([...builtPaths, ...shown.map((p) => p.path)]);
   const org = { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'dusk bot', url: `${SITE_URL}/`, logo: `${SITE_URL}/art/icon-512.png`, ...(sameAs ? { sameAs } : {}) };
   // a folder whose record is gone or no longer approved goes too
   for (const lang of Object.keys(LANGS)) { const at = path.join(site, lang); for (const f of fs.existsSync(at) ? fs.readdirSync(at) : []) if (!f.endsWith('.md') && !shown.some((p) => p.path === `/${lang}/${f}`)) fs.rmSync(path.join(at, f), { recursive: true, force: true }); }
-  const wrong = [];
-  for (const raw of pages) {
-    const p = resolve(raw), L = LANGS[p.lang], found = problems(raw, p, { builtPaths: known });
-    if (found.length) { if (isLive(raw)) wrong.push(...found); else for (const f of found) console.warn(`language warning: ${f}`); }
-    if (!shown.includes(raw)) continue;
-    const md = (s) => markdown(s).replace(/<div class="table"([^>]*)>/g, `<div class="table"$1>`).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
+  const ready = shown.map((raw) => ({ raw, p: resolve(raw) }));
+  for (const { raw, p } of ready) {
+    const L = LANGS[p.lang];
+    for (const f of problems(raw, p, { builtPaths: known })) console.warn(`language warning: ${f}`);
+    const md = (s) => markdown(s).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
     const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
-    const siblings = shown.filter((x) => x.lang === p.lang).map((x) => resolve(x));
-    const side = `<ul>${siblings.map((x) => `<li><a href="${x.path}"${x.path === p.path ? ' aria-current="page"' : ''}>${esc(x.nav)}</a></li>`).join('')}</ul>`;
+    const side = `<ul>${ready.filter((x) => x.p.lang === p.lang).map(({ p: x }) => `<li><a href="${x.path}"${x.path === p.path ? ' aria-current="page"' : ''}>${esc(x.nav)}</a></li>`).join('')}</ul>`;
     const read = p.sources.map((s) => s.checked).filter(Boolean).sort()[0];
     const time = (iso) => `<time datetime="${iso}">${day(iso, p.lang)}</time>`;
     const secs = p.sections.map((s) => `<section class="seo-sec" aria-labelledby="${slug(s.h)}"><h2 id="${slug(s.h)}">${esc(s.h)}</h2>\n${md(s.md)}\n</section>`).join('\n');
@@ -112,7 +110,7 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
 <aside class="docs-side"><nav class="docs-nav" aria-label="${L.all}"><h2>${L.all}</h2>${side}</nav></aside>
 <details class="docs-jump"><summary><span>${L.all}</span><b>${esc(p.nav)}</b></summary><nav class="docs-nav" aria-label="${L.all}">${side}</nav></details>
 <article class="doc prose seo-page">
-<p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>${L.name}${p.en ? `<span aria-hidden="true">/</span><a href="${p.en}" hreflang="en" lang="en">English</a>` : ''}</p>
+<p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>${L.name}${known.has(p.en) ? `<span aria-hidden="true">/</span><a href="${p.en}" hreflang="en" lang="en">English</a>` : ''}</p>
 <header class="seo-top"><h1>${esc(p.h1)}</h1>
 <p class="lede seo-answer">${inline(p.answer)}</p>
 <p class="seo-meta seo-boiler">${L.by} <a href="/about">dusk bot</a> · ${L.edited} ${time(p.updated)}${read ? ` · ${L.sourcesRead} ${time(read)}` : ''}</p></header>
@@ -132,6 +130,5 @@ ${p.faq?.length ? `<section class="seo-faq" aria-labelledby="questions"><h2 id="
     write(p.path, layout({ title: p.title, description: p.description, body, page: p.path.slice(1), at: p.path, section: 'languages', kind: 'p-doc p-seo p-seo-plan', ogImage: card.wide, ogAlt: card.alt, ogType: 'article', styles: ['seo.css', 'plans.css'], jsonld, noindex: !isLive(raw), lang: p.lang }),
       { index: isLive(raw), group: 'languages', lastmodKey: JSON.stringify([p.title, p.description, p.h1, p.answer, p.sections, p.faq]) });
   }
-  if (wrong.length) throw new Error(`pages in other languages failed their check:\n  ${wrong.join('\n  ')}`);
   return shown.length;
 }

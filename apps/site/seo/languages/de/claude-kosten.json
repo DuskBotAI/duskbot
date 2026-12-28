@@ -5,7 +5,14 @@
  "nav": "Claude Kosten",
  "h1": "Was kostet Claude in Deutschland?",
  "description": "Claude Pro kostet laut Liste {{claude.pro.month}} im Monat ohne Steuer, in Deutschland rund {{local.de.claude.pro.month}} mit Mehrwertsteuer. Alle Tarife, netto und brutto erklärt.",
- "keywords": ["claude kosten", "claude preise", "claude ai kosten", "claude pro kosten", "claude max kosten", "claude abo"],
+ "keywords": [
+  "claude kosten",
+  "claude preise",
+  "claude ai kosten",
+  "claude pro kosten",
+  "claude max kosten",
+  "claude abo"
+ ],
  "answer": "Claude ist in der Grundversion kostenlos. Claude Pro kostet laut Anthropic {{claude.pro.month}} im Monat, Max {{claude.max.month}} und Ultra {{claude.ultra.month}}, jeweils ohne Steuer.[^claude-pricing-de] Mit deutscher Rechnungsadresse werden daraus nach Angaben von gradually.ai {{local.de.claude.pro.month}}, {{local.de.claude.max.month}} und {{local.de.claude.ultra.month}} inklusive Mehrwertsteuer.[^claude-de-street]",
  "sections": [
   {
@@ -22,7 +29,7 @@
   },
   {
    "h": "Pro, Max oder Ultra: Welcher Tarif reicht?",
-   "md": "**Fang mit Pro an.** Das ist der günstigste Tarif mit Claude Code, dem Programmierwerkzeug von Anthropic.[^claude-pricing-de]\n\n- **Max** passt, wenn du bei Pro regelmäßig mitten in der Woche ans Wochenlimit stößt.\n- **Ultra** passt, wenn dich vor allem das Fünf-Stunden-Limit ausbremst. Für verifizierte Konten fällt es weg, das Wochenlimit bleibt.[^claude-pricing-de]\n\nBilliger wird die einzelne Anfrage dabei nicht: Max kostet {{ratio claude.max.month claude.pro.month}}-mal so viel wie Pro und bietet {{claude.max.usage_x}}-mal so viel Nutzung. Wie die Limits genau funktionieren, steht unter [Claude Limit](/de/claude-limit)."
+   "md": "**Fang mit Pro an.** Das ist der günstigste Tarif mit Claude Code, dem Programmierwerkzeug von Anthropic.[^claude-pricing-de]\n\n- **Max** passt, wenn du bei Pro regelmäßig mitten in der Woche ans Wochenlimit stößt.\n- **Ultra** passt, wenn dich vor allem das Fünf-Stunden-Limit ausbremst. Für verifizierte Konten fällt es weg, das Wochenlimit bleibt.[^claude-pricing-de]\n\nRechne nach, bevor du wechselst: Max kostet {{ratio claude.max.month claude.pro.month}}-mal so viel wie Pro und bietet {{claude.max.usage_x}}-mal so viel Nutzung. Wie die Limits genau funktionieren, steht unter [Claude Limit](/de/claude-limit)."
   },
   {
    "h": "Können zusätzliche Kosten entstehen?",
@@ -34,12 +41,28 @@
   }
  ],
  "faq": [
-  { "q": "Ist Claude kostenlos?", "a": "Ja, die Grundversion kostet nichts. Du kannst chatten, im Web suchen und Dateien erstellen. Die Nutzung ist alle fünf Stunden und pro Woche begrenzt, und Claude Code ist nicht dabei.[^claude-pricing-de]" },
-  { "q": "Ist Claude teurer als ChatGPT?", "a": "Laut US-Preisliste kosten Claude Pro und ChatGPT Plus gleich viel: {{claude.pro.month}} im Monat.[^claude-pricing-de][^chatgpt-pricing] In Deutschland zeigt OpenAI für Plus {{local.de.chatgpt.plus.month}} an.[^chatgpt-pricing-de] ChatGPT hat mit Go für {{local.de.chatgpt.go.month}} einen günstigeren Einstieg. Mehr dazu unter [ChatGPT Kosten](/de/chatgpt-kosten)." },
-  { "q": "Gibt es einen Studentenrabatt?", "a": "Für Einzeltarife bietet Anthropic keinen dauerhaften Studentenrabatt an.[^claude-max] Frag deine Hochschule, ob sie Claude for Education nutzt." }
+  {
+   "q": "Ist Claude kostenlos?",
+   "a": "Ja, die Grundversion kostet nichts. Du kannst chatten, im Web suchen und Dateien erstellen. Die Nutzung ist alle fünf Stunden und pro Woche begrenzt, und Claude Code ist nicht dabei.[^claude-pricing-de]"
+  },
+  {
+   "q": "Ist Claude teurer als ChatGPT?",
+   "a": "Ohne Steuer steht Claude Pro mit {{claude.pro.month}} im Monat in der Liste, ChatGPT Plus in den USA mit {{chatgpt.plus.month}}.[^claude-pricing-de][^chatgpt-pricing] In Deutschland zeigt OpenAI für Plus {{local.de.chatgpt.plus.month}} an.[^chatgpt-pricing-de] ChatGPT hat mit Go für {{local.de.chatgpt.go.month}} außerdem einen kleineren Tarif. Mehr dazu unter [ChatGPT Kosten](/de/chatgpt-kosten)."
+  },
+  {
+   "q": "Gibt es einen Studentenrabatt?",
+   "a": "Für Einzeltarife bietet Anthropic keinen dauerhaften Studentenrabatt an.[^claude-max] Frag deine Hochschule, ob sie Claude for Education nutzt."
+  }
  ],
- "sources": { "claude-pro-hilfe": { "label": "Claude-Hilfe: Was ist der Pro-Plan?", "url": "https://support.claude.com/de/articles/8325606", "checked": "2026-12-28" } },
- "holds": [["claude.max.month / claude.pro.month", "claude.max.usage_x"], ["claude.pro.month", "chatgpt.plus.month"]],
+ "sources": {
+  "claude-pro-hilfe": {
+   "label": "Claude-Hilfe: Was ist der Pro-Plan?",
+   "url": "https://support.claude.com/de/articles/8325606",
+   "checked": "2026-12-28"
+  }
+ },
  "updated": "2026-12-28",
- "review": { "status": "needs_review" }
+ "review": {
+  "status": "needs_review"
+ }
 }

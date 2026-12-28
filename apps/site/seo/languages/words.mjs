@@ -20,3 +20,5 @@ export const LANGS = {
     made: 'Os preços são lidos todos os dias, automaticamente, nas páginas das empresas. Se um muda lá, muda aqui. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Achou um erro? hello@dusk.bot',
   },
 };
+// an address of one of these pages
+export const isForeign = (at) => Object.keys(LANGS).some((lang) => at.startsWith(`/${lang}/`));

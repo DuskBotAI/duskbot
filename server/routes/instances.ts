@@ -103,6 +103,27 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
   };
   // One updater per executable: Claude instances can share an install, and two self-updates would race its files.
   const claudeUpdatesInFlight = new Set<string>();
+  /** Every button that updates Claude ends here, so each one updates the copy the bots run and proves it. */
+  const updateClaude = async (cli: string): Promise<{ status: number; body: Record<string, unknown> }> => {
+    if (claudeUpdatesInFlight.has(cli)) return { status: 409, body: { error: "this Claude installation is already updating" } };
+    if (busyProviderSelections().some((selection) => registry.cliTarget(selection.instanceId)?.cli === cli)) {
+      return { status: 409, body: { error: "wait for running Claude tasks to finish before updating" } };
+    }
+    claudeUpdatesInFlight.add(cli);
+    try {
+      const { version } = await updateClaudeCli(cli, cliProbeEnvironment());
+      resetPathCache();
+      const sharing = registry.entries().map((entry) => entry.instanceId).filter((id) => registry.cliTarget(id)?.cli === cli);
+      await Promise.allSettled(sharing.map((id) => registry.refreshModels(id)));
+      return { status: 200, body: { ok: true, version } };
+    } catch (error) {
+      return { status: 500, body: { error: error instanceof Error ? error.message : String(error), ...(error instanceof ClaudeUpdateError ? { command: error.command } : {}) } };
+    } finally {
+      claudeUpdatesInFlight.delete(cli);
+      // Even a failed update may have replaced the executable.
+      registry.forgetSnapshots();
+    }
+  };
   // A request the client dropped (sleep, a lost connection) keeps its install running; a repeat joins the same run.
   const installsRunning = new Map<string, number>();
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
@@ -242,6 +263,11 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           return json(res, 200, { instances: await describeInstances() });
         }
         if (action === "install") {
+          const claude = registry.cliTarget(instanceId);
+          if (claude?.driverKind === "claudeAgent" && claude.cli && (await registry.get(instanceId)?.snapshot())?.state === "available") {
+            const updated = await updateClaude(claude.cli);
+            return json(res, updated.status, updated.status === 200 ? { instances: await describeInstances() } : updated.body);
+          }
           let installed: Awaited<ReturnType<typeof registry.installRuntime>>;
           installsRunning.set(instanceId, (installsRunning.get(instanceId) ?? 0) + 1);
           try {
@@ -353,28 +379,8 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         return json(res, 400, { error: "only Claude Code instances can be updated here" });
       }
       if (!target.cli) return json(res, 409, { error: "this Claude instance has no configured executable" });
-      if (claudeUpdatesInFlight.has(target.cli)) {
-        return json(res, 409, { error: "this Claude installation is already updating" });
-      }
-      const active = busyProviderSelections().some((selection) => registry.cliTarget(selection.instanceId)?.cli === target.cli);
-      if (active) {
-        return json(res, 409, { error: "wait for running Claude tasks to finish before updating" });
-      }
-
-      claudeUpdatesInFlight.add(target.cli);
-      try {
-        const result = await updateClaudeCli(target.cli, cliProbeEnvironment());
-        resetPathCache();
-        const sharing = registry.entries().map((entry) => entry.instanceId).filter((id) => registry.cliTarget(id)?.cli === target.cli);
-        await Promise.allSettled(sharing.map((id) => registry.refreshModels(id)));
-        return json(res, 200, { ok: true, version: result.version });
-      } catch (error) {
-        return json(res, 500, { error: error instanceof Error ? error.message : String(error), ...(error instanceof ClaudeUpdateError ? { command: error.command } : {}) });
-      } finally {
-        claudeUpdatesInFlight.delete(target.cli);
-        // Even a failed update may have replaced the executable.
-        registry.forgetSnapshots();
-      }
+      const done = await updateClaude(target.cli);
+      return json(res, done.status, done.body);
     }
 
     // PATCH /api/instances/:id {cli: "/path/to/cli" | ""}: "" reverts to the driver default.

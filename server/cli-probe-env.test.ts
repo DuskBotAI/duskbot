@@ -1,7 +1,7 @@
 // A stub executable records the environment the CLI probe and the Claude update hand it. Disposable home; no network.
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -114,4 +114,12 @@ it("updates Claude Code without handing the updater any credential the server ho
   const updated = await post("/api/instances/claude/claude-update", {});
   expect(updated.body, JSON.stringify(updated.body)).toEqual({ ok: true, version: "9.9.9 (Claude Code)" });
   expectNoCredentials(join(home, "update-env.json"));
+});
+
+it("updates an installed Claude in place from the update notice too, never a second copy beside it", async () => {
+  rmSync(join(home, "update-env.json"), { force: true });
+  const updated = await post("/api/instances/claude/install", {});
+  expect(updated.status, JSON.stringify(updated.body)).toBe(200);
+  expect(existsSync(join(home, "update-env.json"))).toBe(true);
+  expect(existsSync(join(home, ".duskbot", "tools", "npm", "bin"))).toBe(false);
 });

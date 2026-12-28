@@ -168,6 +168,12 @@
   "hash": "8c1fe7797bab7b15"
  },
  {
+  "id": "ai-plans--chatgpt-go-vs-plus",
+  "seo": "/ai-plans/chatgpt-go-vs-plus",
+  "alt": "chatgpt go vs plus: an orange pixel bot beside tiles saying chatgpt go and plus, on a hill under a blue pixel sky",
+  "hash": "1617663fd81436fe"
+ },
+ {
   "id": "ai-plans--chatgpt-limits",
   "seo": "/ai-plans/chatgpt-limits",
   "alt": "what are the chatgpt plus limits?: a pink pixel bot looking at a tank that is nearly empty, another asleep, beside a tile saying Chatgpt, on a hill under a blue pixel sky",
@@ -328,6 +334,12 @@
   "seo": "/ai-plans/is-chatgpt-plus-worth-it",
   "alt": "is chatgpt plus worth it: a coral pixel bot between a tile saying Chatgpt and a coin purse, making up its mind, on a hill under a blue pixel sky",
   "hash": "a60eac2f5616c934"
+ },
+ {
+  "id": "ai-plans--is-chatgpt-pro-worth-it",
+  "seo": "/ai-plans/is-chatgpt-pro-worth-it",
+  "alt": "is chatgpt pro worth it: a pink pixel bot between a tile saying ChatGPT and a coin purse, making up its mind, on a hill under a blue pixel sky",
+  "hash": "19210ac4e21f3b64"
  },
  {
   "id": "ai-plans--is-claude-max-worth-it",
@@ -738,6 +750,12 @@
   "hash": "6d5715ad19032c04"
  },
  {
+  "id": "guides--best-chatgpt-apps",
+  "seo": "/guides/best-chatgpt-apps",
+  "alt": "best chatgpt apps: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "3ce63865101fc518"
+ },
+ {
   "id": "guides--best-computer-use-agent",
   "seo": "/guides/best-computer-use-agent",
   "alt": "what's the best computer use agent?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
@@ -768,10 +786,166 @@
   "hash": "a5281c109cf887d6"
  },
  {
+  "id": "guides--can-chatgpt-analyze-videos",
+  "seo": "/guides/can-chatgpt-analyze-videos",
+  "alt": "can chatgpt analyze videos?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "11b2362ba89d0bd2"
+ },
+ {
+  "id": "guides--can-chatgpt-edit-photos",
+  "seo": "/guides/can-chatgpt-edit-photos",
+  "alt": "can chatgpt edit photos?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "fd95250b26277d43"
+ },
+ {
+  "id": "guides--can-chatgpt-make-videos",
+  "seo": "/guides/can-chatgpt-make-videos",
+  "alt": "can chatgpt make videos?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "265d33a5e9f54dbf"
+ },
+ {
+  "id": "guides--cancel-chatgpt-subscription",
+  "seo": "/guides/cancel-chatgpt-subscription",
+  "alt": "cancel chatgpt: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "57556b530d7ce620"
+ },
+ {
+  "id": "guides--chatgpt-archived-chats",
+  "seo": "/guides/chatgpt-archived-chats",
+  "alt": "chatgpt archived chats: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "78d1412e36cd99c0"
+ },
+ {
+  "id": "guides--chatgpt-canvas",
+  "seo": "/guides/chatgpt-canvas",
+  "alt": "chatgpt canvas: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "d5c769e38cb5ad65"
+ },
+ {
+  "id": "guides--chatgpt-cover-letter",
+  "seo": "/guides/chatgpt-cover-letter",
+  "alt": "chatgpt cover letter: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "33c417c89fee4601"
+ },
+ {
+  "id": "guides--chatgpt-email",
+  "seo": "/guides/chatgpt-email",
+  "alt": "chatgpt email: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "4568eaee92c20572"
+ },
+ {
+  "id": "guides--chatgpt-family-plan",
+  "seo": "/guides/chatgpt-family-plan",
+  "alt": "does chatgpt have a family plan?: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
+  "hash": "70013f1858b3884f"
+ },
+ {
+  "id": "guides--chatgpt-flyer",
+  "seo": "/guides/chatgpt-flyer",
+  "alt": "chatgpt flyer: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b3f1678622517504"
+ },
+ {
+  "id": "guides--chatgpt-for-brainstorming",
+  "seo": "/guides/chatgpt-for-brainstorming",
+  "alt": "chatgpt for brainstorming: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "2111b47e064c2dc7"
+ },
+ {
+  "id": "guides--chatgpt-for-content-creation",
+  "seo": "/guides/chatgpt-for-content-creation",
+  "alt": "chatgpt for content creation: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "d9832c80f46c3bc3"
+ },
+ {
+  "id": "guides--chatgpt-for-small-business",
+  "seo": "/guides/chatgpt-for-small-business",
+  "alt": "chatgpt for small business: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "6a6f5042ae8a9fe2"
+ },
+ {
+  "id": "guides--chatgpt-free-trial",
+  "seo": "/guides/chatgpt-free-trial",
+  "alt": "chatgpt free trial: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "92d2e1bbfdd0f47e"
+ },
+ {
+  "id": "guides--chatgpt-gift-card",
+  "seo": "/guides/chatgpt-gift-card",
+  "alt": "chatgpt gift cards: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "39a97b94e9192406"
+ },
+ {
+  "id": "guides--chatgpt-grammar-check",
+  "seo": "/guides/chatgpt-grammar-check",
+  "alt": "proofreading with chatgpt: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "f8fed5dc28ab4d9a"
+ },
+ {
+  "id": "guides--chatgpt-image-limit",
+  "seo": "/guides/chatgpt-image-limit",
+  "alt": "chatgpt image limits: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b9ad3816b92f0ddd"
+ },
+ {
+  "id": "guides--chatgpt-not-working",
+  "seo": "/guides/chatgpt-not-working",
+  "alt": "why is my chatgpt not working?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "5e3bd17b7bbb8213"
+ },
+ {
+  "id": "guides--chatgpt-prompts",
+  "seo": "/guides/chatgpt-prompts",
+  "alt": "chatgpt prompts: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "e534e6e64bd135aa"
+ },
+ {
+  "id": "guides--chatgpt-resume-prompts",
+  "seo": "/guides/chatgpt-resume-prompts",
+  "alt": "chatgpt resume prompts: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "c61e5238963d9a08"
+ },
+ {
   "id": "guides--chatgpt-scheduled-tasks",
   "seo": "/guides/chatgpt-scheduled-tasks",
   "alt": "chatgpt scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
   "hash": "91abf7ca4f568d97"
+ },
+ {
+  "id": "guides--chatgpt-student-discount",
+  "seo": "/guides/chatgpt-student-discount",
+  "alt": "does chatgpt have a student discount?: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "37a687a9cf646d01"
+ },
+ {
+  "id": "guides--chatgpt-translate",
+  "seo": "/guides/chatgpt-translate",
+  "alt": "how do i use chatgpt translate?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "818dacda9b97760c"
+ },
+ {
+  "id": "guides--chatgpt-unusual-activity",
+  "seo": "/guides/chatgpt-unusual-activity",
+  "alt": "chatgpt unusual activity: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "505bea027005e0df"
+ },
+ {
+  "id": "guides--chatgpt-watermark",
+  "seo": "/guides/chatgpt-watermark",
+  "alt": "does chatgpt have a watermark?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "f794cbb414d5416a"
+ },
+ {
+  "id": "guides--chatgpt-without-login",
+  "seo": "/guides/chatgpt-without-login",
+  "alt": "chatgpt without login: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "5f3f04ccc30e4e95"
+ },
+ {
+  "id": "guides--chatgpt-wrapped",
+  "seo": "/guides/chatgpt-wrapped",
+  "alt": "chatgpt wrapped: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "f858d986edb8d87c"
  },
  {
   "id": "guides--claude-api-pricing",
@@ -996,10 +1170,34 @@
   "hash": "56d13e173ef9897b"
  },
  {
+  "id": "guides--delete-chatgpt-account",
+  "seo": "/guides/delete-chatgpt-account",
+  "alt": "delete your chatgpt account: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "f1d1d6105c436370"
+ },
+ {
+  "id": "guides--delete-chatgpt-history",
+  "seo": "/guides/delete-chatgpt-history",
+  "alt": "delete chatgpt history: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "11f746e1a792b34a"
+ },
+ {
   "id": "guides--discord-ai-bot",
   "seo": "/guides/discord-ai-bot",
   "alt": "discord ai bot: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
   "hash": "f7e2f6a3e1f49941"
+ },
+ {
+  "id": "guides--does-copilot-use-chatgpt",
+  "seo": "/guides/does-copilot-use-chatgpt",
+  "alt": "does copilot use chatgpt?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "e9829daa232cff46"
+ },
+ {
+  "id": "guides--export-chatgpt",
+  "seo": "/guides/export-chatgpt",
+  "alt": "export chatgpt: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "88965b574015c05b"
  },
  {
   "id": "guides--gemini-scheduled-actions",
@@ -1026,10 +1224,22 @@
   "hash": "2f28df01491a4cbd"
  },
  {
+  "id": "guides--how-accurate-is-chatgpt",
+  "seo": "/guides/how-accurate-is-chatgpt",
+  "alt": "how accurate is chatgpt?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "7d2abe3461f4f0a7"
+ },
+ {
   "id": "guides--how-much-does-an-ai-agent-cost",
   "seo": "/guides/how-much-does-an-ai-agent-cost",
   "alt": "how much an ai agent costs: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
   "hash": "6fdb5dd25cbf145c"
+ },
+ {
+  "id": "guides--how-much-water-does-chatgpt-use",
+  "seo": "/guides/how-much-water-does-chatgpt-use",
+  "alt": "how much water does chatgpt use?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "5303fde3a081a5fa"
  },
  {
   "id": "guides--install-claude-code",
@@ -1054,6 +1264,12 @@
   "seo": "/guides/install-codex-cli",
   "alt": "install codex cli: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
   "hash": "ae6316b52084f70d"
+ },
+ {
+  "id": "guides--is-chatgpt-safe",
+  "seo": "/guides/is-chatgpt-safe",
+  "alt": "is chatgpt safe to use?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "0ef1735c441283b6"
  },
  {
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
@@ -1206,6 +1422,12 @@
   "hash": "527dc7b16bb0c424"
  },
  {
+  "id": "guides--things-to-never-tell-chatgpt",
+  "seo": "/guides/things-to-never-tell-chatgpt",
+  "alt": "what should you never tell chatgpt?: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "944f0bd7b867816b"
+ },
+ {
   "id": "guides--uninstall-claude-code",
   "seo": "/guides/uninstall-claude-code",
   "alt": "how do i uninstall claude code?: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
@@ -1240,6 +1462,12 @@
   "seo": "/guides/what-is-mcp",
   "alt": "what is mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
   "hash": "b09e27549c9749b2"
+ },
+ {
+  "id": "guides--why-is-chatgpt-so-slow",
+  "seo": "/guides/why-is-chatgpt-so-slow",
+  "alt": "why is chatgpt so slow?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "bb2392a17dad8142"
  },
  {
   "id": "integrations--airtable",

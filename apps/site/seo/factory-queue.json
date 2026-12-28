@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 100,
+ "ready": 138,
  "pages": [
   {
    "order": 1,
@@ -6601,7 +6601,917 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/cancel-chatgpt-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-chatgpt-subscription.json",
+   "cluster": "chatgpt help",
+   "search": "how to cancel chatgpt subscription",
+   "volume": 22200,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "cancel chatgpt plus",
+    "how to cancel chatgpt subscription on iphone",
+    "how to cancel chatgpt subscription on android",
+    "chatgpt refund",
+    "how to unsubscribe from chatgpt"
+   ],
+   "must_have": "Reader wants to stop paying, now, and is often looking in the wrong place because they paid through a store. Must have: a first table \"how you paid -> where you cancel -> who refunds\" with how to tell which one billed you (the receipt); steps for web, iPhone, Android with exact menu names; the 24",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 151,
+   "page": "/guides/chatgpt-translate",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-translate.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt translate",
+   "volume": 22200,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "chat gpt translate",
+    "chatgpt translator",
+    "chatgpt translate vs google translate",
+    "is chatgpt good at translating"
+   ],
+   "must_have": "The search is for the tool at chatgpt.com/translate and for how to translate well with ChatGPT. Give the address in the first lines, say what the page does and its limits as read today (languages in the menu, the three rewrite buttons). Count the languages from the source text yourself, carefully,",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 152,
+   "page": "/guides/chatgpt-free-trial",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-free-trial.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt free trial",
+   "volume": 18100,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "chatgpt plus free trial",
+    "chatgpt free trial 2026",
+    "chatgpt pro free trial",
+    "how to get chatgpt plus for free",
+    "chatgpt go free trial"
+   ],
+   "must_have": "Answer: there is no trial that everyone can get; OpenAI gives trials to selected accounts through invites, partner codes and campaigns, and shows them in the app or by email. Must have: a dated table of every route we can source (invite, partner or carrier code, student offer with its closing date,",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 153,
+   "page": "/guides/can-chatgpt-make-videos",
+   "type": "guide",
+   "record": "seo/pages/guide/can-chatgpt-make-videos.json",
+   "cluster": "chatgpt help",
+   "search": "can chatgpt make videos",
+   "volume": 12100,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "can chatgpt create videos",
+    "chatgpt video generator",
+    "is sora still available",
+    "chatgpt make video from photo"
+   ],
+   "must_have": "Answer: not realistic video by itself since Sora closed (give the dates). What it can do today: looping GIFs from a prompt or a still photo, animations and sound through Work or Codex on paid plans if the sources say so, and video through plugins made by other companies (name them only if the",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 154,
+   "page": "/guides/chatgpt-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-prompts.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt prompts",
+   "volume": 12100,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "best chatgpt prompts",
+    "chatgpt prompts for work",
+    "good chatgpt prompts",
+    "useful chatgpt prompts"
+   ],
+   "must_have": "The reader wants prompts to copy that work on a weekday, not 100 one-liners. Give 15 to 20 strong, reusable ones for work, grouped by the job (decide, write, read a long document, meetings, numbers and spreadsheets, learn something, plan a week, review my work), each in its own code block with",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 155,
+   "page": "/ai-plans/chatgpt-go-vs-plus",
+   "type": "plan-choice",
+   "record": "seo/pages/plan-choice/chatgpt-go-vs-plus.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt go vs plus",
+   "volume": 8100,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt go vs plus vs pro",
+    "chatgpt go or plus",
+    "difference between chatgpt go and plus",
+    "is chatgpt go worth it"
+   ],
+   "must_have": "Plan choice page. Use the plan tokens and named sources exactly as example-plan.json does ({{chatgpt.go.month}}, [^chatgpt-pricing], show tables): never type a price. Decide outright: Go for more images, uploads and voice than free with plain text chat; Plus for the advanced models, no ads, Codex",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 156,
+   "page": "/guides/how-much-water-does-chatgpt-use",
+   "type": "guide",
+   "record": "seo/pages/guide/how-much-water-does-chatgpt-use.json",
+   "cluster": "chatgpt help",
+   "search": "how much water does chatgpt use",
+   "volume": 8100,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "chatgpt water usage",
+    "how much water does ai use",
+    "how much water does chatgpt use per question",
+    "does chatgpt waste water"
+   ],
+   "must_have": "Sourced ranges only. The new thing: OpenAI's own report of 9 December 2026 (median, average, 90th percentile; at the data centre and for electricity). Must have: a table of the published estimates (OpenAI 2026; Altman 2025; Google for Gemini 2025, a different product; the Li and Ren paper behind",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 157,
+   "page": "/guides/chatgpt-wrapped",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-wrapped.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt wrapped",
+   "volume": 6600,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "your year with chatgpt",
+    "chatgpt wrapped 2026",
+    "chatgpt year in review",
+    "how to get chatgpt wrapped"
+   ],
+   "must_have": "Dated 29 December 2026. Say whether the 2026 official recap is out: only what the sources read today show (the release notes hold the 2025 one, \"Your Year with ChatGPT\"; look at the date and the countries and the conditions; news pages say what is known for 2026). Must have: how to look for it in",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 158,
+   "page": "/guides/delete-chatgpt-account",
+   "type": "guide",
+   "record": "seo/pages/guide/delete-chatgpt-account.json",
+   "cluster": "chatgpt help",
+   "search": "how to delete chatgpt account",
+   "volume": 6600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "delete chatgpt account",
+    "how to delete chatgpt account on iphone",
+    "can i delete my chatgpt account and start again",
+    "what happens when you delete your chatgpt account"
+   ],
+   "must_have": "Must have: a \"do these first\" checklist in the right order (export, wait for the file, cancel a store subscription, check anything else on the same OpenAI login such as API or Ads), steps for web, iPhone, Android, and the privacy portal when you cannot sign in; what is deleted when, and what can be",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 159,
+   "page": "/guides/why-is-chatgpt-so-slow",
+   "type": "guide",
+   "record": "seo/pages/guide/why-is-chatgpt-so-slow.json",
+   "cluster": "chatgpt help",
+   "search": "why is chatgpt so slow",
+   "volume": 8100,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "chatgpt slow",
+    "chatgpt running slow",
+    "why is chatgpt taking so long",
+    "chatgpt lagging"
+   ],
+   "must_have": "Three different slownesses with different fixes: the page lags while typing or scrolling (a long chat in the browser), the answer starts late (thinking mode, search, deep research, peak time), everything is slow or stuck (outage, network, VPN, extension). Must have a table that lets the reader tell",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 160,
+   "page": "/guides/chatgpt-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-student-discount.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt student discount",
+   "volume": 6600,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "chatgpt plus student discount",
+    "chatgpt for students",
+    "does chatgpt have a student discount",
+    "chatgpt edu"
+   ],
+   "must_have": "Answer with today's state first: no standing student price; the 2026 back to school offer (four free months of Plus, US, SheerID) closed to new people on 31 October 2026, those verified by then can still finish. Then what a student can use now: anything live for students in the sources (read",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 161,
+   "page": "/guides/delete-chatgpt-history",
+   "type": "guide",
+   "record": "seo/pages/guide/delete-chatgpt-history.json",
+   "cluster": "chatgpt help",
+   "search": "how to delete chatgpt history",
+   "volume": 5400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "delete all chats chatgpt",
+    "clear chatgpt history",
+    "how to delete chatgpt chats",
+    "delete chatgpt memory"
+   ],
+   "must_have": "Must have: one chat and all chats, web, iPhone and Android with their different button names (Delete all, Delete all chats, Clear chat history); a table \"what you delete -> what stays behind\" (memory, files in Library or Space, shared links, project files, connected apps' own data); so the full",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 162,
+   "page": "/guides/is-chatgpt-safe",
+   "type": "guide",
+   "record": "seo/pages/guide/is-chatgpt-safe.json",
+   "cluster": "chatgpt help",
+   "search": "is chatgpt safe",
+   "volume": 6600,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "is chatgpt safe to use",
+    "is chatgpt private",
+    "is chatgpt safe for kids",
+    "can chatgpt be trusted with personal information"
+   ],
+   "must_have": "Answer: safe enough for everyday use, with specific things that are not private by default. Not a scare page and not an advert. Must have a table of the real risks (your chats train the models by default on personal plans; people can review some chats; shared links; a hacked account; wrong answers;",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 163,
+   "page": "/guides/chatgpt-for-content-creation",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-for-content-creation.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt for content creation",
+   "volume": 4400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt for content creators",
+    "how to use chatgpt for content creation",
+    "chatgpt content ideas",
+    "chatgpt for social media"
+   ],
+   "must_have": "For one person or a small team who post every week. Build it around one worked week: one source (a talk, a customer question, a voice note) becomes an article, a short script, three posts and a newsletter, with the prompt for each step. Must have: how to give it your voice with real samples in a",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 164,
+   "page": "/guides/chatgpt-resume-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-resume-prompts.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt resume prompts",
+   "volume": 4400,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "chatgpt prompts for resume",
+    "chatgpt resume",
+    "how to use chatgpt to write a resume",
+    "best chatgpt prompts for resume"
+   ],
+   "must_have": "Prompts in the order a person would use them on one evening: get the facts out by interview (ChatGPT asks, you answer), read the job ad and list what it asks for, match with honest gaps, rewrite bullets with the number you really have, cut to one page, plain text version for application forms,",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 165,
+   "page": "/guides/chatgpt-cover-letter",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-cover-letter.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt cover letter",
+   "volume": 4400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt cover letter prompt",
+    "how to write a cover letter with chatgpt",
+    "can employers tell if you use chatgpt for a cover letter"
+   ],
+   "must_have": "Goal: a letter that sounds like the person and fits in half a page. One main prompt that first asks for the three things only the applicant knows (why this employer, one story with a result, one honest gap) and only then writes; a rewrite prompt that strips the phrases that give AI letters away",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 166,
+   "page": "/guides/chatgpt-not-working",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-not-working.json",
+   "cluster": "chatgpt help",
+   "search": "why is my chatgpt not working",
+   "volume": 4400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "chatgpt not working",
+    "chatgpt not loading",
+    "chatgpt something went wrong",
+    "chatgpt network error"
+   ],
+   "must_have": "Lead: is it everyone or only you? /is-chatgpt-down on our site shows the live state, link it once at the top. Then a lookup table by the exact message on the screen (from the troubleshooting article) with what it means and the first fix. Then the ten minute order for \"it just won't load\": other",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 167,
+   "page": "/guides/chatgpt-grammar-check",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-grammar-check.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt grammar check",
+   "volume": 5400,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "chatgpt grammar checker",
+    "can chatgpt check grammar",
+    "chatgpt proofread",
+    "chatgpt vs grammarly"
+   ],
+   "must_have": "The known failure: ask ChatGPT to fix grammar and it rewrites your voice. Lead with the prompt that stops it (change only errors, list every change, leave the rest word for word) and what to paste where. Must have: 5 or 6 prompts for different needs (errors only; a list of changes with the rule;",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 168,
+   "page": "/guides/chatgpt-canvas",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-canvas.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt canvas",
+   "volume": 2900,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "what is chatgpt canvas",
+    "how to use canvas in chatgpt",
+    "chatgpt canvas not working",
+    "where is canvas in chatgpt"
+   ],
+   "must_have": "The honest news: canvas has been taken out of newer models; writing blocks and code blocks replaced it (find the date and wording in the release notes, and which models could still open it, and whether those have since been retired: read the model retirement sources). Many guides still describe the",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 169,
+   "page": "/guides/can-chatgpt-analyze-videos",
+   "type": "guide",
+   "record": "seo/pages/guide/can-chatgpt-analyze-videos.json",
+   "cluster": "chatgpt help",
+   "search": "can chatgpt analyze videos",
+   "volume": 2400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "can chatgpt watch videos",
+    "can chatgpt summarize youtube videos",
+    "chatgpt video analysis",
+    "can chatgpt transcribe video"
+   ],
+   "must_have": "Answer: yes for a file you upload, on paid plans with the named model in Work or Codex; give format and size. A YouTube link is a different thing: say only what the sources support, and give the way that works for everyone: paste the transcript (how to open it on YouTube). Must have: table of plan",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 170,
+   "page": "/guides/chatgpt-family-plan",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-family-plan.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt family plan",
+   "volume": 2900,
+   "difficulty": 5,
+   "ready": true,
+   "also": [
+    "does chatgpt have a family plan",
+    "can you share chatgpt plus",
+    "chatgpt plus family sharing",
+    "chatgpt parental controls"
+   ],
+   "must_have": "Answer: no family plan as of today (only if the pricing page and help show none), and one account is for one person under the terms: quote the rule in a few words with its source. Must have: a cost table for a household of 2, 3 and 4 with tokens for prices ({{plans.chatgpt.go.month}} and so on; use",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 171,
+   "page": "/guides/chatgpt-flyer",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-flyer.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt flyer",
+   "volume": 2900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "can chatgpt make a flyer",
+    "chatgpt flyer maker",
+    "how to make a flyer with chatgpt",
+    "chatgpt poster"
+   ],
+   "must_have": "Steps to a flyer you can really print. Must have: decide the size first (US letter, A4, Instagram) and the words first; a copyable prompt with the exact text in quotes, sizes and empty space; the templates route in Images; fixing one word with a comment instead of starting again; what goes wrong",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 172,
+   "page": "/guides/can-chatgpt-edit-photos",
+   "type": "guide",
+   "record": "seo/pages/guide/can-chatgpt-edit-photos.json",
+   "cluster": "chatgpt help",
+   "search": "can chatgpt edit photos",
+   "volume": 2400,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "chatgpt photo editor",
+    "how to edit photos with chatgpt",
+    "can chatgpt edit pictures",
+    "chatgpt remove background"
+   ],
+   "must_have": "Answer: yes on every plan, upload and say what to change; and the catch: it draws the picture again, so faces and small text can shift. Must have: steps web and phone (comment on a spot, Remove brush, Resize), table of jobs it does well and badly (remove a person, background, colour, old photo",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 173,
+   "page": "/guides/chatgpt-watermark",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-watermark.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt watermark",
+   "volume": 2400,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "does chatgpt have a watermark",
+    "chatgpt watermark remover",
+    "chatgpt text watermark",
+    "chatgpt image watermark"
+   ],
+   "must_have": "Fresh news most pages have wrong. Text: invisible statistical watermark on eligible ChatGPT and Codex text in the European Union only, since 2 December 2026; not elsewhere by default; opt-in for the API; the detector is not public. Images: C2PA data plus SynthID, and a public checker at",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 174,
+   "page": "/guides/chatgpt-gift-card",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-gift-card.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt gift card",
+   "volume": 1900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "openai gift card",
+    "can you gift chatgpt plus",
+    "chatgpt plus gift",
+    "where to buy chatgpt gift card"
+   ],
+   "must_have": "Must have: yes they exist; where sold (from the source only), amounts, which countries, what they can and cannot pay for (subscription, credits, API?), whether they expire, how to redeem step by step, what happens when the balance runs out or if the person pays through Apple or Google; gifting",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 175,
+   "page": "/guides/chatgpt-email",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-email.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt email",
+   "volume": 2400,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "chatgpt email writer",
+    "can chatgpt write emails",
+    "can chatgpt send emails",
+    "chatgpt gmail"
+   ],
+   "must_have": "Two needs: write a good email, and let ChatGPT read or send from your inbox. Must have: one main prompt (who, what you want them to do, what they already know, length, tone) and five short ones for the hard emails (say no, chase an unpaid invoice, answer an angry customer, ask for a favour, shorten",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 176,
+   "page": "/guides/how-accurate-is-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/how-accurate-is-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "how accurate is chatgpt",
+   "volume": 2900,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "is chatgpt accurate",
+    "is chatgpt reliable",
+    "can chatgpt be wrong",
+    "chatgpt accuracy rate"
+   ],
+   "must_have": "No single accuracy number exists: say so first, then give the best measured ones with what they tested, when and which version, in a table (BBC and EBU study of news answers; OpenAI's own numbers for the current models if a source gives them; SimpleQA type tests; Vectara's summarising test only for",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 177,
+   "page": "/guides/things-to-never-tell-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/things-to-never-tell-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "things to never tell chatgpt",
+   "volume": 2400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "what not to tell chatgpt",
+    "what not to share with chatgpt",
+    "never tell chatgpt",
+    "what should you not ask chatgpt"
+   ],
+   "must_have": "A list with reasons and, for each, what to paste instead: that swap is what other lists lack. Items: passwords and codes, full card and bank numbers, ID numbers, other people's private details, employer secrets and client files on a personal account, medical records with your name on, anything",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 178,
+   "page": "/guides/chatgpt-for-small-business",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-for-small-business.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt for small business",
+   "volume": 2400,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "how to use chatgpt for small business",
+    "chatgpt business plan for small business",
+    "chatgpt small business ideas"
+   ],
+   "must_have": "For an owner with one to ten people. Must have: what OpenAI's own small business program is, who can join and until when; which plan for one person, two to five, and why (Business keeps your data out of training by default; use price tokens {{plans.chatgpt.business.month}} and so on); five jobs",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 179,
+   "page": "/guides/chatgpt-unusual-activity",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-unusual-activity.json",
+   "cluster": "chatgpt help",
+   "search": "unusual activity detected chatgpt",
+   "volume": 1900,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "our systems have detected unusual activity",
+    "chatgpt unusual activity detected from your device",
+    "chatgpt suspicious activity detected"
+   ],
+   "must_have": "Two different messages people mix up: \"unusual activity detected from your device, try again later\" (a block on the connection or request) and the suspicious activity alert on the account (someone may be in it, features limited). Must have a table to tell them apart, then the order of fixes for",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 180,
+   "page": "/guides/chatgpt-for-brainstorming",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-for-brainstorming.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt for brainstorming",
+   "volume": 1900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt brainstorming prompts",
+    "brainstorm with chatgpt",
+    "how to use chatgpt to brainstorm"
+   ],
+   "must_have": "The known failure: the first ten ideas are the ones everybody gets. Must have: a 20 minute session in five steps with the prompt for each: write your own five first, ask for constraints, go wide with rules that force difference (ban the obvious ones by name, change one constraint at a time, borrow",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 181,
+   "page": "/guides/chatgpt-image-limit",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-image-limit.json",
+   "cluster": "chatgpt help",
+   "search": "how many images can i generate with chatgpt free",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt image limit",
+    "chatgpt free image limit",
+    "how many images can chatgpt plus generate",
+    "chatgpt image generation limit reset"
+   ],
+   "must_have": "Honest answer first: OpenAI does not publish a number for free as of today; it says limited, and the app shows the time you can try again. Do not give a number from blogs as fact; you may say that numbers going round (name one or two with their source and date if you open them) disagree. Must have:",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 182,
+   "page": "/ai-plans/is-chatgpt-pro-worth-it",
+   "type": "plan-choice",
+   "record": "seo/pages/plan-choice/is-chatgpt-pro-worth-it.json",
+   "cluster": "chatgpt help",
+   "search": "is chatgpt pro worth it",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "chatgpt pro worth it",
+    "should i get chatgpt pro",
+    "chatgpt pro 100 vs 200",
+    "is chatgpt pro worth $200"
+   ],
+   "must_have": "Plan choice page. Use the plan tokens and named sources exactly as example-plan.json does; never type a price. There is already /ai-plans/chatgpt-plus-vs-pro (what the difference is, breaking even through API credit, which tier). This one answers: is Pro worth it for ME, with a test the reader can",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 183,
+   "page": "/guides/export-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/export-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt export",
+   "volume": 1900,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "how to export chatgpt data",
+    "export chatgpt conversations",
+    "download chatgpt history",
+    "export chatgpt chat to pdf"
+   ],
+   "must_have": "Two needs: everything (the data export) and one chat (as PDF, text or Word). Must have: steps for the full export, what arrives, how long, how long the link lives, which plans cannot; what is in the zip and what is not, as far as the source says; how to read conversations.json without code (open",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 184,
+   "page": "/guides/chatgpt-archived-chats",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-archived-chats.json",
+   "cluster": "chatgpt help",
+   "search": "how to find archived chats in chatgpt",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "where are archived chats in chatgpt",
+    "how to unarchive chatgpt",
+    "chatgpt archived chats on iphone",
+    "how to find old chats in chatgpt"
+   ],
+   "must_have": "Answer in the first sentence with the menu path for web, iPhone and Android (they differ). Must have: table by device: path, how to unarchive, how to delete; search finds archived chats too: how; if the chat is not there: other account or workspace, locked chats, project, temporary chat, deleted",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 185,
+   "page": "/guides/chatgpt-without-login",
+   "type": "guide",
+   "record": "seo/pages/guide/chatgpt-without-login.json",
+   "cluster": "chatgpt help",
+   "search": "chatgpt without login",
+   "volume": 2400,
+   "difficulty": 29,
+   "ready": true,
+   "also": [
+    "chatgpt no login",
+    "use chatgpt without account",
+    "chatgpt free without login",
+    "chatgpt without signing up"
+   ],
+   "must_have": "Answer: yes, open chatgpt.com and type, in supported regions; if it asks you to log in, that is OpenAI's choice for that moment or place. Must have: table signed out against a free account (text, search, images, uploads, voice, history, memory, limits: only what the sources state, say \"not stated\"",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 186,
+   "page": "/guides/best-chatgpt-apps",
+   "type": "guide",
+   "record": "seo/pages/guide/best-chatgpt-apps.json",
+   "cluster": "chatgpt help",
+   "search": "best chatgpt apps",
+   "volume": 1600,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "chatgpt apps",
+    "best apps in chatgpt",
+    "best chatgpt plugins",
+    "chatgpt app directory"
+   ],
+   "must_have": "People mean the apps (now plugins) you connect inside ChatGPT. Settle the words first in one line (apps, plugins, connectors: what OpenAI calls them today). Then a chosen list of 8 to 10 that exist in OpenAI's own sources, by job: what it does, what to ask first (a copyable request), whether it can",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 187,
+   "page": "/guides/does-copilot-use-chatgpt",
+   "type": "guide",
+   "record": "seo/pages/guide/does-copilot-use-chatgpt.json",
+   "cluster": "chatgpt help",
+   "search": "does copilot use chatgpt",
+   "volume": 1600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "is copilot chatgpt",
+    "does microsoft copilot use chatgpt",
+    "is copilot the same as chatgpt",
+    "what model does copilot use"
+   ],
+   "must_have": "Answer: Copilot uses OpenAI's models, the same family that runs ChatGPT, but it is Microsoft's own product and not ChatGPT; and for work Copilot can also use Anthropic's Claude. Be exact and dated on which model is in which Copilot, from Microsoft's own pages. Must have: table of the Copilots",
+   "facts": [
+    "products.chatgpt",
+    "plans.chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 100
+ "written": 138
 }

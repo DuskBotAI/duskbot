@@ -1,0 +1,180 @@
+// what we know: one file per feed on disk (parts, notices, planned work) and a small summary of each in memory. it asks the
+// feeds on a fixed budget, keeps the last good answer when one fails, and never throws out of here
+import fs from 'node:fs';
+import path from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { KINDS } from './formats.js';
+
+export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
+export const BUDGET = {
+  popular: 100, popularEvery: MIN, every: 5 * MIN, // the 100 most looked for each minute, everyone else each five
+  atOnce: 8,                                       // requests open at the same time, all hosts together
+  timeout: 9000, most: 3_000_000,                  // one answer: seconds and bytes
+  listGap: 10 * MIN, listEvery: DAY,               // the long list: when something moved, and once a day
+  longest: 2 * HOUR,                               // the wait after many errors in a row
+  keepDays: 400, keepMost: 600,                    // notices kept for each feed
+  diskMb: 1500,                                    // nothing new is written past this
+};
+const UA = 'ai-status-reader/1.0', SAVE = 2 * MIN;
+
+function createReader(limit) {
+  let worker = null, n = 0; const waiting = new Map();
+  const end = (why) => { const w = worker; worker = null; for (const x of waiting.values()) x.fail(new Error(why)); waiting.clear(); return w?.terminate(); };
+  function begin() {
+    const w = new Worker(new URL('./reader.js', import.meta.url), { resourceLimits: { maxOldGenerationSizeMb: 96, stackSizeMb: 4 }, env: {} });
+    w.on('message', (m) => { const x = waiting.get(m.n); if (!x) return; waiting.delete(m.n); if (m.error) x.fail(new Error(m.error)); else x.done(m.out); });
+    w.on('error', (err) => { if (w === worker) end(`the reader stopped (${err.code || err.name})`); }); w.on('exit', () => { if (w === worker) end('the reader stopped'); });
+    w.unref(); return w;
+  }
+  return {
+    read: (kind, name, text, source, parts) => new Promise((resolve, reject) => {
+      worker ||= begin(); const k = ++n, late = setTimeout(() => end('took too long to read'), limit);
+      waiting.set(k, { done: (v) => { clearTimeout(late); resolve(v); }, fail: (e) => { clearTimeout(late); reject(e); } });
+      worker.postMessage({ n: k, kind, name, text, source, parts });
+    }),
+    stop: () => end('stopping'),
+  };
+}
+
+export const blank = () => ({ v: 1, parts: null, names: null, inc: [], planned: [], full: false, from: null, months: [], site: '' });
+// a file made by an older or a broken run must not take the pages down with it
+const sound = (d) => d?.v === 1 && Array.isArray(d.inc) && (d.parts === null || Array.isArray(d.parts)) && Array.isArray(d.planned);
+
+export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, budget = {}, onChange = () => {}, extra = {} }) {
+  const B = { ...BUDGET, ...budget }, reader = createReader(5000), folder = path.join(dir, 's'), stateFile = path.join(dir, 'state.json');
+  const ids = Object.keys(sources), meta = new Map(ids.map((id) => [id, { okAt: 0, triedAt: 0, fails: 0, error: '', since: 0, listAt: 0, tags: {}, sig: '', next: 0, retry: 0 }]));
+  const busy = new Set(), files = new Map(), warned = new Set(); let since = 0, running = 0, timer = null, stopped = false, savedAt = 0, dirty = false, used = 0, saving = null, movedAt = 0;
+  const load_ = { asked: 0, bytes: 0, same: 0, failed: 0, from: 0 };
+  const once = (what) => { if (!warned.has(what)) { warned.add(what); log.warn(`statusbook: ${what}`); } };
+  const fileOf = (id) => path.join(folder, `${id}.json`);
+
+  // the last 80 files read stay in memory
+  function get(id) {
+    const have = files.get(id); if (have) { files.delete(id); files.set(id, have); return have; }
+    let d; try { d = JSON.parse(fs.readFileSync(fileOf(id), 'utf8')); if (!sound(d)) throw new Error('not in shape'); } catch (err) { if (err.code !== 'ENOENT') once(`${id}: its file could not be read (${err.code || err.message}); starting a new one`); d = blank(); }
+    files.set(id, d); if (files.size > 80) files.delete(files.keys().next().value);
+    return d;
+  }
+  function put(id, d) {
+    files.delete(id); files.set(id, d); movedAt = now();
+    if (used > B.diskMb * 1e6) return once('the disk budget is used up; new notices are kept in memory only');
+    const body = JSON.stringify(d), tmp = `${fileOf(id)}.${process.pid}.new`;
+    try { fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(tmp, body, { mode: 0o644 }); fs.renameSync(tmp, fileOf(id)); } catch (err) { once(`${id}: could not be saved (${err.code || err.message})`); try { fs.rmSync(tmp, { force: true }); } catch {} }
+  }
+  function load() {
+    try {
+      const s = JSON.parse(fs.readFileSync(stateFile, 'utf8')); since = Number(s.since) || 0; Object.assign(extra, s.extra || {});
+      for (const [id, m] of Object.entries(s.src || {})) if (meta.has(id)) Object.assign(meta.get(id), { okAt: m[0] || 0, since: m[1] || 0, listAt: m[2] || 0, tags: m[3] || {}, sig: m[4] || '', fails: m[5] || 0, error: m[6] || '', triedAt: m[7] || 0 });
+    } catch (err) { if (err.code !== 'ENOENT') once(`the state could not be read (${err.code || err.message}); starting a new one`); }
+    try { used = fs.readdirSync(folder).reduce((n, f) => n + (fs.statSync(path.join(folder, f), { throwIfNoEntry: false })?.size || 0), 0); } catch { used = 0; }
+    for (const id of ids) movedAt = Math.max(movedAt, meta.get(id).listAt);
+  }
+  function save(force = false) {
+    if (!force && now() - savedAt < SAVE) return saving;
+    if (!dirty || saving) return saving;
+    dirty = false; savedAt = now();
+    const body = JSON.stringify({ v: 1, since, extra, src: Object.fromEntries(ids.map((id) => { const m = meta.get(id); return [id, [m.okAt, m.since, m.listAt, m.tags, m.sig, m.fails, m.error, m.triedAt]]; })) }), tmp = `${stateFile}.${process.pid}.new`;
+    return (saving = (async () => { await fs.promises.mkdir(dir, { recursive: true }); await fs.promises.writeFile(tmp, body, { mode: 0o644 }); await fs.promises.rename(tmp, stateFile); })().catch((err) => once(`the state could not be saved (${err.code || err.name})`)).finally(() => { saving = null; }));
+  }
+
+  // the text of one address, or null when it is the same as last time
+  async function text(id, name, url) {
+    const m = meta.get(id), tag = m.tags[name], headers = { 'user-agent': UA, accept: 'application/json, application/atom+xml, application/rss+xml, application/xml;q=0.9, */*;q=0.1', 'accept-encoding': 'gzip, br' };
+    if (tag?.[0]) headers['if-none-match'] = tag[0]; if (tag?.[1]) headers['if-modified-since'] = tag[1];
+    load_.from ||= now(); load_.asked++;
+    const res = await ask(url, { headers, redirect: 'error', signal: AbortSignal.timeout(B.timeout) });
+    if (res.status === 304) { load_.same++; return null; }
+    if (!res.ok) { res.body?.cancel().catch(() => {}); throw Object.assign(new Error(`answered ${res.status}`), { wait: (Number(res.headers.get('retry-after')) || 0) * 1000 }); }
+    let size = 0; const chunks = [];
+    for await (const c of res.body) { size += c.length; if (size > B.most) throw new Error('answer too big'); chunks.push(c); }
+    load_.bytes += size;
+    const b = Buffer.concat(chunks), t = b[0] === 0xfe && b[1] === 0xff ? b.subarray(0, b.length & ~1).swap16().toString('utf16le') : b[0] === 0xff && b[1] === 0xfe ? b.toString('utf16le') : b.toString('utf8');
+    return { t, tag: [res.headers.get('etag') || '', res.headers.get('last-modified') || ''] };
+  }
+
+  // notices that are known already keep what only the older answer had (parts, more of the story)
+  function merge(d, fresh) {
+    const have = new Map(d.inc.map((i) => [i.id, i])); let moved = false;
+    for (const i of fresh) {
+      const was = have.get(i.id), next = was ? { ...was, ...i, p: i.p || was.p, impact: i.impact || was.impact, up: i.up.length >= was.up.length || i.up[0]?.[0] > was.up[0]?.[0] ? i.up : was.up } : i;
+      if (was && i.unsure && !was.unsure && was.end !== null) { next.end = was.end; next.unsure = undefined; }
+      if (!was || JSON.stringify(was) !== JSON.stringify(next)) { have.set(i.id, next); moved = true; }
+    }
+    if (moved) d.inc = [...have.values()].filter((i) => now() - i.at < B.keepDays * DAY || i.end === null).sort((a, b) => b.at - a.at).slice(0, B.keepMost);
+    return moved;
+  }
+  const brief = (r) => JSON.stringify([r.all, r.parts?.map((p) => [p.id, p.name, p.state]), r.open?.map((i) => [i.id, i.stage, i.up[0]?.[0], i.title]), r.planned?.map((i) => [i.id, i.at, i.until]), r.more?.length ? r.more.slice(0, 40).map((i) => [i.id, i.end]) : 0]);
+  const hash = (t) => { let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+
+  // asks one feed how things are; true when it answered. list: ask for the long list too
+  async function check(id, { list = false } = {}) {
+    const s = sources[id], m = meta.get(id), kind = KINDS[s.k], urls = kind.urls(s); let moved = false;
+    m.triedAt = now();
+    try {
+      const first = await text(id, 'now', urls.now);
+      if (first) {
+        const r = await reader.read(s.k, 'now', first.t, s, null), sig = hash(brief(r));
+        if (sig !== m.sig) {
+          const d = get(id), seen = m.okAt || now();
+          if (r.parts) d.parts = r.parts; if (r.names) d.names = [...new Map([...(d.names || []), ...r.names])];
+          d.planned = r.planned || []; if (r.full !== undefined) d.full = r.full; if (r.from && (!d.from || r.from < d.from)) d.from = r.from;
+          merge(d, [...(r.open || []), ...(r.more || [])]);
+          // an open notice its own page no longer lists was closed while we were not looking
+          if (r.open) { const open = new Set(r.open.map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, seen); i.stage = 'resolved'; i.guess = true; } }
+          if (!urls.list && !d.full) d.from ||= d.inc.at(-1)?.at || null;
+          put(id, d); m.sig = sig; moved = true;
+        }
+        m.tags.now = first.tag;
+      }
+      m.okAt = now(); m.since ||= m.okAt; since ||= m.okAt; m.fails = 0; m.error = ''; m.retry = 0; dirty = true;
+    } catch (err) {
+      load_.failed++; m.fails++; m.retry = Math.min(err.wait || 0, B.longest); m.error = err.name === 'TimeoutError' ? 'no answer in time' : String(err.cause?.code || err.message || err.name).slice(0, 80); dirty = true;
+      onChange(id, false); return false;
+    }
+    const age = now() - m.listAt, live = urls.list && (list || age > B.listEvery || (moved && age > B.listGap) || (m.owed && age > B.listGap) || (kind === KINDS.instatus && age > 30 * MIN));
+    if (moved && !live) m.owed = true;
+    if (live) try {
+      const got = await text(id, 'list', urls.list); m.listAt = now(); m.owed = false;
+      if (got) {
+        const d = get(id), r = await reader.read(s.k, 'list', got.t, s, d.parts); if (!r.incidents.length && d.inc.some((i) => now() - i.at < 30 * DAY)) throw new Error('its list is suddenly empty');
+        const was = d.full, had = d.from, changed = merge(d, r.incidents.map((i) => ({ ...i, guess: undefined })));
+        d.full = r.full; const oldest = r.incidents.at(-1)?.at; if (oldest && (!d.from || oldest < d.from)) d.from = oldest;
+        // a feed that has no short answer about open notices closes them here
+        if (kind === KINDS.instatus) { const open = new Set(r.incidents.filter((i) => i.end === null).map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, m.okAt); i.stage = 'resolved'; i.guess = true; } }
+        if (changed || was !== d.full || had !== d.from) { put(id, d); moved = true; }
+        m.tags.list = got.tag;
+      }
+    } catch (err) { m.listAt = now(); if (!moved) load_.failed++; m.listError = String(err.cause?.code || err.message).slice(0, 80); }
+    onChange(id, moved);
+    return true;
+  }
+
+  const every = (id) => (sources[id].fast ? B.popularEvery : B.every);
+  const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(B.longest, Math.max(e * 2 ** Math.min(m.fails, 6), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
+  const hostOf = (id) => new URL(KINDS[sources[id].k].urls(sources[id]).now).hostname;
+  function tick() {
+    if (stopped) return;
+    const t = now();
+    // the one that has waited longest goes first; one request at a time for each host
+    const due = ids.filter((id) => meta.get(id).next <= t && !busy.has(hosts.get(id))).sort((a, b) => meta.get(a).next - meta.get(b).next);
+    for (const id of due) {
+      if (running >= B.atOnce) break; const h = hosts.get(id); if (busy.has(h)) continue;
+      busy.add(h); running++;
+      check(id).catch((err) => { meta.get(id).fails++; once(`${id} ${err.message}`); }).finally(() => { busy.delete(h); running--; meta.get(id).next = now() + waitFor(id); });
+    }
+    save();
+  }
+  let hosts = new Map();
+  return {
+    load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }),
+    get since() { return since; }, get movedAt() { return movedAt; },
+    start() {
+      hosts = new Map(ids.map((id) => [id, hostOf(id)]));
+      // spread over the first round, so a restart never asks everyone at once
+      const slow = ids.filter((id) => !sources[id].fast), fast = ids.filter((id) => sources[id].fast), t = now();
+      fast.forEach((id, i) => { meta.get(id).next = t + (i / Math.max(1, fast.length)) * B.popularEvery; }); slow.forEach((id, i) => { meta.get(id).next = t + (i / Math.max(1, slow.length)) * B.every; });
+      timer = setInterval(tick, 200); timer.unref();
+    },
+    async stop() { stopped = true; clearInterval(timer); await reader.stop(); dirty = dirty || false; await save(true); await saving; },
+  };
+}

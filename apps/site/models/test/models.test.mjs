@@ -145,3 +145,10 @@ test('the hand written files hold together', () => {
   for (const [k, v] of Object.entries(r.models)) { assert.match(v.day, /^20\d\d-\d\d-\d\d$/, k); assert.ok(r.sources[v.src], `${k}: ${v.src}`); }
   for (const [k, v] of Object.entries(rd('notes').notes)) { assert.match(v.src, /^https:\/\//, k); assert.ok(!/[\u2014\u2013]/.test(v.text)); }
 });
+
+test('a name every object has is not a model, and a comma in a name does not break the calendar', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'models-')), st = structuredClone(store), gone = st.models.find((x) => x.gone && Date.parse(x.gone.day) > NOW); assert.ok(gone); gone.name = 'Big, Bold; Model\r\nATTENDEE:x'; writeJson(path.join(dir, 'models.json'), st); writeJson(path.join(dir, 'changes.json'), []);
+  const f = createFamily({ dataDir: dir, asset: (x) => x, now: () => NOW, log: { log() {}, warn() {}, error() {} } }); await f.start({ poll: false });
+  for (const n of ['constructor', 'toString', '__proto__', 'constructor-vs-toString', 'constructor/openrouter']) assert.equal(f.render(`/models/${n}`), null, n);
+  const ics = f.files('/models/last-days.ics').body; assert.match(ics, /SUMMARY:Big\\, Bold\\; Model ATTENDEE:x is switched off/); assert.doesNotMatch(ics, /^ATTENDEE/m); f.stop();
+});

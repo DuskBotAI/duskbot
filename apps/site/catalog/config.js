@@ -1,22 +1,24 @@
 // the page families the server may show, and the limits each one lives in. a family is a folder with an index.js that exports
 // createFamily (see README.md). the server only looks at a family's addresses once its folder is there
 export const FAMILIES = {
-  status: { module: '../statusbook/index.js', prefixes: ['/status/'], heapMb: 192 },
-  models: { module: '../models/index.js', prefixes: ['/models', '/models/'], heapMb: 192 },
-  mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128 },
+  // asked: the pages that read something from the address after the ?, and what. everything else after a ? is thrown away, so it
+  // can never make a page twice. fronts: a family's main pages, which are always tried again
+  status: { module: '../statusbook/index.js', prefixes: ['/status/'], heapMb: 192, asked: { '/status/compare': ['a', 'b'] }, fronts: ['/status/all'] },
+  models: { module: '../models/index.js', prefixes: ['/models', '/models/'], heapMb: 192, asked: { '/models/compare': ['m'] }, fronts: ['/models'] },
+  mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128, fronts: ['/mcp'] },
   // made-up pages for the tests and for load numbers; only there when DUSK_CATALOG_FAMILIES names it
-  fake: { module: './fake/index.js', prefixes: ['/fake', '/fake/'], heapMb: 192, only: 'named' },
+  fake: { module: './fake/index.js', prefixes: ['/fake', '/fake/'], heapMb: 192, only: 'named', asked: { '/fake/thing-1': ['q'], '/fake/thing-2': ['q'] }, fronts: ['/fake'] },
 };
 
 export const LIMITS = {
-  // a page that takes longer than this is given up, and its family's thread is started again
+  // a page that takes longer than this to make is given up, and its family's thread is started again. waiting in line does not count
   answerMs: 4000,
-  // and is not asked for again for this long
+  // the second time a page does that within this long, it is not asked for again for as long
   restMs: 10 * 60_000,
   // how long a family may take to load what is on disk before it counts as broken
   startMs: 60_000,
-  // requests one family may have open at once; the next ones hear "try again"
-  waiting: 200,
+  // pages waiting in line for one family; the next ones hear "try again", or get the last good answer
+  waiting: 30,
   // answers kept in memory by the thread that serves visitors
   cacheMb: 12,
   // a broken family is started again after 1 s, then twice as long each time, up to this

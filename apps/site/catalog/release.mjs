@@ -5,6 +5,7 @@
 //   node catalog/release.mjs --back <path | family | wave-3 | /status/github/*> [--why "..."]   back into stock, and it stays there
 //   node catalog/release.mjs --free <the same words>           lets something taken back go out again
 //   node catalog/release.mjs --ping [--dry-run]                tells indexnow about released pages it has not heard of, a few at a time
+//   node catalog/release.mjs --restore [file]                 puts the backup of the release file back, or another copy of it
 //   node catalog/release.mjs --go                              takes away the hold the daily job put on when something looked wrong
 // DUSK_CATALOG_DIR is the data folder. the running site reads the file again within five seconds; no restart, no deploy
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FAMILIES, LIMITS } from './config.js';
 import { createHost } from './host.js';
-import { readState, writeState } from './state.js';
+import { readState, restoreState, sizeOf, writeState } from './state.js';
 import { problems } from '../check-index.mjs';
 import { localDay } from './rules.mjs';
 import { State } from '../seo/loop/state.mjs';
@@ -69,7 +70,7 @@ const asks = (title) => /^(?:is|are) (?:the )?(.+?) down\b/i.exec(title || '')?.
 // the best pages that are not out, each held to what a page in the sitemap must be before it is taken
 export async function choose({ hosts, state, count, siteUrl, limits = null, taken: written = questions(), log = console }) {
   const held = holds(state.held), waiting = new Map();
-  for (const h of hosts) for (const x of h.family.list()) if (!state.pages[x.path] && !held(x.path, h.id) && x.score > 0) waiting.set(x.path, { path: x.path, score: x.score, group: x.group, host: h });
+  for (const h of hosts) for (const x of h.family.list()) if (!state.pages[x.path] && !(h.family.former?.(x.path) || []).some((p) => state.pages[p]) && !held(x.path, h.id) && x.score > 0) waiting.set(x.path, { path: x.path, score: x.score, group: x.group, host: h });
   const order = [...waiting.values()].sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)), taken = new Map(), titles = new Set(), skipped = [];
   async function take(x) {
     if (taken.has(x.path) || x.no || (limits && !limits.fits(x))) return;
@@ -154,6 +155,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
   if (!dir) throw new Error('set DUSK_CATALOG_DIR to the data folder');
   if (has('status') || !argv.length) return log.log(statusText(readState(dir), dir));
   if (has('ping')) return void await ping({ dir, siteUrl, state: readState(dir), today, dry, log });
+  if (has('restore')) return locked(dir, today, () => log.log(`put back: ${sizeOf(restoreState(dir, arg('restore')))} pages are released again`));
   if (has('go')) { fs.rmSync(holdFile(dir), { force: true }); return log.log('the hold is gone'); }
   for (const verb of ['back', 'free']) if (has(verb)) {
     const what = arg(verb); if (!what) throw new Error(`--${verb} needs an address, a family or a wave`);
@@ -173,7 +175,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
   await locked(dir, today, async () => {
     const hosts = await openHosts({ dir, siteUrl, only: family, named: env.DUSK_CATALOG_FAMILIES?.split(','), log });
     try {
-      const state = readState(dir), { paths, waiting } = await choose({ hosts, state, count, siteUrl, limits: first && firstWave(first), log }), next = addWave(state, paths, today), w = next.waves.at(-1);
+      const state = readState(dir); if (first && state.waves.length) throw new Error(`there has been a first wave already (${state.waves[0].at}); use --wave --count`);
+      const { paths, waiting } = await choose({ hosts, state, count, siteUrl, limits: first && firstWave(first), log }), next = addWave(state, paths, today), w = next.waves.at(-1);
       if (!paths.length) return log.log('nothing to release');
       if (list) fs.writeFileSync(list, `address\tgroup\tscore\ttitle\n${paths.map((x) => `${siteUrl}${x.path}\t${x.group}\t${x.score.toFixed(1)}\t${x.title}`).join('\n')}\n`);
       if (!dry) writeState(dir, next);

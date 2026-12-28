@@ -8,7 +8,7 @@ url: https://dusk.bot/status
 
 **we can't tell** right now.
 
-15 ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do. for everything else, from github to zoom, see [every service we read](https://dusk.bot/status/all).
+15 ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do.
 
 ## every one we watch
 

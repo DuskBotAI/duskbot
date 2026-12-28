@@ -28,7 +28,9 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     return `/catalog/${id}/${name}.${hash}${ext}`;
   }
   const dataDir = path.join(dir, id);
-  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: released.stateOf, log, now });
+  // a page whose address changed keeps the state it had under the old one
+  const waveOf = (p) => released.waveOf(p) ?? (family.former?.(p) || []).map(released.waveOf).find((w) => w !== null) ?? null, stateOf = (p) => (waveOf(p) === null ? 'stock' : 'released');
+  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: stateOf, log, now });
   if (family.id !== id) throw new Error(`${id}: its createFamily says it is ${family.id}`);
 
   const ASSET = new RegExp(`^/catalog/${id}/([\\w-]+)\\.([0-9a-f]{10})(\\.[a-z0-9]+)$`);
@@ -45,7 +47,7 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     const md = at.endsWith('.md'), p = md ? at.slice(0, -3) : at;
     if (!md && /\.[a-z0-9]{1,5}$/i.test(at)) {
       const f = await family.files?.(at);
-      if (f) return { status: 200, type: f.type || TYPES[path.extname(at)] || 'application/octet-stream', body: f.body, cache: `public, max-age=${f.cacheSeconds ?? 60}, s-maxage=${f.cacheSeconds ?? 60}, stale-if-error=3600`, keep: f.cacheSeconds ?? 60, robots: 'noindex', headers: { 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' } };
+      if (f) return { status: 200, type: f.type || TYPES[path.extname(at)] || 'application/octet-stream', body: f.body, cache: `public, max-age=${f.cacheSeconds ?? 60}, s-maxage=${f.cacheSeconds ?? 60}, stale-if-error=60`, keep: f.cacheSeconds ?? 60, robots: 'noindex', headers: { 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' } };
       // a model may be called gpt-4.1, so an address with a dot in it can still be a page
     }
     if (!family.owns(p)) {
@@ -53,11 +55,11 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
       const plain = p.toLowerCase().replace(/(.)\/+$/, '$1');
       return plain !== p && family.owns(plain) ? { status: 301, location: plain + (md ? '.md' : ''), cache: 'public, max-age=300', keep: 300 } : null;
     }
-    const state = released.stateOf(p), text = md || wantsMarkdown, out = await family.render(p, { state, query, wantsMarkdown: text });
+    const state = stateOf(p), text = md || wantsMarkdown, out = await family.render(p, { state, query, wantsMarkdown: text });
     if (!out) return null;
     const seconds = Math.max(0, out.cacheSeconds ?? 300);
     if (out.redirect) return { status: 301, location: out.redirect, cache: 'public, max-age=300', keep: 300 };
-    const html = page({ ...out, path: p, state }), canonical = /^https?:/.test(out.canonical || '') ? out.canonical : siteUrl + (out.canonical || p), cache = `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds}, stale-if-error=3600`;
+    const html = page({ ...out, path: p, state }), canonical = /^https?:/.test(out.canonical || '') ? out.canonical : siteUrl + (out.canonical || p), cache = `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds}, stale-if-error=60`;
     if (text) return { status: 200, type: 'text/markdown; charset=utf-8', body: typeof out.markdown === 'string' ? out.markdown : pageMarkdown(html, { url: siteUrl + p, title: out.title, description: out.description, base: siteUrl }), cache: md ? cache : 'no-store', keep: seconds, robots: 'noindex', vary: 'Accept, Accept-Encoding', headers: { Link: `<${canonical}>; rel="canonical"` } };
     return { status: out.status || 200, type: 'text/html; charset=utf-8', body: html, cache, keep: seconds, robots: state === 'released' ? null : 'noindex, follow', vary: 'Accept, Accept-Encoding', connect: (out.connect || []).filter((x) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)).slice(0, 4) };
   }
@@ -67,7 +69,7 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     const waves = new Map(); let n = 0;
     for (const x of family.list()) {
       if (++n % 1000 === 0) await breathe();
-      const w = released.waveOf(x.path); if (w === null) continue;
+      const w = waveOf(x.path); if (w === null) continue;
       if (!waves.has(w)) waves.set(w, { rows: [], last: '' });
       const at = waves.get(w), when = day(x.updatedAt);
       at.rows.push(`  <url><loc>${xml(siteUrl + encodeURI(x.path))}</loc>${when ? `<lastmod>${when}</lastmod>` : ''}</url>`);
@@ -75,5 +77,5 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     }
     return { listed: n, waves: [...waves].map(([wave, { rows, last }]) => ({ wave, count: rows.length, last, xml: rows.join('\n') })) };
   }
-  return { id, family, answer, sitemaps, released, dataDir };
+  return { id, family, answer, sitemaps, released, stateOf, dataDir };
 }

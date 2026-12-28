@@ -12,7 +12,7 @@ export const HUB = '/status';
 const HUB_PAGE = { title: 'AI status: is Claude, ChatGPT, Gemini or Grok down?', description: "One page that says which AI is down right now. Claude, ChatGPT, Gemini, Grok, Copilot, Cursor and more, each read from the company's own status feed." };
 const empty = { checkedAt: null, parts: null, incidents: [], from: null };
 
-export const statusRedirects = () => ({ '/ai-status': HUB, '/is-ai-down': HUB, '/llm-status': HUB, '/tools/codex-reset': '/tools/usage-reset', '/tools/claude-limit-reset': '/tools/usage-reset', '/codex-reset-tracker': '/tools/usage-reset', '/token-counter': '/tools/token-counter', ...Object.fromEntries(SERVICES.flatMap((s) => s.aliases.map((a) => [a, s.path]))) });
+export const statusRedirects = () => ({ '/ai-status': HUB, '/is-ai-down': HUB, '/llm-status': HUB, '/tools/codex-reset': '/tools/usage-reset', '/tools/claude-limit-reset': '/tools/usage-reset', '/codex-reset-tracker': '/tools/usage-reset', '/token-counter': '/tools/token-counter', ...Object.fromEntries(SERVICES.flatMap((s) => [...s.aliases.map((a) => [a, s.path]), [`/status/${s.id}`, s.path]])) });
 
 export function buildStatus({ site, layout, write, SITE_URL, cards, sameAs }) {
   writeSkies(site);

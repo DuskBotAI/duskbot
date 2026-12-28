@@ -87,9 +87,9 @@ for row in "${SITES[@]}"; do
       printf '</urlset>\n'; } > "$pub/sitemap.xml"
     vars="DUSK_HOME_ONLY=1"
   fi
-  # one data folder for both, outside the app folder so a deploy keeps it. only dusk.bot fills it; the preview reads along
+  # one data folder for both, outside the app folder so a deploy keeps it, and never the one of the shell that deploys. only dusk.bot fills it; the preview reads along
   # and asks nobody. DUSK_CATALOG=0 in the app's env turns these pages off
-  [ "$waitlist" = 1 ] || vars="DUSK_CATALOG_DIR=${DUSK_CATALOG_DIR:-/var/lib/dusk-catalog}"
+  [ "$waitlist" = 1 ] || vars="DUSK_CATALOG_DIR=/var/lib/dusk-catalog"
   # the preview is a staging copy: search engines only see dusk.bot
   [ "$which" = preview ] && vars="$vars DUSK_NO_INDEX=1 DUSK_CATALOG=still"
   envargs=()

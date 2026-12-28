@@ -19,6 +19,7 @@ export function createFamily({ dataDir, siteUrl, asset, now }) {
       if (p === '/fake/old-name') return { redirect: '/fake/thing-1' };
       if (p === '/fake/broken') throw new Error('made to fail');
       if (p === '/fake/hang') for (;;);
+      if (/^\/fake\/slow-\d+$/.test(p)) { const end = Date.now() + 60; while (Date.now() < end); return { title: 'Slow', description: 'Slow.', body: '<h1>slow</h1>', cacheSeconds: 60 }; }
       if (p === '/fake/hungry') { const all = []; for (;;) all.push(Array(1e5).fill(Math.random())); }
       const n = p === '/fake' ? 0 : numberOf(p);
       if (n === null) return null;

@@ -202,7 +202,7 @@ function crowd(art, all) {
 }
 const mini = (l) => { const p = { a: '', b: '', c: '' }; l.forEach((d, i) => { const k = depth(d), h = k < 0 ? 2 : 14 - Math.max(0, k) * 2.4; p[k < 0 ? 'c' : k ? 'b' : 'a'] += `M${i * 3} ${16 - h}h2.4v${h}h-2.4z`; }); return `<svg class="st-mini" viewBox="0 0 270 16" preserveAspectRatio="none" aria-hidden="true">${Object.entries(p).map(([k, d]) => (d ? `<path class="m-${k}" d="${d}"/>` : '')).join('')}</svg>`; };
 
-export function hubBody(art, all, { now, since, sourceFor, checkedAt }) {
+export function hubBody(art, all, { now, since, sourceFor, checkedAt, more = false }) {
   const [yes, rest] = hubAnswer(all);
   const rows = SERVICES.map((s) => {
     const v = all[s.id], src = sourceFor(s), n = numbers(s, src.incidents, src.from, now), last = n.recent[0];
@@ -214,7 +214,7 @@ export function hubBody(art, all, { now, since, sourceFor, checkedAt }) {
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>ai status</p>
 <h1>which ai is down right now?</h1>
 <p class="st-answer" data-slot="answer" aria-live="polite"><b>${esc(yes)}</b> ${esc(rest)}</p>
-<p class="st-now">${SERVICES.length} ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do. for everything else, from github to zoom, see <a href="/status/all">every service we read</a>.</p>
+<p class="st-now">${SERVICES.length} ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do.${more ? ' for everything else, from github to zoom, see <a href="/status/all">every service we read</a>.' : ''}</p>
 <p class="st-check"><span data-slot="check">${checkedAt ? `${SERVICES.some((s) => all[s.id].stale) ? 'oldest answer' : 'checked'} at ${stamp(checkedAt)}. ` : ''}</span></p>
 </header>
 <div data-slot="scene">${crowd(art, all)}</div>

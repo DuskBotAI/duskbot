@@ -34,12 +34,17 @@ parts of a shared feed (`group:Fortnite` for a whole group).
 
 ## asking the feeds (`BUDGET` in book.js)
 
-The 150 most looked for feeds every 5 minutes, the next 500 every 30, the rest every 3 hours. Any of them every 5 minutes while it has trouble or an open notice.
-Opening a page whose answer is older than 5 minutes asks again at once (60 such a minute at most) and the page picks the new answer up by itself.
+The 150 most looked for feeds every 5 minutes, the next 500 every 30, the rest every 6 hours. One with an open notice, or that is down, every 5 minutes when it is among the 500 most looked for, otherwise every 20.
+Opening a page whose answer is older than 5 minutes asks again at once (20 such a minute at most) and the page picks the new answer up by itself.
 Most feeds sit with one provider, which also answers the live `/is-claude-down` pages from the same server address, so these hold for everything above, long lists and opened pages too:
-at most **2 requests a second** in total and one at a time for each provider (`statuspage`, `betterstack`, `instatus`, `statusio`, or the company's own host), with `If-None-Match`.
-On a 429, or a 403 from a page that was open to us, the whole provider rests for a minute, twice as long each time up to an hour, and goes on slower after it.
-When there is too much to do, everything slows down alike. `node statusbook/tools/load.mjs <copy of the data> 30` counts it all from the outside.
+
+- at most **1 request a second** in total and one at a time for each provider (`statuspage`, `betterstack`, `instatus`, `statusio`, or the company's own host), with `If-None-Match`;
+- openai, claude, perplexity, replit and mistral are never asked here: the older pages ask them every minute, and their answers are taken from `ai-status.json`;
+- on a 429, or a 403 from a page that was open to us, the whole provider rests for 30 minutes, twice as long each time up to 6 hours, and goes on slower after it. When the older pages are turned away, their provider rests here for an hour, so they get through first.
+
+The rhythm needs about 1 request a second, up to 1.4 with many visitors, so at busy times everything is asked up to 40% later, and all of it alike. `node statusbook/tools/load.mjs <copy of the data> 30` counts it from the outside.
+
+A company that changes a title or the name of a part changes an address. The old one is kept in the feed's file (`moved`) and leads to the new one.
 The long list only when something moved (10 minutes apart at least) and once a day. Errors double the wait, up to 6 hours; `Retry-After` is kept.
 Statuspage's robots.txt asks crawlers to stay out of `/api/`. We read those addresses because the company's own `/api` page offers them to programs. History pages are only read where robots.txt lets us.
 `DUSK_CATALOG=still` asks nobody.

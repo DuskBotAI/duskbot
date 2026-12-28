@@ -7,13 +7,14 @@ import { KINDS } from './formats.js';
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const BUDGET = {
-  every: [5 * MIN, 30 * MIN, 3 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
-  openEvery: 5 * MIN,                              // any of them while it has trouble or an open notice
-  wantAfter: 5 * MIN, wantsAMinute: 60,            // somebody opened a page with an older answer: ask now, within this limit
+  every: [5 * MIN, 30 * MIN, 6 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
+  openEvery: 5 * MIN, openTop: 500,                // while it has an open notice or is down: the 500 most looked for this often
+  openEveryElse: 20 * MIN,                         // and the others this often
+  wantAfter: 5 * MIN, wantsAMinute: 20,            // somebody opened a page with an older answer: ask now, within this limit
   // most of these pages sit with one provider, which also answers the live /is-claude-down pages from this server's address. so:
-  gap: 500,                                        // between the starts of any two requests, whoever they go to: two a second
+  gap: 1000,                                       // between the starts of any two requests, whoever they go to: one a second
   atOnce: 6,                                       // requests open at the same time, one for each provider
-  pause: MIN, longestPause: HOUR,                  // a provider that says 429, or 403 all of a sudden, rests: twice as long each time
+  pause: 30 * MIN, longestPause: 6 * HOUR,         // a provider that says 429, or 403 all of a sudden, rests: twice as long each time
   timeout: 9000, most: 3_000_000,                  // one answer: seconds and bytes
   listGap: 10 * MIN, listEvery: DAY,               // the long list: when something moved, and once a day
   longest: 6 * HOUR,                               // the wait after many errors in a row
@@ -45,7 +46,7 @@ export const blank = () => ({ v: 1, parts: null, names: null, inc: [], planned: 
 // a file made by an older or a broken run must not take the pages down with it
 const sound = (d) => d?.v === 1 && Array.isArray(d.inc) && (d.parts === null || Array.isArray(d.parts)) && Array.isArray(d.planned);
 
-export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, budget = {}, onChange = () => {}, extra = {} }) {
+export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, top = new Set(), mirrored = new Set(), budget = {}, onChange = () => {}, extra = {} }) {
   const B = { ...BUDGET, ...budget }, reader = createReader(5000), folder = path.join(dir, 's'), stateFile = path.join(dir, 'state.json');
   const ids = Object.keys(sources), meta = new Map(ids.map((id) => [id, { okAt: 0, triedAt: 0, fails: 0, error: '', since: 0, listAt: 0, tags: {}, sig: '', next: 0, retry: 0, hot: false }]));
   const files = new Map(), warned = new Set(); let since = 0, running = 0, timer = null, stopped = false, savedAt = 0, dirty = false, used = 0, saving = null, movedAt = 0;
@@ -60,18 +61,19 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     files.set(id, d); if (files.size > 80) files.delete(files.keys().next().value);
     return d;
   }
+  const sizes = new Map();
   function put(id, d) {
     files.delete(id); files.set(id, d); movedAt = now();
     if (used > B.diskMb * 1e6) return once('the disk budget is used up; new notices are kept in memory only');
     const body = JSON.stringify(d), tmp = `${fileOf(id)}.${process.pid}.new`;
-    try { fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(tmp, body, { mode: 0o644 }); fs.renameSync(tmp, fileOf(id)); } catch (err) { once(`${id}: could not be saved (${err.code || err.message})`); try { fs.rmSync(tmp, { force: true }); } catch {} }
+    try { fs.mkdirSync(folder, { recursive: true }); const size = Buffer.byteLength(body); fs.writeFileSync(tmp, body, { mode: 0o644 }); fs.renameSync(tmp, fileOf(id)); used += size - (sizes.get(id) || 0); sizes.set(id, size); } catch (err) { once(`${id}: could not be saved (${err.code || err.message})`); try { fs.rmSync(tmp, { force: true }); } catch {} }
   }
   function load() {
     try {
       const s = JSON.parse(fs.readFileSync(stateFile, 'utf8')); since = Number(s.since) || 0; Object.assign(extra, s.extra || {});
       for (const [id, m] of Object.entries(s.src || {})) if (meta.has(id)) Object.assign(meta.get(id), { okAt: m[0] || 0, since: m[1] || 0, listAt: m[2] || 0, tags: m[3] || {}, sig: m[4] || '', fails: m[5] || 0, error: m[6] || '', triedAt: m[7] || 0 });
     } catch (err) { if (err.code !== 'ENOENT') once(`the state could not be read (${err.code || err.message}); starting a new one`); }
-    try { used = fs.readdirSync(folder).reduce((n, f) => n + (fs.statSync(path.join(folder, f), { throwIfNoEntry: false })?.size || 0), 0); } catch { used = 0; }
+    sizes.clear(); used = 0; try { for (const f of fs.readdirSync(folder)) { const size = fs.statSync(path.join(folder, f), { throwIfNoEntry: false })?.size || 0; used += size; if (f.endsWith('.json')) sizes.set(f.slice(0, -5), size); } } catch { used = 0; }
     for (const id of ids) movedAt = Math.max(movedAt, meta.get(id).listAt);
   }
   function save(force = false) {
@@ -169,11 +171,11 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
 
   // how often this one is asked right now, and how old an answer may get before it says nothing about now: twice that
-  const usual = (id) => B.every[(sources[id].t || 3) - 1], every = (id) => { const e = usual(id); return meta.get(id).hot ? Math.min(e, B.openEvery) : e; };
+  const usual = (id) => B.every[(sources[id].t || 3) - 1], every = (id) => { if (mirrored.has(id)) return 10 * MIN; const e = usual(id); return meta.get(id).hot ? Math.min(e, top.has(id) ? B.openEvery : B.openEveryElse) : e; };
   const limitOf = (id) => 2 * every(id);
   // somebody is looking at it: an answer older than five minutes is fetched again, ahead of the queue. true when it will be
   function want(id) {
-    const m = meta.get(id), t = now(), minute = Math.floor(t / MIN); if (!timer || stopped || t - m.okAt < B.wantAfter || t - m.triedAt < B.wantAfter * 2 ** Math.min(m.fails, 5)) return false;
+    const m = meta.get(id), t = now(), minute = Math.floor(t / MIN); if (!timer || stopped || mirrored.has(id) || t - m.okAt < B.wantAfter || t - m.triedAt < B.wantAfter * 2 ** Math.min(m.fails, 5)) return false;
     if (wants.minute !== minute) { wants.minute = minute; wants.n = 0; } if (m.next <= 1) return true; if (++wants.n > B.wantsAMinute) return false;
     m.next = 1; return true;
   }
@@ -185,13 +187,23 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     // the pages somebody opened first, then the one that is late by the most of its own rhythm, so when there is too much to
     // do everything slows down alike. one request starts here at a time
     let pick = null, worst = -1;
-    for (const id of ids) { const m = meta.get(id); if (m.next > t) continue; const x = m.next <= 1 ? Infinity : (t - m.next) / every(id); if (x <= worst) continue; const p = providerOf(id); if (p.busy || p.until > c || p.at > c) continue; worst = x; pick = id; }
+    for (const id of ids) { const m = meta.get(id); if (m.next > t || mirrored.has(id)) continue; const x = m.next <= 1 ? Infinity : (t - m.next) / every(id); if (x <= worst) continue; const p = providerOf(id); if (p.busy || p.until > c || p.at > c) continue; worst = x; pick = id; }
     if (!pick) return;
     const p = providerOf(pick), m = meta.get(pick); p.busy = true; running++; m.next = Infinity;
     check(pick).catch((err) => { m.fails++; once(`${pick} ${err.message}`); }).finally(() => { p.busy = false; running--; m.next = now() + waitFor(pick); });
   }
+  // what another reader of the same feed knows, taken over without asking the company again
+  function take(id, fresh, at) {
+    const m = meta.get(id); if (!m || !(at > m.okAt)) return false;
+    const d = get(id), before = JSON.stringify([d.parts, d.inc]);
+    if (fresh.parts) { const have = new Map((d.parts || []).map((p) => [p.id, p])); d.parts = fresh.parts.map((p) => ({ ...have.get(p.id), ...p })); }
+    merge(d, fresh.inc); m.okAt = at; m.triedAt = at; m.since ||= at; since ||= at; m.fails = 0; m.error = ''; dirty = true;
+    const moved = JSON.stringify([d.parts, d.inc]) !== before; if (moved) put(id, d); onChange(id, moved); return moved;
+  }
+  // everybody who rents from this provider is left alone for a while
+  function rest(key, ms, why) { for (const id of ids) { const p = providerOf(id); if (p.key !== key) continue; if (p.until < clock() + ms / 2) log.warn(`statusbook: ${key} is left alone for ${Math.round(ms / MIN)} minutes: ${why}`); p.until = Math.max(p.until, clock() + ms); p.strikes = Math.max(1, p.strikes); p.gap = Math.max(2000, p.gap); return; } }
   return {
-    every, limitOf, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
+    take, rest, every, limitOf, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first

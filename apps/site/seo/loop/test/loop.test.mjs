@@ -111,6 +111,8 @@ test('the tracked list grows from search console and drops what nobody searches'
   const pages = { '/a': { queries: [{ q: 'new ai bot', impressions: 20 }, { q: 'how can i keep my ai agents working after i close it?', impressions: 1 }, { q: 'rare', impressions: 2 }] } };
   const t = growTracked({ keywords: [{ q: 'seed' }, { q: 'gone', auto: true }], questions: [] }, pages);
   assert.deepEqual(t.keywords.map((k) => k.q), ['seed', 'new ai bot']); assert.equal(t.questions.length, 1);
+  // what the pages made from data answer already is not tracked, or thousands of "is x down" would be paid for
+  assert.deepEqual(growTracked({ keywords: [], questions: [] }, { '/status/discord': { queries: [{ q: 'discord down', impressions: 900 }] }, '/models/x': { queries: [{ q: 'x price', impressions: 900 }] } }).keywords, []);
 });
 test('a tracked search without a page takes the one named for it by hand, and keeps the one it has', () => {
   const t = withPages({ keywords: [{ q: 'Claude pricing' }, { q: 'b', page: '/mine' }, { q: 'c' }], questions: [] }, { keywords: [{ q: 'claude pricing', page: '/ai-plans/claude' }, { q: 'b', page: '/other' }] });

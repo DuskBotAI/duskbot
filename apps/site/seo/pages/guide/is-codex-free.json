@@ -121,7 +121,7 @@
     },
     {
       "h": "what does the codex free tier leave out?",
-      "md": "**paying for go still leaves you with the desktop trial.**[^plans.chatgpt.go.tool]\n\nas of 29 december 2026, openai lists the cli, the code editor extension and codex on the web under plus. free and go get desktop access as it rolls out.[^1] see the [codex plan breakdown](/ai-plans/codex) if you need a particular tool.\n\nneither free nor go includes [codex cloud](/guides/codex-cloud). you can't hand a task to an openai computer and let it finish while your laptop sleeps.[^3]\n\nchatgpt free also leaves out built-in image generation inside codex.[^commands.codex-free.free_images] you can still create images in chatgpt under its separate limits.[^1]\n\nopenai publishes no fixed message count for the free trial. its estimates for luna on plus don't tell you how many requests your free account gets.[^1]"
+      "md": "**paying for go still leaves you with the desktop trial.**[^plans.chatgpt.go.tool]\n\nas of 29 december 2026, openai lists the cli, the code editor extension and codex on the web under plus. free and go get desktop access as it rolls out.[^1] see the [codex plan breakdown](/ai-plans/codex) if you need a particular tool.\n\nneither free nor go includes [codex cloud](/guides/codex-cloud). you can't hand a task to an openai computer and let it finish while your laptop sleeps.[^3]\n\nchatgpt free also leaves out built-in image generation inside codex.[^commands.codex-free.free_images] you can still create images in chatgpt under its separate limits.[^1]\n\nopenai publishes no fixed message count for the free trial. its estimates for luna on plus don't tell you how many requests your free account gets.[^1]\n\nif it doesn't have to be codex, we make dusk bot, a desktop app that comes with free models, so you can start without an ai account.[^9] the app costs nothing for personal use on your own computer. work use needs a license.[^10]"
     },
     {
       "h": "how do i avoid getting charged?",
@@ -202,6 +202,14 @@
       "label": "open source components of codex",
       "url": "https://learn.chatgpt.com/docs/open-source",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: questions",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot docs: account and billing",
+      "url": "/docs/account-and-billing"
     }
   ],
   "updated": "2026-12-29",

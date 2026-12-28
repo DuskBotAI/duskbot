@@ -141,7 +141,7 @@
     },
     {
       "h": "how do i hand off one task or transfer the whole session?",
-      "md": "**use rescue for a job you can describe in a sentence. transfer when you’d have to retell the whole debugging session.**\n\nrescue can edit files in the same working copy that claude uses.[^commands.codex-plugin-for-claude-code.shared_checkout] save your work first and avoid having both agents edit the same files at once.\n\nfor an investigation, give codex a concrete task in claude code.[^commands.codex-claude-code-plugin.rescue]\n\n```text\n/codex:rescue investigate why the tests started failing\n```\n\nuse `--resume` to continue a rescue task or `--fresh` to start another.[^1] omit both and the plugin can offer to continue the latest rescue conversation in this repository.[^commands.codex-plugin-for-claude-code.rescue_offer]\n\nfor the whole conversation, enter `/codex:transfer` in claude code.[^commands.codex-claude-code-plugin.transfer] copy the `codex resume <session-id>` command it prints and run it in your terminal.[^commands.codex-plugin-for-claude-code.transfer_command]"
+      "md": "**use rescue for a job you can describe in a sentence. transfer when you’d have to retell the whole debugging session.**\n\nrescue can edit files in the same working copy that claude uses.[^commands.codex-plugin-for-claude-code.shared_checkout] save your work first and avoid having both agents edit the same files at once.\n\nfor an investigation, give codex a concrete task in claude code.[^commands.codex-claude-code-plugin.rescue]\n\n```text\n/codex:rescue investigate why the tests started failing\n```\n\nuse `--resume` to continue a rescue task or `--fresh` to start another.[^1] omit both and the plugin can offer to continue the latest rescue conversation in this repository.[^commands.codex-plugin-for-claude-code.rescue_offer]\n\nfor the whole conversation, enter `/codex:transfer` in claude code.[^commands.codex-claude-code-plugin.transfer] copy the `codex resume <session-id>` command it prints and run it in your terminal.[^commands.codex-plugin-for-claude-code.transfer_command]\n\nstay with the plugin to review the change in front of you. if you want claude and codex as separate helpers with their own chats, we make dusk bot, a desktop app that runs both command-line tools. in a [group chat](/docs/group-chats), @mention the one you want.[^4]\n\nput both on **Ask for approval** before they share a working copy.[^3] each still uses its own plan."
     },
     {
       "h": "how do i find a background result or cancel a job?",
@@ -180,6 +180,14 @@
       "label": "openai on codex plan access and review usage",
       "url": "https://learn.chatgpt.com/docs/pricing.md",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot docs: group chats",
+      "url": "/docs/group-chats"
     }
   ],
   "voice": 2,

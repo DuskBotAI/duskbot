@@ -206,7 +206,7 @@
     },
     {
       "h": "when should you keep both?",
-      "md": "**keep both if one can catch mistakes the other leaves behind.**\n\nfor the cart example, let antigravity reproduce the bug and fix it. then ask codex to review the changed files with `/review`.[^commands.codex-slash-commands.review] ask what happens if the second tap arrives before the first request finishes.\n\nput shared instructions in `AGENTS.md` at the top of your project. codex reads instructions from the project root down to your current folder.[^commands.codex-agents-md.project_walk] antigravity remote agents automatically load the file from attached repositories.[^commands.antigravity-vs-codex.remote_rules]\n\n```md\n# project rules\n\n- reproduce the bug before editing.\n- keep changes inside the affected feature.\n- test rapid clicks and reload the page.\n- report what passed and what you couldn't verify.\n```\n\nif codex misses a new rule, start a fresh terminal session. it reloads [project instructions](/guides/codex-agents-md) at startup.[^commands.codex-agents-md.session_reload] a file closer to your working folder can override the root instructions.[^commands.codex-agents-md.order]"
+      "md": "**keep both if one can catch mistakes the other leaves behind.**\n\nfor the cart example, let antigravity reproduce the bug and fix it. then ask codex to review the changed files with `/review`.[^commands.codex-slash-commands.review] ask what happens if the second tap arrives before the first request finishes.\n\nput shared instructions in `AGENTS.md` at the top of your project. codex reads instructions from the project root down to your current folder.[^commands.codex-agents-md.project_walk] antigravity remote agents automatically load the file from attached repositories.[^commands.antigravity-vs-codex.remote_rules]\n\n```md\n# project rules\n\n- reproduce the bug before editing.\n- keep changes inside the affected feature.\n- test rapid clicks and reload the page.\n- report what passed and what you couldn't verify.\n```\n\nif codex misses a new rule, start a fresh terminal session. it reloads [project instructions](/guides/codex-agents-md) at startup.[^commands.codex-agents-md.session_reload] a file closer to your working folder can override the root instructions.[^commands.codex-agents-md.order]\n\nif you'd like each to have its own job in one place, we make dusk bot, a desktop app that runs both makers' command-line tools. each bot has its own job, chats and memory, and you pick its ai.[^14] give one antigravity and another codex. each still uses its own plan, so neither limit goes up.\n\nset both to **Ask for approval** before you give them your project.[^13]"
     }
   ],
   "method": "we compared personal account access, model choices and permission defaults on 29 december 2026. the cart example is illustrative. we couldn't verify personal account storage regions, google's personal model training default or a country list for codex phone control.",
@@ -288,6 +288,14 @@
       "label": "google antigravity account and country eligibility",
       "url": "https://antigravity.google/docs/faq/",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot docs: bots",
+      "url": "/docs/bots"
     }
   ],
   "voice": 2,

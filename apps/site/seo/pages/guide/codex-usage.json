@@ -117,7 +117,7 @@
     },
     {
       "h": "what do i do when codex says 0% left?",
-      "md": "**on plus and pro, eligible requests can automatically spend credits you already have after you reach your included limit.**[^commands.codex-usage.automatic_credits]\n\nsee how far codex got before you repeat the request. even an unfinished task can use your allowance or credits.[^2]\n\non plans with included usage or credit billing, codex can continue the current request under fair-use limits.[^commands.codex-usage.current_turn] if it stops, look for a pending approval. enter `/diff` to see the files it changed, including new files git isn't tracking yet.[^2][^4]\n\nif the warning names a particular model or feature, follow the limit in that notice. switching models won't restore an empty shared allowance.[^3]\n\nuse the [codex reset guide](/guides/codex-usage-reset) to decide whether to wait for your next refill or spend a banked reset.[^3]\n\non plus and pro, you can buy more credits without changing plans. on business, ask a workspace owner to look at your spending limit and the workspace balance.[^2]"
+      "md": "**on plus and pro, eligible requests can automatically spend credits you already have after you reach your included limit.**[^commands.codex-usage.automatic_credits]\n\nsee how far codex got before you repeat the request. even an unfinished task can use your allowance or credits.[^2]\n\non plans with included usage or credit billing, codex can continue the current request under fair-use limits.[^commands.codex-usage.current_turn] if it stops, look for a pending approval. enter `/diff` to see the files it changed, including new files git isn't tracking yet.[^2][^4]\n\nif the warning names a particular model or feature, follow the limit in that notice. switching models won't restore an empty shared allowance.[^3]\n\nuse the [codex reset guide](/guides/codex-usage-reset) to decide whether to wait for your next refill or spend a banked reset.[^3]\n\non plus and pro, you can buy more credits without changing plans. on business, ask a workspace owner to look at your spending limit and the workspace balance.[^2]\n\nif you also pay for another ai, we make dusk bot, a desktop app that runs codex and other makers' tools. each bot thinks with an ai you already use.[^8] when one plan runs out, you can switch the bot to another and keep its chats, files and memory.[^9] it doesn't add to your codex allowance."
     },
     {
       "h": "how many codex tokens have i used this week?",
@@ -189,6 +189,14 @@
       "label": "openai on codex models and reasoning effort",
       "url": "https://learn.chatgpt.com/docs/models",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: bots",
+      "url": "/docs/bots"
     }
   ],
   "voice": 2,

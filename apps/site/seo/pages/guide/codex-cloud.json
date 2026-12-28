@@ -157,7 +157,7 @@
   "faq": [
     {
       "q": "can codex keep working if i close my laptop?",
-      "a": "yes, if you started a cloud task. a local task still needs the computer running it to stay awake, even when you control it from your phone.[^1][^commands.codex-mobile.awake] see [which agents work with the laptop closed](/agents-when-laptop-closed) for other setups."
+      "a": "yes, if you started a cloud task. a local task still needs the computer running it to stay awake, even when you control it from your phone.[^1][^commands.codex-mobile.awake] see [which agents work with the laptop closed](/agents-when-laptop-closed) for other setups.\n\nfor a job that repeats, codex has its own scheduled tasks. ones that use local files need the computer on and the chatgpt desktop app running.[^agents.codex.scheduled_runs]\n\nwe make dusk bot, a desktop app that can run openai's codex cli on a [routine](/docs/routines) you set up in chat. locally, nothing runs while the computer sleeps or the app is closed.[^9] with the lid closed, your bots need our paid cloud computer or a server you look after.[^10]\n\nset the bot to **Ask for approval** before a routine touches your code.[^8]"
     },
     {
       "q": "can i use codex web without github?",
@@ -207,6 +207,18 @@
       "label": "openai on model availability and cloud defaults",
       "url": "https://learn.chatgpt.com/docs/enterprise/workspace-model-availability",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot docs: routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot docs: dusk cloud",
+      "url": "/docs/dusk-cloud"
     }
   ],
   "voice": 2,

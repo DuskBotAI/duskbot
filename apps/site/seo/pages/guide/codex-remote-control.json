@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "can i use codex remote control on linux?",
-      "a": "for a linux server, use the desktop app's ssh connection to open the remote project and run commands there.[^1] the phone setup supports desktop hosts on macos and windows.[^commands.codex-mobile.hosts] starting the cli service doesn't set up that phone connection.[^commands.codex-mobile.no_cli_setup]"
+      "a": "for a linux server, use the desktop app's ssh connection to open the remote project and run commands there.[^1] the phone setup supports desktop hosts on macos and windows.[^commands.codex-mobile.hosts] starting the cli service doesn't set up that phone connection.[^commands.codex-mobile.no_cli_setup]\n\nif you'd rather text a job than keep a codex session open, we make dusk bot, an app that runs openai's codex cli for you. your bots can live on your own ubuntu 22.04 or 24.04 server, so no laptop has to stay awake.[^6]\n\nsign in to codex from the app, never on the server. for personal use you pay us nothing. you pay for the server and look after it,[^6] and codex work still uses your plan. work use needs a license.[^9]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day.[^7] set **Sending on your behalf** to **Ask every time** to see each one first.\n\nfor commands and file changes, choose **Ask for approval** before you give it your code.[^8]"
     },
     {
       "q": "can i control my work mac from another computer?",
@@ -150,6 +150,22 @@
       "label": "openai on troubleshooting codex",
       "url": "https://learn.chatgpt.com/docs/reference/troubleshooting",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot docs: account and billing",
+      "url": "/docs/account-and-billing"
     }
   ],
   "voice": 2,

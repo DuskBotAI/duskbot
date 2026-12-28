@@ -127,7 +127,7 @@
     },
     {
       "q": "can i control codex on a linux server from my phone?",
-      "a": "the [remote control setup](/guides/codex-remote-control) needs a mac or windows computer running the chatgpt desktop app as the phone's host.[^commands.codex-mobile.hosts] your workspace admin may need to enable remote control.[^7] connect that computer to your linux project over ssh first. your phone connects to the desktop host while commands run on the linux server.[^7]"
+      "a": "the [remote control setup](/guides/codex-remote-control) needs a mac or windows computer running the chatgpt desktop app as the phone's host.[^commands.codex-mobile.hosts] your workspace admin may need to enable remote control.[^7] connect that computer to your linux project over ssh first. your phone connects to the desktop host while commands run on the linux server.[^7]\n\nif you'd rather text a job than keep a codex session open, there's also dusk bot, which we make. its bots can live on your own ubuntu 22.04 or 24.04 server and work through openai's codex cli.[^9] message one in telegram from your phone while the server is on.\n\nsign in to codex from the app, never on the server. for personal use you pay us nothing. the server is yours to pay for and look after,[^9] and codex work still uses your plan.\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day.[^10] set **Sending on your behalf** to **Ask every time** to see each one first.\n\nfor commands and file changes, choose **Ask for approval** before you give it your code.[^11]"
     },
     {
       "q": "does the codex linux app work on wayland?",
@@ -178,6 +178,18 @@
       "label": "openai on codex troubleshooting and session storage",
       "url": "https://learn.chatgpt.com/docs/reference/troubleshooting",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
     }
   ],
   "voice": 2,

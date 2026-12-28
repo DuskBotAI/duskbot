@@ -99,7 +99,7 @@
     },
     {
       "q": "can a codex subagent use a different model?",
-      "a": "yes. if luna is available in your client, add `model = \"gpt-6-luna\"` and `model_reasoning_effort = \"high\"` on separate lines in the agent file.[^1] setting `model` alone preserves the previously chosen effort. set both if the new model doesn't support that effort.[^1]\n\ncodex resolves each setting from your request, then from `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`, then from the main agent.[^1] if the request or defaults select a model and neither sets effort, that model's default effort applies. the custom file overrides each field it sets.[^1]"
+      "a": "yes. if luna is available in your client, add `model = \"gpt-6-luna\"` and `model_reasoning_effort = \"high\"` on separate lines in the agent file.[^1] setting `model` alone preserves the previously chosen effort. set both if the new model doesn't support that effort.[^1]\n\ncodex resolves each setting from your request, then from `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`, then from the main agent.[^1] if the request or defaults select a model and neither sets effort, that model's default effort applies. the custom file overrides each field it sets.[^1]\n\nto put claude or another maker's model beside codex, we make dusk bot, a desktop app where each bot keeps its own ai and permissions. in a [group chat](/docs/group-chats) bots hand work to each other.[^7]\n\nthey're separate from codex subagents, and work done through codex still uses your plan. set each one to **Ask for approval** before it touches your code.[^6]"
     },
     {
       "q": "why does my custom explorer run instead of the built-in one?",
@@ -135,6 +135,14 @@
       "label": "openai on codex models and ultra reasoning",
       "url": "https://learn.chatgpt.com/docs/models",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: what a bot may do on your computer",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot docs: group chats",
+      "url": "/docs/group-chats"
     }
   ],
   "voice": 2,

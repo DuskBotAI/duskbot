@@ -78,15 +78,15 @@ test('a broken list never replaces a good one', () => {
   const was = take(api(), { was: null, retired, today: day }).store, short1 = api(); short1.alibaba.models = {};
   assert.match(take(short1, { was, retired, today: day }).refused, /only/); assert.match(take({}, { was, retired, today: day }).refused, /only 0/);
 });
-test('an address stays alive when a model changes its name', () => {
+test('an address never moves when a model changes its name', () => {
   const was = take(api(), { was: null, retired, today: day }).store, later = api(); for (const p of Object.values(later)) for (const x of Object.values(p.models)) if (/sonnet-5-5/.test(x.canonical_model_id || '')) x.name = 'Claude Sonnet Five';
-  const now = take(later, { was, retired, today: day }).store; assert.ok(now.models.some((x) => x.slug === 'claude-sonnet-five')); assert.equal(now.alias['claude-sonnet-5-5'], 'claude-sonnet-five');
+  const now = take(later, { was, retired, today: day }).store; const x = now.models.find((y) => y.slug === 'claude-sonnet-5-5'); assert.equal(x.name, 'Claude Sonnet Five'); assert.ok(!now.models.some((y) => y.slug === 'claude-sonnet-five'));
 });
 
 test('every address of the list answers with a page of its own', async () => {
   const { f } = family(); await f.start({ poll: false }); const seen = new Map(), titles = new Map(); let n = 0;
   for (const x of f.list()) {
-    n++; assert.ok(!seen.has(x.path), `${x.path} twice`); seen.set(x.path, x); assert.ok(f.owns(x.path)); assert.equal(typeof x.score, 'number'); assert.ok(Number.isFinite(x.score) && x.score >= 0); assert.equal(x.family, 'models'); assert.match(String(x.updatedAt), /^\d{4}-\d{2}-\d{2}$/);
+    n++; assert.ok(!seen.has(x.path), `${x.path} twice`); seen.set(x.path, x); assert.ok(f.owns(x.path)); assert.equal(typeof x.score, 'number'); assert.ok(Number.isFinite(x.score) && x.score > 0, `${x.path} would never be released`); assert.equal(x.family, 'models'); assert.match(String(x.updatedAt), /^\d{4}-\d{2}-\d{2}$/);
     const r = f.render(x.path, {}); assert.ok(r && !r.redirect, x.path);
     assert.ok(r.title.length >= 10 && r.title.length <= 70, `${x.path}: ${r.title}`); assert.ok(r.description.length >= 60 && r.description.length <= 160, `${x.path}: ${r.description}`); assert.ok(!titles.has(r.title), `${x.path} and ${titles.get(r.title)}: ${r.title}`); titles.set(r.title, x.path);
     const bad = /undefined|NaN|\[object|null(?![a-z"])|Infinity|\u2014|\u2013| style="|<script/.exec(r.body); assert.ok(!bad, `${x.path}: ${bad?.[0]} near ${r.body.slice(Math.max(0, bad?.index - 80), bad?.index + 60)}`);
@@ -131,6 +131,9 @@ test('the list is asked for with its tag, kept when the source fails, and price 
   await f.start({ poll: false }); await f.refresh(); assert.equal(f.computed.by.get('claude-sonnet-5-5').price.in, 3); assert.match(f.render('/models/claude-sonnet-5-5', {}).body, /raised its price from \$2 in and \$10 out to \$3 and \$12/);
   assert.match(f.files('/models/prices.xml').body, /raised its price/); say = 'same'; await f.refresh(); assert.equal(seen['if-none-match'], 'W/"1"');
   say = 'down'; await f.refresh(); assert.equal(f.computed.by.get('claude-sonnet-5-5').price.in, 3); assert.match(f.health().note, /last try failed/); assert.equal(f.health().ok, true); assert.equal(fs.statSync(path.join(dir, 'models.json')).mode & 0o777, 0o644); f.stop();
+});
+test('written pages are linked only when they are there', async () => {
+  for (const there of [true, false]) { const { f } = family(api(), { hasPage: () => there }); await f.start({ poll: false }); assert.equal(f.render('/models/provider/anthropic', {}).body.includes('/guides/claude-api-pricing'), there); f.stop(); }
 });
 test('with no data at all it is quiet and says it is not well', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'models-')), f = createFamily({ dataDir: dir, asset: (x) => x, now: () => NOW }); await f.start({ poll: false });

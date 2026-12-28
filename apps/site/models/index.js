@@ -17,7 +17,7 @@ export function writeJson(file, data) { const tmp = `${file}.${process.pid}.new`
 
 // a new reading of the list against what we have. says why when it will not take it
 export function take(api, { was, log: changed = [], retired, today }) {
-  const next = build(api, { retired, today });
+  const next = build(api, { retired, today, kept: was && new Map(was.models.map((m) => [m.id, m.slug])) });
   if (next.models.length < 200) return { refused: `only ${next.models.length} models in the new list` };
   if (was && next.models.length < was.models.length * 0.85) return { refused: `${next.models.length} models where there were ${was.models.length}` };
   const what = was ? diff(was, next, today) : [];
@@ -31,12 +31,15 @@ export function take(api, { was, log: changed = [], retired, today }) {
   return { store: next, changes: [...changed, ...what].slice(-KEEP), fresh: what.length };
 }
 
-export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, now = Date.now, fetchImpl = fetch }) {
+// is a written page of the site there today? a queued one is not, and gets its links the day it is
+const written = (p) => fs.existsSync(new URL(`../public/landing${p}/index.html`, import.meta.url));
+
+export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, now = Date.now, fetchImpl = fetch, hasPage = written }) {
   const files = { css: asset('models.css'), js: asset('models.js'), explorer: asset('explorer.js') }, arts = load('bots'), notes = load('notes').notes, retired = load('retired'), searches = load('searches').q;
   const storeFile = path.join(dataDir, 'models.json'), changesFile = path.join(dataDir, 'changes.json'), tagFile = path.join(dataDir, 'etag.json');
   let store = null, events = [], c = null, R = null, at = null, note = 'no data yet', timer = null, made = 0, asked = null, stopped = false;
   const today = () => new Date(now()).toISOString().slice(0, 10), kept = new Map();
-  function use(next, list) { store = next; events = list; c = compute(store, { searches, now: now() }); R = renderer({ c, arts, notes, retired, files, changes: events, now: now() }); made = now(); at = store.readAt || Date.parse(store.day); kept.clear(); note = `${store.models.length} models, ${c.pairs.size} pairs, prices of ${store.day}`; }
+  function use(next, list) { store = next; events = list; c = compute(store, { searches, now: now(), hasPage }); R = renderer({ c, arts, notes, retired, files, hasPage, changes: events, now: now() }); made = now(); at = store.readAt || Date.parse(store.day); kept.clear(); note = `${store.models.length} models, ${c.pairs.size} pairs, prices of ${store.day}`; }
   function read() { const s = readJson(storeFile); if (s?.v === 1 && s.models?.length) use(s, readJson(changesFile) || []); return Boolean(store); }
   async function refresh() {
     try {

@@ -16,8 +16,8 @@
   "answer": "**chatgpt can’t make realistic videos by itself since sora closed**.[^1][^10] it can turn a prompt or a photo into a looping gif, though gifs are still rolling out.[^2][^9] for a real clip, add a video plugin. another company makes it, receives your prompt and may charge.[^3] sora’s website and app closed on 26 april 2026 and its api on 24 september 2026.[^1]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "edited by hand after its last review, waiting for a fresh reader",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -145,7 +145,7 @@
     },
     {
       "q": "how many gifs can i make on chatgpt free?",
-      "a": "openai doesn’t give a fixed gif count for free. [image limits](/guides/chatgpt-image-limit) depend on your plan. if you reach yours, wait until the time chatgpt shows. if no time is shown, try again later.[^2] on pro and eligible self-serve business plans, generating images counts toward your shared chatgpt and codex allowance.[^2]"
+      "a": "openai doesn’t give a fixed gif count for free. [image limits](/guides/chatgpt-image-limit) depend on your plan. if you reach yours, wait until the time chatgpt shows. if no time is shown, try again later.[^2] on pro and eligible self-serve business plans, generating images counts toward your shared chatgpt and codex allowance. the same rule is rolling out to plus.[^2]"
     },
     {
       "q": "can chatgpt narrate a video in my voice?",

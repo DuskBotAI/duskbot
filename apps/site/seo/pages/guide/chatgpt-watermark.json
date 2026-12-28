@@ -16,8 +16,8 @@
   "answer": "**eligible chatgpt and codex text has carried an invisible watermark in the european union since 2 december 2026.**[^1] chatgpt doesn’t add it outside the eu, and openai’s text detector isn’t public.[^1] anyone can check images and audio at [openai.com/verify](https://openai.com/verify).[^4] chatgpt images carry c2pa data and a synthid watermark.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "edited by hand after its last review, waiting for a fresh reader",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [

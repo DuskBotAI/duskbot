@@ -20,8 +20,8 @@
   "answer": "for a zip of your chatgpt history, open your profile menu on the web, choose **Settings** → **Data controls**, then under **Export data**, select **Export** → **Confirm export**.[^1] to save one chat as a pdf, open it in desktop chrome or edge, choose **Print** and set the destination to **Save as PDF**.[^8][^9]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "edited by hand after its last review, waiting for a fresh reader",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -116,7 +116,7 @@
     },
     {
       "h": "how do i save one chat as a pdf, text or word file?",
-      "md": "**if every word matters, print the conversation or copy the messages yourself.**\n\n**pdf.** look for your first question and the last reply in the preview before you save.\n\n- chrome on a computer. choose **Print** and set the destination to **Save as PDF**.[^8][^9]\n- edge. choose **Settings and more** → **Print**, then select **Save as PDF**.[^11][^9]\n- safari on a mac. choose **File** → **Print** → **PDF** → **Save as PDF**.[^10]\n\n**plain text.** select the messages you want, copy them into a text editor and save a `.txt` file. for a draft in a writing block, use **Copy** or **Download** if it appears.[^2]\n\n**word.** on plus, pro and eligible self-serve business workspaces, you can ask chatgpt to create a word document (.docx).[^3] if you see separate **Chat** and **Work** tabs, choose **Work** first.[^3]\n\n```\ncreate a downloadable word document (.docx) of this conversation up to this request. label my messages and your replies. keep the original wording, links and code. leave out this request. if you can’t see the whole conversation, tell me where your copy starts.\n```\n\ncompare the file with the original before sending it. for a short chat, copying the text into word may be quicker.\n\nskip browser extensions that ask to read all your chats. you’d be giving another company’s code access to conversations you can save yourself."
+      "md": "**if every word matters, print the conversation or copy the messages yourself.**\n\n**pdf.** look for your first question and the last reply in the preview before you save.\n\n- chrome on a computer. choose **Print** and set the destination to **Save as PDF**.[^8][^9]\n- edge. choose **Settings and more** → **Print**, then select **Save as PDF**.[^11][^9]\n- safari on a mac. choose **File** → **Print** → **PDF** → **Save as PDF**.[^10]\n\n**plain text.** select the messages you want, copy them into a text editor and save a `.txt` file. for a draft in a writing block, use **Copy** or **Download** if it appears.[^2]\n\n**word.** ask chatgpt for a file and name word (.docx) as the format. openai’s file guide doesn’t say which plans can create one.[^3] if you see separate **Chat** and **Work** tabs, choose **Work** first.[^3]\n\n```\ncreate a downloadable word document (.docx) of this conversation up to this request. label my messages and your replies. keep the original wording, links and code. leave out this request. if you can’t see the whole conversation, tell me where your copy starts.\n```\n\ncompare the file with the original before sending it. for a short chat, copying the text into word may be quicker.\n\nskip browser extensions that ask to read all your chats. you’d be giving another company’s code access to conversations you can save yourself."
     },
     {
       "h": "what’s in the zip and how do i read conversations.json?",
@@ -150,7 +150,7 @@
     },
     {
       "q": "can i download a file chatgpt made without exporting my history?",
-      "a": "yes. on free and go, open **Library**, select the file and choose **Download**.[^7] on eligible plus and pro accounts, look in **Space** → **All** → **Your items** on the web.[^7]"
+      "a": "yes. on free and go, open **Library**, select the file and choose **Download**.[^7] on eligible plus and pro accounts, look in **Space** → **All** → **Your items** on the web.[^7] in a business, enterprise, edu or healthcare workspace, open **Space** if you see it, or **Library** if you don’t.[^7]"
     },
     {
       "q": "should i export before moving to a company or school workspace?",

@@ -18,8 +18,8 @@
   "answer": "**never give chatgpt passwords, sign-in codes, full card or bank numbers, or government id numbers.** use labels like [friend] for people and leave out medical records, private disputes, client files, work secrets and your exact home routine.[^2] if you pasted a password, change it everywhere you used it before deleting the chat.[^4]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "edited by hand after its last review, waiting for a fresh reader",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [

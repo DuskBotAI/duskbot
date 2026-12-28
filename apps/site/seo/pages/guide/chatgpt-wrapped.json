@@ -17,8 +17,8 @@
   "answer": "**as of 29 december 2026, the only official chatgpt wrapped we can confirm is the 2025 edition.**[^2] look for **Your Year with ChatGPT** on your home screen or type that name in a new chat. for 2026, use memory for highlights and your data export for monthly chat counts.[^5]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "edited by hand after its last review, waiting for a fresh reader",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [

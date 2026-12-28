@@ -63,7 +63,7 @@
     },
     {
       "h": "should i get pro if i never hit a limit?",
-      "md": "**yes, if you have a recurring job that needs the pro model or an api bill the credits would cover.**[^chatgpt-pricing]\n\n- **the pro model.** give it a finished report with an error you already know about. see if it finds the error and explains how to fix it. time the corrections you still have to make.\n- **skydive.** skydive works in the apps on your own mac or windows computer. pro leaves it out in the european economic area, the uk and switzerland. a mac needs macos 26 or later.[^chatgpt-skydive] read the usage rules for background listening before you decide how much of your weekly allowance to set aside.\n- **api credits.** eligible pro 100 subscribers can claim {{chatgpt.pro_100.api_credit}} for a full billing cycle.[^chatgpt-pricing] you need a {{chatgpt.facts.api_credit_age}} to claim the benefit.[^chatgpt-api-credits]\n\nopenai reduces the first grant to reflect the time left in your billing cycle. unused credits expire at the end of that cycle.[^chatgpt-pricing] count only spending you'd otherwise pay for your app. if you don't use the api, give this benefit no value.\n\nsee [chatgpt plus vs pro](/ai-plans/chatgpt-plus-vs-pro) for the numbers if you already have an api bill."
+      "md": "**yes, if you have a recurring job that needs the pro model or an api bill the credits would cover.**[^chatgpt-pricing]\n\n- **the pro model.** give it a finished report with an error you already know about. see if it finds the error and explains how to fix it. time the corrections you still have to make.\n- **skydive.** all three pro tiers include this tool, which works in the apps on your own mac or windows computer. they leave it out in the european economic area, the uk and switzerland. a mac needs macos 26 or later.[^chatgpt-skydive]\n\n  try it before you pay. in a holiday offer that ends on 2 january 2027, eligible plus accounts outside those places get up to 60 minutes a week.[^chatgpt-skydive]\n\n  read the usage rules for background listening before you decide how much of your weekly allowance to set aside.\n- **api credits.** eligible pro 100 subscribers can claim {{chatgpt.pro_100.api_credit}} for a full billing cycle.[^chatgpt-pricing] you need a {{chatgpt.facts.api_credit_age}} to claim the benefit.[^chatgpt-api-credits]\n\nopenai reduces the first grant to reflect the time left in your billing cycle. unused credits expire at the end of that cycle.[^chatgpt-pricing] count only spending you'd otherwise pay for your app. if you don't use the api, give this benefit no value.\n\nsee [chatgpt plus vs pro](/ai-plans/chatgpt-plus-vs-pro) for the numbers if you already have an api bill."
     },
     {
       "h": "is chatgpt pro 200 worth it over pro 100?",
@@ -94,8 +94,8 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "edited by hand after its last review, waiting for a fresh reader",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2

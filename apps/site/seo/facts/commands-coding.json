@@ -2991,6 +2991,87 @@
      "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
+    },
+    "editor_context": {
+     "value": "the editor extension automatically includes open files as context",
+     "source": "https://learn.chatgpt.com/docs/prompting",
+     "label": "openai prompting guide",
+     "checked": "2026-12-29",
+     "quote": "The IDE extension automatically includes your open files as context."
+    },
+    "read_only": {
+     "value": "the read only permission preset lets you review edits",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "Select the approval preset that matches your comfort level, for example\n   `Auto` for hands-off runs or `Read Only` to review edits.",
+     "command": "/permissions",
+     "os": "any"
+    },
+    "shortcut": {
+     "value": "shift + tab toggles plan mode",
+     "source": "https://learn.chatgpt.com/guides/best-practices",
+     "label": "openai codex best practices",
+     "checked": "2026-12-29",
+     "quote": "Toggle with `/plan` or <kbd>Shift</kbd>+<kbd>Tab</kbd>."
+    },
+    "inline_attachments": {
+     "value": "inline planning requests accept pasted content and attached images",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "You can paste content or attach images while using inline `/plan` arguments."
+    },
+    "reasoning_override": {
+     "value": "plan mode can use a separate reasoning level supported by the selected model",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-reference",
+     "label": "openai configuration reference",
+     "checked": "2026-12-29",
+     "quote": "Plan-mode-specific reasoning override using a level supported by the selected model. When unset, Plan mode uses its built-in preset default."
+    },
+    "queue": {
+     "value": "tab queues a follow-up prompt or command for the next turn",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "Press <kbd>Tab</kbd> while Codex is working to queue a follow-up prompt, slash command, or shell command for the next turn."
+    },
+    "steer": {
+     "value": "enter adds instructions to the current turn while codex is working",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "Press <kbd>Enter</kbd> while Codex is working to inject new instructions into the current turn."
+    },
+    "clarifying_questions": {
+     "value": "codex can gather context and ask clarifying questions before implementation",
+     "source": "https://learn.chatgpt.com/guides/best-practices",
+     "label": "openai codex best practices",
+     "checked": "2026-12-29",
+     "quote": "Plan mode lets Codex gather context, ask clarifying questions, and build a stronger plan before implementation."
+    },
+    "rollback": {
+     "value": "openai recommends asking for the files that move at each milestone and a rollback strategy",
+     "source": "https://learn.chatgpt.com/docs/prompting",
+     "label": "openai prompting guide",
+     "checked": "2026-12-29",
+     "quote": "exactly which files move in each milestone\n   - include a rollback strategy"
+    },
+    "transfer_failure": {
+     "value": "codex keeps the current chat open if it cannot transfer the plan",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "If Codex can't transfer the plan, it keeps the current chat open."
+    },
+    "side_risk": {
+     "value": "a side chat can take a separate question about a plan's risks",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai developer commands",
+     "checked": "2026-12-29",
+     "quote": "Optionally add inline text, for example `/side Check whether this plan has an obvious risk`.",
+     "command": "/side Check whether this plan has an obvious risk",
+     "os": "any"
     }
    }
   },
@@ -3623,6 +3704,89 @@
      "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
      "label": "codex help: agents md",
      "checked": "2026-12-28"
+    },
+    "rule_scope": {
+     "value": "experimental rules control which commands codex can run outside the sandbox",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/rules",
+     "label": "openai on codex command rules",
+     "checked": "2026-12-29",
+     "quote": "Use rules to control which commands Codex can run outside the sandbox.\n\nRules are experimental and may change."
+    },
+    "prompt_input": {
+     "value": "codex can print the exact prompt inputs the model sees as json",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex developer commands",
+     "checked": "2026-12-29",
+     "quote": "Render the exact model-visible prompt input list as JSON. Use this when\ndebugging instruction discovery, session context, or prompt construction.",
+     "command": "codex debug prompt-input",
+     "os": "any"
+    },
+    "fallback_order": {
+     "value": "codex tries configured fallback filenames after both standard instruction filenames",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "openai on codex instruction files",
+     "checked": "2026-12-29",
+     "quote": "In each directory along the path, it checks for `AGENTS.override.md`, then `AGENTS.md`, then any fallback names in `project_doc_fallback_filenames`."
+    },
+    "project_trust": {
+     "value": "codex skips project-local configuration, hooks and rules in untrusted projects",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-reference",
+     "label": "openai codex configuration reference",
+     "checked": "2026-12-29",
+     "quote": "Untrusted projects skip project-scoped `.codex/` layers, including project-local config, hooks, and rules."
+    },
+    "desktop_config": {
+     "value": "the desktop app opens your personal config file under settings > configuration > open config.toml",
+     "source": "https://learn.chatgpt.com/guides/best-practices",
+     "label": "openai best practices for codex",
+     "checked": "2026-12-29",
+     "quote": "Keep personal defaults in `~/.codex/config.toml` (**Settings > Configuration > Open config.toml** in the ChatGPT desktop app)"
+    },
+    "audit_log": {
+     "value": "a plaintext terminal log lets you inspect which instruction files codex loaded",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "openai on codex instruction files",
+     "checked": "2026-12-29",
+     "quote": "To audit which instruction files Codex loaded, opt into a plaintext TUI log with `codex -c log_dir=./.codex-log` and check `./.codex-log/codex-tui.log`",
+     "command": "codex -c log_dir=./.codex-log",
+     "os": "any"
+    },
+    "no_root": {
+     "value": "without a project root, codex looks for project instructions only in the current folder",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "openai on codex instruction files",
+     "checked": "2026-12-29",
+     "quote": "If Codex cannot find a project root, it only checks the current directory."
+    },
+    "working_directory": {
+     "value": "the terminal chat can show its current working directory",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "openai codex developer commands",
+     "checked": "2026-12-29",
+     "quote": "Type `/pwd` (or `/cwd`) to check the current directory.",
+     "command": "/pwd",
+     "os": "any"
+    },
+    "session_reload": {
+     "value": "codex reloads instructions at the start of each terminal session",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "openai on codex instruction files",
+     "checked": "2026-12-29",
+     "quote": "Codex rebuilds the instruction chain on every run (and at the start of each TUI session), so there is no cache to clear manually."
+    },
+    "empty_files": {
+     "value": "codex skips empty instruction files",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "openai on codex instruction files",
+     "checked": "2026-12-29",
+     "quote": "Codex skips empty files and stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default)."
+    },
+    "one_per_directory": {
+     "value": "codex selects at most one instruction file per folder",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+     "label": "openai on codex instruction files",
+     "checked": "2026-12-29",
+     "quote": "Codex includes at most one file per directory."
     }
    }
   },
@@ -4105,6 +4269,611 @@
      "checked": "2026-12-28",
      "command": "/quit",
      "os": "any"
+    }
+   }
+  },
+  "codex-usage": {
+   "name": "codex: usage",
+   "maker": "OpenAI",
+   "url": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+   "facts": {
+    "business_fast": {
+     "value": "business standard and premium seats get fast at the standard rate through 31 december 2026 on supported models",
+     "source": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+     "label": "managing shared usage",
+     "checked": "2026-12-29",
+     "quote": "Through December 31, 2026, Business Standard and Premium seats use the Standard rate for Fast on supported models, for both included usage and workspace credits."
+    },
+    "top_chats_scope": {
+     "value": "top chats shows lifetime totals for recent chats on this device, including subagents",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "codex with a chatgpt plan",
+     "checked": "2026-12-29",
+     "quote": "**Top chats** shows recent chats on this device. Each total covers the chat’s lifetime, including work by subagents, even if you select a shorter date range in the charts."
+    },
+    "footer_fields": {
+     "value": "the terminal footer can show rate limits, context and token counters",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex developer commands",
+     "checked": "2026-12-29",
+     "quote": "Available status-line items include model, model+reasoning, context stats, rate\nlimits, git branch, token counters, session id, current directory/project root,\nand Codex version."
+    },
+    "current_turn": {
+     "value": "codex can continue the current turn after reaching a limit, subject to fair use",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "codex with a chatgpt plan",
+     "checked": "2026-12-29",
+     "quote": "if you reach a usage limit during an active turn, Codex can continue working on that turn, subject to fair-use limits."
+    },
+    "sol_standard_rates": {
+     "value": "gpt-6.2 sol costs 50 credits for input, 2.5 for cached input and 250 for output per million tokens at standard speed",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "codex pricing",
+     "checked": "2026-12-29",
+     "quote": "GPT-6.2 Sol</td>\n        <td style=\"text-align:center\">50 credits</td>\n        <td style=\"text-align:center\">2.5 credits</td>\n        <td style=\"text-align:center\">250 credits</td>"
+    },
+    "automatic_credits": {
+     "value": "eligible requests on plus and pro can automatically spend existing credits after the included limit",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "codex pricing",
+     "checked": "2026-12-29",
+     "quote": "On Plus and Pro, if you keep using Codex after you reach your included\nlimit, eligible requests can automatically use [credits you already\nhave]"
+    },
+    "image_usage": {
+     "value": "generating an image uses 3 to 5 times the allowance of a similar turn without an image on average",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "codex pricing",
+     "checked": "2026-12-29",
+     "quote": "On average, generating an image uses 3–5 times as\nmuch of your allowance as a similar turn without an image, depending on image\nquality and size."
+    },
+    "weekly_tokens": {
+     "value": "weekly account token activity opens directly in the terminal",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex developer commands",
+     "checked": "2026-12-29",
+     "quote": "To open token activity directly, type `/usage daily`, `/usage weekly`, or `/usage cumulative`.",
+     "command": "/usage weekly",
+     "os": "any"
+    },
+    "percentage_label": {
+     "value": "the percentage can show either used or remaining allowance",
+     "source": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+     "label": "managing shared usage",
+     "checked": "2026-12-29",
+     "quote": "Your usage percentage shows how much allowance you’ve used or have remaining"
+    },
+    "by_model": {
+     "value": "usage history shows model use across the included allowance and credits",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "codex with a chatgpt plan",
+     "checked": "2026-12-29",
+     "quote": "In **Usage history**, select **By model** to see which models you used across your plan allowance and credits."
+    },
+    "ultrafast_toggle": {
+     "value": "repeating the active ultrafast command restores standard speed and saves the choice",
+     "source": "https://learn.chatgpt.com/docs/agent-configuration/speed",
+     "label": "fast and ultrafast modes",
+     "checked": "2026-12-29",
+     "quote": "Use `/fast` or `/ultrafast` to choose a speed. Repeat the active command to\nreturn to Standard. The CLI saves your selection.",
+     "command": "/ultrafast",
+     "os": "any"
+    },
+    "fast_toggle": {
+     "value": "repeating the fast command turns fast mode off",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex developer commands",
+     "checked": "2026-12-29",
+     "quote": "1. Type `/fast` to turn the current model's Fast service tier on.\n2. Type `/fast` again to turn it off.",
+     "command": "/fast",
+     "os": "any"
+    }
+   }
+  },
+  "codex-skills": {
+   "name": "codex: skills",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/build-skills",
+   "facts": {
+    "user_folder": {
+     "value": "the personal skills folder is ~/.agents/skills",
+     "source": "https://learn.chatgpt.com/docs/customization/overview",
+     "label": "openai on codex customization",
+     "checked": "2026-12-29",
+     "quote": "| Skills | `~/.agents/skills`   | `.agents/skills` in repo"
+    },
+    "project_walk": {
+     "value": "codex scans .agents/skills from the working directory up to the repository root",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "For repositories, Codex scans `.agents/skills` in every directory from your current working directory up to the repository root."
+    },
+    "required_fields": {
+     "value": "every skill file needs a name and description",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "The `SKILL.md` file must include `name` and `description`."
+    },
+    "name_match": {
+     "value": "codex can choose a skill when its name matches the task",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "By default, the model can select a skill when\n   its `name` matches your task."
+    },
+    "refresh": {
+     "value": "codex detects skill changes automatically and a restart can refresh missing updates",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "Codex detects skill changes automatically. If an update doesn't appear, restart Codex."
+    },
+    "cli_list": {
+     "value": "since 0.176.0 the default cli skill list includes only names and locations",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "Starting in 0.176.0, the default list\nincludes only names and locations."
+    },
+    "list_budget": {
+     "value": "the initial skill list gets up to 2% of the model's context window by default",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-reference",
+     "label": "openai codex configuration reference",
+     "checked": "2026-12-29",
+     "quote": "Token budget for the available-skills catalog. Defaults to 2% of the model's context window. Explicit values are capped at `10000` tokens."
+    },
+    "install_linear": {
+     "value": "install the curated linear skill for local use",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "For example, to install the `$linear` skill:\n\n```bash\n$skill-installer linear\n```",
+     "command": "$skill-installer linear",
+     "os": "any"
+    },
+    "manual_only": {
+     "value": "turning off implicit invocation keeps explicit skill mentions working",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "`allow_implicit_invocation` (default: `true`): When `false`, Codex won't implicitly invoke the skill based on user prompt; explicit `$skill` invocation still works."
+    },
+    "disable_scope": {
+     "value": "a path matches one skill file, a name matches every copy and the last matching rule wins",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "An absolute `path` matches one `SKILL.md` file. A `name` matches every skill with that name. When more than one entry matches a skill, the last matching entry wins."
+    },
+    "creator": {
+     "value": "start the built-in skill creator in codex",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "In Codex, invoke it as:\n\n```text\n$skill-creator\n```",
+     "command": "$skill-creator",
+     "os": "any"
+    },
+    "admin_folder": {
+     "value": "machine-wide skills live in /etc/codex/skills",
+     "source": "https://learn.chatgpt.com/docs/build-skills",
+     "label": "openai on building skills",
+     "checked": "2026-12-29",
+     "quote": "`/etc/codex/skills` <br /> Any skills checked into the machine or container in a shared, system location."
+    }
+   }
+  },
+  "codex-cloud": {
+   "name": "codex: cloud",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/cloud",
+   "facts": {
+    "shared_usage": {
+     "value": "local messages and cloud chats share your plan's usage allowance",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "codex pricing",
+     "checked": "2026-12-29",
+     "quote": "Local messages and cloud chats share your plan's usage allowance."
+    },
+    "secret_proxy": {
+     "value": "the proxy inserts the real secret for allowed destinations",
+     "source": "https://learn.chatgpt.com/docs/environments/cloud-environments",
+     "label": "cloud environments",
+     "checked": "2026-12-29",
+     "quote": "the proxy substitutes the real value for allowed destinations."
+    },
+    "recovery_window": {
+     "value": "saved task state is recoverable by default for up to seven days after the last turn starts or the task resumes",
+     "source": "https://learn.chatgpt.com/docs/environments/cloud-environments",
+     "label": "cloud environments",
+     "checked": "2026-12-29",
+     "quote": "By default, a task's saved VM state is recoverable for up to seven days after you\nlast start a turn or resume the task."
+    },
+    "pull_request": {
+     "value": "you can review changes and commit or open a pull request",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "codex cloud",
+     "checked": "2026-12-29",
+     "quote": "Inspect changed files and check results, request follow-up changes, and commit or open a pull request when you're ready."
+    },
+    "without_repo": {
+     "value": "the default environment lets you start without choosing a repository when available",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "codex cloud",
+     "checked": "2026-12-29",
+     "quote": "If the default environment is available, you can start without choosing a repository."
+    },
+    "secret_port": {
+     "value": "network secret substitution works over https on port 443",
+     "source": "https://learn.chatgpt.com/docs/environments/cloud-environments",
+     "label": "cloud environments",
+     "checked": "2026-12-29",
+     "quote": "Substitution works for HTTPS on port 443"
+    },
+    "legacy_internet": {
+     "value": "legacy setup scripts have internet access while the agent has it off by default",
+     "source": "https://learn.chatgpt.com/docs/cloud/internet-access",
+     "label": "legacy cloud internet access",
+     "checked": "2026-12-29",
+     "quote": "By default, Codex blocks internet access during the agent phase. Setup scripts still run with internet access so you can install dependencies."
+    },
+    "publish": {
+     "value": "publishing captures the prepared filesystem for new tasks",
+     "source": "https://learn.chatgpt.com/docs/environments/cloud-environments",
+     "label": "cloud environments",
+     "checked": "2026-12-29",
+     "quote": "Publishing captures the prepared filesystem for new tasks."
+    },
+    "start_menu": {
+     "value": "cloud tasks start under work in > cloud on the web or desktop",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "codex cloud",
+     "checked": "2026-12-29",
+     "quote": "On the web or in the desktop app, start a chat and choose Work in > Cloud."
+    },
+    "legacy_secrets": {
+     "value": "legacy secrets are available only to setup scripts and removed before the agent starts",
+     "source": "https://learn.chatgpt.com/docs/environments/cloud-environment",
+     "label": "legacy cloud environments",
+     "checked": "2026-12-29",
+     "quote": "They are only available to setup scripts. For security reasons, secrets are removed before the agent phase starts."
+    },
+    "return_to_task": {
+     "value": "reopen the same task to continue its work across devices",
+     "source": "https://learn.chatgpt.com/docs/environments/cloud-environments",
+     "label": "cloud environments",
+     "checked": "2026-12-29",
+     "quote": "Reopen the same task to continue its work across devices. Each new task starts in its own workspace."
+    },
+    "works_asleep": {
+     "value": "cloud tasks can keep working while your computer sleeps",
+     "source": "https://learn.chatgpt.com/docs/cloud",
+     "label": "codex cloud",
+     "checked": "2026-12-29",
+     "quote": "Each task has its own workspace and can keep working while your computer is asleep."
+    }
+   }
+  },
+  "codex-chrome-extension": {
+   "name": "codex: chrome extension",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/chrome-extension",
+   "facts": {
+    "separate_profile": {
+     "value": "the built-in browser uses a separate browser profile",
+     "source": "https://learn.chatgpt.com/docs/browser",
+     "label": "browser",
+     "checked": "2026-12-29",
+     "quote": "The built-in browser uses a browser profile that is separate from your regular\nbrowser. It doesn't automatically share your existing tabs or browser session."
+    },
+    "chrome_mention": {
+     "value": "the chrome mention selects the browser through the extension",
+     "source": "https://learn.chatgpt.com/docs/browser",
+     "label": "browser",
+     "checked": "2026-12-29",
+     "quote": "[set up the Chrome extension](https://learn.chatgpt.com/docs/chrome-extension) and invoke `@Chrome`.",
+     "command": "@Chrome",
+     "os": "any"
+    },
+    "signed_in_actions": {
+     "value": "sites can treat approved clicks and form submissions as actions from your account",
+     "source": "https://learn.chatgpt.com/docs/computer-use",
+     "label": "computer use",
+     "checked": "2026-12-29",
+     "quote": "sites may treat approved clicks,\nform submissions, and signed-in actions as coming from your account."
+    },
+    "blocklist_first": {
+     "value": "the first troubleshooting step is to look for the website on the blocklist",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "If ChatGPT can't connect to your browser, first confirm the website ChatGPT is trying to\naccess isn't in the blocklist in Settings."
+    },
+    "shared_permissions": {
+     "value": "the supported browsers share website permissions",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "The supported browsers\nshare these website permissions."
+    },
+    "desktop_browsers": {
+     "value": "the chatgpt desktop app supports chrome, edge, brave, opera and vivaldi through the extension",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "Use the ChatGPT browser extension to work in Google Chrome, Microsoft Edge,\nBrave, Opera, or Vivaldi from the ChatGPT desktop app."
+    },
+    "toggle": {
+     "value": "the browser switch controls whether the browser appears in the mention menu",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "The browser's toggle in **Computer Use** controls whether it appears in the\n`@`-mention menu."
+    },
+    "setup_path": {
+     "value": "browser setup starts in settings > computer use in the chatgpt desktop app",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "Install the browser on your computer, then open **Settings > Computer Use** in\nthe ChatGPT desktop app."
+    },
+    "site_prompt": {
+     "value": "chatgpt asks before interacting with each new website by default",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "By default, ChatGPT asks before it interacts with each new website."
+    },
+    "connected": {
+     "value": "a connected browser shows manage under computer use",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "Return to **Computer Use** and confirm that the browser shows **Manage**."
+    },
+    "profile": {
+     "value": "use the browser profile where you installed the extension",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "Use the browser profile where you installed the extension."
+    },
+    "history": {
+     "value": "browser history access lasts for the request and has no always-allow option",
+     "source": "https://learn.chatgpt.com/docs/chrome-extension",
+     "label": "browser extension",
+     "checked": "2026-12-29",
+     "quote": "ChatGPT scopes history access to\nthe request, and history doesn't have an always-allow option."
+    }
+   }
+  },
+  "codex-vs-chatgpt": {
+   "name": "codex: vs chatgpt",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/quickstart",
+   "facts": {
+    "desktop_selector": {
+     "value": "choose codex in the desktop product selector for developer tools",
+     "source": "https://learn.chatgpt.com/docs/quickstart",
+     "label": "openai chatgpt quickstart",
+     "checked": "2026-12-29",
+     "quote": "To work on code with developer tools, select **Codex** in the product selector."
+    },
+    "projectless_chat": {
+     "value": "new chat beside recents starts codex without a project",
+     "source": "https://learn.chatgpt.com/docs/projects",
+     "label": "openai projects and chats",
+     "checked": "2026-12-29",
+     "quote": "In Codex, select **New chat** beside **Recents** to start without a project."
+    },
+    "training_controls": {
+     "value": "chatgpt training data controls apply to content processed through codex",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help on codex plans",
+     "checked": "2026-12-29",
+     "quote": "Your ChatGPT training data controls apply to content processed through Codex, including screenshots taken by Computer Use."
+    },
+    "cloud_access": {
+     "value": "codex cloud is available on eligible plus accounts, all pro tiers and supported workspaces, excluding free and go",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "openai help on codex plans",
+     "checked": "2026-12-29",
+     "quote": "Codex Cloud is available to eligible Plus, all Pro tiers, Business, Enterprise, Healthcare, and Education accounts, subject to rollout and workspace settings. It is not included with Free or Go."
+    }
+   }
+  },
+  "codex-free": {
+   "name": "codex: free",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/pricing.md",
+   "facts": {
+    "student_term": {
+     "value": "12 months",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "Use the credits before they expire 12 months after the grant date."
+    },
+    "luna_rollout": {
+     "value": "gpt-6 luna at standard speed on desktop as access rolls out",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "codex pricing",
+     "checked": "2026-12-29",
+     "quote": "GPT-6 Luna at Standard speed in the desktop app, subject to rollout"
+    },
+    "maintainer_api": {
+     "value": "api credits for eligible open source project workflows",
+     "source": "https://developers.openai.com/community/codex-for-oss",
+     "label": "codex for open source",
+     "checked": "2026-12-29",
+     "quote": "API credits through the Codex Open Source Fund for projects that use Codex in pull request review, maintainer automation, release workflows, or other core OSS work"
+    },
+    "maintainer_pro": {
+     "value": "six months of chatgpt pro with codex",
+     "source": "https://developers.openai.com/community/codex-for-oss",
+     "label": "codex for open source",
+     "checked": "2026-12-29",
+     "quote": "Six months of ChatGPT Pro with Codex for day-to-day coding, triage, review, and maintainer workflows"
+    },
+    "maintainer_security": {
+     "value": "conditional codex security access for core maintainers with write access",
+     "source": "https://developers.openai.com/community/codex-for-oss",
+     "label": "codex for open source",
+     "checked": "2026-12-29",
+     "quote": "conditional access to Codex Security for core maintainers with write access."
+    },
+    "student_residence": {
+     "value": "residence in the us or canada when claiming the offer",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "residing in the United States or Canada when claiming the offer."
+    },
+    "student_balance": {
+     "value": "2,500 credits",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "Once the offer is applied, you should see 2,500 credits"
+    },
+    "free_images": {
+     "value": "no built-in codex image generation on chatgpt free",
+     "source": "https://learn.chatgpt.com/docs/pricing.md",
+     "label": "codex pricing",
+     "checked": "2026-12-29",
+     "quote": "The Free plan doesn't include built-in image generation in Codex."
+    },
+    "student_grant": {
+     "value": "$100 in chatgpt credits",
+     "source": "https://developers.openai.com/community/students",
+     "label": "codex for students",
+     "checked": "2026-12-29",
+     "quote": "claim $100 in ChatGPT credits to use in Codex."
+    },
+    "anonymous_metrics": {
+     "value": "anonymous usage and health reporting to openai by default",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "codex advanced configuration",
+     "checked": "2026-12-29",
+     "quote": "By default, Codex periodically sends a small amount of anonymous usage and health data back to OpenAI."
+    },
+    "local_providers": {
+     "value": "ollama or lm studio as a local model provider",
+     "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+     "label": "codex advanced configuration",
+     "checked": "2026-12-29",
+     "quote": "Codex can run against a local \"open source\" provider such as Ollama or LM\nStudio when you pass `--oss`."
+    },
+    "failed_tasks": {
+     "value": "unsuccessful tasks can still consume your allowance or credits",
+     "source": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+     "label": "codex with your chatgpt plan",
+     "checked": "2026-12-29",
+     "quote": "A task can use your allowance or credits even if ChatGPT or Codex makes a mistake or doesn’t finish it."
+    }
+   }
+  },
+  "codex-vs-code": {
+   "name": "codex: vs code",
+   "maker": "OpenAI",
+   "url": "https://marketplace.visualstudio.com/items?itemName=OpenAI.chatgpt",
+   "facts": {
+    "open_on_startup": {
+     "value": "focusing the codex sidebar on startup is off by default",
+     "source": "https://learn.chatgpt.com/docs/developer-settings",
+     "label": "codex editor settings",
+     "checked": "2026-12-29",
+     "quote": "`chatgpt.openOnStartup`                      | `false`        | Focus the Codex sidebar when the extension finishes starting."
+    },
+    "open_sidebar": {
+     "value": "the command palette opens the codex sidebar even when the icon is missing",
+     "source": "https://learn.chatgpt.com/docs/codex/ide",
+     "label": "codex ide extension",
+     "checked": "2026-12-29",
+     "quote": "If it is not visible, open the Command Palette and run **Codex: Open Codex Sidebar**.",
+     "command": "Codex: Open Codex Sidebar",
+     "os": "any"
+    },
+    "ide_context": {
+     "value": "turn automatic editor context on or off",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex extension commands",
+     "checked": "2026-12-29",
+     "quote": "`/ide-context`       | Turn automatic IDE context on or off.",
+     "command": "/ide-context",
+     "os": "any"
+    },
+    "install_uri": {
+     "value": "the vs code install link uses the extension id openai.chatgpt",
+     "source": "https://learn.chatgpt.com/docs/codex/ide",
+     "label": "codex ide extension",
+     "checked": "2026-12-29",
+     "quote": "[Visual Studio Code](vscode:extension/openai.chatgpt)"
+    },
+    "add_selection": {
+     "value": "add the selected lines to the current codex chat",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex extension commands",
+     "checked": "2026-12-29",
+     "quote": "`chatgpt.addToThread`     | -                                          | Add selected text range as context for the current chat",
+     "command": "chatgpt.addToThread",
+     "os": "any"
+    },
+    "add_file": {
+     "value": "add the entire file to the current codex chat",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex extension commands",
+     "checked": "2026-12-29",
+     "quote": "`chatgpt.addFileToThread` | -                                          | Add the entire file as context for the current chat",
+     "command": "chatgpt.addFileToThread",
+     "os": "any"
+    },
+    "panel_position": {
+     "value": "the codex panel can move to the right side of the editor",
+     "source": "https://marketplace.visualstudio.com/items?itemName=OpenAI.chatgpt",
+     "label": "codex marketplace listing",
+     "checked": "2026-12-29",
+     "quote": "many users like moving the Codex panel to the right side of the editor."
+    },
+    "review": {
+     "value": "review uncommitted changes or compare against a base branch in the editor",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex extension commands",
+     "checked": "2026-12-29",
+     "quote": "`/review`            | Start code review mode to review uncommitted changes or compare against a base branch.",
+     "command": "/review",
+     "os": "any"
+    },
+    "cloud": {
+     "value": "run the editor chat in the cloud when available",
+     "source": "https://learn.chatgpt.com/docs/developer-commands",
+     "label": "codex extension commands",
+     "checked": "2026-12-29",
+     "quote": "`/cloud`             | Run the chat in the cloud, when cloud execution is available.",
+     "command": "/cloud",
+     "os": "any"
+    },
+    "windows_wsl": {
+     "value": "running codex in wsl is optional and changing the setting reloads vs code",
+     "source": "https://learn.chatgpt.com/docs/developer-settings",
+     "label": "codex editor settings",
+     "checked": "2026-12-29",
+     "quote": "Windows only: Run Codex in WSL when WSL is available. Use this when your repositories and tooling live in WSL2 or when you need Linux-native tooling. Changing this setting reloads VS Code."
+    },
+    "shared_config": {
+     "value": "the cli and extension share model, reasoning, permission and sandbox settings",
+     "source": "https://learn.chatgpt.com/docs/developer-settings",
+     "label": "codex developer settings",
+     "checked": "2026-12-29",
+     "quote": "**Codex settings** control agent behavior shared with Codex CLI, including the\n  model, reasoning effort, permissions, sandbox, MCP servers, and\n  personalization."
+    },
+    "listing": {
+     "value": "openai publishes codex – openai’s coding agent",
+     "source": "https://marketplace.visualstudio.com/items?itemName=OpenAI.chatgpt",
+     "label": "codex marketplace listing",
+     "checked": "2026-12-29",
+     "quote": "Codex – OpenAI’s coding agent<br><br>## [OpenAI](https://marketplace.visualstudio.com/publishers/openai)"
     }
    }
   }
